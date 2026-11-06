@@ -16,7 +16,8 @@ import {
   AppTooltip,
   AppTypography,
 } from "./admin-ui";
-import { BodyText, ProductImageCarousel, SecondaryFont } from "@simplishelf/polyform";
+import { BodyText, SecondaryFont } from "@simplishelf/polyform";
+import { ProductImageCarousel } from "./ProductImageCarousel";
 import { formatOpsCurrency } from "../utils/formatters";
 
 export interface ProductImageInfo {

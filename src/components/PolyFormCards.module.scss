@@ -1,0 +1,216 @@
+@use "./PolyFormCardHeading" as cardHeading;
+
+.grid {
+  display: grid;
+  align-items: start;
+  gap: 0.875rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.grid1 { grid-template-columns: minmax(0, 1fr); }
+.grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.masonry {
+  display: block;
+  column-count: 3;
+  column-gap: 0.875rem;
+
+  > * {
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 0.875rem;
+    break-inside: avoid;
+    vertical-align: top;
+  }
+}
+
+.card:global(.MuiPaper-root) {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+
+.cardView:global(.MuiPaper-root) {
+  padding: clamp(1.125rem, 3vw, 2rem);
+  border-color: #e2e8f3;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff 0%, #fbfcff 100%);
+  box-shadow: 0 12px 32px rgb(32 51 85 / 7%);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cardView .cardHeader {
+  align-items: flex-start;
+  min-height: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cardHeading { min-width: 0; }
+
+.cardHeaderAction {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cardTitle:global(.MuiTypography-root) {
+  @include cardHeading.title;
+}
+
+.cardSubtitle:global(.MuiTypography-root) {
+  @include cardHeading.subtitle;
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #a5f3fc;
+  border-radius: 999px;
+  background: #ecfeff;
+  color: #0e7490;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cardBody { min-width: 0; }
+
+.cardView .cardBody::before {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 1rem 0 1.25rem;
+  background: linear-gradient(90deg, #e2e8f3 0%, rgb(226 232 243 / 25%) 100%);
+  content: "";
+}
+
+.cardView .cardBody {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.option:global(.MuiFormControlLabel-root) {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.option:global(.MuiFormControlLabel-root) :global(.MuiCheckbox-root) {
+  padding: 0.125rem 0.5rem 0 0;
+  color: #94a3b8;
+
+  &:global(.Mui-checked) {
+    color: #0e7490;
+  }
+}
+
+.optionCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.optionTitle {
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.optionDescription {
+  color: #64748b;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.actionButton:global(.MuiButton-root) {
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.actionButtonPrimary:global(.MuiButton-root) {
+  background: #2563eb;
+  color: #fff;
+
+  &:hover {
+    background: #1d4ed8;
+  }
+}
+
+.actionButtonSecondary:global(.MuiButton-root) {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.actionButtonTeal:global(.MuiButton-root) {
+  background: #0e7490;
+  color: #fff;
+
+  &:hover {
+    background: #155e75;
+  }
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.gridFrame {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.gridFrameFlushTop {
+  margin-top: -0.25rem;
+}

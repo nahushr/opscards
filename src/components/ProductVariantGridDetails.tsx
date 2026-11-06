@@ -596,3 +596,4 @@ export const ProductVariantGridDetails = memo(({
 ProductVariantGridDetails.displayName = "ProductVariantGridDetails";
 
 export default ProductVariantGridDetails;
+

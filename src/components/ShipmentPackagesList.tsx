@@ -6,10 +6,10 @@ import {
 } from "@simplishelf/polyform/icons";
 import {
   BodyText,
-  ProductImageCarousel,
   SecondaryFont,
   Subheader,
 } from "@simplishelf/polyform";
+import { ProductImageCarousel } from "./ProductImageCarousel";
 import type { OptimizationShipment } from "./ShipmentHeader";
 import { formatOpsCurrency } from "../utils/formatters";
 

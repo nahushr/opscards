@@ -35,6 +35,7 @@ export default defineConfig({
           "@emotion/react",
           "@emotion/styled",
           "@mui/material",
+          "@mui/icons-material",
           "@mui/x-charts",
           "@simplishelf/polyform",
           "@simplishelf/super-data-grid",

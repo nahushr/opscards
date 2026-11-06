@@ -256,3 +256,4 @@ export const ProductDetailsImageGallery = ({
 };
 
 export default ProductDetailsImageGallery;
+

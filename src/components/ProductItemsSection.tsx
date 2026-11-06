@@ -18,7 +18,7 @@ import {
 import { toast } from "./toast";
 import { Inventory2 as ProductIcon } from "@simplishelf/polyform/icons";
 import { BodyText, SecondaryFont, Subheader } from "@simplishelf/polyform";
-import { ProductActionsSection } from "@simplishelf/polyform";
+import { ProductActionsSection } from "./ProductActionsSection";
 
 export interface PurchaseOrderProductItemAllocation {
   pickupLocationId: number;

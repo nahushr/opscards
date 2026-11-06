@@ -22,8 +22,8 @@ import {
   LocationOnOutlined as LocationOnOutlinedIcon,
 } from "@simplishelf/polyform/icons";
 import { AppButton, AppIconButton } from "@simplishelf/polyform/mui";
+import { AddressDetailsView } from "./AddressDetailsView";
 import {
-  AddressDetailsView,
   AddressFormController,
   BlueButton,
   Subheader,

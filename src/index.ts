@@ -233,6 +233,40 @@ export type {
   ClientAddressItem,
   ClientAddressesSectionProps,
 } from "./components/ClientAddressesSection";
+export {
+  PolyFormActionRow,
+  PolyFormActionButton,
+  PolyFormCardGrid,
+  PolyFormCheckboxOption,
+  PolyFormContentCard,
+  PolyFormGridFrame,
+  PolyFormLayout,
+  OpsFormCard,
+  OpsCardGrid,
+} from "./components/PolyFormCards";
+export type {
+  PolyFormActionButtonProps,
+  PolyFormActionRowProps,
+  PolyFormCardGridProps,
+  PolyFormCheckboxOptionProps,
+  PolyFormContentCardProps,
+  PolyFormGridFrameProps,
+  PolyFormLayoutProps,
+} from "./components/PolyFormCards";
+export { AddressDetailsView } from "./components/AddressDetailsView";
+export type { AddressDetailsViewProps } from "./components/AddressDetailsView";
+export { ProductImageCarousel } from "./components/ProductImageCarousel";
+export type {
+  CarouselImage,
+  CarouselVariant,
+  ProductImageCarouselProps,
+} from "./components/ProductImageCarousel";
+export { ProductActionsSection } from "./components/ProductActionsSection";
+export type { ProductActionsSectionProps } from "./components/ProductActionsSection";
+export { ProductBasicInfoSection } from "./components/ProductBasicInfoSection";
+export type { ProductBasicInfoSectionProps } from "./components/ProductBasicInfoSection";
+export { ProductVariantsSection } from "./components/ProductVariantsSection";
+export type { ProductVariantsSectionProps } from "./components/ProductVariantsSection";
 export { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhone, formatOpsPhoneDisplay } from "./utils/formatters";
 export type { OpsPhoneDisplay } from "./utils/formatters";
 export type {
