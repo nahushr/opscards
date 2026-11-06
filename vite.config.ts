@@ -1,18 +1,43 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+
+const polyformSource = fileURLToPath(new URL("../polyform/src", import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      "@polyform": polyformSource,
+    },
+  },
   build: {
     lib: {
-      entry: "src/index.ts",
+      entry: {
+        index: "src/index.ts",
+        content: "src/content.ts",
+        storefront: "src/storefront/index.ts",
+      },
       name: "OpsCards",
       formats: ["es", "cjs"],
-      fileName: (format) => (format === "es" ? "index.js" : "index.cjs"),
+      fileName: (format, entryName) =>
+        format === "es" ? `${entryName}.js` : `${entryName}.cjs`,
       cssFileName: "style",
     },
     rollupOptions: {
-      external: ["react", "react-dom", "react/jsx-runtime", "libphonenumber-js"],
+      external: (id) =>
+        [
+          "react",
+          "react-dom",
+          "react/jsx-runtime",
+          "react-native",
+          "libphonenumber-js",
+          "@emotion/react",
+          "@emotion/styled",
+          "@mui/material",
+          "@mui/x-charts",
+          "@simplishelf/polyform",
+        ].some((name) => id === name || id.startsWith(`${name}/`)),
     },
     cssCodeSplit: false,
   },

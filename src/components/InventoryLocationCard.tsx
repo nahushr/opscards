@@ -1,5 +1,5 @@
 import type { InventoryLocationCardData, OpsCardProps } from "../types";
-import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhone } from "../utils/formatters";
+import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhoneDisplay } from "../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, getStatusTone } from "./shared";
 
 export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData>;
@@ -21,6 +21,9 @@ export function InventoryLocationCard({ data, ...props }: InventoryLocationCardP
   const contactPhone = data.contactPhone?.trim();
   const contactEmail = data.contactEmail?.trim();
   const contactName = data.contactName?.trim();
+  const phoneDisplay = contactPhone
+    ? formatOpsPhoneDisplay(contactPhone, data.contactCountryCode)
+    : undefined;
 
   return (
     <CardFrame data={data} variant="inventory" ariaLabel={`${data.name} inventory`} {...props}>
@@ -30,7 +33,7 @@ export function InventoryLocationCard({ data, ...props }: InventoryLocationCardP
       </div>
       <div className="ops-inventory-card__heading">
         <div>
-          <Eyebrow>{data.code ?? "STOCK LOCATION"}</Eyebrow>
+          {data.code && <Eyebrow>{data.code}</Eyebrow>}
           <h3>{data.name}</h3>
         </div>
         <span className="ops-card__arrow"><Icon name="arrow-up-right" size={17} /></span>
@@ -57,7 +60,7 @@ export function InventoryLocationCard({ data, ...props }: InventoryLocationCardP
       {(contactName || contactPhone || contactEmail) && (
         <div className="ops-inventory-card__contact">
           {contactName && <span className="ops-inventory-card__contact-item"><Icon name="user" size={15} />{contactName}</span>}
-          {contactPhone && <a className="ops-inventory-card__contact-item" href={data.contactPhoneHref ?? `tel:${contactPhone.replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} />{formatOpsPhone(contactPhone, data.contactCountryCode)}</a>}
+          {contactPhone && phoneDisplay && <a className="ops-inventory-card__contact-item" href={data.contactPhoneHref ?? `tel:${contactPhone.replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} />{phoneDisplay.flag && <span className="ops-inventory-card__phone-flag" role="img" aria-label={`${phoneDisplay.countryCode} flag`}>{phoneDisplay.flag}</span>}<span>{phoneDisplay.display}</span></a>}
           {contactEmail && <a className="ops-inventory-card__contact-item" href={`mailto:${contactEmail}`}><Icon name="mail" size={15} />{contactEmail}</a>}
         </div>
       )}

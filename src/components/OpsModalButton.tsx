@@ -1,10 +1,12 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export type OpsModalButtonAppearance = "primary" | "secondary" | "danger";
+export type OpsModalButtonAppearance = "primary" | "secondary" | "danger" | "warning";
+export type OpsModalButtonVariant = "contained" | "outlined" | "text";
 
 export interface OpsModalButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   "data-test-id"?: string;
   appearance?: OpsModalButtonAppearance;
+  variant?: OpsModalButtonVariant;
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   dataTestId?: string;
@@ -12,6 +14,7 @@ export interface OpsModalButtonProps extends ButtonHTMLAttributes<HTMLButtonElem
 
 export function OpsModalButton({
   appearance = "secondary",
+  variant = "contained",
   startIcon,
   endIcon,
   dataTestId,
@@ -23,7 +26,12 @@ export function OpsModalButton({
   return (
     <button
       {...buttonProps}
-      className={["ops-modal-button", `ops-modal-button--${appearance}`, className]
+      className={[
+        "ops-modal-button",
+        `ops-modal-button--${appearance}`,
+        `ops-modal-button--variant-${variant}`,
+        className,
+      ]
         .filter(Boolean)
         .join(" ")}
       data-test-id={dataTestId ?? dataTestIdAttribute}

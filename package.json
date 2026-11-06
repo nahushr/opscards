@@ -30,6 +30,21 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./content": {
+      "types": "./dist/types/content.d.ts",
+      "import": "./dist/content.js",
+      "require": "./dist/content.cjs"
+    },
+    "./storefront": {
+      "types": "./dist/types/storefront/index.d.ts",
+      "import": "./dist/storefront.js",
+      "require": "./dist/storefront.cjs"
+    },
+    "./mui": {
+      "types": "./dist/types/components/admin-ui/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
     "./style.css": "./dist/style.css"
   },
   "files": [
@@ -52,19 +67,34 @@
     "examples"
   ],
   "peerDependencies": {
+    "@emotion/react": "^11.11.0",
+    "@emotion/styled": "^11.11.0",
+    "@mui/material": "^5.15.0",
+    "@mui/x-charts": "^8.29.3",
+    "@simplishelf/polyform": "*",
     "react": ">=18",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "react-native": ">=0.74"
   },
   "dependencies": {
-    "libphonenumber-js": "^1.13.11"
+    "@types/dompurify": "^3.0.5",
+    "dompurify": "^3.4.17",
+    "libphonenumber-js": "^1.13.11",
+    "react-hook-form": "^7.91.0"
   },
   "devDependencies": {
+    "@emotion/react": "^11.11.1",
+    "@emotion/styled": "^11.11.0",
+    "@mui/material": "^5.15.0",
+    "@mui/x-charts": "^8.29.3",
+    "@simplishelf/polyform": "file:../polyform",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.7.0",
-    "typescript": "^5.8.3",
-    "vite": "^6.4.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "sass": "^1.107.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.3"
   }
 }

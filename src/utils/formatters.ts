@@ -237,12 +237,18 @@ const getFlagEmoji = (countryCode?: CountryCode): string | undefined => {
 };
 
 /** Formats a phone for a profile/contact card and exposes its country flag. */
-export function formatOpsPhoneDisplay(phone: string): OpsPhoneDisplay {
+export function formatOpsPhoneDisplay(
+  phone: string,
+  defaultCountry = "US",
+): OpsPhoneDisplay {
   const value = phone.trim();
   if (!value) return { display: "" };
 
   try {
-    const parsed = parsePhoneNumberFromString(value);
+    const countryHint = defaultCountry?.trim().toUpperCase();
+    const parsed = countryHint
+      ? parsePhoneNumberFromString(value, countryHint as CountryCode)
+      : parsePhoneNumberFromString(value);
     const callingCode = parsed?.countryCallingCode ?? /^\+\s*(\d{1,3})/u.exec(value)?.[1];
     const countryCode =
       parsed?.country ?? (callingCode ? COUNTRY_BY_CALLING_CODE[callingCode] : undefined);

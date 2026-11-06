@@ -1,0 +1,38 @@
+.product-picker-card-wrapper {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.product-picker-card-wrapper > article {
+  width: 100%;
+}
+
+.product-picker-card-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.product-picker-card-grid-item {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .product-picker-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .product-picker-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

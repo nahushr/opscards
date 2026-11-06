@@ -178,14 +178,29 @@ export interface OrderLineItemCardData extends RegionFormat {
   id?: string;
   productTitle: string;
   productImageUrl?: string;
+  images?: ProductImage[];
+  category?: string;
   sku?: string;
   variant?: string;
+  color?: string;
+  colorLabel?: string;
   quantity: number;
   unitPrice: number;
   subtotal?: number;
+  originalUnitPrice?: number;
+  unitDiscountAmount?: number;
+  discountAmount?: number;
+  taxAmount?: number;
+  /** Percentage returned by the tax API, including an explicit zero rate. */
+  taxRatePercent?: number;
+  taxLabel?: string;
+  taxPending?: boolean;
+  packagingFee?: number;
   currency?: string;
   amountInMinorUnits?: boolean;
   minorUnits?: number;
   status?: string;
+  availabilityLabel?: string;
+  availableQuantity?: number | null;
   location?: string;
 }

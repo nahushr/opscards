@@ -133,6 +133,95 @@
 .ops-modal__header .MuiIconButton-root { color: #0e7490; border-radius: 8px; }
 .ops-modal__header .MuiIconButton-root:hover { color: #083344; background: #cffafe; }
 
+.ops-modal__tabs {
+  display: flex;
+  min-height: 54px;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 0 22px;
+  border-bottom: 1px solid #e5edf2;
+  background: #f8fafc;
+}
+
+.ops-modal__tab {
+  position: relative;
+  display: inline-flex;
+  min-width: 112px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #62748b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.ops-modal__tab:hover {
+  background: #f0f7f7;
+  color: #087969;
+}
+
+.ops-modal__tab[data-active="true"] {
+  border-bottom-color: #0b8793;
+  background: linear-gradient(180deg, rgb(229 247 245 / 40%), rgb(229 247 245 / 0%));
+  color: #087969;
+}
+
+.ops-modal__tab:focus-visible {
+  z-index: 1;
+  outline: 3px solid rgb(14 165 165 / 28%);
+  outline-offset: -3px;
+}
+
+.ops-modal__tab-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.ops-modal__tab-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ops-modal__tab-count {
+  display: inline-flex;
+  min-width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #eaf1f5;
+  color: #66788c;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.ops-modal__tab[data-active="true"] .ops-modal__tab-count {
+  background: #d5f1ed;
+  color: #087969;
+}
+
+.ops-modal__tab-panel {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
 .ops-modal__body,
 .ops-modal__body.MuiDialogContent-root {
   display: block;
@@ -226,12 +315,25 @@
 .ops-modal-button--primary:hover { background: #22d3ee; }
 .ops-modal-button--danger { border-color: #e11d48; background: #e11d48; color: #fff; }
 .ops-modal-button--danger:hover { border-color: #be123c; background: #be123c; }
+.ops-modal-button--warning { border-color: #d97706; background: #d97706; color: #fff; }
+.ops-modal-button--warning:hover { border-color: #b45309; background: #b45309; }
+.ops-modal-button--variant-outlined { background: #fff; }
+.ops-modal-button--variant-text { border-color: transparent; background: transparent; }
+.ops-modal-button--variant-text:hover { background: #f1f5f9; }
+.ops-modal-button--variant-text.ops-modal-button--danger { color: #e11d48; }
+.ops-modal-button--variant-text.ops-modal-button--warning { color: #d97706; }
 .ops-modal-button__icon { display: inline-flex; align-items: center; }
 .ops-modal__footer button.ops-modal-button { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; }
 .ops-modal__footer button.ops-modal-button--primary { border-color: transparent; background: #06b6d4; color: #083344; }
 .ops-modal__footer button.ops-modal-button--primary:hover { background: #22d3ee; }
 .ops-modal__footer button.ops-modal-button--danger { border-color: #e11d48; background: #e11d48; color: #fff; }
 .ops-modal__footer button.ops-modal-button--danger:hover { border-color: #be123c; background: #be123c; }
+.ops-modal__footer button.ops-modal-button--variant-outlined.ops-modal-button--primary { border-color: #06b6d4; background: #fff; color: #0e7490; }
+.ops-modal__footer button.ops-modal-button--variant-outlined.ops-modal-button--danger { border-color: #e11d48; background: #fff; color: #e11d48; }
+.ops-modal__footer button.ops-modal-button--variant-outlined.ops-modal-button--warning { border-color: #d97706; background: #fff; color: #b45309; }
+.ops-modal__footer button.ops-modal-button--variant-text.ops-modal-button--primary { border-color: transparent; background: transparent; color: #0e7490; }
+.ops-modal__footer button.ops-modal-button--variant-text.ops-modal-button--danger { border-color: transparent; background: transparent; color: #e11d48; }
+.ops-modal__footer button.ops-modal-button--variant-text.ops-modal-button--warning { border-color: transparent; background: transparent; color: #b45309; }
 
 .modal-card {
   box-sizing: border-box;
@@ -414,6 +516,8 @@
   .ops-modal__surface { max-height: calc(100dvh - 20px); }
   .ops-modal__header,
   .ops-modal__header.MuiDialogTitle-root { padding: 14px 18px; }
+  .ops-modal__tabs { gap: 0; padding: 0 10px; }
+  .ops-modal__tab { min-width: max-content; padding: 0 10px; }
   .ops-modal__body,
   .ops-modal__body.MuiDialogContent-root { padding: 18px; }
   .ops-modal__footer,

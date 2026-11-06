@@ -1,0 +1,128 @@
+.settings-panel__usage-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-divider, rgba(224, 224, 224, 1));
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.settings-panel__progress-spaced {
+  margin-top: 12px;
+}
+
+.settings-panel__compact-alert {
+  margin-top: 10px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.settings-panel__meter-heading {
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.settings-panel__meter {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.settings-panel__caption-spaced {
+  margin-top: 6px;
+}
+
+.settings-panel__caption-small {
+  display: block;
+  margin-top: 4px;
+}
+
+.settings-panel__model-list {
+  margin-top: 10px;
+}
+
+.settings-panel__model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 5px;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.settings-panel__small-icon {
+  font-size: 17px;
+}
+
+.settings-panel__wrap-value {
+  overflow-wrap: anywhere;
+}
+
+.settings-panel__setup-guide {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--app-divider, rgba(224, 224, 224, 1));
+  border-radius: 8px;
+  background-color: #f7f9fb;
+}
+
+.settings-panel__setup-copy {
+  min-width: 0;
+}
+
+.settings-panel__description {
+  margin-top: 4px;
+}
+
+.settings-panel__external-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.settings-panel__steps {
+  margin-top: 10px;
+}
+
+.settings-panel__step {
+  display: flex;
+  gap: 10px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid var(--app-divider, rgba(224, 224, 224, 1));
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.settings-panel__step-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #1976d2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-panel__step-copy {
+  min-width: 0;
+}
+
+.settings-panel__step-description {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.settings-panel__step-link {
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.settings-panel__security-note {
+  margin-top: 12px;
+}
+
+.settings-panel__footer {
+  margin-top: 12px;
+}

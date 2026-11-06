@@ -17,5 +17,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/storefront", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }

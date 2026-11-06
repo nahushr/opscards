@@ -82,6 +82,7 @@ export type IconName =
   | "spark"
   | "tag"
   | "trend"
+  | "trash"
   | "user"
   | "weight";
 
@@ -113,6 +114,7 @@ export function Icon({
     spark: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" /><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z" /></>,
     tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1 0-2.8L10.6 3.4H20v9.4Z" /><circle cx="15.5" cy="8.5" r="1" /></>,
     trend: <><path d="m3 17 6-6 4 4 8-9" /><path d="M15 6h6v6" /></>,
+    trash: <><path d="M4 7h16" /><path d="M10 11v6m4-6v6" /><path d="m6 7 1 14h10l1-14" /><path d="M9 7V4h6v3" /></>,
     user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
     weight: <><path d="M6 7h12l2 14H4L6 7Z" /><path d="M9 7a3 3 0 1 1 6 0" /><path d="m12 11 2 3" /></>,
   };

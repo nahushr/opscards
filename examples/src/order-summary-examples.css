@@ -1,0 +1,4 @@
+body { margin: 0; padding: 48px 24px; background: #f7f6f2; }
+.summary-examples { display: grid; gap: 56px; max-width: 1240px; margin: 0 auto; }
+.summary-examples__vertical { max-width: 520px; width: 100%; margin: 0 auto; }
+@media (max-width: 580px) { body { padding: 20px 12px; } }

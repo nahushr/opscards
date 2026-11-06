@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import { Icon } from "./shared";
 import { formatOpsPhoneDisplay } from "../utils/formatters";
 
@@ -22,6 +22,8 @@ export interface AddressCardData {
 export interface AddressCardsProps extends HTMLAttributes<HTMLDivElement> {
   addresses: readonly AddressCardData[];
   emptyText?: string;
+  minCardWidth?: string;
+  maxCardWidth?: string;
 }
 
 const text = (...values: Array<string | undefined>): string[] =>
@@ -31,21 +33,29 @@ const text = (...values: Array<string | undefined>): string[] =>
 export function AddressCards({
   addresses,
   emptyText = "No addresses on file.",
+  minCardWidth = "24rem",
+  maxCardWidth = "38rem",
   className,
+  style,
   ...rootProps
 }: AddressCardsProps) {
   const classes = ["ops-address-cards", className].filter(Boolean).join(" ");
+  const rootStyle = {
+    ...style,
+    "--ops-address-card-min-width": minCardWidth,
+    "--ops-address-card-max-width": maxCardWidth,
+  } as CSSProperties;
 
   if (!addresses.length) {
     return (
-      <div {...rootProps} className={`${classes} ops-address-cards--empty`}>
+      <div {...rootProps} className={`${classes} ops-address-cards--empty`} style={rootStyle}>
         {emptyText}
       </div>
     );
   }
 
   return (
-    <div {...rootProps} className={classes} aria-label="Addresses">
+    <div {...rootProps} className={classes} style={rootStyle} aria-label="Addresses">
       {addresses.map((address, index) => {
         const locality = text(address.city, address.state, address.postalCode).join(", ");
         const key = address.id ?? `${address.type ?? "address"}-${index}`;

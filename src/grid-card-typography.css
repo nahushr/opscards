@@ -35,12 +35,20 @@
 .ops-user-profile-card .ops-user-profile-card__name { font-size: 16px; }
 .ops-user-profile-card .ops-user-profile-card__role { font-size: 14px; }
 
-.ops-inventory-card .ops-inventory-card__address,
-.ops-inventory-card .ops-inventory-card__number span,
-.ops-inventory-card .ops-inventory-card__meta { font-size: 14px; }
-.ops-inventory-card .ops-inventory-card__value { font-size: 17px; }
-.ops-inventory-card .ops-inventory-card__value small { font-size: 14px; }
-.ops-inventory-card .ops-inventory-card__contact-item { font-size: 16px; }
+.ops-card--inventory .ops-inventory-card__address,
+.ops-card--inventory .ops-inventory-card__number span,
+.ops-card--inventory .ops-inventory-card__meta { font-size: 14px; }
+.ops-card--inventory .ops-inventory-card__heading h3 { font-size: 18px; line-height: 1.35; }
+.ops-card--inventory .ops-inventory-card__address { font-size: 14px; line-height: 1.5; }
+.ops-card--inventory .ops-inventory-card__value { font-size: 17px; }
+.ops-card--inventory .ops-inventory-card__value small { font-size: 14px; }
+.ops-card--inventory .ops-inventory-card__contact-item {
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ops-card--inventory .ops-inventory-card__contact-item svg { width: 16px; height: 16px; }
+.ops-card--inventory .ops-inventory-card__phone-flag { font-size: 15px; }
 
 .ops-package-card .ops-package-card__price small,
 .ops-package-card .ops-package-card__dimensions small,
