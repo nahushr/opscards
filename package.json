@@ -72,6 +72,8 @@
     "@mui/material": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
     "@simplishelf/polyform": "*",
+    "@simplishelf/super-data-grid": "*",
+    "@simplishelf/threadcraft": "*",
     "react": ">=18",
     "react-dom": ">=18",
     "react-native": ">=0.74"
@@ -88,6 +90,8 @@
     "@mui/material": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
     "@simplishelf/polyform": "file:../polyform",
+    "@simplishelf/super-data-grid": "file:../SuperDataGrid",
+    "@simplishelf/threadcraft": "file:../ThreadCraft",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.7.0",

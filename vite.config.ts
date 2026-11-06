@@ -37,6 +37,8 @@ export default defineConfig({
           "@mui/material",
           "@mui/x-charts",
           "@simplishelf/polyform",
+          "@simplishelf/super-data-grid",
+          "@simplishelf/threadcraft",
         ].some((name) => id === name || id.startsWith(`${name}/`)),
     },
     cssCodeSplit: false,

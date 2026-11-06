@@ -79,3 +79,4 @@ export const PurchaseOrderFinancialsPanel = ({
 };
 
 export default PurchaseOrderFinancialsPanel;
+

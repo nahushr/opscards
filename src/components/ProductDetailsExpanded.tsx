@@ -185,3 +185,4 @@ export const ProductDetailsExpanded = ({
 };
 
 export default ProductDetailsExpanded;
+

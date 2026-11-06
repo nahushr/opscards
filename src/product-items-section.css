@@ -1,0 +1,56 @@
+.product-items-section {
+  padding: 24px;
+}
+
+.product-items-section__section-title {
+  margin-bottom: 8px;
+}
+
+.product-items-section__divider {
+  margin-bottom: 16px;
+}
+
+.product-items-section__product-list-container {
+  padding: 0;
+  margin-top: 16px;
+}
+
+.product-items-section__empty-state {
+  text-align: center;
+  padding: 64px 0;
+}
+
+.product-items-section__empty-icon {
+  font-size: 64px !important;
+  color: var(--app-text-secondary, rgba(0, 0, 0, 0.38));
+  margin-bottom: 16px;
+}
+
+.product-items-section__product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-items-section__product-list--spaced {
+  display: grid;
+  gap: 14px;
+  margin-top: 0;
+}
+
+.product-items-section__currency-input-adornment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.product-items-section__currency-input-adornment > span {
+  display: inline-flex;
+  align-items: center;
+}

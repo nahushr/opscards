@@ -1,0 +1,49 @@
+.client-addresses-section {
+  padding: 24px 32px;
+  border-radius: 8px;
+  background-color: var(--app-surface, #fff);
+  border: 1px solid var(--app-divider, transparent);
+}
+
+.client-addresses-section__divider {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.client-addresses-section__address-form-grid {
+  padding-top: 8px;
+}
+
+.client-addresses-section__address-card-wrapper {
+  position: relative;
+  height: 100%;
+}
+
+.client-addresses-section__address-card {
+  height: 100%;
+  padding: 24px !important;
+  padding-right: 64px !important;
+}
+
+.client-addresses-section__address-remove {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  background-color: var(--app-surface-elevated, #fff) !important;
+  color: var(--app-text, inherit);
+}
+
+.client-addresses-section__addresses-loading,
+.client-addresses-section__addresses-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100px;
+  padding: 16px;
+  border: 1px dashed var(--app-divider, #dbe3ec);
+  border-radius: 8px;
+  background-color: var(--app-input, #fafbfd);
+  color: var(--app-text-secondary);
+}

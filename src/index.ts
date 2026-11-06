@@ -11,6 +11,10 @@ import "./product-item-card.css";
 import "./product-picker-card.css";
 import "./shipments-panel.css";
 import "./settings-usage-panels.css";
+import "./product-details-gallery.css";
+import "./product-reviews-section.css";
+import "./product-items-section.css";
+import "./client-addresses-section.css";
 export * from "./components/admin-ui";
 export * from "./components/toast";
 
@@ -203,6 +207,32 @@ export { AddressPopoverCard } from "./components/AddressPopoverCard";
 export type { AddressPopoverCardProps } from "./components/AddressPopoverCard";
 export { UserProfileCard } from "./components/UserProfileCard";
 export type { UserProfileCardProps } from "./components/UserProfileCard";
+export { ProductDetailsImageGallery } from "./components/ProductDetailsImageGallery";
+export type { ProductDetailsImageGalleryProps } from "./components/ProductDetailsImageGallery";
+export { ProductReviewsSection } from "./components/ProductReviewsSection";
+export type {
+  ProductReviewItem,
+  ProductReviewPageResult,
+  ProductReviewsSectionProps,
+} from "./components/ProductReviewsSection";
+export { ProductVariantGridDetails } from "./components/ProductVariantGridDetails";
+export type {
+  ProductData as VariantGridProductData,
+  ProductVariantGridDetailsProps,
+  ProductVariantGridInfo,
+} from "./components/ProductVariantGridDetails";
+export { ProductItemsSection } from "./components/ProductItemsSection";
+export type {
+  ProductItemsDeliveryAddress,
+  ProductItemsSectionProps,
+  SelectedShippingResult,
+} from "./components/ProductItemsSection";
+export { ClientAddressesSection } from "./components/ClientAddressesSection";
+export type {
+  ClientAddressFormValues,
+  ClientAddressItem,
+  ClientAddressesSectionProps,
+} from "./components/ClientAddressesSection";
 export { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhone, formatOpsPhoneDisplay } from "./utils/formatters";
 export type { OpsPhoneDisplay } from "./utils/formatters";
 export type {
