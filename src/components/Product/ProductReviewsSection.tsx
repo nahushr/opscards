@@ -49,6 +49,10 @@ export interface ProductReviewsSectionProps {
   publicShareToken?: string;
   isPublic?: boolean;
   className?: string;
+  initialReviews?: any[];
+  reviews?: any[];
+  averageScore?: number;
+  reviewCount?: number;
   onFetchReviews?: (
     productId: number,
     start: number,
@@ -119,8 +123,7 @@ const useLatestGuard = () => {
   const invalidate = useCallback(() => {
     idRef.current += 1;
   }, []);
-  useEffect(() => invalidate, [invalidate]);
-  return { begin, isLatest, invalidate };
+  return useMemo(() => ({ begin, isLatest, invalidate }), [begin, isLatest, invalidate]);
 };
 
 export const ProductReviewsSection = ({
@@ -128,28 +131,45 @@ export const ProductReviewsSection = ({
   publicShareToken,
   isPublic = false,
   className,
+  initialReviews,
+  reviews: reviewsProp,
+  averageScore: _averageScore,
+  reviewCount: _reviewCount,
   onFetchReviews,
   onFetchPublicReviews,
   onAddBusinessReply,
   onAddPublicReview,
 }: ProductReviewsSectionProps): React.JSX.Element => {
-  const [reviews, setReviews] = useState<ProductReviewItem[]>([]);
+  const initialList = useMemo<ProductReviewItem[]>(() => {
+    const raw = initialReviews ?? reviewsProp ?? [];
+    return raw.map((r: any, idx: number) => ({
+      reviewId: r.reviewId ?? idx + 1,
+      authorName: r.authorName ?? r.author ?? "Customer Reviewer",
+      ratings: r.ratings ?? r.rating ?? 5,
+      review: r.review ?? r.comment ?? "",
+      createdAt: r.createdAt ?? new Date().toISOString().split("T")[0],
+      ...r,
+    }));
+  }, [initialReviews, reviewsProp]);
+
+  const [reviews, setReviews] = useState<ProductReviewItem[]>(initialList);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
-  const [totalRootReviews, setTotalRootReviews] = useState(0);
-  const [loadedRootReviewCount, setLoadedRootReviewCount] = useState(0);
+  const [totalRootReviews, setTotalRootReviews] = useState(() => countRootReviews(initialList));
+  const [loadedRootReviewCount, setLoadedRootReviewCount] = useState(() => countRootReviews(initialList));
   const [publicDisplayName, setPublicDisplayName] = useState("");
   const [publicEmail, setPublicEmail] = useState("");
   const fetchGuard = useLatestGuard();
   const submitGuard = useLatestGuard();
 
   const loadReviews = useCallback(async (): Promise<void> => {
+    if (!onFetchReviews && !onFetchPublicReviews) {
+      return;
+    }
+
     const requestId = fetchGuard.begin();
     setLoading(true);
     setError(false);
-    setReviews([]);
-    setTotalRootReviews(0);
-    setLoadedRootReviewCount(0);
 
     if (!productId || (isPublic && !publicShareToken)) {
       if (fetchGuard.isLatest(requestId)) setLoading(false);

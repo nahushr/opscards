@@ -1,22 +1,23 @@
 import { useState } from "react";
 
 export interface CodeBlockProps {
-  code: string;
+  code?: string;
   language?: string;
 }
 
-export function CodeBlock({ code, language = "tsx" }: CodeBlockProps): JSX.Element {
+export function CodeBlock({ code = "", language = "tsx" }: CodeBlockProps): JSX.Element {
   const [copied, setCopied] = useState(false);
+  const safeCode = typeof code === "string" ? code : "// No example code available";
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(safeCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Fallback
       const ta = document.createElement("textarea");
-      ta.value = code;
+      ta.value = safeCode;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand("copy");
@@ -28,7 +29,8 @@ export function CodeBlock({ code, language = "tsx" }: CodeBlockProps): JSX.Eleme
 
   // Simple syntax tokenizer for TSX to highlight imports, keywords, strings, tags
   const renderHighlightedCode = (rawCode: string) => {
-    return rawCode.split("\n").map((line, idx) => {
+    const text = typeof rawCode === "string" ? rawCode : "";
+    return text.split("\n").map((line, idx) => {
       return (
         <div key={idx} className="code-line">
           <span className="line-number">{idx + 1}</span>
@@ -67,9 +69,8 @@ export function CodeBlock({ code, language = "tsx" }: CodeBlockProps): JSX.Eleme
         </button>
       </div>
       <pre className="code-block-pre">
-        <code>{renderHighlightedCode(code)}</code>
+        <code>{renderHighlightedCode(safeCode)}</code>
       </pre>
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { Component, type ErrorInfo, useState } from "react";
 import type { ComponentDoc } from "../types";
 import { CodeBlock } from "./CodeBlock";
 import { PropsTable } from "./PropsTable";
@@ -10,6 +10,51 @@ export interface CardShowcaseProps {
 }
 
 type TabType = "preview" | "code" | "props";
+
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+  fallbackTitle?: string;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+}
+
+class ShowcaseErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error("ShowcaseErrorBoundary caught error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ padding: "16px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", color: "#991b1b" }}>
+          <strong>Error in {this.props.fallbackTitle ?? "component"}:</strong> {this.state.error?.message || "Unknown error"}
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+/**
+ * Isolated component runner so that hook invocations inside `component.render()`
+ * are isolated to this child fiber and never cause hook-count mismatches in CardShowcase
+ * when tabs are toggled.
+ */
+function ComponentPreview({ render }: { render: () => React.ReactNode }) {
+  return <>{render()}</>;
+}
 
 export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<TabType>("preview");
@@ -133,24 +178,30 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
         {activeTab === "preview" && (
           <div className="preview-container">
             <DeviceFrame viewport={viewport} componentName={component.name}>
-              {component.render()}
+              <ShowcaseErrorBoundary fallbackTitle={component.name}>
+                <ComponentPreview render={component.render} />
+              </ShowcaseErrorBoundary>
             </DeviceFrame>
           </div>
         )}
 
         {activeTab === "code" && (
           <div className="code-view-container">
-            <CodeBlock code={component.code} language="tsx" />
+            <ShowcaseErrorBoundary fallbackTitle={`${component.name} Code`}>
+              <CodeBlock code={component.code} language="tsx" />
+            </ShowcaseErrorBoundary>
           </div>
         )}
 
         {activeTab === "props" && (
           <div className="props-view-container">
-            <PropsTable
-              componentName={component.name}
-              props={component.props}
-              dataSchema={component.dataSchema}
-            />
+            <ShowcaseErrorBoundary fallbackTitle={`${component.name} API`}>
+              <PropsTable
+                componentName={component.name}
+                props={component.props}
+                dataSchema={component.dataSchema}
+              />
+            </ShowcaseErrorBoundary>
           </div>
         )}
       </main>

@@ -1124,13 +1124,14 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
  * Returns the documented DataSchemaDoc for any component by name or type,
  * or generates an inferred schema structure if not explicitly defined.
  */
-export function getSchemaForComponent(componentName: string, props: Array<{ name: string; type: string }>): DataSchemaDoc {
+export function getSchemaForComponent(componentName: string, props?: Array<{ name: string; type: string }>): DataSchemaDoc {
   if (COMPONENT_SCHEMAS[componentName]) {
     return COMPONENT_SCHEMAS[componentName];
   }
 
   // Look for a 'data' or 'item' prop
-  const dataProp = props.find((p) => p.name === "data" || p.name === "item" || p.name.endsWith("Data"));
+  const safeProps = Array.isArray(props) ? props : [];
+  const dataProp = safeProps.find((p) => p && (p.name === "data" || p.name === "item" || p.name?.endsWith("Data")));
   const schemaName = dataProp ? dataProp.type : `${componentName}Data`;
 
   if (COMPONENT_SCHEMAS[schemaName]) {

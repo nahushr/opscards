@@ -4,24 +4,35 @@ import { getSchemaForComponent } from "../../data/schemas";
 
 export interface PropsTableProps {
   componentName?: string;
-  props: PropDoc[];
+  props?: PropDoc[];
   dataSchema?: DataSchemaDoc;
 }
 
 export function PropsTable({
   componentName = "Component",
-  props,
+  props = [],
   dataSchema,
 }: PropsTableProps): JSX.Element {
   const [copiedTs, setCopiedTs] = useState(false);
-  const schema = dataSchema ?? getSchemaForComponent(componentName, props);
+  const safeProps = Array.isArray(props) ? props : [];
+  let schema = dataSchema;
+  if (!schema) {
+    try {
+      schema = getSchemaForComponent(componentName, safeProps);
+    } catch (err) {
+      console.warn("Could not load schema for " + componentName, err);
+    }
+  }
 
   const handleCopyTs = (code: string) => {
+    if (!code) return;
     navigator.clipboard.writeText(code).then(() => {
       setCopiedTs(true);
       setTimeout(() => setCopiedTs(false), 2000);
     });
   };
+
+  const schemaFields = Array.isArray(schema?.fields) ? schema!.fields : [];
 
   return (
     <div className="api-doc-container">
@@ -37,7 +48,7 @@ export function PropsTable({
           </p>
         </div>
 
-        {props.length === 0 ? (
+        {safeProps.length === 0 ? (
           <div className="props-empty-state">
             <p>No additional configurable props required for this component.</p>
           </div>
@@ -54,25 +65,25 @@ export function PropsTable({
                 </tr>
               </thead>
               <tbody>
-                {props.map((p) => (
-                  <tr key={p.name}>
+                {safeProps.map((p, idx) => (
+                  <tr key={p?.name || idx}>
                     <td>
-                      <code className="prop-name">{p.name}</code>
+                      <code className="prop-name">{p?.name ?? "prop"}</code>
                     </td>
                     <td>
-                      <code className="prop-type">{p.type}</code>
+                      <code className="prop-type">{p?.type ?? "unknown"}</code>
                     </td>
                     <td>
-                      {p.required ? (
+                      {p?.required ? (
                         <span className="prop-badge required">Required</span>
                       ) : (
                         <span className="prop-badge optional">Optional</span>
                       )}
                     </td>
                     <td>
-                      <span className="prop-default">{p.default ?? "—"}</span>
+                      <span className="prop-default">{p?.default ?? "—"}</span>
                     </td>
-                    <td className="prop-desc">{p.description}</td>
+                    <td className="prop-desc">{p?.description ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -94,42 +105,44 @@ export function PropsTable({
             )}
           </div>
 
-          <div className="props-table-wrapper">
-            <table className="props-table">
-              <thead>
-                <tr>
-                  <th>Field</th>
-                  <th>Type</th>
-                  <th>Required</th>
-                  <th>Default</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {schema.fields.map((f) => (
-                  <tr key={f.name}>
-                    <td>
-                      <code className="prop-name schema-field-name">{f.name}</code>
-                    </td>
-                    <td>
-                      <code className="prop-type">{f.type}</code>
-                    </td>
-                    <td>
-                      {f.required ? (
-                        <span className="prop-badge required">Required</span>
-                      ) : (
-                        <span className="prop-badge optional">Optional</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="prop-default">{f.default ?? "—"}</span>
-                    </td>
-                    <td className="prop-desc">{f.description}</td>
+          {schemaFields.length > 0 && (
+            <div className="props-table-wrapper">
+              <table className="props-table">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Default</th>
+                    <th>Description</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {schemaFields.map((f, idx) => (
+                    <tr key={f?.name || idx}>
+                      <td>
+                        <code className="prop-name schema-field-name">{f?.name ?? "field"}</code>
+                      </td>
+                      <td>
+                        <code className="prop-type">{f?.type ?? "unknown"}</code>
+                      </td>
+                      <td>
+                        {f?.required ? (
+                          <span className="prop-badge required">Required</span>
+                        ) : (
+                          <span className="prop-badge optional">Optional</span>
+                        )}
+                      </td>
+                      <td>
+                        <span className="prop-default">{f?.default ?? "—"}</span>
+                      </td>
+                      <td className="prop-desc">{f?.description ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {/* TypeScript Interface preview */}
           {schema.typescriptInterface && (
@@ -139,7 +152,7 @@ export function PropsTable({
                 <button
                   type="button"
                   className={`copy-code-btn api-ts-copy-btn ${copiedTs ? "copied" : ""}`}
-                  onClick={() => handleCopyTs(schema.typescriptInterface!)}
+                  onClick={() => handleCopyTs(schema!.typescriptInterface!)}
                 >
                   {copiedTs ? "✓ Copied" : "Copy Interface"}
                 </button>
