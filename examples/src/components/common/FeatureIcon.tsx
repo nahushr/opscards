@@ -141,3 +141,4 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({ name, size = 18, class
       return <span>{name}</span>;
   }
 };
+

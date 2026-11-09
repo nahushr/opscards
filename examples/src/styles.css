@@ -702,7 +702,10 @@ body {
 }
 
 .viewport-btn {
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
   background: none;
   border: none;
   border-radius: 5px;
@@ -735,33 +738,426 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #fafafa;
+  background-color: #f8fafc;
   background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
   background-size: 16px 16px;
   overflow-x: auto;
-  min-height: 220px;
+  min-height: 260px;
   border-top: 1px solid #f1f5f9;
 }
 
 @media (max-width: 768px) {
   .preview-container {
-    padding: 20px 12px;
+    padding: 16px 8px;
   }
 }
 
-.preview-viewport {
-  width: 100%;
-  transition: max-width 0.25s ease;
+/* ==========================================================================
+   Mock Rendered Device System (Phone, Tablet, Desktop)
+   ========================================================================== */
+
+.device-wrapper {
   display: flex;
   justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  animation: deviceFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.preview-viewport.viewport-mobile {
+@keyframes deviceFadeIn {
+  from {
+    opacity: 0.7;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- Mobile / Phone Mockup --- */
+
+.device-phone-chassis {
+  position: relative;
+  width: min(390px, 100%);
+  max-width: 390px;
+  height: min(760px, 78vh);
+  min-height: 520px;
+  margin: 12px auto;
+  padding: 10px;
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  border: 3px solid #334155;
+  border-radius: 50px;
+  box-shadow:
+    0 25px 65px -15px rgba(15, 23, 42, 0.35),
+    0 4px 16px rgba(15, 23, 42, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+/* Hardware buttons on phone edge */
+.phone-hw-btn {
+  position: absolute;
+  background-color: #334155;
+  pointer-events: none;
+}
+
+.phone-hw-silent {
+  left: -5px;
+  top: 92px;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px 0 0 2px;
+}
+
+.phone-hw-vol-up {
+  left: -5px;
+  top: 132px;
+  width: 4px;
+  height: 42px;
+  border-radius: 2px 0 0 2px;
+}
+
+.phone-hw-vol-down {
+  left: -5px;
+  top: 184px;
+  width: 4px;
+  height: 42px;
+  border-radius: 2px 0 0 2px;
+}
+
+.phone-hw-power {
+  right: -5px;
+  top: 140px;
+  width: 4px;
+  height: 58px;
+  border-radius: 0 2px 2px 0;
+}
+
+.device-phone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   background-color: #ffffff;
-  border: 1px solid #cbd5e1;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.phone-status-bar {
+  position: relative;
+  z-index: 10;
+  height: 42px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  color: #0f172a;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  user-select: none;
+}
+
+.phone-status-time {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.phone-dynamic-island {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 24px;
+  background-color: #000000;
   border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  gap: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dynamic-island-lens {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #1e293b, #000000);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.dynamic-island-sensor {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #0b1120;
+}
+
+.phone-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f172a;
+}
+
+.phone-battery-pill {
+  width: 22px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-radius: 3.5px;
+  padding: 1px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.phone-battery-pill::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 2.5px;
+  width: 1.5px;
+  height: 4px;
+  background-color: currentColor;
+  border-radius: 0 1px 1px 0;
+}
+
+.phone-battery-juice {
+  width: 80%;
+  height: 100%;
+  background-color: currentColor;
+  border-radius: 1px;
+}
+
+.device-screen-canvas {
+  width: 100%;
+}
+
+.device-screen-canvas--phone {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px 24px 12px;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.phone-home-indicator-wrap {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-top: 1px solid rgba(241, 245, 249, 0.9);
+  user-select: none;
+}
+
+.phone-home-indicator {
+  width: 120px;
+  height: 4.5px;
+  background-color: #0f172a;
+  border-radius: 99px;
+  opacity: 0.65;
+}
+
+/* --- Tablet Mockup (iPad Style) --- */
+
+.device-tablet-chassis {
+  position: relative;
+  width: min(768px, 100%);
+  max-width: 768px;
+  height: min(820px, 80vh);
+  min-height: 560px;
+  margin: 12px auto;
   padding: 16px;
-  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.1);
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  border: 3px solid #334155;
+  border-radius: 36px;
+  box-shadow:
+    0 30px 75px -15px rgba(15, 23, 42, 0.35),
+    0 4px 18px rgba(15, 23, 42, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.tablet-bezel-camera {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #000000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+.device-tablet-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.tablet-status-bar {
+  height: 36px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.tablet-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tablet-status-time {
+  font-weight: 700;
+}
+
+.tablet-status-date {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.tablet-status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tablet-battery-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #475569;
+}
+
+.device-screen-canvas--tablet {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 20px 32px 20px;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.tablet-home-indicator-wrap {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-top: 1px solid rgba(241, 245, 249, 0.9);
+  user-select: none;
+}
+
+.tablet-home-indicator {
+  width: 180px;
+  height: 4.5px;
+  background-color: #0f172a;
+  border-radius: 99px;
+  opacity: 0.55;
+}
+
+/* --- Desktop Mockup --- */
+
+.device-desktop-frame {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+.desktop-browser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--border-light);
+  gap: 14px;
+  user-select: none;
+}
+
+.desktop-window-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.win-dot-close {
+  background-color: #ef4444;
+}
+
+.win-dot-min {
+  background-color: #f59e0b;
+}
+
+.win-dot-max {
+  background-color: #10b981;
+}
+
+.desktop-url-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: #64748b;
+  max-width: 440px;
+  width: 100%;
+}
+
+.desktop-viewport-tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+}
+
+.device-screen-canvas--desktop {
+  padding: 24px 20px;
+  background-color: #ffffff;
+  width: 100%;
 }
 
 .code-view-container,

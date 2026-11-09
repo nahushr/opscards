@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ComponentDoc } from "../types";
 import { CodeBlock } from "./CodeBlock";
 import { PropsTable } from "./PropsTable";
+import { DeviceFrame, type ViewportMode } from "./common/DeviceFrame";
 import { openInSandbox } from "../utils/sandbox";
 
 export interface CardShowcaseProps {
@@ -9,23 +10,10 @@ export interface CardShowcaseProps {
 }
 
 type TabType = "preview" | "code" | "props";
-type ViewportType = "desktop" | "tablet" | "mobile";
 
 export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<TabType>("preview");
-  const [viewport, setViewport] = useState<ViewportType>("desktop");
-
-  const getViewportWidth = (): string => {
-    switch (viewport) {
-      case "mobile":
-        return "380px";
-      case "tablet":
-        return "768px";
-      case "desktop":
-      default:
-        return "100%";
-    }
-  };
+  const [viewport, setViewport] = useState<ViewportMode>("desktop");
 
   return (
     <article className="card-showcase" id={`card-${component.id}`}>
@@ -98,30 +86,43 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
 
           {activeTab === "preview" && (
             <div className="viewport-controls">
-              <span className="viewport-label">Viewport:</span>
+              <span className="viewport-label">Device:</span>
               <button
                 type="button"
                 className={`viewport-btn ${viewport === "desktop" ? "active" : ""}`}
                 onClick={() => setViewport("desktop")}
-                title="Desktop 100%"
+                title="Desktop (100% full width)"
               >
-                Desktop
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                <span>Desktop</span>
               </button>
               <button
                 type="button"
                 className={`viewport-btn ${viewport === "tablet" ? "active" : ""}`}
                 onClick={() => setViewport("tablet")}
-                title="Tablet 768px"
+                title="Tablet Mockup (iPad ~768px)"
               >
-                Tablet
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="4" y="2" width="16" height="20" rx="2.5" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+                <span>Tablet</span>
               </button>
               <button
                 type="button"
                 className={`viewport-btn ${viewport === "mobile" ? "active" : ""}`}
                 onClick={() => setViewport("mobile")}
-                title="Mobile 380px"
+                title="Mobile Mockup (iPhone ~390px)"
               >
-                Mobile
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2.5" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+                <span>Mobile</span>
               </button>
             </div>
           )}
@@ -131,12 +132,9 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
       <main className="card-showcase-body">
         {activeTab === "preview" && (
           <div className="preview-container">
-            <div
-              className={`preview-viewport viewport-${viewport}`}
-              style={{ maxWidth: getViewportWidth() }}
-            >
+            <DeviceFrame viewport={viewport} componentName={component.name}>
               {component.render()}
-            </div>
+            </DeviceFrame>
           </div>
         )}
 
@@ -155,4 +153,3 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
     </article>
   );
 }
-
