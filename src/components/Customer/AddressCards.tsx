@@ -31,7 +31,7 @@ const text = (...values: Array<string | undefined>): string[] =>
 
 /** Read-only address cards for profile and record detail views. */
 export function AddressCards({
-  addresses,
+  addresses = [],
   emptyText = "No addresses on file.",
   minCardWidth = "24rem",
   maxCardWidth = "38rem",
@@ -39,6 +39,7 @@ export function AddressCards({
   style,
   ...rootProps
 }: AddressCardsProps) {
+  const list = addresses ?? [];
   const classes = ["ops-address-cards", className].filter(Boolean).join(" ");
   const rootStyle = {
     ...style,
@@ -46,7 +47,7 @@ export function AddressCards({
     "--ops-address-card-max-width": maxCardWidth,
   } as CSSProperties;
 
-  if (!addresses.length) {
+  if (!list.length) {
     return (
       <div {...rootProps} className={`${classes} ops-address-cards--empty`} style={rootStyle}>
         {emptyText}
@@ -56,7 +57,7 @@ export function AddressCards({
 
   return (
     <div {...rootProps} className={classes} style={rootStyle} aria-label="Addresses">
-      {addresses.map((address, index) => {
+      {list.map((address, index) => {
         const locality = text(address.city, address.state, address.postalCode).join(", ");
         const key = address.id ?? `${address.type ?? "address"}-${index}`;
         const addressType = address.type?.trim() || `Address ${index + 1}`;

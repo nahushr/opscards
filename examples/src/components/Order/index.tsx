@@ -160,15 +160,27 @@ export default function PurchaseOrderProductCardExample() {
             id: 101,
             title: "Thermal Shell Heavyweight Parka",
             brand: "ARC-OPS",
-            price: 245.0,
-            image: "/products/quilted-jacket.jpg",
+            currency: "USD",
             variants: [
-              { id: 201, label: "Medium / Black", sku: "ARC-TS-M-BLK", price: 245.0, inStock: 45 },
-              { id: 202, label: "Large / Black", sku: "ARC-TS-L-BLK", price: 245.0, inStock: 30 },
+              {
+                id: 201,
+                label: "Medium / Black",
+                sku: "ARC-TS-M-BLK",
+                price: 245.0,
+                availableQuantity: 45,
+                images: [{ src: "/products/quilted-jacket.jpg", alt: "Medium Black Parka" }],
+              },
+              {
+                id: 202,
+                label: "Large / Black",
+                sku: "ARC-TS-L-BLK",
+                price: 245.0,
+                availableQuantity: 30,
+                images: [{ src: "/products/quilted-jacket.jpg", alt: "Large Black Parka" }],
+              },
             ],
           }}
-          onAddVariant={() => alert("Added variant")}
-          onRemoveVariant={() => alert("Removed variant")}
+          onAddToOrder={(sel) => alert(`Added variant ${sel.variantId} (qty ${sel.quantity})`)}
         />
       </div>
     ),
@@ -269,12 +281,37 @@ export default function FulfillmentShipmentCardExample() {
     render: function RenderFulfillmentShipmentCard() {
       const [selected, setSelected] = useState<any>(null);
       const shipment = {
-        index: 1,
-        originName: "Central Warehouse IL",
-        originAddress: "1400 Logistics Way, Joliet, IL 60431",
-        couriers: [
-          { courierCompanyId: 1, courierName: "FedEx Ground", courierType: "Ground", rate: 38.5, estimatedDeliveryDays: "2-3 business days" },
-          { courierCompanyId: 2, courierName: "UPS 2nd Day Air", courierType: "Express", rate: 84.0, estimatedDeliveryDays: "2 business days" },
+        pickupLocation: {
+          pickupLocationId: 101,
+          addressNickName: "Central Warehouse IL",
+          address: {
+            streetAddress: "1400 Logistics Way",
+            city: "Joliet",
+            state: "IL",
+            postalCode: "60431",
+            country: "US",
+          },
+        },
+        totalWeightKgs: 4.5,
+        totalQuantity: 12,
+        products: [],
+        packagesUsed: [],
+        packagingCost: 4.5,
+        availableCouriers: [
+          {
+            courierCompanyId: 1,
+            courierName: "FedEx Ground",
+            courierType: "Ground",
+            rate: 38.5,
+            estimatedDeliveryDays: "2-3 business days",
+          },
+          {
+            courierCompanyId: 2,
+            courierName: "UPS 2nd Day Air",
+            courierType: "Express",
+            rate: 84.0,
+            estimatedDeliveryDays: "2 business days",
+          },
         ],
       };
       return (
@@ -329,6 +366,34 @@ export default function FulfillmentPlannerDialogExample() {
 }`,
     render: function RenderFulfillmentPlannerDialog() {
       const [open, setOpen] = useState(false);
+      const plan = {
+        success: true,
+        totalPackagingCost: 6.5,
+        shipments: [
+          {
+            pickupLocation: {
+              pickupLocationId: 1,
+              addressNickName: "Main Depot",
+              address: {
+                streetAddress: "100 Logistics Way",
+                city: "Chicago",
+                state: "IL",
+                postalCode: "60601",
+                country: "US",
+              },
+            },
+            totalWeightKgs: 3.2,
+            totalQuantity: 10,
+            products: [],
+            packagesUsed: [],
+            packagingCost: 6.5,
+            availableCouriers: [
+              { courierCompanyId: 1, courierName: "DHL Express", courierType: "Express", rate: 45.0, estimatedDeliveryDays: "1-2 days" },
+              { courierCompanyId: 2, courierName: "FedEx Ground", courierType: "Ground", rate: 22.0, estimatedDeliveryDays: "3-5 days" },
+            ],
+          },
+        ],
+      };
       return (
         <div style={{ padding: "16px" }}>
           <button
@@ -346,7 +411,10 @@ export default function FulfillmentPlannerDialogExample() {
               alert("Shipments confirmed!");
               setOpen(false);
             }}
-            shipments={[]}
+            plan={plan as any}
+            products={[{ productId: 101, title: "Thermal Parka", quantity: 10 }]}
+            destination={{ streetAddress: "500 Main St", city: "New York", state: "NY", postalCode: "10001", country: "US" }}
+            loadInventory={async () => []}
             currency="USD"
           />
         </div>
@@ -404,10 +472,12 @@ export default function StorefrontCartItemCardExample() {
         <div style={{ maxWidth: 420 }}>
           <StorefrontCartItemCard
             item={{ ...sampleStorefrontCartItem, quantity: qty }}
-            onChangeQuantity={(delta) => setQty(Math.max(1, qty + delta))}
+            variantMeta={["Midnight Black / XL", "Insulated"]}
+            unitPriceLabel="$245.00"
+            lineTotalLabel={`$${(245 * qty).toFixed(2)}`}
+            pending={false}
+            onSelectProduct={() => alert("Selected product")}
             onRemove={() => alert("Item removed from cart")}
-            PressableComponent={StorefrontPressable}
-            styles={{}}
           />
         </div>
       );

@@ -63,6 +63,9 @@ export interface PurchaseOrderLineItemData extends ProductDetailsExpandedItem {
   title?: string;
   productTitle?: string;
   sku?: string;
+  variantLabel?: string;
+  mainImageUrl?: string;
+  productImageUrl?: string;
   quantity: number;
   pricePerUnit: number;
   currency?: string;
@@ -81,6 +84,7 @@ export interface ProductItemCardProps {
   disabled?: boolean;
   onToggleExpand?: () => void;
   onRemove?: () => void;
+  onQuantityChange?: (quantity: number) => void;
   onUpdateProduct?: (
     productId: number,
     productVariantId: number | undefined,
@@ -145,6 +149,7 @@ export const ProductItemCard = ({
   disabled = false,
   onToggleExpand,
   onRemove,
+  onQuantityChange,
   onUpdateProduct,
   taxAmount,
   taxRatePercent,
@@ -174,13 +179,21 @@ export const ProductItemCard = ({
     item.product?.variants?.find(
       (candidate) => candidate.productVariantId === item.productVariantId,
     );
-  const variant = selectedVariant?.sizeLabel;
+  const variant = selectedVariant?.sizeLabel ?? item.variantLabel;
   const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
-  const canEdit = !isView && !disabled && Boolean(onUpdateProduct);
+  const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
     totalAvailableStock != null && totalAvailableStock >= 1
       ? totalAvailableStock
       : null;
+
+  const images = item.images?.length
+    ? item.images.map((img) => ({ src: img.url, alt: img.label }))
+    : item.product?.images?.map((img) => ({ src: img.url, alt: img.label })) ??
+      (item.mainImageUrl || item.productImageUrl
+        ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? "Product" }]
+        : []);
+  const productImageUrl = item.mainImageUrl ?? item.productImageUrl ?? images[0]?.src;
 
   const parsePriceDraft = (value: string): number | null => {
     const normalized = value.replace(/,/g, "").trim();
@@ -242,6 +255,7 @@ export const ProductItemCard = ({
       constrainedQuantity,
       item.pricePerUnit,
     );
+    onQuantityChange?.(constrainedQuantity);
   };
 
   return (
@@ -250,6 +264,8 @@ export const ProductItemCard = ({
         data={{
           id: testId,
           productTitle: item.productTitle ?? item.title ?? item.product?.title ?? `Product #${item.productId}`,
+          productImageUrl,
+          images: images.length ? images : undefined,
           variant: variant ? `Variant: ${variant}` : undefined,
           sku: item.sku ?? item.variant?.sku,
           unitPrice: item.pricePerUnit,

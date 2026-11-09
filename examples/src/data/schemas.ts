@@ -1151,3 +1151,4 @@ export function getSchemaForComponent(componentName: string, props: Array<{ name
     ],
   };
 }
+

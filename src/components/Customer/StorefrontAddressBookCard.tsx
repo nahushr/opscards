@@ -21,46 +21,58 @@ export type StorefrontAddressBookCardData = {
 
 export type StorefrontAddressBookCardProps = {
   address: StorefrontAddressBookCardData;
-  typeLabel: string;
-  typeIcon: string;
-  addressLines: string[];
+  typeLabel?: string;
+  typeIcon?: string;
+  addressLines?: string[];
   emailHref?: string | null;
   emailLabel?: string | null;
   phoneHref?: string | null;
   phoneLabel?: string | null;
-  busy: boolean;
-  actionsDisabled: boolean;
-  onOpenContact: (href: string) => void;
-  onEdit: () => void;
-  onMakePrimary: () => void;
-  onRemove: () => void;
+  busy?: boolean;
+  actionsDisabled?: boolean;
+  onOpenContact?: (href: string) => void;
+  onEdit?: () => void;
+  onMakePrimary?: () => void;
+  onRemove?: () => void;
+  onSelect?: () => void;
+  PressableComponent?: any;
+  styles?: any;
 };
 
 /** Saved address card with Tailwind surfaces and PolyForm action controls. */
 export const StorefrontAddressBookCard = ({
   address,
-  typeLabel,
-  typeIcon,
+  typeLabel = "Shipping Address",
+  typeIcon = "⌂",
   addressLines,
   emailHref,
   emailLabel,
   phoneHref,
   phoneLabel,
-  busy,
-  actionsDisabled,
-  onOpenContact,
-  onEdit,
-  onMakePrimary,
-  onRemove,
+  busy = false,
+  actionsDisabled = false,
+  onOpenContact = () => {},
+  onEdit = () => {},
+  onMakePrimary = () => {},
+  onRemove = () => {},
 }: StorefrontAddressBookCardProps): React.JSX.Element => {
-  const isPrimary = Boolean(address.isPrimary);
+  const addr = (address as any) ?? {};
+  const isPrimary = Boolean(addr.isPrimary ?? addr.isDefault);
+  const lines: string[] = addressLines?.length
+    ? addressLines
+    : [
+        addr.streetAddress ?? addr.address1,
+        addr.streetAddress2 ?? addr.address2,
+        [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", "),
+        addr.country,
+      ].filter(Boolean);
 
   return (
     <StorefrontCard
       className={`!overflow-visible !rounded-[1.75rem] !border !border-slate-200/80 !bg-white !shadow-sm transition duration-200 hover:!shadow-lg dark:!border-slate-700 dark:!bg-slate-900 h-full min-w-0 w-full border-l-4 sm:max-w-[49%] sm:flex-grow sm:basis-[48%] ${
         isPrimary ? "!border-l-storefront-accent" : "!border-l-slate-200 dark:!border-l-slate-700"
       }`}
-      testID={`address-card-${address.addressId}`}
+      testID={`address-card-${addr.addressId ?? addr.id ?? "default"}`}
     >
       <View className="flex h-full min-w-0 flex-col gap-5 p-5 sm:p-6">
       <View className="flex-row items-start justify-between gap-3">
@@ -88,9 +100,9 @@ export const StorefrontAddressBookCard = ({
       </View>
 
       <View className="min-h-24 gap-1">
-        {addressLines.map((line, index) => (
+        {lines.map((line, index) => (
           <Text
-            key={`${address.addressId}-line-${index}`}
+            key={`${addr.addressId ?? addr.id ?? "addr"}-line-${index}`}
             className={`text-sm leading-6 ${
               index === 0
                 ? "font-semibold text-slate-900 dark:text-white"

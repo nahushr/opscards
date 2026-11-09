@@ -41,11 +41,12 @@ export const ToastItem: React.FC<ToastItemProps> = ({
   closeOnClick = true,
   pauseOnHover = true,
 }) => {
-  const { id, content, type, options, visible } = toast;
-  const autoClose = options.autoClose ?? 5000;
-  const isHideProgressBar = options.hideProgressBar ?? hideProgressBar;
-  const isCloseOnClick = options.closeOnClick ?? closeOnClick;
-  const isPauseOnHover = options.pauseOnHover ?? pauseOnHover;
+  const { id = "toast-default", content = "", type = "info", options, visible = true } = toast ?? {};
+  const opts = options ?? {};
+  const autoClose = opts.autoClose ?? 5000;
+  const isHideProgressBar = opts.hideProgressBar ?? hideProgressBar;
+  const isCloseOnClick = opts.closeOnClick ?? closeOnClick;
+  const isPauseOnHover = opts.pauseOnHover ?? pauseOnHover;
 
   const [progress, setProgress] = useState(100);
   const [isPaused, setIsPaused] = useState(false);
@@ -131,9 +132,9 @@ export const ToastItem: React.FC<ToastItemProps> = ({
   return (
     <div
       role="alert"
-      data-test-id={options.dataTestId || `toast-item-${id}`}
+      data-test-id={opts.dataTestId || `toast-item-${id}`}
       data-toast-type={type}
-      className={`ops-toast-item tw-pointer-events-auto tw-relative tw-overflow-hidden tw-rounded-xl tw-shadow-xl tw-border tw-transition-all tw-duration-300 pointer-events-auto relative overflow-hidden rounded-xl shadow-xl border transition-all duration-300 ${currentTypeClass} ${options.className ?? ""}`}
+      className={`ops-toast-item tw-pointer-events-auto tw-relative tw-overflow-hidden tw-rounded-xl tw-shadow-xl tw-border tw-transition-all tw-duration-300 pointer-events-auto relative overflow-hidden rounded-xl shadow-xl border transition-all duration-300 ${currentTypeClass} ${opts.className ?? ""}`}
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -10px, 0) scale(0.95)",
@@ -146,7 +147,7 @@ export const ToastItem: React.FC<ToastItemProps> = ({
       <Alert
         severity={severity}
         variant="filled"
-        icon={options.icon !== undefined ? options.icon : undefined}
+        icon={opts.icon !== undefined ? opts.icon : undefined}
         action={
           <IconButton
             size="small"
@@ -181,7 +182,7 @@ export const ToastItem: React.FC<ToastItemProps> = ({
           },
         }}
       >
-        {content}
+        {content || (toast as any)?.message}
       </Alert>
 
       {/* Tailwind CSS progress countdown bar */}

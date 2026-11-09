@@ -99,7 +99,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
   const [showAllRates, setShowAllRates] = useState(false);
   const [metadataTab, setMetadataTab] = useState<"overview" | "raw">("overview");
   const availableCouriers = useMemo(
-    () => [...shipment.availableCouriers].filter(courier => Number.isFinite(courier.rate) && courier.rate >= 0)
+    () => [...(shipment.availableCouriers ?? [])].filter(courier => Number.isFinite(courier.rate) && courier.rate >= 0)
       .sort((first, second) => first.rate - second.rate),
     [shipment.availableCouriers],
   );

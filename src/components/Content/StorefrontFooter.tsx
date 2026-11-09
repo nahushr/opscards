@@ -1,28 +1,28 @@
 import type React from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, Pressable as RNPressable, Text, View } from "react-native";
 import type { BrandingResponse, StorefrontStyles } from "../../types/storefront";
 import { HOST_SUFFIX, safeMailtoUrl } from "../../utils/storefront";
 
 export type StorefrontFooterVisualProps = {
-  styles: StorefrontStyles;
-  PressableComponent: React.ComponentType<any>;
-  branding: BrandingResponse | null;
-  domain: string;
-  isLocalDevelopment: boolean;
-  onClearDomainCache: () => void;
-  onOpenAuth: () => void;
+  styles?: StorefrontStyles;
+  PressableComponent?: React.ComponentType<any>;
+  branding?: BrandingResponse | null;
+  domain?: string;
+  isLocalDevelopment?: boolean;
+  onClearDomainCache?: () => void;
+  onOpenAuth?: () => void;
 };
 
 export const StorefrontFooterVisual = ({
-  styles,
+  styles = {} as any,
   PressableComponent,
   branding,
-  domain,
-  isLocalDevelopment,
-  onClearDomainCache,
-  onOpenAuth,
+  domain = "store.example.com",
+  isLocalDevelopment = false,
+  onClearDomainCache = () => {},
+  onOpenAuth = () => {},
 }: StorefrontFooterVisualProps): React.JSX.Element => {
-  const Pressable = PressableComponent;
+  const Pressable = PressableComponent || RNPressable;
   const storeName = branding?.clientName || domain.replace(HOST_SUFFIX, "");
   const supportEmailUrl = safeMailtoUrl(branding?.supportEmail);
   const supportEmail = branding?.supportEmail?.trim() || "support@example.com";

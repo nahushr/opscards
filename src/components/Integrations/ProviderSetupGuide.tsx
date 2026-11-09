@@ -26,9 +26,9 @@ export interface ProviderSetupGuideProps {
   description: string;
   dashboardLabel: string;
   dashboardUrl: string;
-  steps: ProviderSetupStep[];
-  requiredFields: string[];
-  securityNote: string;
+  steps?: ProviderSetupStep[];
+  requiredFields?: string[];
+  securityNote?: string;
   footer?: ReactNode;
   logo?: ReactNode;
 }
@@ -38,9 +38,9 @@ export const ProviderSetupGuide = ({
   description,
   dashboardLabel,
   dashboardUrl,
-  steps,
-  requiredFields,
-  securityNote,
+  steps = [],
+  requiredFields = [],
+  securityNote = "",
   footer,
   logo,
 }: ProviderSetupGuideProps): JSX.Element => (

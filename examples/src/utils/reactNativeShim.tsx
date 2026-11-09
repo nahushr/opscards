@@ -14,6 +14,12 @@ function flattenStyle(style: any): Record<string, any> {
 function cleanDomProps(props: Record<string, any>) {
   const {
     numberOfLines,
+    adjustsFontSizeToFit,
+    minimumFontScale,
+    allowFontScaling,
+    resizeMode,
+    cardSurface,
+    iconButton,
     accessibilityLabel,
     accessibilityRole,
     accessibilityState,

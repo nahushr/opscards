@@ -146,7 +146,7 @@ const keyOf = (line: { productId: number; productVariantId?: number }): string =
   `${line.productId}:${line.productVariantId ?? "legacy"}`;
 const cheapestSelections = <C extends FulfillmentCourier>(plan: FulfillmentPlan<C> | null): Map<number, C> =>
   new Map((plan?.shipments ?? []).flatMap((shipment, index) => {
-    const courier = [...shipment.availableCouriers].filter(option => Number.isFinite(option.rate) && option.rate >= 0)
+    const courier = [...(shipment?.availableCouriers ?? [])].filter(option => Number.isFinite(option.rate) && option.rate >= 0)
       .sort((a, b) => a.rate - b.rate)[0];
     return courier ? [[index, courier] as const] : [];
   }));
@@ -193,13 +193,13 @@ export function FulfillmentPlannerDialog<C extends FulfillmentCourier>({
   }).format(amount);
   const allocatedOrigins = new Set(Object.values(allocations)
     .flatMap(values => Object.entries(values).filter(([, quantity]) => quantity > 0).map(([id]) => Number(id))));
-  const fullyAllocated = products.length > 0 && products.every(product =>
+  const fullyAllocated = (products?.length ?? 0) > 0 && products.every(product =>
     Object.values(allocations[keyOf(product)] ?? {}).reduce((sum, quantity) => sum + quantity, 0) === product.quantity);
   const allBoxesChosen = [...allocatedOrigins].every(id => Object.values(boxes[id] ?? {}).some(count => count > 0));
   const shipping = [...activeSelections.values()].reduce((sum, courier) => sum + courier.rate, 0);
   const shipments = activePlan?.shipments ?? [];
   const hasCompletePlan = Boolean(activePlan?.success && activePlan.allCouriersAvailable !== false
-    && shipments.length > 0 && shipments.every(shipment => shipment.availableCouriers.length > 0));
+    && shipments.length > 0 && shipments.every(shipment => (shipment.availableCouriers?.length ?? 0) > 0));
   const hasCompleteSelection = hasCompletePlan
     && shipments.every((_, index) => activeSelections.has(index));
   const canConfirm = hasCompleteSelection;

@@ -59,15 +59,17 @@ function VariantPhoto({
   title,
   galleryTrigger,
 }: {
-  images: ProductImage[];
+  images?: ProductImage[];
   title: string;
   galleryTrigger?: ReactNode;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const image = images[activeIndex];
+  const list = images ?? [];
+  const image = list[activeIndex];
 
   const move = (direction: -1 | 1) => {
-    setActiveIndex((current) => (current + direction + images.length) % images.length);
+    if (!list.length) return;
+    setActiveIndex((current) => (current + direction + list.length) % list.length);
   };
 
   return (
@@ -81,7 +83,7 @@ function VariantPhoto({
           <span aria-hidden="true">◇</span>
         </div>
       )}
-      {!galleryTrigger && images.length > 1 && (
+      {!galleryTrigger && list.length > 1 && (
         <>
           <button
             type="button"
@@ -102,7 +104,7 @@ function VariantPhoto({
             ›
           </button>
           <div className="ops-po-product-card__photo-dots" aria-live="polite">
-            {images.map((photo, index) => (
+            {list.map((photo, index) => (
               <button
                 type="button"
                 key={`${photo.src}-${index}`}

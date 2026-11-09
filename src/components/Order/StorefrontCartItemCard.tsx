@@ -43,7 +43,7 @@ export const StorefrontCartItemCard = ({
   item,
   imageUrl,
   images = [],
-  variantMeta,
+  variantMeta = [],
   category,
   color,
   colorLabel,
@@ -169,7 +169,7 @@ export const StorefrontCartItemCard = ({
                 {[
                   sizeLabel ? `Size: ${sizeLabel}` : "",
                   colorLabel ? `Variant: ${colorLabel}` : "",
-                  ...variantMeta
+                  ...(variantMeta ?? [])
                     .filter((value) => !/^sku\s*:/i.test(value) && !/^size\s*:/i.test(value))
                     .map((value) => value.replace(/^variant\s*:/i, "")),
                 ]

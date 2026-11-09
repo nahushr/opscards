@@ -7,6 +7,8 @@ export interface PermissionCardProps extends HTMLAttributes<HTMLDivElement> {
   name: string;
   /** Optional explanation shown below the name. */
   description?: string;
+  /** Whether this permission is currently granted/enabled. */
+  enabled?: boolean;
   /** Override the code badge styling. */
   codeClassName?: string;
   /** Override the text container styling. */
@@ -25,6 +27,7 @@ export function PermissionCard({
   code,
   name,
   description,
+  enabled,
   className,
   codeClassName,
   contentClassName,
@@ -47,6 +50,14 @@ export function PermissionCard({
           </span>
         ) : null}
       </div>
+      {enabled != null && (
+        <span
+          className={`ops-pill ops-pill--${enabled ? "green" : "red"}`}
+          style={{ marginLeft: "auto", flexShrink: 0 }}
+        >
+          {enabled ? "Active" : "Disabled"}
+        </span>
+      )}
     </div>
   );
 }

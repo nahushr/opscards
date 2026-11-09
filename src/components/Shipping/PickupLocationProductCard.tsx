@@ -51,7 +51,10 @@ export interface ProductMappingItem {
 }
 
 export interface PickupLocationProductCardProps {
-  mapping: ProductMappingItem;
+  mapping?: ProductMappingItem;
+  product?: any;
+  locationName?: string;
+  data?: any;
 }
 
 const getConditionLabel = (condition?: string): string => {
@@ -94,8 +97,25 @@ const getConditionColor = (
 
 export const PickupLocationProductCard = ({
   mapping,
+  product,
+  data,
 }: PickupLocationProductCardProps): JSX.Element => {
-  const { productId, quantity, pricePerUnit, productDetails } = mapping;
+  const item: ProductMappingItem = mapping ?? (product ? {
+    productId: product.id ?? product.productId ?? 1,
+    quantity: product.stockAtLocation ?? product.quantity ?? 1,
+    pricePerUnit: product.price ?? product.pricePerUnit ?? 0,
+    productDetails: {
+      title: product.title,
+      upc: product.sku ?? product.upc,
+      brand: product.brand,
+      condition: product.condition ?? "NEW",
+      price: product.price ?? product.pricePerUnit,
+      currency: product.currency,
+      images: product.images ?? (product.image ? [{ url: product.image, label: product.title ?? "Product" }] : []),
+    },
+  } : ((data as ProductMappingItem) ?? { productId: 1, quantity: 1 }));
+
+  const { productId = 1, quantity = 0, pricePerUnit = 0, productDetails } = item;
 
   const getFinalPrice = (): {
     original: number;

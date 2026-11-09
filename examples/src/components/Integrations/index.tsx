@@ -182,6 +182,12 @@ export default function ProviderSetupGuideExample() {
     render: () => (
       <div style={{ maxWidth: 480 }}>
         <ProviderSetupGuide
+          provider="Stripe Connect"
+          description="Follow the steps below to connect your merchant account."
+          dashboardLabel="Open Stripe Dashboard"
+          dashboardUrl="https://dashboard.stripe.com"
+          requiredFields={["Publishable Key", "Secret Key", "Webhook Secret"]}
+          securityNote="API credentials are encrypted with AES-256 before storage."
           steps={[
             { title: "Create API Key", description: "Generate a restricted key in the merchant dashboard." },
             { title: "Configure Webhooks", description: "Register the endpoint URL for order status updates." },

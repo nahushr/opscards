@@ -93,10 +93,14 @@ export const CardBrandIcon = ({
   brand,
   compact = false,
 }: {
-  brand: CardBrand;
+  brand: CardBrand | string;
   compact?: boolean;
 }): React.JSX.Element => {
-  const colors = BRAND_COLORS[brand] || BRAND_COLORS.OTHER;
+  const normalizedKey = (typeof brand === "string" ? brand.toUpperCase() : "OTHER") as CardBrand;
+  const safeBrand = CARD_BRAND_LABELS[normalizedKey] ? normalizedKey : "OTHER";
+  const colors = BRAND_COLORS[safeBrand] || BRAND_COLORS.OTHER;
+  const label = CARD_BRAND_LABELS[safeBrand] || "Card";
+
   return (
     <View
       style={[
@@ -104,7 +108,7 @@ export const CardBrandIcon = ({
         compact && cardStyles.brandBadgeCompact,
         { backgroundColor: colors.accent },
       ]}
-      accessibilityLabel={`${CARD_BRAND_LABELS[brand]} card`}
+      accessibilityLabel={`${label} card`}
     >
       <Text
         style={[
@@ -113,9 +117,9 @@ export const CardBrandIcon = ({
           { color: colors.backgroundColor },
         ]}
       >
-        {brand === "MASTERCARD"
+        {safeBrand === "MASTERCARD"
           ? "◉ ◉"
-          : CARD_BRAND_LABELS[brand].toUpperCase()}
+          : label.toUpperCase()}
       </Text>
     </View>
   );

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Pressable as RNPressable,
   ScrollView,
   Text,
   View,
@@ -70,7 +71,7 @@ function getVariantOptionLabel(variant: ProductVariant): string {
 }
 
 const ProductCardComponent = ({
-  styles,
+  styles = {} as any,
   PressableComponent,
   product,
   favourite,
@@ -83,7 +84,7 @@ const ProductCardComponent = ({
   onRemoveFromCart,
   onSelect,
 }: ProductCardVisualProps): React.JSX.Element => {
-  const Pressable = PressableComponent;
+  const Pressable = PressableComponent || RNPressable;
   const variants = useMemo(
     () => getActiveProductVariants(product),
     [product.variants],

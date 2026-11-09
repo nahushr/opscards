@@ -9,7 +9,9 @@ export interface SheetIngestIdPopoverProps {
   /** Short label shown on the trigger chip. */
   label: string;
   /** IDs displayed in the popup. */
-  values: readonly (string | number)[];
+  values?: readonly (string | number)[];
+  /** Single ID shorthand. */
+  id?: string | number;
   /** Accessible label for the trigger. */
   ariaLabel?: string;
 }
@@ -18,10 +20,12 @@ export interface SheetIngestIdPopoverProps {
 export const SheetIngestIdPopover = ({
   label,
   values,
+  id,
   ariaLabel,
 }: SheetIngestIdPopoverProps): React.JSX.Element => {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const ids = values.map(String).map((id) => id.trim()).filter(Boolean);
+  const rawValues = values ?? (id != null ? [id] : []);
+  const ids = rawValues.map(String).map((v) => v.trim()).filter(Boolean);
   const open = Boolean(anchorEl);
 
   return (

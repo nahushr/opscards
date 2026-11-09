@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type React from "react";
-import { Image, Text, View } from "react-native";
+import { Image, Pressable as RNPressable, Text, View } from "react-native";
 import type { PressableProps } from "react-native";
 import {
   type BrandingResponse,
@@ -36,25 +36,25 @@ export type StorefrontHeaderVisualProps = {
 };
 
 export const StorefrontHeaderVisual = ({
-  styles,
+  styles = {} as any,
   PressableComponent,
   branding,
-  domain,
+  domain = "store.example.com",
   panel,
   currentPage = "catalog",
-  favouriteCount,
-  cartCount,
-  showOrders,
-  session,
-  onNavigate,
-  onTogglePanel,
-  onSignOut,
-  onOpenAuth,
+  favouriteCount = 0,
+  cartCount = 0,
+  showOrders = false,
+  session = null,
+  onNavigate = () => {},
+  onTogglePanel = () => {},
+  onSignOut = () => {},
+  onOpenAuth = () => {},
   themeMode = "system",
   showThemeToggle = false,
-  onToggleTheme,
+  onToggleTheme = () => {},
 }: StorefrontHeaderVisualProps): React.JSX.Element => {
-  const Pressable = PressableComponent as any;
+  const Pressable = (PressableComponent || RNPressable) as any;
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const logoUrl =
     safeInlineImageUrl(branding?.logoUrl) ?? safeRemoteUrl(branding?.logoUrl);

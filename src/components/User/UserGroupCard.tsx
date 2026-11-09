@@ -9,6 +9,10 @@ export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
   icon?: ReactNode;
   /** Optional metadata, such as a formatted creation date. */
   metadata?: ReactNode;
+  /** Optional count of group members. */
+  memberCount?: number;
+  /** Optional count of assigned permissions. */
+  permissionsCount?: number;
   /** Override the icon tile styling. */
   iconClassName?: string;
   /** Override the name styling. */
@@ -28,6 +32,8 @@ export function UserGroupCard({
   description,
   icon,
   metadata,
+  memberCount,
+  permissionsCount,
   className,
   iconClassName,
   nameClassName,
@@ -35,6 +41,17 @@ export function UserGroupCard({
   metadataClassName,
   ...rootProps
 }: UserGroupCardProps) {
+  const metaContent = metadata ?? (
+    (memberCount != null || permissionsCount != null) ? (
+      <span style={{ fontSize: "12px", color: "var(--ops-muted, #64748b)" }}>
+        {[
+          memberCount != null ? `${memberCount} members` : null,
+          permissionsCount != null ? `${permissionsCount} permissions` : null,
+        ].filter(Boolean).join(" · ")}
+      </span>
+    ) : null
+  );
+
   return (
     <article {...rootProps} className={joinClasses("ops-user-group-card", className)}>
       <div className="ops-user-group-card__heading">
@@ -50,9 +67,9 @@ export function UserGroupCard({
           {description}
         </p>
       ) : null}
-      {metadata != null ? (
+      {metaContent != null ? (
         <div className={joinClasses("ops-user-group-card__metadata", metadataClassName)}>
-          {metadata}
+          {metaContent}
         </div>
       ) : null}
     </article>
