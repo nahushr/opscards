@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { HorizontalOrderSummaryCard, VerticalOrderSummaryCard, type OrderSummaryCardProps } from "@simplishelf/opscards";
-import CurrencyNumberInput from "@polyform/components/form-input/CurrencyNumberInput";
-import { PolyFormActionButton } from "@polyform/components/form/PolyFormCards";
+import {
+  HorizontalOrderSummaryCard,
+  VerticalOrderSummaryCard,
+  CurrencyNumberInput,
+  PolyFormActionButton,
+  type OrderSummaryCardProps,
+} from "@simplishelf/opscards";
 import "./order-summary-examples.css";
 
 const money = (amount: number): string => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);

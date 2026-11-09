@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "@simplishelf/opscards": "file:..",
+    "lz-string": "^1.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/lz-string": "^1.3.34",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.7.0",

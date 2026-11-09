@@ -1,0 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --ops-card-title-size: 17px;
+  --ops-card-subtitle-size: 13px;
+  --ops-card-body-size: 14px;
+  --ops-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ops-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--ops-font-sans);
+  --font-mono: var(--ops-font-mono);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--ops-font-sans);
+}
+
+code,
+kbd,
+samp,
+pre,
+[data-font-family="mono"],
+.font-mono {
+  font-family: var(--ops-font-mono);
+}
+
+@import "./cards.module.scss";
+@import "./core.module.scss";
+@import "./products.module.scss";
+@import "./orders.module.scss";
+@import "./shipping.module.scss";
+@import "./payments.module.scss";
+@import "./customer.module.scss";
+@import "./user.module.scss";
+@import "./metrics.module.scss";
+@import "./content.module.scss";
+@import "./dialogs.module.scss";
+@import "./grid.module.scss";
+@import "./integrations.module.scss";
+@import "./chat.module.scss";
+

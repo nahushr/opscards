@@ -1,0 +1,158 @@
+import { useState } from "react";
+import type { ComponentDoc } from "../types";
+import { CodeBlock } from "./CodeBlock";
+import { PropsTable } from "./PropsTable";
+import { openInSandbox } from "../utils/sandbox";
+
+export interface CardShowcaseProps {
+  component: ComponentDoc;
+}
+
+type TabType = "preview" | "code" | "props";
+type ViewportType = "desktop" | "tablet" | "mobile";
+
+export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
+  const [activeTab, setActiveTab] = useState<TabType>("preview");
+  const [viewport, setViewport] = useState<ViewportType>("desktop");
+
+  const getViewportWidth = (): string => {
+    switch (viewport) {
+      case "mobile":
+        return "380px";
+      case "tablet":
+        return "768px";
+      case "desktop":
+      default:
+        return "100%";
+    }
+  };
+
+  return (
+    <article className="card-showcase" id={`card-${component.id}`}>
+      <header className="card-showcase-header">
+        <div className="card-showcase-title-row">
+          <div className="title-with-pill">
+            <h3 className="card-title">{component.name}</h3>
+            <span className="category-pill">{component.category}</span>
+            <span className="status-pill ready">Plug & Play</span>
+          </div>
+          <div className="card-actions-quick">
+            <button
+              type="button"
+              className="sandbox-btn"
+              onClick={() => openInSandbox(component.name, component.code)}
+              title="Open full interactive workspace in CodeSandbox / StackBlitz"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              <span>Open in Sandbox</span>
+            </button>
+          </div>
+        </div>
+        <p className="card-description">{component.description}</p>
+
+        {/* Tab & Viewport Toolbar */}
+        <div className="card-toolbar">
+          <div className="card-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "preview"}
+              className={`tab-btn ${activeTab === "preview" ? "active" : ""}`}
+              onClick={() => setActiveTab("preview")}
+            >
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+              </svg>
+              <span>Live Preview</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "code"}
+              className={`tab-btn ${activeTab === "code" ? "active" : ""}`}
+              onClick={() => setActiveTab("code")}
+            >
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+              </svg>
+              <span>React Code</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "props"}
+              className={`tab-btn ${activeTab === "props" ? "active" : ""}`}
+              onClick={() => setActiveTab("props")}
+            >
+              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+              </svg>
+              <span>Props API ({component.props.length})</span>
+            </button>
+          </div>
+
+          {activeTab === "preview" && (
+            <div className="viewport-controls">
+              <span className="viewport-label">Viewport:</span>
+              <button
+                type="button"
+                className={`viewport-btn ${viewport === "desktop" ? "active" : ""}`}
+                onClick={() => setViewport("desktop")}
+                title="Desktop 100%"
+              >
+                Desktop
+              </button>
+              <button
+                type="button"
+                className={`viewport-btn ${viewport === "tablet" ? "active" : ""}`}
+                onClick={() => setViewport("tablet")}
+                title="Tablet 768px"
+              >
+                Tablet
+              </button>
+              <button
+                type="button"
+                className={`viewport-btn ${viewport === "mobile" ? "active" : ""}`}
+                onClick={() => setViewport("mobile")}
+                title="Mobile 380px"
+              >
+                Mobile
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="card-showcase-body">
+        {activeTab === "preview" && (
+          <div className="preview-container">
+            <div
+              className={`preview-viewport viewport-${viewport}`}
+              style={{ maxWidth: getViewportWidth() }}
+            >
+              {component.render()}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "code" && (
+          <div className="code-view-container">
+            <CodeBlock code={component.code} language="tsx" />
+          </div>
+        )}
+
+        {activeTab === "props" && (
+          <div className="props-view-container">
+            <PropsTable props={component.props} />
+          </div>
+        )}
+      </main>
+    </article>
+  );
+}
+

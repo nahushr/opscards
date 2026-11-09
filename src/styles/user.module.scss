@@ -1,0 +1,187 @@
+@forward "./core.module.scss";
+
+/* --- Merged from storefront-identity.css --- */
+.ops-storefront-guidance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  /* Keep the address/catalog cards visually attached to the identity fields. */
+  margin-top: 0;
+}
+
+.ops-storefront-guidance__card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 132px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  color: var(--app-text, #172033);
+  background: var(--app-surface, #fff);
+  border: 1px solid var(--app-divider, #dce6eb);
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgb(15 52 64 / 5%);
+}
+
+.ops-storefront-guidance__domain {
+  background: color-mix(in srgb, var(--app-primary, #0e7490) 5%, var(--app-surface, #fff));
+  border-color: color-mix(in srgb, var(--app-primary, #0e7490) 18%, var(--app-divider, #dce6eb));
+}
+
+.ops-storefront-guidance__catalog {
+  align-items: flex-start;
+  background: color-mix(in srgb, var(--app-surface, #fff) 94%, var(--app-primary, #0e7490));
+}
+
+.ops-storefront-guidance__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  color: var(--app-primary, #0e7490);
+  background: color-mix(in srgb, var(--app-primary, #0e7490) 11%, var(--app-surface, #fff));
+  border: 1px solid color-mix(in srgb, var(--app-primary, #0e7490) 17%, var(--app-divider, #dce6eb));
+  border-radius: 12px;
+}
+
+.ops-storefront-guidance__icon--catalog {
+  color: #16845e;
+  background: color-mix(in srgb, #16845e 10%, var(--app-surface, #fff));
+  border-color: color-mix(in srgb, #16845e 17%, var(--app-divider, #dce6eb));
+}
+
+.ops-storefront-guidance__icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.ops-storefront-guidance__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ops-storefront-guidance__eyebrow {
+  color: var(--app-text-muted, #64748b);
+  font: 700 10px/1.4 var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.ops-storefront-guidance__title {
+  margin: 3px 0 0;
+  color: var(--app-text, #172033);
+  font: 700 15px/1.35 var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+  letter-spacing: -.015em;
+}
+
+.ops-storefront-guidance__domain-value {
+  max-width: 100%;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--app-primary, #0e7490);
+  font: 700 18px/1.35 var(--ops-font-mono, ui-monospace, monospace);
+}
+
+.ops-storefront-guidance__description {
+  max-width: 52ch;
+  margin: 7px 0 0;
+  color: var(--app-text-secondary, #64748b);
+  font: 400 13px/1.55 var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+.ops-storefront-guidance__status {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  color: #52677a;
+  background: color-mix(in srgb, var(--app-surface, #fff) 82%, var(--app-primary, #0e7490));
+  border: 1px solid var(--app-divider, #dce6eb);
+  border-radius: 999px;
+  font: 600 11px/1.35 var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+.ops-storefront-guidance__status--available {
+  color: #18764e;
+  background: #eaf7ef;
+  border-color: #ccebd8;
+}
+
+.ops-storefront-guidance__status--error {
+  color: #a74343;
+  background: #fff0ef;
+  border-color: #f3d1ce;
+}
+
+.ops-storefront-guidance__status--checking {
+  color: #386a8a;
+}
+
+.ops-storefront-guidance__spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ops-storefront-spin 700ms linear infinite;
+}
+
+.ops-storefront-guidance__live-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 5px 8px;
+  color: #19744f;
+  background: #eaf7ef;
+  border: 1px solid #ccebd8;
+  border-radius: 999px;
+  font: 700 10px/1 var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+
+.ops-storefront-guidance__live-mark span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(25 116 79 / 10%);
+}
+
+@keyframes ops-storefront-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .ops-storefront-guidance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-storefront-guidance__spinner {
+    animation-duration: 1.4s;
+  }
+}
+
+html[data-app-theme="dark"] .ops-storefront-guidance__card {
+  color: var(--app-text, #f8fafc);
+  border-color: var(--app-divider, rgb(148 163 184 / 24%));
+}
+
+html[data-app-theme="dark"] .ops-storefront-guidance__title {
+  color: var(--app-text, #f8fafc);
+}
+

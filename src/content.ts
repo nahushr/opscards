@@ -1,24 +1,24 @@
-import "./styles.css";
+import "./styles/index.scss";
 
-export { OpsContentCard } from "./components/OpsContentCard";
-export type { OpsContentCardProps } from "./components/OpsContentCard";
+export { OpsContentCard } from "./components/Content/OpsContentCard";
+export type { OpsContentCardProps } from "./components/Content/OpsContentCard";
 export {
   OpsCollectionPage,
   OpsCollectionPageHeader,
   OpsCollectionState,
   OpsResourceCard,
   OpsResourceGrid,
-} from "./components/OpsCollectionPage";
+} from "./components/Content/OpsCollectionPage";
 export type {
   OpsCollectionPageHeaderProps,
   OpsCollectionPageProps,
   OpsCollectionStateProps,
   OpsResourceCardProps,
   OpsResourceGridProps,
-} from "./components/OpsCollectionPage";
-export { OpsEmailPreview } from "./components/OpsEmailPreview";
-export type { OpsEmailPreviewProps } from "./components/OpsEmailPreview";
-export { OpsPill } from "./components/OpsPill";
-export type { OpsPillProps } from "./components/OpsPill";
-export { OpsTokenList } from "./components/OpsTokenList";
-export type { OpsTokenListProps } from "./components/OpsTokenList";
+} from "./components/Content/OpsCollectionPage";
+export { OpsEmailPreview } from "./components/Content/OpsEmailPreview";
+export type { OpsEmailPreviewProps } from "./components/Content/OpsEmailPreview";
+export { OpsPill } from "./components/Content/OpsPill";
+export type { OpsPillProps } from "./components/Content/OpsPill";
+export { OpsTokenList } from "./components/Content/OpsTokenList";
+export type { OpsTokenListProps } from "./components/Content/OpsTokenList";

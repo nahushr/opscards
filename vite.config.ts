@@ -2,21 +2,17 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
-const polyformSource = fileURLToPath(new URL("../polyform/src", import.meta.url));
+const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
+  root: rootDir,
   plugins: [react()],
-  resolve: {
-    alias: {
-      "@polyform": polyformSource,
-    },
-  },
   build: {
     lib: {
       entry: {
         index: "src/index.ts",
         content: "src/content.ts",
-        storefront: "src/storefront/index.ts",
+        storefront: "src/types/storefront.ts",
       },
       name: "OpsCards",
       formats: ["es", "cjs"],
@@ -37,9 +33,6 @@ export default defineConfig({
           "@mui/material",
           "@mui/icons-material",
           "@mui/x-charts",
-          "@simplishelf/polyform",
-          "@simplishelf/super-data-grid",
-          "@simplishelf/threadcraft",
         ].some((name) => id === name || id.startsWith(`${name}/`)),
     },
     cssCodeSplit: false,
