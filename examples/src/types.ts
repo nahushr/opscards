@@ -8,6 +8,21 @@ export interface PropDoc {
   description: string;
 }
 
+export interface DataFieldDoc {
+  name: string;
+  type: string;
+  required: boolean;
+  default?: string;
+  description: string;
+}
+
+export interface DataSchemaDoc {
+  name: string;
+  description?: string;
+  typescriptInterface?: string;
+  fields: DataFieldDoc[];
+}
+
 export interface ComponentDoc {
   id: string;
   name: string;
@@ -16,6 +31,7 @@ export interface ComponentDoc {
   tags?: string[];
   code: string;
   props: PropDoc[];
+  dataSchema?: DataSchemaDoc;
   render: () => ReactNode;
 }
 
@@ -27,4 +43,3 @@ export interface FeatureGroup {
   description: string;
   components: ComponentDoc[];
 }
-

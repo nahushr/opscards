@@ -1,55 +1,156 @@
-import type { PropDoc } from "../types";
+import React, { useState } from "react";
+import type { PropDoc, DataSchemaDoc } from "../types";
+import { getSchemaForComponent } from "../data/schemas";
 
 export interface PropsTableProps {
+  componentName?: string;
   props: PropDoc[];
+  dataSchema?: DataSchemaDoc;
 }
 
-export function PropsTable({ props }: PropsTableProps): JSX.Element {
-  if (!props || props.length === 0) {
-    return (
-      <div className="props-empty-state">
-        <p>No configurable props required for this component.</p>
-      </div>
-    );
-  }
+export function PropsTable({
+  componentName = "Component",
+  props,
+  dataSchema,
+}: PropsTableProps): JSX.Element {
+  const [copiedTs, setCopiedTs] = useState(false);
+  const schema = dataSchema ?? getSchemaForComponent(componentName, props);
+
+  const handleCopyTs = (code: string) => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopiedTs(true);
+      setTimeout(() => setCopiedTs(false), 2000);
+    });
+  };
 
   return (
-    <div className="props-table-wrapper">
-      <table className="props-table">
-        <thead>
-          <tr>
-            <th>Property</th>
-            <th>Type</th>
-            <th>Required</th>
-            <th>Default</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.map((p) => (
-            <tr key={p.name}>
-              <td>
-                <code className="prop-name">{p.name}</code>
-              </td>
-              <td>
-                <code className="prop-type">{p.type}</code>
-              </td>
-              <td>
-                {p.required ? (
-                  <span className="prop-badge required">Required</span>
-                ) : (
-                  <span className="prop-badge optional">Optional</span>
-                )}
-              </td>
-              <td>
-                <span className="prop-default">{p.default ?? "—"}</span>
-              </td>
-              <td className="prop-desc">{p.description}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="api-doc-container">
+      {/* 1. Component React Props Section */}
+      <section className="api-section">
+        <div className="api-section-header">
+          <div className="api-section-title-wrap">
+            <span className="api-badge props-badge">Component Props</span>
+            <h4 className="api-section-title">&lt;{componentName} /&gt;</h4>
+          </div>
+          <p className="api-section-subtitle">
+            Direct React element attributes, event callbacks, and presentation flags.
+          </p>
+        </div>
+
+        {props.length === 0 ? (
+          <div className="props-empty-state">
+            <p>No additional configurable props required for this component.</p>
+          </div>
+        ) : (
+          <div className="props-table-wrapper">
+            <table className="props-table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Type</th>
+                  <th>Required</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {props.map((p) => (
+                  <tr key={p.name}>
+                    <td>
+                      <code className="prop-name">{p.name}</code>
+                    </td>
+                    <td>
+                      <code className="prop-type">{p.type}</code>
+                    </td>
+                    <td>
+                      {p.required ? (
+                        <span className="prop-badge required">Required</span>
+                      ) : (
+                        <span className="prop-badge optional">Optional</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className="prop-default">{p.default ?? "—"}</span>
+                    </td>
+                    <td className="prop-desc">{p.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* 2. Expected Data Structure Schema Section */}
+      {schema && (
+        <section className="api-section api-section--schema">
+          <div className="api-section-header">
+            <div className="api-section-title-wrap">
+              <span className="api-badge schema-badge">Expected Data Schema</span>
+              <h4 className="api-section-title">{schema.name}</h4>
+            </div>
+            {schema.description && (
+              <p className="api-schema-description">{schema.description}</p>
+            )}
+          </div>
+
+          <div className="props-table-wrapper">
+            <table className="props-table">
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Required</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {schema.fields.map((f) => (
+                  <tr key={f.name}>
+                    <td>
+                      <code className="prop-name schema-field-name">{f.name}</code>
+                    </td>
+                    <td>
+                      <code className="prop-type">{f.type}</code>
+                    </td>
+                    <td>
+                      {f.required ? (
+                        <span className="prop-badge required">Required</span>
+                      ) : (
+                        <span className="prop-badge optional">Optional</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className="prop-default">{f.default ?? "—"}</span>
+                    </td>
+                    <td className="prop-desc">{f.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* TypeScript Interface preview */}
+          {schema.typescriptInterface && (
+            <div className="api-typescript-preview">
+              <div className="api-ts-header">
+                <span className="api-ts-label">TypeScript Interface Definition</span>
+                <button
+                  type="button"
+                  className={`copy-code-btn api-ts-copy-btn ${copiedTs ? "copied" : ""}`}
+                  onClick={() => handleCopyTs(schema.typescriptInterface!)}
+                >
+                  {copiedTs ? "✓ Copied" : "Copy Interface"}
+                </button>
+              </div>
+              <pre className="api-ts-code">
+                <code>{schema.typescriptInterface}</code>
+              </pre>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
-

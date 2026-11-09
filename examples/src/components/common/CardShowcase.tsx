@@ -80,7 +80,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
               <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
               </svg>
-              <span>Props API ({component.props.length})</span>
+              <span>API</span>
             </button>
           </div>
 
@@ -146,7 +146,11 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
 
         {activeTab === "props" && (
           <div className="props-view-container">
-            <PropsTable props={component.props} />
+            <PropsTable
+              componentName={component.name}
+              props={component.props}
+              dataSchema={component.dataSchema}
+            />
           </div>
         )}
       </main>
