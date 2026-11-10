@@ -270,3 +270,4 @@ export function renderHighlightedCode(rawCode: string = ""): JSX.Element[] {
     );
   });
 }
+

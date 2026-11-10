@@ -92,25 +92,23 @@ body {
   gap: 12px;
 }
 
-.brand-badge-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: #0f172a;
-  display: flex;
+.brand-logo-link {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+  text-decoration: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.brand-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #0f172a;
+.brand-logo-link:hover {
+  opacity: 0.88;
+  transform: translateY(-0.5px);
+}
+
+.opscards-logo-img {
+  height: 38px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-subtitle {

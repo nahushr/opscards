@@ -38,17 +38,22 @@ export default function App(): JSX.Element {
       {/* Top Navbar */}
       <header className="app-navbar">
         <div className="navbar-brand-section">
-          <div className="brand-badge-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-          </div>
-          <div className="brand-text">
-            <h1 className="brand-title">OpsCards</h1>
-            <span className="brand-subtitle">Commercial UI Feature Registry</span>
-          </div>
+          <a
+            href="#"
+            className="brand-logo-link"
+            title="OpsCards — Useful data. Ready to go."
+            onClick={(e) => {
+              e.preventDefault();
+              setSearchQuery("");
+            }}
+          >
+            <img
+              src="/opscards-logo.svg"
+              alt="OpsCards Logo"
+              className="opscards-logo-img"
+              height="36"
+            />
+          </a>
           <span className="version-pill">v0.2.6</span>
         </div>
 
