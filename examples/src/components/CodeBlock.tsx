@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { renderHighlightedCode } from "../utils/syntaxHighlighter";
 
 export interface CodeBlockProps {
   code?: string;
@@ -25,19 +26,6 @@ export function CodeBlock({ code = "", language = "tsx" }: CodeBlockProps): JSX.
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
-  };
-
-  // Simple syntax tokenizer for TSX to highlight imports, keywords, strings, tags
-  const renderHighlightedCode = (rawCode: string) => {
-    const text = typeof rawCode === "string" ? rawCode : "";
-    return text.split("\n").map((line, idx) => {
-      return (
-        <div key={idx} className="code-line">
-          <span className="line-number">{idx + 1}</span>
-          <span className="line-content">{line}</span>
-        </div>
-      );
-    });
   };
 
   return (

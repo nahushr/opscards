@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { PropDoc, DataSchemaDoc } from "../types";
 import { getSchemaForComponent } from "../data/schemas";
+import { renderHighlightedCode } from "../utils/syntaxHighlighter";
 
 export interface PropsTableProps {
   componentName?: string;
@@ -157,8 +158,8 @@ export function PropsTable({
                   {copiedTs ? "✓ Copied" : "Copy Interface"}
                 </button>
               </div>
-              <pre className="api-ts-code">
-                <code>{schema.typescriptInterface}</code>
+              <pre className="code-block-pre">
+                <code>{renderHighlightedCode(schema.typescriptInterface)}</code>
               </pre>
             </div>
           )}

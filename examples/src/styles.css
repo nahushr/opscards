@@ -1168,7 +1168,7 @@ body {
 }
 
 /* ==========================================================================
-   CodeBlock Component
+   CodeBlock Component & Syntax Highlighting
    ========================================================================== */
 
 .code-block-container {
@@ -1190,9 +1190,13 @@ body {
 .code-language-tag {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #94a3b8;
+  background-color: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
+  border-radius: 4px;
 }
 
 .copy-code-btn {
@@ -1225,25 +1229,111 @@ body {
   margin: 0;
   padding: 18px 24px;
   overflow-x: auto;
-  font-family: var(--font-mono);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 12.5px;
-  line-height: 1.6;
+  line-height: 1.65;
+  background-color: #0f172a;
 }
 
 .code-line {
   display: flex;
+  min-height: 21px;
+}
+
+.code-line:hover {
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
 .line-number {
-  width: 32px;
+  width: 36px;
   color: #475569;
   user-select: none;
   font-size: 11px;
+  text-align: right;
+  padding-right: 16px;
+  flex-shrink: 0;
 }
 
 .line-content {
   flex: 1;
   white-space: pre;
+}
+
+/* Syntax Token Colors (VS Code / GitHub Modern Color-Coded Palette) */
+.token-keyword {
+  color: #c586c0; /* Purple/magenta: import, from, export, default, return, as */
+  font-weight: 600;
+}
+
+.token-declaration {
+  color: #569cd6; /* Light blue: const, let, var, function, class */
+  font-weight: 600;
+}
+
+.token-component {
+  color: #4ec9b0; /* Mint/teal: React components like ProductCard, ProductItemCard */
+  font-weight: 600;
+}
+
+.token-tag {
+  color: #569cd6; /* Blue: HTML elements like div, span, button */
+  font-weight: 500;
+}
+
+.token-tag-bracket {
+  color: #808080; /* Neutral gray: <, >, </, /> */
+}
+
+.token-attr-name {
+  color: #9cdcfe; /* Sky blue: JSX attributes like data=, onClick=, className= */
+}
+
+.token-property {
+  color: #9cdcfe; /* Sky blue: object properties like title:, price:, brand: */
+}
+
+.token-string {
+  color: #ce9178; /* Warm peach/terracotta: "...", '...', `...` */
+}
+
+.token-number {
+  color: #b5cea8; /* Pale sage green: 101, 245.0, 15 */
+}
+
+.token-constant {
+  color: #569cd6; /* Blue: true, false, null, undefined */
+  font-weight: 500;
+}
+
+.token-hook {
+  color: #dcdcaa; /* Sunshine yellow: useState, useEffect, useMemo */
+  font-weight: 500;
+}
+
+.token-function {
+  color: #dcdcaa; /* Warm yellow: function calls like alert(), console.log() */
+}
+
+.token-type {
+  color: #4ec9b0; /* Mint/teal: string, number, boolean, ProductCardData */
+  font-weight: 500;
+}
+
+.token-comment {
+  color: #6a9955; /* Muted forest green: //, /* */
+  font-style: italic;
+}
+
+.token-operator {
+  color: #d4d4d4; /* Clean light gray: =, =>, +, -, : */
+}
+
+.token-punctuation {
+  color: #d4d4d4; /* Clean light gray: {, }, (, ), [, ], ;, , */
+}
+
+.token-plain {
+  color: #e2e8f0; /* Default readable crisp text */
 }
 
 /* ==========================================================================
