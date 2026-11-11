@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import {
   forwardRef,
   useEffect,
@@ -213,7 +214,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
                 {subtitle != null && <p className={subtitleClassName}>{subtitle}</p>}
               </div>
               {onClose && !hideCloseButton && (
-                <button
+                <OpsPressable
                   type="button"
                   className={joinClasses("ops-modal__close", closeButtonClassName)}
                   aria-label={closeButtonLabel}
@@ -221,7 +222,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
                   onClick={(event) => onClose(event, "closeButtonClick")}
                 >
                   <span aria-hidden="true">×</span>
-                </button>
+                </OpsPressable>
               )}
             </OpsModalHeader>
           )}

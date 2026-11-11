@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import { useId, useState, type KeyboardEvent, type MouseEventHandler, type ReactNode } from "react";
 import {
   OpsModal,
@@ -127,7 +128,7 @@ export function OpsModalDialog({
           {tabs.map((tab, index) => {
             const selected = tab.id === selectedTab?.id;
             return (
-              <button
+              <OpsPressable
                 key={tab.id}
                 type="button"
                 id={`${tabsId}-tab-${index}`}
@@ -154,7 +155,7 @@ export function OpsModalDialog({
                     {tab.count}
                   </span>
                 )}
-              </button>
+              </OpsPressable>
             );
           })}
         </div>

@@ -1,11 +1,18 @@
-import { memo, type ReactNode } from "react";
-import { PurchaseOrderProductCard } from "../Order/PurchaseOrderProductCard";
-import type {
-  PurchaseOrderProductSelection,
-  PurchaseOrderProductVariant,
-} from "../Order/PurchaseOrderProductCard";
+import { memo, useState, type ChangeEvent, type FocusEvent, type HTMLAttributes, type ReactNode } from "react";
+import type { ProductImage, RegionFormat } from "../../types";
+import {
+  CurrencyNumberInput,
+  OpsPressable,
+  SelectInput,
+  TextFieldInput,
+} from "../Primitives";
+import type { CurrencyNumberInputProps } from "../Primitives";
+import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
+import { ProductImageGallery } from "./ProductImageGallery";
 
-export interface ProductPickerVariant {
+type ProductPickerCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
+
+export interface ProductPickerVariant extends RegionFormat {
   productVariantId: number;
   sku?: string;
   sizeLabel?: string;
@@ -16,6 +23,10 @@ export interface ProductPickerVariant {
   discount?: number;
   isDiscountPercent?: boolean;
   currency?: string;
+  currencyCountryCode?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  currencyOptions?: ProductPickerCurrencyOptions;
   images?: Record<string, string>;
   model?: string;
   weightKgs?: number;
@@ -26,7 +37,7 @@ export interface ProductPickerVariant {
   pickupLocations?: Array<{ availableStock?: number }>;
 }
 
-export interface ProductPickerProduct {
+export interface ProductPickerProduct extends RegionFormat {
   productId: number;
   title: string;
   sku?: string;
@@ -36,6 +47,10 @@ export interface ProductPickerProduct {
   discount?: number;
   isDiscountPercent?: boolean;
   currency?: string;
+  currencyCountryCode?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  currencyOptions?: ProductPickerCurrencyOptions;
   model?: string;
   weightKgs?: number;
   length?: number;
@@ -78,11 +93,18 @@ const VARIANT_IMAGE_FIELDS: Array<[string, string]> = [
   ["additional3", "Additional 3"],
 ];
 
-const getVariantImages = (variant: ProductPickerVariant) =>
-  VARIANT_IMAGE_FIELDS.flatMap(([key, label]) => {
-    const url = variant.images?.[key];
-    return url ? [{ src: url, alt: label }] : [];
+const getVariantImages = (
+  variant: ProductPickerVariant,
+  productImages: ProductPickerProduct["images"],
+): ProductImage[] => {
+  const variantImages = VARIANT_IMAGE_FIELDS.flatMap(([key, label]) => {
+    const src = variant.images?.[key];
+    return src ? [{ src, alt: label }] : [];
   });
+  return variantImages.length
+    ? variantImages
+    : (productImages ?? []).map((image) => ({ src: image.url, alt: image.label }));
+};
 
 const getVariantStock = (variant: ProductPickerVariant): number | null => {
   if (variant.availableQuantity != null) return variant.availableQuantity;
@@ -107,95 +129,358 @@ const getDimensions = (
   return `${length} × ${breadth} × ${height} cm`;
 };
 
-const getConditionLabel = (condition?: string): string => {
-  if (!condition) return "Unknown";
+const getConditionLabel = (condition?: string): string | undefined => {
+  if (!condition) return undefined;
   switch (condition.toUpperCase()) {
-    case "NEW":
-      return "New";
-    case "LIKE_NEW":
-      return "Like New";
-    case "REFURBISHED":
-      return "Refurbished";
-    case "USED":
-      return "Used";
-    case "FOR_PARTS":
-      return "For Parts";
+    case "NEW": return "New";
+    case "LIKE_NEW": return "Like New";
+    case "REFURBISHED": return "Refurbished";
+    case "USED": return "Used";
+    case "FOR_PARTS": return "For Parts";
     default:
       return condition.charAt(0).toUpperCase() + condition.slice(1).toLowerCase().replace(/_/g, " ");
   }
 };
 
+const getDiscountedPrice = (price: number, discount?: number, isPercent?: boolean): number => {
+  const discountAmount = Math.max(0, discount ?? 0) * (isPercent ? price / 100 : 1);
+  return Math.max(0, price - discountAmount);
+};
+
+const getCountryFlag = (countryCode?: string): string | undefined => {
+  const normalizedCode = countryCode?.trim().toUpperCase();
+  if (!normalizedCode || !/^[A-Z]{2}$/.test(normalizedCode)) return undefined;
+  return [...normalizedCode]
+    .map((character) => String.fromCodePoint(127397 + (character.charCodeAt(0) ?? 0)))
+    .join("");
+};
+
+const getCurrencySymbol = (currency: string, locale: string): string => {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value ?? currency;
+  } catch {
+    return currency;
+  }
+};
+
+const parsePrice = (value: string): number | undefined => {
+  const normalized = value.replace(/,/g, "").trim();
+  if (!normalized || normalized.endsWith(".")) return undefined;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
 export const ProductPickerCard = ({
   product,
-  selectedProductLines,
+  selectedProductLines = [],
   onAdd,
   renderImage,
-}: ProductPickerCardProps): JSX.Element => {
-  const variants = (product.variants ?? [])
-    .filter((variant) => !variant.isDeleted)
-    .map((variant) => ({
-      id: variant.productVariantId,
-      label: getVariantSizingLabel(variant),
-      sku: variant.sku,
-      availableQuantity: getVariantStock(variant),
-      price: variant.price ?? product.price ?? 0,
-      discount: variant.discount ?? product.discount,
-      discountIsPercent: variant.isDiscountPercent ?? product.isDiscountPercent,
-      currency: variant.currency ?? product.currency ?? "USD",
-      images: getVariantImages(variant),
-      model: variant.model ?? product.model,
-      weightKgs: variant.weightKgs ?? product.weightKgs,
-      dimensions: getDimensions(
-        variant.length ?? product.length,
-        variant.breadth ?? product.breadth,
-        variant.height ?? product.height,
-      ),
-    }));
+}: ProductPickerCardProps): JSX.Element | null => {
+  const variants = (product.variants ?? []).filter((variant) => !variant.isDeleted);
+  const selectedVariantIds = selectedProductLines
+    .filter((line) => line.productId === product.productId)
+    .flatMap((line) => line.productVariantId == null ? [] : [line.productVariantId]);
+  const isAdded = (variantId: number): boolean => selectedVariantIds.includes(variantId);
+  const firstAvailableVariant = variants.find((variant) => !isAdded(variant.productVariantId));
 
-  const selectedVariantIds =
-    selectedProductLines
-      ?.filter((line) => line.productId === product.productId)
-      .flatMap((line) =>
-        line.productVariantId == null ? [] : [line.productVariantId],
-      ) ?? [];
+  const [selectedVariantId, setSelectedVariantId] = useState(() =>
+    String(firstAvailableVariant?.productVariantId ?? variants[0]?.productVariantId ?? ""),
+  );
+  const selectedVariant = variants.find(
+    (variant) => String(variant.productVariantId) === selectedVariantId,
+  ) ?? firstAvailableVariant ?? variants[0];
+  const [quantity, setQuantity] = useState(1);
+  const [quantityDraft, setQuantityDraft] = useState("1");
+  const [priceDraft, setPriceDraft] = useState(() => {
+    if (!selectedVariant) return "0";
+    const price = selectedVariant.price ?? product.price ?? 0;
+    return String(getDiscountedPrice(
+      price,
+      selectedVariant.discount ?? product.discount,
+      selectedVariant.isDiscountPercent ?? product.isDiscountPercent,
+    ));
+  });
 
-  const handleAddToOrder = (selection: PurchaseOrderProductSelection): void => {
-    onAdd(
-      product.productId,
-      Number(selection.variantId),
-      selection.quantity,
-      selection.unitPrice,
+  if (!selectedVariant) return null;
+
+  const currency = selectedVariant.currency ?? product.currency ?? "USD";
+  const locale = selectedVariant.locale ?? product.locale ?? "en-US";
+  const originalPrice = selectedVariant.price ?? product.price ?? 0;
+  const discount = selectedVariant.discount ?? product.discount;
+  const discountIsPercent = selectedVariant.isDiscountPercent ?? product.isDiscountPercent;
+  const listedPrice = getDiscountedPrice(originalPrice, discount, discountIsPercent);
+  const parsedPrice = parsePrice(priceDraft);
+  const safePrice = Math.min(originalPrice, Math.max(0, parsedPrice ?? listedPrice));
+  const savings = Math.max(0, originalPrice - listedPrice);
+  const maxQuantity = getVariantStock(selectedVariant);
+  const alreadyAdded = isAdded(selectedVariant.productVariantId);
+  const outOfStock = maxQuantity != null && maxQuantity <= 0;
+  const stockUnavailable = maxQuantity == null;
+  const currencyCountryCode = selectedVariant.currencyCountryCode ?? product.currencyCountryCode;
+  const suppliedCurrencyOptions = selectedVariant.currencyOptions ?? product.currencyOptions;
+  const countryFlag = getCountryFlag(currencyCountryCode);
+  const matchedCurrency = suppliedCurrencyOptions?.find((option) => option.value === currency);
+  const currencyOptions = countryFlag
+    ? [{
+        value: currency,
+        label: matchedCurrency?.label ?? currency,
+        code: matchedCurrency?.code ?? currency,
+        symbol: matchedCurrency?.symbol ?? getCurrencySymbol(currency, locale),
+        name: matchedCurrency?.name ?? currency,
+        flag: countryFlag,
+      }, ...(suppliedCurrencyOptions ?? []).filter((option) => option.value !== currency)]
+    : suppliedCurrencyOptions;
+  const model = selectedVariant.model ?? product.model;
+  const weight = selectedVariant.weightKgs ?? product.weightKgs;
+  const dimensions = getDimensions(
+    selectedVariant.length ?? product.length,
+    selectedVariant.breadth ?? product.breadth,
+    selectedVariant.height ?? product.height,
+  );
+  const availability = outOfStock
+    ? "Out of stock"
+    : maxQuantity == null
+      ? "Stock unavailable"
+      : `${formatOpsNumber(maxQuantity, locale)} available`;
+  const leftMetadata = [
+    { label: "SKU", value: selectedVariant.sku || product.sku || String(product.productId), className: "ops-po-product-card__meta-item--sku" },
+    ...(model ? [{ label: "Model", value: model, className: "" }] : []),
+    ...(dimensions ? [{ label: "Dimensions", value: dimensions, className: "" }] : []),
+  ];
+  const rightMetadata = [
+    { label: "Availability", value: availability, className: `ops-po-product-card__meta-item--availability${outOfStock ? " is-empty" : ""}` },
+    ...(weight != null ? [{ label: "Weight", value: `${weight} kg`, className: "" }] : []),
+    ...(getConditionLabel(product.condition) ? [{ label: "Condition", value: getConditionLabel(product.condition)!, className: "" }] : []),
+  ];
+  const images = getVariantImages(selectedVariant, product.images);
+  const selectedVariantLabel = getVariantSizingLabel(selectedVariant);
+  const galleryTrigger = renderImage?.({
+    variant: { id: selectedVariant.productVariantId, label: selectedVariantLabel },
+    images: images.map((image) => ({ url: image.src, label: image.alt ?? "Product image" })),
+  });
+  const formatCurrency = (amount: number): string => formatOpsCurrency(amount, {
+    locale,
+    currency,
+    currencyDisplay: selectedVariant.currencyDisplay ?? product.currencyDisplay,
+    amountInMinorUnits: selectedVariant.amountInMinorUnits ?? product.amountInMinorUnits,
+    minorUnits: selectedVariant.minorUnits ?? product.minorUnits,
+  });
+
+  const handleVariantChange = (event: { target: { value: unknown } }): void => {
+    const nextVariant = variants.find(
+      (variant) => String(variant.productVariantId) === String(event.target.value),
     );
+    if (!nextVariant) return;
+    setSelectedVariantId(String(nextVariant.productVariantId));
+    setQuantity(1);
+    setQuantityDraft("1");
+    const nextPrice = nextVariant.price ?? product.price ?? 0;
+    setPriceDraft(String(getDiscountedPrice(
+      nextPrice,
+      nextVariant.discount ?? product.discount,
+      nextVariant.isDiscountPercent ?? product.isDiscountPercent,
+    )));
+  };
+
+  const handleQuantityChange = (value: string): void => {
+    setQuantityDraft(value);
+    const parsed = Number.parseInt(value, 10);
+    if (!Number.isFinite(parsed)) return;
+    setQuantity(Math.min(maxQuantity ?? Number.POSITIVE_INFINITY, Math.max(1, parsed)));
+  };
+
+  const normalizeQuantity = (): void => {
+    const parsed = Number.parseInt(quantityDraft, 10);
+    const normalized = Math.min(
+      maxQuantity ?? Number.POSITIVE_INFINITY,
+      Math.max(1, Number.isFinite(parsed) ? parsed : 1),
+    );
+    setQuantity(normalized);
+    setQuantityDraft(String(normalized));
+  };
+
+  const handlePriceChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    setPriceDraft(event.target.value);
+  };
+
+  const normalizePrice = (event: FocusEvent<HTMLInputElement>): void => {
+    const parsed = parsePrice(event.target.value);
+    const normalized = Math.min(originalPrice, Math.max(0, parsed ?? listedPrice));
+    setPriceDraft(normalized.toFixed(2));
+  };
+
+  const addToOrder = (): void => {
+    if (alreadyAdded || outOfStock || stockUnavailable || quantity < 1) return;
+    onAdd(product.productId, selectedVariant.productVariantId, quantity, safePrice);
   };
 
   return (
     <div className="product-picker-card-wrapper">
-      <PurchaseOrderProductCard
-        data={{
-          id: String(product.productId),
-          title: product.title ?? "Product",
-          brand: product.brand,
-          condition: getConditionLabel(product.condition),
-          variants,
-        }}
-        selectedVariantIds={selectedVariantIds}
-        renderImageGalleryTrigger={
-          renderImage
-            ? (variant: PurchaseOrderProductVariant) => {
-                const matched = variants.find((item) => item.id === variant.id);
-                const images = (matched?.images ?? []).map((img) => ({
-                  url: img.src,
-                  label: img.alt,
-                }));
-                return renderImage({
-                  variant: { id: Number(variant.id), label: variant.label },
-                  images,
-                });
-              }
-            : undefined
-        }
-        onAddToOrder={handleAddToOrder}
-      />
+      <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title}>
+        <header className="ops-po-product-card__header">
+          <div className="ops-po-product-card__media">
+            {galleryTrigger ? (
+              <div className="ops-po-product-card__gallery-trigger">{galleryTrigger}</div>
+            ) : (
+              <ProductImageGallery
+                key={`${product.productId}-${selectedVariant.productVariantId}`}
+                images={images}
+                productId={product.productId}
+                variantId={selectedVariant.productVariantId}
+                variantLabel={selectedVariantLabel}
+                title={product.title}
+                displayMode="thumbnail"
+                fallbackLabel={product.title.slice(0, 1).toUpperCase()}
+                testId={`product-picker-${product.productId}-${selectedVariant.productVariantId}`}
+              />
+            )}
+          </div>
+          <div className="ops-po-product-card__intro">
+            <p className="ops-po-product-card__brand">{product.brand || "Product"}</p>
+            <div className="ops-po-product-card__heading">
+              <h3 title={product.title}>{product.title}</h3>
+            </div>
+            <div className="ops-po-product-card__prices" aria-label="Product price">
+              <strong className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</strong>
+              {savings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
+              {savings > 0 && <span className="ops-po-product-card__saving">−{formatCurrency(savings)} / unit</span>}
+            </div>
+          </div>
+        </header>
+
+        <div className="ops-po-product-card__body">
+          <dl className="ops-po-product-card__meta">
+            {[leftMetadata, rightMetadata].map((column, columnIndex) => (
+              <div
+                className={`ops-po-product-card__meta-column${columnIndex === 1 ? " ops-po-product-card__meta-column--right" : ""}`}
+                key={columnIndex === 0 ? "product-metadata" : "stock-metadata"}
+              >
+                {column.map((item) => (
+                  <div className={`ops-po-product-card__meta-item ${item.className}`} key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd title={item.value}>{item.value}</dd>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </dl>
+
+          <div className="ops-po-product-card__purchase">
+            <label className="ops-po-product-card__label" htmlFor={`po-variant-${product.productId}`}>Sizing</label>
+            <div className="ops-po-product-card__select-wrap">
+              <SelectInput
+                id={`po-variant-${product.productId}`}
+                value={selectedVariant.productVariantId}
+                onChange={handleVariantChange}
+                aria-label={`${product.title} size and variant`}
+                className="ops-po-product-card__variant-select"
+                data-test-id={`purchase-order-variant-${product.productId}`}
+                margin="none"
+                options={variants
+                  .filter((variant) => !isAdded(variant.productVariantId) || variant.productVariantId === selectedVariant.productVariantId)
+                  .map((variant) => ({ value: variant.productVariantId, label: getVariantSizingLabel(variant) }))}
+                SelectProps={{
+                  SelectDisplayProps: {
+                    "data-test-id": `purchase-order-variant-${product.productId}`,
+                    "aria-label": `${product.title} size and variant`,
+                  } as unknown as HTMLAttributes<HTMLDivElement>,
+                }}
+                size="small"
+                variant="outlined"
+              />
+            </div>
+
+            <section className="ops-po-product-card__order-options" aria-label="Quantity and pricing">
+              <div className="ops-po-product-card__controls">
+                <div className="ops-po-product-card__quantity-field">
+                  <label className="ops-po-product-card__label" htmlFor={`po-quantity-${product.productId}`}>Quantity</label>
+                  <div className="ops-po-product-card__stepper">
+                    <OpsPressable
+                      type="button"
+                      aria-label="Decrease quantity"
+                      data-test-id={`purchase-order-quantity-decrease-${product.productId}`}
+                      disabled={quantity <= 1}
+                      onClick={() => {
+                        const next = Math.max(1, quantity - 1);
+                        setQuantity(next);
+                        setQuantityDraft(String(next));
+                      }}
+                    >−</OpsPressable>
+                    <TextFieldInput
+                      id={`po-quantity-${product.productId}`}
+                      className="ops-po-product-card__quantity-input"
+                      type="number"
+                      variant="outlined"
+                      value={quantityDraft}
+                      inputProps={{
+                        min: 1,
+                        max: maxQuantity ?? undefined,
+                        step: 1,
+                        inputMode: "numeric",
+                        "aria-label": `${product.title} quantity`,
+                        "data-test-id": `purchase-order-quantity-${product.productId}`,
+                      }}
+                      onChange={(event) => handleQuantityChange(event.target.value)}
+                      onBlur={normalizeQuantity}
+                    />
+                    <OpsPressable
+                      type="button"
+                      aria-label="Increase quantity"
+                      data-test-id={`purchase-order-quantity-increase-${product.productId}`}
+                      disabled={maxQuantity != null && quantity >= maxQuantity}
+                      onClick={() => {
+                        const next = Math.min(maxQuantity ?? Number.POSITIVE_INFINITY, quantity + 1);
+                        setQuantity(next);
+                        setQuantityDraft(String(next));
+                      }}
+                    >+</OpsPressable>
+                  </div>
+                </div>
+                <div className="ops-po-product-card__price-field">
+                  <label className="ops-po-product-card__label" htmlFor={`po-price-${product.productId}`}>Price / unit</label>
+                  <CurrencyNumberInput
+                    id={`po-price-${product.productId}`}
+                    className="ops-po-product-card__currency-input"
+                    compact
+                    currency={currency}
+                    currencyOptions={currencyOptions}
+                    fullWidth
+                    variant="outlined"
+                    size="small"
+                    value={priceDraft}
+                    onChange={handlePriceChange}
+                    onBlur={normalizePrice}
+                    inputProps={{
+                      min: 0,
+                      max: originalPrice,
+                      step: 0.01,
+                      "aria-label": `${product.title} price per unit`,
+                      "data-test-id": `purchase-order-price-${product.productId}`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="ops-po-product-card__line-total">
+                <span>Line total</span>
+                <output>{formatCurrency(quantity * safePrice)}</output>
+              </div>
+            </section>
+
+            <OpsPressable
+              type="button"
+              className="ops-po-product-card__add"
+              data-test-id={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`}
+              onClick={addToOrder}
+              disabled={alreadyAdded || outOfStock || stockUnavailable}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l3 12h10l3-9H6" /><circle cx="8" cy="19" r="1" /><circle cx="18" cy="19" r="1" /></svg>
+              <span>{alreadyAdded ? "Added to order" : outOfStock ? "Out of stock" : stockUnavailable ? "Stock unavailable" : "Add to order"}</span>
+            </OpsPressable>
+          </div>
+        </div>
+      </article>
     </div>
   );
 };

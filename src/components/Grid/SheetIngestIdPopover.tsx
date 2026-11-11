@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import { useState } from "react";
 import type React from "react";
 import Popover from "@mui/material/Popover";
@@ -30,7 +31,7 @@ export const SheetIngestIdPopover = ({
 
   return (
     <>
-      <button
+      <OpsPressable
         aria-label={ariaLabel ?? `${ids.length} ${label.toLowerCase()} IDs`}
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -41,7 +42,7 @@ export const SheetIngestIdPopover = ({
         <VpnKeyOutlined aria-hidden="true" className={styles.triggerIcon} />
         <span>{label}</span>
         <span className={styles.count}>{ids.length}</span>
-      </button>
+      </OpsPressable>
       <Popover
         anchorEl={anchorEl}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}

@@ -1,7 +1,6 @@
 import type { FeatureGroup } from "../types";
 import { productCategory } from "../components/Product";
 import { orderCategory } from "../components/Order";
-import { paymentsCategory } from "../components/Payments";
 import { shippingCategory } from "../components/Shipping";
 import { customerCategory } from "../components/Customer";
 import { userCategory } from "../components/User";
@@ -17,7 +16,6 @@ import { toastCategory } from "../components/Toast";
 export const FEATURE_GROUPS: FeatureGroup[] = [
   productCategory,
   orderCategory,
-  paymentsCategory,
   shippingCategory,
   customerCategory,
   userCategory,
@@ -41,7 +39,6 @@ export const TOTAL_CARDS_COUNT = TOTAL_COMPONENTS_COUNT;
 export {
   productCategory,
   orderCategory,
-  paymentsCategory,
   shippingCategory,
   customerCategory,
   userCategory,

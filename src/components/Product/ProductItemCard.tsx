@@ -1,11 +1,15 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { OrderLineItemCard } from "../Order/OrderLineItemCard";
-import { CurrencyNumberInput } from "../Primitives";
-import ProductDetailsExpanded, {
-  type ProductDetailsExpandedItem,
-} from "./ProductDetailsExpanded";
+import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
+import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
+import { ProductSubDetailsComponent } from "./ProductSubDetailsComponent";
+import type { RegionFormat } from "../../types";
+import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
+import { CardFrame, Icon } from "../Content/shared";
+import { ProductImageGallery } from "./ProductImageGallery";
 
-export interface PurchaseOrderLineItemProduct {
+type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
+
+export interface PurchaseOrderLineItemProduct extends RegionFormat {
   title?: string;
   color?: string;
   model?: string;
@@ -21,18 +25,12 @@ export interface PurchaseOrderLineItemProduct {
   returnWindowDays?: number;
   totalAvailableStock?: number | null;
   currency?: string;
+  currencyCountryCode?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  currencyOptions?: ProductItemCurrencyOptions;
   images?: Array<{ url: string; label?: string }>;
-  variants?: Array<{
-    productVariantId: number;
-    sizeLabel?: string;
-    colorLabel?: string;
-    color?: string;
-    availableQuantity?: number;
-    price?: number;
-    discount?: number;
-    isDiscountPercent?: boolean;
-    images?: Record<string, string>;
-  }>;
+  variants?: Array<PurchaseOrderLineItemVariant & { productVariantId: number }>;
 }
 
 export interface PurchaseOrderLineItemVariant {
@@ -57,7 +55,7 @@ export interface PurchaseOrderLineItemVariant {
   images?: Record<string, string>;
 }
 
-export interface PurchaseOrderLineItemData extends ProductDetailsExpandedItem {
+export interface PurchaseOrderLineItemData extends RegionFormat {
   productId: number;
   productVariantId?: number;
   title?: string;
@@ -69,6 +67,12 @@ export interface PurchaseOrderLineItemData extends ProductDetailsExpandedItem {
   quantity: number;
   pricePerUnit: number;
   currency?: string;
+  /** Country used for the editable price field's flag when it differs from the currency default. */
+  currencyCountryCode?: string;
+  /** Optional PolyForm currency metadata for app-specific code, symbol, or flag choices. */
+  currencyOptions?: ProductItemCurrencyOptions;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
   discount?: number;
   isDiscountPercent?: boolean;
   totalAvailableStock?: number | null;
@@ -100,6 +104,25 @@ export interface ProductItemCardProps {
 
 export const roundPurchaseOrderAmount = (value: number): number =>
   Math.round((value + Number.EPSILON) * 100) / 100;
+
+const getCountryFlag = (countryCode?: string): string | undefined => {
+  const normalizedCode = countryCode?.trim().toUpperCase();
+  if (!normalizedCode || !/^[A-Z]{2}$/.test(normalizedCode)) return undefined;
+  return normalizedCode
+    .split("")
+    .map((character) => String.fromCodePoint(127397 + (character.codePointAt(0) ?? 0)))
+    .join("");
+};
+
+const getCurrencySymbol = (currency: string, locale: string): string => {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency })
+      .formatToParts(0)
+      .find((part) => part.type === "currency")?.value ?? currency;
+  } catch {
+    return currency;
+  }
+};
 
 export const getPurchaseOrderLineAmounts = (item: {
   pricePerUnit: number;
@@ -142,6 +165,11 @@ export const getPurchaseOrderLineAmounts = (item: {
 const getLocale = (): string =>
   typeof navigator === "undefined" ? "en-US" : navigator.language;
 
+const displayValue = (value: unknown): string | undefined => {
+  if (value === null || value === undefined || value === "") return undefined;
+  return String(value);
+};
+
 export const ProductItemCard = ({
   item,
   isExpanded = false,
@@ -158,14 +186,37 @@ export const ProductItemCard = ({
   imageGalleryTrigger,
 }: ProductItemCardProps): JSX.Element => {
   const currency = item.currency ?? item.product?.currency ?? "USD";
+  const locale = item.locale ?? item.product?.locale ?? getLocale();
+  const currencyCountryCode =
+    item.currencyCountryCode ?? item.product?.currencyCountryCode;
+  const suppliedCurrencyOptions =
+    item.currencyOptions ?? item.product?.currencyOptions;
+  const customCurrencyFlag = getCountryFlag(currencyCountryCode);
+  const selectedCurrencyOption = suppliedCurrencyOptions?.find(
+    (option) => option.value === currency,
+  );
+  const currencyOptions = customCurrencyFlag
+    ? [
+        {
+          value: currency,
+          label: selectedCurrencyOption?.label ?? currency,
+          code: selectedCurrencyOption?.code ?? currency,
+          symbol: selectedCurrencyOption?.symbol ?? getCurrencySymbol(currency, locale),
+          name: selectedCurrencyOption?.name ?? currency,
+          flag: customCurrencyFlag,
+        },
+        ...(suppliedCurrencyOptions ?? []).filter((option) => option.value !== currency),
+      ]
+    : suppliedCurrencyOptions;
   const totalAvailableStock =
     item.variant?.availableQuantity ??
     item.totalAvailableStock ??
     item.product?.totalAvailableStock ??
     null;
-  const { originalUnitPrice, unitDiscount, discountTotal } =
+  const { originalUnitPrice, unitDiscount, grossSubtotal, discountTotal } =
     getPurchaseOrderLineAmounts(item);
   const [priceDraft, setPriceDraft] = useState(String(item.pricePerUnit));
+  const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const isEditingPrice = useRef(false);
 
   useEffect(() => {
@@ -174,13 +225,62 @@ export const ProductItemCard = ({
     }
   }, [item.pricePerUnit]);
 
+  useEffect(() => {
+    setQuantityInput(String(item.quantity));
+  }, [item.quantity]);
+
   const selectedVariant =
     item.variant ??
     item.product?.variants?.find(
       (candidate) => candidate.productVariantId === item.productVariantId,
     );
+  const colorValue = displayValue(selectedVariant?.color ?? item.product?.color);
+  const productInformation = [
+    ["SKU", displayValue(selectedVariant?.sku ?? item.sku)],
+    ["Certificate", displayValue(selectedVariant?.certificate)],
+    ["HS code", displayValue(selectedVariant?.hsCode)],
+    [
+      "Country",
+      displayValue(
+        selectedVariant?.countryOfManufacture ?? item.product?.countryOfManufacture,
+      ),
+    ],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const dimensions = [
+    selectedVariant?.length ?? item.product?.length,
+    selectedVariant?.breadth ?? item.product?.breadth,
+    selectedVariant?.height ?? item.product?.height,
+  ];
+  const specifications = [
+    [
+      "Dimensions",
+      dimensions.every((value) => value != null)
+        ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
+        : undefined,
+    ],
+    [
+      "Weight",
+      displayValue(selectedVariant?.weightKgs ?? item.product?.weightKgs)
+        ? `${selectedVariant?.weightKgs ?? item.product?.weightKgs} kg`
+        : undefined,
+    ],
+    ["Color value", colorValue],
+    [
+      "Model / UPC",
+      [selectedVariant?.model ?? item.product?.model, selectedVariant?.upc ?? item.product?.upc]
+        .map(displayValue)
+        .filter((value): value is string => Boolean(value))
+        .join(" / ") || undefined,
+    ],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const returnPolicy =
+    item.product?.returnPolicy ??
+    item.product?.returnPolicies?.[item.product.returnPolicies.length - 1]?.returnPolicy ??
+    "";
+  const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
   const variant = selectedVariant?.sizeLabel ?? item.variantLabel;
   const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
+  const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? `Product #${item.productId}`;
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
     totalAvailableStock != null && totalAvailableStock >= 1
@@ -193,8 +293,19 @@ export const ProductItemCard = ({
       (item.mainImageUrl || item.productImageUrl
         ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? "Product" }]
         : []);
-  const productImageUrl = item.mainImageUrl ?? item.productImageUrl ?? images[0]?.src;
-
+  const currencyFormatOptions = {
+    currency,
+    locale,
+    currencyDisplay: item.currencyDisplay ?? item.product?.currencyDisplay,
+    amountInMinorUnits: item.amountInMinorUnits,
+    minorUnits: item.minorUnits,
+  };
+  const lineTotal = Math.max(0, grossSubtotal - discountTotal) + Math.max(0, taxAmount ?? 0);
+  const availabilityLabel = totalAvailableStock == null
+    ? "Stock unavailable"
+    : totalAvailableStock > 0
+      ? "In stock"
+      : "Out of stock";
   const parsePriceDraft = (value: string): number | null => {
     const normalized = value.replace(/,/g, "").trim();
     if (!normalized || normalized.endsWith(".")) return null;
@@ -258,91 +369,222 @@ export const ProductItemCard = ({
     onQuantityChange?.(constrainedQuantity);
   };
 
+  const commitQuantity = (): void => {
+    const parsed = Number.parseInt(quantityInput.replace(/,/g, ""), 10);
+    const nextQuantity = Math.min(
+      maxQuantity ?? Number.POSITIVE_INFINITY,
+      Math.max(1, Number.isFinite(parsed) ? parsed : 1),
+    );
+    setQuantityInput(String(nextQuantity));
+    if (nextQuantity !== item.quantity) handleQuantityChange(nextQuantity);
+  };
+
+  const stepQuantity = (delta: number): void => {
+    const nextQuantity = Math.min(
+      maxQuantity ?? Number.POSITIVE_INFINITY,
+      Math.max(1, item.quantity + delta),
+    );
+    setQuantityInput(String(nextQuantity));
+    if (nextQuantity !== item.quantity) handleQuantityChange(nextQuantity);
+  };
+
   return (
     <div className="product-item-card" data-test-id={testId}>
-      <OrderLineItemCard
-        data={{
-          id: testId,
-          productTitle: item.productTitle ?? item.title ?? item.product?.title ?? `Product #${item.productId}`,
-          productImageUrl,
-          images: images.length ? images : undefined,
-          variant: variant ? `Variant: ${variant}` : undefined,
-          sku: item.sku ?? item.variant?.sku,
-          unitPrice: item.pricePerUnit,
-          currency,
-          quantity: item.quantity,
-          subtotal: item.pricePerUnit * item.quantity,
-          originalUnitPrice: unitDiscount > 0 ? originalUnitPrice : undefined,
-          unitDiscountAmount: unitDiscount > 0 ? unitDiscount : undefined,
-          discountAmount: discountTotal > 0 ? discountTotal : undefined,
-          taxAmount,
-          taxPending,
-          taxLabel:
-            taxMessage ??
-            (taxRatePercent != null ? `${taxRatePercent}% tax` : undefined),
-          taxRatePercent,
-          locale: getLocale(),
-          status:
-            totalAvailableStock == null
-              ? undefined
-              : totalAvailableStock <= 0
-                ? "Out of stock"
-                : totalAvailableStock <= 5
-                  ? "Low stock"
-                  : "In stock",
-          availabilityLabel:
-            totalAvailableStock == null
-              ? "Stock unavailable"
-              : totalAvailableStock > 0
-                ? "In stock"
-                : "Out of stock",
-        }}
-        imageGalleryTrigger={imageGalleryTrigger}
-        removeAction={
-          !isView && onRemove
-            ? {
-                onClick: onRemove,
-                disabled,
-                label: "Remove",
-                testId: `${testId}-remove`,
-              }
-            : undefined
-        }
-        onQuantityChange={canEdit && !disabled ? handleQuantityChange : undefined}
-        minQuantity={1}
-        maxQuantity={maxQuantity ?? undefined}
-        quantityTestId={`${testId}-qty`}
-        priceControl={
-          canEdit ? (
-            <div className="product-item-card__field">
-              <CurrencyNumberInput
-                id={`${testId}-price-input`}
-                currency={currency}
-                value={priceDraft}
-                onChange={handlePriceChange}
-                onBlur={handlePriceBlur}
-                onKeyDown={handlePriceKeyDown}
-                size="small"
-                disabled={disabled}
-                className="product-item-card__input product-item-card__price-input"
-                inputProps={{
-                  "aria-label": `Unit price for ${item.productTitle ?? item.title ?? "product"}`,
-                  "data-test-id": `${testId}-price`,
-                  min: 0,
-                  step: 0.01,
-                }}
+      <CardFrame
+        data={item}
+        variant="order-line"
+        ariaLabel={`${productTitle}, quantity ${item.quantity}`}
+      >
+        <div className="ops-line-item__top">
+          <div className="ops-line-item__media">
+            {imageGalleryTrigger ?? (
+              <ProductImageGallery
+                images={images}
+                title={productTitle}
+                variantLabel={variant}
+                testId={`line-item-${item.productVariantId ?? item.productId}`}
               />
-            </div>
-          ) : undefined
-        }
-        detailsExpanded={isExpanded}
-        onToggleDetails={onToggleExpand}
-        detailsContent={
-          <div className="product-item-card__expanded">
-            <ProductDetailsExpanded item={item} />
+            )}
           </div>
-        }
-      />
+          <div className="ops-line-item__identity">
+            <h3>{productTitle}</h3>
+            {variant && (
+              <div className="ops-line-item__variant">
+                <span>Size/variant: {variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</span>
+              </div>
+            )}
+            <div className="ops-line-item__badges">
+              <span className={`ops-line-item__stock ${/out|unavailable|0\b/i.test(availabilityLabel) ? "is-unavailable" : ""}`}>
+                <span aria-hidden="true" />{availabilityLabel}
+              </span>
+            </div>
+          </div>
+          {!isView && onRemove && (
+            <div className="ops-line-item__actions">
+              <OpsPressable
+                type="button"
+                className="ops-line-item__remove"
+                data-test-id={`${testId}-remove`}
+                disabled={disabled}
+                onClick={onRemove}
+                aria-label="Remove item"
+              >
+                <span className="ops-line-item__remove-icon"><Icon name="trash" size={25} /></span>
+                <span>Remove</span>
+              </OpsPressable>
+            </div>
+          )}
+        </div>
+
+        <div className="ops-line-item__rule" />
+
+        <div className="ops-line-item__pricing">
+          <div className="ops-line-item__field">
+            <span className="ops-line-item__field-label">Quantity</span>
+            {canEdit ? (
+              <div className="ops-line-item__quantity-stepper">
+                <OpsPressable
+                  type="button"
+                  aria-label={`Decrease ${productTitle} quantity`}
+                  disabled={item.quantity <= 1}
+                  onClick={() => stepQuantity(-1)}
+                >−</OpsPressable>
+                <TextFieldInput
+                  className="ops-line-item__quantity-input"
+                  type="number"
+                  fullWidth={false}
+                  value={quantityInput}
+                  inputProps={{
+                    "data-test-id": `${testId}-qty`,
+                    "aria-label": `${productTitle} quantity`,
+                    min: 1,
+                    max: maxQuantity ?? undefined,
+                  }}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setQuantityInput(value);
+                    const nextQuantity = Number(value);
+                    if (
+                      Number.isInteger(nextQuantity) &&
+                      nextQuantity >= 1 &&
+                      (maxQuantity == null || nextQuantity <= maxQuantity) &&
+                      nextQuantity !== item.quantity
+                    ) {
+                      handleQuantityChange(nextQuantity);
+                    }
+                  }}
+                  onBlur={commitQuantity}
+                />
+                <OpsPressable
+                  type="button"
+                  aria-label={`Increase ${productTitle} quantity`}
+                  disabled={maxQuantity != null && item.quantity >= maxQuantity}
+                  onClick={() => stepQuantity(1)}
+                >+</OpsPressable>
+              </div>
+            ) : (
+              <div className="ops-line-item__value-box">{formatOpsNumber(item.quantity, locale)}</div>
+            )}
+          </div>
+
+          <div className="ops-line-item__field">
+            <span className="ops-line-item__field-label">Price per unit</span>
+            {canEdit ? (
+              <div className="product-item-card__field">
+                <CurrencyNumberInput
+                  id={`${testId}-price-input`}
+                  compact
+                  currency={currency}
+                  currencyOptions={currencyOptions}
+                  value={priceDraft}
+                  onChange={handlePriceChange}
+                  onBlur={handlePriceBlur}
+                  onKeyDown={handlePriceKeyDown}
+                  size="small"
+                  disabled={disabled}
+                  className="product-item-card__input product-item-card__price-input"
+                  inputProps={{
+                    "aria-label": `Unit price for ${productTitle}`,
+                    "data-test-id": `${testId}-price`,
+                    min: 0,
+                    step: 0.01,
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="ops-line-item__value-box">{formatOpsCurrency(item.pricePerUnit, currencyFormatOptions)}</div>
+            )}
+            <span className="ops-line-item__unit-discount">
+              {unitDiscount > 0 ? (
+                <>
+                  <s>Was {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}</s>
+                  <strong>Discount applied: {formatOpsCurrency(unitDiscount, currencyFormatOptions)} / unit</strong>
+                </>
+              ) : (
+                <strong>No discount applied per unit</strong>
+              )}
+            </span>
+          </div>
+
+          <div className="ops-line-item__total">
+            <span className="ops-line-item__total-heading">Item total</span>
+            <div className="ops-line-item__total-rows">
+              <span><span>Subtotal</span><strong>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</strong></span>
+              {(taxAmount != null || taxMessage || taxRatePercent != null || taxPending) && (
+                <span>
+                  <span>Tax{taxRatePercent != null ? ` (${formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 })}%)` : ""}</span>
+                  <strong>{taxPending ? "Calculating…" : taxAmount != null ? formatOpsCurrency(Math.max(0, taxAmount), currencyFormatOptions) : taxMessage}</strong>
+                </span>
+              )}
+              {discountTotal > 0 && (
+                <span className="is-discount"><span>Total discount</span><strong>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</strong></span>
+              )}
+            </div>
+            <div className="ops-line-item__final-total">
+              <span>Total</span>
+              <strong>{taxPending ? "Calculating…" : formatOpsCurrency(lineTotal, currencyFormatOptions)}</strong>
+            </div>
+          </div>
+        </div>
+
+        {(onToggleExpand || isExpanded) && (
+          <>
+            <div className="ops-line-item__rule ops-line-item__rule--details" />
+            <div className="ops-line-item__details-row">
+              {onToggleExpand ? (
+                <OpsPressable
+                  type="button"
+                  className="ops-line-item__details-toggle"
+                  style={{ color: "#47675f" }}
+                  aria-expanded={isExpanded}
+                  onClick={onToggleExpand}
+                >
+                  <Icon name={isExpanded ? "chevron-left" : "chevron-right"} size={19} />
+                  {isExpanded ? "Hide details" : "Product details"}
+                </OpsPressable>
+              ) : <span />}
+            </div>
+            {isExpanded && (
+              <div className="ops-line-item__details-content">
+                <div className="product-item-card__expanded">
+                  <ProductSubDetailsComponent
+                    data={{
+                      productInformation,
+                      specifications,
+                      colorValue,
+                      warrantyInformation: item.product?.warrantyInformation,
+                      returnPolicy,
+                      returnWindowDays: item.product?.returnWindowDays,
+                    }}
+                    testId={`purchase-order-product-details-${item.productId}-${item.productVariantId ?? "legacy"}`}
+                    policyTestId={policyTestId}
+                  />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </CardFrame>
     </div>
   );
 };

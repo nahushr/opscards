@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftData, ThreadCraftVariant } from "./types";
 import { formatDate } from "./utils";
@@ -64,9 +65,9 @@ export const DiscussionHeader = ({ data, variant }: DiscussionHeaderProps): JSX.
         </div>
       </div>
       {data.url && (
-        <a className={styles.externalLink} href={data.url} target="_blank" rel="noreferrer">
+        <AppLink className={styles.externalLink} href={data.url} target="_blank" rel="noreferrer">
           {getExternalLinkLabel(variant)} <span aria-hidden="true">↗</span>
-        </a>
+        </AppLink>
       )}
     </header>
   );

@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { HTMLAttributes, ReactNode } from "react";
 import { AddressCards, type AddressCardData } from "../Customer/AddressCards";
 import { Icon } from "../Content/shared";
@@ -105,16 +106,16 @@ export function UserProfileCard({
         </ProfileFact>
         <ProfileFact icon="mail" label="Email">
           {emailValue ? (
-            <a href={`mailto:${emailValue}`} className="ops-user-profile-card__link">
+            <AppLink href={`mailto:${emailValue}`} className="ops-user-profile-card__link">
               {emailValue}
-            </a>
+            </AppLink>
           ) : (
             "Not provided"
           )}
         </ProfileFact>
         <ProfileFact icon="phone" label="Phone">
           {phoneDisplay && phoneValue ? (
-            <a href={`tel:${phoneValue}`} className="ops-user-profile-card__link">
+            <AppLink href={`tel:${phoneValue}`} className="ops-user-profile-card__link">
               {phoneDisplay.flag && (
                 <span
                   className="ops-user-profile-card__phone-flag"
@@ -127,7 +128,7 @@ export function UserProfileCard({
               <span className="ops-user-profile-card__phone-number">
                 {phoneDisplay.display}
               </span>
-            </a>
+            </AppLink>
           ) : (
             "Not provided"
           )}

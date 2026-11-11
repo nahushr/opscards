@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftAttachmentInput } from "./types";
 import styles from "../../styles/discussions.module.scss";
@@ -37,7 +38,7 @@ export const CommentAttachments = ({ attachments = [] }: CommentAttachmentsProps
       {attachments.map((attachment, index) => {
         const file = getAttachment(attachment, index);
         return file.url ? (
-          <a
+          <AppLink
             className={styles.attachment}
             href={file.url}
             key={`${file.name}-${index}`}
@@ -49,7 +50,7 @@ export const CommentAttachments = ({ attachments = [] }: CommentAttachmentsProps
               <span aria-hidden="true">📎</span>
               {file.name}
             </span>
-          </a>
+          </AppLink>
         ) : (
           <span className={styles.attachment} key={`${file.name}-${index}`}>
             <span aria-hidden="true">📎</span>

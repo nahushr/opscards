@@ -1,9 +1,9 @@
 import "./styles/index.scss";
+import "@simplishelf/polyform/style.css";
 
 // Functional Feature Modules
 export * from "./components/Product";
 export * from "./components/Order";
-export * from "./components/Payments";
 export * from "./components/Shipping";
 export * from "./components/Customer";
 export * from "./components/User";
@@ -41,9 +41,9 @@ export type {
   InventoryLocationCardData,
   MetricCardData,
   OpsCardProps,
-  OrderLineItemCardData,
   PackageCardData,
   ProductCardData,
+  ProductCardVariantData,
   ProductImage,
   RegionFormat,
   SupportTicketCardData,

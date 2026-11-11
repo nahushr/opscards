@@ -12,17 +12,3 @@ export { default as AppSkeleton } from "@mui/material/Skeleton";
 export type { SkeletonProps } from "@mui/material/Skeleton";
 export { default as AppCollapse } from "@mui/material/Collapse";
 export type { CollapseProps } from "@mui/material/Collapse";
-export {
-  AppDialog,
-  AppDialogActions,
-  AppDialogContent,
-  AppDialogContentText,
-  AppDialogTitle,
-} from "../Primitives/AppDialog";
-export type {
-  DialogProps as AppDialogProps,
-  DialogActionsProps as AppDialogActionsProps,
-  DialogContentProps as AppDialogContentProps,
-  DialogContentTextProps as AppDialogContentTextProps,
-  DialogTitleProps as AppDialogTitleProps,
-} from "../Primitives/AppDialog";

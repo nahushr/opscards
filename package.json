@@ -72,6 +72,7 @@
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
+    "@simplishelf/polyform": "^0.1.9",
     "react": ">=18",
     "react-dom": ">=18",
     "react-native": ">=0.74"
@@ -88,6 +89,7 @@
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
+    "@simplishelf/polyform": "file:../polyform",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.7.0",

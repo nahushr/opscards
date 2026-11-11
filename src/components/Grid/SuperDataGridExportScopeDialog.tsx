@@ -1,6 +1,7 @@
 
 import { OpsModalButton, OpsModalDialog } from "../Dialog";
-import { Button, Typography } from "@mui/material";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { Typography } from "@mui/material";
 import styles from "../../styles/grid.module.scss";
 
 
@@ -39,7 +40,7 @@ export function SuperDataGridExportScopeDialog({
           <Typography className={styles.description}>
             Choose which rows to include in this export.
           </Typography>
-          <Button
+          <AppButton
             variant="outlined"
             className={styles.scopeButton}
             onClick={onCurrentView}
@@ -48,8 +49,8 @@ export function SuperDataGridExportScopeDialog({
               <strong>Current table view</strong>
               <span>Export the rows on the current page.</span>
             </span>
-          </Button>
-          <Button
+          </AppButton>
+          <AppButton
             variant="contained"
             className={styles.scopeButton}
             disabled={!canExportAllData}
@@ -59,7 +60,7 @@ export function SuperDataGridExportScopeDialog({
               <strong>All matching data</strong>
               <span>Export every page using the current filters.</span>
             </span>
-          </Button>
+          </AppButton>
           {!canExportAllData && (
             <Typography className={styles.helperText}>
               Add a getAllData callback to enable all-pages export.

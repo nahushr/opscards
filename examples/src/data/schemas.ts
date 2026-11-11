@@ -4,8 +4,35 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   // Product Feature
   ProductCard: {
     name: "ProductCardData",
-    description: "Structured product catalog record rendered by ProductCard, featuring pricing, multi-image gallery, specs, and stock badges.",
-    typescriptInterface: `export interface ProductCardData {
+    description: "Structured product catalog record rendered by ProductCard, featuring pricing, variant selectors, multi-image gallery, specs, and stock badges.",
+    typescriptInterface: `export interface ProductCardVariantData {
+  id?: string | number;
+  label?: string;
+  sizeLabel?: string;
+  colorLabel?: string;
+  color?: string;
+  sku?: string;
+  imageUrl?: string;
+  images?: Array<{ src: string; alt?: string }>;
+  price?: number;
+  compareAtPrice?: number;
+  discountPercent?: number;
+  currency?: string;
+  currencyCountryCode?: string;
+  specs?: Record<string, string | number>;
+  available?: boolean;
+  alreadyAdded?: boolean;
+  unavailableLabel?: string;
+  locale?: string;
+  currencyDisplay?: "symbol" | "narrowSymbol" | "code";
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  itemsAvailable?: number | null;
+  /** @deprecated Prefer itemsAvailable. */
+  availableQuantity?: number | null;
+}
+
+export interface ProductCardData {
   id?: string;
   title: string;
   brand?: string;
@@ -19,9 +46,17 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   compareAtPrice?: number;
   discountPercent?: number;
   currency?: string;
+  currencyCountryCode?: string;
+  addActionLabel?: string;
+  unavailableLabel?: string;
+  currencyDisplay?: "symbol" | "narrowSymbol" | "code";
   locale?: string;
+  timeZone?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
   badge?: string;
   specs?: Record<string, string | number>;
+  variants?: ProductCardVariantData[];
 }`,
     fields: [
       { name: "title", type: "string", required: true, description: "Primary product display title." },
@@ -37,9 +72,41 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
       { name: "compareAtPrice", type: "number", required: false, description: "Original strike-through MSRP price for discount calculation." },
       { name: "discountPercent", type: "number", required: false, description: "Explicit or auto-computed percentage discount." },
       { name: "currency", type: "string", required: false, default: "'USD'", description: "ISO 4217 currency code (e.g. 'USD', 'EUR', 'GBP')." },
+      { name: "currencyCountryCode", type: "string", required: false, description: "ISO 3166-1 alpha-2 country code associated with the displayed price." },
+      { name: "addActionLabel", type: "string", required: false, description: "Optional custom label for the add action, such as 'Add to order'." },
+      { name: "unavailableLabel", type: "string", required: false, description: "Optional label shown when the product cannot be added." },
       { name: "locale", type: "string", required: false, default: "'en-US'", description: "BCP 47 formatting locale." },
+      { name: "currencyDisplay", type: "'symbol' | 'narrowSymbol' | 'code'", required: false, description: "How the currency is rendered." },
+      { name: "timeZone", type: "string", required: false, description: "Optional IANA time zone from the shared region format." },
+      { name: "amountInMinorUnits", type: "boolean", required: false, default: "false", description: "Whether price amounts are supplied in minor currency units." },
+      { name: "minorUnits", type: "number", required: false, default: "2", description: "Decimal places used when amounts are in minor units." },
       { name: "badge", type: "string", required: false, description: "Status or merchandising tag (e.g. 'High Velocity Stock')." },
       { name: "specs", type: "Record<string, string | number>", required: false, description: "Dynamic specification key-value pairs (Fabric, Weight, etc.)." },
+      { name: "variants", type: "ProductCardVariantData[]", required: false, description: "Selectable color and size combinations. Each variant can provide its own image, SKU, price, and itemsAvailable stock count." },
+      { name: "variants[].specs", type: "Record<string, string | number>", required: false, description: "Variant-specific metadata displayed with the selected option." },
+      { name: "variants[].alreadyAdded", type: "boolean", required: false, description: "Marks a variant that is already in an order and disables adding it again." },
+      { name: "variants[].itemsAvailable", type: "number | null", required: false, description: "Units available for this exact color/size variant; quantity controls cannot exceed this count." },
+    ],
+  },
+
+  ProductSubDetailsComponent: {
+    name: "ProductSubDetailsComponentData",
+    description: "Shared technical product information, specifications, and optional warranty and return policy content.",
+    typescriptInterface: `export interface ProductSubDetailsComponentData {
+  productInformation: Array<[label: string, value: string]>;
+  specifications: Array<[label: string, value: string]>;
+  colorValue?: string;
+  warrantyInformation?: string | null;
+  returnPolicy?: string | null;
+  returnWindowDays?: number;
+}`,
+    fields: [
+      { name: "productInformation", type: "Array<[string, string]>", required: true, description: "Product identifiers such as SKU, certificate, HS code, and country." },
+      { name: "specifications", type: "Array<[string, string]>", required: true, description: "Product specifications such as dimensions, weight, color value, and model/UPC." },
+      { name: "colorValue", type: "string", required: false, description: "Color value used for the specification swatch." },
+      { name: "warrantyInformation", type: "HTML string", required: false, description: "Sanitized HTML opened in the warranty dialog." },
+      { name: "returnPolicy", type: "HTML string", required: false, description: "Sanitized HTML opened in the return policy dialog." },
+      { name: "returnWindowDays", type: "number", required: false, description: "Optional return window shown on the policy button and dialog." },
     ],
   },
 
@@ -55,6 +122,8 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   quantity: number;
   pricePerUnit: number;
   currency?: string;
+  currencyCountryCode?: string;
+  locale?: string;
   mainImageUrl?: string;
   lineTotal?: number;
 }`,
@@ -66,7 +135,9 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
       { name: "productVariantId", type: "number | string", required: false, description: "Optional specific variant ID." },
       { name: "variantLabel", type: "string", required: false, description: "Human-readable variant label (e.g. 'Black / XL')." },
       { name: "sku", type: "string", required: false, description: "Variant SKU string." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code for formatting prices." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "ISO 4217 currency code shared by the unit price and item total." },
+      { name: "currencyCountryCode", type: "string", required: false, description: "Optional ISO 3166-1 alpha-2 country code used to customize the currency flag in the price input." },
+      { name: "locale", type: "string", required: false, default: "'en-US'", description: "BCP 47 locale used to format the price and item total." },
       { name: "mainImageUrl", type: "string", required: false, description: "Thumbnail image URL." },
       { name: "lineTotal", type: "number", required: false, description: "Pre-computed line item total (quantity * pricePerUnit)." },
     ],
@@ -81,6 +152,9 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   brand?: string;
   price: number;
   currency?: string;
+  currencyCountryCode?: string;
+  locale?: string;
+  currencyDisplay?: "symbol" | "narrowSymbol" | "code";
   imageUrl?: string;
   sku?: string;
   category?: string;
@@ -91,7 +165,10 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
       { name: "title", type: "string", required: true, description: "Item title." },
       { name: "price", type: "number", required: true, description: "Base product price." },
       { name: "brand", type: "string", required: false, description: "Brand name." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "ISO 4217 currency code used for the displayed price and editable price field." },
+      { name: "currencyCountryCode", type: "string", required: false, description: "Optional ISO 3166-1 alpha-2 country code used to customize the flag in the price field." },
+      { name: "locale", type: "string", required: false, default: "'en-US'", description: "BCP 47 locale used for prices and quantities throughout the card." },
+      { name: "currencyDisplay", type: "'symbol' | 'narrowSymbol' | 'code'", required: false, description: "How currency is shown consistently across the card." },
       { name: "imageUrl", type: "string", required: false, description: "Thumbnail image URL." },
       { name: "sku", type: "string", required: false, description: "Item SKU code." },
       { name: "category", type: "string", required: false, description: "Product category name." },
@@ -99,60 +176,32 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
     ],
   },
 
-  ProductDetailsExpanded: {
-    name: "ProductDetailsData",
-    description: "Comprehensive product information payload for expanded drawers, modal views, and edit sheets.",
-    typescriptInterface: `export interface ProductDetailsData {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  sku: string;
-  category: string;
-  variants?: Array<{ id: string; label: string; price: number; stock: number }>;
-  images?: string[];
+  ProductImageGallery: {
+    name: "ProductImageGalleryData",
+    description: "Shared product image gallery with thumbnail, detail, and carousel layouts that use one photo modal.",
+    typescriptInterface: `export interface ProductImageGalleryData {
+  title?: string;
+  images?: ProductGalleryImageSource;
+  productId?: number;
+  variantId?: number;
+  variantLabel?: string;
+  displayMode?: "details" | "thumbnail" | "carousel" | "grid";
+  size?: number;
+  fallbackLabel?: string;
+  className?: string;
+  testId?: string;
 }`,
     fields: [
-      { name: "id", type: "string", required: true, description: "Product ID." },
-      { name: "title", type: "string", required: true, description: "Product name." },
-      { name: "description", type: "string", required: true, description: "Detailed product description." },
-      { name: "price", type: "number", required: true, description: "Base price." },
-      { name: "sku", type: "string", required: true, description: "Base SKU." },
-      { name: "category", type: "string", required: true, description: "Product category." },
-      { name: "variants", type: "Array<{ id: string; label: string; price: number; stock: number }>", required: false, description: "Variants list." },
-      { name: "images", type: "string[]", required: false, description: "Image gallery URLs." },
-    ],
-  },
-
-  ProductBasicInfoSection: {
-    name: "ProductBasicInfoData",
-    description: "Core descriptive metadata for product editors and admin overview cards.",
-    typescriptInterface: `export interface ProductBasicInfoData {
-  title: string;
-  brand?: string;
-  category?: string;
-  condition?: string;
-  tags?: string[];
-}`,
-    fields: [
-      { name: "title", type: "string", required: true, description: "Product title." },
-      { name: "brand", type: "string", required: false, description: "Brand name." },
-      { name: "category", type: "string", required: false, description: "Primary category." },
-      { name: "condition", type: "string", required: false, description: "Condition status." },
-      { name: "tags", type: "string[]", required: false, description: "Associated search and filter tags." },
-    ],
-  },
-
-  ProductVariantsSection: {
-    name: "ProductVariantsSectionData",
-    description: "Configuration for product variant selection tabs and attribute chips.",
-    typescriptInterface: `export interface ProductVariantsSectionData {
-  variants: Array<{ id: number | string; label: string; price: number; stock: number }>;
-  selectedVariantId?: number | string;
-}`,
-    fields: [
-      { name: "variants", type: "Array<{ id: number | string; label: string; price: number; stock: number }>", required: true, description: "List of available product variants." },
-      { name: "selectedVariantId", type: "number | string", required: false, description: "Currently active variant ID." },
+      { name: "title", type: "string", required: false, description: "Product name used in image labels and dialog text." },
+      { name: "images", type: "ProductGalleryImageSource", required: false, description: "Images available in the thumbnail and modal gallery, provided as ordered records or a key-to-URL map." },
+      { name: "productId", type: "number", required: false, description: "Product identifier used to associate the gallery with its record." },
+      { name: "variantId", type: "number", required: false, description: "Variant identifier used to associate the gallery with its record." },
+      { name: "variantLabel", type: "string", required: false, description: "Optional selected variant label." },
+      { name: "displayMode", type: "'details' | 'thumbnail' | 'carousel' | 'grid'", required: false, default: "'thumbnail'", description: "Layout for a product detail view, compact thumbnail, carousel, or grid cell." },
+      { name: "size", type: "number", required: false, description: "Optional square thumbnail size in pixels." },
+      { name: "fallbackLabel", type: "string", required: false, default: "'P'", description: "Text shown when no image is available." },
+      { name: "className", type: "string", required: false, description: "Optional embedding class." },
+      { name: "testId", type: "string", required: false, description: "Optional stable test identifier." },
     ],
   },
 
@@ -177,102 +226,6 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
     ],
   },
 
-  ProductItemsSection: {
-    name: "ProductItemsSectionData",
-    description: "Container model for rendering a list of order or invoice product items.",
-    typescriptInterface: `export interface ProductItemsSectionData {
-  items: PurchaseOrderLineItemData[];
-  readOnly?: boolean;
-}`,
-    fields: [
-      { name: "items", type: "PurchaseOrderLineItemData[]", required: true, description: "List of product line items." },
-      { name: "readOnly", type: "boolean", required: false, default: "false", description: "Whether editing is disabled." },
-    ],
-  },
-
-  ProductReviewsSection: {
-    name: "ProductReviewData",
-    description: "Customer review record with star rating, verified status, and feedback text.",
-    typescriptInterface: `export interface ProductReviewData {
-  author: string;
-  rating: number;
-  date: string;
-  comment: string;
-  verified?: boolean;
-}`,
-    fields: [
-      { name: "author", type: "string", required: true, description: "Reviewer full name or username." },
-      { name: "rating", type: "number", required: true, description: "Numerical star rating (1 to 5)." },
-      { name: "date", type: "string", required: true, description: "Review publication timestamp." },
-      { name: "comment", type: "string", required: true, description: "Customer review text." },
-      { name: "verified", type: "boolean", required: false, default: "false", description: "Whether the purchase was verified." },
-    ],
-  },
-
-  ProductActionsSection: {
-    name: "ProductActionsData",
-    description: "Action toolbar buttons for add-to-cart, wishlist, or fulfillment actions.",
-    typescriptInterface: `export interface ProductActionsData {
-  primaryLabel?: string;
-  secondaryLabel?: string;
-  disabled?: boolean;
-  loading?: boolean;
-}`,
-    fields: [
-      { name: "primaryLabel", type: "string", required: false, default: "'Add to Order'", description: "Label on primary CTA button." },
-      { name: "secondaryLabel", type: "string", required: false, default: "'Save Draft'", description: "Label on secondary button." },
-      { name: "disabled", type: "boolean", required: false, default: "false", description: "Disables button interactions." },
-      { name: "loading", type: "boolean", required: false, default: "false", description: "Shows loading spinner state." },
-    ],
-  },
-
-  ProductImageCarousel: {
-    name: "ProductCarouselImageData",
-    description: "Media gallery carousel data for cycling through high-resolution product photography.",
-    typescriptInterface: `export interface ProductCarouselImageData {
-  images: Array<{ src: string; alt?: string }>;
-  activeIndex?: number;
-}`,
-    fields: [
-      { name: "images", type: "Array<{ src: string; alt?: string }>", required: true, description: "List of image objects." },
-      { name: "activeIndex", type: "number", required: false, default: "0", description: "Active zero-based image index." },
-    ],
-  },
-
-  ProductDetailsImageGallery: {
-    name: "ProductGalleryImageData",
-    description: "Grid thumbnail strip and zoomable image gallery structure.",
-    typescriptInterface: `export interface ProductGalleryImageData {
-  images: Array<{ src: string; alt?: string }>;
-  showThumbnails?: boolean;
-}`,
-    fields: [
-      { name: "images", type: "Array<{ src: string; alt?: string }>", required: true, description: "List of image items." },
-      { name: "showThumbnails", type: "boolean", required: false, default: "true", description: "Controls thumbnail bar visibility." },
-    ],
-  },
-
-  ProductCardVisual: {
-    name: "ProductVisualData",
-    description: "Lightweight storefront product card focusing on clean image presentation and instant price checks.",
-    typescriptInterface: `export interface ProductVisualData {
-  title: string;
-  brand?: string;
-  imageUrl?: string;
-  price: number;
-  discountPercent?: number;
-  currency?: string;
-}`,
-    fields: [
-      { name: "title", type: "string", required: true, description: "Product name." },
-      { name: "price", type: "number", required: true, description: "Price value." },
-      { name: "brand", type: "string", required: false, description: "Brand name." },
-      { name: "imageUrl", type: "string", required: false, description: "Cover image URL." },
-      { name: "discountPercent", type: "number", required: false, description: "Percentage discount." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol." },
-    ],
-  },
-
   StorefrontFavouriteProductCard: {
     name: "StorefrontFavouriteProductData",
     description: "Customer wishlist and saved product card with quick-add variant selection.",
@@ -284,6 +237,21 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   currency?: string;
   discount?: number;
   mainImageUrl?: string;
+  sku?: string;
+  certificate?: string;
+  hsCode?: string;
+  countryOfManufacture?: string;
+  color?: string;
+  colorLabel?: string;
+  model?: string;
+  upc?: string;
+  length?: number;
+  breadth?: number;
+  height?: number;
+  weightKgs?: number;
+  warrantyInformation?: string;
+  returnPolicy?: string;
+  returnWindowDays?: number;
   variants?: Array<{ productVariantId: number; sizeLabel: string; price: number; availableQuantity: number }>;
 }`,
     fields: [
@@ -294,6 +262,11 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
       { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code." },
       { name: "discount", type: "number", required: false, description: "Discount percentage or amount." },
       { name: "mainImageUrl", type: "string", required: false, description: "Product thumbnail URL." },
+      { name: "sku / certificate / hsCode / countryOfManufacture", type: "string", required: false, description: "Product information shown in the expandable details section." },
+      { name: "length / breadth / height / weightKgs", type: "number", required: false, description: "Dimensions and weight shown under specifications." },
+      { name: "color / colorLabel / model / upc", type: "string", required: false, description: "Color and product identifiers shown under specifications." },
+      { name: "warrantyInformation / returnPolicy", type: "HTML string", required: false, description: "Policy content opened from the expanded product details." },
+      { name: "returnWindowDays", type: "number", required: false, description: "Optional return-window label shown with the policy button." },
       { name: "variants", type: "Array<{ productVariantId: number; sizeLabel: string; price: number; availableQuantity: number }>", required: false, description: "Variants available for quick selection." },
     ],
   },
@@ -328,150 +301,6 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
     ],
   },
 
-  OrderLineItemCard: {
-    name: "OrderLineItemCardData",
-    description: "Detailed line item row card displaying product title, image, SKU, unit price, quantity, tax, and calculated subtotal.",
-    typescriptInterface: `export interface OrderLineItemCardData {
-  id?: string;
-  productTitle: string;
-  productImageUrl?: string;
-  sku?: string;
-  variant?: string;
-  quantity: number;
-  unitPrice: number;
-  subtotal?: number;
-  taxAmount?: number;
-  currency?: string;
-  status?: string;
-}`,
-    fields: [
-      { name: "productTitle", type: "string", required: true, description: "Item title." },
-      { name: "quantity", type: "number", required: true, description: "Quantity ordered." },
-      { name: "unitPrice", type: "number", required: true, description: "Unit price per item." },
-      { name: "sku", type: "string", required: false, description: "Stock keeping unit code." },
-      { name: "variant", type: "string", required: false, description: "Variant specifications (color, size)." },
-      { name: "subtotal", type: "number", required: false, description: "Computed item total." },
-      { name: "taxAmount", type: "number", required: false, description: "Applicable tax amount." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code." },
-      { name: "status", type: "string", required: false, description: "Fulfillment status for this line." },
-    ],
-  },
-
-  GrandTotalSummary: {
-    name: "GrandTotalSummaryData",
-    description: "Compact financial total calculation card for checkout steps and payment verification.",
-    typescriptInterface: `export interface GrandTotalSummaryData {
-  subtotal: number;
-  shippingAmount: number;
-  taxAmount: number;
-  discountAmount?: number;
-  grandTotal: number;
-  currency?: string;
-}`,
-    fields: [
-      { name: "subtotal", type: "number", required: true, description: "Gross sum of line items." },
-      { name: "shippingAmount", type: "number", required: true, description: "Shipping delivery fee." },
-      { name: "taxAmount", type: "number", required: true, description: "Sales tax total." },
-      { name: "grandTotal", type: "number", required: true, description: "Final payable total amount." },
-      { name: "discountAmount", type: "number", required: false, description: "Deducted promotional savings." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code." },
-    ],
-  },
-
-  PurchaseOrderProductCard: {
-    name: "PurchaseOrderProductData",
-    description: "B2B purchase order product verification card showing ordered vs received counts.",
-    typescriptInterface: `export interface PurchaseOrderProductData {
-  id: string;
-  title: string;
-  sku: string;
-  orderedQuantity: number;
-  receivedQuantity: number;
-  unitCost: number;
-  currency?: string;
-}`,
-    fields: [
-      { name: "id", type: "string", required: true, description: "Item ID." },
-      { name: "title", type: "string", required: true, description: "Product name." },
-      { name: "sku", type: "string", required: true, description: "Product SKU." },
-      { name: "orderedQuantity", type: "number", required: true, description: "Total quantity ordered on PO." },
-      { name: "receivedQuantity", type: "number", required: true, description: "Quantity physically received in warehouse." },
-      { name: "unitCost", type: "number", required: true, description: "Contractual purchase cost per unit." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency." },
-    ],
-  },
-
-  PurchaseOrderFinancialsPanel: {
-    name: "PurchaseOrderFinancialsData",
-    description: "Detailed procurement financials panel showing line total, customs, shipping, and payment terms.",
-    typescriptInterface: `export interface PurchaseOrderFinancialsData {
-  subtotal: number;
-  totalTax: number;
-  freight: number;
-  insurance?: number;
-  grandTotal: number;
-  currency?: string;
-  paymentTerms?: string;
-}`,
-    fields: [
-      { name: "subtotal", type: "number", required: true, description: "Goods subtotal." },
-      { name: "totalTax", type: "number", required: true, description: "Taxes and duties." },
-      { name: "freight", type: "number", required: true, description: "Freight shipping costs." },
-      { name: "grandTotal", type: "number", required: true, description: "Net payable PO total." },
-      { name: "insurance", type: "number", required: false, description: "Cargo insurance." },
-      { name: "paymentTerms", type: "string", required: false, description: "Agreed terms (e.g. 'Net 30', 'Due upon receipt')." },
-    ],
-  },
-
-  PurchaseOrderShipmentsPanel: {
-    name: "PurchaseOrderShipmentsData",
-    description: "Multi-shipment tracker panel for tracking incoming carrier dispatches.",
-    typescriptInterface: `export interface PurchaseOrderShipmentsData {
-  shipments: Array<{ id: string; trackingNumber: string; carrier: string; eta: string; status: string }>;
-}`,
-    fields: [
-      { name: "shipments", type: "Array<{ id: string; trackingNumber: string; carrier: string; eta: string; status: string }>", required: true, description: "List of tracked shipment dispatches." },
-    ],
-  },
-
-  FulfillmentPlannerDialog: {
-    name: "FulfillmentPlannerData",
-    description: "Modal planner data for allocating order items to carrier shipments and delivery dates.",
-    typescriptInterface: `export interface FulfillmentPlannerData {
-  orderId: string;
-  items: Array<{ id: string; title: string; quantity: number }>;
-  availableCarriers: string[];
-  suggestedDate?: string;
-}`,
-    fields: [
-      { name: "orderId", type: "string", required: true, description: "Order reference ID." },
-      { name: "items", type: "Array<{ id: string; title: string; quantity: number }>", required: true, description: "Allocated items." },
-      { name: "availableCarriers", type: "string[]", required: true, description: "Available logistics partners." },
-      { name: "suggestedDate", type: "string", required: false, description: "Target dispatch date." },
-    ],
-  },
-
-  StorefrontCartItemCard: {
-    name: "StorefrontCartItemData",
-    description: "Customer cart row card with quantity controls, image thumbnail, and remove action.",
-    typescriptInterface: `export interface StorefrontCartItemData {
-  id: string;
-  title: string;
-  variant?: string;
-  price: number;
-  quantity: number;
-  imageUrl?: string;
-}`,
-    fields: [
-      { name: "id", type: "string", required: true, description: "Cart line item ID." },
-      { name: "title", type: "string", required: true, description: "Product title." },
-      { name: "price", type: "number", required: true, description: "Price." },
-      { name: "quantity", type: "number", required: true, description: "Selected quantity." },
-      { name: "variant", type: "string", required: false, description: "Variant descriptor." },
-      { name: "imageUrl", type: "string", required: false, description: "Thumbnail image URL." },
-    ],
-  },
-
   StorefrontOrderSummary: {
     name: "StorefrontOrderSummaryData",
     description: "Storefront checkout sticky summary card showing item counts, tax, and order total.",
@@ -491,44 +320,44 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
     ],
   },
 
-  // Payments Feature
-  StorefrontCreditCard: {
-    name: "CreditCardData",
-    description: "Realistic embossed credit card visual component with chip, brand logo, and masked account number.",
-    typescriptInterface: `export interface CreditCardData {
-  cardNumber: string;
-  cardHolder: string;
-  expiryMonth: string;
-  expiryYear: string;
-  brand?: "visa" | "mastercard" | "amex" | "discover" | string;
-  cvv?: string;
-}`,
-    fields: [
-      { name: "cardNumber", type: "string", required: true, description: "Full or masked 16-digit card number." },
-      { name: "cardHolder", type: "string", required: true, description: "Cardholder name." },
-      { name: "expiryMonth", type: "string", required: true, description: "2-digit expiry month." },
-      { name: "expiryYear", type: "string", required: true, description: "2-digit or 4-digit expiry year." },
-      { name: "brand", type: "string", required: false, default: "'visa'", description: "Card network brand." },
-      { name: "cvv", type: "string", required: false, description: "3 or 4-digit security code." },
-    ],
-  },
-
+  // Order and billing cards
   StorefrontSavedPaymentMethodCard: {
-    name: "SavedPaymentMethodData",
-    description: "Saved vault payment method card for fast one-click checkout.",
-    typescriptInterface: `export interface SavedPaymentMethodData {
-  id: string;
-  brand: string;
+    name: "StorefrontSavedPaymentMethodCardData",
+    description: "Tokenized saved payment method metadata and its optional international billing contact details.",
+    typescriptInterface: `export interface StorefrontSavedPaymentMethodBillingAddress {
+  name?: string;
+  email?: string;
+  company?: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  region?: string;
+  postalCode?: string;
+  country?: string;
+  countryCode?: string;
+  phone?: string;
+}
+
+export interface StorefrontSavedPaymentMethodCardData {
+  savedPaymentMethodId?: number | string;
+  cardBrand?: string;
   last4: string;
-  expiryDate: string;
+  expiryMonth?: number | string;
+  expiryYear?: number | string;
+  cardholderName?: string;
+  nickname?: string;
   isDefault?: boolean;
+  billingAddress?: StorefrontSavedPaymentMethodBillingAddress;
 }`,
     fields: [
-      { name: "id", type: "string", required: true, description: "Vault payment method ID." },
-      { name: "brand", type: "string", required: true, description: "Network brand (Visa, Mastercard, etc.)." },
-      { name: "last4", type: "string", required: true, description: "Last four digits of card." },
-      { name: "expiryDate", type: "string", required: true, description: "Formatted expiration date (MM/YY)." },
-      { name: "isDefault", type: "boolean", required: false, default: "false", description: "Whether this card is the default payment method." },
+      { name: "savedPaymentMethodId", type: "number | string", required: false, description: "Unique ID for this tokenized wallet method." },
+      { name: "cardBrand", type: "string", required: false, description: "Network brand (Visa, Mastercard, American Express, and others)." },
+      { name: "last4", type: "string", required: true, description: "Only the last four digits; never pass a full card number." },
+      { name: "expiryMonth / expiryYear", type: "number | string", required: false, description: "Expiration month and year, formatted for display by the card." },
+      { name: "cardholderName", type: "string", required: false, description: "Name displayed on the card." },
+      { name: "nickname", type: "string", required: false, description: "User-friendly wallet label, such as Personal or Studio expenses." },
+      { name: "isDefault", type: "boolean", required: false, default: "false", description: "Whether this is the default checkout method." },
+      { name: "billingAddress", type: "StorefrontSavedPaymentMethodBillingAddress", required: false, description: "Billing name, email, company, address, region, postal code, country, and international phone." },
     ],
   },
 
@@ -1101,23 +930,6 @@ export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
     ],
   },
 
-  ToastItem: {
-    name: "ToastItemData",
-    description: "Single toast notification alert with tone icons, title, and optional action link.",
-    typescriptInterface: `export interface ToastItemData {
-  id: string;
-  title?: string;
-  message: string;
-  tone?: "info" | "success" | "warning" | "error";
-  duration?: number;
-}`,
-    fields: [
-      { name: "id", type: "string", required: true, description: "Toast instance ID." },
-      { name: "message", type: "string", required: true, description: "Notification body copy." },
-      { name: "tone", type: "string", required: false, default: "'info'", description: "Visual mood ('info', 'success', 'warning', 'error')." },
-      { name: "title", type: "string", required: false, description: "Optional bold headline." },
-    ],
-  },
 };
 
 /**

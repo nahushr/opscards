@@ -1,0 +1,585 @@
+import type React from "react";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
+import { StorefrontCard } from "../Content/StorefrontCard";
+import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, type CardBrand } from "./CardBrand";
+import { formatOpsPhoneDisplay } from "../../utils/formatters";
+
+export type StorefrontSavedPaymentMethodBillingAddress = {
+  name?: string | null;
+  email?: string | null;
+  company?: string | null;
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  region?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  countryCode?: string | null;
+  phone?: string | null;
+};
+
+const getCountryFlagEmoji = (countryCode?: string | null): string | undefined => {
+  const normalized = countryCode?.trim().toUpperCase();
+  if (!normalized || !/^[A-Z]{2}$/.test(normalized)) return undefined;
+  return [...normalized]
+    .map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0)))
+    .join("");
+};
+
+export type StorefrontSavedPaymentMethodCardData = {
+  savedPaymentMethodId?: number | string;
+  id?: number | string;
+  cardBrand?: string | null;
+  last4: string;
+  expiryMonth?: number | string | null;
+  expiryYear?: number | string | null;
+  isDefault?: boolean | null;
+  cardholderName?: string | null;
+  nickname?: string | null;
+  billingAddress?: StorefrontSavedPaymentMethodBillingAddress | null;
+};
+
+export type StorefrontSavedPaymentMethodCardProps = {
+  methods?: StorefrontSavedPaymentMethodCardData[];
+  method?: StorefrontSavedPaymentMethodCardData;
+  card?: any;
+  brand?: CardBrand;
+  expiry?: string;
+  busy?: boolean;
+  actionsDisabled?: boolean;
+  onEdit?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onMakeDefault?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onRemove?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onSelect?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onDelete?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  PressableComponent?: any;
+  styles?: any;
+};
+
+/** Saved payment method tile with host-independent responsive styling. */
+export const StorefrontSavedPaymentMethodCard = ({
+  methods,
+  method,
+  card,
+  brand,
+  expiry,
+  busy = false,
+  actionsDisabled = false,
+  onEdit,
+  onMakeDefault,
+  onRemove,
+  onSelect,
+  onDelete,
+}: StorefrontSavedPaymentMethodCardProps): React.JSX.Element => {
+  if (methods) {
+    const cards = methods.map((savedMethod, index) => (
+          <StorefrontSavedPaymentMethodCard
+            key={savedMethod.savedPaymentMethodId ?? savedMethod.id ?? `${savedMethod.cardBrand ?? "card"}-${savedMethod.last4}-${index}`}
+            method={savedMethod}
+            brand={brand}
+            expiry={expiry}
+            busy={busy}
+            actionsDisabled={actionsDisabled}
+            onEdit={() => onEdit?.(savedMethod)}
+            onMakeDefault={() => onMakeDefault?.(savedMethod)}
+            onRemove={() => onRemove?.(savedMethod)}
+            onDelete={() => onDelete?.(savedMethod)}
+            onSelect={() => onSelect?.(savedMethod)}
+          />
+    ));
+
+    return Platform.OS === "web"
+      ? <div className="ops-saved-payment-method-grid">{cards}</div>
+      : <View style={cardStyles.grid}>{cards}</View>;
+  }
+
+  const item = method ?? card ?? {};
+  const rawBrand = typeof brand === "string"
+    ? brand
+    : typeof item.cardBrand === "string"
+      ? item.cardBrand
+      : "OTHER";
+  const brandKey = rawBrand.toUpperCase() as CardBrand;
+  const effectiveBrand: CardBrand = CARD_BRAND_LABELS[brandKey] ? brandKey : "OTHER";
+  const effectiveExpiry = expiry
+    ?? (item.expiryMonth && item.expiryYear
+      ? `${String(item.expiryMonth).padStart(2, "0")}/${String(item.expiryYear).slice(-2)}`
+      : "—");
+  const isDefault = Boolean(item.isDefault);
+  const last4 = item.last4 ?? "••••";
+  const billingAddress = item.billingAddress ?? {};
+  const cityRegionPostal = [billingAddress.city, billingAddress.region, billingAddress.postalCode]
+    .filter(Boolean)
+    .join(", ");
+  const billingPhone = billingAddress.phone
+    ? formatOpsPhoneDisplay(billingAddress.phone, billingAddress.countryCode ?? undefined)
+    : undefined;
+  const billingFlag = getCountryFlagEmoji(billingAddress.countryCode);
+  const hasBillingAddress = Boolean(
+    billingAddress.name
+    || billingAddress.email
+    || billingAddress.company
+    || billingAddress.line1
+    || billingAddress.line2
+    || cityRegionPostal
+    || billingAddress.country
+    || billingAddress.phone,
+  );
+  const handleRemove = onRemove ?? onDelete ?? (() => {});
+
+  return (
+    <StorefrontCard
+      className="ops-saved-payment-method-card"
+      style={cardStyles.root}
+      testID={`payment-method-card-${item.savedPaymentMethodId ?? item.id ?? "default"}`}
+    >
+      <View style={cardStyles.body}>
+        <View style={[cardStyles.visual, { backgroundColor: CARD_BRAND_PALETTES[effectiveBrand].surface }]}>
+          <View style={[cardStyles.glowTop, { backgroundColor: CARD_BRAND_PALETTES[effectiveBrand].glowTop }]} />
+          <View style={[cardStyles.glowBottom, { backgroundColor: CARD_BRAND_PALETTES[effectiveBrand].glowBottom }]} />
+
+          <View style={cardStyles.visualContent}>
+            <View style={cardStyles.header}>
+              <View style={cardStyles.headerCopy}>
+                <Text style={cardStyles.eyebrow}>Saved payment card</Text>
+                <Text style={cardStyles.brandName} numberOfLines={1}>
+                  {CARD_BRAND_LABELS[effectiveBrand]}
+                </Text>
+                {item.nickname && (
+                  <Text style={cardStyles.nickname} numberOfLines={1}>{item.nickname}</Text>
+                )}
+              </View>
+              <View style={cardStyles.brandColumn}>
+                <CardBrandLogo brand={effectiveBrand} compact />
+                {isDefault && (
+                  <View style={cardStyles.defaultBadge}>
+                    <Text style={cardStyles.defaultBadgeText}>Default</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            <View style={cardStyles.chip} accessibilityElementsHidden>
+              <View style={cardStyles.chipLine} />
+              <View style={cardStyles.chipLine} />
+              <View style={cardStyles.chipLine} />
+            </View>
+
+            <Text style={cardStyles.number} numberOfLines={1} adjustsFontSizeToFit>
+              ••••  ••••  ••••  {last4}
+            </Text>
+
+            <View style={cardStyles.detailsRow}>
+              <View style={cardStyles.cardholder}>
+                <Text style={cardStyles.fieldLabel}>Cardholder</Text>
+                <Text style={cardStyles.fieldValue} numberOfLines={1}>
+                  {item.cardholderName || "Cardholder"}
+                </Text>
+              </View>
+              <View style={cardStyles.expiry}>
+                <Text style={cardStyles.fieldLabel}>Expires</Text>
+                <Text style={cardStyles.fieldValue}>{effectiveExpiry}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {hasBillingAddress && (
+          <View style={cardStyles.billingPanel}>
+            <View style={cardStyles.billingHeading}>
+              <View style={cardStyles.billingIcon}>
+                <Text style={cardStyles.billingIconText}>⌖</Text>
+              </View>
+              <View style={cardStyles.billingTitleGroup}>
+                <Text style={cardStyles.billingEyebrow}>Billing address</Text>
+                <Text style={cardStyles.billingCountry} numberOfLines={1}>
+                  {billingFlag ? `${billingFlag} ` : ""}{billingAddress.country || "Address on file"}
+                </Text>
+              </View>
+              {billingAddress.countryCode && (
+                <Text style={cardStyles.countryCode}>{billingAddress.countryCode.toUpperCase()}</Text>
+              )}
+            </View>
+
+            <View style={cardStyles.addressLines}>
+              {(billingAddress.name || item.cardholderName) && (
+                <Text style={cardStyles.addressPrimary}>
+                  {billingAddress.name || item.cardholderName}
+                </Text>
+              )}
+              {billingAddress.email && (
+                <Text style={cardStyles.addressEmail}>{billingAddress.email}</Text>
+              )}
+              {billingAddress.company && (
+                <Text style={cardStyles.addressLine}>{billingAddress.company}</Text>
+              )}
+              {billingAddress.line1 && (
+                <Text style={cardStyles.addressLine}>{billingAddress.line1}</Text>
+              )}
+              {billingAddress.line2 && (
+                <Text style={cardStyles.addressLine}>{billingAddress.line2}</Text>
+              )}
+              {cityRegionPostal && (
+                <Text style={cardStyles.addressLine}>{cityRegionPostal}</Text>
+              )}
+              {billingPhone?.display && (
+                <Text style={cardStyles.addressPhone}>
+                  ☎ {billingPhone.flag ? `${billingPhone.flag} ` : ""}{billingPhone.display}
+                </Text>
+              )}
+            </View>
+
+          </View>
+        )}
+
+        <View style={cardStyles.actions}>
+          <Pressable
+            style={[cardStyles.actionButton, cardStyles.editButton]}
+            onPress={onEdit}
+            disabled={actionsDisabled}
+            accessibilityLabel={`Edit ${CARD_BRAND_LABELS[effectiveBrand]} ending in ${last4}`}
+          >
+            <Text style={cardStyles.editButtonText}>✎ Edit</Text>
+          </Pressable>
+
+          <Pressable
+            style={[cardStyles.actionButton, cardStyles.defaultButton]}
+            onPress={onMakeDefault}
+            disabled={actionsDisabled || isDefault}
+            accessibilityLabel={isDefault
+              ? `Card ending in ${last4} is the default payment method`
+              : `Make card ending in ${last4} default`}
+          >
+            {busy && !isDefault ? (
+              <ActivityIndicator size="small" color="#127c78" />
+            ) : (
+              <Text style={cardStyles.defaultButtonText}>★ Default</Text>
+            )}
+          </Pressable>
+
+          <Pressable
+            style={[cardStyles.actionButton, cardStyles.removeButton]}
+            onPress={handleRemove}
+            disabled={actionsDisabled}
+            accessibilityLabel={`Remove card ending in ${last4}`}
+          >
+            <Text style={cardStyles.removeButtonText}>
+              {busy ? "Removing…" : "⌫ Remove"}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </StorefrontCard>
+  );
+};
+
+const cardStyles = StyleSheet.create({
+  grid: {
+    width: "100%",
+    flexDirection: "column",
+    gap: 18,
+  },
+  root: {
+    alignSelf: "stretch",
+    width: "100%",
+    maxWidth: "100%",
+    minWidth: 0,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 26,
+    backgroundColor: "#ffffff",
+    shadowColor: "#0f172a",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 3,
+  },
+  body: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    width: "100%",
+    minWidth: 0,
+    flexGrow: 1,
+    padding: 16,
+    gap: 16,
+  },
+  visual: {
+    position: "relative",
+    minHeight: 226,
+    overflow: "hidden",
+    padding: 20,
+    borderRadius: 20,
+    backgroundColor: "#111827",
+  },
+  glowTop: {
+    position: "absolute",
+    top: -78,
+    right: -44,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  glowBottom: {
+    position: "absolute",
+    bottom: -104,
+    left: -42,
+    width: 210,
+    height: 210,
+    borderRadius: 105,
+    backgroundColor: "rgba(99,102,241,0.15)",
+  },
+  visualContent: {
+    zIndex: 1,
+    minWidth: 0,
+    flex: 1,
+    justifyContent: "space-between",
+    gap: 17,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  headerCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 5,
+  },
+  brandColumn: {
+    alignItems: "flex-end",
+    gap: 5,
+  },
+  eyebrow: {
+    color: "rgba(255,255,255,0.62)",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    textTransform: "uppercase",
+  },
+  brandName: {
+    color: "#ffffff",
+    fontSize: 17,
+    fontWeight: "750",
+    letterSpacing: 0.2,
+  },
+  nickname: {
+    color: "rgba(255,255,255,0.75)",
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  defaultBadge: {
+    minWidth: 76,
+    minHeight: 26,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: "#fde047",
+    borderRadius: 999,
+    backgroundColor: "#facc15",
+  },
+  defaultBadgeText: {
+    color: "#422f00",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+  },
+  chip: {
+    width: 42,
+    height: 32,
+    justifyContent: "space-evenly",
+    paddingHorizontal: 7,
+    borderWidth: 1,
+    borderColor: "rgba(85,51,6,0.28)",
+    borderRadius: 7,
+    backgroundColor: "#e5bb61",
+  },
+  chipLine: {
+    height: 1,
+    backgroundColor: "rgba(85,51,6,0.35)",
+  },
+  number: {
+    width: "100%",
+    color: "#ffffff",
+    fontSize: 19,
+    fontWeight: "700",
+    letterSpacing: 1.6,
+    fontVariant: ["tabular-nums"],
+  },
+  detailsRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 14,
+  },
+  cardholder: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  expiry: {
+    minWidth: 74,
+    alignItems: "flex-end",
+    gap: 4,
+  },
+  fieldLabel: {
+    color: "rgba(255,255,255,0.62)",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.1,
+    textTransform: "uppercase",
+  },
+  fieldValue: {
+    maxWidth: "100%",
+    color: "#ffffff",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.4,
+  },
+  billingPanel: {
+    width: "100%",
+    minWidth: 0,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+    justifyContent: "flex-start",
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 16,
+    backgroundColor: "#f8fafc",
+    gap: 11,
+  },
+  billingHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  billingIcon: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 11,
+    backgroundColor: "#e8f3ee",
+  },
+  billingIconText: {
+    color: "#28714e",
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  billingTitleGroup: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  billingEyebrow: {
+    color: "#64748b",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+  },
+  billingCountry: {
+    color: "#172033",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  countryCode: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: "#e2e8f0",
+    color: "#475569",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.4,
+  },
+  addressLines: {
+    minWidth: 0,
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+    justifyContent: "flex-start",
+    gap: 3,
+    paddingLeft: 44,
+  },
+  addressPrimary: {
+    color: "#334155",
+    fontSize: 12,
+    fontWeight: "700",
+    lineHeight: Platform.OS === "web" ? 1.4 : 17,
+  },
+  addressEmail: {
+    color: "#28714e",
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: Platform.OS === "web" ? 1.4 : 17,
+  },
+  addressLine: {
+    color: "#64748b",
+    fontSize: 12,
+    fontWeight: "500",
+    lineHeight: Platform.OS === "web" ? 1.4 : 17,
+  },
+  addressPhone: {
+    marginTop: 4,
+    color: "#28714e",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "nowrap",
+    gap: 8,
+    marginTop: "auto",
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: "#edf1f5",
+  },
+  actionButton: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 10,
+    borderWidth: 1.5,
+    borderRadius: 12,
+  },
+  editButton: {
+    borderColor: "#cbd5e1",
+    backgroundColor: "#f8fafc",
+  },
+  editButtonText: {
+    color: "#334155",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  defaultButton: {
+    borderColor: "#5eead4",
+    backgroundColor: "#e6fffa",
+  },
+  defaultButtonText: {
+    color: "#0f766e",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  removeButton: {
+    borderColor: "#fda4af",
+    backgroundColor: "#fff1f2",
+  },
+  removeButtonText: {
+    color: "#b91c1c",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+});

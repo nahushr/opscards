@@ -3,26 +3,28 @@ import { useForm } from "react-hook-form";
 import {
   AppBox,
   AppCircularProgress,
-  AppDialog,
-  AppDialogActions,
-  AppDialogContent,
-  AppDialogTitle,
   AppDivider,
   AppGrid,
   AppPaper,
   AppStack,
   AppTooltip,
   AppTypography,
-  AppButton,
   AppIconButton,
+  OpsText,
   AddressFormController,
   BlueButton,
-  Subheader,
   AddLocationAlt as AddLocationAltIcon,
   DeleteOutline as DeleteOutlineIcon,
   LocationOnOutlined as LocationOnOutlinedIcon,
 } from "../Primitives";
-import { OpsConfirmDialog as ConfirmDialog } from "../Dialog/OpsConfirmDialog";
+import { AppButton } from "@simplishelf/polyform/mui";
+import {
+  OpsConfirmDialog as ConfirmDialog,
+  OpsModal,
+  OpsModalActions,
+  OpsModalContent,
+  OpsModalHeader,
+} from "../Dialog";
 import { toast } from "../Toast";
 import { AddressDetailsView } from "./AddressDetailsView";
 
@@ -242,7 +244,7 @@ export const ClientAddressesSection = ({
           gap={1.5}
         >
           <AppBox>
-            <Subheader label="Client Addresses" />
+            <OpsText kind="subheader" label="Client Addresses" />
           </AppBox>
           {canCreate && (
             <BlueButton
@@ -316,14 +318,14 @@ export const ClientAddressesSection = ({
         )}
       </AppPaper>
 
-      <AppDialog
+      <OpsModal
         open={dialogOpen}
         onClose={closeDialog}
         maxWidth="md"
         fullWidth
       >
-        <AppDialogTitle>Add Client Address</AppDialogTitle>
-        <AppDialogContent dividers>
+        <OpsModalHeader>Add Client Address</OpsModalHeader>
+        <OpsModalContent dividers>
           <AppGrid
             container
             spacing={2}
@@ -338,8 +340,8 @@ export const ClientAddressesSection = ({
               disabled={saving}
             />
           </AppGrid>
-        </AppDialogContent>
-        <AppDialogActions>
+        </OpsModalContent>
+        <OpsModalActions>
           <AppButton onClick={closeDialog} disabled={saving}>
             Cancel
           </AppButton>
@@ -351,8 +353,8 @@ export const ClientAddressesSection = ({
             disabled={saving}
             onClick={() => void handleSubmit(handleCreateAddress)()}
           />
-        </AppDialogActions>
-      </AppDialog>
+        </OpsModalActions>
+      </OpsModal>
 
       <ConfirmDialog
         open={Boolean(addressToRemove)}

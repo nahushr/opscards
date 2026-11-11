@@ -2,11 +2,15 @@ import { useMemo, useState } from "react";
 import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "./data";
 import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/common/FeatureIcon";
+import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
 
+const INTRODUCTION_ID = "introduction";
+
 export default function App(): JSX.Element {
-  const [selectedFeatureId, setSelectedFeatureId] = useState<string>("products");
+  const [selectedFeatureId, setSelectedFeatureId] = useState<string>(FEATURE_GROUPS[0]?.id ?? "");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const isIntroductionSelected = selectedFeatureId === INTRODUCTION_ID && !searchQuery;
 
   // Filter components across all features if search query is present
   const searchResults = useMemo(() => {
@@ -112,6 +116,29 @@ export default function App(): JSX.Element {
       <div className="app-layout">
         {/* Sidebar */}
         <aside className="app-sidebar">
+          <nav className="sidebar-introduction-nav" aria-label="Getting started">
+            <button
+              type="button"
+              className={`feature-nav-item introduction-nav-item ${isIntroductionSelected ? "active" : ""}`}
+              aria-current={isIntroductionSelected ? "page" : undefined}
+              onClick={() => {
+                setSelectedFeatureId(INTRODUCTION_ID);
+                setSearchQuery("");
+              }}
+            >
+              <span className="feature-icon">
+                <FeatureIcon name="introduction" size={16} />
+              </span>
+              <span className="feature-name">Introduction</span>
+              {isIntroductionSelected && (
+                <span className="feature-nav-current-indicator" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              )}
+            </button>
+          </nav>
           <div className="sidebar-header">
             <span className="sidebar-title">Feature Modules</span>
           </div>
@@ -123,6 +150,7 @@ export default function App(): JSX.Element {
                   key={group.id}
                   type="button"
                   className={`feature-nav-item ${isActive ? "active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => {
                     setSelectedFeatureId(group.id);
                     setSearchQuery("");
@@ -133,23 +161,32 @@ export default function App(): JSX.Element {
                   </span>
                   <span className="feature-name">{group.name}</span>
                   <span className="feature-count-badge">{group.components.length}</span>
+                  {isActive && (
+                    <span className="feature-nav-current-indicator" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="sidebar-quick-jump">
-            <span className="quick-jump-title">In this feature</span>
-            <ul className="quick-jump-list">
-              {activeFeature.components.map((comp) => (
-                <li key={comp.id}>
-                  <a href={`#card-${comp.id}`} className="quick-jump-link">
-                    {comp.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {!isIntroductionSelected && (
+            <div className="sidebar-quick-jump">
+              <span className="quick-jump-title">In this feature</span>
+              <ul className="quick-jump-list">
+                {activeFeature.components.map((comp) => (
+                  <li key={comp.id}>
+                    <a href={`#card-${comp.id}`} className="quick-jump-link">
+                      {comp.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
 
         {/* Content Viewer */}
@@ -191,6 +228,13 @@ export default function App(): JSX.Element {
                 </div>
               )}
             </section>
+          ) : isIntroductionSelected ? (
+            <Introduction
+              onExploreProducts={() => {
+                setSelectedFeatureId(FEATURE_GROUPS[0]?.id ?? "");
+                setSearchQuery("");
+              }}
+            />
           ) : (
             <section className="feature-section">
               <div className="feature-header-banner">

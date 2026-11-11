@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import type { ButtonProps } from "@mui/material/Button";
+import { AppButton, type ButtonProps } from "@simplishelf/polyform/mui";
 
 import {
   AppBox,
-  AppButton,
   AppCheckbox,
   AppFormControlLabel,
   AppPaper,

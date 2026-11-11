@@ -1,9 +1,88 @@
-import { useState } from "react";
-import type { OpsCardProps, ProductCardData, ProductImage as ProductImageData } from "../../types";
+import { OpsPressable } from "../Primitives/inputs";
+import { useState, type ReactNode } from "react";
+import type {
+  OpsCardProps,
+  ProductCardData,
+  ProductCardVariantData,
+  ProductImage as ProductImageData,
+} from "../../types";
 import { formatOpsCurrency } from "../../utils/formatters";
-import { CardFrame, Eyebrow, Icon, Pill, ProductImage, type IconName } from "../Content/shared";
+import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
+import { ProductImageGallery } from "./ProductImageGallery";
 
-export type ProductCardProps = OpsCardProps<ProductCardData>;
+interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data"> {
+  /** Called after the favorite button changes state on any card. */
+  onFavoriteToggle?: (isFavorite: boolean, data: ProductCardData) => void;
+  /** Optional action for removing a product from an existing cart. */
+  onRemoveFromCart?: (data: ProductCardData) => void;
+  /** Called when a shopper changes the selected option. */
+  onVariantChange?: (variant: ProductCardVariantData, data: ProductCardData) => void;
+  /** Shows the add-to-cart button and receives the selected variant when clicked. */
+  onAddToCart?: (data: ProductCardData, variant?: ProductCardVariantData) => void;
+  /** Receives quantity updates for the selected variant; zero removes it. */
+  onQuantityChange?: (quantity: number, data: ProductCardData, variant?: ProductCardVariantData) => void;
+  /** Optional host-rendered image gallery for apps that need a custom trigger. */
+  renderImageGallery?: (params: {
+    data: ProductCardData;
+    variant?: ProductCardVariantData;
+    images: ProductImageData[];
+  }) => ReactNode;
+}
+
+export type ProductCardProps = ProductCardCallbacks & (
+  | {
+      /** One product record or an array rendered as a responsive product grid. */
+      data: ProductCardData | ProductCardData[];
+      products?: never;
+      /** Controlled favorite state for single-product mode. */
+      isFavorite?: boolean;
+    }
+  | {
+      data?: never;
+      /** Product records rendered as a responsive product grid. */
+      products: ProductCardData[];
+      isFavorite?: never;
+    }
+);
+
+interface ProductCardItemProps extends OpsCardProps<ProductCardData> {
+  isGridItem?: boolean;
+  /** Controlled favorite state for the gallery heart button. */
+  isFavorite?: boolean;
+  onFavoriteToggle?: ProductCardCallbacks["onFavoriteToggle"];
+  onRemoveFromCart?: ProductCardCallbacks["onRemoveFromCart"];
+  onVariantChange?: ProductCardCallbacks["onVariantChange"];
+  onAddToCart?: ProductCardCallbacks["onAddToCart"];
+  onQuantityChange?: ProductCardCallbacks["onQuantityChange"];
+  renderImageGallery?: ProductCardCallbacks["renderImageGallery"];
+}
+
+const getVariantItemsAvailable = (variant?: ProductCardVariantData): number | null => {
+  const itemsAvailable = variant?.itemsAvailable ?? variant?.availableQuantity;
+  if (itemsAvailable == null) return null;
+  if (!Number.isFinite(itemsAvailable)) return 0;
+  return Math.max(0, Math.floor(itemsAvailable));
+};
+
+const isVariantAvailable = (variant: ProductCardVariantData): boolean => {
+  const itemsAvailable = getVariantItemsAvailable(variant);
+  return variant.available !== false && (itemsAvailable == null || itemsAvailable > 0);
+};
+
+const getVariantColorKey = (variant: ProductCardVariantData): string =>
+  (variant.colorLabel ?? variant.color ?? "").trim().toLocaleLowerCase();
+
+const getCartVariantKey = (data: ProductCardData, variant: ProductCardVariantData | undefined, index: number): string => {
+  const productKey = data.id ?? data.sku ?? data.title;
+  const variantKey = variant?.id != null
+    ? `id:${variant.id}`
+    : variant?.sku
+      ? `sku:${variant.sku}`
+      : variant
+        ? `combination:${getVariantColorKey(variant)}|${variant.sizeLabel ?? variant.label ?? index}`
+        : "default";
+  return `${productKey}::${variantKey}`;
+};
 
 function getSpecIcon(label: string): IconName {
   const normalized = label.toLowerCase();
@@ -15,101 +94,256 @@ function getSpecIcon(label: string): IconName {
   return "spark";
 }
 
+const getCountryFlag = (countryCode?: string): string | undefined => {
+  const normalizedCode = countryCode?.trim().toUpperCase();
+  if (!normalizedCode || !/^[A-Z]{2}$/.test(normalizedCode)) return undefined;
+  return normalizedCode
+    .split("")
+    .map((character) => String.fromCodePoint(127397 + (character.codePointAt(0) ?? 0)))
+    .join("");
+};
+
 function ProductGallery({
   images,
   title,
+  variantLabel,
   category,
   badge,
+  isFavorite,
+  onToggleFavorite,
+  renderImageGallery,
+  testId,
 }: {
   images: ProductImageData[];
   title: string;
+  variantLabel?: string;
   category?: string;
   badge?: string;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  renderImageGallery?: ReactNode;
+  testId: string;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const image = images[activeIndex];
-  const hasMultipleImages = images.length > 1;
-  const moveTo = (index: number) => setActiveIndex((index + images.length) % images.length);
-
   return (
     <div className="ops-product-card__gallery" role="group" aria-label={`${title} product images`} aria-roledescription="carousel">
-      <ProductImage src={image?.src} alt={image?.alt ?? title} />
+      {renderImageGallery ? (
+        <div className="ops-product-card__gallery-custom">{renderImageGallery}</div>
+      ) : (
+        <ProductImageGallery
+          images={images.map((image) => ({ url: image.src, label: image.alt ?? title }))}
+          title={title}
+          variantLabel={variantLabel}
+          displayMode="thumbnail"
+          testId={testId}
+          className="ops-product-card__gallery-image"
+        />
+      )}
       {badge && <Pill tone="green" dot>{badge}</Pill>}
       {category && <span className="ops-product-card__category">{category}</span>}
-      {hasMultipleImages && (
-        <>
-          <button
-            type="button"
-            className="ops-product-card__gallery-control ops-product-card__gallery-control--previous"
-            aria-label="Previous product image"
-            onClick={(event) => { event.stopPropagation(); moveTo(activeIndex - 1); }}
-          >
-            <Icon name="chevron-left" size={19} />
-          </button>
-          <button
-            type="button"
-            className="ops-product-card__gallery-control ops-product-card__gallery-control--next"
-            aria-label="Next product image"
-            onClick={(event) => { event.stopPropagation(); moveTo(activeIndex + 1); }}
-          >
-            <Icon name="chevron-right" size={19} />
-          </button>
-          <div className="ops-product-card__gallery-dots" role="group" aria-label="Choose product image">
-            {images.map((entry, index) => (
-              <button
-                key={`${entry.src}-${index}`}
-                type="button"
-                className={`ops-product-card__gallery-dot ${index === activeIndex ? "is-active" : ""}`}
-                aria-label={`Show image ${index + 1} of ${images.length}`}
-                aria-pressed={index === activeIndex}
-                onClick={(event) => { event.stopPropagation(); moveTo(index); }}
-              />
-            ))}
-          </div>
-          <span className="ops-visually-hidden" aria-live="polite">Image {activeIndex + 1} of {images.length}</span>
-        </>
-      )}
+      <OpsPressable
+        type="button"
+        className={`ops-product-card__favorite${isFavorite ? " is-active" : ""}`}
+        aria-label={`${isFavorite ? "Remove" : "Add"} ${title} ${isFavorite ? "from" : "to"} favorites`}
+        aria-pressed={isFavorite}
+        style={{
+          position: "absolute",
+          zIndex: 2,
+          top: 14,
+          right: 14,
+          display: "grid",
+          width: 40,
+          height: 40,
+          placeItems: "center",
+          padding: 0,
+          color: isFavorite ? "#e0444e" : "#67766a",
+          background: isFavorite ? "#fff" : "rgba(255, 255, 255, 0.92)",
+          border: "1px solid rgba(255, 255, 255, 0.78)",
+          borderRadius: "50%",
+          boxShadow: "0 3px 12px rgba(20, 35, 24, 0.14)",
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggleFavorite();
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+        </svg>
+      </OpsPressable>
     </div>
   );
 }
 
-export function ProductCard({ data, ...props }: ProductCardProps) {
-  const images = data.images?.length
-    ? data.images
-    : data.imageUrl
-      ? [{ src: data.imageUrl, alt: data.title }]
-      : [];
-  const galleryKey = `${data.id ?? data.title}:${images.map(({ src }) => src).join("|")}`;
-  const price = data.price == null
+export function ProductCard(props: ProductCardProps) {
+  const products = props.products ?? (Array.isArray(props.data) ? props.data : undefined);
+  if (products) {
+    return (
+      <div className={`ops-product-card-grid ${props.className ?? ""}`.trim()} style={props.style}>
+        {products.map((product, index) => (
+          <ProductCardItem
+            key={product.id ?? `${product.title}-${index}`}
+            isGridItem
+            data={product}
+            onClick={props.onClick}
+            onHover={props.onHover}
+            onFavoriteToggle={props.onFavoriteToggle}
+            onRemoveFromCart={props.onRemoveFromCart}
+            onVariantChange={props.onVariantChange}
+            onAddToCart={props.onAddToCart}
+            onQuantityChange={props.onQuantityChange}
+            renderImageGallery={props.renderImageGallery}
+            className="ops-product-card-grid__item"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (!props.data || Array.isArray(props.data)) return null;
+  return (
+    <ProductCardItem
+      data={props.data}
+      isFavorite={props.isFavorite}
+      onFavoriteToggle={props.onFavoriteToggle}
+      onRemoveFromCart={props.onRemoveFromCart}
+      onVariantChange={props.onVariantChange}
+      onAddToCart={props.onAddToCart}
+      onQuantityChange={props.onQuantityChange}
+      renderImageGallery={props.renderImageGallery}
+      onClick={props.onClick}
+      onHover={props.onHover}
+      className={props.className}
+      style={props.style}
+    />
+  );
+}
+
+function ProductCardItem({
+  data,
+  isGridItem = false,
+  isFavorite,
+  onFavoriteToggle,
+  onRemoveFromCart,
+  onVariantChange,
+  onAddToCart,
+  onQuantityChange,
+  renderImageGallery,
+  ...props
+}: ProductCardItemProps) {
+  const variants = data.variants ?? [];
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(() => {
+    const availableIndex = variants.findIndex(isVariantAvailable);
+    return availableIndex < 0 ? 0 : availableIndex;
+  });
+  const [localFavorite, setLocalFavorite] = useState(isFavorite ?? false);
+  const [cartQuantities, setCartQuantities] = useState<Record<string, number>>({});
+  const selectedVariant = variants[selectedVariantIndex] ?? variants[0];
+  const selectedCartKey = getCartVariantKey(data, selectedVariant, selectedVariantIndex);
+  const cartQuantity = cartQuantities[selectedCartKey] ?? 0;
+  const favorite = isFavorite ?? localFavorite;
+  const toggleFavorite = () => {
+    const nextFavorite = !favorite;
+    if (isFavorite == null) setLocalFavorite(nextFavorite);
+    onFavoriteToggle?.(nextFavorite, data);
+  };
+  const selectVariantIndex = (index: number) => {
+    const nextVariant = variants[index];
+    if (!nextVariant || !isVariantAvailable(nextVariant)) return;
+    setSelectedVariantIndex(index);
+    onVariantChange?.(nextVariant, data);
+  };
+  const chooseVariant = (
+    matchesOption: (variant: ProductCardVariantData) => boolean,
+    preferCurrentOption?: (variant: ProductCardVariantData) => boolean,
+  ) => {
+    const matchingVariants = variants
+      .map((variant, index) => ({ variant, index }))
+      .filter(({ variant }) => matchesOption(variant));
+    const nextVariant = matchingVariants.find(
+      ({ variant }) => isVariantAvailable(variant) && preferCurrentOption?.(variant),
+    ) ?? matchingVariants.find(({ variant }) => isVariantAvailable(variant)) ?? matchingVariants[0];
+    if (nextVariant) selectVariantIndex(nextVariant.index);
+  };
+  const updateCartQuantity = (nextQuantity: number) => {
+    const itemsAvailable = getVariantItemsAvailable(selectedVariant);
+    const requestedQuantity = Number.isFinite(nextQuantity) ? Math.floor(nextQuantity) : 0;
+    const quantity = Math.max(0, Math.min(requestedQuantity, itemsAvailable ?? Number.POSITIVE_INFINITY));
+    setCartQuantities((current) => ({ ...current, [selectedCartKey]: quantity }));
+    onQuantityChange?.(quantity, data, selectedVariant);
+  };
+  const images = selectedVariant?.images?.length
+    ? selectedVariant.images
+    : selectedVariant?.imageUrl
+      ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? "Selected variant"}` }]
+      : data.images?.length
+        ? data.images
+        : data.imageUrl
+          ? [{ src: data.imageUrl, alt: data.title }]
+          : [];
+  const galleryKey = `${data.id ?? data.title}:${selectedVariant?.id ?? selectedVariantIndex}:${images.map(({ src }) => src).join("|")}`;
+  const productPrice = selectedVariant?.price ?? data.price;
+  const compareAtPrice = selectedVariant?.compareAtPrice ?? data.compareAtPrice;
+  const currencyCountryCode = selectedVariant?.currencyCountryCode ?? data.currencyCountryCode;
+  const currencyFlag = getCountryFlag(currencyCountryCode);
+  const currencyOptions = {
+    locale: selectedVariant?.locale ?? data.locale,
+    currency: selectedVariant?.currency ?? data.currency,
+    currencyDisplay: selectedVariant?.currencyDisplay ?? data.currencyDisplay,
+    amountInMinorUnits: selectedVariant?.amountInMinorUnits ?? data.amountInMinorUnits,
+    minorUnits: selectedVariant?.minorUnits ?? data.minorUnits,
+  };
+  const price = productPrice == null
     ? undefined
-    : formatOpsCurrency(data.price, {
-        locale: data.locale,
-        currency: data.currency,
-        currencyDisplay: data.currencyDisplay,
-        amountInMinorUnits: data.amountInMinorUnits,
-        minorUnits: data.minorUnits,
-      });
-  const compareAt = data.compareAtPrice == null
+    : formatOpsCurrency(productPrice, currencyOptions);
+  const compareAt = compareAtPrice == null
     ? undefined
-    : formatOpsCurrency(data.compareAtPrice, {
-        locale: data.locale,
-        currency: data.currency,
-        currencyDisplay: data.currencyDisplay,
-        amountInMinorUnits: data.amountInMinorUnits,
-        minorUnits: data.minorUnits,
-      });
-  const computedDiscount = data.price != null && data.compareAtPrice != null && data.compareAtPrice > data.price
-    ? Math.round(((data.compareAtPrice - data.price) / data.compareAtPrice) * 100)
+    : formatOpsCurrency(compareAtPrice, currencyOptions);
+  const computedDiscount = productPrice != null && compareAtPrice != null && compareAtPrice > productPrice
+    ? Math.round(((compareAtPrice - productPrice) / compareAtPrice) * 100)
     : undefined;
-  const discountPercent = data.discountPercent ?? computedDiscount;
+  const discountPercent = selectedVariant?.discountPercent ?? data.discountPercent ?? computedDiscount;
   const discountLabel = discountPercent != null && discountPercent > 0
     ? `${Math.round(discountPercent)}% OFF`
     : undefined;
+  const colorOptions = variants.reduce<Array<{ key: string; label: string; color?: string }>>((options, variant) => {
+    const key = getVariantColorKey(variant);
+    if (key && !options.some((option) => option.key === key)) {
+      options.push({ key, label: variant.colorLabel ?? variant.color ?? key, color: variant.color });
+    }
+    return options;
+  }, []);
+  const sizeOptions = variants.reduce<string[]>((options, variant) => {
+    const size = variant.sizeLabel?.trim();
+    if (size && !options.includes(size)) options.push(size);
+    return options;
+  }, []);
+  const showVariantPicker = variants.length > 0;
+  const showGenericVariantOptions = showVariantPicker && colorOptions.length === 0 && sizeOptions.length === 0;
+  const selectedVariantLabel = selectedVariant?.label?.trim() || [
+    selectedVariant?.colorLabel ?? selectedVariant?.color,
+    selectedVariant?.sizeLabel,
+  ].filter(Boolean).join(" / ") || selectedVariant?.sku || "";
+  const selectedVariantAvailable = !selectedVariant || isVariantAvailable(selectedVariant);
+  const selectedVariantItemsAvailable = selectedVariant?.available === false
+    ? 0
+    : getVariantItemsAvailable(selectedVariant);
+  const displaySku = selectedVariant?.sku ?? data.sku;
 
   return (
     <CardFrame data={data} variant="product" ariaLabel={data.title} allowNestedInteractions {...props}>
       <div className="ops-product-card__visual">
-        <ProductGallery key={galleryKey} images={images} title={data.title} category={data.category} badge={data.badge} />
+        <ProductGallery
+          key={galleryKey}
+          images={images}
+          title={data.title}
+          variantLabel={selectedVariantLabel}
+          category={data.category}
+          badge={data.badge}
+          isFavorite={favorite}
+          onToggleFavorite={toggleFavorite}
+          renderImageGallery={renderImageGallery?.({ data, variant: selectedVariant, images })}
+          testId={`product-card-${data.id ?? data.sku ?? data.title}`}
+        />
       </div>
       <div className="ops-product-card__body">
         <div className="ops-product-card__heading">
@@ -117,44 +351,240 @@ export function ProductCard({ data, ...props }: ProductCardProps) {
             {data.brand && <Eyebrow>{data.brand}</Eyebrow>}
             <h3>{data.title}</h3>
           </div>
-          {price && (
+        {price && (
             <div className="ops-product-card__price">
-              <strong>{price}</strong>
+              <span className="ops-product-card__price-current">
+                {currencyFlag && <span className="ops-product-card__currency-flag" aria-label={`${currencyCountryCode} currency region`}>{currencyFlag}</span>}
+                <strong>{price}</strong>
+              </span>
               {compareAt && <del>{compareAt}</del>}
             </div>
           )}
         </div>
-        {data.description && <p className="ops-card__description">{data.description}</p>}
+        {(data.description || isGridItem) && (
+          <p
+            className="ops-card__description"
+            aria-hidden={isGridItem && !data.description ? true : undefined}
+          >
+            {data.description}
+          </p>
+        )}
+        {showVariantPicker && (
+          <div className={`ops-product-card__variant-picker${colorOptions.length > 0 && sizeOptions.length > 0 ? " ops-product-card__variant-picker--has-color-and-size" : ""}`}>
+            {colorOptions.length > 0 && (
+              <div className="ops-product-card__variant-group">
+                <div className="ops-product-card__variant-label">
+                  <span>Color</span>
+                  {(selectedVariant?.colorLabel ?? selectedVariant?.color) && <strong>{selectedVariant.colorLabel ?? selectedVariant.color}</strong>}
+                </div>
+                <div className="ops-product-card__color-options" role="group" aria-label={`Choose ${data.title} color`}>
+                  {colorOptions.map((option) => {
+                    const isSelected = getVariantColorKey(selectedVariant ?? {}) === option.key;
+                    const isAvailable = variants.some((variant) => getVariantColorKey(variant) === option.key && isVariantAvailable(variant));
+                    return (
+                      <OpsPressable
+                        key={option.key}
+                        type="button"
+                        className={`ops-product-card__color-option${isSelected ? " is-selected" : ""}`}
+                        aria-label={`Select ${option.label} color for ${data.title}`}
+                        aria-pressed={isSelected}
+                        disabled={!isAvailable}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          chooseVariant(
+                            (variant) => getVariantColorKey(variant) === option.key,
+                            (variant) => variant.sizeLabel === selectedVariant?.sizeLabel,
+                          );
+                        }}
+                      >
+                        <span className="ops-product-card__color-swatch" style={{ backgroundColor: option.color ?? "#d5ddd5" }} aria-hidden="true" />
+                      </OpsPressable>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {sizeOptions.length > 0 && (
+              <div className="ops-product-card__variant-group">
+                <div className="ops-product-card__variant-label">
+                  <span>Size</span>
+                  {selectedVariant?.sizeLabel && <strong>{selectedVariant.sizeLabel}</strong>}
+                </div>
+                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} size`}>
+                  {sizeOptions.map((size) => {
+                    const isSelected = selectedVariant?.sizeLabel === size;
+                    const selectedColorKey = getVariantColorKey(selectedVariant ?? {});
+                    const isAvailable = variants.some((variant) =>
+                      variant.sizeLabel === size
+                      && (!selectedColorKey || getVariantColorKey(variant) === selectedColorKey)
+                      && isVariantAvailable(variant));
+                    return (
+                      <OpsPressable
+                        key={size}
+                        type="button"
+                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}`}
+                        aria-label={`Select ${data.title} size ${size}`}
+                        aria-pressed={isSelected}
+                        disabled={!isAvailable}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          chooseVariant(
+                            (variant) => variant.sizeLabel === size,
+                            (variant) => getVariantColorKey(variant) === getVariantColorKey(selectedVariant ?? {}),
+                          );
+                        }}
+                      >
+                        {size}
+                      </OpsPressable>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {showGenericVariantOptions && (
+              <div className="ops-product-card__variant-group">
+                <div className="ops-product-card__variant-label">
+                  <span>Variant</span>
+                  {selectedVariantLabel && <strong>{selectedVariantLabel}</strong>}
+                </div>
+                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} variant`}>
+                  {variants.map((variant, index) => {
+                    const label = variant.label || [variant.colorLabel ?? variant.color, variant.sizeLabel].filter(Boolean).join(" / ") || variant.sku || `Option ${index + 1}`;
+                    const isSelected = index === selectedVariantIndex;
+                    return (
+                      <OpsPressable
+                        key={variant.id ?? `${label}-${index}`}
+                        type="button"
+                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}`}
+                        aria-pressed={isSelected}
+                        disabled={!isVariantAvailable(variant)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          selectVariantIndex(index);
+                        }}
+                      >
+                        {label}
+                      </OpsPressable>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <div className="ops-product-card__footer">
           <div className="ops-product-card__attributes">
             {data.condition && <Pill>{data.condition}</Pill>}
             {discountLabel && <Pill tone="amber">{discountLabel}</Pill>}
+            {onRemoveFromCart && (
+              <OpsPressable
+                type="button"
+                aria-label={`Remove ${data.title} from cart`}
+                data-test-id={`product-card-remove-${data.id ?? "item"}`}
+                style={{
+                  display: "inline-flex",
+                  minHeight: 32,
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "0 9px",
+                  color: "#b42318",
+                  background: "#fff",
+                  border: "1px solid #fecaca",
+                  borderRadius: 8,
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onRemoveFromCart(data);
+                }}
+              >
+                <Icon name="trash" size={15} />
+                <span>Remove</span>
+              </OpsPressable>
+            )}
             {props.onClick ? (
-              <button
+              <OpsPressable
                 type="button"
                 className="ops-card__arrow ops-product-card__action"
                 aria-label={`View ${data.title}`}
                 onClick={(event) => { event.stopPropagation(); props.onClick?.(data); }}
               >
                 <Icon name="arrow-up-right" size={18} />
-              </button>
+              </OpsPressable>
             ) : (
               <span className="ops-card__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
             )}
           </div>
-          {(data.sku || (data.specs && Object.keys(data.specs).length > 0)) && (
+          {(displaySku || (data.specs && Object.keys(data.specs).length > 0)) && (
             <div className="ops-product-card__specs" aria-label="Product specifications">
-              {data.sku && (
-                <span className="ops-product-card__spec ops-product-card__spec--sku" title={`SKU ${data.sku}`}>
-                  <Icon name="tag" size={15} /><span className="ops-product-card__spec-label">SKU</span><strong>{data.sku}</strong>
+              {displaySku && (
+                <span className="ops-product-card__spec ops-product-card__spec--sku" title={`SKU ${displaySku}`}>
+                  <Icon name="tag" size={15} /><span className="ops-product-card__spec-label">SKU</span><strong>{displaySku}</strong>
                 </span>
               )}
-              {Object.entries(data.specs ?? {}).map(([label, value]) => (
+          {Object.entries(selectedVariant?.specs ?? data.specs ?? {}).map(([label, value]) => (
                 <span className={`ops-product-card__spec ops-product-card__spec--${getSpecIcon(label)}`} key={label} title={`${label}: ${value}`}>
                   <Icon name={getSpecIcon(label)} size={15} /><span className="ops-product-card__spec-label">{label}</span><strong>{value}</strong>
                 </span>
               ))}
             </div>
+          )}
+          {onAddToCart && (
+            cartQuantity > 0 && !selectedVariant?.alreadyAdded ? (
+              <div className="ops-product-card__quantity-control" role="group" aria-label={`${data.title} quantity`}>
+                <OpsPressable
+                  type="button"
+                  className="ops-product-card__quantity-button"
+                  aria-label={`Decrease ${data.title} quantity`}
+                  data-test-id={`product-card-quantity-decrease-${data.id ?? "item"}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    updateCartQuantity(cartQuantity - 1);
+                  }}
+                >
+                  <span aria-hidden="true">−</span>
+                </OpsPressable>
+                <span className="ops-product-card__quantity-value" aria-live="polite">
+                  <span>Qty</span>
+                  <strong>{cartQuantity}</strong>
+                </span>
+                <OpsPressable
+                  type="button"
+                  className="ops-product-card__quantity-button"
+                  aria-label={`Increase ${data.title} quantity`}
+                  data-test-id={`product-card-quantity-increase-${data.id ?? "item"}`}
+                  disabled={selectedVariantItemsAvailable != null && cartQuantity >= selectedVariantItemsAvailable}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    updateCartQuantity(cartQuantity + 1);
+                  }}
+                >
+                  <span aria-hidden="true">+</span>
+                </OpsPressable>
+              </div>
+            ) : (
+              <OpsPressable
+                type="button"
+                className="ops-product-card__add-to-cart"
+                style={{ color: "#fff" }}
+                aria-label={selectedVariantAvailable ? `Add ${data.title}${selectedVariantLabel ? `, ${selectedVariantLabel}` : ""} to cart` : `${selectedVariantLabel || data.title} is unavailable`}
+                disabled={!selectedVariantAvailable}
+                data-test-id={`product-card-add-to-cart-${data.id ?? "item"}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setCartQuantities((current) => ({ ...current, [selectedCartKey]: 1 }));
+                  onAddToCart(data, selectedVariant);
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6" />
+                  <circle cx="10" cy="20" r="1" />
+                  <circle cx="18" cy="20" r="1" />
+                </svg>
+                <span>{selectedVariantAvailable ? (data.addActionLabel ?? "Add to cart") : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? "Out of stock")}</span>
+              </OpsPressable>
+            )
           )}
         </div>
       </div>

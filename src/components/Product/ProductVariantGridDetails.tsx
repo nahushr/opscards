@@ -1,8 +1,6 @@
 import { memo, useMemo, useState } from "react";
-import {
-  PickupLocationCard,
-  type PickupLocationCardData,
-} from "../Shipping/PickupLocationCard";
+import { TextFieldInput } from "../Primitives/inputs";
+import type { PickupLocationCardData } from "../Shipping/PickupLocationCard";
 
 export type ProductBadgeColor =
   | "default"
@@ -275,6 +273,10 @@ export const ProductVariantGridDetails = memo(({
         {variants.map((variant, index) => {
           const variantId = variant.productVariantId ?? index;
           const locations = getVariantPickupLocations(variant);
+          const totalStock = locations.reduce(
+            (total, location) => total + (Number(location.availableStock) || 0),
+            0,
+          );
           const colorHex = getVariantColorHex(variant.color, variant.colorLabel);
           const currentQty =
             localQuantities[variantId] ??
@@ -297,6 +299,7 @@ export const ProductVariantGridDetails = memo(({
           return (
             <div
               key={variant.productVariantId ?? index}
+              className="ops-product-variant-grid-details__row"
               style={{
                 backgroundColor: "#ffffff",
                 border: "1px solid #e2e8f0",
@@ -319,7 +322,7 @@ export const ProductVariantGridDetails = memo(({
             >
               {/* Specifications */}
               {isColVisible("specifications") && (
-                <div>
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__specifications">
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "8px", fontSize: "14px" }}>
                     {variant.sku ? `SKU: ${variant.sku}` : `Variant #${index + 1}`}
                   </div>
@@ -380,7 +383,7 @@ export const ProductVariantGridDetails = memo(({
 
               {/* Pricing */}
               {isColVisible("pricing") && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__pricing" style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>Pricing</div>
                   <div>
                     <span style={{ color: "#94a3b8" }}>List: </span>
@@ -403,17 +406,41 @@ export const ProductVariantGridDetails = memo(({
 
               {/* Pickup Stock */}
               {isColVisible("pickupStock") && (
-                <div>
-                  <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "8px" }}>
-                    Stock ({locations.reduce((acc, loc) => acc + (Number(loc.availableStock) || 0), 0)} units)
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__pickup-stock ops-variant-stock">
+                  <div className="ops-variant-stock__header">
+                    <span className="ops-variant-stock__title">Stock</span>
+                    <span className="ops-variant-stock__total">
+                      {totalStock} <small>units</small>
+                    </span>
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <div className="ops-variant-stock__locations">
                     {locations.length > 0 ? (
-                      locations.map((loc, lIdx) => (
-                        <PickupLocationCard key={loc.pickupLocationId ?? lIdx} location={loc} index={lIdx} />
-                      ))
+                      locations.map((location, locationIndex) => {
+                        const locationId = getLocationId(location);
+                        const locationName =
+                          location.pickupLocation?.addressNickName ??
+                          location.addressNickName ??
+                          location.locationName ??
+                          `Location ${locationId ?? locationIndex + 1}`;
+                        const quantity = location.availableStock;
+
+                        return (
+                          <div
+                            className="ops-variant-stock__location"
+                            key={locationId ?? locationIndex}
+                          >
+                            <span className="ops-variant-stock__location-name">
+                              {locationName}
+                            </span>
+                            <span className="ops-variant-stock__quantity">
+                              {quantity == null ? "—" : quantity}
+                              {quantity != null && <small>units</small>}
+                            </span>
+                          </div>
+                        );
+                      })
                     ) : (
-                      <span style={{ color: "#94a3b8", fontSize: "12px" }}>No locations assigned</span>
+                      <span className="ops-variant-stock__empty">No locations assigned</span>
                     )}
                   </div>
                 </div>
@@ -421,7 +448,7 @@ export const ProductVariantGridDetails = memo(({
 
               {/* Availability */}
               {isColVisible("availability") && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__availability" style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>Availability</div>
                   <div>
                     <span style={{ color: "#94a3b8" }}>Available: </span>
@@ -436,7 +463,7 @@ export const ProductVariantGridDetails = memo(({
 
               {/* Compliance */}
               {isColVisible("compliance") && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__compliance" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <div style={{ fontWeight: 600, color: "#1e293b" }}>Compliance</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                     {variant.condition && (
@@ -512,26 +539,32 @@ export const ProductVariantGridDetails = memo(({
 
               {/* Stock at location */}
               {quantityVisible && (
-                <div>
+                <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__location-quantity">
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>Stock at Location</div>
                   {quantityEditable ? (
-                    <input
+                    <TextFieldInput
+                      className="ops-variant-stock-input"
                       type="number"
-                      min={0}
+                      fullWidth={false}
                       value={currentQty ?? ""}
                       placeholder="Not stocked"
+                      inputProps={{ min: 0 }}
                       onChange={(e) => {
                         const val = parseInt(e.target.value, 10);
                         if (!Number.isNaN(val) && val >= 0) {
                           handleQtyChange(variantId, val);
                         }
                       }}
-                      style={{
+                      sx={{
                         width: "90px",
-                        padding: "4px 8px",
-                        fontSize: "13px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "4px",
+                        "& .MuiInputBase-input": {
+                          padding: "4px 8px",
+                          fontSize: "13px",
+                        },
+                        "& .MuiOutlinedInput-notchedOutline": {
+                          borderColor: "#cbd5e1",
+                        },
+                        "& .MuiOutlinedInput-root": { borderRadius: "4px" },
                       }}
                     />
                   ) : (

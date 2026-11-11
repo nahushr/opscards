@@ -7,16 +7,15 @@ import {
   AppTooltip,
   AppTypography,
   AssignmentReturn as AssignmentReturnIcon,
-  BodyText,
+  OpsText,
   Category as CategoryIcon,
   Comment as CommentIcon,
   LocalOffer as LocalOfferIcon,
   Scale as ScaleIcon,
-  SecondaryFont,
   ShoppingCart as ShoppingCartIcon,
   Straighten as StraightenIcon,
 } from "../Primitives";
-import { ProductImageCarousel } from "../Product/ProductImageCarousel";
+import { ProductImageGallery } from "../Product/ProductImageGallery";
 import { formatOpsCurrency } from "../../utils/formatters";
 
 export interface ProductImageInfo {
@@ -161,11 +160,11 @@ export const PickupLocationProductCard = ({
         className="product-mapping-card__image"
         data-test-id={`pickup-location-product-card-image-${productId}`}
       >
-        <ProductImageCarousel
+        <ProductImageGallery
           images={productDetails?.images ?? []}
-          variant="grid"
+          title={productDetails?.title ?? `Product #${productId}`}
           size={180}
-          fallbackLetter={productDetails?.title?.[0] ?? "P"}
+          fallbackLabel={productDetails?.title?.[0] ?? "P"}
         />
       </AppBox>
 
@@ -176,9 +175,9 @@ export const PickupLocationProductCard = ({
         >
           <AppBox className="product-mapping-card__header">
             <ShoppingCartIcon color="primary" fontSize="small" />
-            <BodyText className="product-mapping-card__title">
+            <OpsText kind="body" className="product-mapping-card__title">
               {productDetails?.title ?? `Product #${productId}`}
-            </BodyText>
+            </OpsText>
           </AppBox>
         </AppTooltip>
 
@@ -238,12 +237,12 @@ export const PickupLocationProductCard = ({
                 <AppBox className="product-mapping-card__price-info">
                   {priceInfo.hasDiscount ? (
                     <>
-                      <BodyText className="product-mapping-card__final-price">
+                      <OpsText kind="body" className="product-mapping-card__final-price">
                         {formatPrice(priceInfo.final)}
-                      </BodyText>
-                      <SecondaryFont className="product-mapping-card__original-price">
+                      </OpsText>
+                      <OpsText kind="secondary" className="product-mapping-card__original-price">
                         {formatPrice(priceInfo.original)}
-                      </SecondaryFont>
+                      </OpsText>
                       <AppChip
                         label={
                           productDetails.isDiscountPercent
@@ -257,9 +256,9 @@ export const PickupLocationProductCard = ({
                       />
                     </>
                   ) : (
-                    <BodyText className="product-mapping-card__final-price">
+                    <OpsText kind="body" className="product-mapping-card__final-price">
                       {formatPrice(priceInfo.original)}
-                    </BodyText>
+                    </OpsText>
                   )}
                 </AppBox>
               </AppBox>
@@ -268,39 +267,39 @@ export const PickupLocationProductCard = ({
             <AppBox className="product-mapping-card__details-grid">
               {productDetails.brand && (
                 <AppBox className="product-mapping-card__detail-item">
-                  <SecondaryFont className="product-mapping-card__detail-label">
+                  <OpsText kind="secondary" className="product-mapping-card__detail-label">
                     Brand
-                  </SecondaryFont>
-                  <BodyText className="product-mapping-card__detail-value">
+                  </OpsText>
+                  <OpsText kind="body" className="product-mapping-card__detail-value">
                     {productDetails.brand}
-                  </BodyText>
+                  </OpsText>
                 </AppBox>
               )}
               {productDetails.model && (
                 <AppBox className="product-mapping-card__detail-item">
-                  <SecondaryFont className="product-mapping-card__detail-label">
+                  <OpsText kind="secondary" className="product-mapping-card__detail-label">
                     Model
-                  </SecondaryFont>
-                  <BodyText className="product-mapping-card__detail-value">
+                  </OpsText>
+                  <OpsText kind="body" className="product-mapping-card__detail-value">
                     {productDetails.model}
-                  </BodyText>
+                  </OpsText>
                 </AppBox>
               )}
               {productDetails.upc && (
                 <AppBox className="product-mapping-card__detail-item">
-                  <SecondaryFont className="product-mapping-card__detail-label">
+                  <OpsText kind="secondary" className="product-mapping-card__detail-label">
                     UPC
-                  </SecondaryFont>
-                  <BodyText className="product-mapping-card__detail-value">
+                  </OpsText>
+                  <OpsText kind="body" className="product-mapping-card__detail-value">
                     {productDetails.upc}
-                  </BodyText>
+                  </OpsText>
                 </AppBox>
               )}
               {productDetails.condition && (
                 <AppBox className="product-mapping-card__detail-item">
-                  <SecondaryFont className="product-mapping-card__detail-label">
+                  <OpsText kind="secondary" className="product-mapping-card__detail-label">
                     Condition
-                  </SecondaryFont>
+                  </OpsText>
                   <AppChip
                     label={getConditionLabel(productDetails.condition)}
                     size="small"
@@ -314,7 +313,7 @@ export const PickupLocationProductCard = ({
             {productDetails.category && (
               <AppBox className="product-mapping-card__category">
                 <CategoryIcon fontSize="small" color="action" />
-                <SecondaryFont>{productDetails.category}</SecondaryFont>
+                <OpsText kind="secondary">{productDetails.category}</OpsText>
               </AppBox>
             )}
 
@@ -351,9 +350,9 @@ export const PickupLocationProductCard = ({
             )}
 
             {productDetails.countryOfManufacture && (
-              <SecondaryFont className="product-mapping-card__country">
+              <OpsText kind="secondary" className="product-mapping-card__country">
                 Made in {productDetails.countryOfManufacture}
-              </SecondaryFont>
+              </OpsText>
             )}
           </>
         )}

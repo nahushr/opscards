@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import { useState } from "react";
 import styles from "../../styles/grid.module.scss";
 
@@ -115,7 +116,7 @@ export function TableAsJson({
           <span className={styles.subtitle}>Explore fields and nested values</span>
         </div>
         <div className={styles.controls}>
-          <button
+          <OpsPressable
             className={styles.controlButton}
             type="button"
             onClick={() => setExpandAll(true)}
@@ -123,8 +124,8 @@ export function TableAsJson({
             data-test-id="json-tree-expand-all"
           >
             Expand all
-          </button>
-          <button
+          </OpsPressable>
+          <OpsPressable
             className={styles.controlButton}
             type="button"
             onClick={() => setExpandAll(false)}
@@ -132,16 +133,16 @@ export function TableAsJson({
             data-test-id="json-tree-collapse-all"
           >
             Collapse all
-          </button>
+          </OpsPressable>
           {showCopyButton && (
-            <button
+            <OpsPressable
               className={styles.copyButton}
               type="button"
               onClick={() => void copyJson()}
               data-test-id="json-tree-copy"
             >
               {copied ? "Copied" : "Copy JSON"}
-            </button>
+            </OpsPressable>
           )}
         </div>
       </header>

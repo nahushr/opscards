@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import {
   AppDivider,
   AppGrid,
@@ -129,13 +130,13 @@ export const AddressDetailsView = ({
               Email
             </AppTypography>
             <AppTypography variant="body2" className={valueClassName}>
-              <a
+              <AppLink
                 href={`mailto:${emailOnAddress}`}
                 className={styles.link}
                 data-test-id={`${testIdPrefix}-email`}
               >
                 {emailOnAddress}
-              </a>
+              </AppLink>
             </AppTypography>
           </AppGrid>
         )}
@@ -145,13 +146,13 @@ export const AddressDetailsView = ({
               Phone
             </AppTypography>
             <AppTypography variant="body2" className={valueClassName}>
-              <a
+              <AppLink
                 href={phone.href}
                 className={styles.link}
                 data-test-id={`${testIdPrefix}-phone`}
               >
                 {phone.label}
-              </a>
+              </AppLink>
             </AppTypography>
           </AppGrid>
         )}

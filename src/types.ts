@@ -28,6 +28,33 @@ export interface ProductImage {
   alt?: string;
 }
 
+/** Selectable product option. Each variant can provide its own gallery image and price. */
+export interface ProductCardVariantData extends RegionFormat {
+  id?: string | number;
+  label?: string;
+  sizeLabel?: string;
+  colorLabel?: string;
+  color?: string;
+  sku?: string;
+  imageUrl?: string;
+  images?: ProductImage[];
+  price?: number;
+  compareAtPrice?: number;
+  discountPercent?: number;
+  currency?: string;
+  currencyCountryCode?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  specs?: Record<string, string | number>;
+  available?: boolean;
+  alreadyAdded?: boolean;
+  unavailableLabel?: string;
+  /** Units in stock for this exact color/size (SKU) combination. */
+  itemsAvailable?: number | null;
+  /** @deprecated Prefer itemsAvailable; retained for existing integrations. */
+  availableQuantity?: number | null;
+}
+
 export interface ProductCardData extends RegionFormat {
   id?: string;
   title: string;
@@ -43,10 +70,14 @@ export interface ProductCardData extends RegionFormat {
   /** Discount percentage shown alongside the current and original prices. */
   discountPercent?: number;
   currency?: string;
+  currencyCountryCode?: string;
+  addActionLabel?: string;
+  unavailableLabel?: string;
   amountInMinorUnits?: boolean;
   minorUnits?: number;
   badge?: string;
   specs?: Record<string, string | number>;
+  variants?: ProductCardVariantData[];
 }
 
 export interface ClientCardMetric {
@@ -172,35 +203,4 @@ export interface SupportTicketCardData extends RegionFormat {
   };
   assignee?: string;
   category?: string;
-}
-
-export interface OrderLineItemCardData extends RegionFormat {
-  id?: string;
-  productTitle: string;
-  productImageUrl?: string;
-  images?: ProductImage[];
-  category?: string;
-  sku?: string;
-  variant?: string;
-  color?: string;
-  colorLabel?: string;
-  quantity: number;
-  unitPrice: number;
-  subtotal?: number;
-  originalUnitPrice?: number;
-  unitDiscountAmount?: number;
-  discountAmount?: number;
-  taxAmount?: number;
-  /** Percentage returned by the tax API, including an explicit zero rate. */
-  taxRatePercent?: number;
-  taxLabel?: string;
-  taxPending?: boolean;
-  packagingFee?: number;
-  currency?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  status?: string;
-  availabilityLabel?: string;
-  availableQuantity?: number | null;
-  location?: string;
 }

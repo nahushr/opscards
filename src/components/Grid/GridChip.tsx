@@ -1,4 +1,5 @@
 
+import { OpsPressable } from "../Primitives/inputs";
 import styles from "../../styles/grid.module.scss";
 
 export type GridChipTone = "cyan" | "blue" | "green" | "amber" | "rose" | "purple" | "teal" | "slate";
@@ -67,7 +68,7 @@ export function GridChip({
   }
 
   return (
-    <button
+    <OpsPressable
       type="button"
       className={`${styles.gridChipButton} ${toneClass} ${className ?? ""}`.trim()}
       onClick={onClick}
@@ -78,7 +79,7 @@ export function GridChip({
       style={style}
     >
       {content}
-    </button>
+    </OpsPressable>
   );
 }
 

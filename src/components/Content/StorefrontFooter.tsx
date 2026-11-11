@@ -1,5 +1,6 @@
 import type React from "react";
-import { Linking, Pressable as RNPressable, Text, View } from "react-native";
+import { Linking, Text, View } from "react-native";
+import { StorefrontPressable as RNPressable } from "../Primitives/StorefrontPressable";
 import type { BrandingResponse, StorefrontStyles } from "../../types/storefront";
 import { HOST_SUFFIX, safeMailtoUrl } from "../../utils/storefront";
 

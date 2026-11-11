@@ -8,12 +8,6 @@
   text-align: center;
 }
 
-.purchase-order-resources-modal__shipment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .purchase-order-resources-modal__quantity {
   font-weight: 500;
 }
@@ -26,30 +20,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.shipping-optimization-modal__shipment-card {
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 8px;
-  transition: all 0.2s ease-in-out;
-}
-
-.shipping-optimization-modal__shipment-card--expanded {
-  border-color: #1976d2;
-  border-width: 2px;
-}
-
-.shipping-optimization-modal__shipment-card--invalid {
-  border-color: #d32f2f;
-  opacity: 0.5;
-}
-
-.shipping-optimization-modal__shipment-card-content {
-  padding: 16px;
-}
-
-.shipping-optimization-modal__shipment-card-content--expanded {
-  padding-bottom: 8px;
 }
 
 .shipping-optimization-modal__shipment-header {
@@ -158,48 +128,6 @@
   gap: 4px;
   color: #2e7d32;
   font-size: 0.75rem;
-}
-
-.shipping-optimization-modal__shipment-expanded-details {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.12);
-}
-
-.shipping-optimization-modal__courier-metadata-section {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(0, 0, 0, 0.12);
-}
-
-.shipping-optimization-modal__courier-metadata-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.shipping-optimization-modal__courier-metadata-content {
-  font-family: monospace;
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.shipping-optimization-modal__courier-metadata-pre {
-  margin: 0;
-  padding: 12px;
-  background-color: #f8fafc;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #334155;
-  overflow-x: auto;
-  max-height: 200px;
-  overflow-y: auto;
 }
 
 .shipping-optimization-modal__shipment-packages-header {

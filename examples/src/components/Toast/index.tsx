@@ -1,13 +1,76 @@
 import React from "react";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { ToastContainer, toast } from "@simplishelf/opscards";
+import type { ToastPosition } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
-import { ToastContainer, toast, ToastItem } from "@simplishelf/opscards";
+
+const positions: Array<{ position: ToastPosition; label: string }> = [
+  { position: "top-right", label: "Top right" },
+  { position: "top-left", label: "Top left" },
+  { position: "bottom-right", label: "Bottom right" },
+  { position: "bottom-left", label: "Bottom left" },
+];
+
+const toastExamples = {
+  success: "Purchase order #PO-9402 was approved.",
+  error: "Carrier rate lookup failed: API timeout.",
+  info: "Syncing 1,420 warehouse SKU inventory levels.",
+  warning: "Only 3 units remain in the Newark warehouse.",
+};
+
+type ToastDemoType = keyof typeof toastExamples;
+
+const toastTypes: Array<{ type: ToastDemoType; label: string }> = [
+  { type: "success", label: "Success" },
+  { type: "error", label: "Error" },
+  { type: "info", label: "Info" },
+  { type: "warning", label: "Warning" },
+];
+
+const showToast = (type: ToastDemoType, position: ToastPosition): void => {
+  toast[type](toastExamples[type], { position });
+};
+
+const ToastPositionDemo = (): React.JSX.Element => (
+  <div>
+    <p style={{ margin: "0 0 14px", color: "#64748b", fontSize: 14 }}>
+      Choose a corner, then preview each notification type individually.
+    </p>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 12, maxWidth: 680 }}>
+      {positions.map(({ position, label }) => (
+        <section
+          key={position}
+          style={{ padding: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 14 }}
+        >
+          <h4 style={{ margin: "0 0 10px", color: "#334155", fontSize: 13, fontWeight: 800 }}>{label}</h4>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
+            {toastTypes.map(({ type, label: typeLabel }) => (
+              <AppButton
+                key={type}
+                color={type}
+                variant="outlined"
+                size="small"
+                onClick={() => showToast(type, position)}
+              >
+                {typeLabel}
+              </AppButton>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    {positions.map(({ position }) => (
+      <ToastContainer key={position} position={position} autoClose={4500} limit={4} newestOnTop />
+    ))}
+  </div>
+);
 
 export const toastComponents: ComponentDoc[] = [
   {
     id: "toast-container",
     name: "ToastContainer",
     category: "Toast",
-    description: "Global floating notification host mounting portals for success, error, warning, and info alerts across operations workflows.",
+    description: "Global floating notification host for success, error, warning, and info alerts with configurable screen-corner placement.",
     tags: ["Notification", "Alert", "Portal"],
     props: [
       { name: "position", type: "'top-right' | 'top-left' | 'top-center' | 'bottom-right' | 'bottom-left' | 'bottom-center'", required: false, default: "'top-right'", description: "Screen anchor position." },
@@ -16,120 +79,67 @@ export const toastComponents: ComponentDoc[] = [
       { name: "limit", type: "number", required: false, description: "Maximum concurrent active toasts." },
     ],
     code: `import React from "react";
+import { AppButton } from "@simplishelf/polyform/mui";
 import { ToastContainer, toast } from "@simplishelf/opscards";
+import type { ToastPosition } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
+
+const positions: Array<{ position: ToastPosition; label: string }> = [
+  { position: "top-right", label: "Top right" },
+  { position: "top-left", label: "Top left" },
+  { position: "bottom-right", label: "Bottom right" },
+  { position: "bottom-left", label: "Bottom left" },
+];
+
+const toastExamples = ${JSON.stringify(toastExamples, null, 2)};
+type ToastDemoType = keyof typeof toastExamples;
+const toastTypes: Array<{ type: ToastDemoType; label: string }> = [
+  { type: "success", label: "Success" },
+  { type: "error", label: "Error" },
+  { type: "info", label: "Info" },
+  { type: "warning", label: "Warning" },
+];
+
+function showToast(type: ToastDemoType, position: ToastPosition): void {
+  toast[type](toastExamples[type], { position });
+}
 
 export default function ToastContainerExample() {
   return (
-    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-      <button
-        type="button"
-        onClick={() => toast.success("Purchase order #PO-9402 successfully approved.")}
-        style={{ padding: "8px 14px", borderRadius: "6px", background: "#10b981", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-      >
-        Trigger Success Toast
-      </button>
-      <button
-        type="button"
-        onClick={() => toast.error("Carrier rate lookup failed: API timeout.")}
-        style={{ padding: "8px 14px", borderRadius: "6px", background: "#ef4444", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-      >
-        Trigger Error Toast
-      </button>
-      <button
-        type="button"
-        onClick={() => toast.info("Syncing 1,420 warehouse SKU inventory levels...")}
-        style={{ padding: "8px 14px", borderRadius: "6px", background: "#3b82f6", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-      >
-        Trigger Info Toast
-      </button>
-      <ToastContainer position="top-right" autoClose={4000} />
-    </div>
-  );
-}`,
-    render: function RenderToastContainer() {
-      return (
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
-          <button
-            type="button"
-            onClick={() => toast.success("Purchase order #PO-9402 successfully approved.")}
-            style={{ padding: "8px 14px", borderRadius: "6px", background: "#10b981", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
+    <div>
+      <p style={{ margin: "0 0 14px", color: "#64748b", fontSize: 14 }}>
+        Choose a corner, then preview each notification type individually.
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 12, maxWidth: 680 }}>
+        {positions.map(({ position, label }) => (
+          <section
+            key={position}
+            style={{ padding: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 14 }}
           >
-            Trigger Success Toast
-          </button>
-          <button
-            type="button"
-            onClick={() => toast.error("Carrier rate lookup failed: API timeout.")}
-            style={{ padding: "8px 14px", borderRadius: "6px", background: "#ef4444", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-          >
-            Trigger Error Toast
-          </button>
-          <button
-            type="button"
-            onClick={() => toast.info("Syncing 1,420 warehouse SKU inventory levels...")}
-            style={{ padding: "8px 14px", borderRadius: "6px", background: "#3b82f6", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-          >
-            Trigger Info Toast
-          </button>
-          <ToastContainer position="top-right" autoClose={4000} />
-        </div>
-      );
-    },
-  },
-  {
-    id: "toast-item",
-    name: "ToastItem",
-    category: "Toast",
-    description: "Rendered notification banner element with status color badges, message body, dismiss trigger, and countdown progress indicators.",
-    tags: ["Banner", "Alert Element", "Progress Bar"],
-    props: [
-      { name: "toast", type: "ToastRecord", required: true, description: "Active toast state record containing message, type, and options." },
-      { name: "onClose", type: "() => void", required: true, description: "Dismiss action handler." },
-    ],
-    code: `import React from "react";
-import { ToastItem } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function ToastItemExample() {
-  return (
-    <div style={{ maxWidth: "400px" }}>
-      <ToastItem
-        toast={{
-          id: "preview-toast-1",
-          message: "Inventory allocation updated for 12 order packages.",
-          type: "success",
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          theme: "colored",
-          createdAt: Date.now(),
-        }}
-        onClose={() => {}}
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: "420px" }}>
-        <ToastItem
-          toast={{
-            id: "preview-toast-1",
-            message: "Inventory allocation updated for 12 order packages.",
-            type: "success",
-            position: "top-right",
-            autoClose: 5000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            theme: "colored",
-            createdAt: Date.now(),
-          }}
-          onClose={() => {}}
-        />
+            <h4 style={{ margin: "0 0 10px", color: "#334155", fontSize: 13, fontWeight: 800 }}>{label}</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
+              {toastTypes.map(({ type, label: typeLabel }) => (
+                <AppButton
+                  key={type}
+                  color={type}
+                  variant="outlined"
+                  size="small"
+                  onClick={() => showToast(type, position)}
+                >
+                  {typeLabel}
+              </AppButton>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-    ),
+      {positions.map(({ position }) => (
+        <ToastContainer key={position} position={position} autoClose={4500} limit={4} newestOnTop />
+      ))}
+    </div>
+  );
+}`,
+    render: () => <ToastPositionDemo />,
   },
 ];
 
@@ -141,4 +151,3 @@ export const toastCategory: FeatureGroup = {
   description: "Global toast alert system with reactive triggers, animated dismiss timers, multiple screen positions, and operations-styled color schemes.",
   components: toastComponents,
 };
-

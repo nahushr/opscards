@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
@@ -103,7 +104,7 @@ export function AddressCards({
             {(address.email?.trim() || address.phone?.trim()) && (
               <footer className="ops-address-card__contact">
                 {phone && (
-                  <a href={`tel:${address.phone}`}>
+                  <AppLink href={`tel:${address.phone}`}>
                     <span>Phone</span>
                     <strong>
                       {phone.flag && (
@@ -117,13 +118,13 @@ export function AddressCards({
                       )}
                       {phone.display}
                     </strong>
-                  </a>
+                  </AppLink>
                 )}
                 {address.email?.trim() && (
-                  <a href={`mailto:${address.email}`}>
+                  <AppLink href={`mailto:${address.email}`}>
                     <span>Email</span>
                     <strong>{address.email}</strong>
-                  </a>
+                  </AppLink>
                 )}
               </footer>
             )}

@@ -2,14 +2,12 @@ import {
   AppBox,
   AppChip,
   AppPaper,
-  BodyText,
+  OpsText,
   Inventory as PackageIcon,
   Scale as WeightIcon,
-  SecondaryFont,
   Straighten as DimensionsIcon,
-  Subheader,
 } from "../Primitives";
-import { ProductImageCarousel } from "../Product/ProductImageCarousel";
+import { ProductImageGallery } from "../Product/ProductImageGallery";
 import type { OptimizationShipment } from "./ShipmentHeader";
 import { formatOpsCurrency } from "../../utils/formatters";
 
@@ -122,7 +120,7 @@ export const ShipmentPackagesList = ({
   if (groupedPackages.length === 0) {
     return (
       <AppBox className="shipping-optimization-modal__empty-state">
-        <SecondaryFont>No package details available for this shipment.</SecondaryFont>
+        <OpsText kind="secondary">No package details available for this shipment.</OpsText>
       </AppBox>
     );
   }
@@ -131,7 +129,7 @@ export const ShipmentPackagesList = ({
     <AppBox>
       <AppBox className="shipping-optimization-modal__shipment-packages-header">
         <PackageIcon fontSize="small" color="primary" />
-        <Subheader
+        <OpsText kind="subheader"
           variant="subtitle2"
           label={`Packages Assigned (${groupedPackages.reduce((sum, g) => sum + g.totalBoxes, 0)} total boxes)`}
         />
@@ -149,9 +147,9 @@ export const ShipmentPackagesList = ({
             >
               <AppBox className="shipping-optimization-modal__shipment-package-card-header">
                 <AppBox className="shipping-optimization-modal__shipment-package-title-row">
-                  <BodyText sx={{ fontWeight: 600 }}>
+                  <OpsText kind="body" sx={{ fontWeight: 600 }}>
                     {packageInfo.packageName}
-                  </BodyText>
+                  </OpsText>
                   {packageInfo.packageType && (
                     <AppChip
                       label={packageInfo.packageType}
@@ -165,9 +163,9 @@ export const ShipmentPackagesList = ({
                     color="primary"
                   />
                 </AppBox>
-                <BodyText sx={{ fontWeight: 600, color: "success.main" }}>
+                <OpsText kind="body" sx={{ fontWeight: 600, color: "success.main" }}>
                   {formatAmount(totalCost)}
-                </BodyText>
+                </OpsText>
               </AppBox>
 
               <AppPaper
@@ -216,9 +214,9 @@ export const ShipmentPackagesList = ({
 
               {products.length > 0 && (
                 <AppBox sx={{ mt: 1 }}>
-                  <SecondaryFont className="shipping-optimization-modal__shipment-package-products-heading">
+                  <OpsText kind="secondary" className="shipping-optimization-modal__shipment-package-products-heading">
                     Products in this package type:
-                  </SecondaryFont>
+                  </OpsText>
                   <AppBox className="shipping-optimization-modal__shipment-package-table-container">
                     <table className="shipping-optimization-modal__shipment-package-table">
                       <thead>
@@ -238,11 +236,11 @@ export const ShipmentPackagesList = ({
                               <td>
                                 <AppBox className="shipping-optimization-modal__shipment-package-product-cell">
                                   {images.length > 0 && (
-                                    <ProductImageCarousel
+                                    <ProductImageGallery
                                       images={images}
-                                      variant="mini"
+                                      title={product.title ?? "Product"}
                                       size={32}
-                                      fallbackLetter={product.title?.[0] ?? "P"}
+                                      fallbackLabel={product.title?.[0] ?? "P"}
                                     />
                                   )}
                                   <span className="shipping-optimization-modal__shipment-package-product-title">

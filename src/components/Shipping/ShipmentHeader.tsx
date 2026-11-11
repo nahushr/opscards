@@ -3,16 +3,14 @@ import {
   AppChip,
   AppIconButton as IconButton,
   AppPaper,
-  BodyText,
+  OpsText,
   CalendarToday as CalendarIcon,
   ExpandLess as ExpandLessIcon,
   ExpandMore as ExpandMoreIcon,
   Inventory as PackageIcon,
   Inventory2 as ProductIcon,
   LocationOn as LocationIcon,
-  SecondaryFont,
   Security as InsuranceIcon,
-  Subheader,
 } from "../Primitives";
 import { formatOpsCurrency } from "../../utils/formatters";
 
@@ -198,7 +196,7 @@ export const ShipmentHeader = ({
             color={isValid ? "primary" : "error"}
             fontSize="small"
           />
-          <Subheader
+          <OpsText kind="subheader"
             variant="subtitle1"
             label={locationName}
             className="shipping-optimization-modal__shipment-location-name"
@@ -239,25 +237,25 @@ export const ShipmentHeader = ({
           )}
         </AppBox>
 
-        <SecondaryFont
+        <OpsText kind="secondary"
           className={`shipping-optimization-modal__shipment-address ${!addressText ? "shipping-optimization-modal__shipment-address--italic" : ""}`}
         >
           {addressText || "Address details not available"}
-        </SecondaryFont>
+        </OpsText>
 
         {expectedDeliveryDate && (
           <AppBox className="shipping-optimization-modal__expected-delivery">
             <CalendarIcon fontSize="inherit" color="action" />
-            <SecondaryFont className="shipping-optimization-modal__expected-delivery-text">
+            <OpsText kind="secondary" className="shipping-optimization-modal__expected-delivery-text">
               Est. Delivery: {formatDate(expectedDeliveryDate)}
-            </SecondaryFont>
+            </OpsText>
           </AppBox>
         )}
 
         <AppBox className="shipping-optimization-modal__shipment-chips-row">
           <AppChip
             icon={<ProductIcon />}
-            label={`${totalProducts} items (${products.length} products)`}
+            label={`${totalProducts} items (${products.length} ${products.length === 1 ? "product" : "products"})`}
             size="small"
             variant="outlined"
             className="shipping-optimization-modal__shipment-chip"
@@ -298,22 +296,22 @@ export const ShipmentHeader = ({
         </AppBox>
       </AppBox>
 
-      <AppBox sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <AppBox className="shipping-optimization-modal__shipment-header-actions" sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         {selectedCourier && (
           <AppPaper
             variant="outlined"
             className="shipping-optimization-modal__selected-courier-summary"
           >
-            <BodyText className="shipping-optimization-modal__selected-courier-name">
+            <OpsText kind="body" className="shipping-optimization-modal__selected-courier-name">
               {selectedCourier.courierName}
-            </BodyText>
-            <BodyText className="shipping-optimization-modal__selected-courier-rate">
+            </OpsText>
+            <OpsText kind="body" className="shipping-optimization-modal__selected-courier-rate">
               {formatAmount(selectedCourier.rate)}
-            </BodyText>
+            </OpsText>
             {selectedCourier.estimatedDeliveryDays && (
-              <SecondaryFont className="shipping-optimization-modal__selected-courier-etd">
+              <OpsText kind="secondary" className="shipping-optimization-modal__selected-courier-etd">
                 {selectedCourier.estimatedDeliveryDays} days
-              </SecondaryFont>
+              </OpsText>
             )}
             {selectedCourier.insuranceCovered && (
               <AppBox className="shipping-optimization-modal__selected-courier-insurance">

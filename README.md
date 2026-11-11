@@ -29,6 +29,8 @@ The example has a tab for each operational card, desktop and mobile previews, an
 npm install @simplishelf/opscards
 ```
 
+OpsCards uses [PolyForm](https://github.com/nahushr/polyform) for shared interactive controls such as buttons, selects, and editable price or quantity fields. PolyForm is declared as a peer dependency; npm 7+ installs it alongside OpsCards. If your package manager does not install peers automatically, add `@simplishelf/polyform` to your app as well.
+
 Import the stylesheet once from your app entry point:
 
 ```tsx
@@ -87,7 +89,7 @@ Clickable cards respond to mouse, Enter, and Space. The example's snackbars are 
 | `EventDetailsCard` | `title`, `startAt` | Event time, location, organizer, attendees, and priority |
 | `MetricCard` | `label`, `value` | KPI and dashboard summaries |
 | `SupportTicketCard` | `ticketNumber`, `summary`, `status`, `createdAt` | Clickable support queue items |
-| `OrderLineItemCard` | `productTitle`, `quantity`, `unitPrice` | Purchase order and fulfillment line items |
+| `ProductItemCard` | `item`, `quantity`, `pricePerUnit` | Purchase order product line items |
 
 ## Access-control cards
 
@@ -152,7 +154,9 @@ import {
   OpsModal,
   OpsModalActions,
   OpsModalContent,
+  TextFieldInput,
 } from "@simplishelf/opscards";
+import { AppButton } from "@simplishelf/polyform/mui";
 
 <OpsModal
   open={open}
@@ -163,14 +167,11 @@ import {
   fullWidth
 >
   <OpsModalContent>
-    <label>
-      View name
-      <input autoFocus placeholder="For example, Active users" />
-    </label>
+    <TextFieldInput autoFocus label="View name" placeholder="For example, Active users" />
   </OpsModalContent>
   <OpsModalActions>
-    <button type="button" onClick={() => setOpen(false)}>Cancel</button>
-    <button type="submit">Save view</button>
+    <AppButton type="button" variant="text" onClick={() => setOpen(false)}>Cancel</AppButton>
+    <AppButton type="button" onClick={() => console.log("Save view")}>Save view</AppButton>
   </OpsModalActions>
 </OpsModal>
 ```

@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { InventoryLocationCardData, OpsCardProps } from "../../types";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhoneDisplay } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, getStatusTone } from "../Content/shared";
@@ -60,8 +61,8 @@ export function InventoryLocationCard({ data, ...props }: InventoryLocationCardP
       {(contactName || contactPhone || contactEmail) && (
         <div className="ops-inventory-card__contact">
           {contactName && <span className="ops-inventory-card__contact-item"><Icon name="user" size={15} />{contactName}</span>}
-          {contactPhone && phoneDisplay && <a className="ops-inventory-card__contact-item" href={data.contactPhoneHref ?? `tel:${contactPhone.replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} />{phoneDisplay.flag && <span className="ops-inventory-card__phone-flag" role="img" aria-label={`${phoneDisplay.countryCode} flag`}>{phoneDisplay.flag}</span>}<span>{phoneDisplay.display}</span></a>}
-          {contactEmail && <a className="ops-inventory-card__contact-item" href={`mailto:${contactEmail}`}><Icon name="mail" size={15} />{contactEmail}</a>}
+          {contactPhone && phoneDisplay && <AppLink className="ops-inventory-card__contact-item" href={data.contactPhoneHref ?? `tel:${contactPhone.replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} />{phoneDisplay.flag && <span className="ops-inventory-card__phone-flag" role="img" aria-label={`${phoneDisplay.countryCode} flag`}>{phoneDisplay.flag}</span>}<span>{phoneDisplay.display}</span></AppLink>}
+          {contactEmail && <AppLink className="ops-inventory-card__contact-item" href={`mailto:${contactEmail}`}><Icon name="mail" size={15} />{contactEmail}</AppLink>}
         </div>
       )}
     </CardFrame>

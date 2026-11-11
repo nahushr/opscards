@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type OpsModalButtonAppearance = "primary" | "secondary" | "danger" | "warning";
@@ -24,7 +25,7 @@ export function OpsModalButton({
   ...buttonProps
 }: Readonly<OpsModalButtonProps>): JSX.Element {
   return (
-    <button
+    <OpsPressable
       {...buttonProps}
       className={[
         "ops-modal-button",
@@ -39,7 +40,7 @@ export function OpsModalButton({
       {startIcon && <span className="ops-modal-button__icon">{startIcon}</span>}
       <span>{children}</span>
       {endIcon && <span className="ops-modal-button__icon">{endIcon}</span>}
-    </button>
+    </OpsPressable>
   );
 }
 

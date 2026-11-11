@@ -1,6 +1,8 @@
+import { AppLink } from "../Primitives/inputs";
+import { OpsPressable } from "../Primitives/inputs";
 import { useMemo, useState } from "react";
 import { RadioInput } from "../Primitives";
-import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentPlannerDialog";
+import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentTypes";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 
@@ -34,6 +36,8 @@ const transitLabel = (value?: string): string => {
   if (/^\d+(?:\.\d+)?$/.test(normalized)) {
     return `${normalized} ${Number(normalized) === 1 ? "day" : "days"}`;
   }
+  const range = normalized.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
+  if (range) return `${range[1]}–${range[2]} days`;
   return normalized;
 };
 
@@ -139,7 +143,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
     <details className="ops-shipment-card" data-test-id={`fulfillment-shipment-${index}`} open={defaultExpanded}>
       <summary className="ops-shipment-card__summary">
         <span className="ops-shipment-card__summary-main">
-          <span className="ops-fulfillment-eyebrow">Shipment {index + 1}</span>
+          <span className="ops-shipment-card__eyebrow">Shipment {index + 1}</span>
           <strong className="ops-shipment-card__location">{location?.addressNickName || "Pickup location"}</strong>
           <span className="ops-shipment-card__summary-subtitle">
             {selectedCourier
@@ -171,14 +175,14 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
               <summary>Contact details</summary>
               <div className="ops-shipment-contact__items">
                 {address.nameOnAddress && <span className="ops-shipment-contact__item"><Icon name="user" size={14} /><span>{address.nameOnAddress}</span></span>}
-                {address.phoneOnAddress && phone && <a className="ops-shipment-contact__item" href={`tel:${phoneHref}`}>
+                {address.phoneOnAddress && phone && <AppLink className="ops-shipment-contact__item" href={`tel:${phoneHref}`}>
                   <Icon name="phone" size={14} />
                   {phone.flag && <span className="ops-shipment-contact__flag" role="img" aria-label={`${phone.countryCode} flag`}>{phone.flag}</span>}
                   <span>{phone.display}</span>
-                </a>}
-                {address.emailOnAddress && <a className="ops-shipment-contact__item" href={`mailto:${address.emailOnAddress}`}>
+                </AppLink>}
+                {address.emailOnAddress && <AppLink className="ops-shipment-contact__item" href={`mailto:${address.emailOnAddress}`}>
                   <Icon name="mail" size={14} /><span>{address.emailOnAddress}</span>
-                </a>}
+                </AppLink>}
               </div>
             </details>
           )}
@@ -256,7 +260,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
               <span className="ops-shipment-count">{availableCouriers.length}</span>
             </div>
             {availableCouriers.length === 0 ? (
-              <p className="ops-fulfillment-error">No courier options are available for this pickup location and destination.</p>
+              <p className="ops-shipment-card__error">No courier options are available for this pickup location and destination.</p>
             ) : (
               <fieldset className="ops-shipment-rate-list" disabled={readOnly}>
                 <legend className="ops-shipment-visually-hidden">{readOnly ? "Saved courier rates" : `Choose a courier for shipment ${index + 1}`}</legend>
@@ -283,10 +287,10 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
                   );
                 })}
                 {availableCouriers.length > 3 && (
-                  <button className="ops-shipment-more-rates" type="button" data-test-id={`fulfillment-more-rates-${index}`}
+                  <OpsPressable className="ops-shipment-more-rates" type="button" data-test-id={`fulfillment-more-rates-${index}`}
                     aria-expanded={showAllRates} onClick={() => setShowAllRates(value => !value)}>
                     {showAllRates ? "Show fewer services" : `Show all ${availableCouriers.length} services`}
-                  </button>
+                  </OpsPressable>
                 )}
               </fieldset>
             )}
@@ -301,10 +305,10 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
                   <summary>Courier details &amp; full metadata <svg className="ops-shipment-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></summary>
                   <div className="ops-shipment-metadata__content">
                     <div className="ops-shipment-metadata__tabs" role="tablist" aria-label={`Courier information for shipment ${index + 1}`}>
-                      <button type="button" role="tab" aria-selected={metadataTab === "overview"} data-test-id={`fulfillment-metadata-overview-${index}`}
-                        onClick={() => setMetadataTab("overview")}>Overview</button>
-                      <button type="button" role="tab" aria-selected={metadataTab === "raw"} data-test-id={`fulfillment-metadata-raw-${index}`}
-                        onClick={() => setMetadataTab("raw")}>Raw metadata</button>
+                      <OpsPressable type="button" role="tab" aria-selected={metadataTab === "overview"} data-test-id={`fulfillment-metadata-overview-${index}`}
+                        onClick={() => setMetadataTab("overview")}>Overview</OpsPressable>
+                      <OpsPressable type="button" role="tab" aria-selected={metadataTab === "raw"} data-test-id={`fulfillment-metadata-raw-${index}`}
+                        onClick={() => setMetadataTab("raw")}>Raw metadata</OpsPressable>
                     </div>
                     {metadataTab === "overview" ? (
                       <dl className="ops-shipment-metadata__list">

@@ -1,4 +1,3 @@
-import React from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   ReviewThread,
@@ -60,8 +59,8 @@ export default function ReviewThreadExample() {
     id: "comment-thread",
     name: "CommentThread",
     category: "Chat",
-    description: "Single comment block component displaying author avatar, timestamp, message body, emoji reactions, and reply trigger.",
-    tags: ["Comment", "Message", "Reactions"],
+    description: "Reusable comment and reply card with author details, reactions, and role-based card colors.",
+    tags: ["Comment", "Reply Card", "Reactions"],
     props: [
       { name: "comment", type: "ThreadCraftComment", required: true, description: "Comment object." },
       { name: "showRating", type: "boolean", required: false, default: "false", description: "Show star rating." },
@@ -75,16 +74,40 @@ import "@simplishelf/opscards/style.css";
 const comment = {
   id: 1,
   author: "Elena Rostova",
-  content: "All 24 units of Thermal Shell Parka have passed waterproof tape sealing inspection.",
+  authorType: "customer",
+  text: "All 24 units of Thermal Shell Parka passed inspection.",
   createdAt: "2026-10-18T14:32:00Z",
   rating: 5,
+  replies: [
+    {
+      id: 2,
+      author: "ARC-OPS APPAREL",
+      authorType: "business",
+      text: "Thanks for confirming. The inspection certificate is attached to this order.",
+      createdAt: "2026-10-18T14:42:00Z",
+    },
+  ],
+};
+
+const authorTypeStyles = {
+  business: {
+    label: "Store",
+    icon: "🏬",
+    color: "#175cd3",
+    backgroundColor: "#eff8ff",
+    borderColor: "#b2ddff",
+    cardColor: "#eff8ff",
+    cardBorderColor: "#b2ddff",
+    cardTextColor: "#1849a9",
+  },
 };
 
 export default function CommentThreadExample() {
   return (
     <div style={{ maxWidth: 500 }}>
       <CommentThread
-        comment={comment as any}
+        comment={comment}
+        authorTypeStyles={authorTypeStyles}
         showRating
         allowReplies
         allowReactions
@@ -96,13 +119,36 @@ export default function CommentThreadExample() {
     render: () => (
       <div style={{ maxWidth: 500 }}>
         <CommentThread
-          comment={{
+        comment={{
             id: 1,
             author: "Elena Rostova",
-            content: "All 24 units of Thermal Shell Parka have passed waterproof tape sealing inspection.",
+            authorType: "customer",
+            text: "All 24 units of Thermal Shell Parka passed inspection.",
             createdAt: "2026-10-18T14:32:00Z",
             rating: 5,
-          } as any}
+            replies: [
+              {
+                id: 2,
+                author: "ARC-OPS APPAREL",
+                authorType: "business",
+                isCustomer: false,
+                text: "Thanks for confirming. The inspection certificate is attached to this order.",
+                createdAt: "2026-10-18T14:42:00Z",
+              },
+            ],
+          }}
+          authorTypeStyles={{
+            business: {
+              label: "Store",
+              icon: "🏬",
+              color: "#175cd3",
+              backgroundColor: "#eff8ff",
+              borderColor: "#b2ddff",
+              cardColor: "#eff8ff",
+              cardBorderColor: "#b2ddff",
+              cardTextColor: "#1849a9",
+            },
+          }}
           showRating
           allowReplies
           allowReactions

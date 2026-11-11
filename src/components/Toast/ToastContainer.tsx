@@ -2,7 +2,16 @@ import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { ToastContainerProps, ToastPosition } from "./types";
 import { toastStore } from "./toastStore";
-import { ToastItem } from "./ToastItem";
+import { ToastNotification } from "./ToastNotification";
+
+const positionStyles: Record<ToastPosition, React.CSSProperties> = {
+  "top-right": { top: 16, right: 16, flexDirection: "column" },
+  "top-left": { top: 16, left: 16, flexDirection: "column" },
+  "top-center": { top: 16, left: "50%", transform: "translateX(-50%)", flexDirection: "column" },
+  "bottom-right": { bottom: 16, right: 16, flexDirection: "column-reverse" },
+  "bottom-left": { bottom: 16, left: 16, flexDirection: "column-reverse" },
+  "bottom-center": { bottom: 16, left: "50%", transform: "translateX(-50%)", flexDirection: "column-reverse" },
+};
 
 const positionClasses: Record<ToastPosition, string> = {
   "top-right":
@@ -80,9 +89,19 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
       data-test-id={testId}
       className={`ops-toast-container ${containerPositionClass} ${className}`}
       aria-live="polite"
+      style={{
+        position: "fixed",
+        zIndex: 9999,
+        display: "flex",
+        gap: 10,
+        width: "min(384px, calc(100vw - 32px))",
+        maxWidth: "calc(100vw - 32px)",
+        pointerEvents: "none",
+        ...positionStyles[position],
+      }}
     >
       {matchingToasts.map((toastItem) => (
-        <ToastItem
+        <ToastNotification
           key={toastItem.id}
           toast={toastItem}
           hideProgressBar={hideProgressBar}

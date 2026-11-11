@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type React from "react";
-import { Image, Pressable as RNPressable, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import type { PressableProps } from "react-native";
+import { StorefrontPressable as RNPressable } from "../Primitives/StorefrontPressable";
 import {
   type BrandingResponse,
   type Session,

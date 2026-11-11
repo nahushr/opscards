@@ -1,3 +1,5 @@
+import { AppButton } from "@simplishelf/polyform/mui";
+import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import React, { useState } from "react";
 import CommentThread from "./CommentThread";
 import DiscussionHeader from "./DiscussionHeader";
@@ -97,33 +99,37 @@ export function ReviewThread({
       {replyingTo && (
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", fontSize: "12px", color: "#64748b" }}>
           <span>Replying to <strong>{replyingTo.author}</strong></span>
-          <button
+          <OpsPressable
             type="button"
             onClick={() => setReplyingTo(null)}
             style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "12px" }}
           >
             Cancel
-          </button>
+          </OpsPressable>
         </div>
       )}
 
       {identityFields?.authorName && (
         <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
-          <input
+          <TextFieldInput
             type="text"
+            fullWidth={false}
             placeholder={identityFields.authorName.placeholder || "Your name"}
             value={authorName}
             required={identityFields.authorName.required}
             onChange={(e) => setAuthorName(e.target.value)}
-            style={{ flex: 1, padding: "6px 10px", fontSize: "13px", border: "1px solid #cbd5e1", borderRadius: "4px" }}
+            sx={{ flex: 1 }}
+            inputProps={{ style: { padding: "6px 10px", fontSize: "13px" } }}
           />
           {identityFields.authorEmail && (
-            <input
+            <TextFieldInput
               type="email"
+              fullWidth={false}
               placeholder={identityFields.authorEmail.placeholder || "Your email"}
               value={authorEmail}
               onChange={(e) => setAuthorEmail(e.target.value)}
-              style={{ flex: 1, padding: "6px 10px", fontSize: "13px", border: "1px solid #cbd5e1", borderRadius: "4px" }}
+              sx={{ flex: 1 }}
+              inputProps={{ style: { padding: "6px 10px", fontSize: "13px" } }}
             />
           )}
         </div>
@@ -133,7 +139,7 @@ export function ReviewThread({
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px", fontSize: "13px" }}>
           <span style={{ color: "#475569" }}>Rating:</span>
           {[1, 2, 3, 4, 5].map((star) => (
-            <button
+            <OpsPressable
               key={star}
               type="button"
               onClick={() => setRating(star)}
@@ -147,29 +153,27 @@ export function ReviewThread({
               }}
             >
               ★
-            </button>
+            </OpsPressable>
           ))}
         </div>
       )}
 
-      <textarea
+      <TextFieldInput
+        multiline
         rows={3}
         placeholder={replyingTo ? "Write a reply…" : "Write a review…"}
         value={commentText}
         onChange={(e) => setCommentText(e.target.value)}
-        style={{
+        sx={{
           width: "100%",
-          padding: "8px 12px",
-          fontSize: "13px",
-          border: "1px solid #cbd5e1",
-          borderRadius: "4px",
-          resize: "vertical",
-          boxSizing: "border-box",
+          "& .MuiInputBase-input": { padding: "8px 12px", fontSize: "13px" },
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: "#cbd5e1" },
+          "& .MuiOutlinedInput-root": { borderRadius: "4px" },
         }}
       />
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
-        <button
+        <AppButton
           type="submit"
           disabled={!commentText.trim() || isSubmitting}
           style={{
@@ -185,7 +189,7 @@ export function ReviewThread({
           }}
         >
           {isSubmitting ? "Posting…" : replyingTo ? "Post Reply" : "Post Review"}
-        </button>
+        </AppButton>
       </div>
     </form>
   );
@@ -226,7 +230,7 @@ export function ReviewThread({
 
       {data.hasMore && onLoadMore && (
         <div style={{ textAlign: "center", marginTop: "16px" }}>
-          <button
+          <OpsPressable
             type="button"
             onClick={() => onLoadMore({ offset: comments.length, limit: loadMoreCount })}
             style={{
@@ -240,7 +244,7 @@ export function ReviewThread({
             }}
           >
             Load More Reviews
-          </button>
+          </OpsPressable>
         </div>
       )}
     </div>

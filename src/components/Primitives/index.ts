@@ -1,4 +1,3 @@
-export * from "./AppDialog";
 export * from "./StorefrontPressable";
 export { default as StorefrontPressable } from "./StorefrontPressable";
 export * from "./charts";

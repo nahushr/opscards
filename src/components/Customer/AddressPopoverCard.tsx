@@ -1,3 +1,4 @@
+import { AppLink } from "../Primitives/inputs";
 import type { MouseEvent } from "react";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay, type OpsPhoneDisplay } from "../../utils/formatters";
@@ -71,17 +72,17 @@ export function AddressPopoverCard({
         <footer className="ops-address-popover-card__contact">
           {address.recipient?.trim() && <strong>{address.recipient}</strong>}
           {address.email?.trim() && (
-            <a href={`mailto:${address.email}`}>{address.email}</a>
+            <AppLink href={`mailto:${address.email}`}>{address.email}</AppLink>
           )}
           {phone && (
-            <a className="ops-address-popover-card__phone" href={`tel:${address.phone}`}>
+            <AppLink className="ops-address-popover-card__phone" href={`tel:${address.phone}`}>
               {phone.flag && (
                 <span role="img" aria-label={`${phone.countryCode} flag`}>
                   {phone.flag}
                 </span>
               )}
               <span>{phone.display}</span>
-            </a>
+            </AppLink>
           )}
         </footer>
       )}

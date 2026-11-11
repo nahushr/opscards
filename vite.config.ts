@@ -33,6 +33,7 @@ export default defineConfig({
           "@mui/material",
           "@mui/icons-material",
           "@mui/x-charts",
+          "@simplishelf/polyform",
         ].some((name) => id === name || id.startsWith(`${name}/`)),
     },
     cssCodeSplit: false,

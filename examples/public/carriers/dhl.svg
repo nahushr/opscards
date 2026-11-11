@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 54" role="img" aria-label="DHL Express">
+  <rect width="180" height="54" rx="8" fill="#ffcc00"/>
+  <path d="M13 15h8l-5 5h-8zm22 0h8l-5 5h-8zm22 0h8l-5 5h-8zM8 35h8l5-5h-8zm22 0h8l5-5h-8zm22 0h8l5-5h-8z" fill="#d40511"/>
+  <text x="90" y="36" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" font-style="italic" font-weight="900" letter-spacing="-1.5" fill="#d40511">DHL</text>
+</svg>

@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import Alert, { type AlertColor } from "@mui/material/Alert";
-import IconButton from "@mui/material/IconButton";
+import { AppIconButton as IconButton } from "../Primitives/inputs";
 import type { ToastRecord } from "./types";
 import { toastStore } from "./toastStore";
 
-interface ToastItemProps {
+interface ToastNotificationProps {
   toast: ToastRecord;
   hideProgressBar?: boolean;
   closeOnClick?: boolean;
@@ -35,7 +35,7 @@ const CloseIcon = (): JSX.Element => (
   </svg>
 );
 
-export const ToastItem: React.FC<ToastItemProps> = ({
+export const ToastNotification: React.FC<ToastNotificationProps> = ({
   toast,
   hideProgressBar = false,
   closeOnClick = true,
@@ -128,6 +128,14 @@ export const ToastItem: React.FC<ToastItemProps> = ({
   };
 
   const currentTypeClass = typeClasses[type] ?? typeClasses.default;
+  const typeColors: Record<string, { background: string; border: string }> = {
+    success: { background: "#059669", border: "#34d399" },
+    error: { background: "#e11d48", border: "#fb7185" },
+    warning: { background: "#d97706", border: "#fbbf24" },
+    info: { background: "#2563eb", border: "#60a5fa" },
+    default: { background: "#1e293b", border: "#475569" },
+  };
+  const currentColors = typeColors[type] ?? typeColors.default;
 
   return (
     <div
@@ -139,6 +147,15 @@ export const ToastItem: React.FC<ToastItemProps> = ({
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -10px, 0) scale(0.95)",
         cursor: isCloseOnClick ? "pointer" : "default",
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: 12,
+        border: `1px solid ${currentColors.border}`,
+        boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.18), 0 8px 10px -6px rgb(0 0 0 / 0.14)",
+        backgroundColor: currentColors.background,
+        color: "#ffffff",
+        pointerEvents: "auto",
+        transition: "opacity 180ms ease, transform 180ms ease",
       }}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
@@ -192,6 +209,12 @@ export const ToastItem: React.FC<ToastItemProps> = ({
           style={{
             width: `${progress}%`,
             transitionDuration: isPaused ? "0ms" : "25ms",
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            height: 3,
+            backgroundColor: "rgba(255,255,255,0.45)",
+            pointerEvents: "none",
           }}
         />
       )}

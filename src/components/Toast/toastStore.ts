@@ -51,13 +51,15 @@ class ToastStore {
 
     const existingIndex = this.toasts.findIndex((t) => t.id === id);
     if (existingIndex !== -1) {
-      this.toasts[existingIndex] = {
-        ...this.toasts[existingIndex],
-        content,
-        type: mergedOptions.type ?? this.toasts[existingIndex].type,
-        options: { ...this.toasts[existingIndex].options, ...mergedOptions },
-        visible: true,
-      };
+      this.toasts = this.toasts.map((toast) => toast.id === id
+        ? {
+            ...toast,
+            content,
+            type: mergedOptions.type ?? toast.type,
+            options: { ...toast.options, ...mergedOptions },
+            visible: true,
+          }
+        : toast);
       this.notify();
       return id;
     }
@@ -71,7 +73,7 @@ class ToastStore {
       visible: true,
     };
 
-    this.toasts.push(newToast);
+    this.toasts = [...this.toasts, newToast];
     this.notify();
     return id;
   }
@@ -80,7 +82,9 @@ class ToastStore {
     if (toastId !== undefined) {
       const target = this.toasts.find((t) => t.id === toastId);
       if (target) {
-        target.visible = false;
+        this.toasts = this.toasts.map((toast) => toast.id === toastId
+          ? { ...toast, visible: false }
+          : toast);
         target.options.onClose?.();
         this.notify();
         setTimeout(() => {
@@ -89,10 +93,8 @@ class ToastStore {
         }, 300);
       }
     } else {
-      for (const t of this.toasts) {
-        t.visible = false;
-        t.options.onClose?.();
-      }
+      this.toasts.forEach((toast) => toast.options.onClose?.());
+      this.toasts = this.toasts.map((toast) => ({ ...toast, visible: false }));
       this.notify();
       setTimeout(() => {
         this.toasts = [];
@@ -111,10 +113,15 @@ class ToastStore {
   ): void {
     const existing = this.toasts.find((t) => t.id === toastId);
     if (existing) {
-      if (options?.render !== undefined) existing.content = options.render;
-      if (options?.type !== undefined) existing.type = options.type;
-      existing.options = { ...existing.options, ...options };
-      existing.visible = true;
+      this.toasts = this.toasts.map((toast) => toast.id === toastId
+        ? {
+            ...toast,
+            content: options?.render !== undefined ? options.render : toast.content,
+            type: options?.type !== undefined ? options.type : toast.type,
+            options: { ...toast.options, ...options },
+            visible: true,
+          }
+        : toast);
       this.notify();
     }
   }

@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import type { OpsCardProps } from "../../types";
 import { getInitials } from "../../utils/formatters";
@@ -32,16 +33,16 @@ export function CardFrame<TData>({
 
   if (onClick && !allowNestedInteractions) {
     return (
-      <button
+      <OpsPressable
         type="button"
         className={cardClassName}
-        style={style}
+        style={{ display: "block", ...style }}
         aria-label={ariaLabel}
         onClick={() => onClick(data)}
         onPointerEnter={handleHover}
       >
         {children}
-      </button>
+      </OpsPressable>
     );
   }
 

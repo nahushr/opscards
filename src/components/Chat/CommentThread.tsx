@@ -1,3 +1,4 @@
+import { OpsPressable } from "../Primitives/inputs";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import type { ThreadCraftAuthorTypeStyle, ThreadCraftComment, ThreadCraftVariant } from "./types";
 import { formatDate, getInitials, isCustomerComment, normalizeReactions, REACTION_EMOJIS } from "./utils";
@@ -124,7 +125,7 @@ const CommentActions = ({
             const selected = selectedReactions.includes(emoji);
             const label = count > 0 ? `React with ${emoji}, ${count} reactions` : `React with ${emoji}`;
             return (
-              <button
+              <OpsPressable
                 aria-label={label}
                 aria-pressed={selected}
                 className={`${styles.reaction} ${selected ? styles.reactionSelected : ""}`}
@@ -134,15 +135,15 @@ const CommentActions = ({
                 onClick={() => onReact?.(comment, emoji)}
               >
                 {emoji}{count > 0 && <span>{count}</span>}
-              </button>
+              </OpsPressable>
             );
           })}
         </div>
       )}
       {allowReplies && (
-        <button className={styles.replyButton} type="button" onClick={() => onReply?.(comment)}>
+        <OpsPressable className={styles.replyButton} type="button" onClick={() => onReply?.(comment)}>
           Reply
-        </button>
+        </OpsPressable>
       )}
     </div>
   );
