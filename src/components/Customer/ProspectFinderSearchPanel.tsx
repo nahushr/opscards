@@ -1,15 +1,15 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { AppBox, AppPaper } from "../Primitives";
+import { OpsText } from "../Primitives/typography";
 import {
-  AppBox,
-  AppPaper,
-  AppTextField,
-  AppTypography,
-  AppFormControlLabel,
+  AppButton,
   AppCheckbox,
-} from "../Primitives";
-import { AppButton } from "@simplishelf/polyform/mui";
-import { Search as SearchIcon } from "../Primitives";
+  AppFormControlLabel,
+  AppTextField,
+} from "@simplishelf/polyform/mui";
+import { Search as SearchIcon } from "@simplishelf/polyform/icons";
 import { toast } from "../Toast";
+import styles from "./ProspectFinderSearchPanel.module.scss";
 
 export interface ProspectFinderSearchValues {
   searchString: string;
@@ -73,7 +73,7 @@ export const ProspectFinderSearchPanel = ({
     [fieldOptions],
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!searchString.trim()) {
       toast.error("Please enter a search query.");
@@ -108,25 +108,20 @@ export const ProspectFinderSearchPanel = ({
     <AppPaper
       elevation={0}
       component="form"
+      className={styles.panel}
       data-test-id="prospect-finder-search-form"
       noValidate
       onSubmit={handleSubmit}
-      sx={{
-        p: 3,
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: 2,
-        bgcolor: "background.paper",
-      }}
     >
-      <AppBox sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-        <AppTypography variant="h6" fontWeight={600} color="text.primary">
+      <AppBox className={styles.header}>
+        <OpsText kind="heading" component="h2" className={styles.title}>
           Find Prospects
-        </AppTypography>
+        </OpsText>
         <AppButton
+          className={styles.submitButton}
           data-test-id="prospect-finder-run-search"
           variant="contained"
-          color="primary"
+          color="success"
           type="submit"
           startIcon={<SearchIcon />}
           disabled={disabled || submitting}
@@ -135,8 +130,9 @@ export const ProspectFinderSearchPanel = ({
         </AppButton>
       </AppBox>
 
-      <AppBox sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" }, gap: 2, mb: 2 }}>
+      <AppBox className={styles.fields}>
         <AppTextField
+          className={styles.textField}
           label="Search string"
           placeholder="e.g., Dental clinics in Austin, TX"
           value={searchString}
@@ -144,9 +140,11 @@ export const ProspectFinderSearchPanel = ({
           required
           disabled={disabled || submitting}
           fullWidth
-          size="small"
+          color="success"
+          inputProps={{ "data-test-id": "prospect-finder-search-string-input" }}
         />
         <AppTextField
+          className={styles.textField}
           label="Max places to crawl"
           type="number"
           value={maxPlaces}
@@ -154,27 +152,35 @@ export const ProspectFinderSearchPanel = ({
           required
           disabled={disabled || submitting}
           fullWidth
-          size="small"
+          color="success"
+          inputProps={{
+            min: 1,
+            max: 500,
+            step: 1,
+            "data-test-id": "prospect-finder-max-places-input",
+          }}
         />
       </AppBox>
 
-      <AppBox>
-        <AppTypography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1, fontWeight: 500 }}>
+      <AppBox className={styles.fieldsSection}>
+        <OpsText kind="subheader" component="h3" className={styles.fieldsTitle}>
           Fields to return
-        </AppTypography>
-        <AppBox sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        </OpsText>
+        <AppBox className={styles.fieldOptions}>
           {resolvedFieldOptions.map((opt) => (
             <AppFormControlLabel
               key={opt.value}
+              className={styles.fieldOption}
               control={
                 <AppCheckbox
                   size="small"
+                  color="success"
                   checked={selectedFields.includes(opt.value)}
                   onChange={() => toggleField(opt.value)}
                   disabled={disabled || submitting}
                 />
               }
-              label={<AppTypography variant="body2">{opt.label}</AppTypography>}
+              label={opt.label}
             />
           ))}
         </AppBox>

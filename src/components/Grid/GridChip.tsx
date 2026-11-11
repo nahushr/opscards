@@ -1,4 +1,5 @@
 
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import styles from "../../styles/grid.module.scss";
 
@@ -45,9 +46,9 @@ export function GridChip({
   const content = (
     <>
       {leadingIcon != null && (
-        <span className={styles.gridChipLeadingIcon} aria-hidden="true">
+        <OpsText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true">
           {leadingIcon}
-        </span>
+        </OpsText>
       )}
       {label}
     </>
@@ -55,7 +56,7 @@ export function GridChip({
 
   if (onClick == null) {
     return (
-      <span
+      <OpsText kind="inherit" component="span"
         className={`${styles.listChip} ${toneClass} ${className ?? ""}`.trim()}
         data-test-id={testId}
         aria-label={ariaLabel}
@@ -63,7 +64,7 @@ export function GridChip({
         style={style}
       >
         {content}
-      </span>
+      </OpsText>
     );
   }
 

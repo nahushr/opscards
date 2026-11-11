@@ -1,4 +1,5 @@
 
+import { OpsText } from "../Primitives/typography";
 import FilterAltOffOutlinedIcon from "@mui/icons-material/FilterAltOffOutlined";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 import styles from "../../styles/grid.module.scss";
@@ -38,11 +39,11 @@ export function GridNoRowsOverlay({
         <span aria-hidden="true" className={styles.icon}>
           {hasFilters ? <FilterAltOffOutlinedIcon /> : <InboxOutlinedIcon />}
         </span>
-        <span className={styles.eyebrow}>
+        <OpsText kind="inherit" component="span" className={styles.eyebrow}>
           {selectedViewName != null ? selectedViewName : "GRID STATUS"}
-        </span>
-        <strong className={styles.title}>{title}</strong>
-        <span className={styles.description}>{description}</span>
+        </OpsText>
+        <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.title}>{title}</OpsText>
+        <OpsText kind="inherit" component="span" className={styles.description}>{description}</OpsText>
       </span>
     </output>
   );

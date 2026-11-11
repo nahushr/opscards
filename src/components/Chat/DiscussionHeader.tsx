@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftData, ThreadCraftVariant } from "./types";
@@ -48,25 +49,25 @@ export const DiscussionHeader = ({ data, variant }: DiscussionHeaderProps): JSX.
         <div className={styles.eyebrow}>
           {getEyebrow(data, variant)}
         </div>
-        <h2 className={styles.title}>
+        <OpsText kind="title" component="h2" className={styles.title}>
           {data.title || getDefaultTitle(variant)}
-        </h2>
-        {data.body && <p className={styles.body}>{data.body}</p>}
+        </OpsText>
+        {data.body && <OpsText kind="body" component="p" className={styles.body}>{data.body}</OpsText>}
         <div className={styles.details}>
           {data.author && (
-            <span>
-              {authorLabel} <strong>{data.author}</strong>
-            </span>
+            <OpsText kind="inherit" component="span">
+              {authorLabel} <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{data.author}</OpsText>
+            </OpsText>
           )}
           {data.createdAt && <time>{formatDate(data.createdAt)}</time>}
           {data.status && (
-            <span className={`${styles.status} ${statusClass}`.trim()}>{data.status}</span>
+            <OpsText kind="inherit" component="span" className={`${styles.status} ${statusClass}`.trim()}>{data.status}</OpsText>
           )}
         </div>
       </div>
       {data.url && (
         <AppLink className={styles.externalLink} href={data.url} target="_blank" rel="noreferrer">
-          {getExternalLinkLabel(variant)} <span aria-hidden="true">↗</span>
+          {getExternalLinkLabel(variant)} <OpsText kind="inherit" component="span" aria-hidden="true">↗</OpsText>
         </AppLink>
       )}
     </header>

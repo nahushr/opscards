@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { ReactNode } from "react";
 
 export type StorefrontDomainAvailability =
@@ -19,14 +20,6 @@ const GlobeIcon = (): ReactNode => (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <circle cx="12" cy="12" r="9" />
     <path d="M3.5 12h17M12 3c2.3 2.4 3.4 5.4 3.4 9S14.3 18.6 12 21c-2.3-2.4-3.4-5.4-3.4-9S9.7 5.4 12 3Z" />
-  </svg>
-);
-
-const CatalogIcon = (): ReactNode => (
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 5.5 12 2l8 3.5v13L12 22l-8-3.5v-13Z" />
-    <path d="m4.5 5.8 7.5 3.4 7.5-3.4M12 9.5V21M8 3.8l8 3.5" />
-    <path d="m9.5 13 1.6 1.6 3.5-3.5" />
   </svg>
 );
 
@@ -82,40 +75,46 @@ export function OpsStorefrontIdentityGuidance({
           <GlobeIcon />
         </span>
         <div className="ops-storefront-guidance__copy">
-          <span className="ops-storefront-guidance__eyebrow">Storefront address</span>
-          <h3 className="ops-storefront-guidance__title">Your storefront will be</h3>
-          <p className="ops-storefront-guidance__domain-value">{domain}</p>
+          <OpsText
+            kind="overline"
+            component="span"
+            className="ops-storefront-guidance__eyebrow"
+            sx={{ color: "var(--app-text-muted, #64748b)", fontSize: "11px", fontWeight: 700, lineHeight: 1.4, letterSpacing: ".07em" }}
+          >
+            Storefront address
+          </OpsText>
+          <OpsText
+            kind="heading"
+            component="h3"
+            className="ops-storefront-guidance__title"
+            sx={{ margin: "3px 0 0", color: "var(--app-text, #172033)", fontSize: "16px", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-.015em" }}
+          >
+            Your storefront will be
+          </OpsText>
+          <OpsText
+            kind="body"
+            component="p"
+            className="ops-storefront-guidance__domain-value"
+            sx={{ maxWidth: "100%", margin: "5px 0 0", overflowWrap: "anywhere", color: "var(--app-primary, #16784f)", fontFamily: "var(--ops-font-mono)", fontSize: "18px", fontWeight: 700, lineHeight: 1.35 }}
+          >
+            {domain}
+          </OpsText>
           {availabilityLabel && (
-            <span
+            <OpsText kind="caption" component="span"
               className={[
                 "ops-storefront-guidance__status",
                 getAvailabilityTone(availability),
               ].filter(Boolean).join(" ")}
+              sx={{ fontSize: "12px", fontWeight: 600, lineHeight: 1.35, color: availability === "taken" || availability === "invalid" ? "#a74343" : "#16784f" }}
               role={availability === "checking" ? "status" : undefined}
             >
               {availability === "checking" && (
                 <span className="ops-storefront-guidance__spinner" aria-hidden="true" />
               )}
               {availabilityLabel}
-            </span>
+            </OpsText>
           )}
         </div>
-      </section>
-
-      <section className="ops-storefront-guidance__card ops-storefront-guidance__catalog">
-        <span className="ops-storefront-guidance__icon ops-storefront-guidance__icon--catalog">
-          <CatalogIcon />
-        </span>
-        <div className="ops-storefront-guidance__copy">
-          <span className="ops-storefront-guidance__eyebrow">Connected catalog</span>
-          <h3 className="ops-storefront-guidance__title">Live product catalog</h3>
-          <p className="ops-storefront-guidance__description">
-            Product updates appear in your storefront automatically, without creating duplicate catalog records.
-          </p>
-        </div>
-        <span className="ops-storefront-guidance__live-mark" aria-label="Live">
-          <span /> Live
-        </span>
       </section>
     </div>
   );

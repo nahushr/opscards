@@ -1,3 +1,66 @@
+.ops-integration-usage-card {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 18px;
+  color: #20372a;
+  background: linear-gradient(145deg, #fff 0%, #f6faf6 100%);
+  border: 1px solid #d5e6d8;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(31 76 46 / 7%);
+}
+
+.ops-integration-usage-card__header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.ops-integration-usage-card__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #18764e;
+  background: #eaf5ec;
+  border: 1px solid #d3e9d7;
+  border-radius: 13px;
+}
+
+.ops-integration-usage-card__heading { min-width: 0; flex: 1 1 auto; }
+.ops-integration-usage-card__heading h3 { margin: 0; color: #1d402e; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.ops-integration-usage-card__heading p { margin: 4px 0 0; color: #6c7e71; font-size: 13px; line-height: 1.45; }
+.ops-integration-usage-card__refresh { color: #18764e !important; background: #edf6ef !important; }
+.ops-integration-usage-card__refresh:hover { background: #e0efe3 !important; }
+.ops-integration-usage-card__content { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+.ops-integration-usage-card__summary { display: flex; min-width: 0; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.ops-integration-usage-card__primary { display: flex; min-width: 0; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ops-integration-usage-card__primary strong { color: #176443; font-size: 25px; font-weight: 750; letter-spacing: -.035em; line-height: 1.15; overflow-wrap: anywhere; }
+.ops-integration-usage-card__primary span { color: #587363; font-size: 13px; font-weight: 600; }
+.ops-integration-usage-card__summary p { margin: 0; color: #69796e; font-size: 12px; line-height: 1.4; text-align: right; }
+.ops-integration-usage-card__meter .MuiLinearProgress-root { height: 8px; background: #e5efe7; border-radius: 999px; }
+.ops-integration-usage-card__meter .MuiLinearProgress-bar { background: #198653; border-radius: 999px; }
+.ops-integration-usage-card__loading { height: 6px; background: #e5efe7 !important; border-radius: 999px; }
+.ops-integration-usage-card__loading .MuiLinearProgress-bar { background: #198653 !important; }
+.ops-integration-usage-card__details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 10px; margin: 0; padding-top: 12px; border-top: 1px solid #e0ebe2; }
+.ops-integration-usage-card__details > div { min-width: 0; }
+.ops-integration-usage-card__details dt { color: #748378; font-size: 11px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
+.ops-integration-usage-card__details dd { margin: 4px 0 0; color: #304b3a; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.ops-integration-usage-card__message { padding: 12px 14px; color: #356a4b; background: #eff8f0; border: 1px solid #dcefe0; border-radius: 11px; font-size: 13px; line-height: 1.5; }
+.ops-integration-usage-card__message--unavailable { color: #8b5b1d; background: #fff8eb; border-color: #f3e4c5; }
+
+@media (max-width: 520px) {
+  .ops-integration-usage-card { padding: 15px; }
+  .ops-integration-usage-card__summary { align-items: flex-start; flex-direction: column; }
+  .ops-integration-usage-card__summary p { text-align: left; }
+}
+
 .settings-panel__usage-panel {
   margin-top: 12px;
   padding: 12px;
@@ -58,72 +121,135 @@
 }
 
 .settings-panel__setup-guide {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  container: provider-setup / inline-size;
   margin-bottom: 16px;
-  padding: 16px;
-  border: 1px solid var(--app-divider, rgba(224, 224, 224, 1));
-  border-radius: 8px;
-  background-color: #f7f9fb;
+  padding: 22px;
+  color: #20372a;
+  background: linear-gradient(145deg, #fff 0%, #f6faf6 100%);
+  border: 1px solid #d5e6d8;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgb(31 76 46 / 7%);
 }
 
-.settings-panel__setup-copy {
-  min-width: 0;
-}
+.settings-panel__setup-header { gap: 18px; }
+.settings-panel__setup-copy { min-width: 0; flex: 1 1 auto; }
+.settings-panel__provider-title { min-width: 0; }
+.settings-panel__setup-logo { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; color: #18764e; background: #eaf5ec; border: 1px solid #d3e9d7; border-radius: 13px; }
+.settings-panel__provider-name.MuiTypography-root { color: #1d402e; font-size: 20px; font-weight: 750; line-height: 1.3; }
 
 .settings-panel__description {
-  margin-top: 4px;
+  margin-top: 6px;
+  color: #6c7e71;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-.settings-panel__external-button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
+.settings-panel__external-button.MuiButton-root { min-height: 44px; flex-shrink: 0; padding: 0 16px; color: #fff; background: #087d70; border: 1px solid #087d70; border-radius: 11px; box-shadow: 0 4px 12px rgb(8 125 112 / 16%); font-weight: 700; text-transform: none; white-space: nowrap; }
+.settings-panel__external-button.MuiButton-root:hover { color: #fff; background: #05695f; border-color: #05695f; box-shadow: 0 6px 16px rgb(8 125 112 / 22%); }
 
 .settings-panel__steps {
-  margin-top: 10px;
+  margin-top: 18px;
 }
 
 .settings-panel__step {
   display: flex;
-  gap: 10px;
+  min-width: 0;
+  gap: 13px;
   height: 100%;
-  padding: 10px;
-  border: 1px solid var(--app-divider, rgba(224, 224, 224, 1));
-  border-radius: 6px;
-  background-color: #fff;
+  padding: 17px;
+  background: #fff;
+  border: 1px solid #dfebe1;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(31 76 46 / 4%);
 }
 
 .settings-panel__step-number {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: #fff;
-  background-color: #1976d2;
-  font-size: 13px;
-  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #cbe4d1;
+  border-radius: 11px;
+  color: #176443;
+  background-color: #eaf5ec;
+  font-size: 14px;
+  font-weight: 750;
 }
 
 .settings-panel__step-copy {
   min-width: 0;
+  flex: 1 1 auto;
 }
+.settings-panel__step-title.MuiTypography-root { color: #284735; font-size: 15px; font-weight: 700; line-height: 1.4; }
 
 .settings-panel__step-description {
-  margin-top: 2px;
-  line-height: 1.45;
+  margin-top: 5px;
+  color: #6c7e71;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .settings-panel__step-link {
   min-width: 0;
-  margin-top: 2px;
+  margin-top: 9px;
 }
+.settings-panel__step-link .MuiButton-root { color: #087d70; font-weight: 700; text-transform: none; }
+.settings-panel__step-link .MuiButton-root:hover { background: #eff8f0; }
 
 .settings-panel__security-note {
-  margin-top: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e0ebe2;
 }
+.settings-panel__security-copy { min-width: 0; color: #54705d; }
+.settings-panel__security-copy .MuiTypography-root { color: #54705d; font-size: 13px; line-height: 1.5; }
+.settings-panel__requirements { min-width: 0; }
+.settings-panel__requirements .MuiChip-root { color: #266744; background: #eff8f0; border-color: #cfe5d3; font-weight: 650; }
+.settings-panel__requirements .MuiChip-icon { color: #198653; }
 
 .settings-panel__footer {
-  margin-top: 12px;
+  margin-top: 16px;
+  color: #266744;
+  background: #eff8f0;
+  border: 1px solid #cfe5d3;
+  border-radius: 12px;
+}
+
+.settings-panel__footer .MuiAlert-icon { color: #198653; }
+
+@media (max-width: 640px) {
+  .settings-panel__setup-guide { padding: 16px; }
+  .settings-panel__setup-header { align-items: stretch; }
+  .settings-panel__external-button.MuiButton-root { width: 100%; }
+  .settings-panel__security-note { align-items: stretch; }
+}
+
+@container provider-setup (max-width: 640px) {
+  .settings-panel__setup-header {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .settings-panel__setup-copy { width: 100%; }
+  .settings-panel__external-button.MuiButton-root { width: 100%; }
+
+  .settings-panel__steps > .MuiGrid-item {
+    flex-basis: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .settings-panel__step { min-height: 0; }
+
+  .settings-panel__security-note {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .settings-panel__security-copy { align-items: flex-start; }
+  .settings-panel__requirements { row-gap: 8px; }
 }
 

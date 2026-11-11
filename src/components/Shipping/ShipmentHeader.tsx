@@ -316,7 +316,7 @@ export const ShipmentHeader = ({
             {selectedCourier.insuranceCovered && (
               <AppBox className="shipping-optimization-modal__selected-courier-insurance">
                 <InsuranceIcon fontSize="inherit" />
-                <span>Insured</span>
+                <OpsText kind="inherit" component="span">Insured</OpsText>
               </AppBox>
             )}
           </AppPaper>

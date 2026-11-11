@@ -1,6 +1,9 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes } from "react";
 
-export interface PermissionCardProps extends HTMLAttributes<HTMLDivElement> {
+export interface PermissionCardPermission {
+  /** Stable identifier for the permission row. */
+  id?: string;
   /** Permission key or machine-readable code. */
   code: string;
   /** Human-readable permission name. */
@@ -9,6 +12,9 @@ export interface PermissionCardProps extends HTMLAttributes<HTMLDivElement> {
   description?: string;
   /** Whether this permission is currently granted/enabled. */
   enabled?: boolean;
+}
+
+interface PermissionCardStyleProps {
   /** Override the code badge styling. */
   codeClassName?: string;
   /** Override the text container styling. */
@@ -19,45 +25,130 @@ export interface PermissionCardProps extends HTMLAttributes<HTMLDivElement> {
   descriptionClassName?: string;
 }
 
+type PermissionCardRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & PermissionCardStyleProps;
+
+export type PermissionCardProps = PermissionCardRootProps & (
+  | {
+      /** Render a list of permission cards. */
+      permissions: readonly PermissionCardPermission[];
+      code?: never;
+      name?: never;
+      description?: never;
+      enabled?: never;
+    }
+  | {
+      /** Permission key or machine-readable code for a single card. */
+      code: string;
+      /** Human-readable permission name for a single card. */
+      name: string;
+      description?: string;
+      enabled?: boolean;
+      permissions?: never;
+    }
+);
+
 const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
-/** A reusable permission row for access-control lists and settings dialogs. */
-export function PermissionCard({
+type PermissionCardRowProps = PermissionCardPermission & PermissionCardStyleProps & {
+  listItem?: boolean;
+  className?: string;
+  rootProps?: HTMLAttributes<HTMLDivElement>;
+};
+
+const PermissionCardRow = ({
   code,
   name,
   description,
   enabled,
-  className,
   codeClassName,
   contentClassName,
   nameClassName,
   descriptionClassName,
-  ...rootProps
-}: PermissionCardProps) {
-  return (
-    <div {...rootProps} className={joinClasses("ops-permission-card", className)}>
-      <span className={joinClasses("ops-permission-card__code", codeClassName)}>
+  listItem = false,
+  className,
+  rootProps,
+}: PermissionCardRowProps) => (
+  <div {...rootProps} className={joinClasses("ops-permission-card", className)} role={listItem ? "listitem" : rootProps?.role}>
+    <div className="ops-permission-card__header">
+      <OpsText kind="inherit" component="span" className={joinClasses("ops-permission-card__code", codeClassName)}>
         {code}
-      </span>
-      <div className={joinClasses("ops-permission-card__content", contentClassName)}>
-        <strong className={joinClasses("ops-permission-card__name", nameClassName)}>
-          {name}
-        </strong>
-        {description ? (
-          <span className={joinClasses("ops-permission-card__description", descriptionClassName)}>
-            {description}
-          </span>
-        ) : null}
-      </div>
+      </OpsText>
       {enabled != null && (
-        <span
-          className={`ops-pill ops-pill--${enabled ? "green" : "red"}`}
-          style={{ marginLeft: "auto", flexShrink: 0 }}
+        <OpsText kind="inherit" component="span"
+          className={`ops-pill ops-pill--${enabled ? "green" : "red"} ops-permission-card__status`}
         >
           {enabled ? "Active" : "Disabled"}
-        </span>
+        </OpsText>
       )}
     </div>
+    <div className={joinClasses("ops-permission-card__content", contentClassName)}>
+      <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={joinClasses("ops-permission-card__name", nameClassName)}>
+        {name}
+      </OpsText>
+      {description ? (
+        <OpsText kind="inherit" component="span" className={joinClasses("ops-permission-card__description", descriptionClassName)}>
+          {description}
+        </OpsText>
+      ) : null}
+    </div>
+  </div>
+);
+
+/** A permission card that can render one permission or a responsive list. */
+export function PermissionCard(props: PermissionCardProps) {
+  if ("permissions" in props && props.permissions) {
+    const {
+      permissions,
+      className,
+      codeClassName,
+      contentClassName,
+      nameClassName,
+      descriptionClassName,
+      ...rootProps
+    } = props;
+    return (
+      <div {...rootProps} className={joinClasses("ops-permission-card-list", className)} role="list">
+        {permissions.map((permission, index) => (
+          <PermissionCardRow
+            key={permission.id ?? permission.code ?? index}
+            {...permission}
+            codeClassName={codeClassName}
+            contentClassName={contentClassName}
+            nameClassName={nameClassName}
+            descriptionClassName={descriptionClassName}
+            listItem
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const {
+    code,
+    name,
+    description,
+    enabled,
+    className,
+    codeClassName,
+    contentClassName,
+    nameClassName,
+    descriptionClassName,
+    ...rootProps
+  } = props;
+
+  return (
+    <PermissionCardRow
+      code={code}
+      name={name}
+      description={description}
+      enabled={enabled}
+      codeClassName={codeClassName}
+      contentClassName={contentClassName}
+      nameClassName={nameClassName}
+      descriptionClassName={descriptionClassName}
+      className={className}
+      rootProps={rootProps}
+    />
   );
 }

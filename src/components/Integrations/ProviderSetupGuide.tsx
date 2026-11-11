@@ -5,12 +5,12 @@ import {
   AppChip,
   AppGrid,
   AppStack,
-  AppTypography,
   CheckCircleOutline as CheckCircleOutlineIcon,
   Launch as LaunchIcon,
   LinkButton,
   Security as SecurityIcon,
 } from "../Primitives";
+import { OpsText } from "../Primitives/typography";
 
 export interface ProviderSetupStep {
   title: string;
@@ -50,26 +50,27 @@ export const ProviderSetupGuide = ({
       spacing={1.5}
       alignItems={{ xs: "flex-start", sm: "center" }}
       justifyContent="space-between"
+      className="settings-panel__setup-header"
     >
       <AppBox className="settings-panel__setup-copy">
-        <AppStack direction="row" spacing={1.25} alignItems="center">
-          {logo}
-          <AppTypography variant="subtitle1" fontWeight={700}>
+        <AppStack direction="row" spacing={1.25} alignItems="center" className="settings-panel__provider-title">
+          {logo && <AppBox className="settings-panel__setup-logo">{logo}</AppBox>}
+          <OpsText kind="subtitle" component="h3" sx={{ fontWeight: 700 }} className="settings-panel__provider-name">
             {provider}
-          </AppTypography>
+          </OpsText>
         </AppStack>
-        <AppTypography
-          variant="body2"
+        <OpsText
+          kind="body"
+          component="p"
           color="text.secondary"
           className="settings-panel__description"
         >
           {description}
-        </AppTypography>
+        </OpsText>
       </AppBox>
       <LinkButton
         href={dashboardUrl}
-        size="small"
-        variant="outlined"
+        variant="contained"
         endIcon={<LaunchIcon fontSize="small" />}
         className="settings-panel__external-button"
         {...({ target: "_blank", rel: "noopener noreferrer" } as object)}
@@ -86,17 +87,17 @@ export const ProviderSetupGuide = ({
               {index + 1}
             </AppBox>
             <AppBox className="settings-panel__step-copy">
-              <AppTypography variant="body2" fontWeight={700}>
+              <OpsText kind="body" component="p" sx={{ fontWeight: 700 }} className="settings-panel__step-title">
                 {step.title}
-              </AppTypography>
-              <AppTypography
-                variant="caption"
+              </OpsText>
+              <OpsText
+                kind="caption"
                 color="text.secondary"
                 component="div"
                 className="settings-panel__step-description"
               >
                 {step.description}
-              </AppTypography>
+              </OpsText>
               {step.link && (
                 <AppBox className="settings-panel__step-link">
                   <LinkButton
@@ -123,13 +124,13 @@ export const ProviderSetupGuide = ({
       justifyContent="space-between"
       className="settings-panel__security-note"
     >
-      <AppStack direction="row" spacing={1} alignItems="center">
-        <SecurityIcon fontSize="small" color="action" />
-        <AppTypography variant="caption" color="text.secondary">
+      <AppStack direction="row" spacing={1} alignItems="center" className="settings-panel__security-copy">
+        <SecurityIcon fontSize="small" />
+        <OpsText kind="caption" component="span" color="text.secondary">
           {securityNote}
-        </AppTypography>
+        </OpsText>
       </AppStack>
-      <AppStack direction="row" spacing={0.75} flexWrap="wrap">
+      <AppStack direction="row" spacing={0.75} flexWrap="wrap" className="settings-panel__requirements">
         {requiredFields.map((field) => (
           <AppChip
             key={field}
@@ -143,7 +144,7 @@ export const ProviderSetupGuide = ({
     </AppStack>
 
     {footer && (
-      <AppAlert severity="info" className="settings-panel__footer">
+      <AppAlert severity="success" className="settings-panel__footer">
         {footer}
       </AppAlert>
     )}

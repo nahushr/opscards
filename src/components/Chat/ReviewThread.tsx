@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import React, { useState } from "react";
@@ -98,7 +99,7 @@ export function ReviewThread({
     >
       {replyingTo && (
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", fontSize: "12px", color: "#64748b" }}>
-          <span>Replying to <strong>{replyingTo.author}</strong></span>
+          <OpsText kind="inherit" component="span">Replying to <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{replyingTo.author}</OpsText></OpsText>
           <OpsPressable
             type="button"
             onClick={() => setReplyingTo(null)}
@@ -137,7 +138,7 @@ export function ReviewThread({
 
       {showRating && allowRatingInput && (
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px", fontSize: "13px" }}>
-          <span style={{ color: "#475569" }}>Rating:</span>
+          <OpsText kind="inherit" component="span" style={{ color: "#475569" }}>Rating:</OpsText>
           {[1, 2, 3, 4, 5].map((star) => (
             <OpsPressable
               key={star}

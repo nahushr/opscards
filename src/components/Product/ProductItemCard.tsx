@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
@@ -407,16 +408,16 @@ export const ProductItemCard = ({
             )}
           </div>
           <div className="ops-line-item__identity">
-            <h3>{productTitle}</h3>
+            <OpsText kind="heading" component="h3">{productTitle}</OpsText>
             {variant && (
               <div className="ops-line-item__variant">
-                <span>Size/variant: {variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</span>
+                <OpsText kind="inherit" component="span">Size/variant: {variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</OpsText>
               </div>
             )}
             <div className="ops-line-item__badges">
-              <span className={`ops-line-item__stock ${/out|unavailable|0\b/i.test(availabilityLabel) ? "is-unavailable" : ""}`}>
+              <OpsText kind="inherit" component="span" className={`ops-line-item__stock ${/out|unavailable|0\b/i.test(availabilityLabel) ? "is-unavailable" : ""}`}>
                 <span aria-hidden="true" />{availabilityLabel}
-              </span>
+              </OpsText>
             </div>
           </div>
           {!isView && onRemove && (
@@ -430,7 +431,7 @@ export const ProductItemCard = ({
                 aria-label="Remove item"
               >
                 <span className="ops-line-item__remove-icon"><Icon name="trash" size={25} /></span>
-                <span>Remove</span>
+                <OpsText kind="inherit" component="span">Remove</OpsText>
               </OpsPressable>
             </div>
           )}
@@ -440,7 +441,7 @@ export const ProductItemCard = ({
 
         <div className="ops-line-item__pricing">
           <div className="ops-line-item__field">
-            <span className="ops-line-item__field-label">Quantity</span>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">Quantity</OpsText>
             {canEdit ? (
               <div className="ops-line-item__quantity-stepper">
                 <OpsPressable
@@ -488,7 +489,7 @@ export const ProductItemCard = ({
           </div>
 
           <div className="ops-line-item__field">
-            <span className="ops-line-item__field-label">Price per unit</span>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">Price per unit</OpsText>
             {canEdit ? (
               <div className="product-item-card__field">
                 <CurrencyNumberInput
@@ -518,31 +519,31 @@ export const ProductItemCard = ({
               {unitDiscount > 0 ? (
                 <>
                   <s>Was {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}</s>
-                  <strong>Discount applied: {formatOpsCurrency(unitDiscount, currencyFormatOptions)} / unit</strong>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>Discount applied: {formatOpsCurrency(unitDiscount, currencyFormatOptions)} / unit</OpsText>
                 </>
               ) : (
-                <strong>No discount applied per unit</strong>
+                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>No discount applied per unit</OpsText>
               )}
             </span>
           </div>
 
           <div className="ops-line-item__total">
-            <span className="ops-line-item__total-heading">Item total</span>
+            <OpsText kind="inherit" component="span" className="ops-line-item__total-heading">Item total</OpsText>
             <div className="ops-line-item__total-rows">
-              <span><span>Subtotal</span><strong>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</strong></span>
+              <span><OpsText kind="inherit" component="span">Subtotal</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</OpsText></span>
               {(taxAmount != null || taxMessage || taxRatePercent != null || taxPending) && (
                 <span>
-                  <span>Tax{taxRatePercent != null ? ` (${formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 })}%)` : ""}</span>
-                  <strong>{taxPending ? "Calculating…" : taxAmount != null ? formatOpsCurrency(Math.max(0, taxAmount), currencyFormatOptions) : taxMessage}</strong>
+                  <OpsText kind="inherit" component="span">Tax{taxRatePercent != null ? ` (${formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 })}%)` : ""}</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : taxAmount != null ? formatOpsCurrency(Math.max(0, taxAmount), currencyFormatOptions) : taxMessage}</OpsText>
                 </span>
               )}
               {discountTotal > 0 && (
-                <span className="is-discount"><span>Total discount</span><strong>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</strong></span>
+                <span className="is-discount"><OpsText kind="inherit" component="span">Total discount</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</OpsText></span>
               )}
             </div>
             <div className="ops-line-item__final-total">
-              <span>Total</span>
-              <strong>{taxPending ? "Calculating…" : formatOpsCurrency(lineTotal, currencyFormatOptions)}</strong>
+              <OpsText kind="inherit" component="span">Total</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : formatOpsCurrency(lineTotal, currencyFormatOptions)}</OpsText>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { memo, useMemo, useState } from "react";
 import { TextFieldInput } from "../Primitives/inputs";
 import type { PickupLocationCardData } from "../Shipping/PickupLocationCard";
@@ -336,13 +337,13 @@ export const ProductVariantGridDetails = memo(({
                     }}
                   >
                     <div>
-                      <span style={{ color: "#94a3b8" }}>Size: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Size: </OpsText>
                       {displayValue(variant.sizeLabel)}
                     </div>
                     <div>
-                      <span style={{ color: "#94a3b8" }}>Color: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Color: </OpsText>
                       {colorHex ? (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <OpsText kind="inherit" component="span" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                           <span
                             style={{
                               display: "inline-block",
@@ -354,27 +355,27 @@ export const ProductVariantGridDetails = memo(({
                             }}
                           />
                           {variant.colorLabel || colorHex}
-                        </span>
+                        </OpsText>
                       ) : (
                         displayValue(variant.colorLabel)
                       )}
                     </div>
                     <div>
-                      <span style={{ color: "#94a3b8" }}>Dimensions: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Dimensions: </OpsText>
                       {variant.length != null || variant.breadth != null || variant.height != null
                         ? `${variant.length ?? "—"} × ${variant.breadth ?? "—"} × ${variant.height ?? "—"} cm`
                         : "—"}
                     </div>
                     <div>
-                      <span style={{ color: "#94a3b8" }}>Weight: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Weight: </OpsText>
                       {variant.weightKgs != null ? `${variant.weightKgs} kg` : "—"}
                     </div>
                     <div>
-                      <span style={{ color: "#94a3b8" }}>HS Code: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>HS Code: </OpsText>
                       {displayValue(variant.hsCode)}
                     </div>
                     <div>
-                      <span style={{ color: "#94a3b8" }}>UPC: </span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>UPC: </OpsText>
                       {displayValue(variant.upc)}
                     </div>
                   </div>
@@ -386,19 +387,19 @@ export const ProductVariantGridDetails = memo(({
                 <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__pricing" style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>Pricing</div>
                   <div>
-                    <span style={{ color: "#94a3b8" }}>List: </span>
-                    <span style={{ textDecoration: discount > 0 ? "line-through" : "none" }}>
+                    <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>List: </OpsText>
+                    <OpsText kind="inherit" component="span" style={{ textDecoration: discount > 0 ? "line-through" : "none" }}>
                       {formatCurrency(listPrice, currency)}
-                    </span>
+                    </OpsText>
                   </div>
                   {discount > 0 && (
                     <div style={{ color: "#dc2626" }}>
-                      <span>Discount: </span>
+                      <OpsText kind="inherit" component="span">Discount: </OpsText>
                       {variant.isDiscountPercent ? `${discount}%` : formatCurrency(discount, currency)}
                     </div>
                   )}
                   <div style={{ fontWeight: 600, color: "#16a34a", fontSize: "13px" }}>
-                    <span>Current: </span>
+                    <OpsText kind="inherit" component="span">Current: </OpsText>
                     {formatCurrency(currentPrice, currency)}
                   </div>
                 </div>
@@ -408,10 +409,10 @@ export const ProductVariantGridDetails = memo(({
               {isColVisible("pickupStock") && (
                 <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__pickup-stock ops-variant-stock">
                   <div className="ops-variant-stock__header">
-                    <span className="ops-variant-stock__title">Stock</span>
-                    <span className="ops-variant-stock__total">
-                      {totalStock} <small>units</small>
-                    </span>
+                    <OpsText kind="inherit" component="span" className="ops-variant-stock__title">Stock</OpsText>
+                    <OpsText kind="inherit" component="span" className="ops-variant-stock__total">
+                      {totalStock} <OpsText kind="caption" component="small">units</OpsText>
+                    </OpsText>
                   </div>
                   <div className="ops-variant-stock__locations">
                     {locations.length > 0 ? (
@@ -429,18 +430,18 @@ export const ProductVariantGridDetails = memo(({
                             className="ops-variant-stock__location"
                             key={locationId ?? locationIndex}
                           >
-                            <span className="ops-variant-stock__location-name">
+                            <OpsText kind="inherit" component="span" className="ops-variant-stock__location-name">
                               {locationName}
-                            </span>
-                            <span className="ops-variant-stock__quantity">
+                            </OpsText>
+                            <OpsText kind="inherit" component="span" className="ops-variant-stock__quantity">
                               {quantity == null ? "—" : quantity}
-                              {quantity != null && <small>units</small>}
-                            </span>
+                              {quantity != null && <OpsText kind="caption" component="small">units</OpsText>}
+                            </OpsText>
                           </div>
                         );
                       })
                     ) : (
-                      <span className="ops-variant-stock__empty">No locations assigned</span>
+                      <OpsText kind="inherit" component="span" className="ops-variant-stock__empty">No locations assigned</OpsText>
                     )}
                   </div>
                 </div>
@@ -451,11 +452,11 @@ export const ProductVariantGridDetails = memo(({
                 <div className="ops-product-variant-grid-details__section ops-product-variant-grid-details__availability" style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px" }}>
                   <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "4px" }}>Availability</div>
                   <div>
-                    <span style={{ color: "#94a3b8" }}>Available: </span>
+                    <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Available: </OpsText>
                     {formatDate(variant.itemAvailableFrom, "do MMM yyyy, HH:mm", variant.itemAvailableFromTimezone)}
                   </div>
                   <div>
-                    <span style={{ color: "#94a3b8" }}>Expiry: </span>
+                    <OpsText kind="inherit" component="span" style={{ color: "#94a3b8" }}>Expiry: </OpsText>
                     {formatDate(variant.expiryDate, "do MMM yyyy")}
                   </div>
                 </div>
@@ -467,7 +468,7 @@ export const ProductVariantGridDetails = memo(({
                   <div style={{ fontWeight: 600, color: "#1e293b" }}>Compliance</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                     {variant.condition && (
-                      <span
+                      <OpsText kind="inherit" component="span"
                         style={{
                           display: "inline-block",
                           padding: "2px 8px",
@@ -480,10 +481,10 @@ export const ProductVariantGridDetails = memo(({
                         }}
                       >
                         {getConditionLabel(variant.condition)}
-                      </span>
+                      </OpsText>
                     )}
                     {variant.isHazardous && (
-                      <span
+                      <OpsText kind="inherit" component="span"
                         style={{
                           display: "inline-block",
                           padding: "2px 8px",
@@ -496,10 +497,10 @@ export const ProductVariantGridDetails = memo(({
                         }}
                       >
                         Hazardous
-                      </span>
+                      </OpsText>
                     )}
                     {variant.isAlcohol && (
-                      <span
+                      <OpsText kind="inherit" component="span"
                         style={{
                           display: "inline-block",
                           padding: "2px 8px",
@@ -512,10 +513,10 @@ export const ProductVariantGridDetails = memo(({
                         }}
                       >
                         Alcohol
-                      </span>
+                      </OpsText>
                     )}
                     {variant.itemModified && (
-                      <span
+                      <OpsText kind="inherit" component="span"
                         style={{
                           display: "inline-block",
                           padding: "2px 8px",
@@ -528,10 +529,10 @@ export const ProductVariantGridDetails = memo(({
                         }}
                       >
                         Modified
-                      </span>
+                      </OpsText>
                     )}
                     {!variant.condition && !variant.isHazardous && !variant.isAlcohol && !variant.itemModified && (
-                      <span style={{ color: "#94a3b8", fontSize: "12px" }}>Standard</span>
+                      <OpsText kind="inherit" component="span" style={{ color: "#94a3b8", fontSize: "12px" }}>Standard</OpsText>
                     )}
                   </div>
                 </div>
@@ -568,9 +569,9 @@ export const ProductVariantGridDetails = memo(({
                       }}
                     />
                   ) : (
-                    <span style={{ fontSize: "13px", fontWeight: 500 }}>
+                    <OpsText kind="inherit" component="span" style={{ fontSize: "13px", fontWeight: 500 }}>
                       {currentQty != null ? `${currentQty} units` : "—"}
-                    </span>
+                    </OpsText>
                   )}
                 </div>
               )}

@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import { useState, type ReactNode } from "react";
 import type {
@@ -139,7 +140,7 @@ function ProductGallery({
         />
       )}
       {badge && <Pill tone="green" dot>{badge}</Pill>}
-      {category && <span className="ops-product-card__category">{category}</span>}
+      {category && <OpsText kind="inherit" component="span" className="ops-product-card__category">{category}</OpsText>}
       <OpsPressable
         type="button"
         className={`ops-product-card__favorite${isFavorite ? " is-active" : ""}`}
@@ -349,33 +350,33 @@ function ProductCardItem({
         <div className="ops-product-card__heading">
           <div>
             {data.brand && <Eyebrow>{data.brand}</Eyebrow>}
-            <h3>{data.title}</h3>
+            <OpsText kind="heading" component="h3">{data.title}</OpsText>
           </div>
         {price && (
             <div className="ops-product-card__price">
               <span className="ops-product-card__price-current">
-                {currencyFlag && <span className="ops-product-card__currency-flag" aria-label={`${currencyCountryCode} currency region`}>{currencyFlag}</span>}
-                <strong>{price}</strong>
+                {currencyFlag && <OpsText kind="inherit" component="span" className="ops-product-card__currency-flag" aria-label={`${currencyCountryCode} currency region`}>{currencyFlag}</OpsText>}
+                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{price}</OpsText>
               </span>
               {compareAt && <del>{compareAt}</del>}
             </div>
           )}
         </div>
         {(data.description || isGridItem) && (
-          <p
+          <OpsText kind="body" component="p"
             className="ops-card__description"
             aria-hidden={isGridItem && !data.description ? true : undefined}
           >
             {data.description}
-          </p>
+          </OpsText>
         )}
         {showVariantPicker && (
           <div className={`ops-product-card__variant-picker${colorOptions.length > 0 && sizeOptions.length > 0 ? " ops-product-card__variant-picker--has-color-and-size" : ""}`}>
             {colorOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <span>Color</span>
-                  {(selectedVariant?.colorLabel ?? selectedVariant?.color) && <strong>{selectedVariant.colorLabel ?? selectedVariant.color}</strong>}
+                  <OpsText kind="inherit" component="span">Color</OpsText>
+                  {(selectedVariant?.colorLabel ?? selectedVariant?.color) && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariant.colorLabel ?? selectedVariant.color}</OpsText>}
                 </div>
                 <div className="ops-product-card__color-options" role="group" aria-label={`Choose ${data.title} color`}>
                   {colorOptions.map((option) => {
@@ -407,8 +408,8 @@ function ProductCardItem({
             {sizeOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <span>Size</span>
-                  {selectedVariant?.sizeLabel && <strong>{selectedVariant.sizeLabel}</strong>}
+                  <OpsText kind="inherit" component="span">Size</OpsText>
+                  {selectedVariant?.sizeLabel && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariant.sizeLabel}</OpsText>}
                 </div>
                 <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} size`}>
                   {sizeOptions.map((size) => {
@@ -444,8 +445,8 @@ function ProductCardItem({
             {showGenericVariantOptions && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <span>Variant</span>
-                  {selectedVariantLabel && <strong>{selectedVariantLabel}</strong>}
+                  <OpsText kind="inherit" component="span">Variant</OpsText>
+                  {selectedVariantLabel && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariantLabel}</OpsText>}
                 </div>
                 <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} variant`}>
                   {variants.map((variant, index) => {
@@ -500,7 +501,7 @@ function ProductCardItem({
                 }}
               >
                 <Icon name="trash" size={15} />
-                <span>Remove</span>
+                <OpsText kind="inherit" component="span">Remove</OpsText>
               </OpsPressable>
             )}
             {props.onClick ? (
@@ -520,12 +521,12 @@ function ProductCardItem({
             <div className="ops-product-card__specs" aria-label="Product specifications">
               {displaySku && (
                 <span className="ops-product-card__spec ops-product-card__spec--sku" title={`SKU ${displaySku}`}>
-                  <Icon name="tag" size={15} /><span className="ops-product-card__spec-label">SKU</span><strong>{displaySku}</strong>
+                  <Icon name="tag" size={15} /><OpsText kind="inherit" component="span" className="ops-product-card__spec-label">SKU</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{displaySku}</OpsText>
                 </span>
               )}
           {Object.entries(selectedVariant?.specs ?? data.specs ?? {}).map(([label, value]) => (
                 <span className={`ops-product-card__spec ops-product-card__spec--${getSpecIcon(label)}`} key={label} title={`${label}: ${value}`}>
-                  <Icon name={getSpecIcon(label)} size={15} /><span className="ops-product-card__spec-label">{label}</span><strong>{value}</strong>
+                  <Icon name={getSpecIcon(label)} size={15} /><OpsText kind="inherit" component="span" className="ops-product-card__spec-label">{label}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{value}</OpsText>
                 </span>
               ))}
             </div>
@@ -543,11 +544,11 @@ function ProductCardItem({
                     updateCartQuantity(cartQuantity - 1);
                   }}
                 >
-                  <span aria-hidden="true">−</span>
+                  <OpsText kind="inherit" component="span" aria-hidden="true">−</OpsText>
                 </OpsPressable>
                 <span className="ops-product-card__quantity-value" aria-live="polite">
-                  <span>Qty</span>
-                  <strong>{cartQuantity}</strong>
+                  <OpsText kind="inherit" component="span">Qty</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{cartQuantity}</OpsText>
                 </span>
                 <OpsPressable
                   type="button"
@@ -560,7 +561,7 @@ function ProductCardItem({
                     updateCartQuantity(cartQuantity + 1);
                   }}
                 >
-                  <span aria-hidden="true">+</span>
+                  <OpsText kind="inherit" component="span" aria-hidden="true">+</OpsText>
                 </OpsPressable>
               </div>
             ) : (
@@ -582,7 +583,7 @@ function ProductCardItem({
                   <circle cx="10" cy="20" r="1" />
                   <circle cx="18" cy="20" r="1" />
                 </svg>
-                <span>{selectedVariantAvailable ? (data.addActionLabel ?? "Add to cart") : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? "Out of stock")}</span>
+                <OpsText kind="inherit" component="span">{selectedVariantAvailable ? (data.addActionLabel ?? "Add to cart") : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? "Out of stock")}</OpsText>
               </OpsPressable>
             )
           )}

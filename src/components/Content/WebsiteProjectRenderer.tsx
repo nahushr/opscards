@@ -175,7 +175,7 @@ const buildWebsiteProjectDocument = (
   );
   const entry = files.get(normalizeProjectPath(entryPath));
   if (!entry) {
-    return "<!doctype html><html><body><main><h1>This website page is unavailable.</h1></main></body></html>";
+    return "<!doctype html><html><body><main>This website page is unavailable.</main></body></html>";
   }
 
   let html = getContent(entry);

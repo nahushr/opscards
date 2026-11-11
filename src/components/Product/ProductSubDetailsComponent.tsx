@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import DOMPurify from "dompurify";
 import type React from "react";
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { OpsPressable } from "../Primitives/inputs";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { HtmlRenderer } from "../Content/HtmlRenderer";
 import { RichTextCard } from "../Content/RichTextCard";
-import { OpsModalDialog } from "../Dialog/OpsModalDialog";
+import { OpsModal } from "../Dialog/OpsModal";
 
 export type ProductSubDetailsRow = [label: string, value: string];
 
@@ -97,12 +98,12 @@ export function ProductSubDetailsComponent({
         <div className="product-details-expanded__spec-grid">
           {data.productInformation.length > 0 && (
             <section aria-label="Product information">
-              <h4 className="product-details-expanded__section-title">Product information</h4>
+              <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title">Product information</OpsText>
               <dl className="product-details-expanded__spec-list">
                 {data.productInformation.map(([label, value]) => (
                   <div className="product-details-expanded__spec-row" key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <OpsText kind="overline" component="dt">{label}</OpsText>
+                    <OpsText kind="body" component="dd">{value}</OpsText>
                   </div>
                 ))}
               </dl>
@@ -110,12 +111,12 @@ export function ProductSubDetailsComponent({
           )}
           {data.specifications.length > 0 && (
             <section aria-label="Specifications">
-              <h4 className="product-details-expanded__section-title">Specifications</h4>
+              <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title">Specifications</OpsText>
               <dl className="product-details-expanded__spec-list">
                 {data.specifications.map(([label, value]) => (
                   <div className="product-details-expanded__spec-row" key={label}>
-                    <dt>{label}</dt>
-                    <dd>
+                    <OpsText kind="overline" component="dt">{label}</OpsText>
+                    <OpsText kind="body" component="dd">
                       {label === "Color value" && colorValue && (
                         <svg
                           className="product-details-expanded__color-swatch"
@@ -126,7 +127,7 @@ export function ProductSubDetailsComponent({
                         </svg>
                       )}
                       {value}
-                    </dd>
+                    </OpsText>
                   </div>
                 ))}
               </dl>
@@ -188,17 +189,18 @@ export function ProductSubDetailsComponent({
                     </svg>
                   )}
                 </span>
-                <span>{policy.label}</span>
-                <span className="product-details-expanded__policy-open-icon" aria-hidden="true">↗</span>
+                <OpsText kind="inherit" component="span">{policy.label}</OpsText>
+                <OpsText kind="inherit" component="span" className="product-details-expanded__policy-open-icon" aria-hidden="true">↗</OpsText>
               </OpsPressable>
             ))}
           </div>
         )}
-        <OpsModalDialog
+        <OpsModal
           open={selectedPolicy != null}
           onClose={() => setOpenPolicyId(null)}
           maxWidth="md"
           fullWidth
+          wrapContent
           title={selectedPolicy?.title ?? "Product policy"}
           subtitle={selectedPolicy?.subtitle}
           closeButtonLabel={`Close ${selectedPolicy?.title ?? "product policy"}`}
@@ -209,7 +211,7 @@ export function ProductSubDetailsComponent({
               <div dangerouslySetInnerHTML={{ __html: selectedPolicy.html }} />
             </RichTextCard>
           )}
-        </OpsModalDialog>
+        </OpsModal>
       </div>
     );
   }

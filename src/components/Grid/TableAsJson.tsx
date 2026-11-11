@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import { useState } from "react";
 import styles from "../../styles/grid.module.scss";
@@ -42,11 +43,11 @@ const JsonNode = ({
       >
         <summary className={styles.summary}>
           <span className={styles.chevron} aria-hidden="true" />
-          <span className={styles.key}>{label}</span>
-          <span className={`${styles.typeBadge} ${isArray ? styles.typeArray : styles.typeObject}`}>
+          <OpsText kind="inherit" component="span" className={styles.key}>{label}</OpsText>
+          <OpsText kind="inherit" component="span" className={`${styles.typeBadge} ${isArray ? styles.typeArray : styles.typeObject}`}>
             {isArray ? "Array" : "Object"}
-            <span className={styles.count}>{entries.length}</span>
-          </span>
+            <OpsText kind="inherit" component="span" className={styles.count}>{entries.length}</OpsText>
+          </OpsText>
         </summary>
         <div className={`${styles.children} ${depth === 0 ? styles.rootChildren : ""}`}>
           {entries.length > 0 ? entries.map(([childLabel, childValue]) => (
@@ -80,11 +81,11 @@ const JsonNode = ({
 
   return (
     <div className={styles.leaf}>
-      <span className={styles.key}>{label}</span>
-      <span className={`${styles.value} ${valueType === "boolean" ? styles.booleanValue : ""}`}>
+      <OpsText kind="inherit" component="span" className={styles.key}>{label}</OpsText>
+      <OpsText kind="inherit" component="span" className={`${styles.value} ${valueType === "boolean" ? styles.booleanValue : ""}`}>
         {value === null ? "null" : value === undefined ? "undefined" : String(value)}
-      </span>
-      <span className={`${styles.typeBadge} ${typeClassName}`}>{valueType}</span>
+      </OpsText>
+      <OpsText kind="inherit" component="span" className={`${styles.typeBadge} ${typeClassName}`}>{valueType}</OpsText>
     </div>
   );
 };
@@ -112,8 +113,8 @@ export function TableAsJson({
     <section className={styles.root} aria-label={title ?? "JSON data"}>
       <header className={styles.header}>
         <div className={styles.heading}>
-          {title && <h3 className={styles.title}>{title}</h3>}
-          <span className={styles.subtitle}>Explore fields and nested values</span>
+          {title && <OpsText kind="heading" component="h3" className={styles.title}>{title}</OpsText>}
+          <OpsText kind="inherit" component="span" className={styles.subtitle}>Explore fields and nested values</OpsText>
         </div>
         <div className={styles.controls}>
           <OpsPressable

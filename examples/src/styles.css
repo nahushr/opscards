@@ -340,6 +340,22 @@ body {
   transition: color 0.15s ease;
 }
 
+.feature-reviewed-indicator,
+.feature-reviewed-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.feature-reviewed-indicator {
+  color: #15803d;
+  background: #dcfce7;
+  border-radius: 50%;
+}
+
 .feature-nav-item:hover .feature-icon {
   color: #334155;
 }
@@ -1132,7 +1148,7 @@ body {
 }
 
 /* ==========================================================================
-   Mock Rendered Device System (Phone, Tablet, Desktop)
+   Mock Rendered Device System (Phone and Tablet)
    ========================================================================== */
 
 .device-wrapper {
@@ -1462,81 +1478,6 @@ body {
   background-color: #0f172a;
   border-radius: 99px;
   opacity: 0.55;
-}
-
-/* --- Desktop Mockup --- */
-
-.device-desktop-frame {
-  width: 100%;
-  background-color: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
-}
-
-.desktop-browser-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 14px;
-  background-color: #f8fafc;
-  border-bottom: 1px solid var(--border-light);
-  gap: 14px;
-  user-select: none;
-}
-
-.desktop-window-dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.win-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.win-dot-close {
-  background-color: #ef4444;
-}
-
-.win-dot-min {
-  background-color: #f59e0b;
-}
-
-.win-dot-max {
-  background-color: #10b981;
-}
-
-.desktop-url-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: 11.5px;
-  font-family: var(--font-mono);
-  color: #64748b;
-  max-width: 440px;
-  width: 100%;
-}
-
-.desktop-viewport-tag {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: #94a3b8;
-  letter-spacing: 0.04em;
-}
-
-.device-screen-canvas--desktop {
-  padding: 24px 20px;
-  background-color: #ffffff;
-  width: 100%;
 }
 
 .code-view-container,
@@ -2038,4 +1979,92 @@ body {
 
 .back-to-top:hover {
   text-decoration: underline;
+}
+
+/* Saved payment method editor */
+.saved-payment-method-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.saved-payment-method-form__wide {
+  grid-column: 1 / -1;
+}
+
+.saved-payment-method-form__section {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding-bottom: 8px;
+  color: #53665a;
+  border-bottom: 1px solid #e5eae5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.saved-payment-method-form .MuiFormLabel-asterisk {
+  color: #dc2626;
+}
+
+.storefront-address-book-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+
+.storefront-address-book-form__wide,
+.storefront-address-book-form__section {
+  grid-column: 1 / -1;
+}
+
+.storefront-address-book-form__section {
+  margin-top: 4px;
+  padding-bottom: 8px;
+  color: #53665a;
+  border-bottom: 1px solid #e5eae5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.storefront-address-book-form .MuiFormLabel-asterisk {
+  color: #dc2626;
+}
+
+.storefront-address-book-empty {
+  display: grid;
+  min-height: 180px;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: #475569;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+}
+
+.storefront-address-book-empty span {
+  color: #64748b;
+}
+
+.saved-payment-method-empty {
+  display: grid;
+  min-height: 180px;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: #475569;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+}
+
+.saved-payment-method-empty span {
+  color: #64748b;
+  font-size: 14px;
 }

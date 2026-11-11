@@ -1,36 +1,178 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
-export interface PermissionCategoryCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
-  /** Category heading displayed above its permission rows. */
-  title: ReactNode;
-  /** Permission rows or other category content. */
-  children?: ReactNode;
+export interface PermissionCategoryPermission {
+  /** Stable identifier for this granted permission. */
+  id?: string;
+  /** Optional machine-readable permission key. */
+  code?: string;
+  /** Human-readable permission name. */
+  name: string;
+  /** Optional explanation of the granted access. */
+  description?: string;
+}
+
+export interface PermissionCategoryData {
+  /** Stable identifier for this category. */
+  id?: string;
+  /** Main permission category, such as Catalog & Inventory. */
+  category: string;
+  /** Permissions the user has in this category. */
+  permissions: readonly PermissionCategoryPermission[];
+  /** Optional summary of the category scope. */
+  description?: ReactNode;
+}
+
+interface PermissionCategoryCardBaseProps extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
   /** Override the category heading styling. */
   titleClassName?: string;
-  /** Override the content stack styling. */
+  /** Override the granted permissions list styling in each category. */
   contentClassName?: string;
 }
+
+export type PermissionCategoryCardProps = PermissionCategoryCardBaseProps & (
+  | {
+      /** Render multiple category panels. */
+      categories: readonly PermissionCategoryData[];
+      category?: never;
+      permissions?: never;
+      description?: never;
+    }
+  | {
+      /** Render one category panel. */
+      categories?: never;
+      /** Main permission category, such as Catalog & Inventory. */
+      category: string;
+      /** Permissions the user has in this category. */
+      permissions: readonly PermissionCategoryPermission[];
+      /** Optional summary of the category scope. */
+      description?: ReactNode;
+    }
+);
 
 const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
-/** A styled section that groups related permission rows. */
-export function PermissionCategoryCard({
-  title,
-  children,
+function PermissionCategoryPanel({
+  category,
+  permissions,
+  description,
   className,
   titleClassName,
   contentClassName,
-  ...rootProps
-}: PermissionCategoryCardProps) {
+  rootProps,
+}: PermissionCategoryData & Pick<PermissionCategoryCardBaseProps, "className" | "titleClassName" | "contentClassName"> & {
+  rootProps?: HTMLAttributes<HTMLElement>;
+}) {
+  const permissionCount = permissions.length;
+
   return (
     <section {...rootProps} className={joinClasses("ops-permission-category-card", className)}>
-      <h3 className={joinClasses("ops-permission-category-card__title", titleClassName)}>
-        {title}
-      </h3>
+      <header className="ops-permission-category-card__header">
+        <div className="ops-permission-category-card__heading">
+          <OpsText
+            kind="heading"
+            component="h3"
+            className={joinClasses("ops-permission-category-card__title", titleClassName)}
+            sx={{ margin: 0, color: "#173e2c", fontSize: "20px", fontWeight: 750, lineHeight: 1.35, letterSpacing: "-.02em" }}
+          >
+            {category}
+          </OpsText>
+          {description ? <OpsText kind="body" component="p" className="ops-permission-category-card__description">{description}</OpsText> : null}
+        </div>
+        <OpsText
+          kind="inherit"
+          component="span"
+          className="ops-permission-category-card__summary"
+          sx={{ color: "#176443", fontSize: "12px", fontWeight: 700, lineHeight: 1.4 }}
+          aria-label={`${permissionCount} ${permissionCount === 1 ? "permission" : "permissions"} granted`}
+        >
+          {permissionCount} {permissionCount === 1 ? "permission" : "permissions"} granted
+        </OpsText>
+      </header>
       <div className={joinClasses("ops-permission-category-card__content", contentClassName)}>
-        {children}
+        {permissionCount > 0 ? (
+          <ul className="ops-permission-category-card__permissions" aria-label={`${category} permissions`}>
+            {permissions.map((permission, index) => (
+              <li className="ops-permission-category-card__permission" key={permission.id ?? permission.code ?? `${permission.name}-${index}`}>
+                <span className="ops-permission-category-card__check" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <path d="m5 10.5 3.2 3.2L15.5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="ops-permission-category-card__permission-copy">
+                  <div className="ops-permission-category-card__permission-heading">
+                    <OpsText
+                      kind="inherit"
+                      component="span"
+                      className="ops-permission-category-card__permission-name"
+                      sx={{ color: "#193c2a", fontSize: "16px", fontWeight: 700, lineHeight: 1.4 }}
+                    >
+                      {permission.name}
+                    </OpsText>
+                    {permission.code ? (
+                      <OpsText
+                        kind="inherit"
+                        component="code"
+                        className="ops-permission-category-card__permission-code"
+                        sx={{ color: "#718274", fontFamily: "var(--ops-font-mono)", fontSize: "11px", fontWeight: 600 }}
+                      >
+                        {permission.code}
+                      </OpsText>
+                    ) : null}
+                  </div>
+                  {permission.description ? (
+                    <OpsText
+                      kind="inherit"
+                      component="span"
+                      className="ops-permission-category-card__permission-description"
+                      sx={{ color: "#66746a", display: "block", fontSize: "14px", lineHeight: 1.5 }}
+                    >
+                      {permission.description}
+                    </OpsText>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <OpsText kind="body" component="p" className="ops-permission-category-card__empty">
+            No permissions are granted in this category.
+          </OpsText>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Render one category panel or an array of category panels for a user's granted permissions. */
+export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
+  if (props.categories) {
+    const { categories, className, titleClassName, contentClassName, ...rootProps } = props;
+    return (
+      <div {...rootProps} className={joinClasses("ops-permission-category-card-list", className)}>
+        {categories.map((category) => (
+          <PermissionCategoryPanel
+            key={category.id ?? category.category}
+            {...category}
+            titleClassName={titleClassName}
+            contentClassName={contentClassName}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  const { category, permissions, description, className, titleClassName, contentClassName, ...rootProps } = props;
+  return (
+    <PermissionCategoryPanel
+      category={category}
+      permissions={permissions}
+      description={description}
+      className={className}
+      titleClassName={titleClassName}
+      contentClassName={contentClassName}
+      rootProps={rootProps}
+    />
   );
 }

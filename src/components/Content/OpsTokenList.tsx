@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 export interface OpsTokenListProps {
   label?: string;
   title?: string;
@@ -20,7 +21,7 @@ export function OpsTokenList({ label, title, tokens = [], className, variant = "
         .join(" ")}
       aria-label={heading}
     >
-      <h3 className="ops-token-list__label">{heading}</h3>
+      <OpsText kind="heading" component="h3" className="ops-token-list__label">{heading}</OpsText>
       {tokens.length ? (
         <div className="ops-token-list__items">
           {tokens.map((token, index) => {
@@ -35,14 +36,14 @@ export function OpsTokenList({ label, title, tokens = [], className, variant = "
                 ? `${token}-${index}`
                 : `${token.label ?? ""}-${token.value ?? ""}-${index}`;
             return (
-              <span className="ops-pill ops-pill--blue ops-pill--code" key={key}>
+              <OpsText kind="inherit" component="span" className="ops-pill ops-pill--blue ops-pill--code" key={key}>
                 {`{{${text}}}`}
-              </span>
+              </OpsText>
             );
           })}
         </div>
       ) : (
-        <p className="ops-token-list__empty">No required tokens</p>
+        <OpsText kind="body" component="p" className="ops-token-list__empty">No required tokens</OpsText>
       )}
     </section>
   );

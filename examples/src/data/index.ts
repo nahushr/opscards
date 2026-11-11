@@ -5,6 +5,7 @@ import { shippingCategory } from "../components/Shipping";
 import { customerCategory } from "../components/Customer";
 import { userCategory } from "../components/User";
 import { metricsCategory } from "../components/Metrics";
+import { chartsCategory } from "../components/Charts";
 import { contentCategory } from "../components/Content";
 import { dialogCategory } from "../components/Dialog";
 import { gridCategory } from "../components/Grid";
@@ -20,6 +21,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   customerCategory,
   userCategory,
   metricsCategory,
+  chartsCategory,
   contentCategory,
   dialogCategory,
   gridCategory,
@@ -43,6 +45,7 @@ export {
   customerCategory,
   userCategory,
   metricsCategory,
+  chartsCategory,
   contentCategory,
   dialogCategory,
   gridCategory,

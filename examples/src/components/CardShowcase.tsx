@@ -2,7 +2,7 @@ import React, { Component, type ErrorInfo, useState } from "react";
 import type { ComponentDoc } from "../types";
 import { CodeBlock } from "./CodeBlock";
 import { PropsTable } from "./PropsTable";
-import { DeviceFrame, type ViewportMode } from "./common/DeviceFrame";
+import { DeviceFrame, type ViewportMode } from "./DeviceFrame";
 import { openInSandbox } from "../utils/sandbox";
 
 export interface CardShowcaseProps {
@@ -177,7 +177,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
       <main className="card-showcase-body">
         {activeTab === "preview" && (
           <div className="preview-container">
-            <DeviceFrame viewport={viewport} componentName={component.name}>
+            <DeviceFrame viewport={viewport}>
               <ShowcaseErrorBoundary fallbackTitle={component.name}>
                 <ComponentPreview render={component.render} />
               </ShowcaseErrorBoundary>

@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import type { ThreadCraftAuthorTypeStyle, ThreadCraftComment, ThreadCraftVariant } from "./types";
@@ -80,16 +81,16 @@ const CommentHeading = ({
       {comment.authorAvatarUrl ? (
         <img className={avatarClassName} src={comment.authorAvatarUrl} alt="" style={avatarStyle} />
       ) : (
-        <span className={avatarClassName} aria-hidden="true" style={avatarStyle}>{getInitials(comment.author)}</span>
+        <OpsText kind="inherit" component="span" className={avatarClassName} aria-hidden="true" style={avatarStyle}>{getInitials(comment.author)}</OpsText>
       )}
-      <strong className={styles.author}>{comment.author || "Anonymous"}</strong>
+      <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.author}>{comment.author || "Anonymous"}</OpsText>
       {showAuthorType && (
-        <span className={styles.authorBadge} style={badgeStyle}>
-          {authorTypeStyle?.icon && <span aria-hidden="true" className={styles.authorBadgeIcon}>{authorTypeStyle.icon}</span>}
+        <OpsText kind="inherit" component="span" className={styles.authorBadge} style={badgeStyle}>
+          {authorTypeStyle?.icon && <OpsText kind="inherit" component="span" aria-hidden="true" className={styles.authorBadgeIcon}>{authorTypeStyle.icon}</OpsText>}
           {authorTypeStyle?.label ?? comment.authorType}
-        </span>
+        </OpsText>
       )}
-      {showQuotedAuthor && <span className={styles.parentLabel}>↳ {comment.quotedAuthor}</span>}
+      {showQuotedAuthor && <OpsText kind="inherit" component="span" className={styles.parentLabel}>↳ {comment.quotedAuthor}</OpsText>}
       {!isChat && <time className={styles.timestamp}>{formatDate(comment.createdAt)}</time>}
     </div>
   );
@@ -134,7 +135,7 @@ const CommentActions = ({
                 type="button"
                 onClick={() => onReact?.(comment, emoji)}
               >
-                {emoji}{count > 0 && <span>{count}</span>}
+                {emoji}{count > 0 && <OpsText kind="inherit" component="span">{count}</OpsText>}
               </OpsPressable>
             );
           })}
@@ -205,11 +206,11 @@ export const CommentThread = ({
         </div>
         {showRating && rating != null && (
           <div className={styles.rating} aria-label={`Rated ${rating} out of 5`}>
-            <span aria-hidden="true">
+            <OpsText kind="inherit" component="span" aria-hidden="true">
               {"★".repeat(Math.max(0, Math.min(5, Math.round(rating))))}
               {"☆".repeat(5 - Math.max(0, Math.min(5, Math.round(rating))))}
-            </span>
-            <span className={styles.ratingValue}>{rating}/5</span>
+            </OpsText>
+            <OpsText kind="inherit" component="span" className={styles.ratingValue}>{rating}/5</OpsText>
           </div>
         )}
         <CommentAttachments attachments={comment.attachments} />

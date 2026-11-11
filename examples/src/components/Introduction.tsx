@@ -1,4 +1,4 @@
-import { FeatureIcon } from "./common/FeatureIcon";
+import { FeatureIcon } from "./FeatureIcon";
 
 interface IntroductionProps {
   onExploreProducts: () => void;

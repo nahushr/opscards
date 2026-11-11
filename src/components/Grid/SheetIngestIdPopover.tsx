@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import { useState } from "react";
 import type React from "react";
@@ -40,8 +41,8 @@ export const SheetIngestIdPopover = ({
         type="button"
       >
         <VpnKeyOutlined aria-hidden="true" className={styles.triggerIcon} />
-        <span>{label}</span>
-        <span className={styles.count}>{ids.length}</span>
+        <OpsText kind="inherit" component="span">{label}</OpsText>
+        <OpsText kind="inherit" component="span" className={styles.count}>{ids.length}</OpsText>
       </OpsPressable>
       <Popover
         anchorEl={anchorEl}
@@ -55,19 +56,19 @@ export const SheetIngestIdPopover = ({
         <section aria-label={`${label} IDs`} className={styles.popover}>
           <header className={styles.popoverHeader}>
             <div>
-              <h3>{label} IDs</h3>
-              <p>IDs included in this spreadsheet row</p>
+              <OpsText kind="heading" component="h3">{label} IDs</OpsText>
+              <OpsText kind="body" component="p">IDs included in this spreadsheet row</OpsText>
             </div>
-            <span className={styles.total}>{ids.length} total</span>
+            <OpsText kind="inherit" component="span" className={styles.total}>{ids.length} total</OpsText>
           </header>
           {ids.length > 0 ? (
             <div className={styles.values}>
               {ids.map((id, index) => (
-                <span className={styles.value} key={`${id}-${index}`}>{id}</span>
+                <OpsText kind="inherit" component="span" className={styles.value} key={`${id}-${index}`}>{id}</OpsText>
               ))}
             </div>
           ) : (
-            <p className={styles.empty}>No IDs provided.</p>
+            <OpsText kind="body" component="p" className={styles.empty}>No IDs provided.</OpsText>
           )}
         </section>
       </Popover>

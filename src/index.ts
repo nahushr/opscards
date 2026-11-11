@@ -8,6 +8,7 @@ export * from "./components/Shipping";
 export * from "./components/Customer";
 export * from "./components/User";
 export * from "./components/Metrics";
+export * from "./components/Charts";
 export * from "./components/Content";
 export * from "./components/Dialog";
 export * from "./components/Grid";

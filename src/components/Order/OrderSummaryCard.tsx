@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 import { Icon } from "../Content/shared";
 
@@ -55,7 +56,7 @@ function OrderSummaryLayout({
   const actionContent = action ? (
     <div className="ops-summary__action">
       {action}
-      {actionDetail != null && <p className="ops-summary__action-detail">{actionDetail}</p>}
+      {actionDetail != null && <OpsText kind="body" component="p" className="ops-summary__action-detail">{actionDetail}</OpsText>}
     </div>
   ) : null;
 
@@ -70,17 +71,17 @@ function OrderSummaryLayout({
           <span className="ops-summary__icon" aria-hidden="true"><Icon name="cube" size={32} /></span>
         )}
         <div className="ops-summary__heading">
-          <h3 className="ops-summary__title">{title}</h3>
-          {description != null && <p className="ops-summary__description">{description}</p>}
+          <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>
+          {description != null && <OpsText kind="body" component="p" className="ops-summary__description">{description}</OpsText>}
         </div>
         {itemCount != null && (
-          <span className="ops-summary__count">{itemCount} {itemCount === 1 ? "product" : "products"}</span>
+          <OpsText kind="inherit" component="span" className="ops-summary__count">{itemCount} {itemCount === 1 ? "product" : "products"}</OpsText>
         )}
       </header>
 
       <div className="ops-summary__layout">
         <div className="ops-summary__breakdown">
-          {orientation === "horizontal" && <h4 className="ops-summary__eyebrow">Cost breakdown</h4>}
+          {orientation === "horizontal" && <OpsText kind="subtitle" component="h4" className="ops-summary__eyebrow">Cost breakdown</OpsText>}
           <dl className="ops-summary__lines">
             {lines.map((line) => (
               <div
@@ -92,14 +93,14 @@ function OrderSummaryLayout({
                 key={line.id}
                 data-summary-line={line.id}
               >
-                <dt className="ops-summary__line-copy">
-                  <span className="ops-summary__label">{line.label}</span>
-                  {line.detail != null && <span className="ops-summary__detail">{line.detail}</span>}
-                </dt>
-                <dd className={joinClasses("ops-summary__value", line.pending && "ops-summary__value--pending")}>
+                <OpsText kind="overline" component="dt" className="ops-summary__line-copy">
+                  <OpsText kind="inherit" component="span" className="ops-summary__label">{line.label}</OpsText>
+                  {line.detail != null && <OpsText kind="inherit" component="span" className="ops-summary__detail">{line.detail}</OpsText>}
+                </OpsText>
+                <OpsText kind="body" component="dd" className={joinClasses("ops-summary__value", line.pending && "ops-summary__value--pending")}>
                   {line.value}
-                </dd>
-                {line.after != null && <dd className="ops-summary__line-note">{line.after}</dd>}
+                </OpsText>
+                {line.after != null && <OpsText kind="body" component="dd" className="ops-summary__line-note">{line.after}</OpsText>}
               </div>
             ))}
           </dl>
@@ -107,16 +108,16 @@ function OrderSummaryLayout({
 
         <div className="ops-summary__checkout">
           <div className="ops-summary__total">
-            <span className="ops-summary__total-label">{totalLabel}</span>
+            <OpsText kind="inherit" component="span" className="ops-summary__total-label">{totalLabel}</OpsText>
             <div className="ops-summary__amount">
-              <strong className="ops-summary__total-value">{total}</strong>
-              {currency && <span className="ops-summary__currency">{currency}</span>}
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-summary__total-value">{total}</OpsText>
+              {currency && <OpsText kind="inherit" component="span" className="ops-summary__currency">{currency}</OpsText>}
             </div>
-            {totalDetail != null && <p className="ops-summary__total-detail">{totalDetail}</p>}
+            {totalDetail != null && <OpsText kind="body" component="p" className="ops-summary__total-detail">{totalDetail}</OpsText>}
             {savings != null && (
               <div className="ops-summary__savings">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C8 3 3 8 5 15c1 5 9 5 12 0 3-5 3-11 3-11Z" /><path d="m4 21 12-12" /></svg>
-                <span>You saved {savings}</span>
+                <OpsText kind="inherit" component="span">You saved {savings}</OpsText>
               </div>
             )}
             {orientation === "horizontal" && actionContent}

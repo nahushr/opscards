@@ -1,9 +1,11 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import {
   forwardRef,
   useEffect,
   useId,
   useRef,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -13,12 +15,44 @@ import { createPortal } from "react-dom";
 export type OpsModalCloseReason = "backdropClick" | "escapeKeyDown" | "closeButtonClick";
 export type OpsModalMaxWidth = "xs" | "sm" | "md" | "lg" | "xl" | false;
 
+export interface OpsModalTab {
+  id: string;
+  text: string;
+  count?: number | string;
+  icon?: ReactNode;
+  testId?: string;
+  countTestId?: string;
+}
+
+export interface OpsModalClassNames {
+  paper?: string;
+  header?: string;
+  title?: string;
+  subtitle?: string;
+  closeButton?: string;
+  content?: string;
+  tabs?: string;
+  tab?: string;
+  tabPanel?: string;
+  actions?: string;
+}
+
 export interface OpsModalProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClose" | "title"> {
   open: boolean;
   onClose?: (event: {}, reason: OpsModalCloseReason) => void;
   children?: ReactNode;
   title?: ReactNode;
   subtitle?: ReactNode;
+  actions?: ReactNode;
+  tabs?: readonly OpsModalTab[];
+  activeTab?: string;
+  onTabChange?: (tabId: string) => void;
+  tabListLabel?: string;
+  classNames?: OpsModalClassNames;
+  wrapContent?: boolean;
+  dataTestId?: string;
+  "data-test-id"?: string;
+  disableCloseButton?: boolean;
   closeButtonLabel?: string;
   closeButtonTestId?: string;
   maxWidth?: OpsModalMaxWidth;
@@ -73,6 +107,15 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       children,
       title,
       subtitle,
+      actions,
+      tabs,
+      activeTab,
+      onTabChange,
+      tabListLabel = "Dialog sections",
+      classNames = {},
+      wrapContent = false,
+      dataTestId,
+      disableCloseButton = false,
       closeButtonLabel = "Close dialog",
       closeButtonTestId,
       maxWidth = "md",
@@ -84,6 +127,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       keepMounted = false,
       disablePortal = false,
       className,
+      role: dialogRole = "dialog",
       surfaceClassName,
       backdropClassName,
       headerClassName,
@@ -96,6 +140,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       "aria-labelledby": ariaLabelledBy,
       "aria-describedby": ariaDescribedBy,
       onKeyDown,
+      "data-test-id": dataTestIdAttribute,
       ...rootProps
     },
     forwardedRef,
@@ -103,13 +148,40 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
     const surfaceRef = useRef<HTMLDivElement | null>(null);
     const titleId = useId();
     const previousFocusRef = useRef<HTMLElement | null>(null);
+    const [uncontrolledActiveTab, setUncontrolledActiveTab] = useState(tabs?.[0]?.id);
+    const selectedTab = tabs?.find((tab) => tab.id === (activeTab ?? uncontrolledActiveTab)) ?? tabs?.[0];
+    const selectedTabIndex = selectedTab ? tabs?.findIndex((tab) => tab.id === selectedTab.id) ?? -1 : -1;
+    const tabsId = useId();
+    const panelId = `${tabsId}-panel`;
     const surfaceClasses = joinClasses(
       "ops-modal__surface",
       "MuiDialog-paper",
       PaperProps?.className,
       surfaceClassName,
+      classNames.paper,
     );
     const labelledBy = ariaLabelledBy ?? (title != null ? titleId : undefined);
+
+    const selectTab = (tabId: string): void => {
+      setUncontrolledActiveTab(tabId);
+      onTabChange?.(tabId);
+    };
+
+    const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
+      if (!tabs?.length) return;
+      const { key } = event;
+      if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+      event.preventDefault();
+      const nextIndex = key === "Home"
+        ? 0
+        : key === "End"
+          ? tabs.length - 1
+          : (selectedTabIndex + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+      const nextTab = tabs[nextIndex];
+      if (!nextTab) return;
+      selectTab(nextTab.id);
+      document.getElementById(`${tabsId}-tab-${nextIndex}`)?.focus();
+    };
 
     useEffect(() => {
       if (!open || typeof document === "undefined") return undefined;
@@ -179,6 +251,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
         aria-hidden={!open || undefined}
         data-open={open ? "true" : "false"}
         data-hide-backdrop={hideBackdrop ? "true" : undefined}
+        data-test-id={dataTestId ?? dataTestIdAttribute}
         onClick={(event) => {
           if (event.target === event.currentTarget && closeOnBackdropClick && onClose) {
             onClose(event, "backdropClick");
@@ -200,33 +273,93 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
           data-max-width={maxWidth === false ? "none" : maxWidth}
           data-full-width={fullWidth ? "true" : undefined}
           data-full-screen={fullScreen ? "true" : undefined}
-          role="dialog"
+          role={dialogRole}
           aria-modal={open ? "true" : undefined}
           aria-label={ariaLabel ?? (labelledBy ? undefined : "Dialog")}
           aria-labelledby={labelledBy}
           aria-describedby={ariaDescribedBy}
           tabIndex={-1}
         >
-          {title != null && (
-            <OpsModalHeader id={titleId} className={headerClassName}>
-              <div className="ops-modal__heading">
-                <h2 className={titleClassName}>{title}</h2>
-                {subtitle != null && <p className={subtitleClassName}>{subtitle}</p>}
-              </div>
-              {onClose && !hideCloseButton && (
+          {(title != null || subtitle != null || (onClose && !hideCloseButton && !disableCloseButton)) && (
+            <OpsModalHeader id={titleId} className={joinClasses(headerClassName, classNames.header)}>
+              {(title != null || subtitle != null) && (
+                <div className="ops-modal__heading">
+                  {title != null && <OpsText kind="title" component="h2" className={joinClasses(titleClassName, classNames.title)}>{title}</OpsText>}
+                  {subtitle != null && <OpsText kind="body" component="p" className={joinClasses(subtitleClassName, classNames.subtitle)}>{subtitle}</OpsText>}
+                </div>
+              )}
+              {onClose && !hideCloseButton && !disableCloseButton && (
                 <OpsPressable
                   type="button"
-                  className={joinClasses("ops-modal__close", closeButtonClassName)}
+                  className={joinClasses("ops-modal__close", closeButtonClassName, classNames.closeButton)}
                   aria-label={closeButtonLabel}
                   data-test-id={closeButtonTestId}
                   onClick={(event) => onClose(event, "closeButtonClick")}
                 >
-                  <span aria-hidden="true">×</span>
+                  <OpsText kind="inherit" component="span" aria-hidden="true">×</OpsText>
                 </OpsPressable>
               )}
             </OpsModalHeader>
           )}
-          {children}
+          {tabs != null && tabs.length > 0 && (
+            <div
+              className={joinClasses("ops-modal__tabs", classNames.tabs)}
+              role="tablist"
+              aria-label={tabListLabel}
+            >
+              {tabs.map((tab, index) => {
+                const selected = tab.id === selectedTab?.id;
+                return (
+                  <OpsPressable
+                    key={tab.id}
+                    type="button"
+                    id={`${tabsId}-tab-${index}`}
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls={panelId}
+                    tabIndex={selected ? 0 : -1}
+                    className={joinClasses("ops-modal__tab", classNames.tab)}
+                    data-active={selected ? "true" : undefined}
+                    data-test-id={tab.testId}
+                    onClick={() => selectTab(tab.id)}
+                    onKeyDown={handleTabKeyDown}
+                  >
+                    {tab.icon != null && (
+                      <OpsText kind="inherit" component="span" className="ops-modal__tab-icon" aria-hidden="true">{tab.icon}</OpsText>
+                    )}
+                    <OpsText kind="inherit" component="span">{tab.text}</OpsText>
+                    {tab.count != null && (
+                      <OpsText kind="inherit" component="span"
+                        className="ops-modal__tab-count"
+                        data-test-id={tab.countTestId}
+                        aria-label={`${tab.count} ${tab.text.toLowerCase()}`}
+                      >
+                        {tab.count}
+                      </OpsText>
+                    )}
+                  </OpsPressable>
+                );
+              })}
+            </div>
+          )}
+          {wrapContent || classNames.content != null || (tabs != null && tabs.length > 0) ? (
+            <OpsModalContent className={classNames.content}>
+              {selectedTab ? (
+                <div
+                  className={joinClasses("ops-modal__tab-panel", classNames.tabPanel)}
+                  id={panelId}
+                  role="tabpanel"
+                  aria-labelledby={`${tabsId}-tab-${selectedTabIndex}`}
+                  tabIndex={0}
+                >
+                  {children}
+                </div>
+              ) : children}
+            </OpsModalContent>
+          ) : children}
+          {actions != null && (
+            <OpsModalActions className={classNames.actions}>{actions}</OpsModalActions>
+          )}
         </div>
       </div>
     );
@@ -290,7 +423,7 @@ export const OpsModalActions = forwardRef<HTMLDivElement, OpsModalSectionProps>(
 export const OpsModalContentText = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
   function OpsModalContentText({ className, ...props }, ref): JSX.Element {
     return (
-      <p
+      <OpsText kind="body" component="p"
         {...props}
         ref={ref}
         className={joinClasses("ops-modal__content-text", "MuiDialogContentText-root", className)}

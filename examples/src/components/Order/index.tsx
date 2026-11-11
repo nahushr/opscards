@@ -1,14 +1,31 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import SaveOutlined from "@mui/icons-material/SaveOutlined";
+import type { CountryCode } from "libphonenumber-js";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { PhoneInput, SelectInput, TextFieldInput } from "@simplishelf/polyform";
+import type {
+  CardBrand,
+  FulfillmentCourier,
+  FulfillmentShipment,
+  StorefrontSavedPaymentMethodBillingAddress,
+  StorefrontSavedPaymentMethodCardData,
+} from "@simplishelf/opscards";
 import {
+  detectCardBrand,
+  formatCardNumber,
   OrderSummaryCard,
+  passesLuhn,
   FulfillmentShipmentCard,
   StorefrontOrderSummary,
   StorefrontPressable,
   responsiveMetrics,
+  StorefrontSavedPaymentMethodCard,
+  OpsModal,
+  OpsModalActions,
+  OpsModalContent,
 } from "@simplishelf/opscards";
-import { sampleOrderLines, sampleShipmentPlan } from "./data";
-import { paymentMethodComponents } from "./PaymentMethods";
+import { sampleOrderLines, sampleShipmentPlans, sampleSavedCards } from "./data";
 
 export const orderComponents: ComponentDoc[] = [
   {
@@ -69,53 +86,73 @@ export default function OrderSummaryCardExample() {
     id: "fulfillment-shipment-card",
     name: "FulfillmentShipmentCard",
     category: "Order",
-    description: "Shipment carrier card with live rating quotes, estimated transit times, and package dimensions.",
+    description: "Compare courier rates across multiple shipments and see the combined packaging and shipping total.",
     tags: ["Fulfillment", "Rates", "Shipping Quotes"],
     props: [
-      { name: "shipment", type: "FulfillmentShipment", required: true, description: "Shipment packages and destination details." },
-      { name: "selectedCourier", type: "FulfillmentCourier", required: false, description: "Currently chosen courier." },
-      { name: "onSelectCourier", type: "(courier: FulfillmentCourier) => void", required: true, description: "Courier selection callback." },
+      { name: "shipments", type: "FulfillmentShipment[]", required: true, description: "Shipment packages and pickup locations to render together. The existing shipment prop still accepts a single shipment." },
+      { name: "selectedCouriers", type: "Array<FulfillmentCourier | undefined>", required: false, description: "Selected courier for each shipment, in the same order as shipments." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, shipmentIndex: number) => void", required: true, description: "Courier selection callback with the shipment's zero-based array index." },
+      { name: "currency", type: "string", required: true, description: "Currency used for each shipment and the combined total." },
     ],
     code: `import React, { useState } from "react";
-import { FulfillmentShipmentCard } from "@simplishelf/opscards";
+import { FulfillmentShipmentCard, type FulfillmentCourier, type FulfillmentShipment } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 export default function FulfillmentShipmentCardExample() {
-  const [selected, setSelected] = useState<any>(null);
+  const shipments: FulfillmentShipment[] = [
+    {
+      pickupLocation: { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub #4", address: { streetAddress: "1400 Logistics Way", city: "Joliet", state: "IL", postalCode: "60431", country: "US" } },
+      totalWeightKgs: 14.8,
+      totalQuantity: 24,
+      products: [{ product: { productId: 101, title: "Thermal Shell Heavyweight Parka" }, allocatedQuantity: 24 }],
+      packagesUsed: [{ packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Cold-chain carton" }, quantityUsed: 3, totalCost: 18.5, productDetails: [{ productId: 101, quantity: 24 }] }],
+      packagingCost: 18.5,
+      availableCouriers: [
+        { courierCompanyId: 1, courierName: "FedEx Freight Priority", courierType: "Freight", rate: 260, estimatedDeliveryDays: "2–3" },
+        { courierCompanyId: 2, courierName: "UPS Ground Freight", courierType: "Ground", rate: 284.5, estimatedDeliveryDays: "3–4" },
+      ],
+    },
+    {
+      pickupLocation: { pickupLocationId: 702, addressNickName: "Toronto Crossdock #2", address: { streetAddress: "66 Carrier Loop", city: "Mississauga", state: "ON", postalCode: "L5B 1M5", country: "Canada" } },
+      totalWeightKgs: 8.6,
+      totalQuantity: 12,
+      products: [{ product: { productId: 102, title: "Insulated alpine gloves" }, allocatedQuantity: 12 }],
+      packagesUsed: [{ packageInfo: { packageId: 41, packageName: "Regional dispatch carton", packageType: "Double-wall carton" }, quantityUsed: 1, totalCost: 12.25, productDetails: [{ productId: 102, quantity: 12 }] }],
+      packagingCost: 12.25,
+      availableCouriers: [
+        { courierCompanyId: 4, courierName: "DHL Express", courierType: "Cross-border", rate: 112, estimatedDeliveryDays: "2–3" },
+        { courierCompanyId: 5, courierName: "UPS Standard", courierType: "International", rate: 96.75, estimatedDeliveryDays: "3–5" },
+      ],
+    },
+  ];
+  const [selectedCouriers, setSelectedCouriers] = useState<Array<FulfillmentCourier | undefined>>([
+    shipments[0].availableCouriers[0],
+    shipments[1].availableCouriers[1],
+  ]);
 
-  const shipment = {
-    index: 1,
-    originName: "Central Warehouse IL",
-    originAddress: "1400 Logistics Way, Joliet, IL 60431",
-    couriers: [
-      { courierCompanyId: 1, courierName: "FedEx Ground", courierType: "Ground", rate: 38.5, estimatedDeliveryDays: "2-3 business days" },
-      { courierCompanyId: 2, courierName: "UPS 2nd Day Air", courierType: "Express", rate: 84.0, estimatedDeliveryDays: "2 business days" },
-    ],
-  };
-
-  return (
-    <div style={{ width: "100%" }}>
-      <FulfillmentShipmentCard
-        shipment={shipment as any}
-        index={1}
-        currency="USD"
-        selectedCourier={selected}
-        onSelectCourier={(c) => setSelected(c)}
-      />
-    </div>
-  );
+  return <FulfillmentShipmentCard
+    shipments={shipments}
+    currency="USD"
+    selectedCouriers={selectedCouriers}
+    onSelectCourier={(courier, shipmentIndex) => setSelectedCouriers((current) =>
+      current.map((selected, index) => index === shipmentIndex ? courier : selected)
+    )}
+  />;
 }`,
     render: function RenderFulfillmentShipmentCard() {
-      const [selected, setSelected] = useState<any>(sampleShipmentPlan.availableCouriers[0]);
+      const [selectedCouriers, setSelectedCouriers] = useState<Array<FulfillmentCourier | undefined>>([
+        sampleShipmentPlans[0].availableCouriers[0],
+        sampleShipmentPlans[1].availableCouriers[1],
+      ]);
       return (
         <div style={{ width: "100%" }}>
           <FulfillmentShipmentCard
-            shipment={sampleShipmentPlan as any}
-            index={0}
+            shipments={sampleShipmentPlans as FulfillmentShipment[]}
             currency="USD"
-            selectedCourier={selected}
-            onSelectCourier={(c) => setSelected(c)}
-            defaultExpanded
+            selectedCouriers={selectedCouriers}
+            onSelectCourier={(courier, shipmentIndex) => setSelectedCouriers((current) =>
+              current.map((selected, index) => index === shipmentIndex ? courier : selected)
+            )}
           />
         </div>
       );
@@ -182,6 +219,348 @@ export default function StorefrontOrderSummaryExample() {
         />
       </div>
     ),
+  },
+];
+
+const billingCountries: Array<{ code: CountryCode; name: string; flag: string }> = [
+  { code: "US", name: "United States", flag: "🇺🇸" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "IN", name: "India", flag: "🇮🇳" },
+  { code: "AU", name: "Australia", flag: "🇦🇺" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+];
+
+const paymentCardBrands: Array<{ value: CardBrand; label: string }> = [
+  { value: "VISA", label: "Visa" },
+  { value: "MASTERCARD", label: "Mastercard" },
+  { value: "AMEX", label: "American Express" },
+  { value: "DISCOVER", label: "Discover" },
+  { value: "DINERS_CLUB", label: "Diners Club" },
+  { value: "JCB", label: "JCB" },
+  { value: "UNIONPAY", label: "UnionPay" },
+  { value: "MAESTRO", label: "Maestro" },
+  { value: "OTHER", label: "Other" },
+];
+
+type EditablePaymentCard = StorefrontSavedPaymentMethodCardData & {
+  savedPaymentMethodId: number | string;
+};
+
+type BillingAddressDraft = StorefrontSavedPaymentMethodBillingAddress;
+
+function SavedPaymentMethodsDemo(): JSX.Element {
+  const [methods, setMethods] = useState<EditablePaymentCard[]>(sampleSavedCards);
+  const [editingId, setEditingId] = useState<number | string | null>(null);
+  const [cardholderName, setCardholderName] = useState("");
+  const [cardBrand, setCardBrand] = useState<CardBrand>("VISA");
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiryMonth, setExpiryMonth] = useState("");
+  const [expiryYear, setExpiryYear] = useState("");
+  const [cardNumberError, setCardNumberError] = useState("");
+  const [expiryError, setExpiryError] = useState("");
+  const [billingAddress, setBillingAddress] = useState<BillingAddressDraft>({});
+  const editingMethod = methods.find((method) => method.savedPaymentMethodId === editingId);
+
+  const openEditor = (method: EditablePaymentCard): void => {
+    setEditingId(method.savedPaymentMethodId);
+    setCardholderName(method.cardholderName ?? "");
+    const selectedBrand = method.cardBrand?.toUpperCase();
+    setCardBrand(paymentCardBrands.some((option) => option.value === selectedBrand)
+      ? selectedBrand as CardBrand
+      : "OTHER");
+    setCardNumber(method.cardNumber ?? "");
+    setExpiryMonth(method.expiryMonth == null ? "" : String(method.expiryMonth).padStart(2, "0"));
+    setExpiryYear(method.expiryYear == null ? "" : String(method.expiryYear));
+    setCardNumberError("");
+    setExpiryError("");
+    setBillingAddress({
+      ...method.billingAddress,
+      name: method.billingAddress?.name ?? method.cardholderName ?? "",
+    });
+  };
+
+  const closeEditor = (): void => setEditingId(null);
+
+  const savePaymentMethod = (): void => {
+    if (editingId == null) return;
+    const digits = cardNumber.replace(/\D/g, "");
+    if (!passesLuhn(digits)) {
+      setCardNumberError("Enter a valid card number.");
+      return;
+    }
+    const month = Number(expiryMonth);
+    const year = Number(expiryYear);
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth() + 1;
+    if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year)
+      || year < currentYear || (year === currentYear && month < currentMonth)) {
+      setExpiryError("Enter a valid, unexpired month and year.");
+      return;
+    }
+    setMethods((current) => current.map((method) => (
+      method.savedPaymentMethodId === editingId
+        ? {
+          ...method,
+          cardholderName,
+          cardBrand: cardBrand.toLowerCase(),
+          cardNumber: digits,
+          last4: digits.slice(-4),
+          expiryMonth: month,
+          expiryYear: year,
+          billingAddress,
+        }
+        : method
+    )));
+    closeEditor();
+  };
+
+  const updateAddress = <K extends keyof BillingAddressDraft>(
+    field: K,
+    value: BillingAddressDraft[K],
+  ): void => {
+    setBillingAddress((current) => ({ ...current, [field]: value }));
+  };
+
+  return (
+    <>
+      <StorefrontSavedPaymentMethodCard
+        methods={methods}
+        onEdit={(method) => {
+          const selectedMethod = methods.find((saved) => (
+            saved.savedPaymentMethodId === method.savedPaymentMethodId
+          ));
+          if (selectedMethod) openEditor(selectedMethod);
+        }}
+        onMakeDefault={(method) => setMethods((current) => current.map((saved) => ({
+          ...saved,
+          isDefault: saved.savedPaymentMethodId === method.savedPaymentMethodId,
+        })))}
+        onRemove={(method) => setMethods((current) => current.filter((saved) => (
+          saved.savedPaymentMethodId !== method.savedPaymentMethodId
+        )))}
+      />
+      {methods.length === 0 && (
+        <div className="saved-payment-method-empty">
+          <strong>No saved payment methods</strong>
+          <span>Your saved cards will appear here.</span>
+        </div>
+      )}
+
+      <OpsModal
+        open={Boolean(editingMethod)}
+        onClose={closeEditor}
+        title="Edit saved card"
+        subtitle={`Update card and billing details for ${editingMethod?.cardBrand?.toUpperCase() ?? "card"} ending in ${editingMethod?.last4 ?? "••••"}.`}
+        maxWidth="sm"
+        fullWidth
+      >
+        <OpsModalContent dividers>
+          <div className="saved-payment-method-form">
+            <div className="saved-payment-method-form__section">Card details</div>
+            <SelectInput
+              label="Card network"
+              required
+              value={cardBrand}
+              onChange={(event) => setCardBrand(event.target.value as CardBrand)}
+              options={paymentCardBrands.map((option) => ({ value: option.value, label: option.label }))}
+              variant="outlined"
+            />
+            <TextFieldInput
+              label="Full card number"
+              required
+              value={formatCardNumber(cardNumber, cardBrand)}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, "").slice(0, cardBrand === "AMEX" ? 15 : 19);
+                setCardNumber(digits);
+                setCardNumberError("");
+                const detectedBrand = detectCardBrand(digits);
+                if (digits && detectedBrand !== "OTHER") setCardBrand(detectedBrand);
+              }}
+              variant="outlined"
+              inputProps={{ inputMode: "numeric", autoComplete: "cc-number", maxLength: 23 }}
+              className="saved-payment-method-form__wide"
+              error={Boolean(cardNumberError)}
+              helperText={cardNumberError}
+            />
+            <TextFieldInput
+              label="Cardholder name"
+              required
+              value={cardholderName}
+              onChange={(event) => setCardholderName(event.target.value)}
+              variant="outlined"
+              className="saved-payment-method-form__wide"
+            />
+            <TextFieldInput
+              label="Expiry month"
+              required
+              value={expiryMonth}
+              onChange={(event) => {
+                setExpiryMonth(event.target.value.replace(/\D/g, "").slice(0, 2));
+                setExpiryError("");
+              }}
+              variant="outlined"
+              inputProps={{ inputMode: "numeric", autoComplete: "cc-exp-month", maxLength: 2 }}
+              error={Boolean(expiryError)}
+              helperText={expiryError}
+            />
+            <TextFieldInput
+              label="Expiry year (YYYY)"
+              required
+              value={expiryYear}
+              onChange={(event) => {
+                setExpiryYear(event.target.value.replace(/\D/g, "").slice(0, 4));
+                setExpiryError("");
+              }}
+              variant="outlined"
+              placeholder="YYYY"
+              inputProps={{ inputMode: "numeric", autoComplete: "cc-exp-year", maxLength: 4 }}
+            />
+            <div className="saved-payment-method-form__section">Billing address</div>
+            <TextFieldInput
+              label="Billing name"
+              required
+              value={billingAddress.name ?? ""}
+              onChange={(event) => updateAddress("name", event.target.value)}
+              variant="outlined"
+            />
+            <TextFieldInput
+              label="Billing email"
+              required
+              value={billingAddress.email ?? ""}
+              onChange={(event) => updateAddress("email", event.target.value)}
+              variant="outlined"
+            />
+            <TextFieldInput
+              label="Company (optional)"
+              value={billingAddress.company ?? ""}
+              onChange={(event) => updateAddress("company", event.target.value)}
+              variant="outlined"
+              className="saved-payment-method-form__wide"
+            />
+            <TextFieldInput
+              label="Address line 1"
+              required
+              value={billingAddress.line1 ?? ""}
+              onChange={(event) => updateAddress("line1", event.target.value)}
+              variant="outlined"
+              className="saved-payment-method-form__wide"
+            />
+            <TextFieldInput
+              label="Address line 2"
+              value={billingAddress.line2 ?? ""}
+              onChange={(event) => updateAddress("line2", event.target.value)}
+              variant="outlined"
+              className="saved-payment-method-form__wide"
+            />
+            <TextFieldInput
+              label="City"
+              required
+              value={billingAddress.city ?? ""}
+              onChange={(event) => updateAddress("city", event.target.value)}
+              variant="outlined"
+            />
+            <TextFieldInput
+              label="State / province / region"
+              value={billingAddress.region ?? ""}
+              onChange={(event) => updateAddress("region", event.target.value)}
+              variant="outlined"
+            />
+            <TextFieldInput
+              label="Postal code"
+              required
+              value={billingAddress.postalCode ?? ""}
+              onChange={(event) => updateAddress("postalCode", event.target.value)}
+              variant="outlined"
+            />
+            <SelectInput
+              label="Country"
+              required
+              value={billingAddress.country ?? "United States"}
+              onChange={(event) => {
+                const selectedCountry = billingCountries.find((country) => country.name === event.target.value);
+                updateAddress("country", selectedCountry?.name ?? String(event.target.value));
+                updateAddress("countryCode", selectedCountry?.code ?? "US");
+              }}
+              options={billingCountries.map((country) => ({
+                value: country.name,
+                label: `${country.flag} ${country.name}`,
+              }))}
+              variant="outlined"
+            />
+            <PhoneInput
+              label="Billing phone"
+              value={billingAddress.phone ?? ""}
+              defaultCountry={(billingAddress.countryCode ?? "US") as CountryCode}
+              onChange={(value) => {
+                const phone = typeof value === "string" ? value : value?.target?.value ?? "";
+                updateAddress("phone", phone);
+              }}
+              variant="outlined"
+              className="saved-payment-method-form__wide"
+            />
+          </div>
+        </OpsModalContent>
+        <OpsModalActions>
+          <AppButton
+            variant="contained"
+            fullWidth
+            startIcon={<SaveOutlined />}
+            onClick={savePaymentMethod}
+            style={{ backgroundColor: "#087d70", color: "#ffffff", minHeight: 42, borderRadius: 9, fontWeight: 700 }}
+          >
+            Save card & billing details
+          </AppButton>
+        </OpsModalActions>
+      </OpsModal>
+    </>
+  );
+}
+
+export const paymentMethodComponents: ComponentDoc[] = [
+  {
+    id: "storefront-saved-payment-method-card",
+    name: "StorefrontSavedPaymentMethodCard",
+    category: "Billing",
+    description: "Saved payment wallet card with revealable demo card numbers, editable payment details, and international billing information.",
+    tags: ["Wallet", "Saved Cards", "Billing Address", "Storefront"],
+    props: [
+      { name: "methods", type: "StorefrontSavedPaymentMethodCardData[]", required: false, description: "Array of saved methods; renders a responsive card for each entry." },
+      { name: "method", type: "StorefrontSavedPaymentMethodCardData", required: false, description: "Saved card data, including cardholder, brand, expiry, optional demo number, and billing address." },
+      { name: "card", type: "StorefrontSavedPaymentMethodCardData", required: false, description: "Alias for method; provide one saved payment method object." },
+      { name: "onEdit", type: "(method) => void", required: false, description: "Opens the host application's editor with the selected card and billing details." },
+      { name: "onMakeDefault", type: "(method) => void", required: false, description: "Marks the selected saved method as the default payment method." },
+      { name: "onRemove / onDelete", type: "(method) => void", required: false, description: "Removes the selected method from the wallet." },
+      { name: "busy", type: "boolean", required: false, default: "false", description: "Shows the pending state on the make-default action." },
+      { name: "actionsDisabled", type: "boolean", required: false, default: "false", description: "Disables all card management actions." },
+    ],
+    code: `import { useState } from "react";
+import {
+  StorefrontSavedPaymentMethodCard,
+  type StorefrontSavedPaymentMethodCardData,
+} from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const initialMethods: StorefrontSavedPaymentMethodCardData[] = ${JSON.stringify(sampleSavedCards, null, 2)};
+
+export function PaymentWallet({ openBillingEditor }) {
+  const [methods, setMethods] = useState(initialMethods);
+
+  return (
+    <StorefrontSavedPaymentMethodCard
+      methods={methods}
+      onEdit={openBillingEditor}
+      onMakeDefault={(selected) => setMethods((current) => current.map((method) => ({
+        ...method,
+        isDefault: method.savedPaymentMethodId === selected.savedPaymentMethodId,
+      })))}
+      onRemove={(selected) => setMethods((current) => current.filter((method) => (
+        method.savedPaymentMethodId !== selected.savedPaymentMethodId
+      )))}
+    />
+  );
+}`,
+    render: () => <SavedPaymentMethodsDemo />,
   },
 ];
 

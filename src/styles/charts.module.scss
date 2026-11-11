@@ -1,0 +1,157 @@
+.ops-card--chart {
+  --ops-chart-title-size: 18px;
+  --ops-chart-subtitle-size: 13px;
+  --ops-chart-surface: var(--app-surface, #fff);
+  --ops-chart-ink: var(--app-text, #20251f);
+  --ops-chart-muted: var(--app-text-secondary, #788078);
+  --ops-chart-axis: var(--app-text-muted, #7d877d);
+  --ops-chart-line: var(--app-divider, #e9ebe5);
+  --ops-chart-grid: color-mix(in srgb, var(--ops-chart-line) 62%, transparent);
+  --ops-chart-surface-muted: color-mix(in srgb, var(--ops-chart-surface) 92%, var(--app-primary, #16836d));
+  --ops-chart-accent: var(--app-primary, #16836d);
+  --ops-chart-series-2: var(--app-warning, #d59a45);
+  --ops-chart-series-3: var(--app-success, #6f8060);
+  --ops-chart-series-4: var(--app-error, #b56359);
+  --ops-chart-series-5: var(--app-tertiary, #7c72a5);
+  --ops-chart-reference: color-mix(in srgb, var(--ops-chart-line) 75%, var(--ops-chart-surface));
+  --ops-ink: var(--ops-chart-ink);
+  --ops-muted: var(--ops-chart-muted);
+  --ops-line: var(--ops-chart-line);
+  color: var(--ops-chart-ink);
+  background: var(--ops-chart-surface);
+  border-color: var(--ops-chart-line);
+  display: flex;
+  min-width: 0;
+  min-height: 360px;
+  flex-direction: column;
+  padding: 22px;
+  overflow: hidden;
+}
+
+.ops-chart-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ops-chart-card__heading { min-width: 0; }
+.ops-chart-card__title,
+.ops-chart-card__subtitle { overflow-wrap: anywhere; }
+
+.ops-chart-card__marker {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 8px;
+  background: var(--ops-chart-surface-muted);
+  border: 1px solid var(--ops-chart-line);
+  border-radius: 999px;
+}
+
+.ops-chart-card__marker span { width: 5px; height: 5px; border-radius: 50%; background: var(--ops-chart-accent); }
+.ops-chart-card__marker span:nth-child(2) { background: var(--ops-chart-series-2); }
+.ops-chart-card__marker span:nth-child(3) { background: var(--ops-chart-series-4); }
+
+.ops-chart-card__plot,
+.ops-chart-card__donut { position: relative; width: 100%; min-width: 0; margin-top: 12px; }
+.ops-chart-card__plot > div,
+.ops-chart-card__donut > div { width: 100%; }
+.ops-chart-card__plot svg,
+.ops-chart-card__donut svg { display: block; max-width: 100%; }
+.ops-card--chart svg text { font-family: var(--ops-text-font-family, var(--ops-font-sans, system-ui, sans-serif)) !important; }
+.ops-chart-card__plot .MuiChartsAxis-tickLabel { fill: var(--ops-chart-axis); font-size: 11px; }
+.ops-chart-card__plot .MuiChartsAxis-line,
+.ops-chart-card__plot .MuiChartsAxis-tick { stroke: var(--ops-chart-line); }
+.ops-chart-card__plot .MuiChartsGrid-line { stroke: var(--ops-chart-grid); stroke-dasharray: 3 4; }
+.ops-chart-card__plot .MuiChartsLegend-label { fill: var(--ops-chart-muted); font-size: 11px; }
+
+.ops-chart-card__donut { min-height: 242px; margin-top: 7px; }
+.ops-chart-card__pie { position: relative; width: 100%; min-height: 236px; margin-top: 7px; }
+.ops-chart-card__pie > div { width: 100%; }
+.ops-chart-card__pie svg { display: block; max-width: 100%; }
+.ops-chart-card__donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  max-width: 42%;
+  justify-items: center;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+}
+.ops-chart-card__donut-center strong { letter-spacing: -.04em; }
+
+.ops-chart-card__legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 9px 16px;
+  margin: 7px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--ops-chart-line);
+  list-style: none;
+}
+.ops-chart-card__legend li { display: flex; min-width: 0; align-items: center; gap: 8px; color: var(--ops-chart-muted); }
+.ops-chart-card__legend-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 3px; }
+.ops-chart-card__legend-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__legend strong { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.ops-chart-card__gauge { display: grid; min-height: 220px; place-items: center; margin-top: 8px; }
+.ops-chart-card__sparkline-summary { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-top: 16px; }
+.ops-chart-card__sparkline-value { font-variant-numeric: tabular-nums; }
+.ops-chart-card__sparkline-change { padding: 4px 8px; border-radius: 999px; }
+.ops-chart-card__sparkline-change.is-positive { color: var(--app-success, #176443); background: color-mix(in srgb, var(--app-success, #176443) 10%, var(--ops-chart-surface)); }
+.ops-chart-card__sparkline-change.is-negative { color: var(--app-error, #a74343); background: color-mix(in srgb, var(--app-error, #a74343) 8%, var(--ops-chart-surface)); }
+.ops-chart-card__sparkline { width: 100%; min-width: 0; margin-top: 4px; }
+.ops-chart-card__sparkline svg { display: block; max-width: 100%; }
+
+.ops-chart-card__empty {
+  display: grid;
+  min-height: 250px;
+  flex: 1 1 auto;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  color: var(--ops-chart-muted);
+  text-align: center;
+}
+
+html[data-app-theme="dark"] .ops-card--chart {
+  --ops-chart-surface: var(--app-surface, #172033);
+  --ops-chart-ink: var(--app-text, #f1f5f9);
+  --ops-chart-muted: var(--app-text-secondary, #cbd5e1);
+  --ops-chart-axis: var(--app-text-muted, #a8b3c3);
+  --ops-chart-line: var(--app-divider, rgb(148 163 184 / 24%));
+  --ops-chart-grid: color-mix(in srgb, var(--ops-chart-line) 68%, transparent);
+  --ops-chart-surface-muted: color-mix(in srgb, var(--ops-chart-surface) 90%, var(--app-primary, #16836d));
+  --ops-chart-series-2: var(--app-warning, #f0bd62);
+  --ops-chart-series-3: var(--app-success, #9ab996);
+  --ops-chart-series-4: var(--app-error, #f08a82);
+  --ops-chart-series-5: var(--app-tertiary, #b8a6e0);
+  --ops-chart-reference: color-mix(in srgb, var(--ops-chart-line) 72%, var(--ops-chart-surface));
+}
+
+.MuiChartsTooltip-paper {
+  color: var(--app-text, #20251f) !important;
+  background: var(--app-surface, #fff) !important;
+  border: 1px solid var(--app-divider, #e9ebe5);
+  font-family: var(--ops-text-font-family, var(--ops-font-sans, system-ui, sans-serif)) !important;
+}
+
+html[data-app-theme="dark"] .MuiChartsTooltip-paper {
+  color: var(--app-text, #f1f5f9) !important;
+  background: var(--app-surface, #172033) !important;
+  border-color: var(--app-divider, rgb(148 163 184 / 24%));
+}
+
+@media (max-width: 600px) {
+  .ops-card--chart { min-height: 340px; padding: 17px; border-radius: 16px; }
+  .ops-card--chart { --ops-chart-title-size: 16px; --ops-chart-subtitle-size: 12px; }
+  .ops-chart-card__plot { margin-top: 8px; }
+  .ops-chart-card__donut { min-height: 220px; }
+  .ops-chart-card__pie { min-height: 210px; }
+  .ops-chart-card__gauge { min-height: 190px; }
+  .ops-chart-card__legend { grid-template-columns: minmax(0, 1fr); }
+}

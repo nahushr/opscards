@@ -3,6 +3,14 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { StorefrontCard } from "../Content/StorefrontCard";
 
+const getCountryFlag = (countryCode?: string | null): string | undefined => {
+  const normalized = countryCode?.trim().toUpperCase();
+  if (!normalized || !/^[A-Z]{2}$/.test(normalized)) return undefined;
+  return [...normalized]
+    .map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0)))
+    .join("");
+};
+
 export type StorefrontAddressBookCardData = {
   addressId: number;
   addressType?: string | null;
@@ -14,6 +22,7 @@ export type StorefrontAddressBookCardData = {
   state?: string | null;
   postalCode?: string | null;
   country?: string | null;
+  countryCode?: string | null;
   nameOnAddress?: string | null;
   emailOnAddress?: string | null;
   phoneOnAddress?: string | null;
@@ -32,6 +41,8 @@ export type StorefrontAddressBookCardProps = {
   actionsDisabled?: boolean;
   onOpenContact?: (href: string) => void;
   onEdit?: () => void;
+  onMakeDefault?: () => void;
+  /** @deprecated Use onMakeDefault. */
   onMakePrimary?: () => void;
   onRemove?: () => void;
   onSelect?: () => void;
@@ -39,10 +50,10 @@ export type StorefrontAddressBookCardProps = {
   styles?: any;
 };
 
-/** Saved address card with Tailwind surfaces and PolyForm action controls. */
+/** Saved address card with responsive storefront styling and PolyForm actions. */
 export const StorefrontAddressBookCard = ({
   address,
-  typeLabel = "Shipping Address",
+  typeLabel,
   typeIcon = "⌂",
   addressLines,
   emailHref,
@@ -53,146 +64,196 @@ export const StorefrontAddressBookCard = ({
   actionsDisabled = false,
   onOpenContact = () => {},
   onEdit = () => {},
-  onMakePrimary = () => {},
+  onMakeDefault,
+  onMakePrimary,
   onRemove = () => {},
 }: StorefrontAddressBookCardProps): React.JSX.Element => {
-  const addr = (address as any) ?? {};
-  const isPrimary = Boolean(addr.isPrimary ?? addr.isDefault);
-  const lines: string[] = addressLines?.length
-    ? addressLines
-    : [
-        addr.streetAddress ?? addr.address1,
-        addr.streetAddress2 ?? addr.address2,
-        [addr.city, addr.state, addr.postalCode].filter(Boolean).join(", "),
-        addr.country,
-      ].filter(Boolean);
+  const label = typeLabel || address.addressType || "Shipping Address";
+  const isPrimary = Boolean(address.isPrimary);
+  const handleMakeDefault = onMakeDefault ?? onMakePrimary ?? (() => {});
+  const lines = (
+    addressLines?.length
+      ? addressLines
+      : [
+          address.streetAddress,
+          address.streetAddress2,
+          address.streetAddress3,
+          [address.city, address.state, address.postalCode].filter(Boolean).join(", "),
+          address.country
+            ? `${getCountryFlag(address.countryCode) ? `${getCountryFlag(address.countryCode)} ` : ""}${address.country}`
+            : null,
+        ]
+  ).filter((line): line is string => Boolean(line?.trim()));
 
   return (
     <StorefrontCard
-      className={`!overflow-visible !rounded-[1.75rem] !border !border-slate-200/80 !bg-white !shadow-sm transition duration-200 hover:!shadow-lg dark:!border-slate-700 dark:!bg-slate-900 h-full min-w-0 w-full border-l-4 sm:max-w-[49%] sm:flex-grow sm:basis-[48%] ${
-        isPrimary ? "!border-l-storefront-accent" : "!border-l-slate-200 dark:!border-l-slate-700"
+      className={`ops-storefront-address-book-card h-full min-w-0 w-full overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm ${
+        isPrimary
+          ? "ops-storefront-address-book-card--primary border-l-4 border-l-emerald-600"
+          : "ops-storefront-address-book-card--standard border-l-4 border-l-emerald-200"
       }`}
-      testID={`address-card-${addr.addressId ?? addr.id ?? "default"}`}
+      accessibilityLabel={`${label} address${isPrimary ? ", primary" : ""}`}
+      testID={`address-card-${address.addressId}`}
     >
-      <View className="flex h-full min-w-0 flex-col gap-5 p-5 sm:p-6">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="min-w-0 flex-row items-center gap-3">
-          <View className="h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
-            <Text className="text-2xl leading-none">{typeIcon}</Text>
+      <View className="ops-storefront-address-book-card__inner flex h-full min-w-0 flex-col gap-5 p-5 sm:p-6">
+        <View
+          className="ops-storefront-address-book-card__header flex-row items-start justify-between gap-3"
+          style={{ flexDirection: "row" }}
+        >
+          <View
+            className="ops-storefront-address-book-card__heading min-w-0 flex-row items-center gap-3"
+            style={{ flexDirection: "row" }}
+          >
+            <View className="ops-storefront-address-book-card__icon h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50">
+              <Text className="ops-storefront-address-book-card__icon-text text-2xl leading-none text-emerald-700">
+                {typeIcon}
+              </Text>
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="ops-storefront-address-book-card__eyebrow text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                Saved address
+              </Text>
+              <Text
+                className="ops-storefront-address-book-card__title mt-1 text-lg font-bold tracking-tight text-emerald-950"
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            </View>
           </View>
-          <View className="min-w-0 flex-1">
-            <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-              Saved address
-            </Text>
-            <Text className="mt-1 text-lg font-bold tracking-tight text-slate-950 dark:text-white" numberOfLines={1}>
-              {typeLabel}
-            </Text>
-          </View>
+          {isPrimary && (
+            <View className="ops-storefront-address-book-card__primary shrink-0 flex-row items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+              <Text className="ops-storefront-address-book-card__primary-check text-xs font-bold text-emerald-800">
+                ✓
+              </Text>
+              <Text className="ops-storefront-address-book-card__primary-label text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-800">
+                Primary
+              </Text>
+            </View>
+          )}
         </View>
-        {isPrimary && (
-          <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 dark:bg-slate-800">
-            <Text className="text-xs font-bold text-storefront-accent">✓</Text>
-            <Text className="text-[10px] font-bold uppercase tracking-[0.1em] text-storefront-accent">
-              Primary
+
+        {address.nameOnAddress && (
+          <View className="ops-storefront-address-book-card__recipient rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+            <Text className="ops-storefront-address-book-card__recipient-label text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              Deliver to
+            </Text>
+            <Text className="ops-storefront-address-book-card__recipient-name mt-1 text-base font-bold text-emerald-950">
+              {address.nameOnAddress}
             </Text>
           </View>
         )}
-      </View>
 
-      <View className="min-h-24 gap-1">
-        {lines.map((line, index) => (
-          <Text
-            key={`${addr.addressId ?? addr.id ?? "addr"}-line-${index}`}
-            className={`text-sm leading-6 ${
-              index === 0
-                ? "font-semibold text-slate-900 dark:text-white"
-                : "text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            {line}
-          </Text>
-        ))}
-      </View>
-
-      {(address.nameOnAddress || address.emailOnAddress || address.phoneOnAddress) && (
-        <View className="gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-          {address.nameOnAddress && (
-            <View className="flex-row flex-wrap gap-1">
-              <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400">Recipient</Text>
-              <Text className="text-xs text-slate-700 dark:text-slate-200">{address.nameOnAddress}</Text>
-            </View>
-          )}
-          {address.emailOnAddress && (
-            <View className="flex-row flex-wrap gap-1">
-              <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400">Email</Text>
-              {emailHref ? (
-                <Pressable
-                  className="max-w-full"
-                  onPress={() => onOpenContact(emailHref)}
-                  accessibilityRole="link"
-                  accessibilityLabel={`Email ${emailLabel || address.emailOnAddress}`}
-                >
-                  <Text className="text-xs font-semibold text-storefront-accent underline">
-                    {emailLabel || address.emailOnAddress}
-                  </Text>
-                </Pressable>
-              ) : (
-                <Text className="text-xs text-slate-700 dark:text-slate-200">{address.emailOnAddress}</Text>
-              )}
-            </View>
-          )}
-          {address.phoneOnAddress && phoneHref && (
-            <View className="flex-row flex-wrap gap-1">
-              <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400">Phone</Text>
-              <Pressable
-                onPress={() => onOpenContact(phoneHref)}
-                accessibilityRole="link"
-                accessibilityLabel={`Call ${phoneLabel || address.phoneOnAddress}`}
-              >
-                <Text className="text-xs font-semibold text-storefront-accent underline">
-                  {phoneLabel || address.phoneOnAddress}
-                </Text>
-              </Pressable>
-            </View>
-          )}
+        <View className="ops-storefront-address-book-card__address gap-1 rounded-xl border border-slate-100 bg-white p-3">
+          {lines.map((line, index) => (
+            <Text
+              key={`${address.addressId}-line-${index}`}
+              className={`ops-storefront-address-book-card__address-line text-sm leading-6 text-slate-600 ${
+                index === 0
+                  ? "ops-storefront-address-book-card__address-line--street font-semibold text-slate-900"
+                  : ""
+              }`}
+            >
+              {line}
+            </Text>
+          ))}
         </View>
-      )}
 
-      <View className="flex-row flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-        <Pressable
-          className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
-          onPress={onEdit}
-          disabled={actionsDisabled}
-          accessibilityLabel={`Edit ${typeLabel} address`}
-        >
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200">✎ Edit</Text>
-        </Pressable>
-        {!isPrimary && (
-          <Pressable
-            className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
-            onPress={onMakePrimary}
-            disabled={actionsDisabled}
-            accessibilityLabel={`Make ${typeLabel} address primary`}
+        {(address.emailOnAddress || address.phoneOnAddress) && (
+          <View
+            className="ops-storefront-address-book-card__contacts flex-row flex-wrap gap-2"
+            style={{ flexDirection: "row", flexWrap: "wrap" }}
           >
-            {busy ? (
-              <ActivityIndicator size="small" color="#127c78" />
+            {address.emailOnAddress && (
+              <View className="ops-storefront-address-book-card__contact-item min-w-0 flex-1 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+                <Text className="ops-storefront-address-book-card__contact-label text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Email
+                </Text>
+                {emailHref ? (
+                  <Pressable
+                    className="ops-storefront-address-book-card__contact-link max-w-full"
+                    onPress={() => onOpenContact(emailHref)}
+                    accessibilityRole="link"
+                    accessibilityLabel={`Email ${emailLabel || address.emailOnAddress}`}
+                  >
+                    <Text className="ops-storefront-address-book-card__contact-value text-xs font-semibold text-emerald-800 underline">
+                      {emailLabel || address.emailOnAddress}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <Text className="ops-storefront-address-book-card__contact-value text-xs font-semibold text-slate-800">
+                    {address.emailOnAddress}
+                  </Text>
+                )}
+              </View>
+            )}
+            {address.phoneOnAddress && (
+              <View className="ops-storefront-address-book-card__contact-item min-w-0 flex-1 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+                <Text className="ops-storefront-address-book-card__contact-label text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Phone
+                </Text>
+                {phoneHref ? (
+                  <Pressable
+                    className="ops-storefront-address-book-card__contact-link"
+                    onPress={() => onOpenContact(phoneHref)}
+                    accessibilityRole="link"
+                    accessibilityLabel={`Call ${phoneLabel || address.phoneOnAddress}`}
+                  >
+                    <Text className="ops-storefront-address-book-card__contact-value text-xs font-semibold text-emerald-800 underline">
+                      {phoneLabel || address.phoneOnAddress}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <Text className="ops-storefront-address-book-card__contact-value text-xs font-semibold text-slate-800">
+                    {address.phoneOnAddress}
+                  </Text>
+                )}
+              </View>
+            )}
+          </View>
+        )}
+
+        <View
+          className="ops-storefront-address-book-card__actions border-t border-emerald-100 pt-4"
+        >
+          <Pressable
+            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--edit"
+            onPress={onEdit}
+            disabled={actionsDisabled}
+            accessibilityLabel={`Edit ${label} address`}
+          >
+            <Text className="ops-storefront-address-book-card__action-label">
+              ✎ Edit
+            </Text>
+          </Pressable>
+          <Pressable
+            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--primary"
+            onPress={handleMakeDefault}
+            disabled={actionsDisabled || isPrimary}
+            accessibilityLabel={isPrimary ? `${label} address is the default` : `Make ${label} address default`}
+          >
+            {busy && !isPrimary ? (
+              <ActivityIndicator size="small" color="#087d70" />
             ) : (
-              <Text className="text-sm font-semibold text-storefront-accent">★ Primary</Text>
+              <Text className="ops-storefront-address-book-card__action-label">
+                {isPrimary ? "★ Default" : "★ Set default"}
+              </Text>
             )}
           </Pressable>
-        )}
-        <Pressable
-          className="min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2.5 transition hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900 dark:bg-rose-950/40 dark:hover:bg-rose-950/70"
-          onPress={onRemove}
-          disabled={actionsDisabled}
-          accessibilityLabel={`Remove ${typeLabel} address`}
-        >
-          <Text className="text-sm font-semibold text-rose-700 dark:text-rose-300">
-            {busy ? "Removing…" : "⌫ Remove"}
-          </Text>
-        </Pressable>
-      </View>
+          <Pressable
+            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--remove"
+            onPress={onRemove}
+            disabled={actionsDisabled}
+            accessibilityLabel={`Remove ${label} address`}
+          >
+            <Text className="ops-storefront-address-book-card__action-label">
+              {busy ? "Removing…" : "⌫ Remove"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </StorefrontCard>
   );
 };
+
+export default StorefrontAddressBookCard;

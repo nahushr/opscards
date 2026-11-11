@@ -1,127 +1,162 @@
 import React from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
-  ApifyUsagePanel,
-  BrevoUsagePanel,
-  PingramUsagePanel,
+  Email as EmailIcon,
+  IntegrationUsageCard,
+  Memory as MemoryIcon,
+  Sms as SmsIcon,
+  VpnKeyOutlined as VpnKeyOutlinedIcon,
   GroqModelsPanel,
   ProviderSetupGuide,
 } from "@simplishelf/opscards";
-import { sampleApifyData, sampleBrevoData, sampleGroqModels } from "./data";
+import { sampleGroqModels } from "./data";
+
+const usageCardExamples = [
+  {
+    id: "apify",
+    title: "Apify monthly credits",
+    description: "Compute allowance for the current billing cycle",
+    icon: <MemoryIcon fontSize="small" />,
+    usage: {
+      available: true,
+      value: "$107.20",
+      valueLabel: "remaining",
+      summary: "$42.80 used of $150.00",
+      remainingPercent: 71.5,
+      details: [
+        { label: "Plan", value: "Business Tier" },
+        { label: "Cycle ends", value: "Nov 30, 2026" },
+      ],
+    },
+  },
+  {
+    id: "brevo",
+    title: "Brevo email balance",
+    description: "Transactional email credits for this plan cycle",
+    icon: <EmailIcon fontSize="small" />,
+    usage: {
+      available: true,
+      value: "18,400",
+      valueLabel: "credits remaining",
+      summary: "6,600 used of 25,000",
+      remainingPercent: 73.6,
+      details: [
+        { label: "Plan", value: "Enterprise Transactional" },
+        { label: "Resets", value: "Nov 30, 2026" },
+      ],
+    },
+  },
+  {
+    id: "pingram",
+    title: "Pingram SMS balance",
+    description: "Messages remaining in the current billing cycle",
+    icon: <SmsIcon fontSize="small" />,
+    usage: {
+      available: true,
+      value: "3,760",
+      valueLabel: "SMS remaining",
+      summary: "1,240 sent of 5,000",
+      remainingPercent: 75.2,
+      details: [
+        { label: "Usage", value: "1,240 SMS sent" },
+        { label: "Cycle ends", value: "Nov 30, 2026" },
+      ],
+    },
+  },
+];
+
+const providerSetupSteps = [
+  {
+    title: "Create an API key",
+    description: "Generate a restricted secret key with only the permissions this integration needs.",
+    link: { label: "Manage API keys", href: "https://dashboard.stripe.com/apikeys" },
+  },
+  {
+    title: "Configure webhooks",
+    description: "Register an endpoint so order and payment events arrive in your app.",
+    link: { label: "View webhook guide", href: "https://docs.stripe.com/webhooks" },
+  },
+  {
+    title: "Verify the connection",
+    description: "Save the credentials and send a test event to confirm the integration is ready.",
+  },
+];
 
 export const integrationsComponents: ComponentDoc[] = [
   {
-    id: "apify-usage-panel",
-    name: "ApifyUsagePanel",
+    id: "integration-usage-card",
+    name: "IntegrationUsageCard",
     category: "Integrations",
-    description: "Third-party scraper compute quota panel displaying monthly usage bars, active actor runs, and proxy bandwidth metrics.",
-    tags: ["Apify", "Web Scraping", "Quota", "Usage"],
+    description: "Provider-neutral usage card for balances, quotas, billing cycles, and refresh actions.",
+    tags: ["Integrations", "Usage", "Quota", "Billing"],
     props: [
-      { name: "usage", type: "ApifyUsageData", required: false, description: "Compute metrics object." },
-      { name: "onRefresh", type: "() => void", required: false, description: "Refresh quota button handler." },
+      { name: "title / description", type: "string", required: true, description: "Provider usage heading and supporting text." },
+      { name: "icon", type: "ReactNode", required: false, description: "Provider icon rendered in the green icon tile." },
+      { name: "usage", type: "IntegrationUsageData | null", required: true, description: "Availability, remaining value, summary, progress, details, and optional message." },
+      { name: "loading", type: "boolean", required: false, default: "false", description: "Shows a loading indicator and disables refresh." },
+      { name: "onRefresh", type: "() => void", required: false, description: "Optional usage refresh handler." },
+      { name: "refreshLabel / emptyMessage", type: "string", required: false, description: "Accessible refresh label and message shown before usage is available." },
     ],
-    code: `import React from "react";
-import { ApifyUsagePanel } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const usage = {
-  available: true,
-  maxMonthlyUsageUsd: 150.0,
-  currentMonthlyUsageUsd: 42.8,
-  remainingMonthlyUsageUsd: 107.2,
-  activePlanName: "Business Tier (Proxy Pool)",
-};
-
-export default function ApifyUsagePanelExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <ApifyUsagePanel usage={usage} onRefresh={() => alert("Refreshed quota")} />
-    </div>
-  );
-}`,
+    code: [
+      'import React from "react";',
+      'import { Email as EmailIcon, IntegrationUsageCard, Memory as MemoryIcon, Sms as SmsIcon } from "@simplishelf/opscards";',
+      'import "@simplishelf/opscards/style.css";',
+      "",
+      "const usageCards = [",
+      "  {",
+      '    id: "apify",',
+      '    title: "Apify monthly credits",',
+      '    description: "Compute allowance for the current billing cycle",',
+      "    icon: <MemoryIcon fontSize='small' />,",
+      "    usage: { available: true, value: '$107.20', valueLabel: 'remaining', summary: '$42.80 used of $150.00', remainingPercent: 71.5, details: [{ label: 'Plan', value: 'Business Tier' }, { label: 'Cycle ends', value: 'Nov 30, 2026' }] },",
+      "  },",
+      "  {",
+      '    id: "brevo",',
+      '    title: "Brevo email balance",',
+      '    description: "Transactional email credits for this plan cycle",',
+      "    icon: <EmailIcon fontSize='small' />,",
+      "    usage: { available: true, value: '18,400', valueLabel: 'credits remaining', summary: '6,600 used of 25,000', remainingPercent: 73.6, details: [{ label: 'Plan', value: 'Enterprise Transactional' }, { label: 'Resets', value: 'Nov 30, 2026' }] },",
+      "  },",
+      "  {",
+      '    id: "pingram",',
+      '    title: "Pingram SMS balance",',
+      '    description: "Messages remaining in the current billing cycle",',
+      "    icon: <SmsIcon fontSize='small' />,",
+      "    usage: { available: true, value: '3,760', valueLabel: 'SMS remaining', summary: '1,240 sent of 5,000', remainingPercent: 75.2, details: [{ label: 'Usage', value: '1,240 SMS sent' }, { label: 'Cycle ends', value: 'Nov 30, 2026' }] },",
+      "  },",
+      "];",
+      "",
+      "export default function IntegrationUsageExample() {",
+      "  return (",
+      '    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, width: "100%" }}>',
+      "      {usageCards.map((card) => (",
+      "        <IntegrationUsageCard",
+      "          key={card.id}",
+      "          title={card.title}",
+      "          description={card.description}",
+      "          icon={card.icon}",
+      "          usage={card.usage}",
+      '          refreshLabel={"Refresh " + card.title}',
+      '          onRefresh={() => console.log("Refreshed " + card.title)}',
+      "        />",
+      "      ))}",
+      "    </div>",
+      "  );",
+      "}",
+    ].join("\n"),
     render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <ApifyUsagePanel usage={sampleApifyData} onRefresh={() => console.log("Refreshed Apify quota")} />
-      </div>
-    ),
-  },
-  {
-    id: "brevo-usage-panel",
-    name: "BrevoUsagePanel",
-    category: "Integrations",
-    description: "Transactional email & SMS service card tracking daily delivery volumes, remaining plan quota, and API connection status.",
-    tags: ["Brevo", "Email API", "Transactional"],
-    props: [
-      { name: "usage", type: "BrevoUsageData", required: false, description: "Credit allocation metrics." },
-      { name: "onRefresh", type: "() => void", required: false, description: "Refresh quota callback." },
-    ],
-    code: `import React from "react";
-import { BrevoUsagePanel } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const usage = {
-  available: true,
-  remainingCredits: 18400,
-  totalCredits: 25000,
-  planName: "Enterprise Transactional",
-  cycleEndAt: "2026-11-30",
-};
-
-export default function BrevoUsagePanelExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <BrevoUsagePanel usage={usage} onRefresh={() => alert("Refreshed Brevo")} />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <BrevoUsagePanel usage={sampleBrevoData} onRefresh={() => console.log("Refreshed Brevo")} />
-      </div>
-    ),
-  },
-  {
-    id: "pingram-usage-panel",
-    name: "PingramUsagePanel",
-    category: "Integrations",
-    description: "SMS and messaging gateway card displaying message quota, delivery success rates, and phone number provision status.",
-    tags: ["Pingram", "SMS", "Messaging Gateway"],
-    props: [
-      { name: "usage", type: "PingramUsageData", required: false, description: "SMS cap and usage metrics." },
-      { name: "onRefresh", type: "() => void", required: false, description: "Refresh quota callback." },
-    ],
-    code: `import React from "react";
-import { PingramUsagePanel } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function PingramUsagePanelExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <PingramUsagePanel
-        usage={{
-          available: true,
-          smsCap: 5000,
-          smsUsed: 1240,
-          smsRemaining: 3760,
-          billingCycleEndAt: "2026-11-30",
-        }}
-        onRefresh={() => alert("Refreshed Pingram")}
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <PingramUsagePanel
-          usage={{
-            available: true,
-            smsCap: 5000,
-            smsUsed: 1240,
-            smsRemaining: 3760,
-            billingCycleEndAt: "2026-11-30",
-          }}
-          onRefresh={() => console.log("Refreshed Pingram")}
-        />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, width: "100%" }}>
+        {usageCardExamples.map((card) => (
+          <IntegrationUsageCard
+            key={card.id}
+            title={card.title}
+            description={card.description}
+            icon={card.icon}
+            usage={card.usage}
+            refreshLabel={"Refresh " + card.title}
+            onRefresh={() => console.log("Refreshed " + card.title)}
+          />
+        ))}
       </div>
     ),
   },
@@ -156,43 +191,66 @@ export default function GroqModelsPanelExample() {
     id: "provider-setup-guide",
     name: "ProviderSetupGuide",
     category: "Integrations",
-    description: "Step-by-step onboarding walkthrough card guiding developers through API credential generation and webhook verification.",
+    description: "Full-width, green-themed integration setup guide with a clear action path, secure credential checklist, and provider dashboard link.",
     tags: ["Setup Guide", "API Keys", "Onboarding"],
     props: [
-      { name: "providerName", type: "string", required: true, description: "Integration name (e.g. 'Stripe')." },
-      { name: "steps", type: "ProviderSetupStep[]", required: true, description: "List of verification instructions." },
+      { name: "provider / description", type: "string", required: true, description: "Provider name and a short setup summary." },
+      { name: "dashboardLabel / dashboardUrl", type: "string", required: true, description: "External provider dashboard link." },
+      { name: "steps", type: "ProviderSetupStep[]", required: false, description: "Setup steps with optional documentation links." },
+      { name: "requiredFields", type: "string[]", required: false, description: "Credentials or configuration values to prepare." },
+      { name: "securityNote / footer", type: "string | ReactNode", required: false, description: "Security guidance and optional completion note." },
+      { name: "logo", type: "ReactNode", required: false, description: "Provider icon or logo shown in the heading." },
     ],
     code: `import React from "react";
-import { ProviderSetupGuide } from "@simplishelf/opscards";
+import { ProviderSetupGuide, VpnKeyOutlined as VpnKeyOutlinedIcon } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 const steps = [
-  { title: "Create API Key", description: "Generate a restricted key in the merchant dashboard." },
-  { title: "Configure Webhooks", description: "Register the endpoint URL for order status updates." },
-  { title: "Verify Connectivity", description: "Perform a live signature handshake test." },
+  {
+    title: "Create an API key",
+    description: "Generate a restricted secret key with only the permissions this integration needs.",
+    link: { label: "Manage API keys", href: "https://dashboard.stripe.com/apikeys" },
+  },
+  {
+    title: "Configure webhooks",
+    description: "Register an endpoint so order and payment events arrive in your app.",
+    link: { label: "View webhook guide", href: "https://docs.stripe.com/webhooks" },
+  },
+  {
+    title: "Verify the connection",
+    description: "Save the credentials and send a test event to confirm the integration is ready.",
+  },
 ];
 
 export default function ProviderSetupGuideExample() {
   return (
-    <div style={{ maxWidth: 480 }}>
-      <ProviderSetupGuide steps={steps} />
+    <div style={{ width: "100%" }}>
+      <ProviderSetupGuide
+        provider="Stripe Connect"
+        description="Connect payments with secure credentials and a quick webhook check."
+        dashboardLabel="Open Stripe dashboard"
+        dashboardUrl="https://dashboard.stripe.com"
+        logo={<VpnKeyOutlinedIcon fontSize="small" />}
+        requiredFields={["Publishable key", "Secret key", "Webhook secret"]}
+        securityNote="Secret keys stay on your server and are encrypted at rest."
+        footer="Never place secret keys in browser code."
+        steps={steps}
+      />
     </div>
   );
 }`,
     render: () => (
-      <div style={{ maxWidth: 480 }}>
+      <div style={{ width: "100%" }}>
         <ProviderSetupGuide
           provider="Stripe Connect"
-          description="Follow the steps below to connect your merchant account."
-          dashboardLabel="Open Stripe Dashboard"
+          description="Connect payments with secure credentials and a quick webhook check."
+          dashboardLabel="Open Stripe dashboard"
           dashboardUrl="https://dashboard.stripe.com"
-          requiredFields={["Publishable Key", "Secret Key", "Webhook Secret"]}
-          securityNote="API credentials are encrypted with AES-256 before storage."
-          steps={[
-            { title: "Create API Key", description: "Generate a restricted key in the merchant dashboard." },
-            { title: "Configure Webhooks", description: "Register the endpoint URL for order status updates." },
-            { title: "Verify Connectivity", description: "Perform a live signature handshake test." },
-          ]}
+          logo={<VpnKeyOutlinedIcon fontSize="small" />}
+          requiredFields={["Publishable key", "Secret key", "Webhook secret"]}
+          securityNote="Secret keys stay on your server and are encrypted at rest."
+          footer="Never place secret keys in browser code."
+          steps={providerSetupSteps}
         />
       </div>
     ),
@@ -203,7 +261,7 @@ export const integrationsCategory: FeatureGroup = {
   id: "Integrations",
   name: "Integrations & APIs",
   icon: "link",
-  badge: "5 Cards",
-  description: "Third-party connector cards for Apify scraping, Brevo transactional email, Pingram SMS, and Groq AI inference.",
+  badge: `${integrationsComponents.length} Cards`,
+  description: "Provider-neutral usage, AI model, and integration setup cards for third-party services.",
   components: integrationsComponents,
 };

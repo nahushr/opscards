@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "./data";
 import { CardShowcase } from "./components/CardShowcase";
-import { FeatureIcon } from "./components/common/FeatureIcon";
+import { FeatureIcon } from "./components/FeatureIcon";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
 
 const INTRODUCTION_ID = "introduction";
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
 
 export default function App(): JSX.Element {
   const [selectedFeatureId, setSelectedFeatureId] = useState<string>(FEATURE_GROUPS[0]?.id ?? "");
@@ -145,6 +146,7 @@ export default function App(): JSX.Element {
           <nav className="sidebar-nav">
             {FEATURE_GROUPS.map((group) => {
               const isActive = selectedFeatureId === group.id && !searchQuery;
+              const isReviewed = REVIEWED_FEATURE_IDS.has(group.id);
               return (
                 <button
                   key={group.id}
@@ -156,6 +158,20 @@ export default function App(): JSX.Element {
                     setSearchQuery("");
                   }}
                 >
+                  {isReviewed ? (
+                    <span
+                      className="feature-reviewed-indicator"
+                      role="img"
+                      aria-label="Reviewed and finalized"
+                      title="Reviewed and finalized"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span className="feature-reviewed-spacer" aria-hidden="true" />
+                  )}
                   <span className="feature-icon">
                     <FeatureIcon name={group.icon || group.id} size={16} />
                   </span>

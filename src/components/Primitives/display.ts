@@ -1,11 +1,10 @@
-export { default as AppTypography } from "@mui/material/Typography";
 export type { TypographyProps } from "@mui/material/Typography";
 export { default as AppChip } from "@mui/material/Chip";
 export type { ChipProps } from "@mui/material/Chip";
 export { default as AppBadge } from "@mui/material/Badge";
 export type { BadgeProps } from "@mui/material/Badge";
-export { UserAvatar as AppAvatar } from "../User/UserAvatar";
-export type { UserAvatarProps as AvatarProps, UserAvatarProps } from "../User/UserAvatar";
+export { default as AppAvatar } from "@mui/material/Avatar";
+export type { AvatarProps } from "@mui/material/Avatar";
 export { default as AppTooltip } from "@mui/material/Tooltip";
 export type { TooltipProps } from "@mui/material/Tooltip";
 export { default as AppTable } from "@mui/material/Table";

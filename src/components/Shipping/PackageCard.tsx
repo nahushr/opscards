@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { OpsCardProps, PackageCardData } from "../../types";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill } from "../Content/shared";
@@ -109,12 +110,12 @@ export function PackageCard(props: PackageCardProps) {
       <div className="ops-package-card__heading">
         <div>
           <Eyebrow>{cardData.code ?? "PACKAGING SPEC"}</Eyebrow>
-          <h3>{cardData.name}</h3>
+          <OpsText kind="heading" component="h3">{cardData.name}</OpsText>
         </div>
         {price && (
           <div className="ops-package-card__price">
-            <strong>{price}</strong>
-            <small>per pack</small>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{price}</OpsText>
+            <OpsText kind="caption" component="small">per pack</OpsText>
           </div>
         )}
       </div>
@@ -125,55 +126,55 @@ export function PackageCard(props: PackageCardProps) {
           <em />
         </span>
         {dimensions && (
-          <span className="ops-package-card__dimensions">
+          <OpsText kind="inherit" component="span" className="ops-package-card__dimensions">
             {dimensions.length} × {dimensions.width} × {dimensions.height}{" "}
-            <small>{dimensions.unit ?? "cm"}</small>
-          </span>
+            <OpsText kind="caption" component="small">{dimensions.unit ?? "cm"}</OpsText>
+          </OpsText>
         )}
       </div>
       <div className="ops-package-card__details">
         {cardData.quantity != null && (
           <div>
-            <span>
+            <OpsText kind="inherit" component="span">
               <Icon name="box" size={15} />
               Pack quantity
-            </span>
-            <strong>
+            </OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
               {formatOpsNumber(cardData.quantity, cardData.locale)}{" "}
-              <small>units</small>
-            </strong>
+              <OpsText kind="caption" component="small">units</OpsText>
+            </OpsText>
           </div>
         )}
         {cardData.weight != null && (
           <div>
-            <span>
+            <OpsText kind="inherit" component="span">
               <Icon name="weight" size={15} />
               Package weight
-            </span>
-            <strong>
+            </OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
               {formatOpsNumber(cardData.weight, cardData.locale, {
                 maximumFractionDigits: 2,
               })}{" "}
-              <small>{cardData.weightUnit ?? "kg"}</small>
-            </strong>
+              <OpsText kind="caption" component="small">{cardData.weightUnit ?? "kg"}</OpsText>
+            </OpsText>
           </div>
         )}
         {cardData.capacity != null && (
           <div>
-            <span>
+            <OpsText kind="inherit" component="span">
               <Icon name="cube" size={15} />
               Item capacity
-            </span>
-            <strong>
+            </OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
               {formatOpsNumber(cardData.capacity, cardData.locale)}{" "}
-              <small>{cardData.capacityUnit ?? "items"}</small>
-            </strong>
+              <OpsText kind="caption" component="small">{cardData.capacityUnit ?? "items"}</OpsText>
+            </OpsText>
           </div>
         )}
       </div>
       <div className="ops-package-card__foot">
         <Icon name="cube" size={15} />
-        <span>Dimensions shown as L × W × H</span>
+        <OpsText kind="inherit" component="span">Dimensions shown as L × W × H</OpsText>
         <Icon name="arrow-up-right" size={16} />
       </div>
     </CardFrame>

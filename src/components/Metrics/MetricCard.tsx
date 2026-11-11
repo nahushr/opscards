@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { MetricCardData, OpsCardProps } from "../../types";
 import {
   compactOpsMetricText,
@@ -49,17 +50,17 @@ export function MetricCard({ data, ...props }: MetricCardProps) {
   return (
     <CardFrame data={data} variant="metric" ariaLabel={`${data.label}: ${formatMetricValue(data)}`} {...props}>
       <div className="ops-metric-card__top">
-        <div><span className="ops-metric-card__label">{data.label}</span><div className="ops-metric-card__value">{formatMetricValue(data)}</div></div>
+        <div><OpsText kind="inherit" component="span" className="ops-metric-card__label">{data.label}</OpsText><div className="ops-metric-card__value">{formatMetricValue(data)}</div></div>
         <span className="ops-icon-tile ops-icon-tile--mint">{data.icon ?? <Icon name={iconName} />}</span>
       </div>
       <div className="ops-metric-card__bottom">
         <div className="ops-metric-card__change-wrap">
-          {data.change != null && <span className={`ops-metric-card__change ${positive ? "is-positive" : "is-negative"}`}><Icon name="trend" size={13} />{positive ? "+" : ""}{formatOpsNumber(data.change, data.locale, { maximumFractionDigits: 1 })}%</span>}
-          <span className="ops-metric-card__comparison">{data.comparisonLabel ?? "vs. last month"}</span>
+          {data.change != null && <OpsText kind="inherit" component="span" className={`ops-metric-card__change ${positive ? "is-positive" : "is-negative"}`}><Icon name="trend" size={13} />{positive ? "+" : ""}{formatOpsNumber(data.change, data.locale, { maximumFractionDigits: 1 })}%</OpsText>}
+          <OpsText kind="inherit" component="span" className="ops-metric-card__comparison">{data.comparisonLabel ?? "vs. last month"}</OpsText>
         </div>
         {hasTrend && <svg className="ops-metric-card__sparkline" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><polyline points={points} /></svg>}
       </div>
-      {data.detail && <p className="ops-metric-card__detail">{data.detail}</p>}
+      {data.detail && <OpsText kind="body" component="p" className="ops-metric-card__detail">{data.detail}</OpsText>}
     </CardFrame>
   );
 }

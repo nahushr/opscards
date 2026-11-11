@@ -1,7 +1,8 @@
+import { OpsText } from "../Primitives/typography";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ProductImage } from "../../types";
-import { OpsModalDialog } from "../Dialog/OpsModalDialog";
+import { OpsModal } from "../Dialog/OpsModal";
 import { AppAvatar, AppBox, AppChip } from "../Primitives";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable } from "../Primitives/inputs";
@@ -162,7 +163,7 @@ export const ProductImageGallery = ({
   }
 
   const modal = (
-    <OpsModalDialog
+    <OpsModal
       open={modalOpen}
       onClose={() => setModalOpen(false)}
       maxWidth="lg"
@@ -206,8 +207,8 @@ export const ProductImageGallery = ({
             </AppButton>
           </AppBox>
           <AppBox className="product-details-gallery__modal-meta" aria-live="polite">
-            <strong>{modalImage.label}</strong>
-            <span>{currentModalIndex + 1} of {galleryImages.length}</span>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{modalImage.label}</OpsText>
+            <OpsText kind="inherit" component="span">{currentModalIndex + 1} of {galleryImages.length}</OpsText>
           </AppBox>
           {galleryImages.length > 1 && (
             <AppBox
@@ -234,14 +235,14 @@ export const ProductImageGallery = ({
                   >
                     {image.label.slice(0, 1)}
                   </AppAvatar>
-                  <span>{image.label}</span>
+                  <OpsText kind="inherit" component="span">{image.label}</OpsText>
                 </AppBox>
               ))}
             </AppBox>
           )}
         </AppBox>
       )}
-    </OpsModalDialog>
+    </OpsModal>
   );
 
   if (displayMode !== "details") {
@@ -268,9 +269,9 @@ export const ProductImageGallery = ({
           >
             <img src={selectedImage.url} alt={`${productLabel} ${selectedImage.label}`} />
             {galleryImages.length > 1 && !isCarousel && (
-              <span className="ops-product-image-gallery__counter" aria-hidden="true">
+              <OpsText kind="inherit" component="span" className="ops-product-image-gallery__counter" aria-hidden="true">
                 {selectedIndex + 1} / {galleryImages.length}
-              </span>
+              </OpsText>
             )}
           </OpsPressable>
 
@@ -368,8 +369,8 @@ export const ProductImageGallery = ({
               {selectedImage.label.slice(0, 1)}
             </AppAvatar>
             <AppBox className="product-details-gallery__caption">
-              <span>{selectedImage.label}</span>
-              <span>View full gallery</span>
+              <OpsText kind="inherit" component="span">{selectedImage.label}</OpsText>
+              <OpsText kind="inherit" component="span">View full gallery</OpsText>
             </AppBox>
           </AppBox>
 
@@ -393,7 +394,7 @@ export const ProductImageGallery = ({
                 >
                   {image.label.slice(0, 1)}
                 </AppAvatar>
-                <span className="product-details-gallery__thumbnail-label">{image.label}</span>
+                <OpsText kind="inherit" component="span" className="product-details-gallery__thumbnail-label">{image.label}</OpsText>
               </AppBox>
             ))}
           </AppBox>

@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { ReactNode } from "react";
 import { AppButton, type ButtonProps } from "@simplishelf/polyform/mui";
 
@@ -6,7 +7,6 @@ import {
   AppCheckbox,
   AppFormControlLabel,
   AppPaper,
-  AppTypography,
 } from "../Primitives";
 import styles from "../../styles/core.module.scss";
 
@@ -76,26 +76,26 @@ export const PolyFormContentCard = ({
   >
     <header className={styles.cardHeader}>
       <div className={styles.cardHeading}>
-        <AppTypography
+        <OpsText
+          kind="heading"
           component="h3"
-          variant={variant === "view" ? "h6" : undefined}
           className={styles.cardTitle}
         >
           {title}
-        </AppTypography>
+        </OpsText>
         {subtitle && (
-          <AppTypography
+          <OpsText
+            kind="body"
             component="p"
-            variant={variant === "view" ? "body2" : undefined}
             className={styles.cardSubtitle}
           >
             {subtitle}
-          </AppTypography>
+          </OpsText>
         )}
       </div>
       {(badge != null || headerAction != null) && (
         <div className={styles.cardHeaderAction}>
-          {badge != null && <span className={styles.badge}>{badge}</span>}
+          {badge != null && <OpsText kind="inherit" component="span" className={styles.badge}>{badge}</OpsText>}
           {headerAction}
         </div>
       )}
@@ -138,8 +138,8 @@ export const PolyFormCheckboxOption = ({
     }
     label={
       <span className={styles.optionCopy}>
-        <span className={styles.optionTitle}>{label}</span>
-        {description && <span className={styles.optionDescription}>{description}</span>}
+        <OpsText kind="inherit" component="span" className={styles.optionTitle}>{label}</OpsText>
+        {description && <OpsText kind="inherit" component="span" className={styles.optionDescription}>{description}</OpsText>}
       </span>
     }
   />

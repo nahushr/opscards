@@ -93,22 +93,40 @@ Clickable cards respond to mouse, Enter, and Space. The example's snackbars are 
 
 ## Access-control cards
 
-`PermissionCategoryCard` groups reusable `PermissionCard` rows. `UserGroupCard` presents a group name, description, optional icon, and metadata. These components provide the card structure and default styling while accepting `className` and part-specific class names for app overrides.
+`PermissionCard` represents one permission or a list of individual permission cards. `PermissionCategoryCard` renders one or more category panels, each listing the permissions granted to a user in that category. `UserGroupCard` presents a group name, description, optional icon, and metadata.
 
 ```tsx
 import {
-  PermissionCard,
   PermissionCategoryCard,
   UserGroupCard,
 } from "@simplishelf/opscards";
 
-<PermissionCategoryCard title="User management">
-  <PermissionCard
-    code="USER_READ"
-    name="View users"
-    description="See user profiles and account status."
-  />
-</PermissionCategoryCard>
+<PermissionCategoryCard
+  categories={[
+    {
+      category: "User management",
+      permissions: [
+        {
+          code: "USER_READ",
+          name: "View users",
+          description: "See user profiles and account status.",
+        },
+        {
+          code: "USER_INVITE",
+          name: "Invite users",
+          description: "Add teammates to this workspace.",
+        },
+      ],
+    },
+    {
+      category: "Billing",
+      permissions: [
+        { code: "BILLING_READ", name: "View invoices" },
+        { code: "BILLING_UPDATE", name: "Manage payment methods" },
+      ],
+    },
+  ]}
+/>
 
 <UserGroupCard
   name="Workspace administrators"

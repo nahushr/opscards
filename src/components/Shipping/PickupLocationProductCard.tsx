@@ -5,7 +5,6 @@ import {
   AppChip,
   AppDivider,
   AppTooltip,
-  AppTypography,
   AssignmentReturn as AssignmentReturnIcon,
   OpsText,
   Category as CategoryIcon,
@@ -210,19 +209,19 @@ export const PickupLocationProductCard = ({
               className="product-mapping-card__return-comments-icon"
             />
             <AppBox className="product-mapping-card__return-comments-content">
-              <AppTypography
-                variant="caption"
+              <OpsText
+                kind="secondary"
                 color="text.secondary"
                 className="product-mapping-card__return-comments-label"
               >
                 Return comments
-              </AppTypography>
-              <AppTypography
-                variant="body2"
+              </OpsText>
+              <OpsText
+                kind="body"
                 className="product-mapping-card__return-comments-text"
               >
                 {returnComments}
-              </AppTypography>
+              </OpsText>
             </AppBox>
           </AppBox>
         )}

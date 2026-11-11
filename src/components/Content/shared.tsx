@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import type { OpsCardProps } from "../../types";
@@ -128,7 +129,7 @@ export function Icon({
 }
 
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <span className="ops-eyebrow">{children}</span>;
+  return <OpsText kind="inherit" component="span" className="ops-eyebrow">{children}</OpsText>;
 }
 
 export function Pill({
@@ -140,7 +141,7 @@ export function Pill({
   tone?: "neutral" | "green" | "amber" | "red" | "blue" | "violet";
   dot?: boolean;
 }) {
-  return <span className={`ops-pill ops-pill--${tone}`}>{dot && <span className="ops-pill__dot" />}{children}</span>;
+  return <OpsText kind="inherit" component="span" className={`ops-pill ops-pill--${tone}`}>{dot && <span className="ops-pill__dot" />}{children}</OpsText>;
 }
 
 export function Avatar({ name, src, size = "normal" }: { name: string; src?: string; size?: "normal" | "small" }) {

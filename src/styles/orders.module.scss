@@ -97,6 +97,20 @@
   min-height: 0;
 }
 
+.ops-saved-payment-method-card .ops-saved-payment-method-card__contact-link {
+  display: block;
+  max-width: 100%;
+  color: #28714e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ops-saved-payment-method-card .ops-saved-payment-method-card__contact-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 850px) {
   .ops-summary--horizontal .ops-summary__layout { grid-template-columns: minmax(0, 1.25fr) minmax(250px, 1fr); gap: 17px; }
   .ops-summary { padding: 24px; }
@@ -124,6 +138,17 @@
 }
 .ops-shipment-card__eyebrow { display: block; color: #08776a; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
 .ops-shipment-card__error { margin: 0; padding: 14px 16px; color: #ae2f32; background: #fff0f1; border-radius: 9px; line-height: 1.6; font-size: 14px; }
+.ops-shipment-list { display: grid; width: 100%; min-width: 0; gap: 12px; }
+.ops-shipment-list__summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 18px; background: #eff7f2; border: 1px solid #dcebe1; border-radius: 13px; }
+.ops-shipment-list__summary-meta,
+.ops-shipment-list__summary-total { display: grid; min-width: 0; gap: 4px; }
+.ops-shipment-list__summary-meta > span,
+.ops-shipment-list__summary-total > span { color: #71827e; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.ops-shipment-list__summary-meta > strong { color: #284b43; font-size: 15px; font-weight: 650; }
+.ops-shipment-list__summary-total { justify-items: end; text-align: right; }
+.ops-shipment-list__summary-total > strong { color: #08776a; font-size: 21px; font-variant-numeric: tabular-nums; }
+.ops-shipment-list__summary-total > small { color: #7a8980; font-size: 12px; }
+.ops-shipment-list__empty { margin: 0; padding: 18px; color: #71827e; background: #fff; border: 1px dashed #dce6df; border-radius: 13px; text-align: center; }
 .ops-shipment-card {
   container-name: ops-shipment-card;
   container-type: inline-size;
@@ -837,6 +862,9 @@
 }
 
 @media (max-width: 680px) {
+  .ops-shipment-list__summary { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 13px; }
+  .ops-shipment-list__summary-total { justify-items: start; text-align: left; }
+  .ops-shipment-list__summary-total > strong { font-size: 19px; }
   .ops-shipment-card__summary {
     align-items: flex-start;
     padding: 13px;

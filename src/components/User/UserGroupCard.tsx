@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
@@ -9,10 +10,10 @@ export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
   icon?: ReactNode;
   /** Optional metadata, such as a formatted creation date. */
   metadata?: ReactNode;
+  /** Optional internal group identifier. */
+  code?: string;
   /** Optional count of group members. */
   memberCount?: number;
-  /** Optional count of assigned permissions. */
-  permissionsCount?: number;
   /** Override the icon tile styling. */
   iconClassName?: string;
   /** Override the name styling. */
@@ -32,8 +33,8 @@ export function UserGroupCard({
   description,
   icon,
   metadata,
+  code,
   memberCount,
-  permissionsCount,
   className,
   iconClassName,
   nameClassName,
@@ -42,30 +43,26 @@ export function UserGroupCard({
   ...rootProps
 }: UserGroupCardProps) {
   const metaContent = metadata ?? (
-    (memberCount != null || permissionsCount != null) ? (
-      <span style={{ fontSize: "12px", color: "var(--ops-muted, #64748b)" }}>
-        {[
-          memberCount != null ? `${memberCount} members` : null,
-          permissionsCount != null ? `${permissionsCount} permissions` : null,
-        ].filter(Boolean).join(" · ")}
-      </span>
-    ) : null
+    memberCount != null ? <OpsText kind="inherit" component="span">{memberCount} members</OpsText> : null
   );
 
   return (
     <article {...rootProps} className={joinClasses("ops-user-group-card", className)}>
       <div className="ops-user-group-card__heading">
         {icon != null ? (
-          <span className={joinClasses("ops-user-group-card__icon", iconClassName)}>
+          <OpsText kind="inherit" component="span" className={joinClasses("ops-user-group-card__icon", iconClassName)}>
             {icon}
-          </span>
+          </OpsText>
         ) : null}
-        <h3 className={joinClasses("ops-user-group-card__name", nameClassName)}>{name}</h3>
+        <div className="ops-user-group-card__heading-copy">
+          {code ? <OpsText kind="inherit" component="span" className="ops-user-group-card__code">{code}</OpsText> : null}
+          <OpsText kind="heading" component="h3" className={joinClasses("ops-user-group-card__name", nameClassName)}>{name}</OpsText>
+        </div>
       </div>
       {description != null && description !== "" ? (
-        <p className={joinClasses("ops-user-group-card__description", descriptionClassName)}>
+        <OpsText kind="body" component="p" className={joinClasses("ops-user-group-card__description", descriptionClassName)}>
           {description}
-        </p>
+        </OpsText>
       ) : null}
       {metaContent != null ? (
         <div className={joinClasses("ops-user-group-card__metadata", metadataClassName)}>

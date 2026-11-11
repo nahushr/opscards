@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 export interface OpsEmailPreviewProps {
   title: string;
   subject: string;
@@ -41,8 +42,8 @@ export function OpsEmailPreview({
       {previewContent ? (
         <>
           <div className="ops-email-preview__subject">
-            <span>Subject</span>
-            <strong>{subject || "No subject entered"}</strong>
+            <OpsText kind="inherit" component="span">Subject</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{subject || "No subject entered"}</OpsText>
           </div>
           {isHtmlPreview ? (
             <iframe
@@ -59,13 +60,13 @@ export function OpsEmailPreview({
         </>
       ) : (
         <div className="ops-email-preview__empty">
-          <span className="ops-email-preview__mark" aria-hidden="true">✉</span>
-          <strong>{isHtmlPreview ? emptyTitle : "No plain-text fallback yet"}</strong>
-          <span>
+          <OpsText kind="inherit" component="span" className="ops-email-preview__mark" aria-hidden="true">✉</OpsText>
+          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{isHtmlPreview ? emptyTitle : "No plain-text fallback yet"}</OpsText>
+          <OpsText kind="inherit" component="span">
             {isHtmlPreview
               ? emptyDescription
               : "Add plain-text content in the editor to preview how this email reads without HTML."}
-          </span>
+          </OpsText>
         </div>
       )}
     </div>

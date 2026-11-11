@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface RichTextCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -22,9 +23,9 @@ export function RichTextCard({
   return (
     <article {...rootProps} className={joinClasses("ops-rich-text-card", className)}>
       <header className="ops-rich-text-card__header">
-        <h3 className="ops-rich-text-card__title">{title}</h3>
+        <OpsText kind="heading" component="h3" className="ops-rich-text-card__title">{title}</OpsText>
         {description != null && description !== "" ? (
-          <p className="ops-rich-text-card__description">{description}</p>
+          <OpsText kind="body" component="p" className="ops-rich-text-card__description">{description}</OpsText>
         ) : null}
       </header>
       <div className="ops-rich-text-card__content">{children}</div>

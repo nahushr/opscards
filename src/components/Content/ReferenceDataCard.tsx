@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface ReferenceDataCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -27,14 +28,14 @@ export function ReferenceDataCard({
     <article {...rootProps} className={joinClasses("ops-reference-data-card", className)}>
       <header className="ops-reference-data-card__heading">
         {ordinal != null ? (
-          <span className="ops-reference-data-card__ordinal" aria-hidden="true">
+          <OpsText kind="inherit" component="span" className="ops-reference-data-card__ordinal" aria-hidden="true">
             {String(ordinal).padStart(2, "0")}
-          </span>
+          </OpsText>
         ) : null}
         <div className="ops-reference-data-card__copy">
-          <h3 className="ops-reference-data-card__title">{title}</h3>
+          <OpsText kind="heading" component="h3" className="ops-reference-data-card__title">{title}</OpsText>
           {description != null && description !== "" ? (
-            <p className="ops-reference-data-card__description">{description}</p>
+            <OpsText kind="body" component="p" className="ops-reference-data-card__description">{description}</OpsText>
           ) : null}
         </div>
       </header>

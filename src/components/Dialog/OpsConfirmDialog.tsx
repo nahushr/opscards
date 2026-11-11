@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from "react";
+import { AppButton } from "@simplishelf/polyform/mui";
 import {
   OpsModal,
   OpsModalActions,
@@ -6,7 +7,6 @@ import {
   OpsModalContentText,
   type OpsModalProps,
 } from "../Dialog/OpsModal";
-import { OpsModalButton } from "../Dialog/OpsModalButton";
 
 export type OpsConfirmDialogColor =
   | "primary"
@@ -44,31 +44,22 @@ export interface OpsConfirmDialogProps {
   >>;
 }
 
-const colorToAppearance = (
-  color: OpsConfirmDialogColor,
-): "primary" | "secondary" | "danger" | "warning" => {
-  if (color === "error") return "danger";
-  if (color === "warning") return "warning";
-  if (color === "primary") return "primary";
-  return "secondary";
-};
-
 /** Shared OpsCards confirmation dialog for destructive and workflow confirmations. */
 export function OpsConfirmDialog({
   open,
   onClose,
   title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  confirmColor = "primary",
+  confirmLabel = "Yes",
+  cancelLabel = "No",
+  confirmColor = "inherit",
   cancelColor = "inherit",
   confirmVariant = "contained",
-  cancelVariant = "text",
+  cancelVariant = "outlined",
   showCancel = true,
   onConfirm,
   loading = false,
-  autoFocusConfirm = true,
+  autoFocusConfirm = false,
   dialogProps,
 }: Readonly<OpsConfirmDialogProps>): JSX.Element {
   const requestId = useRef(0);
@@ -85,8 +76,9 @@ export function OpsConfirmDialog({
       {...dialogProps}
       open={open}
       onClose={onClose}
+      role="alertdialog"
       title={title}
-      aria-describedby={typeof message === "string" ? descriptionId : undefined}
+      aria-describedby={descriptionId}
     >
       <OpsModalContent>
         {typeof message === "string" ? (
@@ -94,29 +86,30 @@ export function OpsConfirmDialog({
             {message}
           </OpsModalContentText>
         ) : (
-          message
+          <div id={descriptionId}>{message}</div>
         )}
       </OpsModalContent>
       <OpsModalActions>
         {showCancel && (
-          <OpsModalButton
+          <AppButton
             onClick={onClose}
-            appearance={colorToAppearance(cancelColor)}
+            color={cancelColor}
             variant={cancelVariant}
             disabled={loading}
+            autoFocus={!autoFocusConfirm}
           >
             {cancelLabel}
-          </OpsModalButton>
+          </AppButton>
         )}
-        <OpsModalButton
+        <AppButton
           onClick={() => void handleConfirm()}
-          appearance={colorToAppearance(confirmColor)}
+          color={confirmColor}
           variant={confirmVariant}
           disabled={loading}
-          autoFocus={autoFocusConfirm}
+          autoFocus={autoFocusConfirm || !showCancel}
         >
           {loading ? "Processing..." : confirmLabel}
-        </OpsModalButton>
+        </AppButton>
       </OpsModalActions>
     </OpsModal>
   );

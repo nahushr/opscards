@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftAttachmentInput } from "./types";
@@ -46,16 +47,16 @@ export const CommentAttachments = ({ attachments = [] }: CommentAttachmentsProps
             rel="noreferrer"
           >
             {file.isImage && <img src={file.url} alt="" loading="lazy" />}
-            <span className={styles.name}>
-              <span aria-hidden="true">📎</span>
+            <OpsText kind="inherit" component="span" className={styles.name}>
+              <OpsText kind="inherit" component="span" aria-hidden="true">📎</OpsText>
               {file.name}
-            </span>
+            </OpsText>
           </AppLink>
         ) : (
-          <span className={styles.attachment} key={`${file.name}-${index}`}>
-            <span aria-hidden="true">📎</span>
+          <OpsText kind="inherit" component="span" className={styles.attachment} key={`${file.name}-${index}`}>
+            <OpsText kind="inherit" component="span" aria-hidden="true">📎</OpsText>
             {file.name}
-          </span>
+          </OpsText>
         );
       })}
     </div>

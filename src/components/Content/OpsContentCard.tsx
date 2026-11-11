@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
 export interface OpsContentCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -45,8 +46,8 @@ export function OpsContentCard({
       {hasHeader && (
         <header className="ops-content-card__header">
           <div className="ops-content-card__heading">
-            {title != null && <h2 className="ops-content-card__title">{title}</h2>}
-            {description != null && <p className="ops-content-card__description">{description}</p>}
+            {title != null && <OpsText kind="title" component="h2" className="ops-content-card__title">{title}</OpsText>}
+            {description != null && <OpsText kind="body" component="p" className="ops-content-card__description">{description}</OpsText>}
           </div>
           {(badge != null || headerAction != null) && (
             <div className="ops-content-card__header-actions">

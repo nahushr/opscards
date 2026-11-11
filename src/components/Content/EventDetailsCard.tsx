@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { EventDetailsCardData, OpsCardProps } from "../../types";
 import { formatOpsDateTime, formatOpsPhone } from "../../utils/formatters";
 import { Avatar, CardFrame, Eyebrow, Icon, Pill } from "../Content/shared";
@@ -17,28 +18,28 @@ export function EventDetailsCard({ data, ...props }: EventDetailsCardProps) {
   return (
     <CardFrame data={data} variant="event" ariaLabel={data.title} {...props}>
       <div className="ops-event-card__calendar">
-        <span>{month}</span><strong>{day}</strong>
+        <OpsText kind="inherit" component="span">{month}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{day}</OpsText>
       </div>
       <div className="ops-event-card__content">
         <div className="ops-event-card__topline">
           <Eyebrow>{data.status ?? "ON THE CALENDAR"}</Eyebrow>
           {data.priority && <Pill tone={priorityTone}>{data.priority} priority</Pill>}
         </div>
-        <h3>{data.title}</h3>
-        {data.description && <p className="ops-card__description">{data.description}</p>}
+        <OpsText kind="heading" component="h3">{data.title}</OpsText>
+        {data.description && <OpsText kind="body" component="p" className="ops-card__description">{data.description}</OpsText>}
         <div className="ops-event-card__meta">
-          <span><Icon name="clock" size={15} />{start}{end ? ` – ${end}` : ""}</span>
-          {data.location && <span><Icon name="map-pin" size={15} />{data.location}</span>}
+          <OpsText kind="inherit" component="span"><Icon name="clock" size={15} />{start}{end ? ` – ${end}` : ""}</OpsText>
+          {data.location && <OpsText kind="inherit" component="span"><Icon name="map-pin" size={15} />{data.location}</OpsText>}
         </div>
         <div className="ops-event-card__bottom">
           <div className="ops-event-card__organizer">
             {data.organizer && <Avatar name={data.organizer.name} src={data.organizer.avatarUrl} size="small" />}
-            {data.organizer && <span><strong>{data.organizer.name}</strong><small>{data.organizer.role ?? "Organizer"}{data.organizer.phone ? ` · ${formatOpsPhone(data.organizer.phone, data.organizer.phoneCountryCode)}` : ""}</small></span>}
+            {data.organizer && <span><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{data.organizer.name}</OpsText><OpsText kind="caption" component="small">{data.organizer.role ?? "Organizer"}{data.organizer.phone ? ` · ${formatOpsPhone(data.organizer.phone, data.organizer.phoneCountryCode)}` : ""}</OpsText></span>}
           </div>
           <div className="ops-event-card__attendees" aria-label={`${attendeeCount} attendees`}>
             {(data.attendees ?? []).slice(0, 3).map((person, index) => <Avatar key={`${person.name}-${index}`} name={person.name} src={person.avatarUrl} size="small" />)}
-            {attendeeCount > (data.attendees?.length ?? 0) && <span className="ops-avatar ops-avatar--small ops-avatar--more">+{attendeeCount - (data.attendees?.length ?? 0)}</span>}
-            <small>{attendeeCount} attending</small>
+            {attendeeCount > (data.attendees?.length ?? 0) && <OpsText kind="inherit" component="span" className="ops-avatar ops-avatar--small ops-avatar--more">+{attendeeCount - (data.attendees?.length ?? 0)}</OpsText>}
+            <OpsText kind="caption" component="small">{attendeeCount} attending</OpsText>
           </div>
         </div>
         <span className="ops-card__arrow"><Icon name="arrow-up-right" size={17} /></span>

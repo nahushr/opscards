@@ -178,35 +178,35 @@ export const ShipmentPackagesList = ({
                     packageInfo.height != null && (
                       <AppBox className="shipping-optimization-modal__shipment-package-info-item">
                         <DimensionsIcon fontSize="small" color="action" />
-                        <span className="shipping-optimization-modal__shipment-package-info-label">
+                        <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-label">
                           Dimensions:
-                        </span>
-                        <span className="shipping-optimization-modal__shipment-package-info-value">
+                        </OpsText>
+                        <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-value">
                           {packageInfo.length} × {packageInfo.breadth} × {packageInfo.height} cm
-                        </span>
+                        </OpsText>
                       </AppBox>
                     )}
 
                   {packageInfo.maxWeight != null && (
                     <AppBox className="shipping-optimization-modal__shipment-package-info-item">
                       <WeightIcon fontSize="small" color="action" />
-                      <span className="shipping-optimization-modal__shipment-package-info-label">
+                      <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-label">
                         Max Weight:
-                      </span>
-                      <span className="shipping-optimization-modal__shipment-package-info-value">
+                      </OpsText>
+                      <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-value">
                         {packageInfo.maxWeight} kg
-                      </span>
+                      </OpsText>
                     </AppBox>
                   )}
 
                   {packageInfo.pricePerUnit != null && (
                     <AppBox className="shipping-optimization-modal__shipment-package-info-item shipping-optimization-modal__shipment-package-info-item--price">
-                      <span className="shipping-optimization-modal__shipment-package-info-label">
+                      <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-label">
                         Price/box:
-                      </span>
-                      <span className="shipping-optimization-modal__shipment-package-info-value">
+                      </OpsText>
+                      <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-info-value">
                         {formatAmount(packageInfo.pricePerUnit)}
-                      </span>
+                      </OpsText>
                     </AppBox>
                   )}
                 </AppBox>
@@ -243,9 +243,9 @@ export const ShipmentPackagesList = ({
                                       fallbackLabel={product.title?.[0] ?? "P"}
                                     />
                                   )}
-                                  <span className="shipping-optimization-modal__shipment-package-product-title">
+                                  <OpsText kind="inherit" component="span" className="shipping-optimization-modal__shipment-package-product-title">
                                     {product.title}
-                                  </span>
+                                  </OpsText>
                                 </AppBox>
                               </td>
                               <td style={{ textAlign: "center" }}>

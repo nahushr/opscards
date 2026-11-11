@@ -341,6 +341,7 @@ export interface ProductCardData {
 export interface StorefrontSavedPaymentMethodCardData {
   savedPaymentMethodId?: number | string;
   cardBrand?: string;
+  cardNumber?: string | null;
   last4: string;
   expiryMonth?: number | string;
   expiryYear?: number | string;
@@ -352,7 +353,8 @@ export interface StorefrontSavedPaymentMethodCardData {
     fields: [
       { name: "savedPaymentMethodId", type: "number | string", required: false, description: "Unique ID for this tokenized wallet method." },
       { name: "cardBrand", type: "string", required: false, description: "Network brand (Visa, Mastercard, American Express, and others)." },
-      { name: "last4", type: "string", required: true, description: "Only the last four digits; never pass a full card number." },
+      { name: "cardNumber", type: "string", required: false, description: "Optional transient/demo card number for the show/hide control; use tokenized provider data in production." },
+      { name: "last4", type: "string", required: true, description: "Last four digits from the tokenized payment method." },
       { name: "expiryMonth / expiryYear", type: "number | string", required: false, description: "Expiration month and year, formatted for display by the card." },
       { name: "cardholderName", type: "string", required: false, description: "Name displayed on the card." },
       { name: "nickname", type: "string", required: false, description: "User-friendly wallet label, such as Personal or Studio expenses." },
@@ -560,83 +562,35 @@ export interface StorefrontSavedPaymentMethodCardData {
 
   AddressCards: {
     name: "AddressCardsData",
-    description: "Address selection grid card for billing and delivery location management.",
+    description: "Responsive read-only address cards with international contact details.",
     typescriptInterface: `export interface AddressCardsData {
-  addresses: Array<{
-    id: string | number;
-    type: "billing" | "shipping" | string;
-    recipient: string;
-    street: string;
-    city: string;
-    state?: string;
-    postalCode: string;
-    country: string;
-    isDefault?: boolean;
-  }>;
-  selectedId?: string | number;
-}`,
-    fields: [
-      { name: "addresses", type: "Array<AddressCardItem>", required: true, description: "List of address records." },
-      { name: "selectedId", type: "string | number", required: false, description: "Currently selected address ID." },
-    ],
-  },
+  addresses: readonly AddressCardData[];
+  emptyText?: string;
+  minCardWidth?: string;
+  maxCardWidth?: string;
+}
 
-  AddressPopoverCard: {
-    name: "AddressPopoverData",
-    description: "Compact floating popover card for instant address preview and quick copying.",
-    typescriptInterface: `export interface AddressPopoverData {
-  recipient: string;
-  street: string;
-  city: string;
-  state?: string;
-  postalCode: string;
-  country: string;
-  phone?: string;
+export interface AddressCardData {
+  id?: string | number;
   type?: string;
-}`,
-    fields: [
-      { name: "recipient", type: "string", required: true, description: "Name on package." },
-      { name: "street", type: "string", required: true, description: "Street and suite." },
-      { name: "city", type: "string", required: true, description: "City." },
-      { name: "postalCode", type: "string", required: true, description: "Postal or ZIP code." },
-      { name: "country", type: "string", required: true, description: "Country." },
-      { name: "phone", type: "string", required: false, description: "Contact number." },
-    ],
-  },
-
-  AddressDetailsView: {
-    name: "AddressDetailsData",
-    description: "Read-only formatted address view card with Google Maps jump links.",
-    typescriptInterface: `export interface AddressDetailsData {
-  street: string;
-  unit?: string;
-  city: string;
+  nickname?: string;
+  primary?: boolean;
+  recipient?: string;
+  streetAddress?: string;
+  streetAddress2?: string;
+  streetAddress3?: string;
+  city?: string;
   state?: string;
-  postalCode: string;
-  country: string;
+  postalCode?: string;
+  country?: string;
+  email?: string;
+  phone?: string;
 }`,
     fields: [
-      { name: "street", type: "string", required: true, description: "Street address." },
-      { name: "city", type: "string", required: true, description: "City." },
-      { name: "postalCode", type: "string", required: true, description: "ZIP / Postal code." },
-      { name: "country", type: "string", required: true, description: "Country." },
-      { name: "unit", type: "string", required: false, description: "Apartment or suite number." },
-      { name: "state", type: "string", required: false, description: "State or province code." },
-    ],
-  },
-
-  ClientAddressesSection: {
-    name: "ClientAddressesData",
-    description: "Customer profile section managing verified corporate shipping and billing addresses.",
-    typescriptInterface: `export interface ClientAddressesData {
-  clientId: string;
-  billingAddress?: AddressDetailsData;
-  shippingAddresses: AddressDetailsData[];
-}`,
-    fields: [
-      { name: "clientId", type: "string", required: true, description: "Client reference ID." },
-      { name: "shippingAddresses", type: "AddressDetailsData[]", required: true, description: "List of delivery locations." },
-      { name: "billingAddress", type: "AddressDetailsData", required: false, description: "Primary billing address." },
+      { name: "addresses", type: "readonly AddressCardData[]", required: true, description: "Address records rendered as cards." },
+      { name: "emptyText", type: "string", required: false, default: "'No addresses on file.'", description: "Empty-list message." },
+      { name: "minCardWidth", type: "string", required: false, default: "'24rem'", description: "Minimum width of each card." },
+      { name: "maxCardWidth", type: "string", required: false, default: "'38rem'", description: "Maximum width of each card." },
     ],
   },
 
@@ -660,88 +614,79 @@ export interface StorefrontSavedPaymentMethodCardData {
   },
 
   StorefrontAddressBookCard: {
-    name: "StorefrontAddressData",
-    description: "Saved customer address card with edit, delete, and set-as-default actions.",
-    typescriptInterface: `export interface StorefrontAddressData {
-  id: number | string;
-  recipient: string;
-  addressLine1: string;
-  addressLine2?: string;
-  city: string;
-  state?: string;
-  postalCode: string;
-  country: string;
-  isDefault?: boolean;
+    name: "StorefrontAddressBookCardData",
+    description: "Saved storefront address data rendered with recipient, postal address, contact links, and primary status.",
+    typescriptInterface: `export interface StorefrontAddressBookCardData {
+  addressId: number;
+  addressType?: string | null;
+  isPrimary?: boolean | null;
+  streetAddress?: string | null;
+  streetAddress2?: string | null;
+  streetAddress3?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  countryCode?: string | null;
+  nameOnAddress?: string | null;
+  emailOnAddress?: string | null;
+  phoneOnAddress?: string | null;
 }`,
     fields: [
-      { name: "id", type: "number | string", required: true, description: "Address identifier." },
-      { name: "recipient", type: "string", required: true, description: "Full name." },
-      { name: "addressLine1", type: "string", required: true, description: "Street address line." },
-      { name: "city", type: "string", required: true, description: "City." },
-      { name: "postalCode", type: "string", required: true, description: "ZIP or postal code." },
-      { name: "country", type: "string", required: true, description: "Country." },
-      { name: "isDefault", type: "boolean", required: false, default: "false", description: "Default shipping address." },
+      { name: "addressId", type: "number", required: true, description: "Address identifier." },
+      { name: "addressType", type: "string", required: false, description: "Address label used by the card when no typeLabel is provided." },
+      { name: "isPrimary", type: "boolean", required: false, description: "Shows the primary-address badge." },
+      { name: "streetAddress / streetAddress2 / streetAddress3", type: "string", required: false, description: "Street lines displayed in order." },
+      { name: "city / state / postalCode / country", type: "string", required: false, description: "Locality and country lines." },
+      { name: "countryCode", type: "string", required: false, description: "Optional ISO 3166-1 alpha-2 country code used to display a country flag." },
+      { name: "nameOnAddress", type: "string", required: false, description: "Recipient displayed above the postal address." },
+      { name: "emailOnAddress / phoneOnAddress", type: "string", required: false, description: "Contact values displayed as links when their href props are supplied." },
     ],
   },
 
   // User & Identity Feature
   UserProfileCard: {
     name: "UserProfileCardData",
-    description: "Team member identity card with avatar, role badges, contact details, and department tags.",
-    typescriptInterface: `export interface UserProfileCardData {
-  id?: string;
-  name: string;
-  email: string;
-  avatarUrl?: string;
+    description: "Profile fields rendered by UserProfileCard, including contact details and saved addresses.",
+    typescriptInterface: `import type { AddressCardData } from "@simplishelf/opscards";
+
+export interface UserProfileCardData {
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  phone?: string | null;
   role?: string;
-  department?: string;
-  status?: "active" | "invited" | "suspended" | string;
-  lastActive?: string;
+  dateOfBirth?: Date | string | null;
+  profilePicture?: string | null;
+  addresses: AddressCardData[];
+  title?: string;
+  subtitle?: string;
 }`,
     fields: [
-      { name: "name", type: "string", required: true, description: "User full display name." },
-      { name: "email", type: "string", required: true, description: "Corporate email address." },
-      { name: "avatarUrl", type: "string", required: false, description: "Profile photo URL." },
-      { name: "role", type: "string", required: false, default: "'Member'", description: "Access level or job title." },
-      { name: "department", type: "string", required: false, description: "Internal business unit." },
-      { name: "status", type: "string", required: false, default: "'active'", description: "Account lifecycle status." },
+      { name: "firstName / lastName", type: "string", required: false, description: "User's display name and avatar initials." },
+      { name: "email / phone", type: "string", required: false, description: "Contact details shown as actionable links." },
+      { name: "role", type: "string", required: false, description: "Role or access level." },
+      { name: "dateOfBirth", type: "Date | string", required: false, description: "Date of birth formatted for display." },
+      { name: "profilePicture", type: "string", required: false, description: "Optional avatar image URL." },
+      { name: "addresses", type: "AddressCardData[]", required: true, description: "Saved addresses displayed in address cards." },
+      { name: "title / subtitle", type: "string", required: false, description: "Optional profile heading and supporting text." },
     ],
   },
 
   UserGroupCard: {
     name: "UserGroupCardData",
-    description: "Access control team group card displaying member count, permission count, and admin status.",
+    description: "Team group identity card displaying its name, purpose, identifier, and membership count.",
     typescriptInterface: `export interface UserGroupCardData {
-  id?: string;
   name: string;
   description?: string;
-  memberCount: number;
-  permissionsCount?: number;
-  isDefault?: boolean;
+  code?: string;
+  memberCount?: number;
 }`,
     fields: [
       { name: "name", type: "string", required: true, description: "Security group or team name." },
-      { name: "memberCount", type: "number", required: true, description: "Number of assigned users." },
       { name: "description", type: "string", required: false, description: "Group responsibilities summary." },
-      { name: "permissionsCount", type: "number", required: false, description: "Total RBAC permissions assigned." },
-      { name: "isDefault", type: "boolean", required: false, default: "false", description: "Auto-assigned to new joiners." },
-    ],
-  },
-
-  UserAvatar: {
-    name: "UserAvatarData",
-    description: "Circular avatar with automatic fallback initials and online presence indicator.",
-    typescriptInterface: `export interface UserAvatarData {
-  name: string;
-  src?: string;
-  size?: "small" | "normal" | "large";
-  status?: "online" | "offline" | "busy";
-}`,
-    fields: [
-      { name: "name", type: "string", required: true, description: "User name used to compute initials." },
-      { name: "src", type: "string", required: false, description: "Image source URL." },
-      { name: "size", type: "string", required: false, default: "'normal'", description: "Display size token." },
-      { name: "status", type: "string", required: false, description: "Live presence dot status." },
+      { name: "code", type: "string", required: false, description: "Internal group identifier." },
+      { name: "memberCount", type: "number", required: false, description: "Number of assigned users." },
     ],
   },
 

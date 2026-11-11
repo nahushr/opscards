@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { CSSProperties } from "react";
 import type { ClientCardData, OpsCardProps } from "../../types";
 import { formatOpsCompactNumber, getInitials } from "../../utils/formatters";
@@ -28,19 +29,24 @@ export function ClientCard({ data, className, style: customStyle, selected = fal
             {data.logoUrl ? <img src={data.logoUrl} alt="" /> : getInitials(data.name)}
           </span>
           <div className="ops-client-card__heading">
-            <h3 data-test-id={nameTestId}>{data.name}</h3>
-            {data.clientCode && <span className="ops-client-card__code">{data.clientCode}</span>}
+            <OpsText kind="heading" component="h3" data-test-id={nameTestId}>{data.name}</OpsText>
+            {data.clientCode && <OpsText kind="inherit" component="span" className="ops-client-card__code">{data.clientCode}</OpsText>}
+            {data.location && (
+              <OpsText kind="inherit" component="span" className="ops-client-card__location">
+                <Icon name="map-pin" size={14} />
+                {data.location}
+              </OpsText>
+            )}
           </div>
         </div>
       </div>
 
-      {data.description && <p className="ops-client-card__description">{data.description}</p>}
+      {data.description && <OpsText kind="body" component="p" className="ops-client-card__description">{data.description}</OpsText>}
 
-      {(data.industry || data.location || data.plan) && (
+      {(data.industry || data.plan) && (
         <div className="ops-client-card__details">
-          {data.industry && <span className="ops-client-card__industry">{data.industry}</span>}
-          {data.location && <span><Icon name="map-pin" size={14} />{data.location}</span>}
-          {data.plan && <span className="ops-client-card__plan">{data.plan}</span>}
+          {data.industry && <OpsText kind="inherit" component="span" className="ops-client-card__industry">{data.industry}</OpsText>}
+          {data.plan && <OpsText kind="inherit" component="span" className="ops-client-card__plan">{data.plan}</OpsText>}
         </div>
       )}
 
@@ -48,15 +54,15 @@ export function ClientCard({ data, className, style: customStyle, selected = fal
         <div className="ops-client-card__metrics">
           {data.metrics.slice(0, 3).map((metric) => (
             <div className="ops-client-card__metric" key={metric.label}>
-              <span>{metric.label}</span>
-              <strong>{typeof metric.value === "number" ? formatOpsCompactNumber(metric.value, data.locale) : metric.value}</strong>
+              <OpsText kind="inherit" component="span">{metric.label}</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{typeof metric.value === "number" ? formatOpsCompactNumber(metric.value, data.locale) : metric.value}</OpsText>
             </div>
           ))}
         </div>
       )}
 
       <div className="ops-client-card__footer">
-        <span>Open workspace</span>
+        <OpsText kind="inherit" component="span">Open workspace</OpsText>
         <span className="ops-client-card__arrow"><Icon name="arrow-up-right" size={16} /></span>
       </div>
     </CardFrame>

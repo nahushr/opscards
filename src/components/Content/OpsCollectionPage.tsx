@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface OpsCollectionPageProps extends HTMLAttributes<HTMLDivElement> {
@@ -41,11 +42,11 @@ export function OpsCollectionPageHeader({
     >
       <div className="ops-collection-heading__copy">
         {eyebrow != null ? (
-          <p className="ops-collection-heading__eyebrow">{eyebrow}</p>
+          <OpsText kind="body" component="p" className="ops-collection-heading__eyebrow">{eyebrow}</OpsText>
         ) : null}
-        <h1 className="ops-collection-heading__title">{title}</h1>
+        <OpsText kind="display" component="h1" className="ops-collection-heading__title">{title}</OpsText>
         {description != null ? (
-          <p className="ops-collection-heading__description">{description}</p>
+          <OpsText kind="body" component="p" className="ops-collection-heading__description">{description}</OpsText>
         ) : null}
       </div>
       <div className="ops-collection-heading__tools">
@@ -116,13 +117,13 @@ export function OpsResourceCard({
     >
       <header className="ops-resource-card__header">
         {leading != null ? (
-          <span className="ops-resource-card__leading" aria-hidden="true">
+          <OpsText kind="inherit" component="span" className="ops-resource-card__leading" aria-hidden="true">
             {leading}
-          </span>
+          </OpsText>
         ) : null}
         <div className="ops-resource-card__identity">
-          {eyebrow != null ? <p className="ops-resource-card__eyebrow">{eyebrow}</p> : null}
-          <h2 className="ops-resource-card__title">{title}</h2>
+          {eyebrow != null ? <OpsText kind="body" component="p" className="ops-resource-card__eyebrow">{eyebrow}</OpsText> : null}
+          <OpsText kind="title" component="h2" className="ops-resource-card__title">{title}</OpsText>
         </div>
         {headerActions ? (
           <div className="ops-resource-card__tools">
@@ -176,10 +177,10 @@ export function OpsCollectionState({
       aria-live={kind === "loading" ? "polite" : undefined}
       aria-busy={kind === "loading"}
     >
-      {icon != null ? <span className="ops-collection-state__icon">{icon}</span> : null}
-      <h2 className="ops-collection-state__title">{title}</h2>
+      {icon != null ? <OpsText kind="inherit" component="span" className="ops-collection-state__icon">{icon}</OpsText> : null}
+      <OpsText kind="title" component="h2" className="ops-collection-state__title">{title}</OpsText>
       {description != null ? (
-        <p className="ops-collection-state__description">{description}</p>
+        <OpsText kind="body" component="p" className="ops-collection-state__description">{description}</OpsText>
       ) : null}
       {action != null ? <div className="ops-collection-state__action">{action}</div> : null}
     </section>

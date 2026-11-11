@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import type React from "react";
-import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
+import { AppLink } from "../Primitives/inputs";
 import { StorefrontCard } from "../Content/StorefrontCard";
-import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, type CardBrand } from "./CardBrand";
+import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, formatCardNumber, type CardBrand } from "./CardBrand";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 
 export type StorefrontSavedPaymentMethodBillingAddress = {
@@ -31,6 +33,8 @@ export type StorefrontSavedPaymentMethodCardData = {
   savedPaymentMethodId?: number | string;
   id?: number | string;
   cardBrand?: string | null;
+  /** Optional transient/demo number. Prefer tokenized payment data in production. */
+  cardNumber?: string | null;
   last4: string;
   expiryMonth?: number | string | null;
   expiryYear?: number | string | null;
@@ -72,6 +76,10 @@ export const StorefrontSavedPaymentMethodCard = ({
   onSelect,
   onDelete,
 }: StorefrontSavedPaymentMethodCardProps): React.JSX.Element => {
+  const [showCardNumber, setShowCardNumber] = useState(false);
+  const cardNumberValue = method?.cardNumber ?? card?.cardNumber;
+  useEffect(() => setShowCardNumber(false), [cardNumberValue]);
+
   if (methods) {
     const cards = methods.map((savedMethod, index) => (
           <StorefrontSavedPaymentMethodCard
@@ -108,12 +116,19 @@ export const StorefrontSavedPaymentMethodCard = ({
       : "—");
   const isDefault = Boolean(item.isDefault);
   const last4 = item.last4 ?? "••••";
+  const cardNumber = typeof item.cardNumber === "string" ? item.cardNumber.replace(/\D/g, "") : "";
+  const displayedNumber = showCardNumber && cardNumber
+    ? formatCardNumber(cardNumber, effectiveBrand)
+    : `••••  ••••  ••••  ${last4}`;
   const billingAddress = item.billingAddress ?? {};
+  const billingEmail = billingAddress.email?.trim();
+  const billingPhoneNumber = billingAddress.phone?.trim();
+  const billingPhoneHref = billingPhoneNumber?.replace(/[^+\d]/gu, "");
   const cityRegionPostal = [billingAddress.city, billingAddress.region, billingAddress.postalCode]
     .filter(Boolean)
     .join(", ");
-  const billingPhone = billingAddress.phone
-    ? formatOpsPhoneDisplay(billingAddress.phone, billingAddress.countryCode ?? undefined)
+  const billingPhone = billingPhoneNumber
+    ? formatOpsPhoneDisplay(billingPhoneNumber, billingAddress.countryCode ?? undefined)
     : undefined;
   const billingFlag = getCountryFlagEmoji(billingAddress.countryCode);
   const hasBillingAddress = Boolean(
@@ -166,9 +181,22 @@ export const StorefrontSavedPaymentMethodCard = ({
               <View style={cardStyles.chipLine} />
             </View>
 
-            <Text style={cardStyles.number} numberOfLines={1} adjustsFontSizeToFit>
-              ••••  ••••  ••••  {last4}
-            </Text>
+            <View style={cardStyles.numberRow}>
+              <Text style={cardStyles.number} numberOfLines={1} adjustsFontSizeToFit>
+                {displayedNumber}
+              </Text>
+              {cardNumber && (
+                <Pressable
+                  style={cardStyles.numberToggle}
+                  onPress={() => setShowCardNumber((visible) => !visible)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${showCardNumber ? "Hide" : "Show"} full card number`}
+                  accessibilityState={{ expanded: showCardNumber }}
+                >
+                  <Text style={cardStyles.numberToggleText}>{showCardNumber ? "Hide" : "Show"}</Text>
+                </Pressable>
+              )}
+            </View>
 
             <View style={cardStyles.detailsRow}>
               <View style={cardStyles.cardholder}>
@@ -208,8 +236,24 @@ export const StorefrontSavedPaymentMethodCard = ({
                   {billingAddress.name || item.cardholderName}
                 </Text>
               )}
-              {billingAddress.email && (
-                <Text style={cardStyles.addressEmail}>{billingAddress.email}</Text>
+              {billingEmail && (
+                Platform.OS === "web" ? (
+                  <AppLink
+                    className="ops-saved-payment-method-card__contact-link"
+                    href={`mailto:${billingEmail}`}
+                  >
+                    {billingEmail}
+                  </AppLink>
+                ) : (
+                  <Text
+                    style={cardStyles.addressEmail}
+                    accessibilityRole="link"
+                    accessibilityLabel={`Email ${billingEmail}`}
+                    onPress={() => { void Linking.openURL(`mailto:${billingEmail}`).catch(() => undefined); }}
+                  >
+                    {billingEmail}
+                  </Text>
+                )
               )}
               {billingAddress.company && (
                 <Text style={cardStyles.addressLine}>{billingAddress.company}</Text>
@@ -223,10 +267,24 @@ export const StorefrontSavedPaymentMethodCard = ({
               {cityRegionPostal && (
                 <Text style={cardStyles.addressLine}>{cityRegionPostal}</Text>
               )}
-              {billingPhone?.display && (
-                <Text style={cardStyles.addressPhone}>
-                  ☎ {billingPhone.flag ? `${billingPhone.flag} ` : ""}{billingPhone.display}
-                </Text>
+              {billingPhone?.display && billingPhoneHref && (
+                Platform.OS === "web" ? (
+                  <AppLink
+                    className="ops-saved-payment-method-card__contact-link"
+                    href={`tel:${billingPhoneHref}`}
+                  >
+                    ☎ {billingPhone.flag ? `${billingPhone.flag} ` : ""}{billingPhone.display}
+                  </AppLink>
+                ) : (
+                  <Text
+                    style={cardStyles.addressPhone}
+                    accessibilityRole="link"
+                    accessibilityLabel={`Call ${billingPhone.display}`}
+                    onPress={() => { void Linking.openURL(`tel:${billingPhoneHref}`).catch(() => undefined); }}
+                  >
+                    ☎ {billingPhone.flag ? `${billingPhone.flag} ` : ""}{billingPhone.display}
+                  </Text>
+                )
               )}
             </View>
 
@@ -405,12 +463,35 @@ const cardStyles = StyleSheet.create({
     backgroundColor: "rgba(85,51,6,0.35)",
   },
   number: {
-    width: "100%",
+    flex: 1,
+    minWidth: 0,
     color: "#ffffff",
     fontSize: 19,
     fontWeight: "700",
     letterSpacing: 1.6,
     fontVariant: ["tabular-nums"],
+  },
+  numberRow: {
+    width: "100%",
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  numberToggle: {
+    flexShrink: 0,
+    minHeight: 32,
+    justifyContent: "center",
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    borderRadius: 9,
+    backgroundColor: "rgba(255,255,255,0.1)",
+  },
+  numberToggleText: {
+    color: "#ffffff",
+    fontSize: 11,
+    fontWeight: "700",
   },
   detailsRow: {
     flexDirection: "row",

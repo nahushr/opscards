@@ -1,3 +1,4 @@
+import { OpsText } from "../Primitives/typography";
 import { memo, useState, type ChangeEvent, type FocusEvent, type HTMLAttributes, type ReactNode } from "react";
 import type { ProductImage, RegionFormat } from "../../types";
 import {
@@ -338,14 +339,14 @@ export const ProductPickerCard = ({
             )}
           </div>
           <div className="ops-po-product-card__intro">
-            <p className="ops-po-product-card__brand">{product.brand || "Product"}</p>
+            <OpsText kind="body" component="p" className="ops-po-product-card__brand">{product.brand || "Product"}</OpsText>
             <div className="ops-po-product-card__heading">
-              <h3 title={product.title}>{product.title}</h3>
+              <OpsText kind="heading" component="h3" title={product.title}>{product.title}</OpsText>
             </div>
             <div className="ops-po-product-card__prices" aria-label="Product price">
-              <strong className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</strong>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</OpsText>
               {savings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
-              {savings > 0 && <span className="ops-po-product-card__saving">−{formatCurrency(savings)} / unit</span>}
+              {savings > 0 && <OpsText kind="inherit" component="span" className="ops-po-product-card__saving">−{formatCurrency(savings)} / unit</OpsText>}
             </div>
           </div>
         </header>
@@ -359,8 +360,8 @@ export const ProductPickerCard = ({
               >
                 {column.map((item) => (
                   <div className={`ops-po-product-card__meta-item ${item.className}`} key={item.label}>
-                    <dt>{item.label}</dt>
-                    <dd title={item.value}>{item.value}</dd>
+                    <OpsText kind="overline" component="dt">{item.label}</OpsText>
+                    <OpsText kind="body" component="dd" title={item.value}>{item.value}</OpsText>
                   </div>
                 ))}
               </div>
@@ -463,7 +464,7 @@ export const ProductPickerCard = ({
                 </div>
               </div>
               <div className="ops-po-product-card__line-total">
-                <span>Line total</span>
+                <OpsText kind="inherit" component="span">Line total</OpsText>
                 <output>{formatCurrency(quantity * safePrice)}</output>
               </div>
             </section>
@@ -476,7 +477,7 @@ export const ProductPickerCard = ({
               disabled={alreadyAdded || outOfStock || stockUnavailable}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l3 12h10l3-9H6" /><circle cx="8" cy="19" r="1" /><circle cx="18" cy="19" r="1" /></svg>
-              <span>{alreadyAdded ? "Added to order" : outOfStock ? "Out of stock" : stockUnavailable ? "Stock unavailable" : "Add to order"}</span>
+              <OpsText kind="inherit" component="span">{alreadyAdded ? "Added to order" : outOfStock ? "Out of stock" : stockUnavailable ? "Stock unavailable" : "Add to order"}</OpsText>
             </OpsPressable>
           </div>
         </div>

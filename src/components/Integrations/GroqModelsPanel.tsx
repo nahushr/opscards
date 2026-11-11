@@ -7,11 +7,11 @@ import {
   AppLinearProgress,
   AppStack,
   AppTooltip,
-  AppTypography,
   CheckCircleOutline as CheckCircleOutlineIcon,
   Memory as MemoryIcon,
   Refresh as RefreshIcon,
 } from "../Primitives";
+import { OpsText } from "../Primitives/typography";
 
 export interface GroqModelItem {
   id: string;
@@ -101,12 +101,12 @@ export const GroqModelsPanel = ({
         <AppStack direction="row" spacing={1} alignItems="center">
           <MemoryIcon color="primary" fontSize="small" />
           <AppBox>
-            <AppTypography variant="body2" fontWeight={700}>
+            <OpsText kind="body" component="div" sx={{ fontWeight: 700 }}>
               Active Groq model catalog
-            </AppTypography>
-            <AppTypography variant="caption" color="text.secondary">
+            </OpsText>
+            <OpsText kind="caption" component="span" color="text.secondary">
               Models currently served and ready for chat completions
-            </AppTypography>
+            </OpsText>
           </AppBox>
         </AppStack>
         <AppTooltip title="Refresh model list">
@@ -145,13 +145,13 @@ export const GroqModelsPanel = ({
               <AppStack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
                 <CheckCircleOutlineIcon color="success" className="settings-panel__small-icon" />
                 <AppBox sx={{ minWidth: 0 }}>
-                  <AppTypography variant="body2" fontWeight={600} className="settings-panel__wrap-value">
+                  <OpsText kind="body" component="div" sx={{ fontWeight: 600 }} className="settings-panel__wrap-value">
                     {model.id}
-                  </AppTypography>
-                  <AppTypography variant="caption" color="text.secondary">
+                  </OpsText>
+                  <OpsText kind="caption" component="span" color="text.secondary">
                     Context: {formatNumber(model.contextWindow)} tokens
                     {model.ownedBy ? ` • ${model.ownedBy}` : ""}
-                  </AppTypography>
+                  </OpsText>
                 </AppBox>
               </AppStack>
               <AppChip
