@@ -236,7 +236,10 @@ export function UserProfileCard({
 
   const profileColumns = Number.isFinite(columns) && columns ? Math.max(1, Math.floor(columns)) : undefined;
   const factsStyle = profileColumns
-    ? { "--ops-user-profile-columns": profileColumns } as CSSProperties
+    ? ({
+        "--ops-user-profile-columns": profileColumns,
+        gridTemplateColumns: `repeat(${profileColumns}, minmax(0, 1fr))`,
+      } as CSSProperties)
     : undefined;
 
   return (

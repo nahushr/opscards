@@ -386,6 +386,7 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
   border-radius: 18px;
   box-shadow: 0 10px 28px rgb(30 64 42 / 7%);
   font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+  overflow: hidden;
 }
 .ops-user-profile-card *,
 .ops-user-profile-card *::before,
@@ -403,15 +404,25 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 .ops-user-profile-card__eyebrow { display: block; margin-bottom: 3px; color: #568168; font-size: 11px; font-weight: 750; letter-spacing: .09em; line-height: 1.3; text-transform: uppercase; }
 .ops-user-profile-card__heading h2 { margin: 0; color: #173e2c; font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif); font-size: 1.25rem; font-weight: 750; letter-spacing: -.025em; line-height: 1.3; overflow-wrap: anywhere; }
 .ops-user-profile-card__heading p { margin: .25rem 0 0; color: #68766d; font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif); font-size: .875rem; font-weight: 450; letter-spacing: .005em; line-height: 1.5; }
-.ops-user-profile-card__facts { display: grid; grid-template-columns: repeat(var(--ops-user-profile-columns, auto-fit), minmax(min(100%, 15rem), 1fr)); gap: 12px; padding: 18px 0; }
-.ops-user-profile-card__fact { display: flex; min-width: 0; min-height: 70px; align-items: flex-start; gap: 11px; padding: 13px; background: #f8fbf8; border: 1px solid #e3ece4; border-radius: 13px; }
+.ops-user-profile-card__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+  padding: 18px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ops-user-profile-card__facts[style*="--ops-user-profile-columns"] {
+  grid-template-columns: repeat(var(--ops-user-profile-columns), minmax(0, 1fr));
+}
+.ops-user-profile-card__fact { display: flex; min-width: 0; min-height: 70px; align-items: flex-start; gap: 11px; padding: 13px; background: #f8fbf8; border: 1px solid #e3ece4; border-radius: 13px; overflow: hidden; }
 .ops-user-profile-card__fact-icon { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; color: #23704d; background: #edf6ee; border: 1px solid #d9eadb; border-radius: 10px; }
-.ops-user-profile-card__fact-copy { min-width: 0; }
-.ops-user-profile-card__fact-copy dt { color: #77847b; font-size: 11px; font-weight: 700; letter-spacing: .065em; line-height: 1.35; text-transform: uppercase; }
+.ops-user-profile-card__fact-copy { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.ops-user-profile-card__fact-copy dt { color: #77847b; font-size: 11px; font-weight: 700; letter-spacing: .065em; line-height: 1.35; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ops-user-profile-card__fact-copy dd { display: flex; min-width: 0; align-items: center; gap: 7px; margin-top: 4px; color: #0f172a; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.ops-user-profile-card__link { display: inline-flex; min-width: 0; align-items: center; gap: 7px; color: #087d58; font-size: 14px; font-weight: 650; text-decoration: none; text-underline-offset: 3px; }
+.ops-user-profile-card__link { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; color: #087d58; font-size: 14px; font-weight: 650; text-decoration: none; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ops-user-profile-card__link:hover { color: #075c42; text-decoration: underline; }
-.ops-user-profile-card__phone-number { font-family: var(--ops-font-mono); font-variant-numeric: tabular-nums; }
+.ops-user-profile-card__phone-number { font-family: var(--ops-font-mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ops-user-profile-card__phone-flag { flex: 0 0 auto; font-family: var(--ops-font-sans); font-size: 16px; line-height: 1; }
 .ops-user-profile-card__role { display: inline-flex; max-width: 100%; min-width: 0; min-height: 27px; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid transparent; border-radius: 7px; font-size: 11px; font-weight: 700; letter-spacing: .055em; line-height: 1.3; text-transform: uppercase; white-space: normal; overflow-wrap: anywhere; }
 .ops-user-profile-card__role--purple { color: #6d28d9; background: #f5f3ff; border-color: #ddd6fe; }
@@ -426,15 +437,50 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 .ops-user-profile-card .ops-address-card__contact .ops-address-card__contact-link { color: #087d58; }
 .ops-user-profile-card .ops-address-card__contact .ops-address-card__contact-link:hover { color: #075c42; }
 
-@media (max-width: 640px) {
-  .ops-user-profile-card { padding: 16px; }
-  .ops-user-profile-card__facts { grid-template-columns: 1fr; }
-  .ops-user-profile-card__fact { grid-column: auto !important; grid-row: auto !important; }
+@media (max-width: 860px) {
+  .ops-user-profile-card__facts,
+  .ops-user-profile-card__facts[style*="--ops-user-profile-columns"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ops-user-profile-card__fact {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
 }
 
-@container (max-width: 640px) {
-  .ops-user-profile-card__facts { grid-template-columns: 1fr; }
-  .ops-user-profile-card__fact { grid-column: auto !important; grid-row: auto !important; }
+@media (max-width: 520px) {
+  .ops-user-profile-card { padding: 16px; }
+  .ops-user-profile-card__facts,
+  .ops-user-profile-card__facts[style*="--ops-user-profile-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+  .ops-user-profile-card__fact {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+}
+
+@container (max-width: 860px) {
+  .ops-user-profile-card__facts,
+  .ops-user-profile-card__facts[style*="--ops-user-profile-columns"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ops-user-profile-card__fact {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+}
+
+@container (max-width: 520px) {
+  .ops-user-profile-card { padding: 16px; }
+  .ops-user-profile-card__facts,
+  .ops-user-profile-card__facts[style*="--ops-user-profile-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+  .ops-user-profile-card__fact {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
 }
 
 .ops-product-image { display: grid; overflow: hidden; place-items: center; background: #eef1e9; }
