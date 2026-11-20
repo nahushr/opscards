@@ -2,9 +2,8 @@ import { OpsText } from "../Primitives/typography";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ProductImage } from "../../types";
-import { OpsModal } from "../Dialog/OpsModal";
+import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
 import { AppAvatar, AppBox, AppChip } from "../Primitives";
-import { AppTab, AppTabs } from "../Primitives/navigation";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable } from "../Primitives/inputs";
 
@@ -118,41 +117,6 @@ const getArrow = (direction: "previous" | "next"): JSX.Element => (
   </svg>
 );
 
-interface ParsedVariantLabel {
-  size: string;
-  color?: string;
-  colorHex?: string;
-}
-
-const parseVariantLabel = (variant: ProductGalleryVariantSource): ParsedVariantLabel => {
-  const size = variant.sizeLabel?.trim();
-  const color = variant.colorLabel?.trim();
-  if (size || color) {
-    return {
-      size: size || variant.label || "Variant",
-      color,
-      colorHex: variant.color,
-    };
-  }
-
-  const raw = variant.label?.trim() || "";
-  const delimiter = raw.includes(" · ") ? " · " : raw.includes(" / ") ? " / " : null;
-  if (delimiter) {
-    const parts = raw.split(delimiter);
-    return {
-      size: parts[0]?.trim() || raw,
-      color: parts.slice(1).join(" · ").trim(),
-      colorHex: variant.color,
-    };
-  }
-
-  return {
-    size: raw || "Variant",
-    color: undefined,
-    colorHex: variant.color,
-  };
-};
-
 export const ProductImageGallery = ({
   images,
   imageVariants,
@@ -182,12 +146,10 @@ export const ProductImageGallery = ({
     images: getGalleryImages(variant.images),
   })), [imageVariants]);
   const activeVariant = galleryVariants.find((variant) => variant.id === activeVariantId) ?? galleryVariants[0];
-  const activeVariantIndex = galleryVariants.findIndex((variant) => variant.id === activeVariant?.id);
   const galleryImages = activeVariant?.images.length ? activeVariant.images : fallbackImages;
   const selectedIndex = galleryImages.length ? activeIndex % galleryImages.length : 0;
   const selectedImage = galleryImages[selectedIndex];
   const currentModalIndex = galleryImages.length ? modalIndex % galleryImages.length : 0;
-  const modalImage = galleryImages[currentModalIndex] ?? selectedImage;
   const productLabel = title || variantLabel || "Product";
   const galleryId = toGalleryId(testId ?? [productId, variantId ?? variantLabel ?? title].filter(Boolean).join("-"));
   const galleryStyle = size ? ({ "--ops-product-gallery-size": `${size}px` } as CSSProperties) : undefined;
@@ -201,11 +163,6 @@ export const ProductImageGallery = ({
   const moveActiveImage = (direction: -1 | 1): void => {
     if (galleryImages.length < 2) return;
     setActiveIndex((current) => (current + direction + galleryImages.length) % galleryImages.length);
-  };
-
-  const moveModalImage = (direction: -1 | 1): void => {
-    if (galleryImages.length < 2) return;
-    setModalIndex((current) => (current + direction + galleryImages.length) % galleryImages.length);
   };
 
   const selectVariant = (id: string): void => {
@@ -231,151 +188,21 @@ export const ProductImageGallery = ({
   }
 
   const modal = (
-    <OpsModal
+    <OpsModalWithTabs
       open={modalOpen}
       onClose={() => setModalOpen(false)}
       maxWidth="lg"
       fullWidth
-      classNames={{ content: "product-details-gallery__modal-content" }}
       dataTestId={`product-view-image-gallery-${galleryId}`}
-      title="Product photos"
+      title={title ?? "Product photos"}
       closeButtonLabel={`Close ${productLabel} image gallery`}
-    >
-      {modalImage && (
-        <AppBox className="product-details-gallery__modal">
-          {galleryVariants.length > 1 && (
-            <AppBox
-              className="product-details-gallery__variant-tabs-shell tw:flex tw:w-full tw:items-center"
-            >
-              <AppTabs
-                value={activeVariant?.id ?? false}
-                onChange={(event, value: string) => {
-                  event.stopPropagation();
-                  selectVariant(value);
-                }}
-                variant="scrollable"
-                scrollButtons="auto"
-                allowScrollButtonsMobile
-                aria-label="Choose product variant"
-                className="product-details-gallery__variant-tabs tw:flex tw:w-full tw:min-w-0 tw:items-center"
-              >
-                {galleryVariants.map((variant, index) => {
-                  const tabId = `${galleryId}-variant-tab-${index}`;
-                  const previewUrl = variant.images[0]?.url ?? fallbackImages[0]?.url;
-                  const { size, color, colorHex } = parseVariantLabel(variant);
-                  return (
-                    <AppTab
-                      key={variant.id}
-                      value={variant.id}
-                      id={tabId}
-                      aria-controls={`${galleryId}-variant-panel`}
-                      className="product-details-gallery__variant-tab"
-                      data-test-id={`product-view-gallery-variant-${galleryId}-${variant.id}`}
-                      disableRipple
-                      label={(
-                        <span className="product-details-gallery__variant-label">
-                          {previewUrl ? (
-                            <img src={previewUrl} alt="" className="product-details-gallery__variant-preview" />
-                          ) : (
-                            <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
-                              {variant.fallbackLabel || size.charAt(0).toUpperCase() || "V"}
-                            </span>
-                          )}
-                          <span className="product-details-gallery__variant-text">
-                            <span className="product-details-gallery__variant-size">{size}</span>
-                            {color && (
-                              <span className="product-details-gallery__variant-color">
-                                {colorHex && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="product-details-gallery__variant-color-dot"
-                                    style={{ backgroundColor: colorHex }}
-                                  />
-                                )}
-                                <span>{color}</span>
-                              </span>
-                            )}
-                          </span>
-                        </span>
-                      )}
-                    />
-                  );
-                })}
-              </AppTabs>
-            </AppBox>
-          )}
-          <AppBox
-            className="product-details-gallery__modal-stage"
-            id={`${galleryId}-variant-panel`}
-            role={galleryVariants.length > 1 ? "tabpanel" : undefined}
-            aria-labelledby={activeVariantIndex >= 0 ? `${galleryId}-variant-tab-${activeVariantIndex}` : undefined}
-          >
-            <AppButton
-              variant="outlined"
-              size="small"
-              aria-label="Previous product image"
-              data-test-id={`product-view-gallery-previous-${galleryId}`}
-              disabled={galleryImages.length < 2}
-              onClick={() => moveModalImage(-1)}
-              className="product-details-gallery__modal-nav"
-            >
-              ‹
-            </AppButton>
-            <AppBox
-              component="img"
-              src={modalImage.url}
-              alt={`${productLabel} ${modalImage.label}`}
-              className="product-details-gallery__modal-image"
-            />
-            <AppButton
-              variant="outlined"
-              size="small"
-              aria-label="Next product image"
-              data-test-id={`product-view-gallery-next-${galleryId}`}
-              disabled={galleryImages.length < 2}
-              onClick={() => moveModalImage(1)}
-              className="product-details-gallery__modal-nav"
-            >
-              ›
-            </AppButton>
-          </AppBox>
-          <AppBox className="product-details-gallery__modal-meta" aria-live="polite">
-            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{modalImage.label}</OpsText>
-            <OpsText kind="inherit" component="span">{currentModalIndex + 1} of {galleryImages.length}</OpsText>
-          </AppBox>
-          {galleryImages.length > 1 && (
-            <AppBox
-              className="product-details-gallery__modal-thumbnails"
-              role="group"
-              aria-label="Choose product image"
-            >
-              {galleryImages.map((image, index) => (
-                <AppBox
-                  key={image.key}
-                  component="button"
-                  type="button"
-                  className={`product-details-gallery__modal-thumbnail ${index === currentModalIndex ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
-                  data-test-id={`product-view-gallery-thumbnail-${galleryId}-${image.key}`}
-                  aria-label={`Show ${image.label} image`}
-                  aria-pressed={index === currentModalIndex}
-                  onClick={() => setModalIndex(index)}
-                >
-                  <AppAvatar
-                    variant="square"
-                    src={image.url}
-                    alt=""
-                    className="product-details-gallery__modal-thumbnail-image"
-                  >
-                    {image.label.slice(0, 1)}
-                  </AppAvatar>
-                  <OpsText kind="inherit" component="span">{image.label}</OpsText>
-                </AppBox>
-              ))}
-            </AppBox>
-          )}
-        </AppBox>
-      )}
-    </OpsModal>
+      tabs={galleryVariants}
+      activeTabId={activeVariant?.id}
+      onTabChange={(id) => selectVariant(String(id))}
+      activeImageIndex={currentModalIndex}
+      onImageIndexChange={(index) => setModalIndex(index)}
+      productLabel={productLabel}
+    />
   );
 
   if (displayMode !== "details") {

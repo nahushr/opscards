@@ -3,8 +3,10 @@ import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   OpsModal,
   OpsConfirmDialog,
+  OpsModalWithTabs,
+  type OpsModalWithTabsTab,
 } from "@simplishelf/opscards";
-import { sampleDialogConfig } from "./data";
+import { sampleDialogConfig, sampleProductVariantTabs } from "./data";
 
 export const dialogComponents: ComponentDoc[] = [
   {
@@ -144,6 +146,89 @@ export default function OpsModalExample() {
       );
     },
   },
+  {
+    id: "ops-modal-with-tabs",
+    name: "OpsModalWithTabs",
+    category: "Dialog",
+    description: "Accessible tabbed modal with scrollable product variant tabs, preview thumbnails, high-resolution media stage, previous/next controls, and interactive thumbnail filmstrip.",
+    tags: ["Modal", "Dialog", "Tabs", "Product Photos", "Variants", "Gallery"],
+    props: [
+      { name: "open", type: "boolean", required: true, description: "Whether modal is visible." },
+      { name: "onClose", type: "() => void", required: true, description: "Dismiss callback for backdrop, escape, or close button." },
+      { name: "title / subtitle", type: "ReactNode", required: false, default: "'Product photos'", description: "Modal title headline and optional subtitle." },
+      { name: "tabs", type: "OpsModalWithTabsTab[]", required: true, description: "List of tabs with title (size), subtitle (color), color dot, preview thumbnail, images, or custom content." },
+      { name: "activeTabId / onTabChange", type: "string | number / (id) => void", required: false, description: "Controlled selected tab identifier and change handler." },
+      { name: "activeImageIndex / onImageIndexChange", type: "number / (index) => void", required: false, description: "Controlled active image index within the selected variant and change handler." },
+      { name: "maxWidth / fullWidth", type: "OpsModalMaxWidth / boolean", required: false, default: "'lg' / true", description: "Modal container dimensions and responsiveness." },
+    ],
+    code: `import React, { useState } from "react";
+import { OpsModalWithTabs, type OpsModalWithTabsTab } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const sampleTabs: OpsModalWithTabsTab[] = [
+  {
+    id: "var-s-blk",
+    title: "Small",
+    subtitle: "Black",
+    colorHex: "#17191b",
+    previewUrl: "/products/quilted-jacket.jpg",
+    images: [
+      { key: "main", label: "Main", url: "/products/quilted-jacket.jpg" },
+      { key: "front", label: "Front", url: "/products/outerwear-rack.jpg" },
+    ],
+  },
+  {
+    id: "var-m-grn",
+    title: "Medium",
+    subtitle: "Forest Green",
+    colorHex: "#1f5d42",
+    previewUrl: "/products/outerwear-rack.jpg",
+    images: [
+      { key: "main", label: "Main", url: "/products/outerwear-rack.jpg" },
+      { key: "front", label: "Front", url: "/products/quilted-jacket.jpg" },
+    ],
+  },
+];
+
+export default function OpsModalWithTabsExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Open Variant Photos</button>
+      <OpsModalWithTabs
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Product photos"
+        subtitle="Quilted Arctic Parka · 4 Variants"
+        tabs={sampleTabs}
+      />
+    </div>
+  );
+}`,
+    render: function RenderOpsModalWithTabs() {
+      const [open, setOpen] = useState(false);
+      return (
+        <div style={{ padding: "16px" }}>
+          <button
+            type="button"
+            className="sandbox-btn"
+            style={{ padding: "8px 16px", cursor: "pointer" }}
+            onClick={() => setOpen(true)}
+          >
+            Launch OpsModalWithTabs
+          </button>
+          <OpsModalWithTabs
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Product photos"
+            subtitle="Quilted Arctic Parka · 4 Variants"
+            tabs={sampleProductVariantTabs}
+          />
+        </div>
+      );
+    },
+  },
 ];
 
 export const dialogCategory: FeatureGroup = {
@@ -151,6 +236,6 @@ export const dialogCategory: FeatureGroup = {
   name: "Dialogs & Modals",
   icon: "dialog",
   badge: `${dialogComponents.length} Cards`,
-  description: "A composable modal and reusable delete confirmations.",
+  description: "A composable modal, product variant tabbed modal, and reusable delete confirmations.",
   components: dialogComponents,
 };

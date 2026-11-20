@@ -1,0 +1,374 @@
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { OpsModal, type OpsModalMaxWidth, type OpsModalCloseReason } from "./OpsModal";
+import { AppBox, AppAvatar } from "../Primitives";
+import { AppTab, AppTabs } from "../Primitives/navigation";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { OpsText } from "../Primitives/typography";
+
+export interface OpsModalWithTabsImage {
+  key?: string;
+  label?: string;
+  url?: string;
+  src?: string;
+  alt?: string;
+}
+
+export interface OpsModalWithTabsTab {
+  id: string | number;
+  label?: ReactNode;
+  /** Primary label displayed on the tab (e.g. Size "Small", "Medium", or custom title) */
+  title?: string;
+  sizeLabel?: string;
+  /** Secondary label displayed on the tab (e.g. Color "Black", "Forest Green", or custom subtitle) */
+  subtitle?: string;
+  colorLabel?: string;
+  /** Color dot hex or CSS color */
+  color?: string;
+  colorHex?: string;
+  /** Thumbnail image preview for the tab */
+  previewUrl?: string;
+  image?: string;
+  images?: readonly (string | OpsModalWithTabsImage)[] | Readonly<Record<string, string>>;
+  fallbackLabel?: string;
+  /** Optional custom content for this tab panel. When omitted and images are provided, renders the standard image stage & thumbnails. */
+  children?: ReactNode;
+  content?: ReactNode;
+}
+
+export interface OpsModalWithTabsProps {
+  open: boolean;
+  onClose: (event?: any, reason?: OpsModalCloseReason) => void;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  closeButtonLabel?: string;
+  dataTestId?: string;
+  maxWidth?: OpsModalMaxWidth;
+  fullWidth?: boolean;
+  tabs?: readonly OpsModalWithTabsTab[];
+  activeTabId?: string | number;
+  onTabChange?: (tabId: string | number) => void;
+  defaultTabId?: string | number;
+  activeImageIndex?: number;
+  onImageIndexChange?: (index: number) => void;
+  productLabel?: string;
+  className?: string;
+  actions?: ReactNode;
+  children?: ReactNode;
+}
+
+interface NormalizedImage {
+  key: string;
+  label: string;
+  url: string;
+}
+
+const formatImageLabel = (key: string): string => {
+  const additionalMatch = key.match(/^additional(?:Image)?(\d+)$/i);
+  if (additionalMatch) return `Additional ${additionalMatch[1]}`;
+  const imageType = key.replace(/image$/i, "").replace(/[-_]/g, " ");
+  return imageType.charAt(0).toUpperCase() + imageType.slice(1);
+};
+
+const normalizeImages = (
+  images?: readonly (string | OpsModalWithTabsImage)[] | Readonly<Record<string, string>>,
+): NormalizedImage[] => {
+  if (!images) return [];
+  if (Array.isArray(images)) {
+    return images.flatMap((img, index): NormalizedImage[] => {
+      if (typeof img === "string") {
+        const url = img.trim();
+        return url ? [{ key: `img-${index}`, label: `Photo ${index + 1}`, url }] : [];
+      }
+      const url = img.url?.trim() || img.src?.trim();
+      if (!url) return [];
+      const label = img.label?.trim() || img.alt?.trim() || `Photo ${index + 1}`;
+      const key = img.key?.trim() || `img-${index}`;
+      return [{ key, label, url }];
+    });
+  }
+  return Object.entries(images).flatMap(([key, value]): NormalizedImage[] => {
+    const url = typeof value === "string" ? value.trim() : "";
+    if (!url) return [];
+    return [{ key, label: formatImageLabel(key), url }];
+  });
+};
+
+interface ParsedTabLabel {
+  size: string;
+  color?: string;
+  colorHex?: string;
+}
+
+const parseTabLabel = (tab: OpsModalWithTabsTab): ParsedTabLabel => {
+  const size = tab.sizeLabel?.trim() || tab.title?.trim();
+  const color = tab.colorLabel?.trim() || tab.subtitle?.trim();
+  const colorHex = tab.colorHex || tab.color;
+  if (size || color) {
+    return {
+      size: size || (typeof tab.label === "string" ? tab.label : "Tab"),
+      color,
+      colorHex,
+    };
+  }
+
+  const raw = (typeof tab.label === "string" ? tab.label : "") || tab.title?.trim() || "";
+  const delimiter = raw.includes(" · ") ? " · " : raw.includes(" / ") ? " / " : null;
+  if (delimiter) {
+    const parts = raw.split(delimiter);
+    return {
+      size: parts[0]?.trim() || raw,
+      color: parts.slice(1).join(" · ").trim(),
+      colorHex,
+    };
+  }
+
+  return {
+    size: raw || "Tab",
+    color: undefined,
+    colorHex,
+  };
+};
+
+/**
+ * Accessible tabbed modal with scrollable product/variant tabs,
+ * high-resolution media stage, previous/next controls, and interactive thumbnail filmstrip.
+ */
+export function OpsModalWithTabs({
+  open,
+  onClose,
+  title = "Product photos",
+  subtitle,
+  closeButtonLabel = "Close modal",
+  dataTestId = "ops-modal-with-tabs",
+  maxWidth = "lg",
+  fullWidth = true,
+  tabs = [],
+  activeTabId,
+  onTabChange,
+  defaultTabId,
+  activeImageIndex,
+  onImageIndexChange,
+  productLabel = "Product",
+  className = "",
+  actions,
+  children,
+}: OpsModalWithTabsProps): JSX.Element {
+  const generatedId = useId().replace(/:/g, "");
+  const [internalTabId, setInternalTabId] = useState<string | number>(
+    () => defaultTabId ?? tabs[0]?.id ?? "",
+  );
+  const [internalImageIndex, setInternalImageIndex] = useState(0);
+
+  const currentTabId = activeTabId !== undefined ? activeTabId : internalTabId;
+  const activeTab = useMemo(
+    () => tabs.find((t) => String(t.id) === String(currentTabId)) ?? tabs[0],
+    [tabs, currentTabId],
+  );
+
+  const galleryImages = useMemo(() => normalizeImages(activeTab?.images), [activeTab]);
+
+  const currentImageIdx =
+    activeImageIndex !== undefined
+      ? activeImageIndex
+      : Math.min(internalImageIndex, Math.max(0, galleryImages.length - 1));
+
+  const currentImage = galleryImages[currentImageIdx] ?? galleryImages[0];
+
+  const handleTabSelect = (id: string | number): void => {
+    if (activeTabId === undefined) {
+      setInternalTabId(id);
+    }
+    setInternalImageIndex(0);
+    onTabChange?.(id);
+    onImageIndexChange?.(0);
+  };
+
+  const handleImageNav = (direction: -1 | 1): void => {
+    if (galleryImages.length < 2) return;
+    const nextIdx = (currentImageIdx + direction + galleryImages.length) % galleryImages.length;
+    if (activeImageIndex === undefined) {
+      setInternalImageIndex(nextIdx);
+    }
+    onImageIndexChange?.(nextIdx);
+  };
+
+  const handleThumbnailClick = (index: number): void => {
+    if (activeImageIndex === undefined) {
+      setInternalImageIndex(index);
+    }
+    onImageIndexChange?.(index);
+  };
+
+  return (
+    <OpsModal
+      open={open}
+      onClose={onClose}
+      maxWidth={maxWidth}
+      fullWidth={fullWidth}
+      title={title}
+      subtitle={subtitle}
+      closeButtonLabel={closeButtonLabel}
+      dataTestId={dataTestId}
+      classNames={{ content: `product-details-gallery__modal-content ${className}`.trim() }}
+      actions={actions}
+    >
+      <AppBox className="product-details-gallery__modal">
+        {/* Scrollable Tabs Bar */}
+        {tabs.length > 1 && (
+          <AppBox className="product-details-gallery__variant-tabs-shell tw:flex tw:w-full tw:items-center">
+            <AppTabs
+              value={activeTab?.id ?? false}
+              onChange={(event, value: string | number) => {
+                event.stopPropagation();
+                handleTabSelect(value);
+              }}
+              variant="scrollable"
+              scrollButtons="auto"
+              allowScrollButtonsMobile
+              aria-label="Modal tabs"
+              className="product-details-gallery__variant-tabs tw:flex tw:w-full tw:min-w-0 tw:items-center"
+            >
+              {tabs.map((tab, index) => {
+                const tabDomId = `${generatedId}-tab-${index}`;
+                const previewUrl = tab.previewUrl || tab.image || (Array.isArray(tab.images) && typeof tab.images[0] === "string" ? tab.images[0] : (tab.images as any)?.[0]?.url || (tab.images as any)?.[0]?.src);
+                const { size, color, colorHex } = parseTabLabel(tab);
+
+                return (
+                  <AppTab
+                    key={tab.id}
+                    value={tab.id}
+                    id={tabDomId}
+                    aria-controls={`${generatedId}-tabpanel`}
+                    className="product-details-gallery__variant-tab"
+                    data-test-id={`${dataTestId}-tab-${tab.id}`}
+                    disableRipple
+                    label={
+                      tab.label ?? (
+                        <span className="product-details-gallery__variant-label">
+                          {previewUrl ? (
+                            <img src={previewUrl} alt="" className="product-details-gallery__variant-preview" />
+                          ) : (
+                            <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+                              {tab.fallbackLabel || size.charAt(0).toUpperCase() || "T"}
+                            </span>
+                          )}
+                          <span className="product-details-gallery__variant-text">
+                            <span className="product-details-gallery__variant-size">{size}</span>
+                            {color && (
+                              <span className="product-details-gallery__variant-color">
+                                {colorHex && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="product-details-gallery__variant-color-dot"
+                                    style={{ backgroundColor: colorHex }}
+                                  />
+                                )}
+                                <span>{color}</span>
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                      )
+                    }
+                  />
+                );
+              })}
+            </AppTabs>
+          </AppBox>
+        )}
+
+        {/* Panel Content or Image Stage */}
+        {activeTab && (
+          <AppBox
+            id={`${generatedId}-tabpanel`}
+            role={tabs.length > 1 ? "tabpanel" : undefined}
+            aria-labelledby={tabs.length > 1 ? `${generatedId}-tab-${tabs.indexOf(activeTab)}` : undefined}
+          >
+            {/* Custom Tab Content if provided */}
+            {activeTab.content ?? activeTab.children}
+
+            {/* Standard Media Stage if images exist */}
+            {currentImage && (
+              <>
+                <AppBox className="product-details-gallery__modal-stage">
+                  <AppButton
+                    variant="outlined"
+                    size="small"
+                    aria-label="Previous image"
+                    data-test-id={`${dataTestId}-previous`}
+                    disabled={galleryImages.length < 2}
+                    onClick={() => handleImageNav(-1)}
+                    className="product-details-gallery__modal-nav"
+                  >
+                    ‹
+                  </AppButton>
+                  <AppBox
+                    component="img"
+                    src={currentImage.url}
+                    alt={`${productLabel} ${currentImage.label}`}
+                    className="product-details-gallery__modal-image"
+                  />
+                  <AppButton
+                    variant="outlined"
+                    size="small"
+                    aria-label="Next image"
+                    data-test-id={`${dataTestId}-next`}
+                    disabled={galleryImages.length < 2}
+                    onClick={() => handleImageNav(1)}
+                    className="product-details-gallery__modal-nav"
+                  >
+                    ›
+                  </AppButton>
+                </AppBox>
+
+                <AppBox className="product-details-gallery__modal-meta" aria-live="polite">
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                    {currentImage.label}
+                  </OpsText>
+                  <OpsText kind="inherit" component="span">
+                    {currentImageIdx + 1} of {galleryImages.length}
+                  </OpsText>
+                </AppBox>
+
+                {galleryImages.length > 1 && (
+                  <AppBox
+                    className="product-details-gallery__modal-thumbnails"
+                    role="group"
+                    aria-label="Choose image"
+                  >
+                    {galleryImages.map((image, index) => (
+                      <AppBox
+                        key={image.key}
+                        component="button"
+                        type="button"
+                        className={`product-details-gallery__modal-thumbnail ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
+                        data-test-id={`${dataTestId}-thumbnail-${image.key}`}
+                        aria-label={`Show ${image.label} image`}
+                        aria-pressed={index === currentImageIdx}
+                        onClick={() => handleThumbnailClick(index)}
+                      >
+                        <AppAvatar
+                          variant="square"
+                          src={image.url}
+                          alt=""
+                          className="product-details-gallery__modal-thumbnail-image"
+                        >
+                          {image.label.slice(0, 1)}
+                        </AppAvatar>
+                        <OpsText kind="inherit" component="span">{image.label}</OpsText>
+                      </AppBox>
+                    ))}
+                  </AppBox>
+                )}
+              </>
+            )}
+          </AppBox>
+        )}
+
+        {children}
+      </AppBox>
+    </OpsModal>
+  );
+}
+
+export default OpsModalWithTabs;
