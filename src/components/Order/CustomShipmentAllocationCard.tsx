@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
-import { AppCheckbox, OpsPressable, RadioInput } from "../Primitives";
+import { AppCheckbox, OpsPressable } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
 import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentTypes";
+import { AvailableCouriersCard } from "./AvailableCouriersCard";
 import { GridChip } from "../Grid/GridChip";
 
 export type CustomAllocationPickupLocation = NonNullable<FulfillmentShipment["pickupLocation"]> & {
@@ -61,24 +62,12 @@ interface PackageAllocationState {
   unitsPerBox: number;
 }
 
-const money = (amount: number, currency: string): string => new Intl.NumberFormat(undefined, {
-  style: "currency", currency, maximumFractionDigits: 2,
-}).format(amount);
-
 const dimensions = (option: CustomAllocationPackageOption): string | undefined => {
   const { length, breadth, height } = option.packageInfo;
   return length == null || breadth == null || height == null
     ? undefined
     : `${length} × ${breadth} × ${height} cm`;
 };
-
-const carrierInitials = (name: string): string => name
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map(part => part.charAt(0))
-  .join("")
-  .toUpperCase();
 
 export function CustomShipmentAllocationCard<C extends FulfillmentCourier = FulfillmentCourier>({
   shipmentId = "ALLOC-01",
@@ -1046,67 +1035,25 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
 
                     {/* Right: Carrier Rates Selection */}
                     <div className="ops-custom-allocation__shipment-col">
-                      <div className="ops-shipment-section-heading">
-                        <div>
-                          <OpsText kind="subtitle" component="h5">Available couriers</OpsText>
-                        </div>
-                        <span className="ops-shipment-count">{couriers.length}</span>
-                      </div>
-
-                      {error && <p className="ops-shipment-card__error">{error}</p>}
-
-                      {!error && couriers.length === 0 && (
-                        <div className="ops-custom-allocation__empty">
-                          {loading ? "Fetching rates from carriers…" : hasRequested ? "No carriers available for this shipment configuration." : "Click 'Get carrier rates' to compare shipping options for this location."}
-                        </div>
-                      )}
-
-                      {couriers.length > 0 && (
-                        <fieldset className="ops-shipment-rate-list">
-                          <legend className="ops-shipment-visually-hidden">Choose carrier for {location.addressNickName}</legend>
-                          {couriers.map((courier, cIndex) => {
-                            const isSelected = selectedCourier === courier || (selectedCourier?.courierCompanyId === courier.courierCompanyId && selectedCourier?.providerRateId === courier.providerRateId);
-                            return (
-                              <label
-                                key={`${courier.courierCompanyId}-${courier.providerRateId ?? cIndex}`}
-                                className={`ops-shipment-rate${isSelected ? " is-selected" : ""}`}
-                              >
-                                <RadioInput
-                                  checked={isSelected}
-                                  onChange={() => {
-                                    setLocationSelectedCourier(current => ({ ...current, [locationId]: courier }));
-                                    onSelectCourier?.(courier, currentRequest);
-                                  }}
-                                  name={`custom-courier-${locationId}`}
-                                  inputProps={{ "aria-label": `${courier.courierName} ${courier.courierType}, ${money(courier.rate, currency)}` }}
-                                />
-                                {courier.providerImage ? (
-                                  <img className="ops-shipment-carrier-logo" src={courier.providerImage} alt="" loading="lazy" />
-                                ) : (
-                                  <span className="ops-shipment-carrier-mark" aria-hidden="true">{carrierInitials(courier.courierName)}</span>
-                                )}
-                                <span className="ops-shipment-rate__main">
-                                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{courier.courierName}</OpsText>
-                                  <OpsText kind="caption" component="small">
-                                    {courier.courierType}{courier.estimatedDeliveryDays ? ` · ${courier.estimatedDeliveryDays} days` : ""}
-                                  </OpsText>
-                                  {cIndex === 0 && <em>Lowest price</em>}
-                                </span>
-                                <span className="ops-shipment-rate__price">{money(courier.rate, currency)}</span>
-                              </label>
-                            );
-                          })}
-                        </fieldset>
-                      )}
-
-                      {selectedCourier && (
-                        <div className="ops-custom-allocation__selected">
-                          <OpsText kind="inherit" component="span">Selected carrier</OpsText>
-                          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
-                            {selectedCourier.courierName} · {money(selectedCourier.rate, currency)}
-                          </OpsText>
-                        </div>
-                      )}
+                      <AvailableCouriersCard
+                        couriers={couriers}
+                        selectedCourier={selectedCourier}
+                        onSelectCourier={(courier) => {
+                          setLocationSelectedCourier(current => ({ ...current, [locationId]: courier }));
+                          onSelectCourier?.(courier, currentRequest);
+                        }}
+                        currency={currency}
+                        name={`custom-courier-${locationId}`}
+                        title="Available couriers"
+                        titleComponent="h5"
+                        loading={loading}
+                        error={error}
+                        emptyMessage={
+                          hasRequested
+                            ? "No carriers available for this shipment configuration."
+                            : "Click 'Get carrier rates' to compare shipping options for this location."
+                        }
+                      />
                     </div>
                   </div>
                 </div>

@@ -22,6 +22,7 @@ import {
   passesLuhn,
   FulfillmentShipmentCard,
   CustomShipmentAllocationCard,
+  AvailableCouriersCard,
   ShipmentPackagesList,
   StorefrontOrderSummary,
   StorefrontPressable,
@@ -105,6 +106,24 @@ function CustomShipmentAllocationCardPreview(): JSX.Element {
           ];
         }}
         onSelectCourier={() => undefined}
+      />
+    </div>
+  );
+}
+
+function AvailableCouriersCardPreview(): JSX.Element {
+  const couriers = sampleShipmentPlans[0].availableCouriers ?? [];
+  const [selectedCourier, setSelectedCourier] = useState<FulfillmentCourier | undefined>(couriers[0]);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 640 }}>
+      <AvailableCouriersCard
+        card
+        couriers={couriers}
+        selectedCourier={selectedCourier}
+        onSelectCourier={setSelectedCourier}
+        currency="USD"
+        title="Available couriers"
       />
     </div>
   );
@@ -231,6 +250,76 @@ export default function FulfillmentShipmentCardExample() {
         </div>
       );
     },
+  },
+  {
+    id: "available-couriers-card",
+    name: "AvailableCouriersCard",
+    category: "Order",
+    description: "Compare carrier rates with live service options, delivery estimates, transit times, and expandable full metadata.",
+    tags: ["Carrier Rates", "Shipping Quotes", "Couriers", "Fulfillment"],
+    props: [
+      { name: "couriers", type: "FulfillmentCourier[]", required: true, description: "List of shipping carrier rate quotes to display." },
+      { name: "selectedCourier", type: "FulfillmentCourier", required: false, description: "Currently chosen carrier option." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier) => void", required: false, description: "Callback fired when a user selects a carrier." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
+      { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "title", type: "ReactNode", required: false, default: "'Available couriers'", description: "Section heading title or false to hide." },
+      { name: "showDeliveryEstimate", type: "boolean", required: false, default: "true", description: "Whether to display the transit time and estimated delivery summary card." },
+      { name: "showMetadata", type: "boolean", required: false, default: "true", description: "Whether to display the expandable details and raw JSON metadata accordion." },
+      { name: "readOnly", type: "boolean", required: false, default: "false", description: "Disables radio selections." },
+      { name: "loading", type: "boolean", required: false, default: "false", description: "Shows loading text while rates are being fetched." },
+      { name: "error", type: "ReactNode", required: false, description: "Displays an error message if carrier rate retrieval failed." },
+    ],
+    code: `import React, { useState } from "react";
+import { AvailableCouriersCard, type FulfillmentCourier } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const couriers: FulfillmentCourier[] = [
+  {
+    courierCompanyId: 1,
+    courierName: "FedEx Freight Priority",
+    courierType: "Freight",
+    providerImage: "/carriers/fedex.svg",
+    rate: 260.00,
+    estimatedDeliveryDays: "2–3",
+    edd: "2026-11-14T12:00:00",
+  },
+  {
+    courierCompanyId: 2,
+    courierName: "UPS Ground Freight",
+    courierType: "Ground",
+    providerImage: "/carriers/ups.svg",
+    rate: 284.50,
+    estimatedDeliveryDays: "3–4",
+    edd: "2026-11-15T12:00:00",
+  },
+  {
+    courierCompanyId: 3,
+    courierName: "DHL Express Freight",
+    courierType: "Express",
+    providerImage: "/carriers/dhl.svg",
+    rate: 312.00,
+    estimatedDeliveryDays: "1–2",
+    edd: "2026-11-13T12:00:00",
+  },
+];
+
+export default function AvailableCouriersExample() {
+  const [selectedCourier, setSelectedCourier] = useState<FulfillmentCourier | undefined>(couriers[0]);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 640 }}>
+      <AvailableCouriersCard
+        card
+        couriers={couriers}
+        selectedCourier={selectedCourier}
+        onSelectCourier={setSelectedCourier}
+        currency="USD"
+      />
+    </div>
+  );
+}`,
+    render: () => <AvailableCouriersCardPreview />,
   },
   {
     id: "custom-shipment-allocation-card",
