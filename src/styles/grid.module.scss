@@ -1230,7 +1230,7 @@
 
 }
 
-@container product-variant-grid (max-width: 1040px) and (min-width: 760px) {
+@container product-variant-grid (min-width: 960px) {
   .gridProductItemCell {
     grid-template-columns: var(--grid-product-item-responsive-columns) !important;
     gap: 16px;
@@ -1239,10 +1239,12 @@
 
   .gridProductItemIdentity {
     grid-column: 1;
+    grid-row: auto;
   }
 
   .gridProductItemFinancials {
     grid-column: 2;
+    grid-row: auto;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
@@ -1272,10 +1274,12 @@
 
   .gridProductItemStock {
     grid-column: 3;
+    grid-row: auto;
   }
 
   .gridProductItemQuantity {
     grid-column: 4;
+    grid-row: auto;
   }
 
   .gridProductItemIdentityHeader {
@@ -1287,9 +1291,71 @@
   }
 }
 
-@container product-variant-grid (max-width: 759px) {
+@container product-variant-grid (max-width: 959px) and (min-width: 681px) {
   .gridProductItemCell {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
+    gap: 16px 20px;
+    align-items: start;
+  }
+
+  .gridProductItemIdentity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .gridProductItemFinancials {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .gridProductItemAvailability {
+    padding: 8px 0 0;
+    border-top: 1px solid #eef3ef;
+    border-left: 0;
+  }
+
+  .gridProductItemAvailabilityDates {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .gridProductItemAvailabilityLine {
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+  }
+
+  .gridProductItemFinancialValues {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .gridProductItemStock {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .gridProductItemQuantity {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .gridProductItemIdentityHeader {
+    gap: 10px;
+  }
+
+  .gridProductItemLocations {
+    max-height: 116px;
+  }
+}
+
+@container product-variant-grid (max-width: 680px) {
+  .gridProductItemCell {
+    grid-template-columns: 1fr !important;
     align-items: start;
     gap: 12px;
   }

@@ -205,10 +205,10 @@ export function GridProductItemCell({
   const showFinancials = showPricing || showAvailability;
   const showQuantity = quantityVisible && visible("locationQuantity");
   const responsiveGridColumns = [
-    visible("specifications") ? "minmax(240px, 1.2fr)" : "0px",
-    showFinancials ? "minmax(230px, 1.15fr)" : "0px",
-    visible("pickupStock") ? "minmax(340px, 1.8fr)" : "0px",
-    showQuantity ? "minmax(72px, 0.3fr)" : "0px",
+    visible("specifications") ? "minmax(200px, 1.2fr)" : "0px",
+    showFinancials ? "minmax(180px, 1fr)" : "0px",
+    visible("pickupStock") ? "minmax(260px, 1.6fr)" : "0px",
+    showQuantity ? "minmax(64px, auto)" : "0px",
   ].join(" ");
   const conditionBadge = showConditionBadge && visible("compliance") && data.condition ? (
     <GridChip
@@ -234,10 +234,10 @@ export function GridProductItemCell({
     </span>
   ) : null;
   const gridColumns = [
-    visible("specifications") ? "minmax(240px, 1.2fr)" : null,
-    showFinancials ? "minmax(230px, 1.15fr)" : null,
-    visible("pickupStock") ? "minmax(340px, 1.8fr)" : null,
-    showQuantity ? "minmax(72px, 0.3fr)" : null,
+    visible("specifications") ? "minmax(200px, 1.2fr)" : null,
+    showFinancials ? "minmax(180px, 1fr)" : null,
+    visible("pickupStock") ? "minmax(260px, 1.6fr)" : null,
+    showQuantity ? "minmax(64px, auto)" : null,
   ].filter(Boolean).join(" ") || "minmax(0, 1fr)";
 
   return (

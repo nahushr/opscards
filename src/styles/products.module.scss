@@ -1265,11 +1265,13 @@
 .ops-product-variant-grid-details {
   container: product-variant-grid / inline-size;
   min-width: 0;
+  max-width: 100%;
 }
 
 .ops-product-variant-grid-details__rows {
   display: flex;
   min-width: 0;
+  max-width: 100%;
   flex-direction: column;
   gap: 12px;
 }
@@ -1278,12 +1280,30 @@
   height: auto;
   box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 14px 16px;
   border: 1px solid #e2ebe4;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  scrollbar-width: thin;
+  scrollbar-color: #cbdad0 transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbdad0;
+    border-radius: 999px;
+  }
 
   &:hover {
     border-color: #cbdad0;
