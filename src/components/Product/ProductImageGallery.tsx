@@ -230,7 +230,7 @@ export const ProductImageGallery = ({
             <img src={selectedImage.url} alt={`${productLabel} ${selectedImage.label}`} />
             {galleryImages.length > 1 && !isCarousel && (
               <OpsText kind="inherit" component="span" className="ops-product-image-gallery__counter" aria-hidden="true">
-                {selectedIndex + 1} / {galleryImages.length}
+                {selectedIndex + 1}/{galleryImages.length}
               </OpsText>
             )}
           </OpsPressable>

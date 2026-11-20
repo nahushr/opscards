@@ -305,19 +305,37 @@ export const sampleGridProductVariants = [
     id: "variant-xl-olive",
     label: "XL · Olive",
     fallbackLabel: "O",
-    images: [{ src: "/products/field-jacket.svg", alt: "Olive jacket, front" }],
+    images: [
+      { src: "/products/field-jacket.svg", alt: "Olive jacket, front" },
+      { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, detail" },
+      { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, full profile" },
+      { src: "/products/field-jacket.svg", alt: "Olive jacket, side" },
+      { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, lining" },
+    ],
   },
   {
     id: "variant-m-black",
     label: "M · Black",
     fallbackLabel: "B",
-    images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket, detail" }],
+    images: [
+      { src: "/products/quilted-jacket.jpg", alt: "Black jacket, detail" },
+      { src: "/products/outerwear-rack.jpg", alt: "Black jacket, studio" },
+      { src: "/products/field-jacket.svg", alt: "Black jacket, front" },
+      { src: "/products/quilted-jacket.jpg", alt: "Black jacket, back" },
+      { src: "/products/outerwear-rack.jpg", alt: "Black jacket, packaging" },
+    ],
   },
   {
     id: "variant-s-stone",
     label: "S · Stone",
     fallbackLabel: "S",
-    images: [{ src: "/products/outerwear-rack.jpg", alt: "Stone jacket, warehouse" }],
+    images: [
+      { src: "/products/outerwear-rack.jpg", alt: "Stone jacket, warehouse" },
+      { src: "/products/field-jacket.svg", alt: "Stone jacket, flat lay" },
+      { src: "/products/quilted-jacket.jpg", alt: "Stone jacket, texture" },
+      { src: "/products/outerwear-rack.jpg", alt: "Stone jacket, modeled" },
+      { src: "/products/field-jacket.svg", alt: "Stone jacket, tag detail" },
+    ],
   },
 ];
 

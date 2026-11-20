@@ -845,7 +845,17 @@ const product = {
   brand: "Arc-Ops Apparel",
   categories: ["Apparel", "Outerwear", "Insulated Jackets"],
   imageVariants: [
-    { id: "xl-olive", label: "XL · Olive", images: [{ src: "/products/field-jacket.svg", alt: "Olive jacket" }] },
+    {
+      id: "xl-olive",
+      label: "XL · Olive",
+      images: [
+        { src: "/products/field-jacket.svg", alt: "Olive jacket, front" },
+        { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, detail" },
+        { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, full profile" },
+        { src: "/products/field-jacket.svg", alt: "Olive jacket, side" },
+        { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, lining" },
+      ],
+    },
     { id: "m-black", label: "M · Black", images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket" }] },
     { id: "s-stone", label: "S · Stone", images: [{ src: "/products/outerwear-rack.jpg", alt: "Stone jacket" }] },
   ],
