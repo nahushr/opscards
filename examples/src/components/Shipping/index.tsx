@@ -1,63 +1,14 @@
 import React, { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
-  PackageCard,
   PickupLocationCard,
   PickupLocationProductCard,
   ShipmentHeader,
   ShipmentPackagesList,
 } from "@simplishelf/opscards";
-import { samplePackage, samplePickupLocation } from "./data";
+import { samplePickupLocation } from "./data";
 
 export const shippingComponents: ComponentDoc[] = [
-  {
-    id: "package-card",
-    name: "PackageCard",
-    category: "Shipping",
-    description: "Packaging container card specifying exact box dimensions, tare weight, capacity constraints, and unit rates.",
-    tags: ["Cartons", "Dimensions", "Packaging"],
-    props: [
-      { name: "data", type: "PackageCardData", required: true, description: "Box specifications (dimensions, weight, item capacity, ECT rating)." },
-      { name: "onClick", type: "(data: PackageCardData) => void", required: false, description: "Card click handler." },
-    ],
-    code: `import React from "react";
-import { PackageCard, type PackageCardData } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const pkg: PackageCardData = {
-  id: "PKG-ECO-02",
-  name: "Heavy-Duty Recycled Shipper",
-  code: "BOX · MEDIUM · 32 ECT",
-  quantity: 50,
-  dimensions: { length: 36, width: 28, height: 18, unit: "cm" },
-  weight: 0.55,
-  weightUnit: "kg",
-  capacity: 4,
-  capacityUnit: "items",
-  price: 32.5,
-  currency: "USD",
-  featured: true,
-};
-
-export default function PackageCardExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <PackageCard
-        data={pkg}
-        onClick={(p) => alert(\`Selected package: \${p.name}\`)}
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <PackageCard
-          data={samplePackage}
-          onClick={(p) => console.log("Selected package:", p.name)}
-        />
-      </div>
-    ),
-  },
   {
     id: "pickup-location-card",
     name: "PickupLocationCard",

@@ -23,7 +23,7 @@ export function Introduction({ onExploreProducts }: IntroductionProps): JSX.Elem
           </p>
           <button type="button" className="introduction-cta" onClick={onExploreProducts}>
             <FeatureIcon name="tag" size={17} />
-            <span>Explore Product &amp; Catalog</span>
+            <span>Explore Product &amp; Packaging</span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
@@ -36,14 +36,14 @@ export function Introduction({ onExploreProducts }: IntroductionProps): JSX.Elem
           </div>
         </div>
 
-        <aside className="introduction-spotlight" aria-label="Product and Catalog module preview">
+        <aside className="introduction-spotlight" aria-label="Product and Packaging module preview">
           <div className="introduction-spotlight-header">
             <span className="introduction-spotlight-icon">
               <FeatureIcon name="tag" size={17} />
             </span>
             <div>
               <span className="introduction-spotlight-label">START HERE</span>
-              <strong>Product &amp; Catalog</strong>
+              <strong>Product &amp; Packaging</strong>
             </div>
             <span className="introduction-spotlight-count">14 CARDS</span>
           </div>

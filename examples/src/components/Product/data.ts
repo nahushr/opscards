@@ -280,4 +280,21 @@ export const sampleInventoryHub = {
   contactEmail: "elena.rostova@simplishelf.com",
 };
 
+export const samplePackage = {
+  id: "PKG-ECO-02",
+  name: "Heavy-Duty Recycled Shipper",
+  code: "BOX · MEDIUM · 32 ECT",
+  quantity: 50,
+  dimensions: { length: 36, width: 28, height: 18, unit: "cm" },
+  weight: 0.55,
+  weightUnit: "kg",
+  capacity: 4,
+  capacityUnit: "items",
+  price: 32.5,
+  currency: "USD",
+  locale: "en-US",
+  featured: true,
+};
+
+
 

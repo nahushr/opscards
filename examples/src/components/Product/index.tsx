@@ -14,6 +14,8 @@ import {
   GridProductDetailsCell,
   InventoryLocationCard,
   type InventoryLocationCardData,
+  PackageCard,
+  type PackageCardData,
   OpsText,
   type ProductSubDetailsComponentData,
   type ProductStockLocation,
@@ -26,6 +28,7 @@ import {
   sampleGridPackageDetails,
   sampleGridProductDetails,
   sampleInventoryHub,
+  samplePackage,
 } from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
@@ -948,13 +951,59 @@ export default function InventoryLocationCardExample() {
       />
     ),
   },
+  {
+    id: "package-card",
+    name: "PackageCard",
+    category: "Product",
+    description: "Packaging container card specifying exact box dimensions, tare weight, capacity constraints, and unit rates.",
+    tags: ["Cartons", "Dimensions", "Packaging", "Shipper Box"],
+    props: [
+      { name: "data", type: "PackageCardData", required: true, description: "Box specifications (dimensions, weight, item capacity, ECT rating)." },
+      { name: "onClick", type: "(data: PackageCardData) => void", required: false, description: "Card click handler with keyboard accessibility." },
+      { name: "className", type: "string", required: false, description: "Custom class applied to the card root." },
+      { name: "testId", type: "string", required: false, default: "'package-card'", description: "Test identifier." },
+    ],
+    code: `import React from "react";
+import { PackageCard, type PackageCardData } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const pkg: PackageCardData = {
+  id: "PKG-ECO-02",
+  name: "Heavy-Duty Recycled Shipper",
+  code: "BOX · MEDIUM · 32 ECT",
+  quantity: 50,
+  dimensions: { length: 36, width: 28, height: 18, unit: "cm" },
+  weight: 0.55,
+  weightUnit: "kg",
+  capacity: 4,
+  capacityUnit: "items",
+  price: 32.5,
+  currency: "USD",
+  featured: true,
+};
+
+export default function PackageCardExample() {
+  return (
+    <PackageCard
+      data={pkg}
+      onClick={(p) => alert(\`Selected package: \${p.name}\`)}
+    />
+  );
+}`,
+    render: () => (
+      <PackageCard
+        data={samplePackage}
+        onClick={(p) => console.log("Selected package:", p.name)}
+      />
+    ),
+  },
 ];
 
 export const productCategory: FeatureGroup = {
   id: "Product",
-  name: "Product & Catalog",
+  name: "Product & Packaging",
   icon: "tag",
   badge: `${productComponents.length} Cards`,
-  description: "Comprehensive product cards, line item calculators, visual image galleries, and variant managers.",
+  description: "Comprehensive product cards, line item calculators, packaging carton specs, visual image galleries, and variant managers.",
   components: productComponents,
 };
