@@ -233,6 +233,7 @@ export default function ProductItemCardExample() {
       { url: "/products/outerwear-rack.jpg", label: "Warehouse rack view" },
     ],
     product: {
+      brand: "Arcteryx Pro",
       title: "Thermal Shell Heavyweight Parka",
       color: "#17191b",
       model: "ARC-TS-089",

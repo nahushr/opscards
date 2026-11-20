@@ -4,15 +4,30 @@ import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
 import { ProductSubDetailsComponent } from "./ProductSubDetailsComponent";
 import type { RegionFormat } from "../../types";
-import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
+import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
 import { ProductImageGallery } from "./ProductImageGallery";
 
 type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
 export interface PurchaseOrderLineItemProduct extends RegionFormat {
+  brand?: string;
   title?: string;
+  descriptionHtml?: string;
+  notes?: string;
+  modificationHtml?: string;
+  certificate?: string;
+  hsCode?: string;
+  condition?: string;
+  expiryDate?: string;
+  dateOfManufacture?: string;
+  itemAvailableFrom?: string;
+  itemAvailableFromTimezone?: string;
+  itemModified?: boolean;
+  isAlcohol?: boolean;
+  isHazardous?: boolean;
   color?: string;
+  colorLabel?: string;
   model?: string;
   upc?: string;
   countryOfManufacture?: string;
@@ -25,6 +40,9 @@ export interface PurchaseOrderLineItemProduct extends RegionFormat {
   returnPolicies?: Array<{ returnPolicy?: string }>;
   returnWindowDays?: number;
   totalAvailableStock?: number | null;
+  availableQuantity?: number | null;
+  pickupLocationQuantities?: Record<number, number>;
+  pickupLocations?: PurchaseOrderLineItemPickupLocation[];
   currency?: string;
   currencyCountryCode?: string;
   amountInMinorUnits?: boolean;
@@ -34,11 +52,31 @@ export interface PurchaseOrderLineItemProduct extends RegionFormat {
   variants?: Array<PurchaseOrderLineItemVariant & { productVariantId: number }>;
 }
 
+export interface PurchaseOrderLineItemPickupLocation {
+  pickupLocation?: {
+    pickupLocationId?: number;
+    addressNickName?: string;
+  };
+  availableStock?: number;
+  packageQuantity?: number | null;
+}
+
 export interface PurchaseOrderLineItemVariant {
   productVariantId?: number;
+  descriptionHtml?: string;
+  notes?: string;
+  modificationHtml?: string;
   sku?: string;
   certificate?: string;
   hsCode?: string;
+  expiryDate?: string;
+  dateOfManufacture?: string;
+  condition?: string;
+  itemAvailableFrom?: string;
+  itemAvailableFromTimezone?: string;
+  itemModified?: boolean;
+  isAlcohol?: boolean;
+  isHazardous?: boolean;
   color?: string;
   model?: string;
   upc?: string;
@@ -51,14 +89,18 @@ export interface PurchaseOrderLineItemVariant {
   colorLabel?: string;
   availableQuantity?: number;
   price?: number;
+  currency?: string;
   discount?: number;
   isDiscountPercent?: boolean;
   images?: Record<string, string>;
+  pickupLocationQuantities?: Record<number, number>;
+  pickupLocations?: PurchaseOrderLineItemPickupLocation[];
 }
 
 export interface PurchaseOrderLineItemData extends RegionFormat {
   productId: number;
   productVariantId?: number;
+  brand?: string;
   title?: string;
   productTitle?: string;
   sku?: string;
@@ -171,6 +213,19 @@ const displayValue = (value: unknown): string | undefined => {
   return String(value);
 };
 
+const formatVariantDate = (value?: string, timeZone?: string): string | undefined => {
+  if (!value) return undefined;
+  if (Number.isNaN(new Date(value).getTime())) return value;
+  const includesTime = /T\d{2}:\d{2}/.test(value);
+  const formatted = formatOpsDateTime(
+    value,
+    "en-US",
+    includesTime ? timeZone : "UTC",
+    includesTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
+  );
+  return includesTime && timeZone ? `${formatted} · ${timeZone}` : formatted;
+};
+
 export const ProductItemCard = ({
   item,
   isExpanded = false,
@@ -236,15 +291,72 @@ export const ProductItemCard = ({
       (candidate) => candidate.productVariantId === item.productVariantId,
     );
   const colorValue = displayValue(selectedVariant?.color ?? item.product?.color);
+  const colorLabel = selectedVariant?.colorLabel ?? item.product?.colorLabel;
+  const sizeLabel = selectedVariant?.sizeLabel?.trim();
+  const variant = [sizeLabel, colorLabel].filter(Boolean).join(" / ") ||
+    (selectedVariant?.sizeLabel ?? item.variantLabel);
+  const productAvailableFrom = selectedVariant?.itemAvailableFrom ?? item.product?.itemAvailableFrom;
+  const productAvailabilityTimezone = selectedVariant?.itemAvailableFromTimezone ?? item.product?.itemAvailableFromTimezone;
+  const modifiedValue = selectedVariant?.itemModified ?? item.product?.itemModified;
+  const alcoholValue = selectedVariant?.isAlcohol ?? item.product?.isAlcohol;
+  const hazardousValue = selectedVariant?.isHazardous ?? item.product?.isHazardous;
+  const catalogCurrency = selectedVariant?.currency ?? item.product?.currency ?? currency;
+  const catalogPrice = selectedVariant?.price;
+  const catalogDiscount = selectedVariant?.discount;
+  const catalogDiscountLabel = catalogDiscount == null || catalogDiscount <= 0
+    ? undefined
+    : selectedVariant?.isDiscountPercent
+      ? `${formatOpsNumber(catalogDiscount, locale, { maximumFractionDigits: 2 })}% off`
+      : `${formatOpsCurrency(catalogDiscount, { currency: catalogCurrency, locale })} off`;
+  const locationNameById = new Map<number | undefined, string | undefined>(
+    (item.product?.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
+      location.pickupLocation?.pickupLocationId,
+      location.pickupLocation?.addressNickName,
+    ]),
+  );
+  const variantPickupLocations = selectedVariant?.pickupLocations;
+  const variantLocationQuantities = selectedVariant?.pickupLocationQuantities ?? item.product?.pickupLocationQuantities;
+  const pickupLocations = variantPickupLocations?.length
+    ? variantPickupLocations
+        .filter((location) => location.availableStock != null)
+        .map((location, index) => ({
+          name: location.pickupLocation?.addressNickName?.trim() || `Pickup location ${index + 1}`,
+          quantity: Number(location.availableStock),
+          packageQuantity: location.packageQuantity,
+        }))
+    : variantLocationQuantities && Object.keys(variantLocationQuantities).length > 0
+      ? Object.entries(variantLocationQuantities).map(([id, quantity]) => ({
+          name: locationNameById.get(Number(id))?.trim() || `Pickup location ${id}`,
+          quantity: Number(quantity),
+        }))
+      : (item.product?.pickupLocations ?? [])
+          .filter((location) => location.availableStock != null)
+          .map((location, index) => ({
+            name: location.pickupLocation?.addressNickName?.trim() || `Pickup location ${index + 1}`,
+            quantity: Number(location.availableStock),
+            packageQuantity: location.packageQuantity,
+          }));
   const productInformation = [
+    ["Variant ID", displayValue(selectedVariant?.productVariantId ?? item.productVariantId)],
+    ["Variant", displayValue(variant)],
     ["SKU", displayValue(selectedVariant?.sku ?? item.sku)],
-    ["Certificate", displayValue(selectedVariant?.certificate)],
-    ["HS code", displayValue(selectedVariant?.hsCode)],
+    ["Catalog price", catalogPrice == null ? undefined : formatOpsCurrency(catalogPrice, { currency: catalogCurrency, locale })],
+    ["Variant discount", catalogDiscountLabel],
+    ["Certificate", displayValue(selectedVariant?.certificate ?? item.product?.certificate)],
+    ["HS code", displayValue(selectedVariant?.hsCode ?? item.product?.hsCode)],
     [
       "Country",
       displayValue(
         selectedVariant?.countryOfManufacture ?? item.product?.countryOfManufacture,
       ),
+    ],
+    ["Condition", formatOpsProductCondition(selectedVariant?.condition ?? item.product?.condition)],
+    ["Date of manufacture", formatVariantDate(selectedVariant?.dateOfManufacture ?? item.product?.dateOfManufacture)],
+    ["Expiry date", formatVariantDate(selectedVariant?.expiryDate ?? item.product?.expiryDate)],
+    ["Available from", formatVariantDate(productAvailableFrom, productAvailabilityTimezone)],
+    [
+      "Available quantity",
+      displayValue(selectedVariant?.availableQuantity ?? item.product?.availableQuantity ?? item.product?.totalAvailableStock),
     ],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const dimensions = [
@@ -252,19 +364,14 @@ export const ProductItemCard = ({
     selectedVariant?.breadth ?? item.product?.breadth,
     selectedVariant?.height ?? item.product?.height,
   ];
+  const dimensionsLabel = dimensions.every((value) => value != null)
+    ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
+    : undefined;
+  const weightValue = selectedVariant?.weightKgs ?? item.product?.weightKgs;
+  const weightLabel = displayValue(weightValue) ? `${weightValue} kg` : undefined;
   const specifications = [
-    [
-      "Dimensions",
-      dimensions.every((value) => value != null)
-        ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
-        : undefined,
-    ],
-    [
-      "Weight",
-      displayValue(selectedVariant?.weightKgs ?? item.product?.weightKgs)
-        ? `${selectedVariant?.weightKgs ?? item.product?.weightKgs} kg`
-        : undefined,
-    ],
+    ["Dimensions", dimensionsLabel],
+    ["Weight", weightLabel],
     ["Color value", colorValue],
     [
       "Model / UPC",
@@ -273,15 +380,18 @@ export const ProductItemCard = ({
         .filter((value): value is string => Boolean(value))
         .join(" / ") || undefined,
     ],
+    ["Modified", modifiedValue == null ? undefined : modifiedValue ? "Yes" : "No"],
+    ["Alcohol", alcoholValue == null ? undefined : alcoholValue ? "Yes" : "No"],
+    ["Hazardous material", hazardousValue == null ? undefined : hazardousValue ? "Yes" : "No"],
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const returnPolicy =
     item.product?.returnPolicy ??
     item.product?.returnPolicies?.[item.product.returnPolicies.length - 1]?.returnPolicy ??
     "";
   const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
-  const variant = selectedVariant?.sizeLabel ?? item.variantLabel;
   const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
   const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? `Product #${item.productId}`;
+  const brand = item.product?.brand || item.brand;
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
     totalAvailableStock != null && totalAvailableStock >= 1
@@ -408,10 +518,47 @@ export const ProductItemCard = ({
             )}
           </div>
           <div className="ops-line-item__identity">
+            {Boolean(brand) && (
+              <OpsText kind="body" component="p" className="ops-line-item__brand">
+                {brand}
+              </OpsText>
+            )}
             <OpsText kind="heading" component="h3">{productTitle}</OpsText>
-            {variant && (
+            {(sizeLabel || colorLabel) ? (
               <div className="ops-line-item__variant">
-                <OpsText kind="inherit" component="span">Size/variant: {variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</OpsText>
+                {sizeLabel && <OpsText kind="inherit" component="span">{sizeLabel}</OpsText>}
+                {sizeLabel && colorLabel && (
+                  <span className="ops-line-item__variant-separator" aria-hidden="true">
+                    {" · "}
+                  </span>
+                )}
+                {colorLabel && (
+                  <span className="ops-line-item__variant-color">
+                    {(selectedVariant?.color ?? item.product?.color) && (
+                      <span
+                        className="ops-line-item__variant-dot"
+                        style={{ backgroundColor: selectedVariant?.color ?? item.product?.color }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <OpsText kind="inherit" component="span">{colorLabel}</OpsText>
+                  </span>
+                )}
+              </div>
+            ) : variant ? (
+              <div className="ops-line-item__variant">
+                <OpsText kind="inherit" component="span">{variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</OpsText>
+              </div>
+            ) : null}
+            {(dimensionsLabel || weightLabel) && (
+              <div className="ops-line-item__specs">
+                {dimensionsLabel && <OpsText kind="inherit" component="span">{dimensionsLabel}</OpsText>}
+                {dimensionsLabel && weightLabel && (
+                  <span className="ops-line-item__specs-separator" aria-hidden="true">
+                    {" · "}
+                  </span>
+                )}
+                {weightLabel && <OpsText kind="inherit" component="span">{weightLabel}</OpsText>}
               </div>
             )}
             <div className="ops-line-item__badges">
@@ -573,6 +720,17 @@ export const ProductItemCard = ({
                       productInformation,
                       specifications,
                       colorValue,
+                      pricing: catalogPrice != null || catalogDiscount != null ? {
+                        listPrice: catalogPrice,
+                        discount: catalogDiscount,
+                        isDiscountPercent: selectedVariant?.isDiscountPercent,
+                        currency: catalogCurrency,
+                        locale,
+                      } : undefined,
+                      descriptionHtml: selectedVariant?.descriptionHtml ?? item.product?.descriptionHtml,
+                      notes: selectedVariant?.notes ?? item.product?.notes,
+                      modificationHtml: selectedVariant?.modificationHtml ?? item.product?.modificationHtml,
+                      pickupLocations,
                       warrantyInformation: item.product?.warrantyInformation,
                       returnPolicy,
                       returnWindowDays: item.product?.returnWindowDays,

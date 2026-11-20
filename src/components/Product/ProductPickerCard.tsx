@@ -10,6 +10,7 @@ import {
 import type { CurrencyNumberInputProps } from "../Primitives";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
 import { ProductImageGallery } from "./ProductImageGallery";
+import { GridChip } from "../Grid/GridChip";
 
 type ProductPickerCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
@@ -44,6 +45,8 @@ export interface ProductPickerProduct extends RegionFormat {
   sku?: string;
   brand?: string;
   condition?: string;
+  colorLabel?: string;
+  color?: string;
   price?: number;
   discount?: number;
   isDiscountPercent?: boolean;
@@ -118,29 +121,9 @@ const getVariantStock = (variant: ProductPickerVariant): number | null => {
   return null;
 };
 
-const getVariantSizingLabel = (variant: ProductPickerVariant): string =>
-  variant.sizeLabel?.trim() || `Variant ${variant.productVariantId}`;
-
-const getDimensions = (
-  length?: number,
-  breadth?: number,
-  height?: number,
-): string | undefined => {
-  if (length == null || breadth == null || height == null) return undefined;
-  return `${length} × ${breadth} × ${height} cm`;
-};
-
-const getConditionLabel = (condition?: string): string | undefined => {
-  if (!condition) return undefined;
-  switch (condition.toUpperCase()) {
-    case "NEW": return "New";
-    case "LIKE_NEW": return "Like New";
-    case "REFURBISHED": return "Refurbished";
-    case "USED": return "Used";
-    case "FOR_PARTS": return "For Parts";
-    default:
-      return condition.charAt(0).toUpperCase() + condition.slice(1).toLowerCase().replace(/_/g, " ");
-  }
+const getVariantSizingLabel = (variant: ProductPickerVariant): string => {
+  const label = [variant.sizeLabel?.trim(), variant.colorLabel?.trim()].filter(Boolean).join(" · ");
+  return label || `Variant ${variant.productVariantId}`;
 };
 
 const getDiscountedPrice = (price: number, discount?: number, isPercent?: boolean): number => {
@@ -234,12 +217,19 @@ export const ProductPickerCard = ({
       }, ...(suppliedCurrencyOptions ?? []).filter((option) => option.value !== currency)]
     : suppliedCurrencyOptions;
   const model = selectedVariant.model ?? product.model;
-  const weight = selectedVariant.weightKgs ?? product.weightKgs;
-  const dimensions = getDimensions(
+  const colorLabel = selectedVariant.colorLabel ?? product.colorLabel;
+  const color = selectedVariant.color ?? product.color;
+  const sizeLabel = selectedVariant.sizeLabel?.trim();
+  const dimensions = [
     selectedVariant.length ?? product.length,
     selectedVariant.breadth ?? product.breadth,
     selectedVariant.height ?? product.height,
-  );
+  ];
+  const dimensionsLabel = dimensions.every((value) => value != null)
+    ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
+    : undefined;
+  const weightValue = selectedVariant.weightKgs ?? product.weightKgs;
+  const weightLabel = weightValue != null ? `${weightValue} kg` : undefined;
   const availability = outOfStock
     ? "Out of stock"
     : maxQuantity == null
@@ -248,12 +238,9 @@ export const ProductPickerCard = ({
   const leftMetadata = [
     { label: "SKU", value: selectedVariant.sku || product.sku || String(product.productId), className: "ops-po-product-card__meta-item--sku" },
     ...(model ? [{ label: "Model", value: model, className: "" }] : []),
-    ...(dimensions ? [{ label: "Dimensions", value: dimensions, className: "" }] : []),
   ];
   const rightMetadata = [
     { label: "Availability", value: availability, className: `ops-po-product-card__meta-item--availability${outOfStock ? " is-empty" : ""}` },
-    ...(weight != null ? [{ label: "Weight", value: `${weight} kg`, className: "" }] : []),
-    ...(getConditionLabel(product.condition) ? [{ label: "Condition", value: getConditionLabel(product.condition)!, className: "" }] : []),
   ];
   const images = getVariantImages(selectedVariant, product.images);
   const selectedVariantLabel = getVariantSizingLabel(selectedVariant);
@@ -268,6 +255,11 @@ export const ProductPickerCard = ({
     amountInMinorUnits: selectedVariant.amountInMinorUnits ?? product.amountInMinorUnits,
     minorUnits: selectedVariant.minorUnits ?? product.minorUnits,
   });
+  const discountLabel = discount == null || discount <= 0
+    ? undefined
+    : discountIsPercent
+      ? `${formatOpsNumber(discount, locale, { maximumFractionDigits: 2 })}% off`
+      : `${formatCurrency(discount)} off`;
 
   const handleVariantChange = (event: { target: { value: unknown } }): void => {
     const nextVariant = variants.find(
@@ -339,14 +331,53 @@ export const ProductPickerCard = ({
             )}
           </div>
           <div className="ops-po-product-card__intro">
-            <OpsText kind="body" component="p" className="ops-po-product-card__brand">{product.brand || "Product"}</OpsText>
+            {Boolean(product.brand) && (
+              <OpsText kind="body" component="p" className="ops-po-product-card__brand">{product.brand}</OpsText>
+            )}
             <div className="ops-po-product-card__heading">
               <OpsText kind="heading" component="h3" title={product.title}>{product.title}</OpsText>
             </div>
+            {(sizeLabel || colorLabel) && (
+              <div className="ops-po-product-card__variant-summary">
+                {sizeLabel && <OpsText kind="secondary" component="span">{sizeLabel}</OpsText>}
+                {sizeLabel && colorLabel && (
+                  <span className="ops-po-product-card__variant-separator" aria-hidden="true">
+                    {" · "}
+                  </span>
+                )}
+                {colorLabel && (
+                  <span className="ops-po-product-card__variant-color">
+                    {color && <span className="ops-po-product-card__variant-dot" style={{ backgroundColor: color }} aria-hidden="true" />}
+                    <OpsText kind="secondary" component="span">{colorLabel}</OpsText>
+                  </span>
+                )}
+              </div>
+            )}
+            {(dimensionsLabel || weightLabel) && (
+              <div className="ops-po-product-card__variant-specs">
+                {dimensionsLabel && <OpsText kind="secondary" component="span">{dimensionsLabel}</OpsText>}
+                {dimensionsLabel && weightLabel && (
+                  <span className="ops-po-product-card__specs-separator" aria-hidden="true">
+                    {" · "}
+                  </span>
+                )}
+                {weightLabel && <OpsText kind="secondary" component="span">{weightLabel}</OpsText>}
+              </div>
+            )}
             <div className="ops-po-product-card__prices" aria-label="Product price">
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</OpsText>
               {savings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
-              {savings > 0 && <OpsText kind="inherit" component="span" className="ops-po-product-card__saving">−{formatCurrency(savings)} / unit</OpsText>}
+              {savings > 0 && discountLabel && (
+                <GridChip
+                  label={discountLabel}
+                  color="#be123c"
+                  variant="outlined"
+                  size="small"
+                  testId={`product-picker-${product.productId}-${selectedVariant.productVariantId}-discount`}
+                  title={discountLabel}
+                  aria-label={`Discount: ${discountLabel}`}
+                />
+              )}
             </div>
           </div>
         </header>

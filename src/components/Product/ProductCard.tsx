@@ -10,6 +10,7 @@ import type {
 import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
 import { ProductImageGallery } from "./ProductImageGallery";
+import { GridChip } from "../Grid/GridChip";
 
 interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data"> {
   /** Called after the favorite button changes state on any card. */
@@ -304,7 +305,7 @@ function ProductCardItem({
     : undefined;
   const discountPercent = selectedVariant?.discountPercent ?? data.discountPercent ?? computedDiscount;
   const discountLabel = discountPercent != null && discountPercent > 0
-    ? `${Math.round(discountPercent)}% OFF`
+    ? `${Math.round(discountPercent)}% off`
     : undefined;
   const colorOptions = variants.reduce<Array<{ key: string; label: string; color?: string }>>((options, variant) => {
     const key = getVariantColorKey(variant);
@@ -476,7 +477,17 @@ function ProductCardItem({
         <div className="ops-product-card__footer">
           <div className="ops-product-card__attributes">
             {data.condition && <Pill>{data.condition}</Pill>}
-            {discountLabel && <Pill tone="amber">{discountLabel}</Pill>}
+            {discountLabel && (
+              <GridChip
+                label={discountLabel}
+                color="#be123c"
+                variant="outlined"
+                size="small"
+                testId={`product-card-${data.id ?? "item"}-discount`}
+                title={discountLabel}
+                aria-label={`Discount: ${discountLabel}`}
+              />
+            )}
             {onRemoveFromCart && (
               <OpsPressable
                 type="button"
