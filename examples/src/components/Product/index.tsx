@@ -14,6 +14,8 @@ import {
   GridProductDetailsCell,
   InventoryLocationCard,
   type InventoryLocationCardData,
+  PickupLocationCard,
+  type PickupLocationCardData,
   PackageCard,
   type PackageCardData,
   OpsText,
@@ -29,6 +31,7 @@ import {
   sampleGridProductDetails,
   sampleInventoryHub,
   samplePackage,
+  samplePickupLocation,
 } from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
@@ -1007,6 +1010,48 @@ export default function PackageCardExample() {
         data={samplePackage}
         onClick={(p) => console.log("Selected package:", p.name)}
       />
+    ),
+  },
+  {
+    id: "pickup-location-card",
+    name: "PickupLocationCard",
+    category: "Product",
+    description: "Storefront and B2B customer depot pickup point selector with business hours and address.",
+    tags: ["BOPIS", "Curbside", "Depots"],
+    props: [
+      { name: "location", type: "any", required: true, description: "Depot address, working hours, and phone contact." },
+      { name: "onSelect", type: "() => void", required: false, description: "Selection toggle callback." },
+    ],
+    code: `import React from "react";
+import { PickupLocationCard } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const location = {
+  id: "pickup-chi-01",
+  name: "Chicago Central Hub",
+  address: "1400 Logistics Way, Joliet, IL 60431",
+  hours: "Mon - Fri: 8:00 AM - 6:00 PM",
+  phone: "+1 (312) 555-0199",
+  isDefault: true,
+};
+
+export default function PickupLocationCardExample() {
+  return (
+    <div style={{ maxWidth: 440 }}>
+      <PickupLocationCard
+        location={location}
+        onSelect={() => alert("Location selected")}
+      />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ maxWidth: 440 }}>
+        <PickupLocationCard
+          location={samplePickupLocation}
+          onSelect={() => alert("Location selected")}
+        />
+      </div>
     ),
   },
 ];

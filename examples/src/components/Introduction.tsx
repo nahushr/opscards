@@ -1,4 +1,5 @@
 import { FeatureIcon } from "./FeatureIcon";
+import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "../data";
 
 interface IntroductionProps {
   onExploreProducts: () => void;
@@ -30,9 +31,9 @@ export function Introduction({ onExploreProducts }: IntroductionProps): JSX.Elem
             </svg>
           </button>
           <div className="introduction-meta">
-            <span>94 components</span>
+            <span>{TOTAL_CARDS_COUNT} components</span>
             <span className="introduction-meta-divider" aria-hidden="true">/</span>
-            <span>14 feature modules</span>
+            <span>{FEATURE_GROUPS.length} feature modules</span>
           </div>
         </div>
 

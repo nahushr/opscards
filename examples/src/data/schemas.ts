@@ -329,6 +329,19 @@ export interface ProductCardData {
   },
 
   // Order and billing cards
+  ShipmentPackagesList: {
+    name: "ShipmentPackagesData",
+    description: "Container list card itemizing boxes, parcels, weights, and items in a delivery shipment.",
+    typescriptInterface: `export interface ShipmentPackagesData {
+  shipmentId: string;
+  packages: Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>;
+}`,
+    fields: [
+      { name: "shipmentId", type: "string", required: true, description: "Parent shipment ID." },
+      { name: "packages", type: "Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>", required: true, description: "List of packed parcels in shipment." },
+    ],
+  },
+
   StorefrontSavedPaymentMethodCard: {
     name: "StorefrontSavedPaymentMethodCardData",
     description: "Tokenized saved payment method metadata and its optional international billing contact details.",
@@ -371,7 +384,7 @@ export interface StorefrontSavedPaymentMethodCardData {
     ],
   },
 
-  // Shipping Feature
+  // Product & Packaging Feature
   InventoryLocationCard: {
     name: "InventoryLocationCardData",
     description: "Warehouse facility stock summary card displaying available on-hand stock, reorder thresholds, and manager contact.",
@@ -455,19 +468,6 @@ export interface StorefrontSavedPaymentMethodCardData {
       { name: "hours", type: "string", required: false, description: "Operating hours string." },
       { name: "contactPhone", type: "string", required: false, description: "Contact telephone." },
       { name: "status", type: "string", required: false, description: "Availability status." },
-    ],
-  },
-
-  ShipmentPackagesList: {
-    name: "ShipmentPackagesData",
-    description: "Container list card itemizing boxes, parcels, weights, and items in a delivery shipment.",
-    typescriptInterface: `export interface ShipmentPackagesData {
-  shipmentId: string;
-  packages: Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>;
-}`,
-    fields: [
-      { name: "shipmentId", type: "string", required: true, description: "Parent shipment ID." },
-      { name: "packages", type: "Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>", required: true, description: "List of packed parcels in shipment." },
     ],
   },
 

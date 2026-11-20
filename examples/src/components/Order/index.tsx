@@ -17,6 +17,7 @@ import {
   OrderSummaryCard,
   passesLuhn,
   FulfillmentShipmentCard,
+  ShipmentPackagesList,
   StorefrontOrderSummary,
   StorefrontPressable,
   responsiveMetrics,
@@ -248,6 +249,51 @@ export default function GridPurchaseOrderCellExample() {
     render: () => (
       <div style={{ width: "min(100%, 480px)" }}>
         <GridPurchaseOrderCell data={sampleGridPurchaseOrder} card />
+      </div>
+    ),
+  },
+  {
+    id: "shipment-packages-list",
+    name: "ShipmentPackagesList",
+    category: "Order",
+    description: "Expanded package parcel list displaying box numbers, individual weight tags, and assigned items.",
+    tags: ["Parcels", "Packing List", "Logistics", "Fulfillment"],
+    props: [
+      { name: "shipment", type: "any", required: true, description: "Shipment with nested package cartons and items." },
+      { name: "formatCost", type: "(val: number) => string", required: false, description: "Custom currency formatter." },
+    ],
+    code: `import React from "react";
+import { ShipmentPackagesList } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const shipment = {
+  id: "SHIP-01",
+  currency: "USD",
+  packages: [
+    { id: 1, packageNumber: "BOX 1 / 2", weight: "18.5 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
+    { id: 2, packageNumber: "BOX 2 / 2", weight: "16.8 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
+  ],
+};
+
+export default function ShipmentPackagesListExample() {
+  return (
+    <div style={{ maxWidth: 540 }}>
+      <ShipmentPackagesList shipment={shipment as any} />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ maxWidth: 540 }}>
+        <ShipmentPackagesList
+          shipment={{
+            id: "SHIP-01",
+            currency: "USD",
+            packages: [
+              { id: 1, packageNumber: "BOX 1 / 2", weight: "18.5 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
+              { id: 2, packageNumber: "BOX 2 / 2", weight: "16.8 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
+            ],
+          } as any}
+        />
       </div>
     ),
   },

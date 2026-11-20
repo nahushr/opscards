@@ -308,5 +308,14 @@ export const samplePackage = {
   totalPackages: 50,
 };
 
+export const samplePickupLocation = {
+  id: "pickup-chi-01",
+  name: "Chicago Central Hub",
+  address: "1400 Logistics Way, Joliet, IL 60431",
+  hours: "Mon - Fri: 8:00 AM - 6:00 PM",
+  phone: "+1 (312) 555-0199",
+  isDefault: true,
+};
+
 
 

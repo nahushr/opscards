@@ -4,7 +4,6 @@ import "@simplishelf/polyform/style.css";
 // Functional Feature Modules
 export * from "./components/Product";
 export * from "./components/Order";
-export * from "./components/Shipping";
 export * from "./components/Customer";
 export * from "./components/User";
 export * from "./components/Metrics";
