@@ -856,7 +856,6 @@ export default function GridProductDetailsCellExample() {
 }`,
     render: () => (
       <div style={{ width: "min(100%, 820px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
-        <OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Product details · card supplied by the example</OpsText>
         <GridProductDetailsCell data={sampleGridProductDetails} />
       </div>
     ),
