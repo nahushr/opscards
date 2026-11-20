@@ -6,7 +6,6 @@ import ViewInArOutlinedIcon from "@mui/icons-material/ViewInArOutlined";
 import NorthEastOutlinedIcon from "@mui/icons-material/NorthEastOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { OpsText } from "../Primitives/typography";
-import { GridChip } from "../Grid/GridChip";
 import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
 import { ProductStockLocationList, type ProductStockLocation } from "./ProductStockLocationList";
 import { ProductImageGallery } from "./ProductImageGallery";
@@ -238,20 +237,15 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
       onKeyDown={isClickable ? handleKeyDown : undefined}
       onPointerEnter={onHoverHandler ? () => onHoverHandler(cardData) : undefined}
     >
-      {/* Topline: Package icon tile + Featured Pill + Action Arrow */}
+      {/* Topline: Package icon tile + Title + Action Arrow */}
       <div className="ops-package-card__topline ops-card__topline">
         <div className="ops-package-card__topline-left">
           <div className="ops-package-card__icon-tile ops-icon-tile ops-icon-tile--lavender" aria-hidden="true">
             <Inventory2OutlinedIcon sx={{ fontSize: 20 }} />
           </div>
-          {cardData.featured && (
-            <GridChip
-              label="MOST USED"
-              color="#7c3aed"
-              dot
-              testId={`${testId}-featured`}
-            />
-          )}
+          <OpsText kind="heading" component="h3" className="ops-package-card__title">
+            {cardData.name}
+          </OpsText>
         </div>
         {isClickable && (
           <span className="ops-package-card__arrow ops-card__arrow" aria-hidden="true">
@@ -260,12 +254,24 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
         )}
       </div>
 
-      {/* Heading: Name + Price */}
-      <div className="ops-package-card__heading">
-        <div className="ops-package-card__heading-main">
-          <OpsText kind="heading" component="h3" className="ops-package-card__title">
-            {cardData.name}
-          </OpsText>
+      {/* Package Image Gallery, Dimensions & Price */}
+      <div className="ops-package-card__diagram" data-test-id={`${testId}-diagram`}>
+        <div className="ops-package-card__diagram-left">
+          <ProductImageGallery
+            images={packageImages}
+            title={cardData.name}
+            displayMode="thumbnail"
+            size={68}
+            showImageLabels={false}
+            className="ops-package-card__gallery-thumb"
+            testId={`${testId}-gallery`}
+          />
+          {dimensions && (
+            <span className="ops-package-card__dimensions">
+              {dimensions.length} × {dimensions.width} × {dimensions.height}{" "}
+              <small>{dimensions.unit ?? "cm"}</small>
+            </span>
+          )}
         </div>
         {price && (
           <div className="ops-package-card__price">
@@ -274,25 +280,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             </OpsText>
             <span className="ops-package-card__price-label">per pack</span>
           </div>
-        )}
-      </div>
-
-      {/* Package Image Gallery & Dimensions */}
-      <div className="ops-package-card__diagram" data-test-id={`${testId}-diagram`}>
-        <ProductImageGallery
-          images={packageImages}
-          title={cardData.name}
-          displayMode="thumbnail"
-          size={76}
-          showImageLabels={false}
-          className="ops-package-card__gallery-thumb"
-          testId={`${testId}-gallery`}
-        />
-        {dimensions && (
-          <span className="ops-package-card__dimensions">
-            {dimensions.length} × {dimensions.width} × {dimensions.height}{" "}
-            <small>{dimensions.unit ?? "cm"}</small>
-          </span>
         )}
       </div>
 
