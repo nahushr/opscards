@@ -13,3 +13,13 @@ export {
   type GridProductItemCellProps,
   type GridProductItemData,
 } from "../Grid/GridProductItemCell";
+export {
+  GridPackageDetailsCell,
+  type GridPackageDetailsCellProps,
+  type GridPackageDimensions,
+} from "../Grid/GridPackageDetailsCell";
+export {
+  GridProductDetailsCell,
+  type GridProductDetailsCellProps,
+  type GridProductDetailsData,
+} from "../Grid/GridProductDetailsCell";

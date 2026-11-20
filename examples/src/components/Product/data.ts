@@ -218,3 +218,44 @@ export const sampleStorefrontProduct = {
   ],
 };
 
+export const sampleGridPackageDetails = {
+  title: "Heavy-Duty Insulated Shipper · PKG-2048",
+  type: "Fragile",
+  typeColor: "#e11d48",
+  typeVariant: "solid" as const,
+  images: [
+    { src: "/products/packing-kit.svg", alt: "Insulated shipping box" },
+  ],
+  dimensions: { length: 67, width: 19, height: 52, unit: "cm" },
+};
+
+export const sampleGridProductVariants = [
+  {
+    id: "variant-xl-olive",
+    label: "XL · Olive",
+    fallbackLabel: "O",
+    images: [{ src: "/products/field-jacket.svg", alt: "Olive jacket, front" }],
+  },
+  {
+    id: "variant-m-black",
+    label: "M · Black",
+    fallbackLabel: "B",
+    images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket, detail" }],
+  },
+  {
+    id: "variant-s-stone",
+    label: "S · Stone",
+    fallbackLabel: "S",
+    images: [{ src: "/products/outerwear-rack.jpg", alt: "Stone jacket, warehouse" }],
+  },
+];
+
+export const sampleGridProductDetails = {
+  productId: 2048,
+  title: "Thermal Shell Heavyweight Parka",
+  brand: "Arc-Ops Apparel",
+  categories: ["Apparel", "Outerwear", "Insulated Jackets"],
+  images: sampleGridProductVariants[0].images,
+  imageVariants: sampleGridProductVariants,
+};
+

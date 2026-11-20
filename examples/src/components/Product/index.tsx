@@ -10,11 +10,20 @@ import {
   ProductVariantGridDetails,
   StorefrontFavouriteProductCard,
   StorefrontPressable,
+  GridPackageDetailsCell,
+  GridProductDetailsCell,
   OpsText,
   type ProductSubDetailsComponentData,
   type ProductStockLocation,
 } from "@simplishelf/opscards";
-import { sampleProductData, sampleProductCards, sampleLineItem, sampleStorefrontProduct } from "./data";
+import {
+  sampleProductData,
+  sampleProductCards,
+  sampleLineItem,
+  sampleStorefrontProduct,
+  sampleGridPackageDetails,
+  sampleGridProductDetails,
+} from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
   typeof window === "undefined" ? path : new URL(path, window.location.origin).toString();
@@ -800,14 +809,97 @@ export default function InventoryByLocationExample() {
       </div>
     ),
   },
+  {
+    id: "grid-product-details-cell",
+    name: "GridProductDetailsCell",
+    category: "Product",
+    description: "Cardless product identity cell for a product image, title, category chips, and brand; the shared image modal opens on the selected variant tab.",
+    tags: ["Products", "Catalog", "Variants", "Images", "Grid Cells"],
+    props: [
+      { name: "data", type: "GridProductDetailsData", required: true, description: "Product title, brand, categories, main images, and optional image sets for each variant." },
+      { name: "imageSize", type: "number", required: false, default: "72", description: "Square thumbnail size in pixels." },
+      { name: "categoryColor", type: "string", required: false, default: "#64748b", description: "Color used by category chips." },
+      { name: "brandColor", type: "string", required: false, default: "#18815b", description: "Color used by the brand chip." },
+      { name: "showImage / showTitle / showCategories / showBrand", type: "boolean", required: false, default: "true", description: "Toggle each product detail field." },
+    ],
+    code: `import React from "react";
+import { GridProductDetailsCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
 
+const product = {
+  productId: 2048,
+  title: "Thermal Shell Heavyweight Parka",
+  brand: "Arc-Ops Apparel",
+  categories: ["Apparel", "Outerwear", "Insulated Jackets"],
+  imageVariants: [
+    { id: "xl-olive", label: "XL · Olive", images: [{ src: "/products/field-jacket.svg", alt: "Olive jacket" }] },
+    { id: "m-black", label: "M · Black", images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket" }] },
+    { id: "s-stone", label: "S · Stone", images: [{ src: "/products/outerwear-rack.jpg", alt: "Stone jacket" }] },
+  ],
+};
+
+export default function GridProductDetailsCellExample() {
+  return <GridProductDetailsCell data={product} />;
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 820px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+        <OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Product details · card supplied by the example</OpsText>
+        <GridProductDetailsCell data={sampleGridProductDetails} />
+      </div>
+    ),
+  },
+  {
+    id: "grid-package-details-cell",
+    name: "GridPackageDetailsCell",
+    category: "Product",
+    description: "Compact package identity renderer with the shared clickable image gallery, customizable type chip, and dimensions. It intentionally has no card wrapper.",
+    tags: ["Packages", "Images", "Dimensions", "Grid Cells"],
+    props: [
+      { name: "title", type: "string", required: false, description: "Package title displayed beside the image." },
+      { name: "images", type: "ProductGalleryImageSource", required: false, description: "Optional image list or named image map; clicking the thumbnail opens the shared OpsCards gallery modal." },
+      { name: "type", type: "string", required: false, description: "Package type shown in the built-in GridChip." },
+      { name: "typeChip", type: "ReactNode", required: false, description: "Optional custom chip that replaces the built-in package type chip." },
+      { name: "typeColor", type: "string", required: false, description: "Custom chip color." },
+      { name: "typeTone", type: "GridChipTone", required: false, description: "Built-in chip tone when no custom color is supplied." },
+      { name: "typeVariant", type: "'soft' | 'outlined' | 'solid'", required: false, description: "Built-in chip surface style." },
+      { name: "dimensions", type: "GridPackageDimensions | string", required: false, description: "Dimension values or preformatted dimension text." },
+      { name: "dimensionUnit", type: "string", required: false, default: "'cm'", description: "Fallback unit for the dimensions object." },
+      { name: "dimensionLabel", type: "string", required: false, default: "'Dims'", description: "Label displayed before the dimension values." },
+      { name: "imageSize", type: "number", required: false, default: "72", description: "Thumbnail width and height in pixels." },
+      { name: "showImage", type: "boolean", required: false, default: "true", description: "Shows or hides the image gallery thumbnail." },
+      { name: "showTitle", type: "boolean", required: false, default: "true", description: "Shows or hides the package title." },
+      { name: "showType", type: "boolean", required: false, default: "true", description: "Shows or hides the package type chip." },
+      { name: "showDimensions", type: "boolean", required: false, default: "true", description: "Shows or hides the dimensions row." },
+    ],
+    code: `import React from "react";
+import { GridPackageDetailsCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function GridPackageDetailsCellExample() {
+  return <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+    <GridPackageDetailsCell
+      title="Heavy-Duty Insulated Shipper · PKG-2048"
+      images={[{ src: "/products/packing-kit.svg", alt: "Insulated shipping box" }]}
+      type="Fragile"
+      typeColor="#e11d48"
+      typeVariant="solid"
+      dimensions={{ length: 67, width: 19, height: 52, unit: "cm" }}
+    />
+  </div>;
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+        <GridPackageDetailsCell {...sampleGridPackageDetails} />
+      </div>
+    ),
+  },
 ];
 
 export const productCategory: FeatureGroup = {
   id: "Product",
   name: "Product & Catalog",
   icon: "tag",
-  badge: "12 Cards",
+  badge: `${productComponents.length} Cards`,
   description: "Comprehensive product cards, line item calculators, visual image galleries, and variant managers.",
   components: productComponents,
 };
