@@ -425,3 +425,11 @@ export const sampleSavedCards: ExampleSavedPaymentMethod[] = [
 ];
 
 export const sampleSavedCard = sampleSavedCards[0];
+
+export const sampleGridPurchaseOrder = {
+  purchaseOrderNumber: "210001",
+  vendor: "Northstar Retail Supply",
+  status: "Pending approval",
+  priority: "High",
+  expectedDelivery: "31 Oct 2026, 3:28 AM",
+};

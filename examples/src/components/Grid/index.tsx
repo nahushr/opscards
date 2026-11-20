@@ -3,7 +3,6 @@ import {
   GridChip,
   GridActionsCell,
   GridDataCell,
-  GridPurchaseOrderCell,
   GridShippingAddressCell,
   GridAssignedCreatedByCell,
   GridResourceChipsCell,
@@ -340,33 +339,6 @@ export default function MetricListExample() {
         <GridMetricList metrics={gridMetricExamples} />
       </div>
     ),
-  },
-  {
-    id: "grid-purchase-order-cell",
-    name: "GridPurchaseOrderCell",
-    category: "Grid",
-    description: "Purchase-order identity cell with status and priority chips, vendor, and expected delivery details.",
-    tags: ["Purchase Orders", "Grid Cells", "Status", "Priority"],
-    props: [
-      { name: "data / value", type: "GridPurchaseOrderCellData / unknown", required: true, description: "Order number, vendor, status, priority, and expected delivery." },
-      { name: "labels", type: "GridPurchaseOrderCellLabels", required: false, description: "Override the heading and vendor/delivery labels." },
-    ],
-    code: `import React from "react";
-import { GridPurchaseOrderCell, OpsText } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const purchaseOrder = {
-  purchaseOrderNumber: "210001", vendor: "Northstar Retail Supply",
-  status: "Pending approval", priority: "High", expectedDelivery: "31 Oct 2026, 3:28 AM",
-};
-
-export default function GridPurchaseOrderCellExample() {
-  return <div style={{ padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" }}>
-    <OpsText kind="overline" component="div">Purchase order · card supplied by the example</OpsText>
-    <GridPurchaseOrderCell data={purchaseOrder} labels={{ heading: "Purchase order" }} />
-  </div>;
-}`,
-    render: () => <div style={{ width: "min(100%, 440px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}><OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Purchase order · card supplied by the example</OpsText><GridPurchaseOrderCell data={sampleGridPurchaseOrder} /></div>,
   },
   {
     id: "grid-shipping-address-cell",

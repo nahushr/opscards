@@ -2441,6 +2441,22 @@ button.copyButton:hover {
   padding: 4px 0;
 }
 
+.gridPurchaseOrderCellCard {
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #e2ebe4;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 12px;
+
+  &:hover {
+    border-color: #cbdad0;
+    box-shadow: 0 4px 14px rgba(28, 56, 38, 0.07);
+  }
+}
+
 .gridPurchaseOrderHeader,
 .gridPurchaseOrderTitleRow,
 .gridPurchaseOrderMetaItem {

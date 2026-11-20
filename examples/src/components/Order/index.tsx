@@ -21,11 +21,12 @@ import {
   StorefrontPressable,
   responsiveMetrics,
   StorefrontSavedPaymentMethodCard,
+  GridPurchaseOrderCell,
   OpsModal,
   OpsModalActions,
   OpsModalContent,
 } from "@simplishelf/opscards";
-import { sampleOrderLines, sampleShipmentPlans, sampleSavedCards } from "./data";
+import { sampleOrderLines, sampleShipmentPlans, sampleSavedCards, sampleGridPurchaseOrder } from "./data";
 
 export const orderComponents: ComponentDoc[] = [
   {
@@ -217,6 +218,36 @@ export default function StorefrontOrderSummaryExample() {
             </StorefrontPressable>
           }
         />
+      </div>
+    ),
+  },
+  {
+    id: "grid-purchase-order-cell",
+    name: "GridPurchaseOrderCell",
+    category: "Order",
+    description: "Purchase-order card or grid cell with order number, vendor, status chip, priority chip, and expected delivery date. Set card={true} to include an OpsCards card surface.",
+    tags: ["Purchase Orders", "Vendor", "Delivery", "Status", "Priority", "Card", "Grid Cells"],
+    props: [
+      { name: "data", type: "GridPurchaseOrderCellData", required: true, description: "Order number, vendor, status, priority, and expected delivery." },
+      { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "labels", type: "GridPurchaseOrderCellLabels", required: false, description: "Override the heading and vendor/delivery labels." },
+    ],
+    code: `import React from "react";
+import { GridPurchaseOrderCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const purchaseOrder = ${JSON.stringify(sampleGridPurchaseOrder, null, 2)};
+
+export default function GridPurchaseOrderCellExample() {
+  return (
+    <div style={{ width: "min(100%, 480px)" }}>
+      <GridPurchaseOrderCell data={purchaseOrder} card />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 480px)" }}>
+        <GridPurchaseOrderCell data={sampleGridPurchaseOrder} card />
       </div>
     ),
   },
@@ -568,7 +599,7 @@ export const orderCategory: FeatureGroup = {
   id: "Order",
   name: "Order & Fulfillment",
   icon: "order",
-  badge: "4 Cards",
+  badge: `${orderComponents.length + paymentMethodComponents.length} Cards`,
   description: "Order summaries, shipment fulfillment, storefront checkout, and saved payment methods with billing details.",
   components: [...orderComponents, ...paymentMethodComponents],
 };
