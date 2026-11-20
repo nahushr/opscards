@@ -28,7 +28,12 @@ export interface CustomShipmentAllocationRequest {
   shipmentId: string | number;
   pickupLocation: CustomAllocationPickupLocation;
   products: CustomAllocationProduct[];
-  packages: Array<{ packageOption: CustomAllocationPackageOption; quantityUsed: number; unitsPerBox?: number }>;
+  packages: Array<{
+    packageOption: CustomAllocationPackageOption;
+    quantityUsed: number;
+    unitsPerBox?: number;
+    totalPackedUnits?: number;
+  }>;
   totalQuantity: number;
   totalWeightKgs: number;
 }
@@ -44,6 +49,12 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   initialPickupLocationId?: number;
   initialSelectedLocationIds?: number[];
   initialSelectedProductId?: number;
+}
+
+interface PackageAllocationState {
+  enabled: boolean;
+  boxCount: number;
+  unitsPerBox: number;
 }
 
 const money = (amount: number, currency: string): string => new Intl.NumberFormat(undefined, {
@@ -94,7 +105,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     return pickupLocations[0] ? [pickupLocations[0].pickupLocationId] : [];
   });
 
-  // Per-location allocated quantities: locationId -> quantity
+  // Per-location allocated product quantity: locationId -> quantity
   const [locationQuantities, setLocationQuantities] = useState<Record<number, number>>(() => {
     const initial: Record<number, number> = {};
     for (const loc of pickupLocations) {
@@ -103,14 +114,20 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     return initial;
   });
 
-  // Per-location package counts: `${locationId}:${packageId}` -> quantity
-  const [packageQuantities, setPackageQuantities] = useState<Record<string, number>>(() => {
-    const initial: Record<string, number> = {};
+  // Per-location & per-box allocation: `${locationId}:${packageId}` -> { enabled, boxCount, unitsPerBox }
+  const [packageAllocations, setPackageAllocations] = useState<Record<string, PackageAllocationState>>(() => {
+    const initial: Record<string, PackageAllocationState> = {};
     for (const loc of pickupLocations) {
       const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === loc.pickupLocationId);
-      if (locPackages[0]) {
-        initial[`${loc.pickupLocationId}:${locPackages[0].packageInfo.packageId}`] = 1;
-      }
+      locPackages.forEach((pkg, index) => {
+        const key = `${loc.pickupLocationId}:${pkg.packageInfo.packageId}`;
+        // Default the first box option as enabled with 1 box containing all 5 units
+        if (index === 0) {
+          initial[key] = { enabled: true, boxCount: 1, unitsPerBox: 5 };
+        } else {
+          initial[key] = { enabled: false, boxCount: 1, unitsPerBox: 1 };
+        }
+      });
     }
     return initial;
   });
@@ -133,33 +150,107 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     });
   };
 
-  const changeLocationQuantity = (locationId: number, nextQty: number): void => {
-    setLocationQuantities(current => ({ ...current, [locationId]: Math.max(1, nextQty) }));
-    // Invalidate rates for this location
+  const selectAllLocations = (): void => {
+    setSelectedLocationIds(pickupLocations.map(loc => loc.pickupLocationId));
+  };
+
+  const clearAllLocations = (): void => {
+    setSelectedLocationIds([]);
+  };
+
+  const invalidateRates = (locationId: number): void => {
     setLocationCouriers(current => ({ ...current, [locationId]: [] }));
     setLocationSelectedCourier(current => ({ ...current, [locationId]: undefined }));
     setLocationHasRequestedRates(current => ({ ...current, [locationId]: false }));
   };
 
-  const changeLocationPackageQuantity = (locationId: number, packageId: number, qty: number): void => {
+  const changeLocationQuantity = (locationId: number, nextQty: number): void => {
+    const safeQty = Math.max(1, nextQty);
+    setLocationQuantities(current => ({ ...current, [locationId]: safeQty }));
+
+    // If only one box is currently enabled for this location, auto-sync unitsPerBox if boxCount === 1
+    setPackageAllocations(current => {
+      const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
+      const enabledBoxes = locPackages.filter(p => current[`${locationId}:${p.packageInfo.packageId}`]?.enabled);
+      if (enabledBoxes.length === 1 && enabledBoxes[0]) {
+        const key = `${locationId}:${enabledBoxes[0].packageInfo.packageId}`;
+        const existing = current[key];
+        if (existing && existing.boxCount === 1) {
+          return { ...current, [key]: { ...existing, unitsPerBox: safeQty } };
+        }
+      }
+      return current;
+    });
+
+    invalidateRates(locationId);
+  };
+
+  const togglePackageEnabled = (locationId: number, packageId: number): void => {
     const key = `${locationId}:${packageId}`;
-    setPackageQuantities(current => ({ ...current, [key]: Math.max(0, qty) }));
-    // Invalidate rates for this location
-    setLocationCouriers(current => ({ ...current, [locationId]: [] }));
-    setLocationSelectedCourier(current => ({ ...current, [locationId]: undefined }));
-    setLocationHasRequestedRates(current => ({ ...current, [locationId]: false }));
+    setPackageAllocations(current => {
+      const existing = current[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
+      const nextEnabled = !existing.enabled;
+      const currentLocQty = locationQuantities[locationId] ?? 5;
+      return {
+        ...current,
+        [key]: {
+          ...existing,
+          enabled: nextEnabled,
+          unitsPerBox: nextEnabled && existing.unitsPerBox <= 0 ? currentLocQty : existing.unitsPerBox,
+        },
+      };
+    });
+    invalidateRates(locationId);
+  };
+
+  const updateBoxCount = (locationId: number, packageId: number, count: number): void => {
+    const key = `${locationId}:${packageId}`;
+    setPackageAllocations(current => {
+      const existing = current[key] ?? { enabled: true, boxCount: 1, unitsPerBox: 1 };
+      return {
+        ...current,
+        [key]: {
+          ...existing,
+          boxCount: Math.max(1, count),
+        },
+      };
+    });
+    invalidateRates(locationId);
+  };
+
+  const updateUnitsPerBox = (locationId: number, packageId: number, units: number): void => {
+    const key = `${locationId}:${packageId}`;
+    setPackageAllocations(current => {
+      const existing = current[key] ?? { enabled: true, boxCount: 1, unitsPerBox: 1 };
+      return {
+        ...current,
+        [key]: {
+          ...existing,
+          unitsPerBox: Math.max(1, units),
+        },
+      };
+    });
+    invalidateRates(locationId);
   };
 
   const handleGetCarriers = async (location: CustomAllocationPickupLocation): Promise<void> => {
     const locationId = location.pickupLocationId;
     const qty = locationQuantities[locationId] ?? 1;
     const locPackageOptions = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
+
     const selectedPackages = locPackageOptions
-      .map(packageOption => ({
-        packageOption,
-        quantityUsed: packageQuantities[`${locationId}:${packageOption.packageInfo.packageId}`] ?? 0,
-      }))
-      .filter(item => item.quantityUsed > 0);
+      .map(packageOption => {
+        const key = `${locationId}:${packageOption.packageInfo.packageId}`;
+        const alloc = packageAllocations[key];
+        if (!alloc || !alloc.enabled || alloc.boxCount <= 0) return null;
+        return {
+          packageOption,
+          quantityUsed: alloc.boxCount,
+          unitsPerBox: alloc.unitsPerBox,
+          totalPackedUnits: alloc.boxCount * alloc.unitsPerBox,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item != null);
 
     const unitWeight = selectedProduct?.unitWeightKgs ?? 0.5;
     const productsWeight = qty * unitWeight;
@@ -271,7 +362,25 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
               Selecting locations dynamically creates a dedicated shipment card for each origin
             </OpsText>
           </div>
-          <span className="ops-shipment-count">{selectedLocations.length} of {pickupLocations.length} selected</span>
+          <div className="ops-custom-allocation__step2-actions">
+            <OpsPressable
+              type="button"
+              className="ops-custom-allocation__quick-btn"
+              onClick={selectAllLocations}
+              aria-label={`Select all ${pickupLocations.length} locations`}
+            >
+              Select all ({pickupLocations.length})
+            </OpsPressable>
+            <OpsPressable
+              type="button"
+              className="ops-custom-allocation__quick-btn is-secondary"
+              onClick={clearAllLocations}
+              aria-label="Clear all locations"
+            >
+              Clear all
+            </OpsPressable>
+            <span className="ops-shipment-count">{selectedLocations.length} of {pickupLocations.length} selected</span>
+          </div>
         </div>
         <div className="ops-custom-allocation__locations-grid">
           {pickupLocations.map(location => {
@@ -329,17 +438,29 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
               const qty = locationQuantities[locationId] ?? 1;
               const maxStock = location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? 99;
               const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
-              const availableSelectedPackages = locPackages
-                .map(packageOption => ({
-                  packageOption,
-                  quantityUsed: packageQuantities[`${locationId}:${packageOption.packageInfo.packageId}`] ?? 0,
-                }))
-                .filter(item => item.quantityUsed > 0);
+
+              // Gather active packages
+              const activePackages = locPackages
+                .map(packageOption => {
+                  const key = `${locationId}:${packageOption.packageInfo.packageId}`;
+                  const alloc = packageAllocations[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
+                  return {
+                    packageOption,
+                    enabled: alloc.enabled,
+                    boxCount: alloc.boxCount,
+                    unitsPerBox: alloc.unitsPerBox,
+                    totalPacked: alloc.boxCount * alloc.unitsPerBox,
+                  };
+                })
+                .filter(p => p.enabled && p.boxCount > 0);
+
+              const totalPackedUnits = activePackages.reduce((sum, p) => sum + p.totalPacked, 0);
+              const totalBoxesCount = activePackages.reduce((sum, p) => sum + p.boxCount, 0);
 
               const unitWeight = selectedProduct?.unitWeightKgs ?? 0.5;
               const productsWeight = qty * unitWeight;
-              const packagingWeight = availableSelectedPackages.reduce(
-                (sum, p) => sum + p.quantityUsed * Math.max(0, p.packageOption.tareWeightKgs),
+              const packagingWeight = activePackages.reduce(
+                (sum, p) => sum + p.boxCount * Math.max(0, p.packageOption.tareWeightKgs),
                 0,
               );
               const totalWeightKgs = Math.round((productsWeight + packagingWeight) * 1000) / 1000;
@@ -354,10 +475,42 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                 shipmentId: `${shipmentId}-SHP-${locIndex + 1}`,
                 pickupLocation: location,
                 products: selectedProduct ? [{ ...selectedProduct, allocatedQuantity: qty }] : [],
-                packages: availableSelectedPackages,
+                packages: activePackages.map(p => ({
+                  packageOption: p.packageOption,
+                  quantityUsed: p.boxCount,
+                  unitsPerBox: p.unitsPerBox,
+                  totalPackedUnits: p.totalPacked,
+                })),
                 totalQuantity: qty,
                 totalWeightKgs,
               };
+
+              let packingStatusBadge: JSX.Element;
+              if (activePackages.length === 0) {
+                packingStatusBadge = (
+                  <span className="ops-packing-status is-unpacked">
+                    ⚠ No boxes selected
+                  </span>
+                );
+              } else if (totalPackedUnits === qty) {
+                packingStatusBadge = (
+                  <span className="ops-packing-status is-balanced">
+                    ✓ All {qty} units packed across {totalBoxesCount} {totalBoxesCount === 1 ? "box" : "boxes"}
+                  </span>
+                );
+              } else if (totalPackedUnits < qty) {
+                packingStatusBadge = (
+                  <span className="ops-packing-status is-unpacked">
+                    ⚠ {totalPackedUnits} of {qty} units packed ({qty - totalPackedUnits} remaining to pack)
+                  </span>
+                );
+              } else {
+                packingStatusBadge = (
+                  <span className="ops-packing-status is-overpacked">
+                    ⚠ {totalPackedUnits} of {qty} units packed ({totalPackedUnits - qty} over allocated quantity)
+                  </span>
+                );
+              }
 
               return (
                 <div key={locationId} className="ops-custom-allocation__shipment-box" aria-label={`Shipment ${locIndex + 1}`}>
@@ -389,7 +542,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                       <div className="ops-custom-allocation__field-block">
                         <div className="ops-shipment-section-heading">
                           <div>
-                            <OpsText kind="subtitle" component="h5">Quantity from this location</OpsText>
+                            <OpsText kind="subtitle" component="h5">Quantity to ship from this location</OpsText>
                           </div>
                           <span className="ops-shipment-count">Max {maxStock}</span>
                         </div>
@@ -423,46 +576,110 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                         </div>
                       </div>
 
-                      {/* Box from each pickup location & quantity in each box */}
+                      {/* Box from this pickup location & quantity in each box */}
                       <div className="ops-custom-allocation__field-block">
                         <div className="ops-shipment-section-heading">
                           <div>
                             <OpsText kind="subtitle" component="h5">Packaging boxes at this location</OpsText>
                           </div>
-                          <span className="ops-shipment-count">
-                            {availableSelectedPackages.reduce((sum, p) => sum + p.quantityUsed, 0)} boxes
-                          </span>
+                          {packingStatusBadge}
                         </div>
                         <div className="ops-custom-allocation__package-list">
                           {locPackages.map(option => {
                             const packageId = option.packageInfo.packageId;
                             const key = `${locationId}:${packageId}`;
-                            const count = packageQuantities[key] ?? 0;
+                            const alloc = packageAllocations[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
                             const boxDims = dimensions(option);
+                            const boxTare = option.tareWeightKgs ?? 0;
+                            const isSelected = alloc.enabled;
+
                             return (
-                              <div key={key} className={`ops-custom-allocation__package${count > 0 ? " is-selected" : ""}`}>
-                                <span className="ops-custom-allocation__package-icon" aria-hidden="true">
-                                  <svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" /></svg>
-                                </span>
-                                <span className="ops-custom-allocation__package-main">
-                                  <OpsText kind="body" component="strong" sx={{ fontWeight: 650 }}>{option.packageInfo.packageName}</OpsText>
-                                  <OpsText kind="caption" component="small">
-                                    {[option.packageInfo.packageType, boxDims, option.tareWeightKgs > 0 ? `${option.tareWeightKgs} kg tare` : undefined].filter(Boolean).join(" · ")}
-                                  </OpsText>
-                                </span>
-                                <div className="ops-custom-allocation__package-stepper">
-                                  <label className="ops-custom-allocation__quantity">
-                                    <span className="ops-custom-allocation__visually-hidden">Boxes used</span>
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      max={option.availableQuantity ?? 99}
-                                      value={count}
-                                      aria-label={`Number of ${option.packageInfo.packageName}`}
-                                      onChange={e => changeLocationPackageQuantity(locationId, packageId, Math.max(0, Number(e.target.value) || 0))}
-                                    />
-                                  </label>
+                              <div key={key} className={`ops-custom-allocation__package-item${isSelected ? " is-selected" : ""}`}>
+                                <div className="ops-custom-allocation__package-top">
+                                  <AppCheckbox
+                                    checked={isSelected}
+                                    onChange={() => togglePackageEnabled(locationId, packageId)}
+                                    inputProps={{ "aria-label": `Use ${option.packageInfo.packageName}` }}
+                                  />
+                                  <span className="ops-custom-allocation__package-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" /></svg>
+                                  </span>
+                                  <div className="ops-custom-allocation__package-main">
+                                    <OpsText kind="body" component="strong" sx={{ fontWeight: 650 }}>{option.packageInfo.packageName}</OpsText>
+                                    <OpsText kind="caption" component="small">
+                                      {[option.packageInfo.packageType, boxDims, boxTare > 0 ? `${boxTare} kg tare` : undefined].filter(Boolean).join(" · ")}
+                                    </OpsText>
+                                  </div>
                                 </div>
+
+                                {isSelected && (
+                                  <div className="ops-custom-allocation__package-config">
+                                    <div className="ops-custom-allocation__config-field">
+                                      <span className="ops-custom-allocation__config-title">Number of boxes:</span>
+                                      <div className="ops-custom-allocation__mini-stepper">
+                                        <OpsPressable
+                                          type="button"
+                                          className="ops-custom-allocation__mini-btn"
+                                          disabled={alloc.boxCount <= 1}
+                                          onClick={() => updateBoxCount(locationId, packageId, alloc.boxCount - 1)}
+                                          aria-label="Decrease box count"
+                                        >−</OpsPressable>
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          max={option.availableQuantity ?? 99}
+                                          value={alloc.boxCount}
+                                          className="ops-custom-allocation__mini-input"
+                                          aria-label={`Number of ${option.packageInfo.packageName} boxes`}
+                                          onChange={e => updateBoxCount(locationId, packageId, Math.max(1, Number(e.target.value) || 1))}
+                                        />
+                                        <OpsPressable
+                                          type="button"
+                                          className="ops-custom-allocation__mini-btn"
+                                          disabled={alloc.boxCount >= (option.availableQuantity ?? 99)}
+                                          onClick={() => updateBoxCount(locationId, packageId, alloc.boxCount + 1)}
+                                          aria-label="Increase box count"
+                                        >+</OpsPressable>
+                                      </div>
+                                    </div>
+
+                                    <div className="ops-custom-allocation__config-field">
+                                      <span className="ops-custom-allocation__config-title">Quantity in each box:</span>
+                                      <div className="ops-custom-allocation__mini-stepper">
+                                        <OpsPressable
+                                          type="button"
+                                          className="ops-custom-allocation__mini-btn"
+                                          disabled={alloc.unitsPerBox <= 1}
+                                          onClick={() => updateUnitsPerBox(locationId, packageId, alloc.unitsPerBox - 1)}
+                                          aria-label="Decrease units per box"
+                                        >−</OpsPressable>
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          value={alloc.unitsPerBox}
+                                          className="ops-custom-allocation__mini-input"
+                                          aria-label={`Units of product in each ${option.packageInfo.packageName}`}
+                                          onChange={e => updateUnitsPerBox(locationId, packageId, Math.max(1, Number(e.target.value) || 1))}
+                                        />
+                                        <OpsPressable
+                                          type="button"
+                                          className="ops-custom-allocation__mini-btn"
+                                          onClick={() => updateUnitsPerBox(locationId, packageId, alloc.unitsPerBox + 1)}
+                                          aria-label="Increase units per box"
+                                        >+</OpsPressable>
+                                      </div>
+                                    </div>
+
+                                    <div className="ops-custom-allocation__config-total">
+                                      <span>= <strong>{alloc.boxCount * alloc.unitsPerBox}</strong> units packed</span>
+                                      {boxTare > 0 && (
+                                        <span className="ops-custom-allocation__config-tare">
+                                          ({(alloc.boxCount * boxTare).toFixed(2)} kg tare)
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             );
                           })}
@@ -476,7 +693,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                           <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{productsWeight.toFixed(2)} kg</OpsText>
                         </div>
                         <div>
-                          <OpsText kind="inherit" component="span">Packaging tare weight</OpsText>
+                          <OpsText kind="inherit" component="span">Packaging tare weight ({totalBoxesCount} {totalBoxesCount === 1 ? "box" : "boxes"})</OpsText>
                           <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{packagingWeight.toFixed(2)} kg</OpsText>
                         </div>
                         <div className="ops-custom-allocation__weight-total">
@@ -488,7 +705,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                       <OpsPressable
                         type="button"
                         className="ops-custom-allocation__lookup"
-                        disabled={loading || availableSelectedPackages.length === 0}
+                        disabled={loading || activePackages.length === 0}
                         onClick={() => void handleGetCarriers(location)}
                       >
                         {loading ? "Getting carrier rates…" : "Get carrier rates for this shipment"}

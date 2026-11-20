@@ -114,7 +114,7 @@ function CustomShipmentAllocationCardPreview(): JSX.Element {
         pickupLocations={pickupLocations}
         products={products}
         packageOptions={packageOptions}
-        initialSelectedLocationIds={[701, 702]}
+        initialSelectedLocationIds={[701, 702, 703, 704, 705]}
         currency="USD"
         onGetCarriers={async request => {
           const weight = request.totalWeightKgs;
