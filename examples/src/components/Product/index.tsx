@@ -517,7 +517,7 @@ export default function VariantGridDetailsExample() {
         pickupLocationQuantities: { 701: firstStock },
       }));
       return (
-        <div style={{ width: "min(100%, 1240px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+        <div style={{ width: "min(100%, 1240px)" }}>
           <ProductVariantGridDetails
             product={{ productId: 101, variants }}
             variants={variants}
