@@ -198,22 +198,19 @@
 }
 
 .product-details-gallery__variant-tab.MuiTab-root {
-  min-width: 9.5rem !important;
+  min-width: 8.5rem !important;
   max-width: none;
   min-height: 3.5rem !important;
-  flex: 1 0 9.5rem;
+  flex: 0 0 auto;
   box-sizing: border-box;
   align-items: center;
   justify-content: flex-start;
-  padding: 0.45rem 0.7rem !important;
+  padding: 0.45rem 0.75rem !important;
   border: 1px solid transparent !important;
   border-radius: 0.875rem !important;
   background: transparent !important;
   color: #53685b !important;
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25;
   text-align: left;
   text-transform: none !important;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
@@ -264,6 +261,59 @@
   font-weight: 750;
   object-fit: cover;
   box-shadow: 0 1px 3px rgb(25 48 32 / 8%);
+}
+
+.product-details-gallery__variant-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.product-details-gallery__variant-size {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1e3a2b;
+}
+
+.product-details-gallery__variant-tab.Mui-selected .product-details-gallery__variant-size {
+  color: #145c3d;
+}
+
+.product-details-gallery__variant-color {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #63776b;
+}
+
+.product-details-gallery__variant-color > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-details-gallery__variant-color-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 15%);
 }
 
 .product-details-gallery__variant-name {
