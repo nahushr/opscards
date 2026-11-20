@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import SaveOutlined from "@mui/icons-material/SaveOutlined";
+import React from "react";
 import SupportAgentOutlined from "@mui/icons-material/SupportAgentOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
@@ -8,35 +7,20 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
-import type { CountryCode } from "libphonenumber-js";
-import { AppButton } from "@simplishelf/polyform/mui";
-import { PhoneInput, SelectInput, TextFieldInput } from "@simplishelf/polyform";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   ClientCard,
   SupportTicketCard,
   ProspectFinderSearchPanel,
-  StorefrontAddressBookCard,
   StorefrontTemplateCard,
-  OpsModal,
-  OpsModalActions,
-  OpsModalContent,
-  type StorefrontAddressBookCardData,
   type StorefrontTemplateCardData,
   type GridActionDefinition,
 } from "@simplishelf/opscards";
 import {
   sampleClients,
   sampleTickets,
-  sampleStorefrontAddresses,
   sampleStorefrontTemplates,
 } from "./data";
-
-const storefrontCountries = [
-  { code: "US", name: "United States", flag: "🇺🇸" },
-  { code: "CA", name: "Canada", flag: "🇨🇦" },
-  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
-];
 
 const supportTicketIcons = [
   <SupportAgentOutlined />,
@@ -67,161 +51,6 @@ function StorefrontTemplateDemo(): JSX.Element {
         />
       ))}
     </div>
-  );
-}
-
-function StorefrontAddressBookDemo(): JSX.Element {
-  const [addresses, setAddresses] = useState<StorefrontAddressBookCardData[]>([...sampleStorefrontAddresses]);
-  const [draft, setDraft] = useState<StorefrontAddressBookCardData | null>(null);
-
-  const updateDraft = <K extends keyof StorefrontAddressBookCardData,>(
-    field: K,
-    value: StorefrontAddressBookCardData[K],
-  ): void => {
-    setDraft((current) => current ? { ...current, [field]: value } : current);
-  };
-
-  const saveAddress = (): void => {
-    if (!draft) return;
-    setAddresses((current) => current.map((address) => address.addressId === draft.addressId ? draft : address));
-    setDraft(null);
-  };
-
-  const makeDefault = (selected: StorefrontAddressBookCardData): void => {
-    setAddresses((current) => current.map((address) => ({
-      ...address,
-      isPrimary: address.addressId === selected.addressId,
-    })));
-  };
-
-  return (
-    <>
-      {addresses.length ? (
-        <div style={{ width: "100%" }}>
-          <StorefrontAddressBookCard
-            addresses={addresses}
-            onOpenContact={(href) => console.log("Open contact:", href)}
-            onEdit={(selected) => setDraft({ ...selected })}
-            onMakeDefault={makeDefault}
-            onRemove={(selected) => setAddresses((current) => current.filter((address) => address.addressId !== selected.addressId))}
-          />
-        </div>
-      ) : (
-        <div className="storefront-address-book-empty">
-          <strong>No saved addresses</strong>
-          <span>Reload the example to restore the international address book.</span>
-        </div>
-      )}
-
-      <OpsModal
-        open={Boolean(draft)}
-        onClose={() => setDraft(null)}
-        title="Edit saved address"
-        subtitle={`Update contact and delivery details for ${draft?.addressType ?? "this address"}.`}
-        maxWidth="sm"
-        fullWidth
-      >
-        <OpsModalContent dividers>
-          <div className="storefront-address-book-form">
-            <div className="storefront-address-book-form__section">Recipient & contact</div>
-            <TextFieldInput
-              label="Recipient name"
-              required
-              value={draft?.nameOnAddress ?? ""}
-              onChange={(event) => updateDraft("nameOnAddress", event.target.value)}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <TextFieldInput
-              label="Email address"
-              value={draft?.emailOnAddress ?? ""}
-              onChange={(event) => updateDraft("emailOnAddress", event.target.value)}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <PhoneInput
-              label="Phone number"
-              value={draft?.phoneOnAddress ?? ""}
-              defaultCountry={(draft?.countryCode ?? "US") as CountryCode}
-              onChange={(value) => {
-                const phone = typeof value === "string" ? value : value?.target?.value ?? "";
-                updateDraft("phoneOnAddress", phone);
-              }}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <div className="storefront-address-book-form__section">Address</div>
-            <TextFieldInput
-              label="Address line 1"
-              required
-              value={draft?.streetAddress ?? ""}
-              onChange={(event) => updateDraft("streetAddress", event.target.value)}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <TextFieldInput
-              label="Address line 2"
-              value={draft?.streetAddress2 ?? ""}
-              onChange={(event) => updateDraft("streetAddress2", event.target.value)}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <TextFieldInput
-              label="Address line 3"
-              value={draft?.streetAddress3 ?? ""}
-              onChange={(event) => updateDraft("streetAddress3", event.target.value)}
-              variant="outlined"
-              className="storefront-address-book-form__wide"
-            />
-            <TextFieldInput
-              label="City"
-              required
-              value={draft?.city ?? ""}
-              onChange={(event) => updateDraft("city", event.target.value)}
-              variant="outlined"
-            />
-            <TextFieldInput
-              label="State / region"
-              value={draft?.state ?? ""}
-              onChange={(event) => updateDraft("state", event.target.value)}
-              variant="outlined"
-            />
-            <TextFieldInput
-              label="Postal code"
-              value={draft?.postalCode ?? ""}
-              onChange={(event) => updateDraft("postalCode", event.target.value)}
-              variant="outlined"
-            />
-            <SelectInput
-              label="Country"
-              required
-              value={draft?.country ?? "United States"}
-              onChange={(event) => {
-                const selected = storefrontCountries.find((country) => country.name === event.target.value);
-                updateDraft("country", selected?.name ?? String(event.target.value));
-                updateDraft("countryCode", selected?.code ?? "US");
-              }}
-              options={storefrontCountries.map((country) => ({
-                value: country.name,
-                label: `${country.flag} ${country.name}`,
-              }))}
-              variant="outlined"
-            />
-          </div>
-        </OpsModalContent>
-        <OpsModalActions>
-          <AppButton
-            variant="contained"
-            fullWidth
-            startIcon={<SaveOutlined />}
-            onClick={saveAddress}
-            style={{ backgroundColor: "#087d70", color: "#ffffff", minHeight: 42, borderRadius: 9, fontWeight: 700 }}
-          >
-            Save address
-          </AppButton>
-        </OpsModalActions>
-      </OpsModal>
-    </>
   );
 }
 
@@ -436,124 +265,13 @@ export default function ProspectFinderSearchPanelExample() {
       </div>
     ),
   },
-  {
-    id: "storefront-address-book-card",
-    name: "StorefrontAddressBookCard",
-    category: "Customer",
-    description: "Responsive storefront address book grid with international contacts, default selection, removal, and an editable address modal.",
-    tags: ["Storefront", "Address Book", "Consumer"],
-    props: [
-      { name: "addresses", type: "StorefrontAddressBookCardData[]", required: true, description: "Saved addresses rendered as a responsive address book grid." },
-      { name: "typeLabel / typeIcon", type: "string", required: false, description: "Optional address label and leading icon." },
-      { name: "emailHref / phoneHref", type: "string | (address) => string", required: false, description: "Optional link overrides; mailto and tel links are derived from each address by default." },
-      { name: "onOpenContact", type: "(href: string) => void", required: false, description: "Callback used to open the email or phone link." },
-      { name: "onEdit / onMakeDefault / onRemove", type: "(address: StorefrontAddressBookCardData) => void", required: false, description: "Aligned actions receive the address record they were clicked on; onMakePrimary remains as a compatibility alias." },
-    ],
-    code: `import React, { useState } from "react";
-import SaveOutlined from "@mui/icons-material/SaveOutlined";
-import { AppButton } from "@simplishelf/polyform/mui";
-import { TextFieldInput } from "@simplishelf/polyform";
-import { StorefrontAddressBookCard, OpsModal, OpsModalActions, OpsModalContent, type StorefrontAddressBookCardData } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const addresses: StorefrontAddressBookCardData[] = [
-  {
-    addressId: 1,
-    addressType: "Home",
-    isPrimary: true,
-    streetAddress: "400 Congress Avenue, Suite 1800",
-    city: "Austin",
-    state: "TX",
-    postalCode: "78701",
-    country: "United States",
-    countryCode: "US",
-    nameOnAddress: "Alex Vance",
-    emailOnAddress: "alex.vance@example.com",
-    phoneOnAddress: "+1 (512) 555-0194",
-  },
-  {
-    addressId: 2,
-    addressType: "Office",
-    streetAddress: "1055 Dunsmuir Street, Floor 12",
-    city: "Vancouver",
-    state: "BC",
-    postalCode: "V7X 1K8",
-    country: "Canada",
-    countryCode: "CA",
-    nameOnAddress: "Alex Vance",
-    emailOnAddress: "alex.vance@northstar.example",
-    phoneOnAddress: "+1 604 555 0142",
-  },
-  {
-    addressId: 3,
-    addressType: "Billing",
-    streetAddress: "25 King Street",
-    streetAddress2: "St. James's",
-    city: "London",
-    postalCode: "SW1Y 6QY",
-    country: "United Kingdom",
-    countryCode: "GB",
-    nameOnAddress: "Northstar Retail Finance",
-    emailOnAddress: "billing@northstar.example",
-    phoneOnAddress: "+44 20 7946 0958",
-  },
-];
-
-export default function StorefrontAddressBookCardExample() {
-  const [savedAddresses, setSavedAddresses] = useState(addresses);
-  const [draft, setDraft] = useState<StorefrontAddressBookCardData | null>(null);
-  const saveAddress = () => {
-    if (draft) setSavedAddresses((current) => current.map((address) => address.addressId === draft.addressId ? draft : address));
-    setDraft(null);
-  };
-
-  return (
-    <>
-      <StorefrontAddressBookCard
-        addresses={savedAddresses}
-        onOpenContact={(href) => window.open(href, "_self")}
-        onEdit={(address) => setDraft({ ...address })}
-        onMakeDefault={(selected) => setSavedAddresses((current) => current.map((address) => ({
-          ...address,
-          isPrimary: address.addressId === selected.addressId,
-        })))}
-        onRemove={(selected) => setSavedAddresses((current) => current.filter((address) => address.addressId !== selected.addressId))}
-      />
-      <OpsModal open={Boolean(draft)} onClose={() => setDraft(null)} title="Edit saved address" maxWidth="sm" fullWidth>
-        <OpsModalContent dividers>
-          <TextFieldInput
-            label="Recipient name"
-            required
-            value={draft?.nameOnAddress ?? ""}
-            onChange={(event) => setDraft((current) => current ? { ...current, nameOnAddress: event.target.value } : current)}
-            variant="outlined"
-          />
-          <TextFieldInput
-            label="Address line 1"
-            required
-            value={draft?.streetAddress ?? ""}
-            onChange={(event) => setDraft((current) => current ? { ...current, streetAddress: event.target.value } : current)}
-            variant="outlined"
-          />
-        </OpsModalContent>
-        <OpsModalActions>
-          <AppButton variant="contained" fullWidth startIcon={<SaveOutlined />} onClick={saveAddress}>
-            Save address
-          </AppButton>
-        </OpsModalActions>
-      </OpsModal>
-    </>
-  );
-}`,
-    render: () => <StorefrontAddressBookDemo />,
-  },
 ];
 
 export const customerCategory: FeatureGroup = {
   id: "Customer",
   name: "Customer & CRM",
   icon: "user",
-  badge: "5 Cards",
-  description: "Storefront templates, account profiles, support tickets, prospect filters, and storefront address books.",
+  badge: `${customerComponents.length} Cards`,
+  description: "Storefront templates, account profiles, support tickets, and prospect filters.",
   components: customerComponents,
 };

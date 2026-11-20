@@ -116,3 +116,54 @@ export const sampleGridShippingAddress = {
   country: "United States",
 } as const;
 
+export const storefrontCountries = [
+  { code: "US", name: "United States", flag: "🇺🇸" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+];
+
+export const sampleStorefrontAddress = {
+  addressId: 1,
+  addressType: "Home",
+  isPrimary: false,
+  streetAddress: "400 Congress Avenue, Suite 1800",
+  city: "Austin",
+  state: "TX",
+  postalCode: "78701",
+  country: "United States",
+  countryCode: "US",
+  nameOnAddress: "Alex Vance",
+  emailOnAddress: "alex.vance@example.com",
+  phoneOnAddress: "+1 (512) 555-0194",
+};
+
+export const sampleStorefrontAddresses = [
+  { ...sampleStorefrontAddress, isPrimary: true },
+  {
+    addressId: 2,
+    addressType: "Office",
+    streetAddress: "1055 Dunsmuir Street, Floor 12",
+    city: "Vancouver",
+    state: "BC",
+    postalCode: "V7X 1K8",
+    country: "Canada",
+    countryCode: "CA",
+    nameOnAddress: "Alex Vance",
+    emailOnAddress: "alex.vance@northstar.example",
+    phoneOnAddress: "+1 604 555 0142",
+  },
+  {
+    addressId: 3,
+    addressType: "Billing",
+    streetAddress: "25 King Street",
+    streetAddress2: "St. James's",
+    city: "London",
+    postalCode: "SW1Y 6QY",
+    country: "United Kingdom",
+    countryCode: "GB",
+    nameOnAddress: "Northstar Retail Finance",
+    emailOnAddress: "billing@northstar.example",
+    phoneOnAddress: "+44 20 7946 0958",
+  },
+];
+

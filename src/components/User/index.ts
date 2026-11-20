@@ -7,3 +7,4 @@ export * from "./UserProfileCard";
 export * from "../Grid/GridUserDetailsCell";
 export * from "../Grid/GridAuditCell";
 export * from "../Grid/GridShippingAddressCell";
+export * from "../Customer/StorefrontAddressBookCard";
