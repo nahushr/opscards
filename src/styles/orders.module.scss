@@ -293,19 +293,65 @@
 }
 
 .ops-custom-allocation__change-btn {
-  font-size: 12px;
-  font-weight: 600;
-  color: #08776a;
-  background: #f0f8f4;
-  border: 1px solid #bfe0cf;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #08776a !important;
+  background: #ffffff !important;
+  border: 1.5px solid #08776a !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(8, 119, 106, 0.08) !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
 
   &:hover {
-    background: #e2f2e9;
-    border-color: #08776a;
+    background: #eaf6f0 !important;
+    color: #065e54 !important;
+    border-color: #065e54 !important;
+    box-shadow: 0 2px 4px rgba(8, 119, 106, 0.14) !important;
+    transform: translateY(-0.5px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: none !important;
+  }
+}
+
+.ops-custom-allocation__switch-product-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  color: #08776a !important;
+  background: #ffffff !important;
+  border: 1.5px solid #08776a !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(8, 119, 106, 0.08) !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+
+  &:hover {
+    background: #eaf6f0 !important;
+    color: #065e54 !important;
+    border-color: #065e54 !important;
+    box-shadow: 0 2px 4px rgba(8, 119, 106, 0.14) !important;
+    transform: translateY(-0.5px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: none !important;
   }
 }
 
@@ -470,19 +516,41 @@
 }
 
 .ops-custom-allocation__product-select-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: #f0f5ef;
-  color: #66816c;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 5px 14px !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  color: #08776a !important;
+  border: 1.5px solid #08776a !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(8, 119, 106, 0.08) !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+
+  &:hover {
+    background: #eaf6f0 !important;
+    color: #065e54 !important;
+    border-color: #065e54 !important;
+    box-shadow: 0 2px 4px rgba(8, 119, 106, 0.14) !important;
+    transform: translateY(-0.5px);
+  }
 
   &.is-active {
-    background: #08776a;
-    color: #fff;
+    background: #08776a !important;
+    border-color: #08776a !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(8, 119, 106, 0.2) !important;
+
+    &:hover {
+      background: #065e54 !important;
+      border-color: #065e54 !important;
+      color: #ffffff !important;
+    }
   }
 }
 
@@ -502,30 +570,36 @@
 }
 
 .ops-custom-allocation__quick-btn {
-  font-size: 12px;
-  font-weight: 600;
-  color: #08776a;
-  background: #eaf6f0;
-  border: 1px solid #c2e2d2;
-  padding: 3px 9px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  color: #08776a !important;
+  background: #ffffff !important;
+  border: 1.5px solid #08776a !important;
+  padding: 4px 12px !important;
+  border-radius: 7px !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(8, 119, 106, 0.06) !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
 
   &:hover {
-    background: #d8eee3;
-    border-color: #08776a;
+    background: #eaf6f0 !important;
+    color: #065e54 !important;
+    border-color: #065e54 !important;
   }
 
   &.is-secondary {
-    color: #c2410c;
-    background: #fff7ed;
-    border-color: #fed7aa;
+    color: #c2410c !important;
+    background: #ffffff !important;
+    border: 1.5px solid #ea580c !important;
 
     &:hover {
-      background: #ffedd5;
-      color: #9a3412;
-      border-color: #fdba74;
+      background: #fff7ed !important;
+      color: #9a3412 !important;
+      border-color: #c2410c !important;
     }
   }
 }
@@ -763,24 +837,46 @@
 }
 
 .ops-custom-allocation__hub-action-btn {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 6px;
-  border: 1px solid #c8ded2;
-  background: #fff;
-  color: #08776a;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 5px 14px !important;
+  border-radius: 7px !important;
+  border: 1.5px solid #08776a !important;
+  background: #ffffff !important;
+  color: #08776a !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(8, 119, 106, 0.08) !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
 
   &:hover {
-    background: #eaf6ef;
+    background: #eaf6f0 !important;
+    color: #065e54 !important;
+    border-color: #065e54 !important;
+    box-shadow: 0 2px 4px rgba(8, 119, 106, 0.14) !important;
+    transform: translateY(-0.5px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: none !important;
   }
 
   &.is-added {
-    background: #08776a;
-    border-color: #08776a;
-    color: #fff;
+    background: #08776a !important;
+    border-color: #08776a !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(8, 119, 106, 0.2) !important;
+
+    &:hover {
+      background: #065e54 !important;
+      border-color: #065e54 !important;
+      color: #ffffff !important;
+    }
   }
 }
 

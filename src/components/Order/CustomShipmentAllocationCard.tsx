@@ -99,7 +99,6 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     return [];
   });
   const [locationSearchQuery, setLocationSearchQuery] = useState<string>("");
-  const [locationRegionFilter, setLocationRegionFilter] = useState<string>("all");
   const [locationStockOnly, setLocationStockOnly] = useState<boolean>(false);
 
   // Per-location allocated product quantity: locationId -> quantity
@@ -162,27 +161,12 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     return pickupLocations.reduce((sum, loc) => sum + (loc.availableStock ?? 25), 0);
   }, [selectedProduct, pickupLocations]);
 
-  // Regions summary for 500 locations filter
-  const regionsSummary = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const loc of pickupLocations) {
-      const state = loc.address?.state || loc.address?.country || "Other";
-      counts[state] = (counts[state] ?? 0) + 1;
-    }
-    return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [pickupLocations]);
-
   // Filtered Locations for 500 locations scalability
   const filteredLocations = useMemo(() => {
     const q = locationSearchQuery.trim().toLowerCase();
     return pickupLocations.filter(loc => {
       const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? 25;
       if (locationStockOnly && stock <= 0) return false;
-
-      if (locationRegionFilter !== "all") {
-        const state = loc.address?.state || loc.address?.country || "Other";
-        if (state !== locationRegionFilter) return false;
-      }
 
       if (!q) return true;
       const nickname = (loc.addressNickName ?? "").toLowerCase();
@@ -193,7 +177,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
       const id = String(loc.pickupLocationId);
       return nickname.includes(q) || city.includes(q) || state.includes(q) || postal.includes(q) || street.includes(q) || id.includes(q);
     });
-  }, [pickupLocations, locationSearchQuery, locationRegionFilter, locationStockOnly, selectedProduct]);
+  }, [pickupLocations, locationSearchQuery, locationStockOnly, selectedProduct]);
 
   // Selected Locations array
   const selectedLocations = useMemo(() => {
@@ -373,7 +357,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
           </div>
           <OpsPressable
             type="button"
-            className="ops-custom-allocation__quick-btn"
+            className="ops-custom-allocation__switch-product-btn"
             onClick={() => setIsProductPickerOpen(open => !open)}
             aria-expanded={isProductPickerOpen}
           >
@@ -596,20 +580,6 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
           </div>
 
           <div className="ops-custom-allocation__filter-controls">
-            <select
-              value={locationRegionFilter}
-              onChange={e => setLocationRegionFilter(e.target.value)}
-              className="ops-custom-allocation__region-select"
-              aria-label="Filter by region"
-            >
-              <option value="all">All Regions ({pickupLocations.length})</option>
-              {regionsSummary.map(([region, count]) => (
-                <option key={region} value={region}>
-                  {region} ({count} hubs)
-                </option>
-              ))}
-            </select>
-
             <label className="ops-custom-allocation__stock-toggle">
               <AppCheckbox
                 checked={locationStockOnly}
