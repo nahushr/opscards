@@ -940,7 +940,6 @@ import "@simplishelf/opscards/style.css";
 const hub: InventoryLocationCardData = {
   id: "loc-toronto-west",
   name: "Toronto West Logistics Hub",
-  code: "YYZ · WAREHOUSE 04",
   address: "88 Sterling Road, Building B",
   city: "Toronto",
   country: "Canada",

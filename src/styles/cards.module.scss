@@ -722,8 +722,8 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 
 /* Inventory location */
 .ops-card--inventory { padding: 23px; }
-.ops-inventory-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
-.ops-inventory-card__heading h3 { margin-top: 4px; font-size: 19px; }
+.ops-inventory-card__heading { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; margin-top: 14px; text-align: left; }
+.ops-inventory-card__heading h3 { margin-top: 0; font-size: 19px; text-align: left; }
 .ops-inventory-card__address { display: flex; align-items: center; gap: 5px; margin-top: 8px !important; color: #7e877d; font-size: 11px; }
 .ops-inventory-card__address svg { flex: 0 0 auto; color: #97a095; }
 .ops-inventory-card__stock { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 22px; }

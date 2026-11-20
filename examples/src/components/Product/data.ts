@@ -376,7 +376,6 @@ export const sampleGridProductDetails = {
 export const sampleInventoryHub = {
   id: "loc-toronto-west",
   name: "Toronto West Logistics Hub",
-  code: "YYZ · WAREHOUSE 04",
   address: "88 Sterling Road, Building B",
   city: "Toronto",
   country: "Canada",
