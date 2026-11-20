@@ -1,0 +1,406 @@
+import type { CSSProperties, ReactNode } from "react";
+import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import { TextFieldInput } from "../Primitives/inputs";
+import { OpsText } from "../Primitives/typography";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
+import { ProductStockLocationList } from "../Product/ProductStockLocationList";
+import { GridChip, type GridChipTone } from "./GridChip";
+import styles from "../../styles/grid.module.scss";
+
+export type ProductBadgeColor =
+  | "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" | "slate" | "purple";
+
+export interface GridProductItemLocation {
+  pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
+  pickupLocationId?: number;
+  addressNickName?: string;
+  locationName?: string;
+  availableStock?: number;
+  packageQuantity?: number | null;
+}
+
+export interface GridProductItemData {
+  productVariantId?: number;
+  productId?: number;
+  sizeLabel?: string;
+  descriptionHtml?: string;
+  notes?: string;
+  colorLabel?: string;
+  color?: string;
+  certificate?: string;
+  sku?: string;
+  hsCode?: string;
+  expiryDate?: string;
+  dateOfManufacture?: string;
+  condition?: string;
+  countryOfManufacture?: string;
+  model?: string;
+  itemModified?: boolean;
+  isAlcohol?: boolean;
+  isHazardous?: boolean;
+  upc?: string;
+  modificationHtml?: string;
+  price?: number;
+  currency?: string;
+  discount?: number;
+  isDiscountPercent?: boolean;
+  length?: number;
+  breadth?: number;
+  height?: number;
+  weightKgs?: number;
+  itemAvailableFrom?: string;
+  itemAvailableFromTimezone?: string;
+  images?: ProductGalleryImageSource;
+  pickupLocationQuantities?: Record<number, number>;
+  pickupLocations?: GridProductItemLocation[];
+}
+
+export interface GridProductItemCellProps {
+  data: GridProductItemData;
+  productId?: number;
+  variantIndex?: number;
+  imageVariants?: readonly ProductGalleryVariantSource[];
+  pickupLocationId?: number;
+  showZeroWhenUnmapped?: boolean;
+  columnVisibilityModel?: Record<string, boolean>;
+  quantityVisible?: boolean;
+  quantityEditable?: boolean;
+  quantity?: number;
+  onQuantityChange?: (productId: number, productVariantId: number, quantity: number) => void;
+  formatDate?: (value?: string, format?: string, timezone?: string) => string;
+  getConditionColor?: (condition: string) => ProductBadgeColor;
+  getConditionLabel?: (condition: string) => string;
+  showConditionBadge?: boolean;
+  skuPlacement?: "identity" | "before-upc";
+  className?: string;
+  testId?: string;
+}
+
+const conditionTone = (color: ProductBadgeColor): GridChipTone => {
+  switch (color) {
+    case "success": return "green";
+    case "warning": return "amber";
+    case "error": return "rose";
+    case "info": return "cyan";
+    case "primary": return "blue";
+    case "purple": return "purple";
+    default: return "slate";
+  }
+};
+
+const defaultConditionLabel = (condition: string): string => condition
+  .toLowerCase()
+  .replace(/_/g, " ")
+  .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const defaultConditionColor = (condition: string): ProductBadgeColor => {
+  if (condition.includes("DEFECT")) return "warning";
+  if (condition.includes("PRE_OWNED")) return "purple";
+  if (condition.startsWith("NEW")) return "success";
+  return "slate";
+};
+
+const defaultFormatDate = (value?: string, _format?: string, timezone?: string): string => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const formatted = date.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    ...(value.includes("T") ? { hour: "numeric", minute: "2-digit" } : {}),
+    ...(timezone ? { timeZone: timezone } : {}),
+  });
+  return formatted;
+};
+
+const getLocationId = (location: GridProductItemLocation): number | undefined =>
+  location.pickupLocation?.pickupLocationId ?? location.pickupLocationId;
+
+function getLocations(data: GridProductItemData): GridProductItemLocation[] {
+  const quantities = data.pickupLocationQuantities ?? {};
+  if (data.pickupLocations?.length) {
+    return data.pickupLocations.map((location) => {
+      const locationId = getLocationId(location);
+      const quantity = locationId == null ? undefined : quantities[locationId];
+      return location.availableStock != null
+        ? location
+        : quantity == null
+          ? location
+          : { ...location, availableStock: Number(quantity) };
+    });
+  }
+  return Object.entries(quantities).map(([locationId, availableStock]) => ({
+    pickupLocationId: Number(locationId),
+    locationName: `Location ${locationId}`,
+    availableStock: Number(availableStock),
+  }));
+}
+
+function formatMoney(value: number | undefined, currency: string): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+}
+
+function SpecValue({ label, value, swatch }: { label?: string; value: ReactNode; swatch?: string }): JSX.Element {
+  return (
+    <span className={styles.gridProductItemSpec}>
+      {label && <OpsText kind="caption" component="span">{label}</OpsText>}
+      <span className={styles.gridProductItemSpecValue}>
+        {swatch && <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: swatch }} />}
+        <OpsText kind="inherit" component="span" title={typeof value === "string" ? value : undefined}>{value}</OpsText>
+      </span>
+    </span>
+  );
+}
+
+/** Cardless details content for one product variant; parent layouts own any card surface. */
+export function GridProductItemCell({
+  data,
+  productId = data.productId ?? 0,
+  variantIndex = 0,
+  imageVariants = [],
+  pickupLocationId,
+  showZeroWhenUnmapped = false,
+  columnVisibilityModel = {},
+  quantityVisible = false,
+  quantityEditable = false,
+  quantity,
+  onQuantityChange,
+  formatDate = defaultFormatDate,
+  getConditionColor = defaultConditionColor,
+  getConditionLabel = defaultConditionLabel,
+  showConditionBadge = false,
+  skuPlacement = "identity",
+  className,
+  testId = "grid-product-item-cell",
+}: Readonly<GridProductItemCellProps>): JSX.Element {
+  const variantId = data.productVariantId ?? variantIndex + 1;
+  const sizeLabel = data.sizeLabel?.trim();
+  const colorLabel = (data.colorLabel ?? data.color)?.trim();
+  const variantLabel = [sizeLabel, colorLabel]
+    .map((value) => value?.trim())
+    .filter(Boolean)
+    .join(" · ") || `Variant ${variantIndex + 1}`;
+  const locations = getLocations(data);
+  const mappedQuantity = data.pickupLocationQuantities?.[pickupLocationId ?? -1]
+    ?? locations.find((location) => getLocationId(location) === pickupLocationId)?.availableStock;
+  const currentQuantity = quantity ?? (mappedQuantity == null && showZeroWhenUnmapped ? 0 : mappedQuantity);
+  const listPrice = data.price;
+  const discount = Math.max(0, data.discount ?? 0);
+  const discountAmount = listPrice == null
+    ? 0
+    : data.isDiscountPercent
+      ? (listPrice * Math.min(discount, 100)) / 100
+      : Math.min(discount, listPrice);
+  const currency = data.currency ?? "USD";
+  const currentPrice = listPrice == null ? undefined : Math.max(0, listPrice - discountAmount);
+  const visible = (column: string): boolean => columnVisibilityModel[column] !== false;
+  const showPricing = visible("pricing");
+  const showAvailability = visible("availability");
+  const showFinancials = showPricing || showAvailability;
+  const showQuantity = quantityVisible && visible("locationQuantity");
+  const responsiveGridColumns = [
+    visible("specifications") ? "minmax(180px, 0.9fr)" : "0px",
+    showFinancials ? "minmax(195px, 0.95fr)" : "0px",
+    visible("pickupStock") ? "minmax(380px, 2.7fr)" : "0px",
+    showQuantity ? "minmax(65px, 0.25fr)" : "0px",
+  ].join(" ");
+  const conditionBadge = showConditionBadge && visible("compliance") && data.condition ? (
+    <GridChip
+      label={getConditionLabel(data.condition)}
+      tone={conditionTone(getConditionColor(data.condition))}
+      size="small"
+      className={styles.gridProductItemImageBadgeChip}
+    />
+  ) : null;
+  const specifications: ReactNode[] = [];
+  if (data.length != null || data.breadth != null || data.height != null) {
+    specifications.push(<SpecValue key="dimensions" value={`${data.length ?? "—"} × ${data.breadth ?? "—"} × ${data.height ?? "—"} cm`} />);
+  }
+  if (data.weightKgs != null) specifications.push(<SpecValue key="weight" value={`${data.weightKgs} kg`} />);
+  if (data.hsCode) specifications.push(<SpecValue key="hs-code" label="HS code" value={data.hsCode} />);
+  const hasAdditionalCompliance = data.isHazardous || data.isAlcohol || data.itemModified || !data.condition;
+  const complianceChips = visible("compliance") && hasAdditionalCompliance ? (
+    <span className={styles.gridProductItemInlineBadges}>
+      {data.isHazardous && <GridChip label="Hazardous" tone="rose" size="small" />}
+      {data.isAlcohol && <GridChip label="Alcohol" tone="purple" size="small" />}
+      {data.itemModified && <GridChip label="Modified" tone="amber" size="small" />}
+      {!data.condition && !data.isHazardous && !data.isAlcohol && !data.itemModified && <OpsText kind="caption" component="span">Standard</OpsText>}
+    </span>
+  ) : null;
+  const gridColumns = [
+    visible("specifications") ? "minmax(180px, 0.9fr)" : null,
+    showFinancials ? "minmax(195px, 0.95fr)" : null,
+    visible("pickupStock") ? "minmax(380px, 2.7fr)" : null,
+    showQuantity ? "minmax(65px, 0.25fr)" : null,
+  ].filter(Boolean).join(" ") || "minmax(0, 1fr)";
+
+  return (
+    <div
+      className={`${styles.gridProductItemCell} ${className ?? ""}`.trim()}
+      style={{
+        gridTemplateColumns: gridColumns,
+        "--grid-product-item-responsive-columns": responsiveGridColumns,
+      } as CSSProperties}
+      data-test-id={testId}
+    >
+      {visible("specifications") && (
+        <section className={`${styles.gridProductItemSection} ${styles.gridProductItemIdentity}`}>
+          <div className={styles.gridProductItemIdentityHeader}>
+            <span className={styles.gridProductItemImageBadgeWrap}>
+              <ProductImageGallery
+                images={data.images}
+                imageVariants={imageVariants}
+                initialVariantId={variantId}
+                productId={productId}
+                variantId={variantId}
+                variantLabel={variantLabel}
+                title={data.sku || `Variant ${variantIndex + 1}`}
+                displayMode="thumbnail"
+                size={96}
+                fallbackLabel={(data.colorLabel ?? data.sizeLabel ?? "V").slice(0, 1)}
+                testId={`${testId}-variant-${variantId}-gallery`}
+              />
+              {conditionBadge && <span className={styles.gridProductItemImageBadge}>{conditionBadge}</span>}
+            </span>
+            <div className={styles.gridProductItemIdentityText}>
+              {skuPlacement === "identity" && (
+                <OpsText kind="inherit" component="strong" className={styles.gridProductItemSku}>
+                  {data.sku ? `SKU: ${data.sku}` : `Variant ${variantIndex + 1}`}
+                </OpsText>
+              )}
+              {variantLabel && (
+                <OpsText kind="caption" component="span">
+                  {sizeLabel || (!colorLabel ? variantLabel : "")}
+                  {sizeLabel && colorLabel ? " · " : ""}
+                  {colorLabel && (
+                    <span className={styles.gridProductItemVariantColor}>
+                      <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
+                      {colorLabel}
+                    </span>
+                  )}
+                </OpsText>
+              )}
+              <div className={styles.gridProductItemSpecs}>
+                {specifications.map((specification, index) => index === specifications.length - 1 && complianceChips
+                  ? <span key="final-spec-with-status" className={styles.gridProductItemSpecAndBadges}>{specification}{complianceChips}</span>
+                  : specification)}
+                {!specifications.length && complianceChips}
+              </div>
+            </div>
+          </div>
+          {skuPlacement === "before-upc" && data.sku && (
+            <div className={styles.gridProductItemUpcRow}>
+              <SpecValue label="SKU:" value={data.sku} />
+            </div>
+          )}
+          {data.upc && (
+            <div className={styles.gridProductItemUpcRow}>
+              <SpecValue label="UPC" value={data.upc} />
+            </div>
+          )}
+        </section>
+      )}
+
+      {showFinancials && (
+        <section className={`${styles.gridProductItemSection} ${styles.gridProductItemFinancials}`}>
+          {showPricing && (
+            <div className={`${styles.gridProductItemFinancialGroup} ${styles.gridProductItemPricing}`}>
+              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Pricing</OpsText>
+              <span className={styles.gridProductItemFinancialValues}>
+                <OpsText kind="body" component="strong" className={styles.gridProductItemCurrentPrice}>
+                  {formatMoney(currentPrice, currency)}
+                </OpsText>
+                {discount > 0 && (
+                  <>
+                    <OpsText kind="caption" component="span" className={styles.gridProductItemListPrice}>{formatMoney(listPrice, currency)}</OpsText>
+                    <GridChip
+                      label={data.isDiscountPercent ? `${discount}% off` : `${formatMoney(discount, currency)} off`}
+                      color="#be123c"
+                      variant="outlined"
+                      size="small"
+                      testId={`${testId}-discount`}
+                    />
+                  </>
+                )}
+              </span>
+            </div>
+          )}
+          {showAvailability && (
+            <div className={`${styles.gridProductItemFinancialGroup} ${styles.gridProductItemAvailability}`}>
+              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Availability</OpsText>
+              <span className={styles.gridProductItemAvailabilityDates}>
+                <OpsText kind="secondary" component="span" className={styles.gridProductItemAvailabilityLine}>
+                  <EventOutlinedIcon aria-hidden="true" className={styles.gridProductItemAvailabilityIcon} />
+                  <span className={styles.gridProductItemAvailabilityLabel}>Available:</span>
+                  <span className={styles.gridProductItemAvailabilityValue}>
+                    {formatDate(data.itemAvailableFrom, undefined, data.itemAvailableFromTimezone)}
+                  </span>
+                </OpsText>
+                <OpsText kind="secondary" component="span" className={styles.gridProductItemAvailabilityLine}>
+                  <EventOutlinedIcon aria-hidden="true" className={styles.gridProductItemAvailabilityIcon} />
+                  <span className={styles.gridProductItemAvailabilityLabel}>Expiry:</span>
+                  <span className={styles.gridProductItemAvailabilityValue}>{formatDate(data.expiryDate)}</span>
+                </OpsText>
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {visible("pickupStock") && (
+        <section className={`${styles.gridProductItemSection} ${styles.gridProductItemStock}`}>
+          <ProductStockLocationList
+            title="Inventory by location"
+            locations={locations.map((location, index) => {
+              const locationId = getLocationId(location);
+              return {
+                id: locationId ?? index,
+                name: location.pickupLocation?.addressNickName
+                  ?? location.addressNickName
+                  ?? location.locationName
+                  ?? `Location ${locationId ?? index + 1}`,
+                quantity: location.availableStock,
+                packageQuantity: location.packageQuantity,
+              };
+            })}
+            maxHeight={116}
+            showSummary
+            showQuantity
+            emptyText="No locations assigned"
+            testId={`${testId}-locations`}
+          />
+        </section>
+      )}
+
+      {showQuantity && (
+        <section className={`${styles.gridProductItemSection} ${styles.gridProductItemQuantity}`}>
+          <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Stock</OpsText>
+          {quantityEditable ? (
+            <TextFieldInput
+              className="ops-variant-stock-input"
+              type="number"
+              fullWidth
+              value={currentQuantity ?? ""}
+              placeholder="Not stocked"
+              inputProps={{ min: 0 }}
+              onChange={(event) => {
+                const nextQuantity = Number.parseInt(event.target.value, 10);
+                if (Number.isInteger(nextQuantity) && nextQuantity >= 0) {
+                  onQuantityChange?.(productId, variantId, nextQuantity);
+                }
+              }}
+            />
+          ) : <OpsText kind="body" component="strong">{currentQuantity == null ? "—" : `${currentQuantity} units`}</OpsText>}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default GridProductItemCell;

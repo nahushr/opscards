@@ -5,31 +5,72 @@ import {
   ProductItemCard,
   ProductPickerCard,
   ProductSubDetailsComponent,
+  ProductStockLocationList,
   ProductImageGallery,
   ProductVariantGridDetails,
   StorefrontFavouriteProductCard,
   StorefrontPressable,
+  OpsText,
   type ProductSubDetailsComponentData,
+  type ProductStockLocation,
 } from "@simplishelf/opscards";
 import { sampleProductData, sampleProductCards, sampleLineItem, sampleStorefrontProduct } from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
   typeof window === "undefined" ? path : new URL(path, window.location.origin).toString();
 
+const samplePickupLocationCities = [
+  "Toronto", "Austin", "Vancouver", "Denver", "Chicago", "Atlanta", "Seattle", "Boston", "Miami", "Phoenix",
+  "New York", "San Diego", "Portland", "Dallas", "Montreal", "Calgary", "Ottawa", "Quebec City", "Edmonton", "Winnipeg",
+];
+const samplePickupLocationFacilities = [
+  "North Warehouse", "South Warehouse", "East Distribution Center", "West Distribution Center", "Central Fulfillment Hub",
+  "Returns Depot", "Regional Logistics Center", "Lakeside Warehouse", "Harbor Fulfillment Center", "Valley Distribution Hub",
+];
+
+const samplePickupLocations = Array.from({ length: 200 }, (_, index) => ({
+  name: `${samplePickupLocationCities[Math.floor(index / samplePickupLocationFacilities.length)]} ${samplePickupLocationFacilities[index % samplePickupLocationFacilities.length]}`,
+  quantity: 8 + ((index * 17) % 93),
+  packageQuantity: 1 + ((index * 7) % 12),
+}));
+
 const sampleProductSubDetailsData: ProductSubDetailsComponentData = {
   productInformation: [
+    ["Variant ID", "8401"],
+    ["Variant", "XL / Black"],
     ["SKU", "ARC-TS-089-XL-BLK"],
+    ["Catalog price", "$245.00 USD"],
+    ["Variant discount", "15% off"],
     ["Certificate", "OEKO-TEX® STANDARD 100 · 23.HCA.84123"],
     ["HS code", "6201.40.90"],
     ["Country", "Canada"],
+    ["Condition", "New with Tags"],
+    ["Date of manufacture", "Sep 14, 2026"],
+    ["Expiry date", "Sep 14, 2031"],
+    ["Available from", "Nov 24, 2026 · 9:00 AM · America/Toronto"],
+    ["Available quantity", "186"],
   ],
+  pricing: {
+    listPrice: 245,
+    discount: 15,
+    isDiscountPercent: true,
+    currency: "USD",
+    locale: "en-US",
+  },
   specifications: [
     ["Dimensions", "42 × 32 × 8 cm"],
     ["Weight", "0.78 kg"],
     ["Color value", "#0f172a"],
     ["Model / UPC", "ARC-TS-089 / 850041239817"],
+    ["Modified", "No"],
+    ["Alcohol", "No"],
+    ["Hazardous material", "Yes"],
   ],
   colorValue: "#0f172a",
+  descriptionHtml: "<p>Waterproof three-layer shell with sealed seams, breathable lining, and reinforced panels for daily warehouse and outdoor use.</p><ul><li>Weather-resistant outer fabric</li><li>Two reinforced utility pockets</li><li>Adjustable cuffs and hood</li></ul>",
+  notes: "Keep away from open flame. Store in a cool, dry place between uses.",
+  modificationHtml: "<p><strong>Inspection update:</strong> zipper pull replaced and seam integrity verified on Oct 2, 2026.</p>",
+  pickupLocations: samplePickupLocations,
   warrantyInformation: sampleLineItem.product?.warrantyInformation,
   returnPolicy: sampleLineItem.product?.returnPolicy,
   returnWindowDays: sampleLineItem.product?.returnWindowDays,
@@ -176,11 +217,11 @@ export default function ProductItemCardExample() {
   const [qty, setQty] = useState(24);
   const item = {
     productId: 101,
-    productVariantId: 202,
+    productVariantId: 201,
     title: "Thermal Shell Heavyweight Parka",
     productTitle: "Thermal Shell Heavyweight Parka",
-    variantLabel: "Midnight Black / XL",
-    sku: "ARC-TS-089-XL-BLK",
+    variantLabel: "Small / Black",
+    sku: "ARC-TS-089-S-BLK",
     quantity: qty,
     pricePerUnit: 229.5,
     currency: "USD",
@@ -193,14 +234,14 @@ export default function ProductItemCardExample() {
     ],
     product: {
       title: "Thermal Shell Heavyweight Parka",
-      color: "#0f172a",
+      color: "#17191b",
       model: "ARC-TS-089",
       upc: "850041239817",
       countryOfManufacture: "Canada",
-      length: 42,
-      breadth: 32,
-      height: 8,
-      weightKgs: 0.78,
+      length: 40,
+      breadth: 30,
+      height: 7,
+      weightKgs: 0.74,
       warrantyInformation:
         "<h2>Lifetime limited warranty</h2><p>Coverage applies to the original purchaser and protects the parka against defects in materials and workmanship under normal use.</p><h3>What is covered</h3><ul><li>Waterproof shell delamination and seam construction defects.</li><li>Manufacturing defects in zippers, snaps, and other hardware.</li><li>Repair or replacement after the product is inspected by our service team.</li></ul><h3>How to request service</h3><ol><li>Contact support with your order number and product SKU.</li><li>Share clear photos and a description of the issue.</li><li>Follow the care and shipping instructions provided with your case.</li></ol><h3>Exclusions</h3><p>Normal wear, accidental damage, improper care, unauthorized alterations, and repairs by unauthorized service providers are not covered.</p>",
       returnPolicy:
@@ -208,20 +249,21 @@ export default function ProductItemCardExample() {
       returnWindowDays: 30,
     },
     variant: {
-      sku: "ARC-TS-089-XL-BLK",
+      sku: "ARC-TS-089-S-BLK",
       certificate: "OEKO-TEX® STANDARD 100 · 23.HCA.84123",
       hsCode: "6201.40.90",
-      color: "#0f172a",
+      colorLabel: "Black",
+      color: "#17191b",
       model: "ARC-TS-089",
       upc: "850041239817",
       countryOfManufacture: "Canada",
-      sizeLabel: "Midnight Black / XL",
+      sizeLabel: "Small",
       availableQuantity: 120,
       price: 245.0,
-      length: 42,
-      breadth: 32,
-      height: 8,
-      weightKgs: 0.78,
+      length: 40,
+      breadth: 30,
+      height: 7,
+      weightKgs: 0.74,
     },
   };
 
@@ -280,7 +322,7 @@ import { ProductPickerCard } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 export default function ProductPickerCardExample() {
-  const [selectedLines, setSelectedLines] = useState([{ productId: 101, productVariantId: 201 }]);
+  const [selectedLines, setSelectedLines] = useState<Array<{ productId: number; productVariantId?: number }>>([]);
 
   return (
     <ProductPickerCard
@@ -299,9 +341,9 @@ export default function ProductPickerCardExample() {
           { url: "/products/outerwear-rack.jpg", label: "Outerwear selection" },
         ],
         variants: [
-          { productVariantId: 201, sizeLabel: "Size M / Black", sku: "ARC-089-M-BLK", availableQuantity: 14, price: 245.0 },
-          { productVariantId: 202, sizeLabel: "Size L / Olive", sku: "ARC-089-L-OLV", availableQuantity: 8, price: 245.0 },
-          { productVariantId: 203, sizeLabel: "Size XL / Navy", sku: "ARC-089-XL-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
+          { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", length: 40, breadth: 30, height: 7, weightKgs: 0.74, sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0 },
+          { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", length: 42, breadth: 32, height: 8, weightKgs: 0.78, sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0 },
+          { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", length: 44, breadth: 34, height: 9, weightKgs: 0.82, sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
         ],
       }}
       selectedProductLines={selectedLines}
@@ -312,9 +354,7 @@ export default function ProductPickerCardExample() {
   );
 }`,
     render: function RenderProductPicker() {
-      const [selectedLines, setSelectedLines] = useState<Array<{ productId: number; productVariantId?: number }>>([
-        { productId: 101, productVariantId: 201 },
-      ]);
+      const [selectedLines, setSelectedLines] = useState<Array<{ productId: number; productVariantId?: number }>>([]);
       return (
         <ProductPickerCard
           product={{
@@ -332,9 +372,9 @@ export default function ProductPickerCardExample() {
               { url: "/products/outerwear-rack.jpg", label: "Outerwear selection" },
             ],
             variants: [
-              { productVariantId: 201, sizeLabel: "Size M / Black", sku: "ARC-089-M-BLK", availableQuantity: 14, price: 245.0 },
-              { productVariantId: 202, sizeLabel: "Size L / Olive", sku: "ARC-089-L-OLV", availableQuantity: 8, price: 245.0 },
-              { productVariantId: 203, sizeLabel: "Size XL / Navy", sku: "ARC-089-XL-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
+              { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", length: 40, breadth: 30, height: 7, weightKgs: 0.74, sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0 },
+              { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", length: 42, breadth: 32, height: 8, weightKgs: 0.78, sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0 },
+              { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", length: 44, breadth: 34, height: 9, weightKgs: 0.82, sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
             ],
           }}
           selectedProductLines={selectedLines}
@@ -349,7 +389,7 @@ export default function ProductPickerCardExample() {
     id: "product-variant-grid-details",
     name: "ProductVariantGridDetails",
     category: "Product",
-    description: "Detailed grid table viewer displaying SKU, UPC, Dimensions, Weight, and Pricing per individual variant row.",
+    description: "Variant detail rows with product specifications, pricing, availability, and scrollable inventory-by-location totals for locations, products, and packages.",
     tags: ["Variant Table", "Dimensions", "Pricing Matrix"],
     props: [
       { name: "product", type: "ProductData", required: false, description: "Product wrapper containing product and variant identifiers." },
@@ -370,11 +410,44 @@ export default function ProductPickerCardExample() {
 import { ProductVariantGridDetails } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const variants = [
-  { productId: 101, productVariantId: 201, sku: "ARC-TS-S", sizeLabel: "Small", price: 245.0, weightKgs: 0.74, pickupLocationQuantities: { 701: 40 } },
-  { productId: 101, productVariantId: 202, sku: "ARC-TS-M", sizeLabel: "Medium", price: 245.0, weightKgs: 0.78, pickupLocationQuantities: { 701: 120 } },
-  { productId: 101, productVariantId: 203, sku: "ARC-TS-L", sizeLabel: "Large", price: 245.0, weightKgs: 0.82, pickupLocationQuantities: { 701: 95 } },
+const locationBases = [
+  "Austin Distribution Center", "Denver Fulfillment Hub", "Toronto North Warehouse", "Seattle Regional Depot", "Chicago Lakeside Hub",
+  "Atlanta Distribution Center", "Phoenix Valley Warehouse", "Boston Harbor Depot", "Portland Returns Center", "Miami South Logistics Hub",
 ];
+const locations50 = Array.from({ length: 50 }, (_, index) => ({
+  pickupLocationId: 701 + index,
+  locationName: locationBases[index % locationBases.length] + " · " + String(index + 1).padStart(2, "0"),
+  availableStock: index === 0 ? 40 : 8 + ((index * 17) % 89),
+  packageQuantity: 1 + ((index * 5) % 9),
+}));
+
+const variantSeeds = [
+  { sku: "ARC-TS-S-BLK", sizeLabel: "Small", colorLabel: "Black", color: "#17191b", price: 245, discount: 15, isDiscountPercent: true, weightKgs: 0.74, length: 40, breadth: 30, height: 7, condition: "NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-01T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/quilted-jacket.jpg", front: "/products/outerwear-rack.jpg" }, locationCount: 50, firstStock: 40 },
+  { sku: "ARC-TS-M-BLK", sizeLabel: "Medium", colorLabel: "Black", color: "#17191b", price: 245, discount: 40, isDiscountPercent: false, weightKgs: 0.78, length: 42, breadth: 32, height: 8, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-04T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/outerwear-rack.jpg", details: "/products/quilted-jacket.jpg" }, locationCount: 3, firstStock: 120 },
+  { sku: "ARC-TS-L-OLV", sizeLabel: "Large", colorLabel: "Olive", color: "#5d684f", price: 259.5, weightKgs: 0.82, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-08T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 3, firstStock: 95 },
+  { sku: "ARC-TS-XS-NVY", sizeLabel: "Extra Small", colorLabel: "Navy", color: "#263b58", price: 229, discount: 10, isDiscountPercent: true, weightKgs: 0.68, length: 38, breadth: 28, height: 6, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-090", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-12T09:00:00Z", expiryDate: "2028-01-15", images: { main: "/products/quilted-jacket.jpg", front: "/products/field-jacket.svg" }, locationCount: 4, firstStock: 64 },
+  { sku: "ARC-TS-XL-CHR", sizeLabel: "Extra Large", colorLabel: "Charcoal", color: "#45484c", price: 279, discount: 25, isDiscountPercent: false, weightKgs: 0.91, length: 46, breadth: 36, height: 9, condition: "LIKE_NEW", countryOfManufacture: "Vietnam", model: "ARC-TS-091", certificate: "RDS Certified", itemAvailableFrom: "2026-11-16T09:00:00Z", expiryDate: "2028-02-01", images: { main: "/products/outerwear-rack.jpg", details: "/products/field-jacket.svg" }, locationCount: 6, firstStock: 88 },
+  { sku: "ARC-TS-XXL-RED", sizeLabel: "2X Large", colorLabel: "Red", color: "#a63d3d", price: 299, discount: 20, isDiscountPercent: true, weightKgs: 1.02, length: 48, breadth: 38, height: 10, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-092", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-20T09:00:00Z", expiryDate: "2028-03-01", images: { main: "/products/field-jacket.svg", front: "/products/quilted-jacket.jpg" }, locationCount: 5, firstStock: 47 },
+  { sku: "ARC-TS-S-SND", sizeLabel: "Small", colorLabel: "Sand", color: "#c8b99b", price: 235, weightKgs: 0.7, length: 40, breadth: 29, height: 7, condition: "NEW_WITH_TAGS", countryOfManufacture: "Portugal", model: "ARC-TS-093", certificate: "Global Recycled Standard", itemAvailableFrom: "2026-11-24T09:00:00Z", expiryDate: "2028-04-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/field-jacket.svg" }, locationCount: 5, firstStock: 73 },
+  { sku: "ARC-TS-M-FOR", sizeLabel: "Medium", colorLabel: "Forest Green", color: "#315842", price: 269, discount: 30, isDiscountPercent: false, weightKgs: 0.81, length: 42, breadth: 32, height: 8, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-094", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-28T09:00:00Z", expiryDate: "2028-05-01", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 7, firstStock: 112 },
+  { sku: "ARC-TS-L-BRG", sizeLabel: "Large", colorLabel: "Burgundy", color: "#71384c", price: 289, discount: 12, isDiscountPercent: true, weightKgs: 0.88, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Italy", model: "ARC-TS-095", certificate: "RDS Certified", itemAvailableFrom: "2026-12-02T09:00:00Z", expiryDate: "2028-06-01", images: { main: "/products/outerwear-rack.jpg", front: "/products/quilted-jacket.jpg" }, locationCount: 4, firstStock: 59 },
+  { sku: "ARC-TS-XL-SLT", sizeLabel: "Extra Large", colorLabel: "Slate Blue", color: "#66788e", price: 315, discount: 40, isDiscountPercent: false, weightKgs: 0.96, length: 46, breadth: 36, height: 9, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-096", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-12-06T09:00:00Z", expiryDate: "2028-07-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/outerwear-rack.jpg" }, locationCount: 8, firstStock: 101 },
+];
+const variants = variantSeeds.map(({ locationCount, firstStock, ...variant }, index) => ({
+  ...variant,
+  productId: 101,
+  productVariantId: 201 + index,
+  upc: String(850041239810 + index),
+  currency: "USD",
+  itemAvailableFromTimezone: "America/New_York",
+  pickupLocations: index === 0 ? locations50 : Array.from({ length: locationCount }, (_, locationIndex) => ({
+    pickupLocationId: 701 + locationIndex,
+    locationName: locationBases[(locationIndex + index) % locationBases.length] + " · " + String(locationIndex + 1).padStart(2, "0"),
+    availableStock: locationIndex === 0 ? firstStock : 8 + ((locationIndex * 17 + index * 11) % 89),
+    packageQuantity: 1 + ((locationIndex * 5 + index) % 9),
+  })),
+  pickupLocationQuantities: { 701: firstStock },
+}));
 
 export default function VariantGridDetailsExample() {
   return (
@@ -396,93 +469,61 @@ export default function VariantGridDetailsExample() {
   );
 }`,
     render: function RenderProductVariantGrid() {
-      const variants = [
-        {
-          productId: 101,
-          productVariantId: 201,
-          sizeLabel: "Small / Black",
-          sku: "ARC-TS-S-BLK",
-          upc: "850041239810",
-          price: 245.0,
-          currency: "USD",
-          colorLabel: "Black",
-          color: "#17191b",
-          weightKgs: 0.74,
-          length: 40,
-          breadth: 30,
-          height: 7,
-          condition: "NEW",
-          countryOfManufacture: "Canada",
-          model: "ARC-TS-089",
-          certificate: "OEKO-TEX® STANDARD 100",
-          expiryDate: "2027-12-31",
-          itemAvailableFrom: "2026-11-01T09:00:00Z",
-          itemAvailableFromTimezone: "America/New_York",
-          pickupLocationQuantities: { 701: 40 },
-        },
-        {
-          productId: 101,
-          productVariantId: 202,
-          sizeLabel: "Medium / Black",
-          sku: "ARC-TS-M-BLK",
-          upc: "850041239811",
-          price: 245.0,
-          currency: "USD",
-          colorLabel: "Black",
-          color: "#17191b",
-          weightKgs: 0.78,
-          length: 42,
-          breadth: 32,
-          height: 8,
-          condition: "NEW",
-          countryOfManufacture: "Canada",
-          model: "ARC-TS-089",
-          certificate: "OEKO-TEX® STANDARD 100",
-          expiryDate: "2027-12-31",
-          itemAvailableFrom: "2026-11-01T09:00:00Z",
-          itemAvailableFromTimezone: "America/New_York",
-          pickupLocationQuantities: { 701: 120 },
-        },
-        {
-          productId: 101,
-          productVariantId: 203,
-          sizeLabel: "Large / Olive",
-          sku: "ARC-TS-L-OLV",
-          upc: "850041239812",
-          price: 245.0,
-          currency: "USD",
-          colorLabel: "Olive",
-          color: "#5d684f",
-          weightKgs: 0.82,
-          length: 44,
-          breadth: 34,
-          height: 8,
-          condition: "LIKE_NEW",
-          countryOfManufacture: "Canada",
-          model: "ARC-TS-089",
-          certificate: "OEKO-TEX® STANDARD 100",
-          expiryDate: "2027-12-31",
-          itemAvailableFrom: "2026-11-01T09:00:00Z",
-          itemAvailableFromTimezone: "America/New_York",
-          pickupLocationQuantities: { 701: 95 },
-        },
+      const locationBases = [
+        "Austin Distribution Center", "Denver Fulfillment Hub", "Toronto North Warehouse", "Seattle Regional Depot", "Chicago Lakeside Hub",
+        "Atlanta Distribution Center", "Phoenix Valley Warehouse", "Boston Harbor Depot", "Portland Returns Center", "Miami South Logistics Hub",
       ];
+      const locations50 = Array.from({ length: 50 }, (_, index) => ({
+        pickupLocationId: 701 + index,
+        locationName: `${locationBases[index % locationBases.length]} · ${String(index + 11).padStart(2, "0")}`,
+        availableStock: index === 0 ? 72 : 8 + ((index * 17) % 89),
+        packageQuantity: index === 0 ? 1 : 1 + ((index * 5) % 9),
+      }));
+      const variantSeeds = [
+        { sku: "ARC-TS-S-BLK", sizeLabel: "Small", colorLabel: "Black", color: "#17191b", price: 245, discount: 15, isDiscountPercent: true, weightKgs: 0.74, length: 40, breadth: 30, height: 7, condition: "NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-01T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 50, firstStock: 40 },
+        { sku: "ARC-TS-M-BLK", sizeLabel: "Medium", colorLabel: "Black", color: "#17191b", price: 245, discount: 40, isDiscountPercent: false, weightKgs: 0.78, length: 42, breadth: 32, height: 8, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-04T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/quilted-jacket.jpg", details: "/products/outerwear-rack.jpg" }, locationCount: 3, firstStock: 120 },
+        { sku: "ARC-TS-L-OLV", sizeLabel: "Large", colorLabel: "Olive", color: "#5d684f", price: 259.5, weightKgs: 0.82, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-08T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/outerwear-rack.jpg", front: "/products/field-jacket.svg" }, locationCount: 3, firstStock: 95 },
+        { sku: "ARC-TS-XS-NVY", sizeLabel: "Extra Small", colorLabel: "Navy", color: "#263b58", price: 229, discount: 10, isDiscountPercent: true, weightKgs: 0.68, length: 38, breadth: 28, height: 6, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-090", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-12T09:00:00Z", expiryDate: "2028-01-15", images: { main: "/products/quilted-jacket.jpg", front: "/products/field-jacket.svg" }, locationCount: 4, firstStock: 64 },
+        { sku: "ARC-TS-XL-CHR", sizeLabel: "Extra Large", colorLabel: "Charcoal", color: "#45484c", price: 279, discount: 25, isDiscountPercent: false, weightKgs: 0.91, length: 46, breadth: 36, height: 9, condition: "LIKE_NEW", countryOfManufacture: "Vietnam", model: "ARC-TS-091", certificate: "RDS Certified", itemAvailableFrom: "2026-11-16T09:00:00Z", expiryDate: "2028-02-01", images: { main: "/products/outerwear-rack.jpg", details: "/products/field-jacket.svg" }, locationCount: 6, firstStock: 88 },
+        { sku: "ARC-TS-XXL-RED", sizeLabel: "2X Large", colorLabel: "Red", color: "#a63d3d", price: 299, discount: 20, isDiscountPercent: true, weightKgs: 1.02, length: 48, breadth: 38, height: 10, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-092", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-20T09:00:00Z", expiryDate: "2028-03-01", images: { main: "/products/field-jacket.svg", front: "/products/quilted-jacket.jpg" }, locationCount: 5, firstStock: 47 },
+        { sku: "ARC-TS-S-SND", sizeLabel: "Small", colorLabel: "Sand", color: "#c8b99b", price: 235, weightKgs: 0.7, length: 40, breadth: 29, height: 7, condition: "NEW_WITH_TAGS", countryOfManufacture: "Portugal", model: "ARC-TS-093", certificate: "Global Recycled Standard", itemAvailableFrom: "2026-11-24T09:00:00Z", expiryDate: "2028-04-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/field-jacket.svg" }, locationCount: 5, firstStock: 73 },
+        { sku: "ARC-TS-M-FOR", sizeLabel: "Medium", colorLabel: "Forest Green", color: "#315842", price: 269, discount: 30, isDiscountPercent: false, weightKgs: 0.81, length: 42, breadth: 32, height: 8, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-094", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-28T09:00:00Z", expiryDate: "2028-05-01", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 7, firstStock: 112 },
+        { sku: "ARC-TS-L-BRG", sizeLabel: "Large", colorLabel: "Burgundy", color: "#71384c", price: 289, discount: 12, isDiscountPercent: true, weightKgs: 0.88, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Italy", model: "ARC-TS-095", certificate: "RDS Certified", itemAvailableFrom: "2026-12-02T09:00:00Z", expiryDate: "2028-06-01", images: { main: "/products/outerwear-rack.jpg", front: "/products/quilted-jacket.jpg" }, locationCount: 4, firstStock: 59 },
+        { sku: "ARC-TS-XL-SLT", sizeLabel: "Extra Large", colorLabel: "Slate Blue", color: "#66788e", price: 315, discount: 40, isDiscountPercent: false, weightKgs: 0.96, length: 46, breadth: 36, height: 9, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-096", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-12-06T09:00:00Z", expiryDate: "2028-07-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/outerwear-rack.jpg" }, locationCount: 8, firstStock: 101 },
+      ];
+      const variants = variantSeeds.map(({ locationCount, firstStock, ...variant }, index) => ({
+        ...variant,
+        productId: 101,
+        productVariantId: 201 + index,
+        upc: String(850041239810 + index),
+        currency: "USD",
+        itemAvailableFromTimezone: "America/New_York",
+        pickupLocations: index === 0 ? locations50 : Array.from({ length: locationCount }, (_, locationIndex) => ({
+          pickupLocationId: 701 + locationIndex,
+          locationName: `${locationBases[(locationIndex + index) % locationBases.length]} · ${String(locationIndex + 1).padStart(2, "0")}`,
+          availableStock: locationIndex === 0 ? firstStock : 8 + ((locationIndex * 17 + index * 11) % 89),
+          packageQuantity: 1 + ((locationIndex * 5 + index) % 9),
+        })),
+        pickupLocationQuantities: { 701: firstStock },
+      }));
       return (
-        <ProductVariantGridDetails
-          product={{ productId: 101, variants }}
-          variants={variants}
-          pickupLocationId={701}
-          showZeroWhenUnmapped
-          bleedLeft={false}
-          quantityVisible
-          quantityEditable
-          columnVisibilityModel={{}}
-          getQuantity={(_productId, variantId) => variants.find((variant) => variant.productVariantId === variantId)?.pickupLocationQuantities?.[701]}
-          onQuantityChange={(productId, variantId, quantity) => console.log("Variant quantity:", productId, variantId, quantity)}
-          formatDate={(value, _format, timezone) => value ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: timezone ?? "America/New_York" }).format(new Date(value)) : "—"}
-          getConditionColor={(condition) => condition.toLowerCase() === "new" ? "success" : "warning"}
-          getConditionLabel={(condition) => condition.replaceAll("_", " ")}
-        />
+        <div style={{ width: "min(100%, 1240px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+          <ProductVariantGridDetails
+            product={{ productId: 101, variants }}
+            variants={variants}
+            pickupLocationId={701}
+            showZeroWhenUnmapped
+            bleedLeft={false}
+            quantityVisible
+            quantityEditable
+            columnVisibilityModel={{}}
+            getQuantity={(_productId, variantId) => variants.find((variant) => variant.productVariantId === variantId)?.pickupLocationQuantities?.[701]}
+            onQuantityChange={(productId, variantId, quantity) => console.log("Variant quantity:", productId, variantId, quantity)}
+            formatDate={(value, _format, timezone) => value ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: timezone ?? "America/New_York" }).format(new Date(value)) : "—"}
+            getConditionColor={(condition) => condition.toLowerCase() === "new" ? "success" : "warning"}
+            getConditionLabel={(condition) => condition.replaceAll("_", " ")}
+          />
+        </div>
       );
     },
   },
@@ -490,7 +531,7 @@ export default function VariantGridDetailsExample() {
     id: "storefront-favourite-product-card",
     name: "StorefrontFavouriteProductCard",
     category: "Product",
-    description: "Full-width wishlist card with a clickable product gallery, collapsible product specifications and policy dialogs, red delete action, pricing, and a 'Move to Cart' button.",
+    description: "Compact customer-facing wishlist card with a product image, brand, title, selected variant, price, stock status, and a 'Move to cart' action. Additional product and policy details expand on demand.",
     tags: ["Wishlist", "Favourites", "Storefront"],
     props: [
       { name: "product", type: "Product", required: true, description: "Product item in favorites list." },
@@ -517,19 +558,21 @@ const product = {
   certificate: "OEKO-TEX® STANDARD 100 · 23.HCA.84123",
   hsCode: "6202.30.00",
   countryOfManufacture: "Canada",
-  color: "#65745b",
+  sizeLabel: "Large",
+  color: "#5d684f",
   colorLabel: "Olive",
   model: "AV-204",
   upc: "850041239817",
-  length: 42,
-  breadth: 32,
-  height: 8,
-  weightKgs: 0.78,
+  length: 40,
+  breadth: 30,
+  height: 7,
+  weightKgs: 0.74,
   warrantyInformation: "<h2>Two-year limited warranty</h2><p>Covers manufacturing defects in materials and workmanship for two years from purchase.</p>",
   returnPolicy: "<h2>30-day return policy</h2><p>Start a return within 30 days of delivery. Items must be unworn and returned with original tags.</p>",
   returnWindowDays: 30,
+  discount: 20,
+  isDiscountPercent: true,
   mainImageUrl: "/products/quilted-jacket.jpg",
-  condition: "Brand New",
 };
 
 export default function FavouriteProductCardExample() {
@@ -616,10 +659,10 @@ export default function ProductImageGalleryExample() {
     id: "product-sub-details-component",
     name: "ProductSubDetailsComponent",
     category: "Product",
-    description: "Shared product information, specification rows, and warranty or return policy dialogs used by product cards.",
-    tags: ["Product details", "Specifications", "Warranty", "Returns"],
+    description: "Variant-level catalog details including condition, dates, availability, inventory by pickup location, structured discount pricing, safety flags, notes, and policy dialogs.",
+    tags: ["Product details", "Variant data", "Inventory", "Warranty", "Returns"],
     props: [
-      { name: "data", type: "ProductSubDetailsComponentData", required: true, description: "Product information, specifications, and optional warranty and return policy HTML." },
+      { name: "data", type: "ProductSubDetailsComponentData", required: true, description: "Variant information, specifications, location inventory, optional long-form detail, and warranty or return policy HTML." },
       { name: "testId", type: "string", required: false, description: "Optional test identifier for the details region." },
       { name: "policyTestId", type: "string", required: false, description: "Optional test identifier prefix for policy buttons and dialog." },
     ],
@@ -628,18 +671,55 @@ import "@simplishelf/opscards/style.css";
 
 const details: ProductSubDetailsComponentData = {
   productInformation: [
+    ["Variant ID", "8401"],
+    ["Variant", "XL / Black"],
     ["SKU", "ARC-TS-089-XL-BLK"],
+    ["Catalog price", "$245.00 USD"],
+    ["Variant discount", "15% off"],
     ["Certificate", "OEKO-TEX® STANDARD 100"],
     ["HS code", "6201.40.90"],
     ["Country", "Canada"],
+    ["Condition", "New with Tags"],
+    ["Date of manufacture", "Sep 14, 2026"],
+    ["Expiry date", "Sep 14, 2031"],
+    ["Available from", "Nov 24, 2026 · 9:00 AM · America/Toronto"],
+    ["Available quantity", "186"],
   ],
+  pricing: {
+    listPrice: 245,
+    discount: 15,
+    isDiscountPercent: true,
+    currency: "USD",
+    locale: "en-US",
+  },
   specifications: [
     ["Dimensions", "42 × 32 × 8 cm"],
     ["Weight", "0.78 kg"],
     ["Color value", "#0f172a"],
     ["Model / UPC", "ARC-TS-089 / 850041239817"],
+    ["Modified", "No"],
+    ["Alcohol", "No"],
+    ["Hazardous material", "Yes"],
   ],
   colorValue: "#0f172a",
+  descriptionHtml: "<p>Waterproof three-layer shell with sealed seams, breathable lining, and reinforced panels for daily warehouse and outdoor use.</p>",
+  notes: "Keep away from open flame. Store in a cool, dry place between uses.",
+  modificationHtml: "<p><strong>Inspection update:</strong> zipper pull replaced and seam integrity verified.</p>",
+  pickupLocations: Array.from({ length: 200 }, (_, index) => {
+    const cities = [
+      "Toronto", "Austin", "Vancouver", "Denver", "Chicago", "Atlanta", "Seattle", "Boston", "Miami", "Phoenix",
+      "New York", "San Diego", "Portland", "Dallas", "Montreal", "Calgary", "Ottawa", "Quebec City", "Edmonton", "Winnipeg",
+    ];
+    const facilities = [
+      "North Warehouse", "South Warehouse", "East Distribution Center", "West Distribution Center", "Central Fulfillment Hub",
+      "Returns Depot", "Regional Logistics Center", "Lakeside Warehouse", "Harbor Fulfillment Center", "Valley Distribution Hub",
+    ];
+    return {
+      name: \`\${cities[Math.floor(index / facilities.length)]} \${facilities[index % facilities.length]}\`,
+      quantity: 8 + ((index * 17) % 93),
+      packageQuantity: 1 + ((index * 7) % 12),
+    };
+  }),
   warrantyInformation: "<h2>Limited warranty</h2><p>Coverage details...</p>",
   returnPolicy: "<h2>30-day returns</h2><p>Return terms...</p>",
   returnWindowDays: 30,
@@ -661,6 +741,60 @@ export default function ProductSubDetailsExample() {
         <ProductSubDetailsComponent
           data={sampleProductSubDetailsData}
           testId="product-sub-details-example"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "product-inventory-by-location",
+    name: "ProductStockLocationList",
+    category: "Product",
+    description: "Scrollable, cardless pickup-location list with product counts and optional package counts in the shared dual chip.",
+    tags: ["Inventory", "Pickup locations", "Scrollable list"],
+    props: [
+      { name: "locations", type: "ProductStockLocation[]", required: true, description: "Pickup locations with a name and optional ID, product quantity, and package quantity." },
+      { name: "title", type: "string", required: false, description: "Optional heading displayed in the same row as the inventory summary." },
+      { name: "showSummary", type: "boolean", required: false, default: "true", description: "Show the total location count, combined product quantity, and combined package quantity when supplied for every location." },
+      { name: "showQuantity", type: "boolean", required: false, default: "true", description: "Show the product count chip, or the dual product/package chip when packageQuantity is supplied." },
+      { name: "maxHeight", type: "number", required: false, default: "116", description: "Maximum list height in pixels before the list scrolls." },
+      { name: "emptyText", type: "string", required: false, default: "No locations assigned", description: "Message displayed when the locations array is empty." },
+      { name: "testId", type: "string", required: false, description: "Optional test identifier for the list." },
+      { name: "className", type: "string", required: false, description: "Optional class applied to the list container on web." },
+    ],
+    code: `import { ProductStockLocationList, type ProductStockLocation } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const cities = [
+  "Toronto", "Austin", "Vancouver", "Denver", "Chicago", "Atlanta", "Seattle", "Boston", "Miami", "Phoenix",
+  "New York", "San Diego", "Portland", "Dallas", "Montreal", "Calgary", "Ottawa", "Quebec City", "Edmonton", "Winnipeg",
+];
+const facilities = [
+  "North Warehouse", "South Warehouse", "East Distribution Center", "West Distribution Center", "Central Fulfillment Hub",
+  "Returns Depot", "Regional Logistics Center", "Lakeside Warehouse", "Harbor Fulfillment Center", "Valley Distribution Hub",
+];
+const locations: ProductStockLocation[] = Array.from({ length: 200 }, (_, index) => ({
+  id: "location-" + (index + 1),
+  name: cities[Math.floor(index / facilities.length)] + " " + facilities[index % facilities.length],
+  quantity: 8 + ((index * 17) % 93),
+  packageQuantity: 1 + ((index * 7) % 12),
+}));
+
+export default function InventoryByLocationExample() {
+  return (
+    // The card wrapper belongs to the example; ProductStockLocationList renders no card.
+    <div style={{ padding: 20, border: "1px solid #e5e9e5", borderRadius: 16, background: "#fff" }}>
+      <ProductStockLocationList title="Inventory by location" locations={locations} maxHeight={280} showQuantity />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 780px)", padding: 20, border: "1px solid #e5e9e5", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+        <ProductStockLocationList
+          title="Inventory by location"
+          locations={samplePickupLocations}
+          maxHeight={280}
+          showQuantity
+          testId="product-inventory-by-location-example"
         />
       </div>
     ),
