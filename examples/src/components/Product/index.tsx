@@ -955,10 +955,10 @@ export default function InventoryLocationCardExample() {
     id: "package-card",
     name: "PackageCard",
     category: "Product",
-    description: "Packaging container card specifying exact box dimensions, tare weight, capacity constraints, and unit rates.",
-    tags: ["Cartons", "Dimensions", "Packaging", "Shipper Box"],
+    description: "Packaging container card specifying exact box dimensions, tare weight, capacity constraints, location address, manager contact, and inventory totals.",
+    tags: ["Cartons", "Dimensions", "Packaging", "Shipper Box", "Warehouse", "Inventory"],
     props: [
-      { name: "data", type: "PackageCardData", required: true, description: "Box specifications (dimensions, weight, item capacity, ECT rating)." },
+      { name: "data", type: "PackageCardData", required: true, description: "Box specifications (dimensions, weight, item capacity, ECT rating), warehouse location, address, and inventory counts." },
       { name: "onClick", type: "(data: PackageCardData) => void", required: false, description: "Card click handler with keyboard accessibility." },
       { name: "className", type: "string", required: false, description: "Custom class applied to the card root." },
       { name: "testId", type: "string", required: false, default: "'package-card'", description: "Test identifier." },
@@ -980,6 +980,18 @@ const pkg: PackageCardData = {
   price: 32.5,
   currency: "USD",
   featured: true,
+  locationName: "Toronto West Logistics Hub",
+  streetAddress: "88 Sterling Road, Building B",
+  city: "Toronto",
+  state: "ON",
+  postalCode: "M6R 2B7",
+  country: "Canada",
+  contactName: "Elena Rostova",
+  contactPhone: "+1 (416) 555-0184",
+  contactCountryCode: "CA",
+  contactEmail: "elena.rostova@simplishelf.com",
+  totalProducts: 412,
+  totalPackages: 50,
 };
 
 export default function PackageCardExample() {

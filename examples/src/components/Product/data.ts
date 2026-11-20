@@ -294,6 +294,18 @@ export const samplePackage = {
   currency: "USD",
   locale: "en-US",
   featured: true,
+  locationName: "Toronto West Logistics Hub",
+  streetAddress: "88 Sterling Road, Building B",
+  city: "Toronto",
+  state: "ON",
+  postalCode: "M6R 2B7",
+  country: "Canada",
+  contactName: "Elena Rostova",
+  contactPhone: "+1 (416) 555-0184",
+  contactCountryCode: "CA",
+  contactEmail: "elena.rostova@simplishelf.com",
+  totalProducts: 412,
+  totalPackages: 50,
 };
 
 
