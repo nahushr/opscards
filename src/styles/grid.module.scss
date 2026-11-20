@@ -1594,15 +1594,25 @@
 }
 
 .gridActionButtonDestructive:global(.MuiButton-root) {
-  border-color: #f0c7c7 !important;
+  border-color: #fca5a5 !important;
   background: #fff !important;
-  color: #b4232f !important;
+  color: #e11d48 !important;
+
+  :global(.MuiButton-startIcon),
+  :global(svg) {
+    color: #e11d48 !important;
+  }
 }
 
 .gridActionButtonDestructive:global(.MuiButton-root:hover) {
-  border-color: #d88d91 !important;
-  background: #fff6f6 !important;
-  color: #921f29 !important;
+  border-color: #f87171 !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+
+  :global(.MuiButton-startIcon),
+  :global(svg) {
+    color: #be123c !important;
+  }
 }
 
 .gridActionButtonIconOnly:global(.MuiButton-root) {
