@@ -726,7 +726,7 @@
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 :global(.ops-product-variant-grid-details__row) .gridProductItemCell {
@@ -866,6 +866,7 @@
   min-width: 0;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .gridProductItemSpecValue {
@@ -948,10 +949,9 @@
 .gridProductItemFinancialValues {
   display: flex;
   min-width: 0;
-  align-items: baseline;
-  flex-wrap: nowrap !important;
-  gap: 7px;
-  white-space: nowrap !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
 .gridProductItemPricing {
@@ -1257,8 +1257,8 @@
   }
 
   .gridProductItemFinancialValues {
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
+    flex-wrap: wrap;
+    white-space: normal;
   }
 
   .gridProductItemStock {

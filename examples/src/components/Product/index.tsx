@@ -793,14 +793,14 @@ export default function InventoryByLocationExample() {
   return (
     // The card wrapper belongs to the example; ProductStockLocationList renders no card.
     <div style={{ padding: 20, border: "1px solid #e5e9e5", borderRadius: 16, background: "#fff" }}>
-      <ProductStockLocationList title="Inventory by location" locations={locations} maxHeight={280} showQuantity />
+      <ProductStockLocationList title="Inventory" locations={locations} maxHeight={280} showQuantity />
     </div>
   );
 }`,
     render: () => (
       <div style={{ width: "min(100%, 780px)", padding: 20, border: "1px solid #e5e9e5", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
         <ProductStockLocationList
-          title="Inventory by location"
+          title="Inventory"
           locations={samplePickupLocations}
           maxHeight={280}
           showQuantity

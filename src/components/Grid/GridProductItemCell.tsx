@@ -205,10 +205,10 @@ export function GridProductItemCell({
   const showFinancials = showPricing || showAvailability;
   const showQuantity = quantityVisible && visible("locationQuantity");
   const responsiveGridColumns = [
-    visible("specifications") ? "minmax(180px, 0.9fr)" : "0px",
-    showFinancials ? "minmax(195px, 0.95fr)" : "0px",
-    visible("pickupStock") ? "minmax(380px, 2.7fr)" : "0px",
-    showQuantity ? "minmax(65px, 0.25fr)" : "0px",
+    visible("specifications") ? "minmax(240px, 1.2fr)" : "0px",
+    showFinancials ? "minmax(230px, 1.15fr)" : "0px",
+    visible("pickupStock") ? "minmax(340px, 1.8fr)" : "0px",
+    showQuantity ? "minmax(72px, 0.3fr)" : "0px",
   ].join(" ");
   const conditionBadge = showConditionBadge && visible("compliance") && data.condition ? (
     <GridChip
@@ -234,10 +234,10 @@ export function GridProductItemCell({
     </span>
   ) : null;
   const gridColumns = [
-    visible("specifications") ? "minmax(180px, 0.9fr)" : null,
-    showFinancials ? "minmax(195px, 0.95fr)" : null,
-    visible("pickupStock") ? "minmax(380px, 2.7fr)" : null,
-    showQuantity ? "minmax(65px, 0.25fr)" : null,
+    visible("specifications") ? "minmax(240px, 1.2fr)" : null,
+    showFinancials ? "minmax(230px, 1.15fr)" : null,
+    visible("pickupStock") ? "minmax(340px, 1.8fr)" : null,
+    showQuantity ? "minmax(72px, 0.3fr)" : null,
   ].filter(Boolean).join(" ") || "minmax(0, 1fr)";
 
   return (
@@ -275,7 +275,7 @@ export function GridProductItemCell({
                 </OpsText>
               )}
               {variantLabel && (
-                <OpsText kind="caption" component="span">
+                <OpsText kind="caption" component="span" sx={{ whiteSpace: "nowrap" }}>
                   {sizeLabel || (!colorLabel ? variantLabel : "")}
                   {sizeLabel && colorLabel ? " · " : ""}
                   {colorLabel && (
@@ -356,7 +356,7 @@ export function GridProductItemCell({
       {visible("pickupStock") && (
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemStock}`}>
           <ProductStockLocationList
-            title="Inventory by location"
+            title="Inventory"
             locations={locations.map((location, index) => {
               const locationId = getLocationId(location);
               return {
