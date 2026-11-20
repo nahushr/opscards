@@ -556,6 +556,8 @@ export default function VariantGridDetailsExample() {
     props: [
       { name: "product", type: "Product", required: true, description: "Product item in favorites list." },
       { name: "imageUrl", type: "string | null", required: false, description: "Optional main image URL shown first in the product gallery." },
+      { name: "images", type: "ProductGalleryImageSource", required: false, description: "Multi-photo gallery image records using src or url with optional alt text." },
+      { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Variant image records shown as tabs in the photo gallery modal." },
       { name: "priceLabel", type: "string", required: true, description: "Formatted current price." },
       { name: "originalPriceLabel", type: "string | null", required: false, description: "Formatted original price when discounted." },
       { name: "stockState", type: "'in-stock' | 'low-stock' | 'out-of-stock'", required: true, description: "Stock status used to enable or disable moving to cart." },
@@ -593,6 +595,18 @@ const product = {
   discount: 20,
   isDiscountPercent: true,
   mainImageUrl: "/products/quilted-jacket.jpg",
+  images: [
+    { src: "/products/quilted-jacket.jpg", alt: "AeroVent trench front profile" },
+    { src: "/products/outerwear-rack.jpg", alt: "Warehouse outerwear rack" },
+    { src: "/products/field-jacket.svg", alt: "Fabric structure diagram" },
+    { src: "/products/quilted-jacket.jpg", alt: "Water-repellent finish detail" },
+    { src: "/products/outerwear-rack.jpg", alt: "Folded packaged view" },
+  ],
+  imageVariants: [
+    { id: "201", sizeLabel: "Small", colorLabel: "Black", color: "#17191b", label: "Small · Black", images: [{ src: "/products/quilted-jacket.jpg", alt: "Black trench" }] },
+    { id: "202", sizeLabel: "Medium", colorLabel: "Olive", color: "#5d684f", label: "Medium · Olive", images: [{ src: "/products/field-jacket.svg", alt: "Olive trench" }] },
+    { id: "203", sizeLabel: "Large", colorLabel: "Olive", color: "#5d684f", label: "Large · Olive", images: [{ src: "/products/outerwear-rack.jpg", alt: "Large olive trench" }] },
+  ],
 };
 
 export default function FavouriteProductCardExample() {
@@ -600,6 +614,8 @@ export default function FavouriteProductCardExample() {
     <div style={{ width: "100%" }}>
       <StorefrontFavouriteProductCard
         product={product}
+        images={product.images}
+        imageVariants={product.imageVariants}
         imageUrl="/products/quilted-jacket.jpg"
         priceLabel="$189.00"
         originalPriceLabel="$236.25"
@@ -616,6 +632,8 @@ export default function FavouriteProductCardExample() {
       <div style={{ width: "100%" }}>
         <StorefrontFavouriteProductCard
           product={sampleStorefrontProduct}
+          images={sampleStorefrontProduct.images}
+          imageVariants={sampleStorefrontProduct.imageVariants}
           imageUrl={getProductPreviewAssetUrl("/products/quilted-jacket.jpg")}
           priceLabel="$189.00"
           originalPriceLabel="$236.25"
@@ -890,8 +908,8 @@ export default function GridProductDetailsCellExample() {
     id: "grid-package-details-cell",
     name: "GridPackageDetailsCell",
     category: "Product",
-    description: "Compact package identity renderer with the shared clickable image gallery, customizable type chip, and dimensions. It intentionally has no card wrapper.",
-    tags: ["Packages", "Images", "Dimensions", "Grid Cells"],
+    description: "Compact package summary with a shared clickable image gallery, type chip, dimensions, price, total weight, and product capacity. It intentionally has no card wrapper.",
+    tags: ["Packages", "Images", "Dimensions", "Pricing", "Grid Cells"],
     props: [
       { name: "title", type: "string", required: false, description: "Package title displayed beside the image." },
       { name: "images", type: "ProductGalleryImageSource", required: false, description: "Optional image list or named image map; clicking the thumbnail opens the shared OpsCards gallery modal." },
@@ -903,6 +921,12 @@ export default function GridProductDetailsCellExample() {
       { name: "dimensions", type: "GridPackageDimensions | string", required: false, description: "Dimension values or preformatted dimension text." },
       { name: "dimensionUnit", type: "string", required: false, default: "'cm'", description: "Fallback unit for the dimensions object." },
       { name: "dimensionLabel", type: "string", required: false, default: "'Dims'", description: "Label displayed before the dimension values." },
+      { name: "price", type: "number", required: false, description: "Package price, formatted as currency." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency code used to format the package price." },
+      { name: "weight", type: "number", required: false, description: "Total package weight." },
+      { name: "weightUnit", type: "string", required: false, default: "'kg'", description: "Unit displayed with the total weight." },
+      { name: "capacity", type: "number", required: false, description: "Number of products the package can hold." },
+      { name: "capacityUnit", type: "string", required: false, default: "'products'", description: "Unit displayed with the product capacity." },
       { name: "imageSize", type: "number", required: false, default: "72", description: "Thumbnail width and height in pixels." },
       { name: "showImage", type: "boolean", required: false, default: "true", description: "Shows or hides the image gallery thumbnail." },
       { name: "showTitle", type: "boolean", required: false, default: "true", description: "Shows or hides the package title." },
@@ -916,7 +940,7 @@ import "@simplishelf/opscards/style.css";
 export default function GridPackageDetailsCellExample() {
   return <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
     <GridPackageDetailsCell
-      title="Heavy-Duty Insulated Shipper · PKG-2048"
+      title="Heavy-Duty Insulated Shipper"
       images={[
         { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
         { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
@@ -928,6 +952,12 @@ export default function GridPackageDetailsCellExample() {
       typeColor="#e11d48"
       typeVariant="solid"
       dimensions={{ length: 67, width: 19, height: 52, unit: "cm" }}
+      price={24.95}
+      currency="USD"
+      weight={18.5}
+      weightUnit="kg"
+      capacity={24}
+      capacityUnit="products"
     />
   </div>;
 }`,

@@ -217,6 +217,14 @@ export function InventoryLocationCard({
               )}
             </div>
           )}
+          {data.restockDate && (
+            <span className="ops-inventory-location-card__restock">
+              <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
+              <span>
+                Last restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong>
+              </span>
+            </span>
+          )}
         </div>
 
         {hasPackageStock && (
@@ -261,6 +269,14 @@ export function InventoryLocationCard({
                 )}
               </div>
             )}
+            {data.restockDate && (
+              <span className="ops-inventory-location-card__restock">
+                <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
+                <span>
+                  Last restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong>
+                </span>
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -274,18 +290,6 @@ export function InventoryLocationCard({
           aria-label={`${Math.round(ratio * 100)} percent of stock capacity`}
         >
           <span style={{ width: `${Math.max(ratio * 100, 7)}%` }} />
-        </div>
-      )}
-
-      {/* Key Details / Meta */}
-      {data.restockDate && (
-        <div className="ops-inventory-location-card__meta ops-inventory-card__meta">
-          <span className="ops-inventory-location-card__meta-item">
-            <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />
-            <span>
-              Last restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong>
-            </span>
-          </span>
         </div>
       )}
 

@@ -45,6 +45,8 @@ export type Product = {
   categoryPath?: string;
   mainImageUrl?: string;
   imageUrls?: string[];
+  images?: Array<{ url?: string; src?: string; label?: string; alt?: string }> | Readonly<Record<string, string>>;
+  imageVariants?: readonly any[];
   availableQuantity?: number | null;
   taxCategory?: string;
   sku?: string;

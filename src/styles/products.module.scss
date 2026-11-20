@@ -1750,20 +1750,21 @@
 
   &__stock-stream {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
     width: 100%;
     min-width: 0;
   }
 
   &__stock-metrics {
     display: grid;
+    width: 100%;
     min-width: 0;
-    flex: 1 1 auto;
-    grid-template-columns: minmax(84px, 1.2fr) repeat(2, minmax(60px, 1fr));
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
-    gap: 6px;
+    gap: 10px;
   }
 
   &__stock-stat,
@@ -1787,7 +1788,7 @@
       font-size: 11px;
       font-weight: 700;
       line-height: 1.25;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     > span {
@@ -1841,8 +1842,9 @@
 
   &__value-group {
     display: flex;
+    width: 100%;
     min-width: 0;
-    flex: 0 1 116px;
+    flex: 0 0 auto;
     flex-direction: column;
     align-items: flex-end;
   }
@@ -1879,6 +1881,26 @@
     color: #94a3b8;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+
+  &__restock {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.3;
+
+    svg {
+      flex: 0 0 auto;
+      color: #78937b;
+    }
+
+    strong {
+      color: #334155;
+      font-weight: 600;
+    }
   }
 
   &__meter {
@@ -1954,7 +1976,7 @@
 
   &__activity-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 

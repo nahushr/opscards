@@ -190,10 +190,16 @@ export const sampleGridAudit = {
 } as const;
 
 export const sampleGridPackageDetails = {
-  title: "Heavy-Duty Insulated Shipper · PKG-2048",
+  title: "Heavy-Duty Insulated Shipper",
   type: "Fragile",
   typeColor: "#e11d48",
   typeVariant: "solid" as const,
+  price: 24.95,
+  currency: "USD",
+  weight: 18.5,
+  weightUnit: "kg",
+  capacity: 24,
+  capacityUnit: "products",
   images: [
     { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
     { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },

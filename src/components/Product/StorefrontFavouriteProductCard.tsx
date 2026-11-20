@@ -8,7 +8,7 @@ import { OpsPressable } from "../Primitives/inputs";
 import { Icon } from "../Content/shared";
 import { StorefrontCard } from "../Content/StorefrontCard";
 import { ProductSubDetailsComponent, type ProductSubDetailsComponentData } from "./ProductSubDetailsComponent";
-import { ProductImageGallery } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 
@@ -28,6 +28,8 @@ const formatProductDate = (value?: string, timeZone?: string): string | undefine
 export type StorefrontFavouriteProductCardProps = {
   product: Product;
   imageUrl?: string | null;
+  images?: ProductGalleryImageSource;
+  imageVariants?: readonly ProductGalleryVariantSource[];
   priceLabel: string;
   originalPriceLabel?: string | null;
   stockState: "in-stock" | "low-stock" | "out-of-stock";
@@ -166,6 +168,8 @@ const styles = StyleSheet.create({
 export const StorefrontFavouriteProductCard = ({
   product,
   imageUrl,
+  images: imagesProp,
+  imageVariants: imageVariantsProp,
   priceLabel,
   originalPriceLabel,
   stockState,
@@ -193,14 +197,45 @@ export const StorefrontFavouriteProductCard = ({
       ? `${formatOpsNumber(numericDiscount, "en-US", { maximumFractionDigits: 2 })}% off`
       : `${formatOpsCurrency(numericDiscount, { currency: product.currency ?? "USD" })} off`
     : undefined;
-  const imageUrls = [imageUrl, product.mainImageUrl, ...(product.imageUrls ?? [])]
+
+  const suppliedImages = imagesProp ?? (product as any).images;
+  const suppliedImageVariants = imageVariantsProp ?? (product as any).imageVariants;
+
+  const rawImageUrls = [
+    imageUrl,
+    product.mainImageUrl,
+    ...(product.imageUrls ?? []),
+  ]
     .map((url) => url?.trim())
     .filter((url): url is string => Boolean(url))
     .filter((url, index, urls) => urls.indexOf(url) === index);
-  const galleryImages = imageUrls.map((url, index) => ({
+
+  const fallbackImagesFromUrls = rawImageUrls.map((url, index) => ({
     url,
     label: index === 0 ? "Main" : `Image ${index + 1}`,
   }));
+
+  const resolvedImages = suppliedImages ?? (fallbackImagesFromUrls.length > 0 ? fallbackImagesFromUrls : undefined);
+
+  const resolvedImageVariants: ProductGalleryVariantSource[] | undefined = suppliedImageVariants ?? (
+    product.variants?.length
+      ? product.variants.map((v, i) => {
+          const variantImages = v.images
+            ? Object.entries(v.images).map(([key, url]) => ({ url, label: key }))
+            : undefined;
+          return {
+            id: v.productVariantId ?? i + 1,
+            label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId ?? i + 1}`,
+            sizeLabel: v.sizeLabel,
+            colorLabel: v.colorLabel,
+            color: v.color,
+            colorHex: v.color,
+            previewUrl: variantImages?.[0]?.url || rawImageUrls[0],
+            images: variantImages,
+          };
+        })
+      : undefined
+  );
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const returnPolicyEntry = product.returnPolicies
     ?.slice()
@@ -306,18 +341,20 @@ export const StorefrontFavouriteProductCard = ({
           className="ops-storefront-favourite-product-card__image-frame"
           style={[styles.imageFrame, isCompact ? styles.imageCompact : styles.imageWide]}
         >
-          {imageUrls.length > 0 ? (
-            Platform.OS === "web" ? (
-              <ProductImageGallery
-                images={galleryImages}
-                title={product.title || `Product #${product.productId}`}
-                variantLabel={product.colorLabel || product.sizeLabel}
-                className="ops-storefront-favourite-product-card__gallery"
-                testId={`favourite-product-${product.productId}`}
-              />
-            ) : (
-              <Image source={{ uri: imageUrls[0] }} style={styles.image} resizeMode="cover" />
-            )
+          {Platform.OS === "web" ? (
+            <ProductImageGallery
+              images={resolvedImages}
+              imageVariants={resolvedImageVariants}
+              initialVariantId={resolvedImageVariants?.[0]?.id}
+              productId={product.productId}
+              title={product.title || `Product #${product.productId}`}
+              variantLabel={product.colorLabel || product.sizeLabel}
+              fallbackLabel={(product.brand || product.title || "S").trim().charAt(0).toUpperCase()}
+              className="ops-storefront-favourite-product-card__gallery"
+              testId={`favourite-product-${product.productId}`}
+            />
+          ) : rawImageUrls.length > 0 ? (
+            <Image source={{ uri: rawImageUrls[0] }} style={styles.image} resizeMode="cover" />
           ) : (
             <View style={styles.placeholder}>
               <View style={styles.placeholderMark}>
@@ -343,6 +380,8 @@ export const StorefrontFavouriteProductCard = ({
                 sizeLabel: product.sizeLabel,
                 colorLabel: product.colorLabel,
                 color: product.color,
+                images: resolvedImages,
+                imageVariants: resolvedImageVariants,
               }}
               price={priceLabel}
               compareAtPrice={originalPriceLabel || undefined}

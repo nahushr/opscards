@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip, type GridChipTone, type GridChipVariant } from "./GridChip";
+import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
 import styles from "../../styles/grid.module.scss";
 
 export interface GridPackageDimensions {
@@ -35,9 +35,20 @@ export interface GridPackageDetailsCellProps {
   dimensions?: GridPackageDimensions | string | null;
   dimensionUnit?: string;
   dimensionLabel?: string;
+  /** Package price, formatted using the supplied currency and locale. */
+  price?: number | null;
+  currency?: string;
+  locale?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  /** Total package weight. */
+  weight?: number | null;
+  weightUnit?: string;
+  /** Number of products the package can hold. */
+  capacity?: number | null;
+  capacityUnit?: string;
   imageSize?: number;
   fallbackLabel?: string;
-  titleIcon?: ReactNode;
   showImage?: boolean;
   showTitle?: boolean;
   showType?: boolean;
@@ -77,7 +88,7 @@ function formatType(type: string): string {
   return normalized.toLowerCase().replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-/** Compact package identity renderer for data-grid columns. It intentionally has no card wrapper. */
+/** Compact package summary renderer for data-grid columns. It intentionally has no card wrapper. */
 export function GridPackageDetailsCell({
   title,
   images,
@@ -90,9 +101,17 @@ export function GridPackageDetailsCell({
   dimensions,
   dimensionUnit = "cm",
   dimensionLabel = "Dims",
+  price,
+  currency = "USD",
+  locale = "en-US",
+  amountInMinorUnits = false,
+  minorUnits = 2,
+  weight,
+  weightUnit = "kg",
+  capacity,
+  capacityUnit = "products",
   imageSize = 72,
   fallbackLabel,
-  titleIcon,
   showImage = true,
   showTitle = true,
   showType = true,
@@ -106,7 +125,8 @@ export function GridPackageDetailsCell({
   const formattedDimensions = formatDimensions(dimensions, dimensionUnit);
   const hasCustomChip = typeChip !== undefined;
   const hasType = showType && (hasCustomChip ? typeChip !== null && typeChip !== false : Boolean(typeText));
-  const hasContent = Boolean((showTitle && titleText) || hasType || (showDimensions && formattedDimensions));
+  const hasPackageMetrics = price != null || weight != null || capacity != null;
+  const hasContent = Boolean((showTitle && titleText) || hasType || (showDimensions && formattedDimensions) || hasPackageMetrics);
   const hasImages = (imageVariants && imageVariants.length > 0) || (Array.isArray(images)
     ? images.some((image) => Boolean(image.src?.trim() || image.url?.trim()))
     : Boolean(images && Object.values(images).some((image) => Boolean(image?.trim()))));
@@ -135,9 +155,6 @@ export function GridPackageDetailsCell({
       <span className={styles.gridPackageDetailsContent}>
         {showTitle && titleText && (
           <span className={styles.gridPackageDetailsTitleRow}>
-            {titleIcon === undefined
-              ? <Inventory2OutlinedIcon aria-hidden="true" className={styles.gridPackageDetailsTitleIcon} />
-              : titleIcon}
             <OpsText kind="inherit" component="span" className={styles.gridPackageDetailsTitle} title={titleText}>
               {titleText}
             </OpsText>
@@ -163,6 +180,34 @@ export function GridPackageDetailsCell({
             <OpsText kind="secondary" component="span" title={`${dimensionLabel}: ${formattedDimensions}`}>
               {dimensionLabel}: {formattedDimensions}
             </OpsText>
+          </span>
+        )}
+        {hasPackageMetrics && (
+          <span className={styles.gridPackageDetailsMetrics}>
+            {price != null && (
+              <span className={styles.gridPackageDetailsMetric}>
+                <span className={styles.gridPackageDetailsMetricLabel}>Price</span>
+                <strong className={`${styles.gridPackageDetailsMetricValue} ${styles.gridPackageDetailsPrice}`}>
+                  {formatOpsCurrency(price, { locale, currency, amountInMinorUnits, minorUnits })}
+                </strong>
+              </span>
+            )}
+            {weight != null && (
+              <span className={styles.gridPackageDetailsMetric}>
+                <span className={styles.gridPackageDetailsMetricLabel}>Total weight</span>
+                <strong className={styles.gridPackageDetailsMetricValue}>
+                  {formatOpsNumber(weight, locale, { maximumFractionDigits: 2 })} {weightUnit}
+                </strong>
+              </span>
+            )}
+            {capacity != null && (
+              <span className={styles.gridPackageDetailsMetric}>
+                <span className={styles.gridPackageDetailsMetricLabel}>Capacity</span>
+                <strong className={styles.gridPackageDetailsMetricValue}>
+                  {formatOpsNumber(capacity, locale)} {capacityUnit}
+                </strong>
+              </span>
+            )}
           </span>
         )}
       </span>
