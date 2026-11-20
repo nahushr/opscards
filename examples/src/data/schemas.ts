@@ -447,6 +447,7 @@ export interface StorefrontSavedPaymentMethodCardData {
   price?: number;
   currency?: string;
   featured?: boolean;
+  locations?: readonly ProductStockLocation[];
 }`,
     fields: [
       { name: "name", type: "string", required: true, description: "Package box or container model name." },

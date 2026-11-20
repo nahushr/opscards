@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import type { ProductStockLocation } from "./components/Product/ProductStockLocationList";
 
 /** Shared optional behavior for every OpsCards component. */
 export interface OpsCardProps<TData> {
@@ -203,6 +204,8 @@ export interface PackageCardData extends RegionFormat {
   notes?: string;
 
   // Location & Address details
+  /** Stock locations stocking this package. Rendered via ProductStockLocationList. */
+  locations?: readonly ProductStockLocation[];
   locationName?: string;
   address?: string | PackageLocationAddress;
   streetAddress?: string;

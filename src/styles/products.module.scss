@@ -2368,6 +2368,11 @@
     flex-shrink: 0;
   }
 
+  &__location-list-wrap {
+    width: 100%;
+    margin-top: 2px;
+  }
+
   &__address-body {
     display: grid;
     gap: 3px;

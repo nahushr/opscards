@@ -1020,8 +1020,13 @@ const pkg: PackageCardData = {
   contactPhone: "+1 (416) 555-0184",
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
-  totalProducts: 412,
-  totalPackages: 50,
+  totalProducts: 604,
+  totalPackages: 125,
+  locations: [
+    { id: "loc-toronto", name: "Toronto West Logistics Hub", quantity: 412, packageQuantity: 50 },
+    { id: "loc-austin", name: "Austin Distribution Center", quantity: 72, packageQuantity: 35 },
+    { id: "loc-denver", name: "Denver Fulfillment Hub", quantity: 120, packageQuantity: 40 },
+  ],
 };
 
 export default function PackageCardExample() {

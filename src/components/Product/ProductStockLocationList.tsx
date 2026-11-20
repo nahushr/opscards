@@ -74,12 +74,20 @@ export function ProductStockLocationList({
   testId = "product-stock-location-list",
   className,
 }: Readonly<ProductStockLocationListProps>): JSX.Element {
-  const hasCompleteQuantities = locations.every(
+  const hasProductQuantities = locations.some(
+    (location) => typeof location.quantity === "number" && Number.isFinite(location.quantity),
+  );
+  const hasCompleteQuantities = locations.length > 0 && locations.every(
     (location) => typeof location.quantity === "number" && Number.isFinite(location.quantity),
   );
   const totalQuantity = locations.reduce((total, location) => total + (location.quantity ?? 0), 0);
   const locationCount = `${locations.length} ${locations.length === 1 ? "location" : "locations"}`;
-  const productCount = hasCompleteQuantities ? `${totalQuantity.toLocaleString()} products` : "product count unavailable";
+  const productCount = !hasProductQuantities
+    ? undefined
+    : hasCompleteQuantities
+      ? `${totalQuantity.toLocaleString()} products`
+      : "product count unavailable";
+
   const hasPackageQuantities = locations.some(
     (location) => typeof location.packageQuantity === "number" && Number.isFinite(location.packageQuantity),
   );
@@ -92,6 +100,8 @@ export function ProductStockLocationList({
     : hasCompletePackageQuantities
       ? `${totalPackages.toLocaleString()} packages`
       : "package count incomplete";
+
+  const summaryText = [locationCount, productCount, packageCount].filter(Boolean).join(" · ");
 
   if (Platform.OS === "web") {
     return (
@@ -106,7 +116,7 @@ export function ProductStockLocationList({
             )}
             {showSummary && (
               <OpsText kind="caption" component="span" className={styles.gridProductItemLocationSummary}>
-                {locationCount} · {productCount}{packageCount ? ` · ${packageCount}` : ""}
+                {summaryText}
               </OpsText>
             )}
           </div>
@@ -120,6 +130,7 @@ export function ProductStockLocationList({
         >
           {locations.length ? locations.map((location, index) => {
             const id = location.id ?? `${location.name}-${index}`;
+            const hasBoth = location.packageQuantity != null && location.quantity != null;
             return (
               <div
                 key={id}
@@ -133,16 +144,28 @@ export function ProductStockLocationList({
                   <OpsText kind="inherit" component="span">{location.name}</OpsText>
                 </span>
                 {showQuantity && (
-                  location.packageQuantity != null ? (
+                  hasBoth ? (
                     <GridChip
                       kind="dual"
                       segments={[
                         { label: "Products", value: location.quantity ?? "—", color: "#18815b", icon: <Inventory2OutlinedIcon /> },
-                        { label: "Packages", value: location.packageQuantity, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
+                        { label: "Packages", value: location.packageQuantity!, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
                       ]}
                       className={styles.gridProductItemLocationDualCount}
                       testId={`${testId}-counts-${id}`}
                       aria-label={`${location.quantity ?? "Unknown"} products and ${location.packageQuantity} packages at ${location.name}`}
+                    />
+                  ) : location.packageQuantity != null ? (
+                    <GridChip
+                      kind="count"
+                      value={location.packageQuantity}
+                      countLabel="package"
+                      zeroLabel="0 packages"
+                      color="#7c3aed"
+                      size="small"
+                      className={styles.gridProductItemLocationCount}
+                      testId={`${testId}-quantity-${id}`}
+                      aria-label={`${location.packageQuantity} packages at ${location.name}`}
                     />
                   ) : (
                     <GridChip
@@ -171,7 +194,7 @@ export function ProductStockLocationList({
       {(title || showSummary) && (
         <View style={nativeStyles.header}>
           {title && <Text style={nativeStyles.headerTitle} numberOfLines={1}><Text style={nativeStyles.pin}>⌖</Text>{title}</Text>}
-          {showSummary && <Text style={nativeStyles.summary} numberOfLines={1}>{locationCount} · {productCount}{packageCount ? ` · ${packageCount}` : ""}</Text>}
+          {showSummary && <Text style={nativeStyles.summary} numberOfLines={1}>{summaryText}</Text>}
         </View>
       )}
       <ScrollView
@@ -182,33 +205,41 @@ export function ProductStockLocationList({
         testID={testId}
         accessibilityLabel="Inventory"
       >
-        {locations.length ? locations.map((location, index) => (
-          <View style={nativeStyles.row} key={location.id ?? `${location.name}-${index}`}>
-            <View style={nativeStyles.name}>
-              <Text style={nativeStyles.pin} accessibilityElementsHidden>⌖</Text>
-              <Text style={nativeStyles.nameText} numberOfLines={1}>{location.name}</Text>
-            </View>
-            {showQuantity && (
-              location.packageQuantity != null ? (
-                <View style={nativeStyles.dualStockChip} accessibilityLabel={`${location.quantity ?? "Unknown"} products and ${location.packageQuantity} packages at ${location.name}`}>
-                  <View style={[nativeStyles.dualStockSegment, nativeStyles.productSegment]}>
-                    <Text style={nativeStyles.dualStockLabel}>Products</Text>
-                    <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
+        {locations.length ? locations.map((location, index) => {
+          const hasBoth = location.packageQuantity != null && location.quantity != null;
+          return (
+            <View style={nativeStyles.row} key={location.id ?? `${location.name}-${index}`}>
+              <View style={nativeStyles.name}>
+                <Text style={nativeStyles.pin} accessibilityElementsHidden>⌖</Text>
+                <Text style={nativeStyles.nameText} numberOfLines={1}>{location.name}</Text>
+              </View>
+              {showQuantity && (
+                hasBoth ? (
+                  <View style={nativeStyles.dualStockChip} accessibilityLabel={`${location.quantity} products and ${location.packageQuantity} packages at ${location.name}`}>
+                    <View style={[nativeStyles.dualStockSegment, nativeStyles.productSegment]}>
+                      <Text style={nativeStyles.dualStockLabel}>Products</Text>
+                      <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
+                    </View>
+                    <View style={[nativeStyles.dualStockSegment, nativeStyles.packageSegment]}>
+                      <Text style={nativeStyles.dualStockLabel}>Packages</Text>
+                      <Text style={nativeStyles.packageQuantity}>{location.packageQuantity}</Text>
+                    </View>
                   </View>
-                  <View style={[nativeStyles.dualStockSegment, nativeStyles.packageSegment]}>
-                    <Text style={nativeStyles.dualStockLabel}>Packages</Text>
+                ) : location.packageQuantity != null ? (
+                  <View style={[nativeStyles.stock, nativeStyles.stockChip]}>
                     <Text style={nativeStyles.packageQuantity}>{location.packageQuantity}</Text>
+                    <Text style={nativeStyles.units}>{location.packageQuantity === 1 ? "package" : "packages"}</Text>
                   </View>
-                </View>
-              ) : (
-                <View style={[nativeStyles.stock, nativeStyles.stockChip]}>
-                  <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
-                  <Text style={nativeStyles.units}>{location.quantity === 1 ? "product" : "products"}</Text>
-                </View>
-              )
-            )}
-          </View>
-        )) : <Text style={nativeStyles.empty}>{emptyText}</Text>}
+                ) : (
+                  <View style={[nativeStyles.stock, nativeStyles.stockChip]}>
+                    <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
+                    <Text style={nativeStyles.units}>{location.quantity === 1 ? "product" : "products"}</Text>
+                  </View>
+                )
+              )}
+            </View>
+          );
+        }) : <Text style={nativeStyles.empty}>{emptyText}</Text>}
       </ScrollView>
     </View>
   );

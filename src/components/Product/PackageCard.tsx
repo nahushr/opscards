@@ -11,6 +11,7 @@ import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import { GridChip } from "../Grid/GridChip";
+import { ProductStockLocationList, type ProductStockLocation } from "./ProductStockLocationList";
 import type { OpsCardProps, PackageCardData } from "../../types";
 import {
   formatOpsCurrency,
@@ -32,6 +33,7 @@ export interface PackageMappingItem {
     currency?: string;
     standardCapacity?: number;
     notes?: string;
+    locations?: readonly ProductStockLocation[];
   };
 }
 
@@ -90,6 +92,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
       price: packageDetails?.pricePerUnit,
       currency: packageDetails?.currency,
       locale: getLocale(),
+      locations: packageDetails?.locations,
     };
     passThroughClassName = props.className ?? "";
     passThroughStyle = props.style;
@@ -179,7 +182,21 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
     (addressObj?.email as string | undefined)
   )?.trim();
 
+  const rawLocations = cardData.locations;
+  const stockLocations: readonly ProductStockLocation[] = (rawLocations && rawLocations.length > 0)
+    ? rawLocations
+    : (locationName
+        ? [{
+            id: 1,
+            name: locationName,
+            quantity: cardData.totalProducts ?? null,
+            packageQuantity: cardData.totalPackages ?? cardData.quantity ?? null,
+          }]
+        : []);
+  const hasLocations = stockLocations.length > 0;
+
   const hasLocation = Boolean(
+    hasLocations ||
     locationName ||
     addressLines.length > 0 ||
     locality ||
@@ -342,9 +359,11 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
               </span>
               <div className="ops-package-card__location-title-group">
                 <span className="ops-package-card__location-eyebrow">
-                  LOCATION &amp; INVENTORY
+                  {rawLocations && rawLocations.length > 1
+                    ? "STOCK LOCATIONS & INVENTORY"
+                    : "LOCATION & INVENTORY"}
                 </span>
-                {locationName && (
+                {locationName && (!rawLocations || rawLocations.length <= 1) && (
                   <OpsText
                     kind="subtitle"
                     component="h4"
@@ -368,8 +387,21 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             )}
           </div>
 
+          {/* ProductStockLocationList for multi-location inventory */}
+          {hasLocations && (
+            <div className="ops-package-card__location-list-wrap" data-test-id={`${testId}-locations-list-wrap`}>
+              <ProductStockLocationList
+                locations={stockLocations}
+                showSummary={true}
+                showQuantity={true}
+                maxHeight={140}
+                testId={`${testId}-stock-locations`}
+              />
+            </div>
+          )}
+
           {/* Address Details & Contact Recipient */}
-          {(addressLines.length > 0 || locality || country || contactName) && (
+          {(!rawLocations || rawLocations.length <= 1) && (addressLines.length > 0 || locality || country || contactName) && (
             <div className="ops-package-card__address-body">
               {contactName && (
                 <div className="ops-package-card__contact-name">
