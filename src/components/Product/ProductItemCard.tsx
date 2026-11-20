@@ -565,21 +565,15 @@ export const ProductItemCard = ({
                 <OpsText kind="inherit" component="span">{variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</OpsText>
               </div>
             ) : null}
-            {(dimensionsLabel || weightLabel) && (
-              <div className="ops-line-item__specs">
-                {dimensionsLabel && <OpsText kind="inherit" component="span">{dimensionsLabel}</OpsText>}
-                {dimensionsLabel && weightLabel && (
-                  <span className="ops-line-item__specs-separator" aria-hidden="true">
-                    {" · "}
-                  </span>
-                )}
-                {weightLabel && <OpsText kind="inherit" component="span">{weightLabel}</OpsText>}
-              </div>
-            )}
-            <div className="ops-line-item__badges">
-              <OpsText kind="inherit" component="span" className={`ops-line-item__stock ${/out|unavailable|0\b/i.test(availabilityLabel) ? "is-unavailable" : ""}`}>
-                <span aria-hidden="true" />{availabilityLabel}
+            <div className="ops-line-item__prices" aria-label="Product price">
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-line-item__current-price">
+                {formatOpsCurrency(item.pricePerUnit, currencyFormatOptions)}
               </OpsText>
+              {unitDiscount > 0 && (
+                <del className="ops-line-item__original-price">
+                  {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}
+                </del>
+              )}
               {discountChipLabel && (
                 <GridChip
                   label={discountChipLabel}
@@ -591,6 +585,15 @@ export const ProductItemCard = ({
                   aria-label={`Discount: ${discountChipLabel}`}
                 />
               )}
+            </div>
+            <div className="ops-line-item__stock-row">
+              <span
+                className={`ops-line-item__stock-badge${
+                  /out|unavailable|0\b/i.test(availabilityLabel) ? " is-out-of-stock" : ""
+                }`}
+              >
+                {availabilityLabel}
+              </span>
             </div>
           </div>
           {!isView && onRemove && (

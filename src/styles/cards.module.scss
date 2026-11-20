@@ -1067,6 +1067,49 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
   border: 1px solid rgb(15 23 42 / 15%);
   border-radius: 5px;
 }
+.ops-line-item__prices {
+  display: flex;
+  min-height: 29px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ops-line-item__current-price {
+  color: #1e604d;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.24;
+}
+.ops-line-item__original-price {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.54;
+  text-decoration: line-through;
+}
+.ops-line-item__stock-row {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+}
+.ops-line-item__stock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 14px;
+  background-color: #ecfdf3;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  &.is-out-of-stock {
+    background-color: #fff1f2;
+    color: #be123c;
+  }
+}
 .ops-line-item__specs {
   display: flex;
   min-width: 0;
