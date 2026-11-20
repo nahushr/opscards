@@ -1,5 +1,5 @@
 import type React from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Text, View } from "react-native";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { StorefrontCard } from "../Content/StorefrontCard";
 import { Icon } from "../Content/shared";
@@ -106,34 +106,35 @@ const StorefrontAddressBookCardItem = ({
 
   return (
     <StorefrontCard
-      className={`ops-storefront-address-book-card h-full min-w-0 w-full overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm ${
+      className={`ops-storefront-address-book-card h-full min-w-0 w-full overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm ${
         isPrimary
           ? "ops-storefront-address-book-card--primary border-l-4 border-l-emerald-600"
           : "ops-storefront-address-book-card--standard border-l-4 border-l-emerald-200"
       }`}
+      style={{ maxWidth: 360 }}
       accessibilityLabel={`${label} address${isPrimary ? ", primary" : ""}`}
       testID={`address-card-${address.addressId}`}
     >
-      <View className="ops-storefront-address-book-card__inner flex h-full min-w-0 flex-col gap-5 p-5 sm:p-6">
+      <View className="ops-storefront-address-book-card__inner flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5">
         <View
           className="ops-storefront-address-book-card__header flex-row items-start justify-between gap-3"
           style={{ flexDirection: "row" }}
         >
           <View
-            className="ops-storefront-address-book-card__heading min-w-0 flex-row items-center gap-3"
+            className="ops-storefront-address-book-card__heading min-w-0 flex-row items-center gap-2.5"
             style={{ flexDirection: "row" }}
           >
-            <View className="ops-storefront-address-book-card__icon h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50">
-              <Text className="ops-storefront-address-book-card__icon-text text-2xl leading-none text-emerald-700">
+            <View className="ops-storefront-address-book-card__icon h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50">
+              <Text className="ops-storefront-address-book-card__icon-text text-xl leading-none text-emerald-700">
                 {typeIcon}
               </Text>
             </View>
             <View className="min-w-0 flex-1">
-              <Text className="ops-storefront-address-book-card__eyebrow text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              <Text className="ops-storefront-address-book-card__eyebrow text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 Saved address
               </Text>
               <Text
-                className="ops-storefront-address-book-card__title mt-1 text-lg font-bold tracking-tight text-emerald-950"
+                className="ops-storefront-address-book-card__title mt-0.5 text-base font-bold tracking-tight text-emerald-950"
                 numberOfLines={1}
               >
                 {label}
@@ -141,7 +142,7 @@ const StorefrontAddressBookCardItem = ({
             </View>
           </View>
           {isPrimary && (
-            <View className="ops-storefront-address-book-card__primary shrink-0 flex-row items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+            <View className="ops-storefront-address-book-card__primary shrink-0 flex-row items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1">
               <Text className="ops-storefront-address-book-card__primary-check text-xs font-bold text-emerald-800">
                 ✓
               </Text>
@@ -153,7 +154,7 @@ const StorefrontAddressBookCardItem = ({
         </View>
 
         <View
-          className={`ops-storefront-address-book-card__recipient rounded-xl border border-emerald-100 bg-emerald-50 p-3 ${
+          className={`ops-storefront-address-book-card__recipient rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 ${
             address.nameOnAddress ? "" : "ops-storefront-address-book-card__recipient--empty"
           }`}
         >
@@ -162,20 +163,20 @@ const StorefrontAddressBookCardItem = ({
               <Text className="ops-storefront-address-book-card__recipient-label text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                 Deliver to
               </Text>
-              <Text className="ops-storefront-address-book-card__recipient-name mt-1 text-base font-bold text-emerald-950">
+              <Text className="ops-storefront-address-book-card__recipient-name mt-0.5 text-sm font-bold text-emerald-950">
                 {address.nameOnAddress}
               </Text>
             </>
           )}
         </View>
 
-        <View className="ops-storefront-address-book-card__address gap-1 rounded-xl border border-slate-100 bg-white p-3">
+        <View className="ops-storefront-address-book-card__address gap-0.5 rounded-xl border border-slate-100 bg-white px-3 py-2">
           {lines.map((line, index) => (
             <Text
               key={`${address.addressId}-line-${index}`}
-              className={`ops-storefront-address-book-card__address-line text-sm leading-6 text-slate-600 ${
+              className={`ops-storefront-address-book-card__address-line text-xs leading-5 text-slate-600 ${
                 index === 0
-                  ? "ops-storefront-address-book-card__address-line--street font-semibold text-slate-900"
+                  ? "ops-storefront-address-book-card__address-line--street font-semibold text-slate-900 text-sm"
                   : ""
               }`}
             >
@@ -192,7 +193,7 @@ const StorefrontAddressBookCardItem = ({
           <View className={`ops-storefront-address-book-card__contact-item ${address.phoneOnAddress ? "" : "ops-storefront-address-book-card__contact-item--empty"}`}>
             {address.phoneOnAddress && (
               <>
-                <Icon name="phone" size={15} />
+                <Icon name="phone" size={14} />
                 {formattedPhone?.flag && (
                   <Text
                     className="ops-storefront-address-book-card__country-flag"
@@ -224,7 +225,7 @@ const StorefrontAddressBookCardItem = ({
           <View className={`ops-storefront-address-book-card__contact-item ${address.emailOnAddress ? "" : "ops-storefront-address-book-card__contact-item--empty"}`}>
             {address.emailOnAddress && (
               <>
-                <Icon name="mail" size={15} />
+                <Icon name="mail" size={14} />
                 {resolvedEmailHref ? (
                   <Pressable
                     className="ops-storefront-address-book-card__contact-link"
@@ -248,12 +249,12 @@ const StorefrontAddressBookCardItem = ({
         </View>
 
         <View
-          className="ops-storefront-address-book-card__actions border-t border-emerald-100 pt-4"
+          className="ops-storefront-address-book-card__actions mt-auto border-t border-emerald-100 pt-3"
           style={{ flexDirection: "row", flexWrap: "nowrap" }}
         >
           <Pressable
             className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--edit"
-            style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 9 }}
+            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => onEdit(address)}
             disabled={actionsDisabled}
             accessibilityLabel={`Edit ${label} address`}
@@ -264,7 +265,7 @@ const StorefrontAddressBookCardItem = ({
           </Pressable>
           <Pressable
             className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--primary"
-            style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 9 }}
+            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => handleMakeDefault(address)}
             disabled={actionsDisabled || isPrimary}
             accessibilityLabel={isPrimary ? `${label} address is the default` : `Make ${label} address default`}
@@ -279,7 +280,7 @@ const StorefrontAddressBookCardItem = ({
           </Pressable>
           <Pressable
             className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--remove"
-            style={{ flex: 1, minWidth: 0, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 9 }}
+            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => onRemove(address)}
             disabled={actionsDisabled}
             accessibilityLabel={`Remove ${label} address`}
@@ -295,14 +296,40 @@ const StorefrontAddressBookCardItem = ({
 };
 
 /** Responsive saved-address grid. Pass one or more address records to render the address book. */
-export const StorefrontAddressBookCard = ({ addresses, address, ...props }: StorefrontAddressBookCardProps): React.JSX.Element => {
+export const StorefrontAddressBookCard = ({
+  addresses,
+  address,
+  styles: customStyle,
+  ...props
+}: StorefrontAddressBookCardProps): React.JSX.Element => {
   const addressRecords = addresses ?? (address ? [address] : []);
+
+  const content = addressRecords.map((record) => (
+    <StorefrontAddressBookCardItem key={record.addressId} address={record} {...props} />
+  ));
+
+  if (Platform.OS === "web") {
+    return (
+      <div
+        className="ops-storefront-address-book-cards"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 360px))",
+          gap: "16px",
+          width: "100%",
+          alignItems: "stretch",
+          justifyContent: "start",
+          ...customStyle,
+        }}
+      >
+        {content}
+      </div>
+    );
+  }
 
   return (
     <View className="ops-storefront-address-book-cards">
-      {addressRecords.map((record) => (
-        <StorefrontAddressBookCardItem key={record.addressId} address={record} {...props} />
-      ))}
+      {content}
     </View>
   );
 };

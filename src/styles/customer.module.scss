@@ -4,21 +4,21 @@
 .ops-content-card.ops-storefront-address-book-card {
   box-sizing: border-box;
   width: 100%;
-  max-width: 100%;
+  max-width: 360px;
   min-width: 0;
   overflow: hidden;
   color: #20382a;
   background: linear-gradient(145deg, #fff 0%, #f6fbf7 100%);
   border: 1px solid #d8e8dc;
   border-left: 4px solid #bfd8c4;
-  border-radius: 20px;
-  box-shadow: 0 8px 26px rgb(30 75 47 / 8%);
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgb(30 75 47 / 8%);
   font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
 .ops-content-card.ops-storefront-address-book-card:hover {
-  box-shadow: 0 14px 32px rgb(30 75 47 / 12%);
+  box-shadow: 0 10px 28px rgb(30 75 47 / 12%);
   transform: translateY(-2px);
 }
 
@@ -32,13 +32,12 @@
 }
 
 .ops-content-card .ops-storefront-address-book-card__inner {
-  display: grid !important;
+  display: flex !important;
+  flex-direction: column !important;
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   height: 100%;
-  grid-template-rows: auto 50px minmax(88px, auto) 42px 54px !important;
-  align-content: stretch;
   gap: 10px !important;
   padding: 16px !important;
 }
@@ -178,11 +177,10 @@
 }
 
 .ops-content-card .ops-storefront-address-book-card__contacts {
-  display: grid !important;
+  display: flex !important;
+  flex-direction: column !important;
   min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  align-items: stretch !important;
-  gap: 7px !important;
+  gap: 5px !important;
 }
 
 .ops-content-card .ops-storefront-address-book-card__contacts--empty,
@@ -193,14 +191,14 @@
 .ops-content-card .ops-storefront-address-book-card__contact-item {
   display: flex !important;
   min-width: 0;
-  min-height: 0;
+  min-height: 28px;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 5px;
-  padding: 6px 7px;
+  gap: 6px;
+  padding: 5px 8px;
   background: #f0f8f2;
   border: 1px solid #dceee0;
-  border-radius: 11px;
+  border-radius: 9px;
   text-align: left;
 }
 
@@ -243,56 +241,49 @@
   text-align: left;
 }
 
-.ops-content-card .ops-storefront-address-book-card__actions {
-  display: flex;
-  min-width: 0;
-  align-items: stretch;
-  gap: 6px;
-  padding-top: 9px !important;
-}
-
-.ops-content-card .ops-storefront-address-book-card__action {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 42px;
-  padding: 7px 4px;
-}
-
 .ops-content-card .ops-storefront-address-book-card__contact-link:hover .ops-storefront-address-book-card__contact-value {
   color: #0f7044;
   text-decoration: underline;
 }
 
 .ops-content-card .ops-storefront-address-book-card__actions {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 9px !important;
-  border-top: 1px solid #e8efe9;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #e8efe9 !important;
 }
 
 .ops-content-card .ops-storefront-address-book-card__action {
-  display: flex;
+  display: flex !important;
   min-width: 0;
-  flex: 1 1 125px;
-  min-height: 44px;
+  flex: 1 1 0 !important;
+  min-height: 38px;
   align-items: center;
   justify-content: center;
-  padding: 10px 13px;
+  padding: 8px 6px;
   color: #31513d;
   background: #fff;
   border: 1px solid #d9e7dc;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.ops-content-card .ops-storefront-address-book-card__action-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ops-content-card .ops-storefront-address-book-card__action--edit:hover,
@@ -409,16 +400,14 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
 
 @media (max-width: 520px) {
   .ops-content-card .ops-storefront-address-book-card__inner {
-    grid-template-rows: auto 50px minmax(88px, auto) 42px 54px !important;
     gap: 9px !important;
     padding: 14px !important;
   }
   .ops-content-card .ops-storefront-address-book-card__header { align-items: flex-start; }
-  .ops-content-card .ops-storefront-address-book-card__icon { width: 42px; height: 42px; flex-basis: 42px; }
-  .ops-content-card .ops-storefront-address-book-card__title { font-size: 16px; }
-  .ops-content-card .ops-storefront-address-book-card__contacts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ops-content-card .ops-storefront-address-book-card__icon { width: 38px; height: 38px; flex-basis: 38px; }
+  .ops-content-card .ops-storefront-address-book-card__title { font-size: 15px; }
   .ops-content-card .ops-storefront-address-book-card__actions { flex-direction: row; }
-  .ops-content-card .ops-storefront-address-book-card__action-label { font-size: 10px; }
+  .ops-content-card .ops-storefront-address-book-card__action-label { font-size: 10.5px; }
 }
 
 .storefrontTemplateCard {

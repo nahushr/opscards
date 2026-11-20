@@ -885,9 +885,10 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-storefront-address-book-cards {
   display: grid !important;
   width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
-  align-items: stretch;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px)) !important;
+  justify-content: start !important;
+  align-items: stretch !important;
+  gap: 16px !important;
 }
 
 /* Purchase order item: a cohesive product card with an integrated controls slot. */
