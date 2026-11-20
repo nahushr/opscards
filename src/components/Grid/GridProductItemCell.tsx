@@ -274,16 +274,20 @@ export function GridProductItemCell({
                   {data.sku ? `SKU: ${data.sku}` : `Variant ${variantIndex + 1}`}
                 </OpsText>
               )}
-              {variantLabel && (
-                <OpsText kind="caption" component="span" sx={{ whiteSpace: "nowrap" }}>
-                  {sizeLabel || (!colorLabel ? variantLabel : "")}
-                  {sizeLabel && colorLabel ? " · " : ""}
-                  {colorLabel && (
-                    <span className={styles.gridProductItemVariantColor}>
-                      <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
-                      {colorLabel}
-                    </span>
-                  )}
+              {sizeLabel && (
+                <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>
+                  {sizeLabel}
+                </OpsText>
+              )}
+              {colorLabel && (
+                <span className={styles.gridProductItemVariantColor}>
+                  <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
+                  <OpsText kind="caption" component="span">{colorLabel}</OpsText>
+                </span>
+              )}
+              {!sizeLabel && !colorLabel && variantLabel && (
+                <OpsText kind="caption" component="span">
+                  {variantLabel}
                 </OpsText>
               )}
               <div className={styles.gridProductItemSpecs}>
