@@ -4,62 +4,12 @@ import {
   PackageCard,
   PickupLocationCard,
   PickupLocationProductCard,
-  InventoryLocationCard,
   ShipmentHeader,
   ShipmentPackagesList,
 } from "@simplishelf/opscards";
-import { samplePackage, sampleInventoryHub, samplePickupLocation } from "./data";
+import { samplePackage, samplePickupLocation } from "./data";
 
 export const shippingComponents: ComponentDoc[] = [
-  {
-    id: "inventory-location-card",
-    name: "InventoryLocationCard",
-    category: "Shipping",
-    description: "Warehouse stock point card tracking on-hand volume, safety restock levels, reorder alerts, and total facility asset valuation.",
-    tags: ["Warehouse", "Inventory", "Restock"],
-    props: [
-      { name: "data", type: "InventoryLocationCardData", required: true, description: "Warehouse location with stock counts and restock timeline." },
-      { name: "onClick", type: "(data: InventoryLocationCardData) => void", required: false, description: "Selection click handler." },
-    ],
-    code: `import React from "react";
-import { InventoryLocationCard, type InventoryLocationCardData } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const hub: InventoryLocationCardData = {
-  id: "loc-toronto-west",
-  name: "Toronto West Logistics Hub",
-  code: "YYZ · WAREHOUSE 04",
-  address: "88 Sterling Road, Building B",
-  city: "Toronto",
-  country: "Canada",
-  onHand: 412,
-  reorderPoint: 150,
-  unitLabel: "units",
-  restockDate: "2026-10-18T09:00:00-04:00",
-  inventoryValue: 58940.0,
-  currency: "USD",
-  locale: "en-CA",
-};
-
-export default function InventoryLocationCardExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <InventoryLocationCard
-        data={hub}
-        onClick={(loc) => alert(\`Location: \${loc.name}\`)}
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <InventoryLocationCard
-          data={sampleInventoryHub}
-          onClick={(loc) => console.log("Selected location:", loc.name)}
-        />
-      </div>
-    ),
-  },
   {
     id: "package-card",
     name: "PackageCard",
@@ -309,7 +259,7 @@ export const shippingCategory: FeatureGroup = {
   id: "Shipping",
   name: "Shipping & Logistics",
   icon: "truck",
-  badge: "6 Cards",
-  description: "Warehouse inventory locations, packaging cartons, depot pickup points, and multi-package freight lists.",
+  badge: `${shippingComponents.length} Cards`,
+  description: "Packaging cartons, depot pickup points, and multi-package freight lists.",
   components: shippingComponents,
 };

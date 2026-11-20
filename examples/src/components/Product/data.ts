@@ -259,3 +259,25 @@ export const sampleGridProductDetails = {
   imageVariants: sampleGridProductVariants,
 };
 
+export const sampleInventoryHub = {
+  id: "loc-toronto-west",
+  name: "Toronto West Logistics Hub",
+  code: "YYZ · WAREHOUSE 04",
+  address: "88 Sterling Road, Building B",
+  city: "Toronto",
+  country: "Canada",
+  onHand: 412,
+  reorderPoint: 150,
+  maxStockLevel: 800,
+  unitLabel: "units",
+  restockDate: "2026-10-18T09:00:00-04:00",
+  inventoryValue: 58940.0,
+  currency: "USD",
+  locale: "en-CA",
+  contactName: "Elena Rostova",
+  contactPhone: "+1 (416) 555-0184",
+  contactCountryCode: "CA",
+  contactEmail: "elena.rostova@simplishelf.com",
+};
+
+

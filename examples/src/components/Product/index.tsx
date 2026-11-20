@@ -12,6 +12,8 @@ import {
   StorefrontPressable,
   GridPackageDetailsCell,
   GridProductDetailsCell,
+  InventoryLocationCard,
+  type InventoryLocationCardData,
   OpsText,
   type ProductSubDetailsComponentData,
   type ProductStockLocation,
@@ -23,6 +25,7 @@ import {
   sampleStorefrontProduct,
   sampleGridPackageDetails,
   sampleGridProductDetails,
+  sampleInventoryHub,
 } from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
@@ -891,6 +894,58 @@ export default function GridPackageDetailsCellExample() {
       <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
         <GridPackageDetailsCell {...sampleGridPackageDetails} />
       </div>
+    ),
+  },
+  {
+    id: "inventory-location-card",
+    name: "InventoryLocationCard",
+    category: "Product",
+    description: "Warehouse stock point card tracking on-hand volume, safety restock levels, reorder alerts, asset valuation, and contact details.",
+    tags: ["Warehouse", "Inventory", "Restock", "Stock Location", "Logistics Hub"],
+    props: [
+      { name: "data", type: "InventoryLocationCardData", required: true, description: "Warehouse location with stock counts, valuation, and restock timeline." },
+      { name: "onClick", type: "(data: InventoryLocationCardData) => void", required: false, description: "Selection click handler with keyboard accessibility." },
+      { name: "className", type: "string", required: false, description: "Custom class applied to the card root." },
+      { name: "testId", type: "string", required: false, default: "'inventory-location-card'", description: "Test identifier." },
+    ],
+    code: `import React from "react";
+import { InventoryLocationCard, type InventoryLocationCardData } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const hub: InventoryLocationCardData = {
+  id: "loc-toronto-west",
+  name: "Toronto West Logistics Hub",
+  code: "YYZ · WAREHOUSE 04",
+  address: "88 Sterling Road, Building B",
+  city: "Toronto",
+  country: "Canada",
+  onHand: 412,
+  reorderPoint: 150,
+  maxStockLevel: 800,
+  unitLabel: "units",
+  restockDate: "2026-10-18T09:00:00-04:00",
+  inventoryValue: 58940.0,
+  currency: "USD",
+  locale: "en-CA",
+  contactName: "Elena Rostova",
+  contactPhone: "+1 (416) 555-0184",
+  contactCountryCode: "CA",
+  contactEmail: "elena.rostova@simplishelf.com",
+};
+
+export default function InventoryLocationCardExample() {
+  return (
+    <InventoryLocationCard
+      data={hub}
+      onClick={(loc) => alert(\`Location: \${loc.name}\`)}
+    />
+  );
+}`,
+    render: () => (
+      <InventoryLocationCard
+        data={sampleInventoryHub}
+        onClick={(loc) => console.log("Selected location:", loc.name)}
+      />
     ),
   },
 ];

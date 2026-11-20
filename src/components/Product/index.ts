@@ -8,6 +8,7 @@ export * from "./ProductSubDetailsComponent";
 export * from "./ProductStockLocationList";
 export * from "./ProductVariantGridDetails";
 export * from "./StorefrontFavouriteProductCard";
+export * from "./InventoryLocationCard";
 export {
   GridProductItemCell,
   type GridProductItemCellProps,
