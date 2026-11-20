@@ -123,6 +123,43 @@ export interface InventoryLocationCardData extends RegionFormat {
   inventoryValue?: number;
   currency?: string;
   status?: string | null;
+
+  /** Packaging unit on-hand count (e.g. shipping boxes, mailers, crates). */
+  packageOnHand?: number;
+  /** Packaging unit label (e.g. "packages", "boxes", "pkgs"). Defaults to "pkgs". */
+  packageUnitLabel?: string;
+  /** Total asset value of packaging inventory physically in stock. */
+  packageInventoryValue?: number;
+  /** Alias for packageInventoryValue. */
+  packageStockValue?: number;
+
+  /** Number of unique product lines / SKUs held at this location. */
+  uniqueProductsCount?: number;
+  /** Alias for uniqueProductsCount. */
+  uniqueProducts?: number;
+  /** Number of unique package types / packaging SKUs held at this location. */
+  uniquePackagesCount?: number;
+  /** Alias for uniquePackagesCount. */
+  uniquePackages?: number;
+
+  /** Number of customer orders packed and currently pending pickup by the carrier. */
+  ordersPendingPickup?: number;
+  /** Alias for ordersPendingPickup. */
+  pendingPickupOrders?: number;
+  /** Alias for ordersPendingPickup. */
+  pendingPickupCount?: number;
+
+  /** Number of outbound customer orders currently in transit from this location. */
+  ordersInTransit?: number;
+  /** Alias for ordersInTransit. */
+  inTransitOrders?: number;
+  /** Alias for ordersInTransit. */
+  inTransitCount?: number;
+
+  /** Number of customer returns currently in transit back to this location. */
+  returnsInTransit?: number;
+  /** Alias for returnsInTransit. */
+  returnsInTransitCount?: number;
 }
 
 export interface PackageLocationAddress {

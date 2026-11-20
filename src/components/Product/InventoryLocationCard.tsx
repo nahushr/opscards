@@ -7,6 +7,9 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
+import OutboxOutlinedIcon from "@mui/icons-material/OutboxOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
 import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import { GridChip } from "../Grid/GridChip";
@@ -31,6 +34,20 @@ export function InventoryLocationCard({
   testId = "inventory-location-card",
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
   const unit = data.unitLabel ?? "units";
+  const packageOnHand = data.packageOnHand;
+  const packageUnit = data.packageUnitLabel ?? "pkgs";
+  const packageStockValue = data.packageInventoryValue ?? data.packageStockValue;
+  const hasPackageStock = packageOnHand != null || packageStockValue != null;
+
+  const uniqueProducts = data.uniqueProductsCount ?? data.uniqueProducts;
+  const uniquePackages = data.uniquePackagesCount ?? data.uniquePackages;
+  const hasCatalogIndicators = uniqueProducts != null || uniquePackages != null;
+
+  const pendingPickup = data.ordersPendingPickup ?? data.pendingPickupOrders ?? data.pendingPickupCount;
+  const inTransit = data.ordersInTransit ?? data.inTransitOrders ?? data.inTransitCount;
+  const returnsInTransit = data.returnsInTransit ?? data.returnsInTransitCount;
+  const hasLogisticsActivity = pendingPickup != null || inTransit != null || returnsInTransit != null;
+
   const hasReorderPoint = data.reorderPoint != null && Number.isFinite(data.reorderPoint);
   const reorderPoint = hasReorderPoint ? data.reorderPoint : undefined;
   const lowStock = reorderPoint != null && data.onHand <= reorderPoint;
@@ -125,30 +142,89 @@ export function InventoryLocationCard({
         </OpsText>
       )}
 
+      {/* Unique Catalog Indicator */}
+      {hasCatalogIndicators && (
+        <div className="ops-inventory-location-card__catalog-indicator" data-test-id={`${testId}-catalog-indicator`}>
+          {uniqueProducts != null && (
+            <span
+              className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--products"
+              title={`${formatOpsNumber(uniqueProducts, data.locale)} unique product lines stocked`}
+              data-test-id={`${testId}-unique-products`}
+            >
+              <Inventory2OutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
+              <strong>{formatOpsNumber(uniqueProducts, data.locale)}</strong>
+              <span>unique {uniqueProducts === 1 ? "product" : "products"}</span>
+            </span>
+          )}
+          {uniquePackages != null && (
+            <span
+              className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--packages"
+              title={`${formatOpsNumber(uniquePackages, data.locale)} unique packaging types held`}
+              data-test-id={`${testId}-unique-packages`}
+            >
+              <AllInboxOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
+              <strong>{formatOpsNumber(uniquePackages, data.locale)}</strong>
+              <span>unique {uniquePackages === 1 ? "package" : "packages"}</span>
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Prominent Stock Box */}
-      <div className="ops-inventory-location-card__metrics-box ops-inventory-card__stock">
-        <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
-          <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
-            {formatOpsNumber(data.onHand, data.locale)}
-          </OpsText>
-          <span className="ops-inventory-location-card__stock-label">
-            <AllInboxOutlinedIcon sx={{ fontSize: 15 }} />
-            <span>{unit} on hand</span>
-          </span>
+      <div className={`ops-inventory-location-card__metrics-box ops-inventory-card__stock ${hasPackageStock ? "ops-inventory-location-card__metrics-box--dual" : ""}`.trim()}>
+        <div className="ops-inventory-location-card__stock-stream ops-inventory-location-card__stock-stream--product">
+          <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
+            <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
+              {formatOpsNumber(data.onHand, data.locale)}
+            </OpsText>
+            <span className="ops-inventory-location-card__stock-label">
+              <Inventory2OutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+              <span>{unit} on hand</span>
+            </span>
+          </div>
+
+          {data.inventoryValue != null && data.currency && (
+            <div className="ops-inventory-location-card__value-group ops-inventory-card__value">
+              <span className="ops-inventory-location-card__value-amount">
+                {formatOpsCurrency(data.inventoryValue, {
+                  locale: data.locale,
+                  currency: data.currency,
+                  currencyDisplay: data.currencyDisplay,
+                })}
+              </span>
+              <span className="ops-inventory-location-card__value-label">
+                {hasPackageStock ? "product stock value" : "stock value"}
+              </span>
+            </div>
+          )}
         </div>
 
-        {data.inventoryValue != null && data.currency && (
-          <div className="ops-inventory-location-card__value-group ops-inventory-card__value">
-            <span className="ops-inventory-location-card__value-amount">
-              {formatOpsCurrency(data.inventoryValue, {
-                locale: data.locale,
-                currency: data.currency,
-                currencyDisplay: data.currencyDisplay,
-              })}
-            </span>
-            <span className="ops-inventory-location-card__value-label">
-              stock value
-            </span>
+        {hasPackageStock && (
+          <div className="ops-inventory-location-card__stock-stream ops-inventory-location-card__stock-stream--package" data-test-id={`${testId}-package-stock`}>
+            <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
+              <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }}>
+                {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : "—"}
+              </OpsText>
+              <span className="ops-inventory-location-card__stock-label ops-inventory-location-card__stock-label--pkg">
+                <AllInboxOutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+                <span>{packageUnit} on hand</span>
+              </span>
+            </div>
+
+            {packageStockValue != null && data.currency && (
+              <div className="ops-inventory-location-card__value-group ops-inventory-card__value">
+                <span className="ops-inventory-location-card__value-amount ops-inventory-location-card__value-amount--pkg">
+                  {formatOpsCurrency(packageStockValue, {
+                    locale: data.locale,
+                    currency: data.currency,
+                    currencyDisplay: data.currencyDisplay,
+                  })}
+                </span>
+                <span className="ops-inventory-location-card__value-label">
+                  package stock value
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -192,6 +268,62 @@ export function InventoryLocationCard({
               </span>
             </span>
           )}
+        </div>
+      )}
+
+      {/* Orders & Logistics Throughput */}
+      {hasLogisticsActivity && (
+        <div className="ops-inventory-location-card__activity" data-test-id={`${testId}-activity`}>
+          <div className="ops-inventory-location-card__activity-header">
+            <span>Orders & Logistics</span>
+          </div>
+          <div className="ops-inventory-location-card__activity-grid">
+            {pendingPickup != null && (
+              <div
+                className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--pickup"
+                title={`${formatOpsNumber(pendingPickup, data.locale)} orders packed and pending carrier pickup`}
+                data-test-id={`${testId}-pending-pickup`}
+              >
+                <div className="ops-inventory-location-card__activity-tile-icon">
+                  <OutboxOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+                </div>
+                <div className="ops-inventory-location-card__activity-tile-body">
+                  <strong>{formatOpsNumber(pendingPickup, data.locale)}</strong>
+                  <span>Pending pickup</span>
+                </div>
+              </div>
+            )}
+            {inTransit != null && (
+              <div
+                className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--transit"
+                title={`${formatOpsNumber(inTransit, data.locale)} outbound orders in transit to customers`}
+                data-test-id={`${testId}-in-transit`}
+              >
+                <div className="ops-inventory-location-card__activity-tile-icon">
+                  <LocalShippingOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+                </div>
+                <div className="ops-inventory-location-card__activity-tile-body">
+                  <strong>{formatOpsNumber(inTransit, data.locale)}</strong>
+                  <span>In transit</span>
+                </div>
+              </div>
+            )}
+            {returnsInTransit != null && (
+              <div
+                className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--returns"
+                title={`${formatOpsNumber(returnsInTransit, data.locale)} customer returns in transit back to this location`}
+                data-test-id={`${testId}-returns-in-transit`}
+              >
+                <div className="ops-inventory-location-card__activity-tile-icon">
+                  <AssignmentReturnOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
+                </div>
+                <div className="ops-inventory-location-card__activity-tile-body">
+                  <strong>{formatOpsNumber(returnsInTransit, data.locale)}</strong>
+                  <span>Returns in transit</span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

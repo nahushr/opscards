@@ -956,6 +956,14 @@ const hub: InventoryLocationCardData = {
   contactPhone: "+1 (416) 555-0184",
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
+  packageOnHand: 185,
+  packageUnitLabel: "boxes",
+  packageInventoryValue: 4320.0,
+  uniqueProductsCount: 142,
+  uniquePackagesCount: 38,
+  ordersPendingPickup: 24,
+  ordersInTransit: 68,
+  returnsInTransit: 12,
 };
 
 export default function InventoryLocationCardExample() {

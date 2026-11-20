@@ -391,6 +391,20 @@ export const sampleInventoryHub = {
   contactPhone: "+1 (416) 555-0184",
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
+
+  // Packaging units on-hand & packaging inventory value
+  packageOnHand: 185,
+  packageUnitLabel: "boxes",
+  packageInventoryValue: 4320.0,
+
+  // Unique products and packaging types held
+  uniqueProductsCount: 142,
+  uniquePackagesCount: 38,
+
+  // Operational throughput: orders pending pickup, in transit, returns in transit
+  ordersPendingPickup: 24,
+  ordersInTransit: 68,
+  returnsInTransit: 12,
 };
 
 export const samplePackage = {

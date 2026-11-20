@@ -406,6 +406,14 @@ export interface StorefrontSavedPaymentMethodCardData {
   inventoryValue?: number;
   currency?: string;
   status?: string | null;
+  packageOnHand?: number;
+  packageUnitLabel?: string;
+  packageInventoryValue?: number;
+  uniqueProductsCount?: number;
+  uniquePackagesCount?: number;
+  ordersPendingPickup?: number;
+  ordersInTransit?: number;
+  returnsInTransit?: number;
 }`,
     fields: [
       { name: "name", type: "string", required: true, description: "Warehouse or fulfillment hub name." },
