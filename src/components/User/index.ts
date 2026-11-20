@@ -1,4 +1,3 @@
-export * from "./OpsStorefrontIdentityGuidance";
 export * from "./LoginOpsCard";
 export * from "./PermissionCard";
 export * from "./PermissionCategoryCard";

@@ -13,7 +13,6 @@ import {
   UserGroupCard,
   PermissionCard,
   PermissionCategoryCard,
-  OpsStorefrontIdentityGuidance,
   StorefrontAddressBookCard,
   OpsModal,
   OpsModalActions,
@@ -614,43 +613,6 @@ export default function PermissionCategoryCardExample() {
     ),
   },
   {
-    id: "ops-storefront-identity-guidance",
-    name: "OpsStorefrontIdentityGuidance",
-    category: "User",
-    description: "Storefront setup guidance showing its public address and domain availability.",
-    tags: ["Storefront", "Domain", "Availability"],
-    props: [
-      { name: "domain", type: "string", required: true, description: "Storefront address to display." },
-      { name: "availability", type: "StorefrontDomainAvailability", required: false, default: "idle", description: "Optional domain availability state." },
-      { name: "availableDomain", type: "string", required: false, description: "Optional available address used in the success message." },
-      { name: "className / testId", type: "string", required: false, description: "Optional root element class and test identifier." },
-    ],
-    code: `import React from "react";
-import { OpsStorefrontIdentityGuidance } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function IdentityGuidanceExample() {
-  return (
-    <div style={{ width: "100%" }}>
-      <OpsStorefrontIdentityGuidance
-        domain="northstar-outfitters.simplishelf.store"
-        availability="available"
-        availableDomain="northstar-outfitters.simplishelf.store"
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ width: "100%" }}>
-        <OpsStorefrontIdentityGuidance
-          domain="northstar-outfitters.simplishelf.store"
-          availability="available"
-          availableDomain="northstar-outfitters.simplishelf.store"
-        />
-      </div>
-    ),
-  },
-  {
     id: "storefront-address-book-card",
     name: "StorefrontAddressBookCard",
     category: "User",
@@ -867,6 +829,6 @@ export const userCategory: FeatureGroup = {
   name: "User & Identity",
   icon: "users",
   badge: `${userComponents.length} Cards`,
-  description: "User profiles, security roles, permission matrices, storefront address books, and authentication guidance.",
+  description: "User profiles, security roles, permission matrices, storefront address books, and authentication forms.",
   components: userComponents,
 };

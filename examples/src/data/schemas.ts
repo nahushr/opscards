@@ -714,23 +714,6 @@ export interface UserProfileCardData {
     ],
   },
 
-  OpsStorefrontIdentityGuidance: {
-    name: "IdentityGuidanceData",
-    description: "Guidance banner card outlining multi-tenant auth and customer session scopes.",
-    typescriptInterface: `export interface IdentityGuidanceData {
-  tenantId: string;
-  customerName?: string;
-  authProvider?: string;
-  ssoEnabled?: boolean;
-}`,
-    fields: [
-      { name: "tenantId", type: "string", required: true, description: "Workspace tenant ID." },
-      { name: "customerName", type: "string", required: false, description: "Signed-in user identity." },
-      { name: "authProvider", type: "string", required: false, default: "'SAML / Okta'", description: "Identity provider name." },
-      { name: "ssoEnabled", type: "boolean", required: false, default: "true", description: "Whether enterprise SSO is enforced." },
-    ],
-  },
-
   // Metrics Feature
   MetricCard: {
     name: "MetricCardData",

@@ -888,8 +888,8 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-storefront-address-book-cards {
   display: grid !important;
   width: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px)) !important;
-  justify-content: start !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important;
+  justify-content: stretch !important;
   align-items: stretch !important;
   gap: 16px !important;
 }

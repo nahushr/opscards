@@ -6,6 +6,7 @@ import { RadioInput } from "../Primitives";
 import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentTypes";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
+import { GridChip } from "../Grid/GridChip";
 
 interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> {
   currency: string;
@@ -310,7 +311,18 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
                         </span>
                         <span className="ops-shipment-package__main">
                           <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{box.packageInfo.packageName}</OpsText>
-                          <OpsText kind="caption" component="small">{box.packageInfo.packageType} · {box.quantityUsed} {box.quantityUsed === 1 ? "box" : "boxes"}</OpsText>
+                          <span className="ops-shipment-package__meta">
+                            {box.packageInfo.packageType && (
+                              <GridChip
+                                label={box.packageInfo.packageType}
+                                tone={/fragile/i.test(box.packageInfo.packageType) ? "rose" : "slate"}
+                                variant="soft"
+                                size="small"
+                                title={box.packageInfo.packageType}
+                              />
+                            )}
+                            <OpsText kind="caption" component="small">{box.quantityUsed} {box.quantityUsed === 1 ? "box" : "boxes"}</OpsText>
+                          </span>
                         </span>
                         <span className="ops-shipment-package__totals">
                           <b>{money(box.totalCost, currency)}</b>

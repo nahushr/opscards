@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "./data";
 import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
@@ -6,12 +6,39 @@ import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Order", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "Customer", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
 
 export default function App(): JSX.Element {
-  const [selectedFeatureId, setSelectedFeatureId] = useState<string>(FEATURE_GROUPS[0]?.id ?? "");
+  const [selectedFeatureId, setSelectedFeatureId] = useState<string>(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const cardId = window.location.hash.replace("#card-", "").replace("#", "");
+      for (const group of FEATURE_GROUPS) {
+        if (group.components.some(c => c.id === cardId || c.name.toLowerCase() === cardId.toLowerCase())) {
+          return group.id;
+        }
+      }
+    }
+    return FEATURE_GROUPS[0]?.id ?? "";
+  });
   const [searchQuery, setSearchQuery] = useState<string>("");
   const isIntroductionSelected = selectedFeatureId === INTRODUCTION_ID && !searchQuery;
+
+  useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash;
+      if (!hash) return;
+      const cardId = hash.replace("#card-", "").replace("#", "");
+      for (const group of FEATURE_GROUPS) {
+        if (group.components.some(c => c.id === cardId || c.name.toLowerCase() === cardId.toLowerCase())) {
+          setSelectedFeatureId(group.id);
+          break;
+        }
+      }
+    };
+    handleHash();
+    window.addEventListener("hashchange", handleHash);
+    return () => window.removeEventListener("hashchange", handleHash);
+  }, []);
 
   // Filter components across all features if search query is present
   const searchResults = useMemo(() => {

@@ -32,7 +32,14 @@ import {
   OpsModalActions,
   OpsModalContent,
 } from "@simplishelf/opscards";
-import { sampleOrderLines, sampleShipmentPlans, sampleSavedCards, sampleGridPurchaseOrder } from "./data";
+import {
+  sampleOrderLines,
+  sampleShipmentPlans,
+  sampleSavedCards,
+  sampleGridPurchaseOrder,
+  sample500PickupLocations,
+  sampleCustomAllocationProducts,
+} from "./data";
 
 function OrderSummaryCardPreview(): JSX.Element {
   const [shippingCalculated, setShippingCalculated] = useState(false);
@@ -71,38 +78,10 @@ function OrderSummaryCardPreview(): JSX.Element {
 }
 
 function CustomShipmentAllocationCardPreview(): JSX.Element {
-  const pickupLocations: CustomAllocationPickupLocation[] = [
-    { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub #4", availableStock: 25, address: { streetAddress: "3500 Logistics Way", city: "Joliet", state: "IL", postalCode: "60431", country: "US" } },
-    { pickupLocationId: 702, addressNickName: "Toronto Crossdock #2", availableStock: 18, address: { streetAddress: "120 Airport Rd", city: "Mississauga", state: "ON", postalCode: "L5B 1M5", country: "Canada" } },
-    { pickupLocationId: 703, addressNickName: "Austin Distribution Center", availableStock: 32, address: { streetAddress: "4200 Tech Ridge Pkwy", city: "Austin", state: "TX", postalCode: "78701", country: "US" } },
-    { pickupLocationId: 704, addressNickName: "Denver Fulfillment Hub", availableStock: 15, address: { streetAddress: "18500 E 40th Ave", city: "Aurora", state: "CO", postalCode: "80011", country: "US" } },
-    { pickupLocationId: 705, addressNickName: "Seattle Regional Depot", availableStock: 20, address: { streetAddress: "22000 68th Ave S", city: "Kent", state: "WA", postalCode: "98032", country: "US" } },
-  ];
-  const products: CustomAllocationProduct[] = [
-    {
-      product: { productId: 101, title: "Thermal Shell Heavyweight Parka", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-TS-089" },
-      productVariantId: 202,
-      variant: { productVariantId: 202, sizeLabel: "XL / Midnight Black", sku: "ARC-TS-089-XL-BLK" },
-      allocatedQuantity: 14,
-      unitWeightKgs: 0.62,
-    },
-    {
-      product: { productId: 102, title: "Insulated alpine gloves", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-IG-032" },
-      productVariantId: 203,
-      variant: { productVariantId: 203, sizeLabel: "Large / Black", sku: "ARC-IG-032-L-BLK" },
-      allocatedQuantity: 10,
-      unitWeightKgs: 0.18,
-    },
-    {
-      product: { productId: 103, title: "All-Weather Technical Pack", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-BP-550" },
-      productVariantId: 204,
-      variant: { productVariantId: 204, sizeLabel: "35L / Forest Green", sku: "ARC-BP-550-OLV" },
-      allocatedQuantity: 8,
-      unitWeightKgs: 1.15,
-    },
-  ];
+  const pickupLocations = sample500PickupLocations;
+  const products = sampleCustomAllocationProducts;
   const packageOptions: CustomAllocationPackageOption[] = [
-    { packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Cold-chain carton", pricePerUnit: 9.25, length: 60, breadth: 40, height: 35, maxWeight: 10 }, tareWeightKgs: 0.45, availableQuantity: 10 },
+    { packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Fragile", pricePerUnit: 9.25, length: 60, breadth: 40, height: 35, maxWeight: 10 }, tareWeightKgs: 0.45, availableQuantity: 10 },
     { packageInfo: { packageId: 35, packageName: "Reinforced apparel carton", packageType: "Double-wall carton", pricePerUnit: 6.5, length: 50, breadth: 40, height: 32, maxWeight: 8 }, tareWeightKgs: 0.32, availableQuantity: 20 },
     { packageInfo: { packageId: 36, packageName: "Thermal accessory mailer", packageType: "Padded mailer", pricePerUnit: 2.75, length: 38, breadth: 28, height: 8, maxWeight: 5 }, tareWeightKgs: 0.12, availableQuantity: 40 },
   ];
@@ -114,7 +93,7 @@ function CustomShipmentAllocationCardPreview(): JSX.Element {
         pickupLocations={pickupLocations}
         products={products}
         packageOptions={packageOptions}
-        initialSelectedLocationIds={[701, 702, 703, 704, 705]}
+        initialSelectedLocationIds={[701]}
         currency="USD"
         onGetCarriers={async request => {
           const weight = request.totalWeightKgs;
@@ -200,7 +179,7 @@ export default function FulfillmentShipmentCardExample() {
       totalWeightKgs: 14.8,
       totalQuantity: 24,
       products: [{ product: { productId: 101, title: "Thermal Shell Heavyweight Parka" }, allocatedQuantity: 24 }],
-      packagesUsed: [{ packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Cold-chain carton" }, quantityUsed: 3, totalCost: 18.5, productDetails: [{ productId: 101, quantity: 24 }] }],
+      packagesUsed: [{ packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Fragile" }, quantityUsed: 3, totalCost: 18.5, productDetails: [{ productId: 101, quantity: 24 }] }],
       packagingCost: 18.5,
       availableCouriers: [
         { courierCompanyId: 1, courierName: "FedEx Freight Priority", courierType: "Freight", rate: 260, estimatedDeliveryDays: "2–3" },
@@ -283,7 +262,7 @@ const products: CustomAllocationProduct[] = [
   { product: { productId: 101, title: "Thermal Shell Parka" }, allocatedQuantity: 24, unitWeightKgs: 0.62 },
 ];
 const packageOptions: CustomAllocationPackageOption[] = [
-  { packageInfo: { packageId: 34, packageName: "Insulated carton", packageType: "Cold-chain" }, tareWeightKgs: 0.45 },
+  { packageInfo: { packageId: 34, packageName: "Insulated carton", packageType: "Fragile" }, tareWeightKgs: 0.45 },
 ];
 
 export default function CustomAllocationExample() {

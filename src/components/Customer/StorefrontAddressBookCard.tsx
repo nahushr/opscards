@@ -111,7 +111,6 @@ const StorefrontAddressBookCardItem = ({
           ? "ops-storefront-address-book-card--primary border-l-4 border-l-emerald-600"
           : "ops-storefront-address-book-card--standard border-l-4 border-l-emerald-200"
       }`}
-      style={{ maxWidth: 360 }}
       accessibilityLabel={`${label} address${isPrimary ? ", primary" : ""}`}
       testID={`address-card-${address.addressId}`}
     >
@@ -314,11 +313,11 @@ export const StorefrontAddressBookCard = ({
         className="ops-storefront-address-book-cards"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 360px))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
           gap: "16px",
           width: "100%",
           alignItems: "stretch",
-          justifyContent: "start",
+          justifyContent: "stretch",
           ...customStyle,
         }}
       >

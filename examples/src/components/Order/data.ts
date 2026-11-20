@@ -1,4 +1,4 @@
-import type { StorefrontSavedPaymentMethodCardData } from "@simplishelf/opscards";
+import type { StorefrontSavedPaymentMethodCardData, CustomAllocationPickupLocation, CustomAllocationProduct } from "@simplishelf/opscards";
 
 export const sampleOrderLines = [
   { id: "subtotal", label: "🛍️ Products", value: "$378.00" },
@@ -82,7 +82,7 @@ export const sampleShipmentPlan = {
       packageInfo: {
         packageId: 34,
         packageName: "Insulated shipping carton",
-        packageType: "Cold-chain carton",
+        packageType: "Fragile",
         pricePerUnit: 9.25,
         length: 60,
         breadth: 40,
@@ -433,3 +433,146 @@ export const sampleGridPurchaseOrder = {
   priority: "High",
   expectedDelivery: "31 Oct 2026, 3:28 AM",
 };
+
+const REGION_SEEDS = [
+  { city: "Joliet", state: "IL", country: "US", zipPrefix: "604", prefix: "Chicago Fulfillment Hub" },
+  { city: "Mississauga", state: "ON", country: "Canada", zipPrefix: "L5B", prefix: "Toronto Crossdock" },
+  { city: "Austin", state: "TX", country: "US", zipPrefix: "787", prefix: "Austin Logistics Depot" },
+  { city: "Dallas", state: "TX", country: "US", zipPrefix: "752", prefix: "Dallas Central Depot" },
+  { city: "Aurora", state: "CO", country: "US", zipPrefix: "800", prefix: "Denver High-Plains Hub" },
+  { city: "Kent", state: "WA", country: "US", zipPrefix: "980", prefix: "Seattle Sound Facility" },
+  { city: "Ontario", state: "CA", country: "US", zipPrefix: "917", prefix: "Inland Empire Gateway" },
+  { city: "Atlanta", state: "GA", country: "US", zipPrefix: "303", prefix: "Atlanta Regional Cargo" },
+  { city: "Newark", state: "NJ", country: "US", zipPrefix: "071", prefix: "Newark Northeast Hub" },
+  { city: "Richmond", state: "BC", country: "Canada", zipPrefix: "V6X", prefix: "Vancouver Pacific Port" },
+  { city: "Montreal", state: "QC", country: "Canada", zipPrefix: "H4S", prefix: "Montreal Saint-Laurent Crossdock" },
+  { city: "Miami", state: "FL", country: "US", zipPrefix: "331", prefix: "Miami Atlantic Terminal" },
+  { city: "Phoenix", state: "AZ", country: "US", zipPrefix: "850", prefix: "Phoenix Desert Gateway" },
+  { city: "Columbus", state: "OH", country: "US", zipPrefix: "432", prefix: "Columbus Heartland Hub" },
+  { city: "Memphis", state: "TN", country: "US", zipPrefix: "381", prefix: "Memphis Express Depot" },
+  { city: "Indianapolis", state: "IN", country: "US", zipPrefix: "462", prefix: "Indianapolis Crossroads Hub" },
+  { city: "Louisville", state: "KY", country: "US", zipPrefix: "402", prefix: "Louisville Air Cargo Hub" },
+  { city: "Reno", state: "NV", country: "US", zipPrefix: "895", prefix: "Reno Tahoe Logistics Hub" },
+  { city: "Portland", state: "OR", country: "US", zipPrefix: "972", prefix: "Portland Northwest Center" },
+  { city: "Salt Lake City", state: "UT", country: "US", zipPrefix: "841", prefix: "Salt Lake Intermountain Depot" },
+];
+
+export const sample500PickupLocations: CustomAllocationPickupLocation[] = Array.from({ length: 500 }, (_, index) => {
+  const seed = REGION_SEEDS[index % REGION_SEEDS.length]!;
+  const hubNumber = Math.floor(index / REGION_SEEDS.length) + 1;
+  const locationId = 701 + index;
+  const isOutOfStock = index % 37 === 0; // occasional zero stock to demonstrate filter
+  const stock = isOutOfStock ? 0 : 15 + ((index * 7) % 55);
+
+  return {
+    pickupLocationId: locationId,
+    addressNickName: `${seed.prefix} #${hubNumber}`,
+    availableStock: stock,
+    address: {
+      streetAddress: `${1000 + (index * 42) % 8900} Logistics Blvd, Bay ${((index * 3) % 24) + 1}`,
+      city: seed.city,
+      state: seed.state,
+      postalCode: `${seed.zipPrefix}${String((index * 13) % 99).padStart(2, "0")}`,
+      country: seed.country,
+    },
+  };
+});
+
+export const sampleCustomAllocationProducts: CustomAllocationProduct[] = [
+  {
+    product: { productId: 101, title: "Thermal Shell Heavyweight Parka", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-TS-089" },
+    productVariantId: 202,
+    variant: { productVariantId: 202, sizeLabel: "XL / Midnight Black", sku: "ARC-TS-089-XL-BLK" },
+    allocatedQuantity: 14,
+    unitWeightKgs: 0.62,
+    availableStock: 140,
+  },
+  {
+    product: { productId: 102, title: "Insulated alpine gloves", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-IG-032" },
+    productVariantId: 203,
+    variant: { productVariantId: 203, sizeLabel: "Large / Black", sku: "ARC-IG-032-L-BLK" },
+    allocatedQuantity: 10,
+    unitWeightKgs: 0.18,
+    availableStock: 95,
+  },
+  {
+    product: { productId: 103, title: "All-Weather Technical Pack", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-BP-550" },
+    productVariantId: 204,
+    variant: { productVariantId: 204, sizeLabel: "35L / Forest Green", sku: "ARC-BP-550-OLV" },
+    allocatedQuantity: 8,
+    unitWeightKgs: 1.15,
+    availableStock: 60,
+  },
+  {
+    product: { productId: 104, title: "Summit Series Hardshell Jacket", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-SS-912" },
+    productVariantId: 205,
+    variant: { productVariantId: 205, sizeLabel: "Medium / Cobalt Blue", sku: "ARC-SS-912-M-BLU" },
+    allocatedQuantity: 6,
+    unitWeightKgs: 0.48,
+    availableStock: 75,
+  },
+  {
+    product: { productId: 105, title: "Merino Wool Thermal Base Layer", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-MW-104" },
+    productVariantId: 206,
+    variant: { productVariantId: 206, sizeLabel: "Large / Heather Grey", sku: "ARC-MW-104-L-GRY" },
+    allocatedQuantity: 12,
+    unitWeightKgs: 0.22,
+    availableStock: 110,
+  },
+  {
+    product: { productId: 106, title: "Expedition 800-Fill Down Vest", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-DV-340" },
+    productVariantId: 207,
+    variant: { productVariantId: 207, sizeLabel: "Medium / Rust Orange", sku: "ARC-DV-340-M-ORG" },
+    allocatedQuantity: 5,
+    unitWeightKgs: 0.35,
+    availableStock: 48,
+  },
+  {
+    product: { productId: 107, title: "Glacier Waterproof Alpine Pants", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-GP-215" },
+    productVariantId: 208,
+    variant: { productVariantId: 208, sizeLabel: "34W / Black", sku: "ARC-GP-215-34-BLK" },
+    allocatedQuantity: 9,
+    unitWeightKgs: 0.55,
+    availableStock: 82,
+  },
+  {
+    product: { productId: 108, title: "Trailhead Mid Waterproof Boots", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-TB-801" },
+    productVariantId: 209,
+    variant: { productVariantId: 209, sizeLabel: "US 10.5 / Dark Earth", sku: "ARC-TB-801-105-BRN" },
+    allocatedQuantity: 4,
+    unitWeightKgs: 1.28,
+    availableStock: 35,
+  },
+  {
+    product: { productId: 109, title: "High-Altitude Climbing Helmet", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-CH-120" },
+    productVariantId: 210,
+    variant: { productVariantId: 210, sizeLabel: "One Size / Matte White", sku: "ARC-CH-120-OS-WHT" },
+    allocatedQuantity: 7,
+    unitWeightKgs: 0.31,
+    availableStock: 52,
+  },
+  {
+    product: { productId: 110, title: "Modular 70L Expedition Duffel", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-DF-700" },
+    productVariantId: 211,
+    variant: { productVariantId: 211, sizeLabel: "70L / Storm Grey", sku: "ARC-DF-700-70-GRY" },
+    allocatedQuantity: 3,
+    unitWeightKgs: 1.45,
+    availableStock: 28,
+  },
+  {
+    product: { productId: 111, title: "Windproof Alpine Running Anorak", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-WA-090" },
+    productVariantId: 212,
+    variant: { productVariantId: 212, sizeLabel: "Small / Solar Yellow", sku: "ARC-WA-090-S-YLW" },
+    allocatedQuantity: 11,
+    unitWeightKgs: 0.19,
+    availableStock: 90,
+  },
+  {
+    product: { productId: 112, title: "Thermal Polar Fleece Pullover", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-FP-670" },
+    productVariantId: 213,
+    variant: { productVariantId: 213, sizeLabel: "XL / Deep Forest", sku: "ARC-FP-670-XL-GRN" },
+    allocatedQuantity: 8,
+    unitWeightKgs: 0.42,
+    availableStock: 64,
+  },
+];
