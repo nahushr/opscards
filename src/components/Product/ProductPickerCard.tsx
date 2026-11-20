@@ -9,8 +9,8 @@ import {
 } from "../Primitives";
 import type { CurrencyNumberInputProps } from "../Primitives";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
-import { ProductImageGallery } from "./ProductImageGallery";
-import { GridChip } from "../Grid/GridChip";
+import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 
 type ProductPickerCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
@@ -240,6 +240,14 @@ export const ProductPickerCard = ({
   ];
   const images = getVariantImages(selectedVariant, product.images);
   const selectedVariantLabel = getVariantSizingLabel(selectedVariant);
+  const variantGallerySources: ProductGalleryVariantSource[] = variants.map((v) => ({
+    id: v.productVariantId,
+    label: getVariantSizingLabel(v),
+    sizeLabel: v.sizeLabel,
+    colorLabel: v.colorLabel,
+    color: v.color,
+    images: getVariantImages(v, product.images).map((img) => ({ url: img.src, label: img.alt })),
+  }));
   const galleryTrigger = renderImage?.({
     variant: { id: selectedVariant.productVariantId, label: selectedVariantLabel },
     images: images.map((image) => ({ url: image.src, label: image.alt ?? "Product image" })),
@@ -362,6 +370,8 @@ export const ProductPickerCard = ({
               <ProductImageGallery
                 key={`${product.productId}-${selectedVariant.productVariantId}`}
                 images={images}
+                imageVariants={variantGallerySources}
+                initialVariantId={selectedVariant.productVariantId}
                 productId={product.productId}
                 variantId={selectedVariant.productVariantId}
                 variantLabel={selectedVariantLabel}
@@ -372,54 +382,26 @@ export const ProductPickerCard = ({
               />
             )}
           </div>
-          <div className="ops-po-product-card__intro">
-            {Boolean(product.brand) && (
-              <OpsText kind="body" component="p" className="ops-po-product-card__brand">{product.brand}</OpsText>
-            )}
-            <div className="ops-po-product-card__heading">
-              <OpsText kind="heading" component="h3" title={product.title}>{product.title}</OpsText>
-            </div>
-            {(sizeLabel || colorLabel) && (
-              <div className="ops-po-product-card__variant-summary">
-                {sizeLabel && <OpsText kind="secondary" component="span">{sizeLabel}</OpsText>}
-                {sizeLabel && colorLabel && (
-                  <span className="ops-po-product-card__variant-separator" aria-hidden="true">
-                    {" · "}
-                  </span>
-                )}
-                {colorLabel && (
-                  <span className="ops-po-product-card__variant-color">
-                    {color && <span className="ops-po-product-card__variant-dot" style={{ backgroundColor: color }} aria-hidden="true" />}
-                    <OpsText kind="secondary" component="span">{colorLabel}</OpsText>
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="ops-po-product-card__prices" aria-label="Product price">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(currentUnitPrice)}</OpsText>
-              {currentSavings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
-              {currentSavings > 0 && dynamicDiscountLabel && (
-                <GridChip
-                  label={dynamicDiscountLabel}
-                  color="#be123c"
-                  variant="outlined"
-                  size="small"
-                  testId={`product-picker-${product.productId}-${selectedVariant.productVariantId}-discount`}
-                  title={dynamicDiscountLabel}
-                  aria-label={`Discount: ${dynamicDiscountLabel}`}
-                />
-              )}
-            </div>
-            <div className="ops-po-product-card__stock-row">
-              <span
-                className={`ops-po-product-card__stock-badge${
-                  outOfStock ? " is-out-of-stock" : isLowStock ? " is-low-stock" : ""
-                }`}
-              >
-                {stockLabel}
-              </span>
-            </div>
-          </div>
+          <GridProductDetailsCell
+            data={{
+              productId: product.productId,
+              title: product.title,
+              brand: product.brand,
+              sizeLabel,
+              colorLabel,
+              color,
+            }}
+            price={formatCurrency(currentUnitPrice)}
+            compareAtPrice={currentSavings > 0 ? formatCurrency(originalPrice) : undefined}
+            discountLabel={currentSavings > 0 ? dynamicDiscountLabel : undefined}
+            availabilityLabel={stockLabel}
+            availabilityTone={outOfStock ? "error" : stockUnavailable ? "neutral" : isLowStock ? "warning" : "success"}
+            density="compact"
+            showImage={false}
+            showCategories={false}
+            testId={`product-picker-${product.productId}-${selectedVariant.productVariantId}-details`}
+            className="ops-po-product-card__intro"
+          />
         </header>
 
         <div className="ops-po-product-card__body">

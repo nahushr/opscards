@@ -45,6 +45,7 @@ export interface OpsModalWithTabsProps {
   maxWidth?: OpsModalMaxWidth;
   fullWidth?: boolean;
   tabs?: readonly OpsModalWithTabsTab[];
+  images?: readonly (string | OpsModalWithTabsImage)[] | Readonly<Record<string, string>>;
   activeTabId?: string | number;
   onTabChange?: (tabId: string | number) => void;
   defaultTabId?: string | number;
@@ -143,6 +144,7 @@ export function OpsModalWithTabs({
   maxWidth = "lg",
   fullWidth = true,
   tabs = [],
+  images,
   activeTabId,
   onTabChange,
   defaultTabId,
@@ -154,18 +156,37 @@ export function OpsModalWithTabs({
   children,
 }: OpsModalWithTabsProps): JSX.Element {
   const generatedId = useId().replace(/:/g, "");
+
+  const effectiveTabs = useMemo(() => {
+    if (tabs && tabs.length > 0) return tabs;
+    if (images) {
+      return [
+        {
+          id: "default",
+          label: typeof title === "string" ? title : "Product photos",
+          images,
+        },
+      ];
+    }
+    return [];
+  }, [tabs, images, title]);
+
   const [internalTabId, setInternalTabId] = useState<string | number>(
-    () => defaultTabId ?? tabs[0]?.id ?? "",
+    () => defaultTabId ?? effectiveTabs[0]?.id ?? "",
   );
   const [internalImageIndex, setInternalImageIndex] = useState(0);
 
   const currentTabId = activeTabId !== undefined ? activeTabId : internalTabId;
   const activeTab = useMemo(
-    () => tabs.find((t) => String(t.id) === String(currentTabId)) ?? tabs[0],
-    [tabs, currentTabId],
+    () => effectiveTabs.find((t) => String(t.id) === String(currentTabId)) ?? effectiveTabs[0],
+    [effectiveTabs, currentTabId],
   );
 
-  const galleryImages = useMemo(() => normalizeImages(activeTab?.images), [activeTab]);
+  const galleryImages = useMemo(() => {
+    if (activeTab?.images) return normalizeImages(activeTab.images);
+    if (images) return normalizeImages(images);
+    return [];
+  }, [activeTab, images]);
 
   const currentImageIdx =
     activeImageIndex !== undefined
@@ -214,7 +235,7 @@ export function OpsModalWithTabs({
     >
       <AppBox className="product-details-gallery__modal">
         {/* Scrollable Tabs Bar */}
-        {tabs.length > 1 && (
+        {effectiveTabs.length > 1 && (
           <AppBox className="product-details-gallery__variant-tabs-shell tw:flex tw:w-full tw:items-center">
             <AppTabs
               value={activeTab?.id ?? false}
@@ -228,7 +249,7 @@ export function OpsModalWithTabs({
               aria-label="Modal tabs"
               className="product-details-gallery__variant-tabs tw:flex tw:w-full tw:min-w-0 tw:items-center"
             >
-              {tabs.map((tab, index) => {
+              {effectiveTabs.map((tab, index) => {
                 const tabDomId = `${generatedId}-tab-${index}`;
                 const previewUrl = tab.previewUrl || tab.image || (Array.isArray(tab.images) && typeof tab.images[0] === "string" ? tab.images[0] : (tab.images as any)?.[0]?.url || (tab.images as any)?.[0]?.src);
                 const { size, color, colorHex } = parseTabLabel(tab);
@@ -278,14 +299,14 @@ export function OpsModalWithTabs({
         )}
 
         {/* Panel Content or Image Stage */}
-        {activeTab && (
+        {(activeTab || galleryImages.length > 0 || children) && (
           <AppBox
             id={`${generatedId}-tabpanel`}
-            role={tabs.length > 1 ? "tabpanel" : undefined}
-            aria-labelledby={tabs.length > 1 ? `${generatedId}-tab-${tabs.indexOf(activeTab)}` : undefined}
+            role={effectiveTabs.length > 1 ? "tabpanel" : undefined}
+            aria-labelledby={effectiveTabs.length > 1 && activeTab ? `${generatedId}-tab-${effectiveTabs.indexOf(activeTab)}` : undefined}
           >
             {/* Custom Tab Content if provided */}
-            {activeTab.content ?? activeTab.children}
+            {activeTab?.content ?? activeTab?.children ?? children}
 
             {/* Standard Media Stage if images exist */}
             {currentImage && (

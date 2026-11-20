@@ -171,14 +171,6 @@
   font-size: 0.875rem;
 }
 
-.gridChipDot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .gridChipCount {
   display: inline-flex;
   align-items: center;
@@ -199,10 +191,6 @@
 
 .gridChipSolid .gridChipCountValue {
   background: rgb(255 255 255 / 22%);
-}
-
-.gridChipSolid .gridChipDot {
-  background: var(--grid-chip-solid-text, #fff);
 }
 
 .gridChipButton.gridChipOutlined:hover {
@@ -671,15 +659,32 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.gridProductDetailsCellRegular {
+  --grid-product-details-brand-size: 0.8rem;
+  --grid-product-details-title-size: clamp(1.25rem, 2.6vw, 2rem);
+  --grid-product-details-variant-size: 1.35rem;
+  --grid-product-details-price-size: 2.25rem;
+  --grid-product-details-status-size: 0.95rem;
+}
+
+.gridProductDetailsCellCompact {
+  --grid-product-details-brand-size: 0.65rem;
+  --grid-product-details-title-size: 1.15rem;
+  --grid-product-details-variant-size: 0.82rem;
+  --grid-product-details-price-size: 1.75rem;
+  --grid-product-details-status-size: 0.72rem;
+  gap: 14px;
 }
 
 .gridProductDetailsGallery {
   flex: 0 0 auto;
   overflow: hidden;
   border-color: #e3ebe5;
-  border-radius: 10px;
+  border-radius: 18px;
   background: #f4f7f3;
 }
 
@@ -693,19 +698,162 @@
   flex: 1 1 auto;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
 }
 
-.gridProductDetailsTitle {
+.gridProductDetailsCellCompact .gridProductDetailsContent {
+  gap: 4px;
+}
+
+.gridProductDetailsBrand {
   display: block;
   max-width: 100%;
   overflow: hidden;
-  color: #22352a;
-  font-size: 0.9rem;
+  color: #34745f;
+  font-size: var(--grid-product-details-brand-size);
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gridProductDetailsTitle {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: #1f2b24;
+  font-size: var(--grid-product-details-title-size);
   font-weight: 700;
-  line-height: 1.3;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gridProductDetailsCellCompact .gridProductDetailsTitle {
+  display: block;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.gridProductDetailsVariant {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: var(--grid-product-details-variant-size);
+  line-height: 1.35;
+}
+
+.gridProductDetailsColor {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.gridProductDetailsColorDot {
+  width: 0.66em;
+  height: 0.66em;
+  flex: 0 0 0.66em;
+  border: 1px solid rgb(15 23 42 / 15%);
+  border-radius: 50%;
+}
+
+.gridProductDetailsPurchase {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 4px;
+}
+
+.gridProductDetailsPurchaseInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.gridProductDetailsPriceRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gridProductDetailsPrice {
+  color: #216b55;
+  font-size: var(--grid-product-details-price-size);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gridProductDetailsComparePrice {
+  color: #94a3b8;
+  font-size: clamp(0.88rem, 1.35vw, 1.2rem);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.gridProductDetailsPriceRow > :global(.MuiChip-root) {
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.gridProductDetailsAvailability {
+  display: inline-flex;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-size: var(--grid-product-details-status-size);
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridProductDetailsAvailabilitySuccess {
+  color: #16813d;
+  background: #eaf8ef;
+}
+
+.gridProductDetailsAvailabilityWarning {
+  color: #a45b0a;
+  background: #fff7e6;
+}
+
+.gridProductDetailsAvailabilityError {
+  color: #be123c;
+  background: #fff1f2;
+}
+
+.gridProductDetailsAvailabilityNeutral {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.gridProductDetailsAction {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: flex-start;
 }
 
 .gridProductDetailsChips {

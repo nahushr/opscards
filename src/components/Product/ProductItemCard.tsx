@@ -6,8 +6,9 @@ import { ProductSubDetailsComponent } from "./ProductSubDetailsComponent";
 import type { RegionFormat } from "../../types";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
-import { ProductImageGallery } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
+import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 
 type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
@@ -428,6 +429,19 @@ export const ProductItemCard = ({
       (item.mainImageUrl || item.productImageUrl
         ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? "Product" }]
         : []);
+  const lineItemVariants = item.product?.variants;
+  const imageVariants: ProductGalleryVariantSource[] | undefined = lineItemVariants?.length
+    ? lineItemVariants.map((v) => ({
+        id: v.productVariantId,
+        label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId}`,
+        sizeLabel: v.sizeLabel,
+        colorLabel: v.colorLabel,
+        color: v.color,
+        images: v.images
+          ? Object.entries(v.images).map(([key, url]) => ({ url, label: key }))
+          : images.map((img) => ({ url: img.src, label: img.alt })),
+      }))
+    : undefined;
   const currencyFormatOptions = {
     currency,
     locale,
@@ -565,65 +579,35 @@ export const ProductItemCard = ({
             {imageGalleryTrigger ?? (
               <ProductImageGallery
                 images={images}
+                imageVariants={imageVariants}
+                initialVariantId={item.productVariantId}
                 title={productTitle}
                 variantLabel={variant}
                 testId={`line-item-${item.productVariantId ?? item.productId}`}
               />
             )}
           </div>
-          <div className="ops-line-item__identity">
-            {Boolean(brand) && (
-              <OpsText kind="body" component="p" className="ops-line-item__brand">
-                {brand}
-              </OpsText>
-            )}
-            <OpsText kind="heading" component="h3">{productTitle}</OpsText>
-            {(sizeLabel || colorLabel) ? (
-              <div className="ops-line-item__variant">
-                {sizeLabel && <OpsText kind="inherit" component="span">{sizeLabel}</OpsText>}
-                {sizeLabel && colorLabel && (
-                  <span className="ops-line-item__variant-separator" aria-hidden="true">
-                    {" · "}
-                  </span>
-                )}
-                {colorLabel && (
-                  <span className="ops-line-item__variant-color">
-                    {(selectedVariant?.color ?? item.product?.color) && (
-                      <span
-                        className="ops-line-item__variant-dot"
-                        style={{ backgroundColor: selectedVariant?.color ?? item.product?.color }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <OpsText kind="inherit" component="span">{colorLabel}</OpsText>
-                  </span>
-                )}
-              </div>
-            ) : variant ? (
-              <div className="ops-line-item__variant">
-                <OpsText kind="inherit" component="span">{variant.replace(/^size(?:\/variant)?\s*:\s*/i, "")}</OpsText>
-              </div>
-            ) : null}
-            <div className="ops-line-item__prices" aria-label="Product price">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-line-item__current-price">
-                {formatOpsCurrency(effectiveUnitPrice, currencyFormatOptions)}
-              </OpsText>
-              {unitDiscount > 0 && (
-                <del className="ops-line-item__original-price">
-                  {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}
-                </del>
-              )}
-            </div>
-            <div className="ops-line-item__stock-row">
-              <span
-                className={`ops-line-item__stock-badge${
-                  /out|unavailable|0\b/i.test(availabilityLabel) ? " is-out-of-stock" : ""
-                }`}
-              >
-                {availabilityLabel}
-              </span>
-            </div>
-          </div>
+          <GridProductDetailsCell
+            data={{
+              productId: item.productId,
+              title: productTitle,
+              brand,
+              sizeLabel,
+              colorLabel,
+              color: selectedVariant?.color ?? item.product?.color,
+              variantLabel: !sizeLabel && !colorLabel ? variant?.replace(/^size(?:\/variant)?\s*:\s*/i, "") : undefined,
+            }}
+            price={formatOpsCurrency(effectiveUnitPrice, currencyFormatOptions)}
+            compareAtPrice={unitDiscount > 0 ? formatOpsCurrency(originalUnitPrice, currencyFormatOptions) : undefined}
+            discountLabel={discountChipLabel}
+            availabilityLabel={availabilityLabel}
+            availabilityTone={totalAvailableStock == null ? "neutral" : totalAvailableStock > 0 ? "success" : "error"}
+            density="compact"
+            showImage={false}
+            showCategories={false}
+            testId={`${testId}-product-details`}
+            className="ops-line-item__identity"
+          />
           {!isView && onRemove && (
             <div className="ops-line-item__actions">
               <OpsPressable

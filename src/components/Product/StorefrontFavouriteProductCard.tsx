@@ -9,7 +9,7 @@ import { Icon } from "../Content/shared";
 import { StorefrontCard } from "../Content/StorefrontCard";
 import { ProductSubDetailsComponent, type ProductSubDetailsComponentData } from "./ProductSubDetailsComponent";
 import { ProductImageGallery } from "./ProductImageGallery";
-import { GridChip } from "../Grid/GridChip";
+import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 
 const formatProductDate = (value?: string, timeZone?: string): string | undefined => {
@@ -273,6 +273,28 @@ export const StorefrontFavouriteProductCard = ({
       productSubDetails.warrantyInformation?.trim() ||
       productSubDetails.returnPolicy?.trim()
     );
+  const moveToCartAction = (
+    <View className="ops-storefront-favourite-product-card__actions" style={styles.actions}>
+      <Pressable
+        className="ops-storefront-favourite-product-card__move-button"
+        style={[styles.moveButton, moveDisabled && styles.moveButtonDisabled]}
+        disabled={moveDisabled}
+        onPress={onMoveToCart}
+        accessibilityLabel={
+          isOutOfStock
+            ? "Out of stock"
+            : isAtMaxQuantity
+              ? "Maximum quantity in cart"
+              : "Move to cart"
+        }
+      >
+        {!moveDisabled && <Text style={styles.plus}>＋</Text>}
+        <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]}>
+          {isOutOfStock ? "Out of stock" : isAtMaxQuantity ? "Max in cart" : "Move to cart"}
+        </Text>
+      </Pressable>
+    </View>
+  );
 
   return (
     <StorefrontCard className="ops-storefront-favourite-product-card" style={styles.card}>
@@ -312,70 +334,65 @@ export const StorefrontFavouriteProductCard = ({
           className="ops-storefront-favourite-product-card__details"
           style={[styles.details, isCompact && styles.detailsCompact]}
         >
-          {Boolean(product.brand) && <Text style={styles.brand}>{product.brand}</Text>}
-          <Text style={styles.title} numberOfLines={2}>
-            {product.title || `Product #${product.productId}`}
-          </Text>
-          {(product.sizeLabel || product.colorLabel) && (
-            <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary}>
-              {product.sizeLabel && <Text style={styles.variantText}>{product.sizeLabel}</Text>}
-              {product.sizeLabel && product.colorLabel && <Text style={styles.variantSeparator}>·</Text>}
-              {product.colorLabel && (
-                <View style={styles.variantColor}>
-                  {product.color && <View style={[styles.variantDot, { backgroundColor: product.color }]} />}
-                  <Text style={styles.variantText}>{product.colorLabel}</Text>
+          {Platform.OS === "web" ? (
+            <GridProductDetailsCell
+              data={{
+                productId: product.productId,
+                title: product.title || `Product #${product.productId}`,
+                brand: product.brand,
+                sizeLabel: product.sizeLabel,
+                colorLabel: product.colorLabel,
+                color: product.color,
+              }}
+              price={priceLabel}
+              compareAtPrice={originalPriceLabel || undefined}
+              discountLabel={discountLabel}
+              availabilityLabel={stockLabel}
+              availabilityTone={stockState === "out-of-stock" ? "error" : stockState === "low-stock" ? "warning" : "success"}
+              action={moveToCartAction}
+              density="compact"
+              showImage={false}
+              showCategories={false}
+              testId={`favourite-product-${product.productId}-details`}
+            />
+          ) : (
+            <>
+              {Boolean(product.brand) && <Text style={styles.brand}>{product.brand}</Text>}
+              <Text style={styles.title} numberOfLines={2}>
+                {product.title || `Product #${product.productId}`}
+              </Text>
+              {(product.sizeLabel || product.colorLabel) && (
+                <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary}>
+                  {product.sizeLabel && <Text style={styles.variantText}>{product.sizeLabel}</Text>}
+                  {product.colorLabel && (
+                    <View style={styles.variantColor}>
+                      {product.color && <View style={[styles.variantDot, { backgroundColor: product.color }]} />}
+                      <Text style={styles.variantText}>{product.colorLabel}</Text>
+                    </View>
+                  )}
                 </View>
               )}
-            </View>
-          )}
-          <View className="ops-storefront-favourite-product-card__purchase-row" style={styles.purchaseRow}>
-            <View className="ops-storefront-favourite-product-card__price-stack" style={styles.priceStack}>
-              <View className="ops-storefront-favourite-product-card__price-row" style={styles.priceRow}>
-                <Text style={styles.price}>{priceLabel}</Text>
-                {originalPriceLabel && <Text style={styles.originalPrice}>{originalPriceLabel}</Text>}
-                {discountLabel && (Platform.OS === "web" ? (
-                  <GridChip
-                    label={discountLabel}
-                    color="#be123c"
-                    variant="outlined"
-                    size="small"
-                    testId={`favourite-product-${product.productId}-discount`}
-                    title={discountLabel}
-                    aria-label={`Discount: ${discountLabel}`}
-                  />
-                ) : (
-                  <View style={styles.discountChip} accessibilityLabel={`Discount: ${discountLabel}`}>
-                    <Text style={styles.discountChipText} numberOfLines={1} ellipsizeMode="tail">{discountLabel}</Text>
+              <View className="ops-storefront-favourite-product-card__purchase-row" style={styles.purchaseRow}>
+                <View className="ops-storefront-favourite-product-card__price-stack" style={styles.priceStack}>
+                  <View className="ops-storefront-favourite-product-card__price-row" style={styles.priceRow}>
+                    <Text style={styles.price}>{priceLabel}</Text>
+                    {originalPriceLabel && <Text style={styles.originalPrice}>{originalPriceLabel}</Text>}
+                    {discountLabel && (
+                      <View style={styles.discountChip} accessibilityLabel={`Discount: ${discountLabel}`}>
+                        <Text style={styles.discountChipText} numberOfLines={1} ellipsizeMode="tail">{discountLabel}</Text>
+                      </View>
+                    )}
                   </View>
-                ))}
-              </View>
-              <View style={styles.stockRow}>
-                <View style={[styles.stockBadge, stockBadgeStyle]}>
-                  <Text style={[styles.stockText, stockTextStyle]}>{stockLabel}</Text>
+                  <View style={styles.stockRow}>
+                    <View style={[styles.stockBadge, stockBadgeStyle]}>
+                      <Text style={[styles.stockText, stockTextStyle]}>{stockLabel}</Text>
+                    </View>
+                  </View>
                 </View>
+                {moveToCartAction}
               </View>
-            </View>
-            <View className="ops-storefront-favourite-product-card__actions" style={styles.actions}>
-              <Pressable
-                className="ops-storefront-favourite-product-card__move-button"
-                style={[styles.moveButton, moveDisabled && styles.moveButtonDisabled]}
-                disabled={moveDisabled}
-                onPress={onMoveToCart}
-                accessibilityLabel={
-                  isOutOfStock
-                    ? "Out of stock"
-                    : isAtMaxQuantity
-                      ? "Maximum quantity in cart"
-                      : "Move to cart"
-                }
-              >
-                {!moveDisabled && <Text style={styles.plus}>＋</Text>}
-                <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]}>
-                  {isOutOfStock ? "Out of stock" : isAtMaxQuantity ? "Max in cart" : "Move to cart"}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
+            </>
+          )}
         </View>
       </View>
       {hasDetails && (

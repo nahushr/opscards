@@ -3,22 +3,18 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import NorthEastOutlinedIcon from "@mui/icons-material/NorthEastOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
-import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import OutboxOutlinedIcon from "@mui/icons-material/OutboxOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
 import { OpsText } from "../Primitives/typography";
-import { AppLink } from "../Primitives/inputs";
 import { GridChip } from "../Grid/GridChip";
+import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
 import type { InventoryLocationCardData, OpsCardProps } from "../../types";
 import {
   formatOpsCurrency,
   formatOpsDateTime,
   formatOpsNumber,
-  formatOpsPhoneDisplay,
 } from "../../utils/formatters";
 
 export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData> & {
@@ -35,7 +31,6 @@ export function InventoryLocationCard({
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
   const unit = data.unitLabel ?? "units";
   const packageOnHand = data.packageOnHand;
-  const packageUnit = data.packageUnitLabel ?? "pkgs";
   const packageStockValue = data.packageInventoryValue ?? data.packageStockValue;
   const hasPackageStock = packageOnHand != null || packageStockValue != null;
 
@@ -72,9 +67,6 @@ export function InventoryLocationCard({
   const contactPhone = data.contactPhone?.trim();
   const contactEmail = data.contactEmail?.trim();
   const contactName = data.contactName?.trim();
-  const phoneDisplay = contactPhone
-    ? formatOpsPhoneDisplay(contactPhone, data.contactCountryCode)
-    : undefined;
 
   const addressLine = [data.address, data.city, data.country].filter(Boolean).join(", ");
 
@@ -100,38 +92,28 @@ export function InventoryLocationCard({
       onKeyDown={isClickable ? handleKeyDown : undefined}
       onPointerEnter={onHover ? () => onHover(data) : undefined}
     >
-      {/* Topline: Location icon + Status Chip + Action Arrow */}
+      {/* Topline: Location icon + Name + Action Arrow */}
       <div className="ops-inventory-location-card__topline ops-card__topline">
         <div className="ops-inventory-location-card__topline-left">
           <div className="ops-inventory-location-card__icon-tile ops-icon-tile ops-icon-tile--sage" aria-hidden="true">
             <PlaceOutlinedIcon sx={{ fontSize: 20 }} />
           </div>
-          {status && (
-            <GridChip
-              label={status}
-              color={chipColor}
-              dot
-              testId={`${testId}-status`}
-            />
-          )}
+          <div className="ops-inventory-location-card__identity">
+            {data.code && (
+              <span className="ops-inventory-location-card__eyebrow ops-eyebrow">
+                {data.code}
+              </span>
+            )}
+            <OpsText kind="heading" component="h3" className="ops-inventory-location-card__title">
+              {data.name}
+            </OpsText>
+          </div>
         </div>
         {isClickable && (
           <span className="ops-inventory-location-card__arrow ops-card__arrow" aria-hidden="true">
             <NorthEastOutlinedIcon sx={{ fontSize: 16 }} />
           </span>
         )}
-      </div>
-
-      {/* Heading: Code Eyebrow + Name */}
-      <div className="ops-inventory-location-card__heading ops-inventory-card__heading">
-        {data.code && (
-          <span className="ops-inventory-location-card__eyebrow ops-eyebrow">
-            {data.code}
-          </span>
-        )}
-        <OpsText kind="heading" component="h3" className="ops-inventory-location-card__title">
-          {data.name}
-        </OpsText>
       </div>
 
       {/* Address */}
@@ -172,6 +154,15 @@ export function InventoryLocationCard({
 
       {/* Prominent Stock Box */}
       <div className={`ops-inventory-location-card__metrics-box ops-inventory-card__stock ${hasPackageStock ? "ops-inventory-location-card__metrics-box--dual" : ""}`.trim()}>
+        {status && (
+          <div className="ops-inventory-location-card__metrics-status">
+            <GridChip
+              label={status}
+              color={chipColor}
+              testId={`${testId}-status`}
+            />
+          </div>
+        )}
         <div className="ops-inventory-location-card__stock-stream ops-inventory-location-card__stock-stream--product">
           <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
             <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
@@ -179,7 +170,7 @@ export function InventoryLocationCard({
             </OpsText>
             <span className="ops-inventory-location-card__stock-label">
               <Inventory2OutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
-              <span>{unit} on hand</span>
+              <span>products on hand</span>
             </span>
           </div>
 
@@ -207,7 +198,7 @@ export function InventoryLocationCard({
               </OpsText>
               <span className="ops-inventory-location-card__stock-label ops-inventory-location-card__stock-label--pkg">
                 <AllInboxOutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
-                <span>{packageUnit} on hand</span>
+                <span>packages on hand</span>
               </span>
             </div>
 
@@ -330,37 +321,17 @@ export function InventoryLocationCard({
       {/* Contact Information */}
       {(contactName || contactPhone || contactEmail) && (
         <div className="ops-inventory-location-card__contact ops-inventory-card__contact">
-          {contactName && (
-            <span className="ops-inventory-location-card__contact-item ops-inventory-card__contact-item">
-              <PersonOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>{contactName}</span>
-            </span>
-          )}
-          {contactPhone && phoneDisplay && (
-            <AppLink
-              className="ops-inventory-location-card__contact-item ops-inventory-card__contact-item"
-              href={data.contactPhoneHref ?? `tel:${contactPhone.replace(/[^+\d]/g, "")}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <PhoneOutlinedIcon sx={{ fontSize: 16 }} />
-              {phoneDisplay.flag && (
-                <span className="ops-inventory-location-card__phone-flag ops-inventory-card__phone-flag" role="img" aria-label={`${phoneDisplay.countryCode} flag`}>
-                  {phoneDisplay.flag}
-                </span>
-              )}
-              <span>{phoneDisplay.display}</span>
-            </AppLink>
-          )}
-          {contactEmail && (
-            <AppLink
-              className="ops-inventory-location-card__contact-item ops-inventory-card__contact-item"
-              href={`mailto:${contactEmail}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MailOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>{contactEmail}</span>
-            </AppLink>
-          )}
+          <GridUserDetailsCell
+            user={{
+              name: contactName,
+              phone: contactPhone,
+              email: contactEmail,
+              countryCode: data.contactCountryCode,
+            }}
+            showAvatar={false}
+            showAddress={false}
+            testId={`${testId}-contact`}
+          />
         </div>
       )}
     </article>

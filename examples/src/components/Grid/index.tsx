@@ -81,7 +81,6 @@ export const gridComponents: ComponentDoc[] = [
       { name: "items", type: "GridChipItem[]", required: false, description: "Optional tag items for list chips; value can be used instead." },
       { name: "variant", type: "'soft' | 'outlined' | 'solid'", required: false, default: "'soft'", description: "Chip surface treatment." },
       { name: "leadingIcon", type: "ReactNode", required: false, description: "Optional icon before the label." },
-      { name: "dot", type: "boolean", required: false, default: "false", description: "Shows a leading status dot." },
       { name: "onClick", type: "MouseEventHandler<HTMLButtonElement>", required: false, description: "Makes the chip interactive." },
     ],
     code: `import React from "react";

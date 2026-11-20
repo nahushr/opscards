@@ -63,6 +63,7 @@ export interface ProductCardData extends RegionFormat {
   title: string;
   brand?: string;
   category?: string;
+  /** @deprecated Product condition is not shown as a merchandising chip. Use promoChip instead. */
   condition?: string;
   imageUrl?: string;
   images?: ProductImage[];
@@ -79,6 +80,11 @@ export interface ProductCardData extends RegionFormat {
   amountInMinorUnits?: boolean;
   minorUnits?: number;
   badge?: string;
+  /** Optional promotion chip shown beside the discount, with caller-provided label and CSS color. */
+  promoChip?: {
+    label: string;
+    color: string;
+  };
   packGroupLabel?: string;
   specs?: Record<string, string | number>;
   variants?: ProductCardVariantData[];

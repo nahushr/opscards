@@ -102,7 +102,7 @@ export function GridPurchaseOrderCell({
       <div className={styles.gridPurchaseOrderHeader}>
         <span className={styles.gridPurchaseOrderIcon} aria-hidden="true"><DescriptionOutlinedIcon /></span>
         <OpsText kind="overline" component="span" className={styles.gridPurchaseOrderEyebrow}>{labels.heading ?? "Purchase order"}</OpsText>
-        {status && <GridChip label={status} color={statusColor(status)} dot title={status} />}
+        {status && <GridChip label={status} color={statusColor(status)} title={status} />}
       </div>
       <div className={styles.gridPurchaseOrderTitleRow}>
         <OpsText kind="subheader" component="span" className={styles.gridPurchaseOrderNumber}>

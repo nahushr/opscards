@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "./GridChip";
@@ -9,6 +10,10 @@ export interface GridProductDetailsData {
   brand?: string | null;
   category?: string | null;
   categories?: readonly string[];
+  sizeLabel?: string | null;
+  colorLabel?: string | null;
+  color?: string | null;
+  variantLabel?: string | null;
   images?: ProductGalleryImageSource;
   imageVariants?: readonly ProductGalleryVariantSource[];
 }
@@ -16,8 +21,15 @@ export interface GridProductDetailsData {
 export interface GridProductDetailsCellProps {
   data: GridProductDetailsData;
   imageSize?: number;
+  price?: ReactNode;
+  compareAtPrice?: ReactNode;
+  discountLabel?: string | null;
+  discountColor?: string;
+  availabilityLabel?: string | null;
+  availabilityTone?: "success" | "warning" | "error" | "neutral";
+  action?: ReactNode;
+  density?: "regular" | "compact";
   categoryColor?: string;
-  brandColor?: string;
   showImage?: boolean;
   showTitle?: boolean;
   showCategories?: boolean;
@@ -31,12 +43,19 @@ function normalizeCategories(data: GridProductDetailsData): string[] {
   return supplied.flatMap((value) => value.split(/\s*(?:›|>)\s*/).map((part) => part.trim()).filter(Boolean));
 }
 
-/** Cardless product identity renderer for catalog and data-grid columns. */
+/** Product identity and buying summary used by catalog grids and product cards. */
 export function GridProductDetailsCell({
   data,
-  imageSize = 72,
+  imageSize,
+  price,
+  compareAtPrice,
+  discountLabel,
+  discountColor = "#be123c",
+  availabilityLabel,
+  availabilityTone = "success",
+  action,
+  density = "regular",
   categoryColor = "#64748b",
-  brandColor = "#18815b",
   showImage = true,
   showTitle = true,
   showCategories = true,
@@ -46,11 +65,19 @@ export function GridProductDetailsCell({
 }: Readonly<GridProductDetailsCellProps>): JSX.Element {
   const title = data.title?.trim() ?? "";
   const brand = data.brand?.trim() ?? "";
+  const sizeLabel = data.sizeLabel?.trim() ?? "";
+  const colorLabel = data.colorLabel?.trim() ?? "";
+  const variantLabel = data.variantLabel?.trim() ?? "";
   const categories = normalizeCategories(data);
   const variantImages = data.imageVariants ?? [];
+  const resolvedImageSize = imageSize ?? (density === "regular" ? 172 : 72);
+  const hasPrice = price != null || compareAtPrice != null || Boolean(discountLabel);
 
   return (
-    <div className={`${styles.gridProductDetailsCell} ${className ?? ""}`.trim()} data-test-id={testId}>
+    <div
+      className={`${styles.gridProductDetailsCell} ${density === "compact" ? styles.gridProductDetailsCellCompact : styles.gridProductDetailsCellRegular} ${className ?? ""}`.trim()}
+      data-test-id={testId}
+    >
       {showImage && (
         <ProductImageGallery
           images={data.images}
@@ -59,17 +86,61 @@ export function GridProductDetailsCell({
           productId={data.productId}
           title={title || "Product"}
           displayMode="thumbnail"
-          size={imageSize}
+          size={resolvedImageSize}
           fallbackLabel={title.slice(0, 1) || "P"}
           className={styles.gridProductDetailsGallery}
           testId={`${testId}-gallery`}
         />
       )}
-      <span className={styles.gridProductDetailsContent}>
+      <div className={styles.gridProductDetailsContent}>
+        {showBrand && brand && (
+          <OpsText kind="overline" component="span" className={styles.gridProductDetailsBrand}>
+            {brand}
+          </OpsText>
+        )}
         {showTitle && title && (
-          <OpsText kind="inherit" component="span" className={styles.gridProductDetailsTitle} title={title}>
+          <OpsText kind="heading" component="span" className={styles.gridProductDetailsTitle} title={title}>
             {title}
           </OpsText>
+        )}
+        {(sizeLabel || colorLabel || variantLabel) && (
+          <span className={styles.gridProductDetailsVariant}>
+            {sizeLabel && <OpsText kind="secondary" component="span">{sizeLabel}</OpsText>}
+            {colorLabel && (
+              <span className={styles.gridProductDetailsColor}>
+                {data.color && <span className={styles.gridProductDetailsColorDot} style={{ backgroundColor: data.color }} aria-hidden="true" />}
+                <OpsText kind="secondary" component="span">{colorLabel}</OpsText>
+              </span>
+            )}
+            {!sizeLabel && !colorLabel && <OpsText kind="secondary" component="span">{variantLabel}</OpsText>}
+          </span>
+        )}
+        {hasPrice && (
+          <div className={styles.gridProductDetailsPurchase} aria-label="Product price">
+            <div className={styles.gridProductDetailsPurchaseInfo}>
+              <div className={styles.gridProductDetailsPriceRow}>
+                {price != null && <OpsText kind="inherit" component="strong" className={styles.gridProductDetailsPrice}>{price}</OpsText>}
+                {compareAtPrice != null && <del className={styles.gridProductDetailsComparePrice}>{compareAtPrice}</del>}
+                {discountLabel && (
+                  <GridChip
+                    label={discountLabel}
+                    color={discountColor}
+                    variant="outlined"
+                    size="small"
+                    testId={`${testId}-discount`}
+                    title={discountLabel}
+                    aria-label={`Discount: ${discountLabel}`}
+                  />
+                )}
+              </div>
+              {availabilityLabel && (
+                <span className={`${styles.gridProductDetailsAvailability} ${styles[`gridProductDetailsAvailability${availabilityTone[0].toUpperCase()}${availabilityTone.slice(1)}`]}`}>
+                  {availabilityLabel}
+                </span>
+              )}
+            </div>
+            {action && <div className={styles.gridProductDetailsAction}>{action}</div>}
+          </div>
         )}
         {showCategories && categories.length > 0 && (
           <span className={styles.gridProductDetailsChips}>
@@ -85,10 +156,7 @@ export function GridProductDetailsCell({
             ))}
           </span>
         )}
-        {showBrand && brand && (
-          <GridChip label={`Brand: ${brand}`} color={brandColor} variant="soft" size="small" testId={`${testId}-brand`} />
-        )}
-      </span>
+      </div>
     </div>
   );
 }

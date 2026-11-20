@@ -51,6 +51,7 @@ export interface GridChipProps {
   tone?: GridChipTone;
   variant?: GridChipVariant;
   size?: GridChipSize;
+  /** @deprecated Leading status dots are no longer rendered. */
   dot?: boolean;
   disabled?: boolean;
   testId?: string;
@@ -253,7 +254,6 @@ export function GridChip({
   tone = "cyan",
   variant = "soft",
   size = "small",
-  dot = false,
   disabled = false,
   testId = "super-data-grid-chip",
   className,
@@ -296,7 +296,6 @@ export function GridChip({
     const sizeClass = (props.size ?? size) === "medium" ? styles.gridChipMedium : "";
     const content = (
       <>
-        {(props.dot ?? dot) && <span className={styles.gridChipDot} aria-hidden="true" />}
         {(props.leadingIcon ?? leadingIcon) != null && (
           <OpsText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true">
             {props.leadingIcon ?? leadingIcon}
@@ -468,7 +467,6 @@ export function GridChip({
         <span className={styles.gridBadgeList}>
           {renderLabelChip(accountLabel, {
             color: colors?.[accountLabel] ?? color ?? (isDeleted ? "slate" : isConfirmed ? "green" : "amber"),
-            dot: true,
             testId: `${testId}-account`,
           })}
           {renderLabelChip(isLocked ? "Locked" : "Unlocked", {

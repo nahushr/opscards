@@ -145,7 +145,28 @@ export const ProductImageGallery = ({
     id: String(variant.id),
     images: getGalleryImages(variant.images),
   })), [imageVariants]);
-  const activeVariant = galleryVariants.find((variant) => variant.id === activeVariantId) ?? galleryVariants[0];
+
+  // If variants are provided, use them. Otherwise, synthesize a default tab from fallback images
+  // so the tabbed modal stage and thumbnails render even when no multi-variant source is supplied.
+  const modalTabs = useMemo(() => {
+    if (galleryVariants.length > 0) {
+      return galleryVariants;
+    }
+    if (fallbackImages.length > 0) {
+      return [
+        {
+          id: "default",
+          label: variantLabel || title || "Product photos",
+          sizeLabel: variantLabel,
+          title: title,
+          images: fallbackImages,
+        },
+      ];
+    }
+    return [];
+  }, [galleryVariants, fallbackImages, variantLabel, title]);
+
+  const activeVariant = modalTabs.find((variant) => variant.id === activeVariantId) ?? modalTabs[0];
   const galleryImages = activeVariant?.images.length ? activeVariant.images : fallbackImages;
   const selectedIndex = galleryImages.length ? activeIndex % galleryImages.length : 0;
   const selectedImage = galleryImages[selectedIndex];
@@ -155,7 +176,7 @@ export const ProductImageGallery = ({
   const galleryStyle = size ? ({ "--ops-product-gallery-size": `${size}px` } as CSSProperties) : undefined;
 
   const openGallery = (index = selectedIndex): void => {
-    if (galleryImages.length === 0) return;
+    if (galleryImages.length === 0 && modalTabs.length === 0) return;
     setModalIndex(index);
     setModalOpen(true);
   };
@@ -196,7 +217,7 @@ export const ProductImageGallery = ({
       dataTestId={`product-view-image-gallery-${galleryId}`}
       title={title ?? "Product photos"}
       closeButtonLabel={`Close ${productLabel} image gallery`}
-      tabs={galleryVariants}
+      tabs={modalTabs}
       activeTabId={activeVariant?.id}
       onTabChange={(id) => selectVariant(String(id))}
       activeImageIndex={currentModalIndex}

@@ -1597,9 +1597,18 @@
 
   &__topline-left {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     gap: 10px;
     min-width: 0;
+  }
+
+  &__identity {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__icon-tile {
@@ -1653,6 +1662,7 @@
 
   &__title {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 19px;
     font-weight: 700;
     color: #0f172a;
@@ -1736,6 +1746,12 @@
         border-top: 1px dashed #cbd5e1;
       }
     }
+  }
+
+  &__metrics-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
   }
 
   &__stock-stream {

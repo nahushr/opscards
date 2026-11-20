@@ -663,13 +663,24 @@ function ProductCardItem({
         )}
         <div className="ops-product-card__footer">
           <div className="ops-product-card__attributes">
-            {data.condition && <Pill>{data.condition}</Pill>}
+            {data.promoChip && (
+              <GridChip
+                label={data.promoChip.label}
+                color={data.promoChip.color}
+                variant="soft"
+                size="small"
+                className="ops-product-card__promo-chip"
+                testId={`product-card-${data.id ?? "item"}-promotion`}
+                title={data.promoChip.label}
+              />
+            )}
             {discountLabel && (
               <GridChip
                 label={discountLabel}
                 color="#be123c"
                 variant="outlined"
                 size="small"
+                className="ops-product-card__discount"
                 testId={`product-card-${data.id ?? "item"}-discount`}
                 title={discountLabel}
                 aria-label={`Discount: ${discountLabel}`}
