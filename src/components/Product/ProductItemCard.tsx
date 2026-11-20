@@ -7,6 +7,7 @@ import type { RegionFormat } from "../../types";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
 import { ProductImageGallery } from "./ProductImageGallery";
+import { GridChip } from "../Grid/GridChip";
 
 type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
@@ -411,6 +412,20 @@ export const ProductItemCard = ({
     amountInMinorUnits: item.amountInMinorUnits,
     minorUnits: item.minorUnits,
   };
+  const itemDiscountPercent =
+    item.isDiscountPercent && item.discount != null && item.discount > 0
+      ? item.discount
+      : selectedVariant?.isDiscountPercent && selectedVariant?.discount != null && selectedVariant.discount > 0
+        ? selectedVariant.discount
+        : unitDiscount > 0 && originalUnitPrice > 0
+          ? Math.round((unitDiscount / originalUnitPrice) * 100)
+          : undefined;
+  const discountChipLabel =
+    itemDiscountPercent != null && itemDiscountPercent > 0
+      ? `${Math.round(itemDiscountPercent)}% off`
+      : unitDiscount > 0
+        ? `${formatOpsCurrency(unitDiscount, currencyFormatOptions)} off`
+        : undefined;
   const lineTotal = Math.max(0, grossSubtotal - discountTotal) + Math.max(0, taxAmount ?? 0);
   const availabilityLabel = totalAvailableStock == null
     ? "Stock unavailable"
@@ -565,6 +580,17 @@ export const ProductItemCard = ({
               <OpsText kind="inherit" component="span" className={`ops-line-item__stock ${/out|unavailable|0\b/i.test(availabilityLabel) ? "is-unavailable" : ""}`}>
                 <span aria-hidden="true" />{availabilityLabel}
               </OpsText>
+              {discountChipLabel && (
+                <GridChip
+                  label={discountChipLabel}
+                  color="#be123c"
+                  variant="outlined"
+                  size="small"
+                  testId={`${testId}-discount`}
+                  title={discountChipLabel}
+                  aria-label={`Discount: ${discountChipLabel}`}
+                />
+              )}
             </div>
           </div>
           {!isView && onRemove && (
@@ -665,7 +691,20 @@ export const ProductItemCard = ({
             <span className="ops-line-item__unit-discount">
               {unitDiscount > 0 ? (
                 <>
-                  <s>Was {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}</s>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <s>Was {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}</s>
+                    {discountChipLabel && (
+                      <GridChip
+                        label={discountChipLabel}
+                        color="#be123c"
+                        variant="outlined"
+                        size="small"
+                        testId={`${testId}-pricing-discount`}
+                        title={discountChipLabel}
+                        aria-label={`Discount: ${discountChipLabel}`}
+                      />
+                    )}
+                  </span>
                   <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>Discount applied: {formatOpsCurrency(unitDiscount, currencyFormatOptions)} / unit</OpsText>
                 </>
               ) : (

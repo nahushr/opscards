@@ -135,6 +135,8 @@ export const sampleLineItem = {
   sku: "ARC-TS-089-S-BLK",
   quantity: 24,
   pricePerUnit: 229.5,
+  discount: 15,
+  isDiscountPercent: true,
   currency: "USD",
   currencyCountryCode: "US",
   locale: "en-US",
