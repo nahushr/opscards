@@ -178,13 +178,14 @@ export const ProductPickerCard = ({
   const [quantity, setQuantity] = useState(1);
   const [quantityDraft, setQuantityDraft] = useState("1");
   const [priceDraft, setPriceDraft] = useState(() => {
-    if (!selectedVariant) return "0";
+    if (!selectedVariant) return "0.00";
     const price = selectedVariant.price ?? product.price ?? 0;
-    return String(getDiscountedPrice(
+    const discounted = getDiscountedPrice(
       price,
       selectedVariant.discount ?? product.discount,
       selectedVariant.isDiscountPercent ?? product.isDiscountPercent,
-    ));
+    );
+    return discounted.toFixed(2);
   });
 
   if (!selectedVariant) return null;
@@ -196,8 +197,7 @@ export const ProductPickerCard = ({
   const discountIsPercent = selectedVariant.isDiscountPercent ?? product.isDiscountPercent;
   const listedPrice = getDiscountedPrice(originalPrice, discount, discountIsPercent);
   const parsedPrice = parsePrice(priceDraft);
-  const safePrice = Math.max(0, parsedPrice ?? (priceDraft === "" ? 0 : listedPrice));
-  const savings = Math.max(0, originalPrice - listedPrice);
+  const currentUnitPrice = Math.max(0, parsedPrice ?? (priceDraft === "" ? 0 : listedPrice));
   const maxQuantity = getVariantStock(selectedVariant);
   const alreadyAdded = isAdded(selectedVariant.productVariantId);
   const outOfStock = maxQuantity != null && maxQuantity <= 0;
@@ -251,11 +251,14 @@ export const ProductPickerCard = ({
     amountInMinorUnits: selectedVariant.amountInMinorUnits ?? product.amountInMinorUnits,
     minorUnits: selectedVariant.minorUnits ?? product.minorUnits,
   });
-  const discountLabel = discount == null || discount <= 0
+  const currentSavings = Math.max(0, originalPrice - currentUnitPrice);
+  const currentDiscountPercent = originalPrice > 0 ? Math.round((currentSavings / originalPrice) * 100) : 0;
+  const dynamicDiscountLabel = currentSavings <= 0
     ? undefined
     : discountIsPercent
-      ? `${formatOpsNumber(discount, locale, { maximumFractionDigits: 2 })}% off`
-      : `${formatCurrency(discount)} off`;
+      ? `${currentDiscountPercent}% off`
+      : `${formatCurrency(currentSavings)} off`;
+  const lineTotal = Math.round((quantity * currentUnitPrice + Number.EPSILON) * 100) / 100;
 
   const handleVariantChange = (event: { target: { value: unknown } }): void => {
     const nextVariant = variants.find(
@@ -266,28 +269,46 @@ export const ProductPickerCard = ({
     setQuantity(1);
     setQuantityDraft("1");
     const nextPrice = nextVariant.price ?? product.price ?? 0;
-    setPriceDraft(String(getDiscountedPrice(
+    const nextDiscounted = getDiscountedPrice(
       nextPrice,
       nextVariant.discount ?? product.discount,
       nextVariant.isDiscountPercent ?? product.isDiscountPercent,
-    )));
+    );
+    setPriceDraft(nextDiscounted.toFixed(2));
   };
 
   const handleQuantityChange = (value: string): void => {
     setQuantityDraft(value);
-    const parsed = Number.parseInt(value, 10);
-    if (!Number.isFinite(parsed)) return;
-    setQuantity(Math.min(maxQuantity ?? Number.POSITIVE_INFINITY, Math.max(1, parsed)));
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setQuantity(0);
+      return;
+    }
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setQuantity(0);
+      return;
+    }
+    setQuantity(parsed);
   };
 
   const normalizeQuantity = (): void => {
-    const parsed = Number.parseInt(quantityDraft, 10);
+    const trimmed = quantityDraft.trim();
+    const parsed = Number.parseInt(trimmed, 10);
     const normalized = Math.min(
       maxQuantity ?? Number.POSITIVE_INFINITY,
       Math.max(1, Number.isFinite(parsed) ? parsed : 1),
     );
     setQuantity(normalized);
     setQuantityDraft(String(normalized));
+  };
+
+  const handleQuantityKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      normalizeQuantity();
+      event.currentTarget.blur();
+    }
   };
 
   const handlePriceChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -327,7 +348,7 @@ export const ProductPickerCard = ({
 
   const addToOrder = (): void => {
     if (alreadyAdded || outOfStock || stockUnavailable || quantity < 1) return;
-    onAdd(product.productId, selectedVariant.productVariantId, quantity, safePrice);
+    onAdd(product.productId, selectedVariant.productVariantId, quantity, currentUnitPrice);
   };
 
   return (
@@ -375,17 +396,17 @@ export const ProductPickerCard = ({
               </div>
             )}
             <div className="ops-po-product-card__prices" aria-label="Product price">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</OpsText>
-              {savings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
-              {savings > 0 && discountLabel && (
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(currentUnitPrice)}</OpsText>
+              {currentSavings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
+              {currentSavings > 0 && dynamicDiscountLabel && (
                 <GridChip
-                  label={discountLabel}
+                  label={dynamicDiscountLabel}
                   color="#be123c"
                   variant="outlined"
                   size="small"
                   testId={`product-picker-${product.productId}-${selectedVariant.productVariantId}-discount`}
-                  title={discountLabel}
-                  aria-label={`Discount: ${discountLabel}`}
+                  title={dynamicDiscountLabel}
+                  aria-label={`Discount: ${dynamicDiscountLabel}`}
                 />
               )}
             </div>
@@ -475,6 +496,7 @@ export const ProductPickerCard = ({
                       }}
                       onChange={(event) => handleQuantityChange(event.target.value)}
                       onBlur={normalizeQuantity}
+                      onKeyDown={handleQuantityKeyDown}
                     />
                     <OpsPressable
                       type="button"
@@ -482,7 +504,8 @@ export const ProductPickerCard = ({
                       data-test-id={`purchase-order-quantity-increase-${product.productId}`}
                       disabled={maxQuantity != null && quantity >= maxQuantity}
                       onClick={() => {
-                        const next = Math.min(maxQuantity ?? Number.POSITIVE_INFINITY, quantity + 1);
+                        const current = Math.max(0, quantity);
+                        const next = Math.min(maxQuantity ?? Number.POSITIVE_INFINITY, current + 1);
                         setQuantity(next);
                         setQuantityDraft(String(next));
                       }}
@@ -516,7 +539,7 @@ export const ProductPickerCard = ({
               </div>
               <div className="ops-po-product-card__line-total">
                 <OpsText kind="inherit" component="span">Line total</OpsText>
-                <output>{formatCurrency(quantity * safePrice)}</output>
+                <output>{formatCurrency(lineTotal)}</output>
               </div>
             </section>
 

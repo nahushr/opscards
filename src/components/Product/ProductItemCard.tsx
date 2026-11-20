@@ -434,7 +434,7 @@ export const ProductItemCard = ({
       : "Out of stock";
   const parsePriceDraft = (value: string): number | null => {
     const normalized = value.replace(/,/g, "").trim();
-    if (!normalized || normalized.endsWith(".")) return null;
+    if (!normalized) return null;
     const parsed = Number(normalized);
     return Number.isFinite(parsed) ? Math.max(0, parsed) : null;
   };
@@ -640,6 +640,13 @@ export const ProductItemCard = ({
                     }
                   }}
                   onBlur={commitQuantity}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      commitQuantity();
+                      event.currentTarget.blur();
+                    }
+                  }}
                 />
                 <OpsPressable
                   type="button"
