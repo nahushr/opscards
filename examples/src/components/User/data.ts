@@ -103,3 +103,16 @@ export const sampleGridAudit = {
   timestamp: "2026-10-20T10:59:00.000Z",
 } as const;
 
+export const sampleGridShippingAddress = {
+  nameOnAddress: "Avery Chen",
+  emailOnAddress: "avery.chen@example.com",
+  phoneOnAddress: "+1 (415) 555-2671",
+  phoneCountryCode: "US",
+  streetAddress: "1 Microsoft Way",
+  streetAddress2: "Receiving Suite",
+  city: "Redmond",
+  state: "WA",
+  postalCode: "98052",
+  country: "United States",
+} as const;
+

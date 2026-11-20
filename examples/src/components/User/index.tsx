@@ -13,8 +13,9 @@ import {
   LoginOpsCard,
   GridUserDetailsCell,
   GridAuditCell,
+  GridShippingAddressCell,
 } from "@simplishelf/opscards";
-import { sampleLoginCard, sampleUser, sampleUserGroup, sampleGridUser, sampleGridAudit } from "./data";
+import { sampleLoginCard, sampleUser, sampleUserGroup, sampleGridUser, sampleGridAudit, sampleGridShippingAddress } from "./data";
 
 const profileFieldLayout = {
   firstName: { row: 1, column: 1 },
@@ -541,6 +542,37 @@ export default function GridAuditCellExample() {
     render: () => (
       <div style={{ width: "min(100%, 560px)" }}>
         <GridAuditCell actor={sampleGridAudit.actor} timestamp={sampleGridAudit.timestamp} card />
+      </div>
+    ),
+  },
+  {
+    id: "grid-shipping-address-cell",
+    name: "GridShippingAddressCell",
+    category: "User",
+    description: "Structured international shipping address card or cell with recipient name, linked email, country-aware phone, and street address lines. Set card={true} to include an OpsCards card surface.",
+    tags: ["Address", "Shipping", "Contact", "Card", "Grid Cells"],
+    props: [
+      { name: "data / value", type: "GridShippingAddressData | unknown", required: true, description: "Address object, address list, or preformatted address string." },
+      { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "showContactInfo / showEmptyContactFields", type: "boolean", required: false, default: "true / false", description: "Control recipient contact rows and empty-field placeholders." },
+      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Fallback for a missing address." },
+    ],
+    code: `import React from "react";
+import { GridShippingAddressCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const address = ${JSON.stringify(sampleGridShippingAddress, null, 2)};
+
+export default function GridShippingAddressCellExample() {
+  return (
+    <div style={{ width: "min(100%, 460px)" }}>
+      <GridShippingAddressCell data={address} card />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 460px)" }}>
+        <GridShippingAddressCell data={sampleGridShippingAddress} card />
       </div>
     ),
   },

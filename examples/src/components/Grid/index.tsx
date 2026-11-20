@@ -3,7 +3,6 @@ import {
   GridChip,
   GridActionsCell,
   GridDataCell,
-  GridShippingAddressCell,
   GridAssignedCreatedByCell,
   GridResourceChipsCell,
   GridCompanyDetailsCell,
@@ -339,35 +338,6 @@ export default function MetricListExample() {
         <GridMetricList metrics={gridMetricExamples} />
       </div>
     ),
-  },
-  {
-    id: "grid-shipping-address-cell",
-    name: "GridShippingAddressCell",
-    category: "Grid",
-    description: "Structured shipping address with recipient, linked email and international phone, and separate address lines.",
-    tags: ["Address", "Shipping", "Contact", "Grid Cells"],
-    props: [
-      { name: "data / value", type: "GridShippingAddressData | unknown", required: true, description: "Address object, address list, or preformatted address string." },
-      { name: "showContactInfo / showEmptyContactFields", type: "boolean", required: false, default: "true / false", description: "Control recipient contact rows and empty-field placeholders." },
-    ],
-    code: `import React from "react";
-import { GridShippingAddressCell, OpsText } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const shippingAddress = {
-  nameOnAddress: "Avery Chen", emailOnAddress: "avery.chen@example.com",
-  phoneOnAddress: "+1 (415) 555-2671", phoneCountryCode: "US",
-  streetAddress: "1 Microsoft Way", streetAddress2: "Receiving Suite",
-  city: "Redmond", state: "WA", postalCode: "98052", country: "United States",
-};
-
-export default function GridShippingAddressCellExample() {
-  return <div style={{ padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" }}>
-    <OpsText kind="overline" component="div">Shipping address · card supplied by the example</OpsText>
-    <GridShippingAddressCell value={shippingAddress} />
-  </div>;
-}`,
-    render: () => <div style={{ width: "min(100%, 460px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}><OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Shipping address · card supplied by the example</OpsText><GridShippingAddressCell value={sampleGridShippingAddress} /></div>,
   },
   {
     id: "grid-assigned-created-by-cell",
