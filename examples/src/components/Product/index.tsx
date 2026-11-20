@@ -884,6 +884,7 @@ export default function GridProductDetailsCellExample() {
       { name: "typeColor", type: "string", required: false, description: "Custom chip color." },
       { name: "typeTone", type: "GridChipTone", required: false, description: "Built-in chip tone when no custom color is supplied." },
       { name: "typeVariant", type: "'soft' | 'outlined' | 'solid'", required: false, description: "Built-in chip surface style." },
+      { name: "typeDot", type: "boolean", required: false, default: "false", description: "Shows or hides the dot indicator before the type chip label." },
       { name: "dimensions", type: "GridPackageDimensions | string", required: false, description: "Dimension values or preformatted dimension text." },
       { name: "dimensionUnit", type: "string", required: false, default: "'cm'", description: "Fallback unit for the dimensions object." },
       { name: "dimensionLabel", type: "string", required: false, default: "'Dims'", description: "Label displayed before the dimension values." },

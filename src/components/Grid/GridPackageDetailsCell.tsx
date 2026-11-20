@@ -29,6 +29,8 @@ export interface GridPackageDetailsCellProps {
   typeColor?: string;
   typeTone?: GridChipTone;
   typeVariant?: GridChipVariant;
+  /** Optional dot indicator before the type chip label. Defaults to false. */
+  typeDot?: boolean;
   /** Dimensions as preformatted text or individual measurements. */
   dimensions?: GridPackageDimensions | string | null;
   dimensionUnit?: string;
@@ -85,6 +87,7 @@ export function GridPackageDetailsCell({
   typeColor,
   typeTone,
   typeVariant,
+  typeDot = false,
   dimensions,
   dimensionUnit = "cm",
   dimensionLabel = "Dims",
@@ -149,7 +152,7 @@ export function GridPackageDetailsCell({
                 tone={defaultTone}
                 color={typeColor ?? defaultTone}
                 variant={typeVariant ?? "solid"}
-                dot
+                dot={typeDot}
                 size="small"
                 testId={`${testId}-type`}
               />
