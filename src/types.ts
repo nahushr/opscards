@@ -144,6 +144,8 @@ export interface InventoryLocationCardData extends RegionFormat {
   packageInventoryValue?: number;
   /** Alias for packageInventoryValue. */
   packageStockValue?: number;
+  /** Timestamp when packaging was last restocked at this location; defaults to restockDate. */
+  packageRestockDate?: string;
 
   /** Number of unique product lines / SKUs held at this location. */
   uniqueProductsCount?: number;

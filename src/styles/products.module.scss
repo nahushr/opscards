@@ -1937,58 +1937,219 @@
     }
   }
 
-  &__metrics-box {
+  &__stock-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     margin-top: 16px;
+  }
+
+  &__stock-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     padding: 14px 16px;
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
-    &--dual {
-      .ops-inventory-location-card__stock-stream--package {
-        padding-top: 12px;
-        border-top: 1px dashed #cbd5e1;
-      }
+    &--product {
+      background-color: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    &--package {
+      background-color: #faf8fc;
+      border-color: #ede7f6;
     }
   }
 
-  &__stock-stream {
+  &__card-header {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     width: 100%;
-    min-width: 0;
   }
 
-  &__stock-metrics {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    flex: 0 0 auto;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: 10px;
+  &__card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
   }
 
-  &__stock-stat,
-  &__threshold {
+  &__card-icon {
     display: flex;
-    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    flex-shrink: 0;
+
+    &--product {
+      background-color: #ecfdf5;
+      border: 1px solid #d1fae5;
+      color: #059669;
+    }
+
+    &--package {
+      background-color: #faf5ff;
+      border: 1px solid #f3e8ff;
+      color: #7c3aed;
+    }
+  }
+
+  &__hero-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  &__hero-stat {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
+    gap: 2px;
   }
 
-  &__stock-stat--primary {
-    gap: 4px;
+  &__stock-number {
+    font-size: 30px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+
+    &--pkg {
+      font-size: 28px;
+      color: #1e1b4b;
+    }
+  }
+
+  &__hero-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  &__hero-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  &__value-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: #047857;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+
+    &--pkg {
+      font-size: 15px;
+      color: #4f46e5;
+    }
+  }
+
+  &__value-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__card-meter-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  &__meter-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  &__meter-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  &__meter-val {
+    font-size: 11px;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+  }
+
+  &__card-meter {
+    height: 6px;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background-color: #10b981;
+      transition: width 0.3s ease;
+    }
+
+    &--pkg span {
+      background-color: #7c3aed;
+    }
+
+    &--low span {
+      background-color: #f59e0b !important;
+    }
+
+    &--critical span {
+      background-color: #ef4444 !important;
+    }
+  }
+
+  &__card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #edf2f7;
+    font-size: 11px;
+    width: 100%;
+  }
+
+  &__thresholds {
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
 
   &__threshold {
-    padding-top: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
 
     strong {
       color: #334155;
@@ -2007,87 +2168,6 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-  }
-
-  &__stock-number {
-    font-size: 32px;
-    font-weight: 800;
-    color: #0f172a;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-
-    &--pkg {
-      font-size: 26px;
-      color: #334155;
-    }
-  }
-
-  &__stock-label {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 500;
-    color: #64748b;
-
-    svg {
-      flex-shrink: 0;
-      color: #0284c7;
-    }
-
-    > span {
-      min-width: 0;
-      white-space: normal;
-    }
-
-    &--pkg svg {
-      color: #7c3aed;
-    }
-  }
-
-  &__value-group {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-
-  .ops-inventory-location-card__stock-status {
-    flex: 0 0 auto;
-    min-height: 22px;
-    max-width: none;
-    margin: 0 0 1px;
-    padding: 2px 7px;
-    overflow: visible;
-    font-size: 11px;
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-
-  &__value-amount {
-    font-size: 16px;
-    font-weight: 700;
-    color: #047857;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-
-    &--pkg {
-      font-size: 15px;
-      color: #4f46e5;
-    }
-  }
-
-  &__value-label {
-    margin-top: 2px;
-    font-size: 10px;
-    font-weight: 600;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   &__restock {
@@ -2110,28 +2190,16 @@
     }
   }
 
-  &__meter {
-    height: 6px;
-    margin-top: 14px;
-    background-color: #e2e8f0;
-    border-radius: 999px;
-    overflow: hidden;
-
-    span {
-      display: block;
-      height: 100%;
-      border-radius: inherit;
-      background-color: #10b981;
-      transition: width 0.3s ease;
-    }
-
-    &--low span {
-      background-color: #f59e0b;
-    }
-
-    &--critical span {
-      background-color: #ef4444;
-    }
+  .ops-inventory-location-card__stock-status {
+    flex: 0 0 auto;
+    min-height: 22px;
+    max-width: none;
+    margin: 0;
+    padding: 2px 7px;
+    overflow: visible;
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: nowrap;
   }
 
   &__meta {
