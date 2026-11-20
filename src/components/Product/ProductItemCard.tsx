@@ -666,6 +666,7 @@ export const ProductItemCard = ({
                   onChange={handlePriceChange}
                   onBlur={handlePriceBlur}
                   onKeyDown={handlePriceKeyDown}
+                  formatNumber={false}
                   size="small"
                   disabled={disabled}
                   className="product-item-card__input product-item-card__price-input"

@@ -1,5 +1,5 @@
 import { OpsText } from "../Primitives/typography";
-import { memo, useState, type ChangeEvent, type FocusEvent, type HTMLAttributes, type ReactNode } from "react";
+import { memo, useState, type ChangeEvent, type FocusEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import type { ProductImage, RegionFormat } from "../../types";
 import {
   CurrencyNumberInput,
@@ -151,9 +151,9 @@ const getCurrencySymbol = (currency: string, locale: string): string => {
 
 const parsePrice = (value: string): number | undefined => {
   const normalized = value.replace(/,/g, "").trim();
-  if (!normalized || normalized.endsWith(".")) return undefined;
+  if (!normalized) return undefined;
   const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : undefined;
+  return Number.isFinite(parsed) ? Math.max(0, parsed) : undefined;
 };
 
 export const ProductPickerCard = ({
@@ -196,7 +196,7 @@ export const ProductPickerCard = ({
   const discountIsPercent = selectedVariant.isDiscountPercent ?? product.isDiscountPercent;
   const listedPrice = getDiscountedPrice(originalPrice, discount, discountIsPercent);
   const parsedPrice = parsePrice(priceDraft);
-  const safePrice = Math.min(originalPrice, Math.max(0, parsedPrice ?? listedPrice));
+  const safePrice = Math.max(0, parsedPrice ?? (priceDraft === "" ? 0 : listedPrice));
   const savings = Math.max(0, originalPrice - listedPrice);
   const maxQuantity = getVariantStock(selectedVariant);
   const alreadyAdded = isAdded(selectedVariant.productVariantId);
@@ -295,9 +295,34 @@ export const ProductPickerCard = ({
   };
 
   const normalizePrice = (event: FocusEvent<HTMLInputElement>): void => {
-    const parsed = parsePrice(event.target.value);
-    const normalized = Math.min(originalPrice, Math.max(0, parsed ?? listedPrice));
+    const raw = event.target.value.trim();
+    if (!raw) {
+      setPriceDraft(listedPrice.toFixed(2));
+      return;
+    }
+    const parsed = parsePrice(raw);
+    const normalized = Math.max(0, parsed ?? listedPrice);
     setPriceDraft(normalized.toFixed(2));
+  };
+
+  const handlePriceKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const raw = event.currentTarget.value.trim();
+      if (!raw) {
+        setPriceDraft(listedPrice.toFixed(2));
+      } else {
+        const parsed = parsePrice(raw);
+        const normalized = Math.max(0, parsed ?? listedPrice);
+        setPriceDraft(normalized.toFixed(2));
+      }
+      event.currentTarget.blur();
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setPriceDraft(listedPrice.toFixed(2));
+      event.currentTarget.blur();
+    }
   };
 
   const addToOrder = (): void => {
@@ -478,9 +503,10 @@ export const ProductPickerCard = ({
                     value={priceDraft}
                     onChange={handlePriceChange}
                     onBlur={normalizePrice}
+                    onKeyDown={handlePriceKeyDown}
+                    formatNumber={false}
                     inputProps={{
                       min: 0,
-                      max: originalPrice,
                       step: 0.01,
                       "aria-label": `${product.title} price per unit`,
                       "data-test-id": `purchase-order-price-${product.productId}`,
