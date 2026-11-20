@@ -1,5 +1,5 @@
 import { OpsText } from "../Primitives/typography";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ProductImage } from "../../types";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
@@ -141,6 +141,13 @@ export const ProductImageGallery = ({
     const requestedId = initialVariantId ?? variantId;
     return requestedId == null ? undefined : String(requestedId);
   });
+
+  useEffect(() => {
+    const requestedId = initialVariantId ?? variantId;
+    if (requestedId != null) {
+      setActiveVariantId(String(requestedId));
+    }
+  }, [initialVariantId, variantId]);
 
   const fallbackImages = useMemo(() => getGalleryImages(images), [images]);
   const galleryVariants = useMemo(() => (imageVariants ?? []).map((variant) => {

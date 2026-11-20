@@ -190,6 +190,8 @@ export interface ProductCardData {
     typescriptInterface: `export interface ProductImageGalleryData {
   title?: string;
   images?: ProductGalleryImageSource;
+  imageVariants?: ProductGalleryVariantSource[];
+  initialVariantId?: string | number;
   productId?: number;
   variantId?: number;
   variantLabel?: string;
@@ -202,6 +204,8 @@ export interface ProductCardData {
     fields: [
       { name: "title", type: "string", required: false, description: "Product name used in image labels and dialog text." },
       { name: "images", type: "ProductGalleryImageSource", required: false, description: "Images available in the thumbnail and modal gallery, provided as ordered records or a key-to-URL map." },
+      { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Variant image records shown as tabs in the photo gallery modal." },
+      { name: "initialVariantId", type: "string | number", required: false, description: "Initial active variant tab identifier." },
       { name: "productId", type: "number", required: false, description: "Product identifier used to associate the gallery with its record." },
       { name: "variantId", type: "number", required: false, description: "Variant identifier used to associate the gallery with its record." },
       { name: "variantLabel", type: "string", required: false, description: "Optional selected variant label." },

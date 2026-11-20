@@ -29,6 +29,8 @@ import {
   sampleGridProductDetails,
   sampleInventoryHub,
   samplePackage,
+  sampleGalleryImages,
+  sampleGalleryImageVariants,
 } from "./data";
 
 const getProductPreviewAssetUrl = (path: string): string =>
@@ -654,6 +656,8 @@ export default function FavouriteProductCardExample() {
     tags: ["Images", "Gallery", "Product"],
     props: [
       { name: "images", type: "ProductGalleryImageSource", required: false, description: "Gallery image records using src or url with optional alt text or label." },
+      { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Variant galleries appear as tabs in the shared modal." },
+      { name: "initialVariantId", type: "string | number", required: false, description: "Opens the modal on this variant; defaults to the first variant." },
       { name: "title", type: "string", required: false, description: "Product title used in image labels and the gallery dialog." },
       { name: "productId", type: "number", required: false, description: "Product identifier used to associate the gallery with its record." },
       { name: "variantId", type: "number", required: false, description: "Variant identifier used to associate the gallery with its record." },
@@ -667,27 +671,85 @@ export default function FavouriteProductCardExample() {
     code: `import { ProductImageGallery } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
+const imageVariants = [
+  {
+    id: "blk-s",
+    sizeLabel: "Small",
+    colorLabel: "Black",
+    color: "#17191b",
+    colorHex: "#17191b",
+    label: "Small · Black",
+    previewUrl: "/products/quilted-jacket.jpg",
+    images: [
+      { src: "/products/quilted-jacket.jpg", alt: "Midnight black parka front view" },
+      { src: "/products/outerwear-rack.jpg", alt: "Midnight black parka warehouse hanger" },
+      { src: "/products/field-jacket.svg", alt: "Midnight black parka blueprint" },
+      { src: "/products/quilted-jacket.jpg", alt: "Midnight black parka storm flap" },
+      { src: "/products/outerwear-rack.jpg", alt: "Midnight black parka folded inventory" },
+    ],
+  },
+  {
+    id: "olv-m",
+    sizeLabel: "Medium",
+    colorLabel: "Olive",
+    color: "#5d684f",
+    colorHex: "#5d684f",
+    label: "Medium · Olive",
+    previewUrl: "/products/field-jacket.svg",
+    images: [
+      { src: "/products/field-jacket.svg", alt: "Tactical olive parka studio flat lay" },
+      { src: "/products/quilted-jacket.jpg", alt: "Tactical olive parka thermal down fill" },
+      { src: "/products/outerwear-rack.jpg", alt: "Tactical olive parka hanger display" },
+      { src: "/products/field-jacket.svg", alt: "Tactical olive parka seam sealing" },
+      { src: "/products/outerwear-rack.jpg", alt: "Tactical olive parka storage box" },
+    ],
+  },
+  {
+    id: "snd-l",
+    sizeLabel: "Large",
+    colorLabel: "Sand",
+    color: "#c8b99b",
+    colorHex: "#c8b99b",
+    label: "Large · Sand",
+    previewUrl: "/products/outerwear-rack.jpg",
+    images: [
+      { src: "/products/outerwear-rack.jpg", alt: "Desert sand parka warehouse display" },
+      { src: "/products/quilted-jacket.jpg", alt: "Desert sand parka reinforced zipper" },
+      { src: "/products/field-jacket.svg", alt: "Desert sand parka pocket architecture" },
+      { src: "/products/quilted-jacket.jpg", alt: "Desert sand parka internal harness" },
+      { src: "/products/outerwear-rack.jpg", alt: "Desert sand parka shipment pallet" },
+    ],
+  },
+];
+
 export default function ProductImageGalleryExample() {
   return (
-    <ProductImageGallery
-      title="Thermal Shell Heavyweight Parka"
-      variantLabel="Midnight Black / XL"
-      images={[
-        { src: "/products/quilted-jacket.jpg", alt: "Jacket front" },
-        { src: "/products/outerwear-rack.jpg", alt: "Warehouse display" },
-      ]}
-    />
+    <div style={{ width: 160, maxWidth: "100%" }}>
+      <ProductImageGallery
+        title="Thermal Shell Heavyweight Parka"
+        variantLabel="Small · Black"
+        images={[
+          { src: "/products/quilted-jacket.jpg", alt: "Thermal shell parka front view" },
+          { src: "/products/outerwear-rack.jpg", alt: "Warehouse hanger storage" },
+          { src: "/products/field-jacket.svg", alt: "Technical blueprint and seams" },
+          { src: "/products/quilted-jacket.jpg", alt: "Waterproof membrane close-up" },
+          { src: "/products/outerwear-rack.jpg", alt: "Packaged retail presentation" },
+        ]}
+        imageVariants={imageVariants}
+        initialVariantId="blk-s"
+        testId="product-image-gallery-preview"
+      />
+    </div>
   );
 }`,
     render: () => (
-      <div style={{ width: 150, maxWidth: "100%" }}>
+      <div style={{ width: 160, maxWidth: "100%" }}>
         <ProductImageGallery
           title="Thermal Shell Heavyweight Parka"
-          variantLabel="Midnight Black / XL"
-          images={[
-            { src: "/products/quilted-jacket.jpg", alt: "Jacket front" },
-            { src: "/products/outerwear-rack.jpg", alt: "Warehouse display" },
-          ]}
+          variantLabel="Small · Black"
+          images={sampleGalleryImages}
+          imageVariants={sampleGalleryImageVariants}
+          initialVariantId="blk-s"
           testId="product-image-gallery-preview"
         />
       </div>

@@ -1,6 +1,6 @@
 import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type {
   OpsCardProps,
   ProductCardData,
@@ -9,7 +9,7 @@ import type {
 } from "../../types";
 import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
-import { ProductImageGallery } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 
 interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data"> {
@@ -118,6 +118,8 @@ const getCountryFlag = (countryCode?: string): string | undefined => {
 
 function ProductGallery({
   images,
+  imageVariants,
+  initialVariantId,
   title,
   variantLabel,
   category,
@@ -128,6 +130,8 @@ function ProductGallery({
   testId,
 }: {
   images: ProductImageData[];
+  imageVariants?: readonly ProductGalleryVariantSource[];
+  initialVariantId?: string | number;
   title: string;
   variantLabel?: string;
   category?: string;
@@ -144,6 +148,8 @@ function ProductGallery({
       ) : (
         <ProductImageGallery
           images={images.map((image) => ({ url: image.src, label: image.alt ?? title }))}
+          imageVariants={imageVariants}
+          initialVariantId={initialVariantId}
           title={title}
           variantLabel={variantLabel}
           displayMode="thumbnail"
@@ -457,12 +463,28 @@ function ProductCardItem({
     : getVariantItemsAvailable(selectedVariant);
   const displaySku = selectedVariant?.sku ?? data.sku;
 
+  const imageVariants = useMemo((): ProductGalleryVariantSource[] | undefined => {
+    if (!data.variants?.length) return undefined;
+    return data.variants.map((v, index) => ({
+      id: v.id ?? `variant-${index + 1}`,
+      label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || String(v.id ?? index + 1),
+      sizeLabel: v.sizeLabel,
+      colorLabel: v.colorLabel,
+      color: v.color,
+      colorHex: v.color,
+      previewUrl: v.imageUrl || images[0]?.src,
+      images: v.imageUrl ? [{ url: v.imageUrl, label: v.colorLabel || v.sizeLabel || "Variant" }] : undefined,
+    }));
+  }, [data.variants, images]);
+
   return (
     <CardFrame data={data} variant="product" ariaLabel={data.title} allowNestedInteractions {...props}>
       <div className="ops-product-card__visual">
         <ProductGallery
           key={galleryKey}
           images={images}
+          imageVariants={imageVariants}
+          initialVariantId={selectedVariant?.id}
           title={data.title}
           variantLabel={selectedVariantLabel}
           category={data.category}
