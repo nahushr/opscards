@@ -386,6 +386,7 @@ export const StorefrontFavouriteProductCard = ({
           <OpsPressable
             type="button"
             className="ops-line-item__details-toggle"
+            style={{ color: "#47675f" }}
             aria-expanded={detailsExpanded}
             aria-label={detailsExpanded ? "Hide product details" : "Show product details"}
             onClick={() => setDetailsExpanded((expanded) => !expanded)}
