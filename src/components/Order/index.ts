@@ -1,5 +1,6 @@
 export * from "./FulfillmentTypes";
 export * from "./FulfillmentShipmentCard";
+export * from "./CustomShipmentAllocationCard";
 export * from "./ShipmentPackagesList";
 export * from "./OrderSummaryCard";
 export * from "./GrandTotalSummary";

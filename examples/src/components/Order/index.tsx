@@ -6,6 +6,9 @@ import { AppButton } from "@simplishelf/polyform/mui";
 import { PhoneInput, SelectInput, TextFieldInput } from "@simplishelf/polyform";
 import type {
   CardBrand,
+  CustomAllocationPackageOption,
+  CustomAllocationProduct,
+  CustomAllocationPickupLocation,
   FulfillmentCourier,
   FulfillmentShipment,
   StorefrontSavedPaymentMethodBillingAddress,
@@ -15,8 +18,10 @@ import {
   detectCardBrand,
   formatCardNumber,
   OrderSummaryCard,
+  PolyFormActionButton,
   passesLuhn,
   FulfillmentShipmentCard,
+  CustomShipmentAllocationCard,
   ShipmentPackagesList,
   StorefrontOrderSummary,
   StorefrontPressable,
@@ -28,6 +33,103 @@ import {
   OpsModalContent,
 } from "@simplishelf/opscards";
 import { sampleOrderLines, sampleShipmentPlans, sampleSavedCards, sampleGridPurchaseOrder } from "./data";
+
+function OrderSummaryCardPreview(): JSX.Element {
+  const [shippingCalculated, setShippingCalculated] = useState(false);
+  const lines = sampleOrderLines.map((line) => {
+    if (line.id !== "packaging" && line.id !== "shipping") return line;
+    return { ...line, value: shippingCalculated ? line.value : "Pending", pending: !shippingCalculated };
+  });
+
+  return (
+    <div style={{ width: "100%" }}>
+      <OrderSummaryCard
+        title="Purchase Order Summary"
+        description="PO-2026-8819 · SimpliShelf Distribution"
+        itemCount={3}
+        lines={lines}
+        totalLabel="💳 Order total"
+        total={shippingCalculated ? "$407.74" : "$388.24"}
+        totalDetail={shippingCalculated
+          ? "Includes $81.78 tax, packaging and shipping."
+          : "Includes $81.78 tax. Packaging and shipping are not included yet."}
+        savings="$20.00"
+        action={(
+          <PolyFormActionButton
+            appearance="teal"
+            fullWidth
+            disabled={shippingCalculated}
+            onClick={() => setShippingCalculated(true)}
+          >
+            {shippingCalculated ? "Shipping calculated" : "Calculate shipping"}<span aria-hidden="true">&nbsp; →</span>
+          </PolyFormActionButton>
+        )}
+        actionDetail={shippingCalculated ? "Packaging and shipping rates are included." : "Add delivery details to finalize your total."}
+      />
+    </div>
+  );
+}
+
+function CustomShipmentAllocationCardPreview(): JSX.Element {
+  const pickupLocations: CustomAllocationPickupLocation[] = [
+    { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub #4", availableStock: 25, address: { streetAddress: "3500 Logistics Way", city: "Joliet", state: "IL", postalCode: "60431", country: "US" } },
+    { pickupLocationId: 702, addressNickName: "Toronto Crossdock #2", availableStock: 18, address: { streetAddress: "120 Airport Rd", city: "Mississauga", state: "ON", postalCode: "L5B 1M5", country: "Canada" } },
+    { pickupLocationId: 703, addressNickName: "Austin Distribution Center", availableStock: 32, address: { streetAddress: "4200 Tech Ridge Pkwy", city: "Austin", state: "TX", postalCode: "78701", country: "US" } },
+    { pickupLocationId: 704, addressNickName: "Denver Fulfillment Hub", availableStock: 15, address: { streetAddress: "18500 E 40th Ave", city: "Aurora", state: "CO", postalCode: "80011", country: "US" } },
+    { pickupLocationId: 705, addressNickName: "Seattle Regional Depot", availableStock: 20, address: { streetAddress: "22000 68th Ave S", city: "Kent", state: "WA", postalCode: "98032", country: "US" } },
+  ];
+  const products: CustomAllocationProduct[] = [
+    {
+      product: { productId: 101, title: "Thermal Shell Heavyweight Parka", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-TS-089" },
+      productVariantId: 202,
+      variant: { productVariantId: 202, sizeLabel: "XL / Midnight Black", sku: "ARC-TS-089-XL-BLK" },
+      allocatedQuantity: 14,
+      unitWeightKgs: 0.62,
+    },
+    {
+      product: { productId: 102, title: "Insulated alpine gloves", mainImageUrl: "/products/outerwear-rack.jpg", sku: "ARC-IG-032" },
+      productVariantId: 203,
+      variant: { productVariantId: 203, sizeLabel: "Large / Black", sku: "ARC-IG-032-L-BLK" },
+      allocatedQuantity: 10,
+      unitWeightKgs: 0.18,
+    },
+    {
+      product: { productId: 103, title: "All-Weather Technical Pack", mainImageUrl: "/products/quilted-jacket.jpg", sku: "ARC-BP-550" },
+      productVariantId: 204,
+      variant: { productVariantId: 204, sizeLabel: "35L / Forest Green", sku: "ARC-BP-550-OLV" },
+      allocatedQuantity: 8,
+      unitWeightKgs: 1.15,
+    },
+  ];
+  const packageOptions: CustomAllocationPackageOption[] = [
+    { packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Cold-chain carton", pricePerUnit: 9.25, length: 60, breadth: 40, height: 35, maxWeight: 10 }, tareWeightKgs: 0.45, availableQuantity: 10 },
+    { packageInfo: { packageId: 35, packageName: "Reinforced apparel carton", packageType: "Double-wall carton", pricePerUnit: 6.5, length: 50, breadth: 40, height: 32, maxWeight: 8 }, tareWeightKgs: 0.32, availableQuantity: 20 },
+    { packageInfo: { packageId: 36, packageName: "Thermal accessory mailer", packageType: "Padded mailer", pricePerUnit: 2.75, length: 38, breadth: 28, height: 8, maxWeight: 5 }, tareWeightKgs: 0.12, availableQuantity: 40 },
+  ];
+
+  return (
+    <div style={{ width: "100%" }}>
+      <CustomShipmentAllocationCard
+        shipmentId="SO-701"
+        pickupLocations={pickupLocations}
+        products={products}
+        packageOptions={packageOptions}
+        initialSelectedLocationIds={[701, 702]}
+        currency="USD"
+        onGetCarriers={async request => {
+          const weight = request.totalWeightKgs;
+          return [
+            { courierCompanyId: 1, providerRateId: "fedex-ground", courierName: "FedEx Ground", courierType: "Ground", rate: Number((8.5 + weight * 1.75).toFixed(2)), estimatedDeliveryDays: "2–3" },
+            { courierCompanyId: 2, providerRateId: "ups-3day", courierName: "UPS 3 Day Select", courierType: "Express", rate: Number((11 + weight * 2.1).toFixed(2)), estimatedDeliveryDays: "1–2" },
+            { courierCompanyId: 3, providerRateId: "dhl-ecommerce", courierName: "DHL eCommerce", courierType: "Economy", rate: Number((6 + weight * 1.35).toFixed(2)), estimatedDeliveryDays: "4–6" },
+            { courierCompanyId: 4, providerRateId: "usps-priority", courierName: "USPS Priority Mail", courierType: "Priority", rate: Number((9.2 + weight * 1.5).toFixed(2)), estimatedDeliveryDays: "2–4" },
+          ];
+        }}
+        onSelectCourier={() => undefined}
+      />
+    </div>
+  );
+}
 
 export const orderComponents: ComponentDoc[] = [
   {
@@ -43,9 +145,10 @@ export const orderComponents: ComponentDoc[] = [
       { name: "itemCount", type: "number", required: false, description: "Total quantity count displayed in header." },
       { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
       { name: "savings", type: "ReactNode", required: false, description: "Highlighted savings callout pill." },
+      { name: "action", type: "ReactNode", required: false, description: "Host-owned action below the total, such as a Calculate shipping button." },
     ],
     code: `import React from "react";
-import { OrderSummaryCard } from "@simplishelf/opscards";
+import { OrderSummaryCard, PolyFormActionButton } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 const lines = [
@@ -57,7 +160,7 @@ const lines = [
   { id: "tax", label: "🧾 Sales tax", value: "$30.24" },
 ];
 
-export default function OrderSummaryCardExample() {
+export default function OrderSummaryCardExample({ onCalculateShipping }) {
   return (
     <div style={{ width: "100%" }}>
       <OrderSummaryCard
@@ -67,22 +170,12 @@ export default function OrderSummaryCardExample() {
         totalLabel="💳 Order total"
         total="$407.74"
         savings="$20.00"
+        action={<PolyFormActionButton appearance="teal" fullWidth onClick={onCalculateShipping}>Calculate shipping →</PolyFormActionButton>}
       />
     </div>
   );
 }`,
-    render: () => (
-      <div style={{ width: "100%" }}>
-        <OrderSummaryCard
-          title="Purchase Order Summary"
-          description="PO-2026-8819 · SimpliShelf Distribution"
-          lines={sampleOrderLines}
-          totalLabel="💳 Order total"
-          total="$407.74"
-          savings="$20.00"
-        />
-      </div>
-    ),
+    render: () => <OrderSummaryCardPreview />,
   },
   {
     id: "fulfillment-shipment-card",
@@ -159,6 +252,59 @@ export default function FulfillmentShipmentCardExample() {
         </div>
       );
     },
+  },
+  {
+    id: "custom-shipment-allocation-card",
+    name: "CustomShipmentAllocationCard",
+    category: "Order",
+    description: "Build a shipment from a pickup location and package plan, calculate its total weight, fetch carrier rates, and select a service.",
+    tags: ["Fulfillment", "Custom Allocation", "Carrier Rates"],
+    props: [
+      { name: "shipmentId", type: "string | number", required: true, description: "Shipment or order identifier passed back with the allocation request." },
+      { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Pickup locations available for this shipment." },
+      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Allocated products, their quantities, and per-unit weights in kilograms." },
+      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Package choices with package tare weight and optional available quantity." },
+      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: true, description: "Fetch rates using the selected origin, packages, product quantities, and computed gross shipment weight." },
+      { name: "onSelectCourier", type: "(courier, request) => void", required: true, description: "Persist the selected carrier together with the allocation used to request its rate." },
+    ],
+    code: `import React from "react";
+import {
+  CustomShipmentAllocationCard,
+  type CustomAllocationPickupLocation,
+  type CustomAllocationProduct,
+  type CustomAllocationPackageOption,
+} from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const pickupLocations: CustomAllocationPickupLocation[] = [
+  { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub", address: { city: "Joliet", state: "IL", country: "US" } },
+];
+const products: CustomAllocationProduct[] = [
+  { product: { productId: 101, title: "Thermal Shell Parka" }, allocatedQuantity: 24, unitWeightKgs: 0.62 },
+];
+const packageOptions: CustomAllocationPackageOption[] = [
+  { packageInfo: { packageId: 34, packageName: "Insulated carton", packageType: "Cold-chain" }, tareWeightKgs: 0.45 },
+];
+
+export default function CustomAllocationExample() {
+  return (
+    <CustomShipmentAllocationCard
+      shipmentId="SO-701"
+      pickupLocations={pickupLocations}
+      products={products}
+      packageOptions={packageOptions}
+      currency="USD"
+      onGetCarriers={async request => shippingApi.getRates({
+        pickupLocationId: request.pickupLocation.pickupLocationId,
+        packages: request.packages,
+        products: request.products,
+        weightKgs: request.totalWeightKgs,
+      })}
+      onSelectCourier={(courier, request) => saveShipmentAllocation({ courier, request })}
+    />
+  );
+}`,
+    render: () => <CustomShipmentAllocationCardPreview />,
   },
   {
     id: "storefront-order-summary",

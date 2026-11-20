@@ -165,7 +165,7 @@ export const PolyFormActionRow = ({
 );
 
 export interface PolyFormActionButtonProps extends Omit<ButtonProps, "color"> {
-  appearance?: "primary" | "secondary" | "teal";
+  appearance?: "primary" | "secondary" | "teal" | "green";
 }
 
 export const PolyFormActionButton = ({
@@ -177,7 +177,7 @@ export const PolyFormActionButton = ({
     {...props}
     className={[
       styles.actionButton,
-      styles[`actionButton${appearance === "primary" ? "Primary" : appearance === "teal" ? "Teal" : "Secondary"}`],
+      styles[`actionButton${appearance === "primary" ? "Primary" : appearance === "teal" ? "Teal" : appearance === "green" ? "Green" : "Secondary"}`],
       className,
     ].filter(Boolean).join(" ")}
   />

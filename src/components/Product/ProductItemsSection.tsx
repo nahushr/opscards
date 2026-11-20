@@ -174,6 +174,7 @@ export interface ProductItemsSectionProps {
       variantLabel?: string;
       title: string;
       quantity: number;
+      unitWeightKgs: number;
       currency?: string;
       mainImageUrl?: string;
     }>;
@@ -771,6 +772,7 @@ export const ProductItemsSection = memo(
             variantLabel: item.variant?.sizeLabel,
             title: item.productTitle ?? "Unknown product",
             quantity: item.quantity,
+            unitWeightKgs: item.variant?.weightKgs ?? item.product?.weightKgs ?? 0,
             currency: item.currency,
             mainImageUrl: item.images?.[0]?.url,
           })),

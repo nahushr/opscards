@@ -4,10 +4,10 @@ import {
 } from "../Order/OrderSummaryCard";
 import {
   CurrencyNumberInput,
-  ArrowForward as ArrowForwardIcon,
 } from "../Primitives";
 import { PolyFormActionButton } from "../Content/PolyFormCards";
 import { formatOpsCurrency } from "../../utils/formatters";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 
 export interface GrandTotalSummaryProps {
   grandTotals: {
@@ -164,8 +164,8 @@ export const GrandTotalSummary = ({
   const action =
     !isView && onCalculateShipping ? (
       <PolyFormActionButton
-        appearance="primary"
-        endIcon={<ArrowForwardIcon />}
+        appearance="green"
+        startIcon={<LocalShippingOutlinedIcon />}
         onClick={onCalculateShipping}
         disabled={!canCalculateShipping || disabled || shippingLoading}
         data-test-id="calculate-shipping-summary-button"

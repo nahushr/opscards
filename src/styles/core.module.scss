@@ -215,6 +215,15 @@
   }
 }
 
+.actionButtonGreen:global(.MuiButton-root) {
+  background: #087d70;
+  color: #fff;
+
+  &:hover {
+    background: #06695f;
+  }
+}
+
 .layout {
   display: flex;
   flex-direction: column;
