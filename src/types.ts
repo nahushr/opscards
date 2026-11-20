@@ -215,6 +215,7 @@ export interface PackageCardData extends RegionFormat {
   minorUnits?: number;
   featured?: boolean;
   notes?: string;
+  images?: any;
 
   // Location & Address details
   /** Stock locations stocking this package. Rendered via ProductStockLocationList. */

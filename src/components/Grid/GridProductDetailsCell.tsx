@@ -71,7 +71,6 @@ export function GridProductDetailsCell({
   const colorLabel = data.colorLabel?.trim() ?? "";
   const variantLabel = data.variantLabel?.trim() ?? "";
   const categories = normalizeCategories(data);
-  const variantImages = data.imageVariants ?? [];
   const resolvedImageSize = imageSize ?? 72;
   const hasPrice = price != null || compareAtPrice != null || Boolean(discountLabel);
 
@@ -83,12 +82,11 @@ export function GridProductDetailsCell({
       {showImage && (
         <ProductImageGallery
           images={data.images}
-          imageVariants={variantImages}
-          initialVariantId={variantImages[0]?.id}
           productId={data.productId}
           title={title || "Product"}
           displayMode="thumbnail"
           size={resolvedImageSize}
+          showImageLabels={false}
           fallbackLabel={title.slice(0, 1) || "P"}
           className={styles.gridProductDetailsGallery}
           testId={`${testId}-gallery`}

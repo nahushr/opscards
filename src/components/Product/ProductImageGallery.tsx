@@ -63,6 +63,8 @@ export interface ProductImageGalleryProps {
   displayMode?: ProductGalleryDisplayMode;
   size?: number;
   fallbackLabel?: string;
+  /** Whether to show image names/labels in the modal. Defaults to true. */
+  showImageLabels?: boolean;
   className?: string;
   testId?: string;
 }
@@ -153,6 +155,7 @@ export const ProductImageGallery = ({
   displayMode = "thumbnail",
   size,
   fallbackLabel = "P",
+  showImageLabels = true,
   className = "",
   testId,
 }: Readonly<ProductImageGalleryProps>): JSX.Element => {
@@ -282,6 +285,7 @@ export const ProductImageGallery = ({
       activeImageIndex={currentModalIndex}
       onImageIndexChange={(index) => setModalIndex(index)}
       productLabel={productLabel}
+      showImageLabels={showImageLabels}
     />
   );
 

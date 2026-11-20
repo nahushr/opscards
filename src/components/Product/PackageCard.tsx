@@ -5,18 +5,15 @@ import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import ViewInArOutlinedIcon from "@mui/icons-material/ViewInArOutlined";
 import NorthEastOutlinedIcon from "@mui/icons-material/NorthEastOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
-import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import { OpsText } from "../Primitives/typography";
-import { AppLink } from "../Primitives/inputs";
 import { GridChip } from "../Grid/GridChip";
+import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
 import { ProductStockLocationList, type ProductStockLocation } from "./ProductStockLocationList";
+import { ProductImageGallery } from "./ProductImageGallery";
 import type { OpsCardProps, PackageCardData } from "../../types";
 import {
   formatOpsCurrency,
   formatOpsNumber,
-  formatOpsPhoneDisplay,
 } from "../../utils/formatters";
 
 export interface PackageMappingItem {
@@ -172,10 +169,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
     (addressObj?.phoneCountryCode as string | undefined)
   )?.trim();
 
-  const phoneDisplay = contactPhone
-    ? formatOpsPhoneDisplay(contactPhone, contactCountryCode)
-    : undefined;
-
   const contactEmail = (
     cardData.contactEmail ??
     cardData.email ??
@@ -195,6 +188,23 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
         : []);
   const hasLocations = stockLocations.length > 0;
 
+  const packageStockLocations = stockLocations.map((loc) => ({
+    id: loc.id,
+    name: loc.name,
+    packageQuantity: loc.packageQuantity ?? loc.quantity,
+    quantity: null,
+  }));
+
+  const defaultPackageImages = [
+    { src: "/products/packing-kit.svg", alt: cardData.name },
+    { src: "/products/quilted-jacket.jpg", alt: "Corrugated material layer" },
+    { src: "/products/outerwear-rack.jpg", alt: "Pallet storage layout" },
+    { src: "/products/field-jacket.svg", alt: "Box technical blueprint" },
+    { src: "/products/packing-kit.svg", alt: "Barcode label specifications" },
+  ];
+
+  const packageImages = cardData.images ?? (props as any).images ?? defaultPackageImages;
+
   const hasLocation = Boolean(
     hasLocations ||
     locationName ||
@@ -207,24 +217,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
     cardData.totalProducts != null ||
     cardData.totalPackages != null
   );
-
-  const totalsSegments = [];
-  if (cardData.totalProducts != null) {
-    totalsSegments.push({
-      label: "Products",
-      value: cardData.totalProducts,
-      color: "#18815b",
-      icon: <Inventory2OutlinedIcon sx={{ fontSize: 13 }} />,
-    });
-  }
-  if (cardData.totalPackages != null) {
-    totalsSegments.push({
-      label: "Packages",
-      value: cardData.totalPackages,
-      color: "#7c3aed",
-      icon: <AllInboxOutlinedIcon sx={{ fontSize: 13 }} />,
-    });
-  }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (!onClickHandler || event.target !== event.currentTarget) return;
@@ -268,12 +260,9 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
         )}
       </div>
 
-      {/* Heading: Eyebrow + Name + Price */}
+      {/* Heading: Name + Price */}
       <div className="ops-package-card__heading">
         <div className="ops-package-card__heading-main">
-          <span className="ops-package-card__eyebrow ops-eyebrow">
-            {cardData.code ?? "PACKAGING SPEC"}
-          </span>
           <OpsText kind="heading" component="h3" className="ops-package-card__title">
             {cardData.name}
           </OpsText>
@@ -288,13 +277,17 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
         )}
       </div>
 
-      {/* 3D Box Diagram */}
-      <div className="ops-package-card__diagram" aria-hidden="true">
-        <span className="ops-package-card__box">
-          <i />
-          <b />
-          <em />
-        </span>
+      {/* Package Image Gallery & Dimensions */}
+      <div className="ops-package-card__diagram" data-test-id={`${testId}-diagram`}>
+        <ProductImageGallery
+          images={packageImages}
+          title={cardData.name}
+          displayMode="thumbnail"
+          size={76}
+          showImageLabels={false}
+          className="ops-package-card__gallery-thumb"
+          testId={`${testId}-gallery`}
+        />
         {dimensions && (
           <span className="ops-package-card__dimensions">
             {dimensions.length} × {dimensions.width} × {dimensions.height}{" "}
@@ -351,7 +344,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
           className="ops-package-card__location-card"
           data-test-id={`${testId}-location-card`}
         >
-          {/* Location Header: Icon + Name / Eyebrow + Totals Dual Chip */}
+          {/* Location Header: Icon + Name / Eyebrow */}
           <div className="ops-package-card__location-header">
             <div className="ops-package-card__location-title-wrap">
               <span className="ops-package-card__location-icon" aria-hidden="true">
@@ -374,25 +367,14 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                 )}
               </div>
             </div>
-
-            {totalsSegments.length > 0 && (
-              <div className="ops-package-card__location-totals">
-                <GridChip
-                  kind="dual"
-                  segments={totalsSegments}
-                  testId={`${testId}-location-totals`}
-                  aria-label={`${cardData.totalProducts ?? 0} products and ${cardData.totalPackages ?? 0} packages at ${locationName ?? "this location"}`}
-                />
-              </div>
-            )}
           </div>
 
-          {/* ProductStockLocationList for multi-location inventory */}
+          {/* ProductStockLocationList for multi-location inventory (single purple packages chip per location) */}
           {hasLocations && (
             <div className="ops-package-card__location-list-wrap" data-test-id={`${testId}-locations-list-wrap`}>
               <ProductStockLocationList
-                locations={stockLocations}
-                showSummary={true}
+                locations={packageStockLocations}
+                showSummary={false}
                 showQuantity={true}
                 maxHeight={140}
                 testId={`${testId}-stock-locations`}
@@ -401,16 +383,8 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
           )}
 
           {/* Address Details & Contact Recipient */}
-          {(!rawLocations || rawLocations.length <= 1) && (addressLines.length > 0 || locality || country || contactName) && (
+          {(!rawLocations || rawLocations.length <= 1) && (addressLines.length > 0 || locality || country) && (
             <div className="ops-package-card__address-body">
-              {contactName && (
-                <div className="ops-package-card__contact-name">
-                  <PersonOutlineOutlinedIcon sx={{ fontSize: 15 }} />
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 650 }}>
-                    {contactName}
-                  </OpsText>
-                </div>
-              )}
               {addressLines.map((line, idx) => (
                 <OpsText
                   kind="body"
@@ -442,68 +416,23 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             </div>
           )}
 
-          {/* Contact Links: Reusing AddressCard contact structure & styles */}
-          {(phoneDisplay || contactEmail) && (
-            <footer className="ops-address-card__contact ops-package-card__contact">
-              {phoneDisplay && (
-                <AppLink
-                  className="ops-address-card__contact-link"
-                  href={
-                    cardData.contactPhoneHref ??
-                    `tel:${contactPhone?.replace(/[^+\d]/g, "")}`
-                  }
-                  aria-label={`Call ${phoneDisplay.display}`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <span className="ops-address-card__contact-icon" aria-hidden="true">
-                    <PhoneOutlinedIcon sx={{ fontSize: 15 }} />
-                  </span>
-                  <span className="ops-address-card__contact-copy">
-                    <span className="ops-address-card__contact-label">Phone</span>
-                    <strong className="ops-address-card__contact-value">
-                      {phoneDisplay.flag && (
-                        <span
-                          className="ops-address-card__country-flag"
-                          role="img"
-                          aria-label={`${phoneDisplay.countryCode} flag`}
-                        >
-                          {phoneDisplay.flag}
-                        </span>
-                      )}
-                      {phoneDisplay.display}
-                    </strong>
-                  </span>
-                </AppLink>
-              )}
-              {contactEmail && (
-                <AppLink
-                  className="ops-address-card__contact-link"
-                  href={`mailto:${contactEmail}`}
-                  aria-label={`Email ${contactEmail}`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <span className="ops-address-card__contact-icon" aria-hidden="true">
-                    <MailOutlineOutlinedIcon sx={{ fontSize: 15 }} />
-                  </span>
-                  <span className="ops-address-card__contact-copy">
-                    <span className="ops-address-card__contact-label">Email</span>
-                    <strong className="ops-address-card__contact-value">
-                      {contactEmail}
-                    </strong>
-                  </span>
-                </AppLink>
-              )}
-            </footer>
+          {/* Contact Information matching InventoryLocationCard exactly */}
+          {(contactName || contactPhone || contactEmail) && (
+            <div className="ops-package-card__contact" data-test-id={`${testId}-contact`}>
+              <GridUserDetailsCell
+                user={{
+                  name: contactName,
+                  phone: contactPhone,
+                  email: contactEmail,
+                  countryCode: contactCountryCode,
+                }}
+                showAddress={false}
+                testId={`${testId}-contact`}
+              />
+            </div>
           )}
         </div>
       )}
-
-      {/* Footer footnote */}
-      <div className="ops-package-card__foot">
-        <ViewInArOutlinedIcon sx={{ fontSize: 15 }} />
-        <span>Dimensions shown as L × W × H</span>
-        {isClickable && <NorthEastOutlinedIcon sx={{ fontSize: 14 }} />}
-      </div>
     </article>
   );
 }

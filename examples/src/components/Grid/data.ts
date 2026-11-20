@@ -207,27 +207,6 @@ export const sampleGridPackageDetails = {
     { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
     { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
   ],
-  imageVariants: [
-    {
-      id: "pkg-insulated",
-      label: "Insulated Shipper",
-      images: [
-        { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
-        { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
-        { src: "/products/outerwear-rack.jpg", alt: "Warehouse pallet storage" },
-        { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
-        { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
-      ],
-    },
-    {
-      id: "pkg-corrugated",
-      label: "Standard Shipper",
-      images: [
-        { src: "/products/packing-kit.svg", alt: "Standard corrugated carton" },
-        { src: "/products/field-jacket.svg", alt: "Box dimensions diagram" },
-      ],
-    },
-  ],
   dimensions: { length: 67, width: 19, height: 52, unit: "cm" },
 };
 
@@ -276,7 +255,6 @@ export const sampleGridProductDetails = {
   brand: "Arc-Ops Apparel",
   categories: ["Apparel", "Outerwear", "Insulated Jackets"],
   images: sampleGridProductVariants[0].images,
-  imageVariants: sampleGridProductVariants,
 };
 
 export const sampleGridProductItem = {

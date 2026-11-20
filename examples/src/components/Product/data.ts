@@ -363,27 +363,6 @@ export const sampleGridPackageDetails = {
     { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
     { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
   ],
-  imageVariants: [
-    {
-      id: "pkg-insulated",
-      label: "Insulated Shipper",
-      images: [
-        { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
-        { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
-        { src: "/products/outerwear-rack.jpg", alt: "Warehouse pallet storage" },
-        { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
-        { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
-      ],
-    },
-    {
-      id: "pkg-corrugated",
-      label: "Standard Shipper",
-      images: [
-        { src: "/products/packing-kit.svg", alt: "Standard corrugated carton" },
-        { src: "/products/field-jacket.svg", alt: "Box dimensions diagram" },
-      ],
-    },
-  ],
   dimensions: { length: 67, width: 19, height: 52, unit: "cm" },
 };
 
@@ -425,7 +404,6 @@ export const sampleGridProductDetails = {
   colorLabel: "Olive",
   color: "#5d684f",
   images: sampleGridProductVariants[0].images,
-  imageVariants: sampleGridProductVariants,
 };
 
 export const sampleInventoryHub = {
@@ -464,8 +442,7 @@ export const sampleInventoryHub = {
 
 export const samplePackage = {
   id: "PKG-ECO-02",
-  name: "Heavy-Duty Recycled Shipper",
-  code: "BOX · MEDIUM · 32 ECT",
+  name: "Heavy Duty Recycled Shipper",
   quantity: 50,
   dimensions: { length: 36, width: 28, height: 18, unit: "cm" },
   weight: 0.55,
@@ -476,6 +453,13 @@ export const samplePackage = {
   currency: "USD",
   locale: "en-US",
   featured: true,
+  images: [
+    { src: "/products/packing-kit.svg", alt: "Heavy duty recycled shipper" },
+    { src: "/products/quilted-jacket.jpg", alt: "Reinforced corrugated wall" },
+    { src: "/products/outerwear-rack.jpg", alt: "Pallet storage configuration" },
+    { src: "/products/field-jacket.svg", alt: "Fold lines and edge specifications" },
+    { src: "/products/packing-kit.svg", alt: "Shipping label barcode placement" },
+  ],
   locationName: "Toronto West Logistics Hub",
   streetAddress: "88 Sterling Road, Building B",
   city: "Toronto",
@@ -486,12 +470,11 @@ export const samplePackage = {
   contactPhone: "+1 (416) 555-0184",
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
-  totalProducts: 604,
   totalPackages: 125,
   locations: [
-    { id: "loc-toronto", name: "Toronto West Logistics Hub", quantity: 412, packageQuantity: 50 },
-    { id: "loc-austin", name: "Austin Distribution Center", quantity: 72, packageQuantity: 35 },
-    { id: "loc-denver", name: "Denver Fulfillment Hub", quantity: 120, packageQuantity: 40 },
+    { id: "loc-toronto", name: "Toronto West Logistics Hub", packageQuantity: 50 },
+    { id: "loc-austin", name: "Austin Distribution Center", packageQuantity: 35 },
+    { id: "loc-denver", name: "Denver Fulfillment Hub", packageQuantity: 40 },
   ],
 };
 

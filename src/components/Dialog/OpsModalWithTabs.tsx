@@ -52,6 +52,8 @@ export interface OpsModalWithTabsProps {
   activeImageIndex?: number;
   onImageIndexChange?: (index: number) => void;
   productLabel?: string;
+  /** Whether to show image names/labels in the modal meta and beneath thumbnails. Defaults to true. */
+  showImageLabels?: boolean;
   className?: string;
   actions?: ReactNode;
   children?: ReactNode;
@@ -157,6 +159,7 @@ export function OpsModalWithTabs({
   activeImageIndex,
   onImageIndexChange,
   productLabel = "Product",
+  showImageLabels = true,
   className = "",
   actions,
   children,
@@ -357,17 +360,23 @@ export function OpsModalWithTabs({
                 </AppBox>
 
                 <AppBox className="product-details-gallery__modal-meta" aria-live="polite">
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
-                    {currentImage.label}
-                  </OpsText>
-                  <OpsText kind="inherit" component="span">
+                  {showImageLabels && currentImage.label ? (
+                    <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                      {currentImage.label}
+                    </OpsText>
+                  ) : <span />}
+                  <OpsText
+                    kind="inherit"
+                    component="span"
+                    sx={!showImageLabels ? { marginLeft: "auto", fontSize: "0.875rem", color: "var(--app-text-secondary)" } : undefined}
+                  >
                     {currentImageIdx + 1} of {galleryImages.length}
                   </OpsText>
                 </AppBox>
 
                 {galleryImages.length > 1 && (
                   <AppBox
-                    className="product-details-gallery__modal-thumbnails"
+                    className={`product-details-gallery__modal-thumbnails ${!showImageLabels ? "product-details-gallery__modal-thumbnails--no-labels" : ""}`.trim()}
                     role="group"
                     aria-label="Choose image"
                   >
@@ -376,9 +385,9 @@ export function OpsModalWithTabs({
                         key={image.key}
                         component="button"
                         type="button"
-                        className={`product-details-gallery__modal-thumbnail ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
+                        className={`product-details-gallery__modal-thumbnail ${!showImageLabels ? "product-details-gallery__modal-thumbnail--compact" : ""} ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`.trim()}
                         data-test-id={`${dataTestId}-thumbnail-${image.key}`}
-                        aria-label={`Show ${image.label} image`}
+                        aria-label={`Show image ${index + 1}`}
                         aria-pressed={index === currentImageIdx}
                         onClick={() => handleThumbnailClick(index)}
                       >
@@ -388,9 +397,9 @@ export function OpsModalWithTabs({
                           alt=""
                           className="product-details-gallery__modal-thumbnail-image"
                         >
-                          {image.label.slice(0, 1)}
+                          {index + 1}
                         </AppAvatar>
-                        <OpsText kind="inherit" component="span">{image.label}</OpsText>
+                        {showImageLabels && <OpsText kind="inherit" component="span">{image.label}</OpsText>}
                       </AppBox>
                     ))}
                   </AppBox>

@@ -1114,8 +1114,7 @@ import "@simplishelf/opscards/style.css";
 
 const pkg: PackageCardData = {
   id: "PKG-ECO-02",
-  name: "Heavy-Duty Recycled Shipper",
-  code: "BOX · MEDIUM · 32 ECT",
+  name: "Heavy Duty Recycled Shipper",
   quantity: 50,
   dimensions: { length: 36, width: 28, height: 18, unit: "cm" },
   weight: 0.55,
@@ -1135,12 +1134,11 @@ const pkg: PackageCardData = {
   contactPhone: "+1 (416) 555-0184",
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
-  totalProducts: 604,
   totalPackages: 125,
   locations: [
-    { id: "loc-toronto", name: "Toronto West Logistics Hub", quantity: 412, packageQuantity: 50 },
-    { id: "loc-austin", name: "Austin Distribution Center", quantity: 72, packageQuantity: 35 },
-    { id: "loc-denver", name: "Denver Fulfillment Hub", quantity: 120, packageQuantity: 40 },
+    { id: "loc-toronto", name: "Toronto West Logistics Hub", packageQuantity: 50 },
+    { id: "loc-austin", name: "Austin Distribution Center", packageQuantity: 35 },
+    { id: "loc-denver", name: "Denver Fulfillment Hub", packageQuantity: 40 },
   ],
 };
 

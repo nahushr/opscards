@@ -143,10 +143,10 @@ export function GridPackageDetailsCell({
       {showImage && (
         <ProductImageGallery
           images={images}
-          imageVariants={imageVariants}
           title={galleryTitle}
           displayMode="thumbnail"
           size={imageSize}
+          showImageLabels={false}
           fallbackLabel={fallbackLabel ?? (titleText.slice(0, 1) || "P")}
           className={styles.gridPackageDetailsGallery}
           testId={`${testId}-gallery`}
