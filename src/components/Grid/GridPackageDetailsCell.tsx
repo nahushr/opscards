@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
-import { ProductImageGallery, type ProductGalleryImageSource } from "../Product/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip, type GridChipTone, type GridChipVariant } from "./GridChip";
 import styles from "../../styles/grid.module.scss";
@@ -19,6 +19,8 @@ export interface GridPackageDetailsCellProps {
   title?: string | null;
   /** Gallery images; clicking the thumbnail opens the shared OpsCards image modal. */
   images?: ProductGalleryImageSource;
+  /** Package variants shown as tabs inside the gallery modal. */
+  imageVariants?: readonly ProductGalleryVariantSource[];
   /** Package type used for the built-in type chip. */
   type?: string | null;
   /** Optional custom chip, which replaces the built-in type chip. */
@@ -77,6 +79,7 @@ function formatType(type: string): string {
 export function GridPackageDetailsCell({
   title,
   images,
+  imageVariants,
   type,
   typeChip,
   typeColor,
@@ -102,9 +105,9 @@ export function GridPackageDetailsCell({
   const hasCustomChip = typeChip !== undefined;
   const hasType = showType && (hasCustomChip ? typeChip !== null && typeChip !== false : Boolean(typeText));
   const hasContent = Boolean((showTitle && titleText) || hasType || (showDimensions && formattedDimensions));
-  const hasImages = Array.isArray(images)
+  const hasImages = (imageVariants && imageVariants.length > 0) || (Array.isArray(images)
     ? images.some((image) => Boolean(image.src?.trim() || image.url?.trim()))
-    : Boolean(images && Object.values(images).some((image) => Boolean(image?.trim())));
+    : Boolean(images && Object.values(images).some((image) => Boolean(image?.trim()))));
 
   if (!hasContent && !(showImage && hasImages)) {
     return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
@@ -118,6 +121,7 @@ export function GridPackageDetailsCell({
       {showImage && (
         <ProductImageGallery
           images={images}
+          imageVariants={imageVariants}
           title={galleryTitle}
           displayMode="thumbnail"
           size={imageSize}

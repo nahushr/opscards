@@ -901,7 +901,13 @@ export default function GridPackageDetailsCellExample() {
   return <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
     <GridPackageDetailsCell
       title="Heavy-Duty Insulated Shipper · PKG-2048"
-      images={[{ src: "/products/packing-kit.svg", alt: "Insulated shipping box" }]}
+      images={[
+        { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
+        { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
+        { src: "/products/outerwear-rack.jpg", alt: "Warehouse pallet storage" },
+        { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
+        { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
+      ]}
       type="Fragile"
       typeColor="#e11d48"
       typeVariant="solid"

@@ -195,7 +195,32 @@ export const sampleGridPackageDetails = {
   typeColor: "#e11d48",
   typeVariant: "solid" as const,
   images: [
-    { src: "/products/packing-kit.svg", alt: "Insulated shipping box" },
+    { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
+    { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
+    { src: "/products/outerwear-rack.jpg", alt: "Warehouse pallet storage" },
+    { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
+    { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
+  ],
+  imageVariants: [
+    {
+      id: "pkg-insulated",
+      label: "Insulated Shipper",
+      images: [
+        { src: "/products/packing-kit.svg", alt: "Insulated shipping box, front" },
+        { src: "/products/quilted-jacket.jpg", alt: "Insulated thermal liner" },
+        { src: "/products/outerwear-rack.jpg", alt: "Warehouse pallet storage" },
+        { src: "/products/field-jacket.svg", alt: "Reinforced structural edge" },
+        { src: "/products/packing-kit.svg", alt: "Barcoded label detail" },
+      ],
+    },
+    {
+      id: "pkg-corrugated",
+      label: "Standard Shipper",
+      images: [
+        { src: "/products/packing-kit.svg", alt: "Standard corrugated carton" },
+        { src: "/products/field-jacket.svg", alt: "Box dimensions diagram" },
+      ],
+    },
   ],
   dimensions: { length: 67, width: 19, height: 52, unit: "cm" },
 };
