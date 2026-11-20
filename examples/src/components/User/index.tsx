@@ -10,8 +10,11 @@ import {
   PermissionCard,
   PermissionCategoryCard,
   OpsStorefrontIdentityGuidance,
+  LoginOpsCard,
+  GridUserDetailsCell,
+  GridAuditCell,
 } from "@simplishelf/opscards";
-import { sampleUser, sampleUserGroup } from "./data";
+import { sampleLoginCard, sampleUser, sampleUserGroup, sampleGridUser, sampleGridAudit } from "./data";
 
 const profileFieldLayout = {
   firstName: { row: 1, column: 1 },
@@ -94,6 +97,57 @@ const samplePermissionCategories = [
 ];
 
 export const userComponents: ComponentDoc[] = [
+  {
+    id: "login-ops-card",
+    name: "LoginOpsCard",
+    category: "User",
+    description: "Responsive sign-in card with PolyForm email, password, remember-me, and submit controls.",
+    tags: ["Login", "Authentication", "Identity"],
+    props: [
+      { name: "logo / tagline", type: "ReactNode", required: false, description: "Optional brand mark and supporting line shown above the form." },
+      { name: "title / subtitle", type: "ReactNode", required: false, description: "Sign-in heading and supporting copy." },
+      { name: "email / password", type: "string", required: false, description: "Optional controlled field values. Without them, the card manages its own field state." },
+      { name: "defaultEmail / defaultPassword", type: "string", required: false, description: "Initial values when the corresponding field is uncontrolled." },
+      { name: "rememberMe / defaultRememberMe", type: "boolean", required: false, description: "Current or initial remember-me selection." },
+      { name: "onEmailChange / onPasswordChange", type: "(value: string) => void", required: false, description: "Optional field change callbacks." },
+      { name: "onRememberMeChange", type: "(checked: boolean) => void", required: false, description: "Optional remember-me callback." },
+      { name: "onSubmit", type: "FormEventHandler<HTMLFormElement>", required: false, description: "Submit handler called after browser required/email validation." },
+      { name: "onForgotPassword", type: "() => void", required: false, description: "Displays the forgot-password link and handles its click." },
+      { name: "emailError / passwordError", type: "string", required: false, description: "Optional application validation messages." },
+      { name: "isSubmitting / formFooter", type: "boolean / ReactNode", required: false, description: "Disables controls while submitting and optionally renders supporting form content." },
+    ],
+    code: `import { LoginOpsCard } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function LoginExample() {
+  return (
+    <LoginOpsCard
+      logo={<img src="${sampleLoginCard.logoSrc}" alt="SimpliShelf" />}
+      tagline="${sampleLoginCard.tagline}"
+      title="${sampleLoginCard.title}"
+      subtitle="${sampleLoginCard.subtitle}"
+      defaultEmail="${sampleLoginCard.email}"
+      defaultRememberMe
+      onSubmit={(event) => event.preventDefault()}
+      onForgotPassword={() => {}}
+    />
+  );
+}`,
+    render: () => (
+      <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+        <LoginOpsCard
+          logo={<img src={sampleLoginCard.logoSrc} alt="SimpliShelf" />}
+          tagline={sampleLoginCard.tagline}
+          title={sampleLoginCard.title}
+          subtitle={sampleLoginCard.subtitle}
+          defaultEmail={sampleLoginCard.email}
+          defaultRememberMe
+          onSubmit={(event) => event.preventDefault()}
+          onForgotPassword={() => {}}
+        />
+      </div>
+    ),
+  },
   {
     id: "user-profile-card",
     name: "UserProfileCard",
@@ -422,13 +476,81 @@ export default function IdentityGuidanceExample() {
       </div>
     ),
   },
+  {
+    id: "grid-user-details-cell",
+    name: "GridUserDetailsCell",
+    category: "User",
+    description: "User contact and address card or column cell, with an avatar, linked contact details, and address chips. Set card={true} to include an OpsCards card surface.",
+    tags: ["User", "Contact", "Avatar", "Addresses", "Card", "Grid Cells"],
+    props: [
+      { name: "user", type: "GridUserDetailsCellData", required: false, description: "User name, email, phone, avatar, and address fields." },
+      { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "addresses", type: "unknown", required: false, description: "Address object or list, overriding addresses on the user data." },
+      { name: "showAvatar", type: "boolean", required: false, default: "true", description: "Shows the user's photo or initials." },
+      { name: "showPhone", type: "boolean", required: false, default: "true", description: "Shows a linked, country-aware phone number." },
+      { name: "showAddress", type: "boolean", required: false, default: "true", description: "Shows available addresses as the shared GridChip address chips." },
+      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Text shown when the user data has no displayable fields." },
+    ],
+    code: `import React from "react";
+import { GridUserDetailsCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const user = ${JSON.stringify(sampleGridUser, null, 2)};
+
+export default function GridUserDetailsCellExample() {
+  return (
+    <div style={{ width: "min(100%, 620px)" }}>
+      <GridUserDetailsCell user={user} card />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 620px)" }}>
+        <GridUserDetailsCell user={sampleGridUser} card />
+      </div>
+    ),
+  },
+  {
+    id: "grid-audit-cell",
+    name: "GridAuditCell",
+    category: "User",
+    description: "Audit card or cell displaying actor identity and formatted timestamp for created, updated, or modified activities. Set card={true} to include an OpsCards card surface.",
+    tags: ["Audit", "Created By", "Updated By", "Date Time", "Card", "Grid Cells"],
+    props: [
+      { name: "actor", type: "GridAuditActor | string", required: false, description: "Name, email, and optional avatar associated with the audited change." },
+      { name: "timestamp", type: "string | number | Date", required: false, description: "Timestamp formatted using the selected locale and time zone." },
+      { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "formattedTimestamp", type: "string", required: false, description: "Optional preformatted date label for preserving a host grid's display format." },
+      { name: "locale", type: "string", required: false, default: "'en-US'", description: "Locale used for the timestamp." },
+      { name: "timeZone", type: "string", required: false, default: "'UTC'", description: "IANA time zone used for the timestamp." },
+      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Fallback for a missing actor or timestamp." },
+    ],
+    code: `import React from "react";
+import { GridAuditCell } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const audit = ${JSON.stringify(sampleGridAudit, null, 2)};
+
+export default function GridAuditCellExample() {
+  return (
+    <div style={{ width: "min(100%, 560px)" }}>
+      <GridAuditCell actor={audit.actor} timestamp={audit.timestamp} card />
+    </div>
+  );
+}`,
+    render: () => (
+      <div style={{ width: "min(100%, 560px)" }}>
+        <GridAuditCell actor={sampleGridAudit.actor} timestamp={sampleGridAudit.timestamp} card />
+      </div>
+    ),
+  },
 ];
 
 export const userCategory: FeatureGroup = {
   id: "User",
   name: "User & Identity",
   icon: "users",
-  badge: "6 Cards",
+  badge: `${userComponents.length} Cards`,
   description: "User profiles, security roles, permission matrices, avatar generators, and authentication guidance.",
   components: userComponents,
 };

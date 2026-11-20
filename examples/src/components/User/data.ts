@@ -50,3 +50,56 @@ export const sampleUserGroup = {
   code: "GRP-DISPATCH-LEAD",
 };
 
+export const sampleLoginCard = {
+  logoSrc: "/simplishelf-logo.png",
+  tagline: "No-fuss inventory and storefronts for growing businesses",
+  title: "Sign in",
+  subtitle: "Welcome back to your workspace",
+  email: "elena.rostova@example.com",
+};
+
+export const sampleGridUser = {
+  id: "usr_1042",
+  firstName: "Sofia",
+  lastName: "Bennett",
+  email: "sofia.bennett@example.com",
+  phone: "+1 512 555 0194",
+  countryCode: "US",
+  profilePicture: "/avatars/sofia-bennett.svg",
+  addresses: [
+    {
+      id: "addr-work-austin",
+      type: "Work",
+      nickname: "Austin office",
+      recipient: "Sofia Bennett",
+      streetAddress: "410 Congress Avenue",
+      streetAddress2: "Floor 12",
+      city: "Austin",
+      state: "TX",
+      postalCode: "78701",
+      country: "United States",
+      color: "#0f766e",
+    },
+    {
+      id: "addr-home-london",
+      type: "Home",
+      nickname: "London home",
+      recipient: "Sofia Bennett",
+      streetAddress: "18 Finsbury Square",
+      city: "London",
+      postalCode: "EC2A 1AH",
+      country: "United Kingdom",
+      color: "#7c3aed",
+      variant: "outlined",
+    },
+  ],
+} as const;
+
+export const sampleGridAudit = {
+  actor: {
+    name: "Sofia Bennett",
+    email: "sofia.bennett@example.com",
+  },
+  timestamp: "2026-10-20T10:59:00.000Z",
+} as const;
+

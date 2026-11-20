@@ -2,14 +2,12 @@ import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   GridChip,
   GridActionsCell,
-  GridAuditCell,
   GridDataCell,
   GridPurchaseOrderCell,
   GridShippingAddressCell,
   GridAssignedCreatedByCell,
   GridResourceChipsCell,
   GridCompanyDetailsCell,
-  GridUserDetailsCell,
   GridMetricList,
   GridNoRowsOverlay,
   SuperDataGridLoadingOverlay,
@@ -340,68 +338,6 @@ export default function MetricListExample() {
     render: () => (
       <div style={{ width: "min(100%, 440px)", padding: 22, border: "1px solid #e2ebe4", borderRadius: 18, background: "#fff", boxShadow: "0 10px 28px rgb(28 56 38 / 7%)" }}>
         <GridMetricList metrics={gridMetricExamples} />
-      </div>
-    ),
-  },
-  {
-    id: "grid-user-details-cell",
-    name: "GridUserDetailsCell",
-    category: "Grid",
-    description: "User contact and address renderer for data-grid columns, with an avatar, linked contact details, and address chips. The component has no card wrapper.",
-    tags: ["User", "Contact", "Avatar", "Addresses", "Grid Cells"],
-    props: [
-      { name: "user", type: "GridUserDetailsCellData", required: false, description: "User name, email, phone, avatar, and address fields." },
-      { name: "addresses", type: "unknown", required: false, description: "Address object or list, overriding addresses on the user data." },
-      { name: "showAvatar", type: "boolean", required: false, default: "true", description: "Shows the user's photo or initials." },
-      { name: "showPhone", type: "boolean", required: false, default: "true", description: "Shows a linked, country-aware phone number." },
-      { name: "showAddress", type: "boolean", required: false, default: "true", description: "Shows available addresses as the shared GridChip address chips." },
-      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Text shown when the user data has no displayable fields." },
-    ],
-    code: `import React from "react";
-import { GridUserDetailsCell } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const user = ${JSON.stringify(sampleGridUser, null, 2)};
-
-export default function GridUserDetailsCellExample() {
-  return <div style={{ width: "min(100%, 620px)", padding: 22, border: "1px solid #e2ebe4", borderRadius: 18, background: "#fff", boxShadow: "0 10px 28px rgb(28 56 38 / 7%)" }}>
-    <GridUserDetailsCell user={user} />
-  </div>;
-}`,
-    render: () => (
-      <div style={{ width: "min(100%, 620px)", padding: 22, border: "1px solid #e2ebe4", borderRadius: 18, background: "#fff", boxShadow: "0 10px 28px rgb(28 56 38 / 7%)" }}>
-        <GridUserDetailsCell user={sampleGridUser} />
-      </div>
-    ),
-  },
-  {
-    id: "grid-audit-cell",
-    name: "GridAuditCell",
-    category: "Grid",
-    description: "Cardless audit renderer for an actor and timestamp, ready for created, updated, or modified columns.",
-    tags: ["Audit", "Created By", "Updated By", "Date Time", "Grid Cells"],
-    props: [
-      { name: "actor", type: "GridUserDetailsCellData | string", required: false, description: "Name and email associated with the audited change." },
-      { name: "timestamp", type: "string | number | Date", required: false, description: "Timestamp formatted using the selected locale and time zone." },
-      { name: "formattedTimestamp", type: "string", required: false, description: "Optional preformatted date label for preserving a host grid's display format." },
-      { name: "locale", type: "string", required: false, default: "'en-US'", description: "Locale used for the timestamp." },
-      { name: "timeZone", type: "string", required: false, default: "'UTC'", description: "IANA time zone used for the timestamp." },
-      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Fallback for a missing actor or timestamp." },
-    ],
-    code: `import React from "react";
-import { GridAuditCell } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const audit = ${JSON.stringify(sampleGridAudit, null, 2)};
-
-export default function GridAuditCellExample() {
-  return <div style={{ width: "min(100%, 560px)", display: "grid", gap: 12, padding: 22, border: "1px solid #e2ebe4", borderRadius: 18, background: "#fff", boxShadow: "0 10px 28px rgb(28 56 38 / 7%)" }}>
-    <GridAuditCell actor={audit.actor} timestamp={audit.timestamp} />
-  </div>;
-}`,
-    render: () => (
-      <div style={{ width: "min(100%, 560px)", display: "grid", gap: 12, padding: 22, border: "1px solid #e2ebe4", borderRadius: 18, background: "#fff", boxShadow: "0 10px 28px rgb(28 56 38 / 7%)" }}>
-        <GridAuditCell actor={sampleGridAudit.actor} timestamp={sampleGridAudit.timestamp} />
       </div>
     ),
   },

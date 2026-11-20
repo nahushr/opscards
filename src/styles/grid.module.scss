@@ -511,6 +511,22 @@
   white-space: nowrap;
 }
 
+.gridUserDetailsCellCard {
+  box-sizing: border-box;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e2ebe4;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 14px;
+
+  &:hover {
+    border-color: #cbdad0;
+    box-shadow: 0 4px 14px rgba(28, 56, 38, 0.07);
+  }
+}
+
 .gridAuditCell {
   display: flex;
   width: 100%;
@@ -533,6 +549,28 @@
   color: #64776b;
   font-size: 0.82rem;
   line-height: 1.35;
+}
+
+.gridAuditCellCard {
+  box-sizing: border-box;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e2ebe4;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 10px;
+
+  .gridAuditTimestamp {
+    padding-top: 10px;
+    border-top: 1px solid #edf3ef;
+    width: 100%;
+  }
+
+  &:hover {
+    border-color: #cbdad0;
+    box-shadow: 0 4px 14px rgba(28, 56, 38, 0.07);
+  }
 }
 
 .gridPackageDetailsCell {
