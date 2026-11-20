@@ -390,7 +390,7 @@ export const StorefrontFavouriteProductCard = ({
             aria-label={detailsExpanded ? "Hide product details" : "Show product details"}
             onClick={() => setDetailsExpanded((expanded) => !expanded)}
           >
-            <Icon name={detailsExpanded ? "chevron-left" : "chevron-right"} size={19} />
+            <Icon name="chevron-right" size={19} />
             {detailsExpanded ? "Hide details" : "Product details"}
           </OpsPressable>
           {detailsExpanded && (

@@ -707,7 +707,7 @@ export const ProductItemCard = ({
                   aria-expanded={isExpanded}
                   onClick={onToggleExpand}
                 >
-                  <Icon name={isExpanded ? "chevron-left" : "chevron-right"} size={19} />
+                  <Icon name="chevron-right" size={19} />
                   {isExpanded ? "Hide details" : "Product details"}
                 </OpsPressable>
               ) : <span />}
