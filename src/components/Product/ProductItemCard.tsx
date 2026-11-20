@@ -270,8 +270,6 @@ export const ProductItemCard = ({
     item.totalAvailableStock ??
     item.product?.totalAvailableStock ??
     null;
-  const { originalUnitPrice, unitDiscount, grossSubtotal, discountTotal } =
-    getPurchaseOrderLineAmounts(item);
   const [priceDraft, setPriceDraft] = useState(String(item.pricePerUnit));
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const isEditingPrice = useRef(false);
@@ -285,6 +283,31 @@ export const ProductItemCard = ({
   useEffect(() => {
     setQuantityInput(String(item.quantity));
   }, [item.quantity]);
+
+  const parsePriceDraft = (value: string): number | null => {
+    const normalized = value.replace(/,/g, "").trim();
+    if (!normalized) return null;
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : null;
+  };
+
+  const parseQuantityInput = (value: string): number => {
+    const normalized = value.replace(/,/g, "").trim();
+    if (!normalized) return 0;
+    const parsed = Number.parseInt(normalized, 10);
+    return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+  };
+
+  const effectiveUnitPrice = parsePriceDraft(priceDraft) ?? item.pricePerUnit;
+  const rawQuantity = parseQuantityInput(quantityInput);
+  const effectiveQuantity = quantityInput.trim() === "" ? 0 : rawQuantity;
+
+  const { originalUnitPrice, unitDiscount, grossSubtotal, netSubtotal, discountTotal } =
+    getPurchaseOrderLineAmounts({
+      ...item,
+      pricePerUnit: effectiveUnitPrice,
+      quantity: effectiveQuantity,
+    });
 
   const selectedVariant =
     item.variant ??
@@ -413,44 +436,36 @@ export const ProductItemCard = ({
     minorUnits: item.minorUnits,
   };
   const itemDiscountPercent =
-    item.isDiscountPercent && item.discount != null && item.discount > 0
-      ? item.discount
-      : selectedVariant?.isDiscountPercent && selectedVariant?.discount != null && selectedVariant.discount > 0
-        ? selectedVariant.discount
-        : unitDiscount > 0 && originalUnitPrice > 0
-          ? Math.round((unitDiscount / originalUnitPrice) * 100)
-          : undefined;
+    originalUnitPrice > 0 && unitDiscount > 0
+      ? Math.round((unitDiscount / originalUnitPrice) * 100)
+      : undefined;
   const discountChipLabel =
     itemDiscountPercent != null && itemDiscountPercent > 0
-      ? `${Math.round(itemDiscountPercent)}% off`
+      ? `${itemDiscountPercent}% off`
       : unitDiscount > 0
         ? `${formatOpsCurrency(unitDiscount, currencyFormatOptions)} off`
         : undefined;
-  const lineTotal = Math.max(0, grossSubtotal - discountTotal) + Math.max(0, taxAmount ?? 0);
+  const effectiveTax = taxRatePercent != null
+    ? roundPurchaseOrderAmount(netSubtotal * (taxRatePercent / 100))
+    : taxAmount != null
+      ? Math.max(0, taxAmount)
+      : 0;
+  const lineTotal = roundPurchaseOrderAmount(netSubtotal + effectiveTax);
   const availabilityLabel = totalAvailableStock == null
     ? "Stock unavailable"
     : totalAvailableStock > 0
       ? "In stock"
       : "Out of stock";
-  const parsePriceDraft = (value: string): number | null => {
-    const normalized = value.replace(/,/g, "").trim();
-    if (!normalized) return null;
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) ? Math.max(0, parsed) : null;
-  };
 
   const commitPriceChange = (value: number | null): void => {
     isEditingPrice.current = false;
-    if (value === null || value === item.pricePerUnit) {
-      setPriceDraft(String(item.pricePerUnit));
-      return;
-    }
-    setPriceDraft(String(value));
+    const nextPrice = value ?? item.pricePerUnit;
+    setPriceDraft(String(nextPrice));
     onUpdateProduct?.(
       item.productId,
       item.productVariantId,
-      item.quantity,
-      value,
+      effectiveQuantity > 0 ? effectiveQuantity : item.quantity,
+      nextPrice,
     );
   };
 
@@ -490,9 +505,32 @@ export const ProductItemCard = ({
       item.productId,
       item.productVariantId,
       constrainedQuantity,
-      item.pricePerUnit,
+      effectiveUnitPrice,
     );
     onQuantityChange?.(constrainedQuantity);
+  };
+
+  const handleQuantityInputChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ): void => {
+    const raw = event.target.value;
+    if (raw === "" || /^[0-9,]+$/.test(raw)) {
+      setQuantityInput(raw);
+      const parsed = Number.parseInt(raw.replace(/,/g, ""), 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        const nextQuantity = Math.min(
+          maxQuantity ?? Number.POSITIVE_INFINITY,
+          parsed,
+        );
+        onUpdateProduct?.(
+          item.productId,
+          item.productVariantId,
+          nextQuantity,
+          effectiveUnitPrice,
+        );
+        onQuantityChange?.(nextQuantity);
+      }
+    }
   };
 
   const commitQuantity = (): void => {
@@ -502,16 +540,17 @@ export const ProductItemCard = ({
       Math.max(1, Number.isFinite(parsed) ? parsed : 1),
     );
     setQuantityInput(String(nextQuantity));
-    if (nextQuantity !== item.quantity) handleQuantityChange(nextQuantity);
+    handleQuantityChange(nextQuantity);
   };
 
   const stepQuantity = (delta: number): void => {
+    const current = effectiveQuantity > 0 ? effectiveQuantity : item.quantity;
     const nextQuantity = Math.min(
       maxQuantity ?? Number.POSITIVE_INFINITY,
-      Math.max(1, item.quantity + delta),
+      Math.max(1, current + delta),
     );
     setQuantityInput(String(nextQuantity));
-    if (nextQuantity !== item.quantity) handleQuantityChange(nextQuantity);
+    handleQuantityChange(nextQuantity);
   };
 
   return (
@@ -567,7 +606,7 @@ export const ProductItemCard = ({
             ) : null}
             <div className="ops-line-item__prices" aria-label="Product price">
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-line-item__current-price">
-                {formatOpsCurrency(item.pricePerUnit, currencyFormatOptions)}
+                {formatOpsCurrency(effectiveUnitPrice, currencyFormatOptions)}
               </OpsText>
               {unitDiscount > 0 && (
                 <del className="ops-line-item__original-price">
@@ -612,7 +651,7 @@ export const ProductItemCard = ({
                 <OpsPressable
                   type="button"
                   aria-label={`Decrease ${productTitle} quantity`}
-                  disabled={item.quantity <= 1}
+                  disabled={effectiveQuantity <= 1}
                   onClick={() => stepQuantity(-1)}
                 >−</OpsPressable>
                 <TextFieldInput
@@ -626,19 +665,7 @@ export const ProductItemCard = ({
                     min: 1,
                     max: maxQuantity ?? undefined,
                   }}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setQuantityInput(value);
-                    const nextQuantity = Number(value);
-                    if (
-                      Number.isInteger(nextQuantity) &&
-                      nextQuantity >= 1 &&
-                      (maxQuantity == null || nextQuantity <= maxQuantity) &&
-                      nextQuantity !== item.quantity
-                    ) {
-                      handleQuantityChange(nextQuantity);
-                    }
-                  }}
+                  onChange={handleQuantityInputChange}
                   onBlur={commitQuantity}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
@@ -651,12 +678,12 @@ export const ProductItemCard = ({
                 <OpsPressable
                   type="button"
                   aria-label={`Increase ${productTitle} quantity`}
-                  disabled={maxQuantity != null && item.quantity >= maxQuantity}
+                  disabled={maxQuantity != null && effectiveQuantity >= maxQuantity}
                   onClick={() => stepQuantity(1)}
                 >+</OpsPressable>
               </div>
             ) : (
-              <div className="ops-line-item__value-box">{formatOpsNumber(item.quantity, locale)}</div>
+              <div className="ops-line-item__value-box">{formatOpsNumber(effectiveQuantity, locale)}</div>
             )}
           </div>
 
@@ -720,7 +747,7 @@ export const ProductItemCard = ({
               {(taxAmount != null || taxMessage || taxRatePercent != null || taxPending) && (
                 <span>
                   <OpsText kind="inherit" component="span">Tax{taxRatePercent != null ? ` (${formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 })}%)` : ""}</OpsText>
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : taxAmount != null ? formatOpsCurrency(Math.max(0, taxAmount), currencyFormatOptions) : taxMessage}</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : (taxRatePercent != null || taxAmount != null) ? formatOpsCurrency(effectiveTax, currencyFormatOptions) : taxMessage}</OpsText>
                 </span>
               )}
               {discountTotal > 0 && (
