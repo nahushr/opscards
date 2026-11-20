@@ -9,7 +9,6 @@ export * from "./ProductStockLocationList";
 export * from "./ProductVariantGridDetails";
 export * from "./StorefrontFavouriteProductCard";
 export * from "./InventoryLocationCard";
-export * from "./PickupLocationCard";
 export * from "./PackageCard";
 export {
   GridProductItemCell,

@@ -460,26 +460,6 @@ export interface StorefrontSavedPaymentMethodCardData {
     ],
   },
 
-  PickupLocationCard: {
-    name: "PickupLocationCardData",
-    description: "Customer click-and-collect station overview card with opening hours and contact details.",
-    typescriptInterface: `export interface PickupLocationCardData {
-  id?: string;
-  name: string;
-  address: string;
-  hours?: string;
-  contactPhone?: string;
-  status?: string;
-}`,
-    fields: [
-      { name: "name", type: "string", required: true, description: "Pickup depot name." },
-      { name: "address", type: "string", required: true, description: "Physical street address." },
-      { name: "hours", type: "string", required: false, description: "Operating hours string." },
-      { name: "contactPhone", type: "string", required: false, description: "Contact telephone." },
-      { name: "status", type: "string", required: false, description: "Availability status." },
-    ],
-  },
-
   // Customer Feature
   ClientCard: {
     name: "ClientCardData",
