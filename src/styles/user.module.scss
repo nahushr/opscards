@@ -1,5 +1,112 @@
 @forward "./core.module.scss";
 
+.ops-login-card {
+  box-sizing: border-box;
+  width: min(100%, 500px);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px);
+  color: var(--app-text, #202b25);
+  background: var(--app-surface, #fff);
+  border: 1px solid var(--app-divider, #dce6df);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgb(23 47 32 / 7%), 0 2px 6px rgb(23 47 32 / 3%);
+}
+
+.ops-login-card__logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #183a2b;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.ops-login-card__logo > img {
+  display: block;
+  width: min(164px, 100%);
+  max-height: 60px;
+  object-fit: contain;
+}
+
+.ops-login-card__tagline {
+  display: block;
+  margin: 0 auto 22px;
+  color: #718176;
+  text-align: center;
+}
+
+.ops-login-card__header {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.ops-login-card__title {
+  margin: 0 0 6px;
+  color: #202923;
+}
+
+.ops-login-card__subtitle {
+  color: #6b756f;
+}
+
+.ops-login-card__form,
+.ops-login-card__fields {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ops-login-card__form {
+  padding-top: 20px;
+  border-top: 1px solid #e5eae6;
+}
+
+.ops-login-card__fields > * { min-width: 0; }
+
+.ops-login-card__options {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 0;
+}
+
+.ops-login-card__options .MuiFormControlLabel-root { min-width: 0; margin: 0; }
+.ops-login-card__options .MuiFormControlLabel-label { color: #59645d; }
+.ops-login-card__options .MuiCheckbox-root { color: #809087; }
+.ops-login-card__options .MuiCheckbox-root.Mui-checked { color: var(--app-primary, #147a55); }
+
+.ops-login-card__options .ops-login-card__forgot-link.MuiLink-root {
+  flex: 0 0 auto;
+  padding: 2px 0;
+  color: var(--app-primary, #147a55) !important;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ops-login-card__options .ops-login-card__forgot-link.MuiLink-root:hover { color: #0d6041 !important; }
+
+.ops-login-card__submit {
+  min-height: 46px;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.ops-login-card__footer { min-width: 0; }
+
+@media (max-width: 480px) {
+  .ops-login-card { padding: 24px 20px; border-radius: 14px; }
+  .ops-login-card__options { flex-wrap: wrap; }
+}
+
 /* --- Merged from storefront-identity.css --- */
 .ops-storefront-guidance {
   display: grid;

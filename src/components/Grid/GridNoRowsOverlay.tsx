@@ -34,7 +34,7 @@ export function GridNoRowsOverlay({
         : "There are no records to show right now. When data is available, it will appear here.");
 
   return (
-    <output className={styles.overlay}>
+    <output className={styles.noRowsOverlay}>
       <span className={styles.emptyState}>
         <span aria-hidden="true" className={styles.icon}>
           {hasFilters ? <FilterAltOffOutlinedIcon /> : <InboxOutlinedIcon />}

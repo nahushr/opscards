@@ -1,27 +1,56 @@
 import { OpsText } from "../Primitives/typography";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import type { ClientCardData, OpsCardProps } from "../../types";
 import { formatOpsCompactNumber, getInitials } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
 
-export type ClientCardProps = OpsCardProps<ClientCardData> & {
-  /** Marks this client as the current selection. */
+export type ClientCardProps = Omit<OpsCardProps<ClientCardData>, "data"> & {
+  /** A single client record or a list of client records to render. */
+  data: ClientCardData | readonly ClientCardData[];
+  /** Marks a single client card as the current selection. */
   selected?: boolean;
+  /** Marks the matching card as selected when data is an array. */
+  selectedClientId?: string;
   /** Uses a shorter layout for dense client pickers. */
   compact?: boolean;
-  /** Optional test selector for the client name heading. */
+  /** Optional test selector for the client name heading. Array items append their ID or index. */
   nameTestId?: string;
 };
 
-export function ClientCard({ data, className, style: customStyle, selected = false, compact = false, nameTestId, ...props }: ClientCardProps) {
+type ClientCardItemProps = Omit<ClientCardProps, "data"> & {
+  data: ClientCardData;
+};
+
+const isClientList = (data: ClientCardData | readonly ClientCardData[]): data is readonly ClientCardData[] => Array.isArray(data);
+
+function ClientCardItem({
+  data,
+  className,
+  style: customStyle,
+  selected = false,
+  compact = false,
+  nameTestId,
+  onClick,
+  onHover,
+}: ClientCardItemProps): ReactElement {
   const style = {
     ...customStyle,
     "--ops-client-accent": data.accentColor ?? "#4d805d",
   } as CSSProperties & { "--ops-client-accent": string };
-  const cardClassName = [className, selected && "ops-client-card--selected", compact && "ops-client-card--compact"].filter(Boolean).join(" ");
+  const cardClassName = [className, selected && "ops-client-card--selected", compact && "ops-client-card--compact"]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <CardFrame data={data} variant="client" className={cardClassName} style={style} ariaLabel={`${data.name}${selected ? ", selected" : ""}`} {...props}>
+    <CardFrame
+      data={data}
+      variant="client"
+      className={cardClassName}
+      style={style}
+      ariaLabel={`${data.name}${selected ? ", selected" : ""}`}
+      onClick={onClick}
+      onHover={onHover}
+    >
       <div className="ops-client-card__glow" aria-hidden="true" />
       <div className="ops-client-card__header">
         <div className="ops-client-card__identity">
@@ -66,5 +95,32 @@ export function ClientCard({ data, className, style: customStyle, selected = fal
         <span className="ops-client-card__arrow"><Icon name="arrow-up-right" size={16} /></span>
       </div>
     </CardFrame>
+  );
+}
+
+export function ClientCard({
+  data,
+  className,
+  style,
+  selected = false,
+  selectedClientId,
+  ...itemProps
+}: ClientCardProps): ReactElement {
+  if (!isClientList(data)) {
+    return <ClientCardItem {...itemProps} data={data} className={className} style={style} selected={selected} />;
+  }
+
+  return (
+    <div className={["ops-client-card-grid", className].filter(Boolean).join(" ")} style={style}>
+      {data.map((client, index) => (
+        <ClientCardItem
+          {...itemProps}
+          key={client.id ?? `${client.name}-${index}`}
+          data={client}
+          selected={selectedClientId ? client.id === selectedClientId : false}
+          nameTestId={itemProps.nameTestId ? `${itemProps.nameTestId}-${client.id ?? index}` : undefined}
+        />
+      ))}
+    </div>
   );
 }

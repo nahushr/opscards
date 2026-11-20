@@ -169,6 +169,21 @@ export function formatOpsNumber(
   }
 }
 
+const PRODUCT_CONDITION_LABELS: Record<string, string> = {
+  NEW_WITH_TAGS: "New with Tags",
+  NEW_WITHOUT_TAGS: "New without Tags",
+  NEW_WITH_DEFECTS: "New with Defects",
+  PRE_OWNED: "Pre-Owned",
+  PRE_OWNED_WITH_DEFECTS: "Pre-Owned with Defects",
+};
+
+/** Formats the catalog condition enum with the labels used in product grids. */
+export function formatOpsProductCondition(value?: string | null): string | undefined {
+  const normalized = value?.trim();
+  if (!normalized) return undefined;
+  return PRODUCT_CONDITION_LABELS[normalized.toUpperCase()] ?? normalized;
+}
+
 export function formatOpsDateTime(
   value: string | Date,
   locale = "en-US",

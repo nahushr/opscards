@@ -36,6 +36,7 @@ export type Product = {
   itemModified?: boolean;
   isAlcohol?: boolean;
   isHazardous?: boolean;
+  itemAvailableFrom?: string;
   itemAvailableFromTimezone?: string;
   length?: number | string;
   breadth?: number | string;
@@ -66,6 +67,12 @@ export type Product = {
     returnWindowDays?: number;
     effectiveDate?: string;
   }>;
+  pickupLocationQuantities?: Record<number, number>;
+  pickupLocations?: Array<{
+    pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
+    availableStock?: number;
+    packageQuantity?: number | null;
+  }>;
   category?: {
     categoryId?: number;
     name?: string;
@@ -82,6 +89,7 @@ export type ProductVariant = {
   sizeLabel?: string;
   availableQuantity?: number;
   descriptionHtml?: string;
+  notes?: string;
   color?: string;
   colorLabel?: string;
   certificate?: string;
@@ -101,6 +109,12 @@ export type ProductVariant = {
   currency?: string;
   discount?: number | string;
   isDiscountPercent?: boolean;
+  pickupLocationQuantities?: Record<number, number>;
+  pickupLocations?: Array<{
+    pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
+    availableStock?: number;
+    packageQuantity?: number | null;
+  }>;
   length?: number | string;
   breadth?: number | string;
   height?: number | string;

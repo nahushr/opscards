@@ -11,6 +11,12 @@ export * from "./components/Metrics";
 export * from "./components/Charts";
 export * from "./components/Content";
 export * from "./components/Dialog";
+// Compatibility exports used by SheetIngest and existing Admin imports.
+export {
+  OpsModal as OpsModalDialog,
+  type OpsModalProps as OpsModalDialogProps,
+} from "./components/Dialog/OpsModal";
+export { default as AppTypography } from "@mui/material/Typography";
 export * from "./components/Grid";
 export * from "./components/Integrations";
 export * from "./components/Chat";

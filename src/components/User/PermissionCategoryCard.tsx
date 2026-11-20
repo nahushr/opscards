@@ -23,7 +23,9 @@ export interface PermissionCategoryData {
   description?: ReactNode;
 }
 
-interface PermissionCategoryCardBaseProps extends Omit<HTMLAttributes<HTMLElement>, "title" | "children"> {
+interface PermissionCategoryCardBaseProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** Optional heading when rendering caller-provided permission rows. */
+  title?: ReactNode;
   /** Override the category heading styling. */
   titleClassName?: string;
   /** Override the granted permissions list styling in each category. */
@@ -37,6 +39,7 @@ export type PermissionCategoryCardProps = PermissionCategoryCardBaseProps & (
       category?: never;
       permissions?: never;
       description?: never;
+      title?: never;
     }
   | {
       /** Render one category panel. */
@@ -47,6 +50,17 @@ export type PermissionCategoryCardProps = PermissionCategoryCardBaseProps & (
       permissions: readonly PermissionCategoryPermission[];
       /** Optional summary of the category scope. */
       description?: ReactNode;
+      title?: never;
+      children?: never;
+    }
+  | {
+      /** Legacy composition mode for applications that render their own permission rows. */
+      title: ReactNode;
+      children?: ReactNode;
+      categories?: never;
+      category?: never;
+      permissions?: never;
+      description?: never;
     }
 );
 
@@ -163,7 +177,38 @@ export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
     );
   }
 
-  const { category, permissions, description, className, titleClassName, contentClassName, ...rootProps } = props;
+  if ("title" in props && props.title !== undefined) {
+    const { title, children, className, titleClassName, contentClassName, ...rootProps } = props;
+    return (
+      <section {...rootProps} className={joinClasses("ops-permission-category-card", className)}>
+        <header className="ops-permission-category-card__header">
+          <div className="ops-permission-category-card__heading">
+            <OpsText
+              kind="heading"
+              component="h3"
+              className={joinClasses("ops-permission-category-card__title", titleClassName)}
+              sx={{ margin: 0, color: "#173e2c", fontSize: "20px", fontWeight: 750, lineHeight: 1.35, letterSpacing: "-.02em" }}
+            >
+              {title}
+            </OpsText>
+          </div>
+        </header>
+        <div className={joinClasses("ops-permission-category-card__content", contentClassName)}>
+          {children}
+        </div>
+      </section>
+    );
+  }
+
+  const {
+    category,
+    permissions,
+    description,
+    className,
+    titleClassName,
+    contentClassName,
+    ...rootProps
+  } = props as Extract<PermissionCategoryCardProps, { category: string }>;
   return (
     <PermissionCategoryPanel
       category={category}

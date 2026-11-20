@@ -6,7 +6,7 @@ import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
+const REVIEWED_FEATURE_IDS = new Set(["Order", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
 
 export default function App(): JSX.Element {
   const [selectedFeatureId, setSelectedFeatureId] = useState<string>(FEATURE_GROUPS[0]?.id ?? "");

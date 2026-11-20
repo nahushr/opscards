@@ -91,19 +91,27 @@ export interface ProductCardData {
 
   ProductSubDetailsComponent: {
     name: "ProductSubDetailsComponentData",
-    description: "Shared technical product information, specifications, and optional warranty and return policy content.",
+    description: "Variant information, specifications, location inventory, optional long-form descriptions, and warranty or return policy content.",
     typescriptInterface: `export interface ProductSubDetailsComponentData {
   productInformation: Array<[label: string, value: string]>;
   specifications: Array<[label: string, value: string]>;
   colorValue?: string;
+  descriptionHtml?: string | null;
+  notes?: string | null;
+  modificationHtml?: string | null;
+  pickupLocations?: Array<{ name: string; quantity: number; packageQuantity?: number | null }>;
   warrantyInformation?: string | null;
   returnPolicy?: string | null;
   returnWindowDays?: number;
 }`,
     fields: [
-      { name: "productInformation", type: "Array<[string, string]>", required: true, description: "Product identifiers such as SKU, certificate, HS code, and country." },
-      { name: "specifications", type: "Array<[string, string]>", required: true, description: "Product specifications such as dimensions, weight, color value, and model/UPC." },
+      { name: "productInformation", type: "Array<[string, string]>", required: true, description: "Variant identifiers and catalog values such as SKU, certificate, HS code, country, condition, manufacture and expiry dates, availability, and quantity." },
+      { name: "specifications", type: "Array<[string, string]>", required: true, description: "Dimensions, weight, color, model/UPC, and item handling flags." },
       { name: "colorValue", type: "string", required: false, description: "Color value used for the specification swatch." },
+      { name: "descriptionHtml", type: "HTML string", required: false, description: "Sanitized rich-text description for this variant." },
+      { name: "notes", type: "string", required: false, description: "Plain-text variant notes." },
+      { name: "modificationHtml", type: "HTML string", required: false, description: "Sanitized modification or inspection details for this variant." },
+      { name: "pickupLocations", type: "Array<{ name: string; quantity: number; packageQuantity?: number | null }>", required: false, description: "Location-specific product and optional package inventory rendered in a bounded, scrollable list." },
       { name: "warrantyInformation", type: "HTML string", required: false, description: "Sanitized HTML opened in the warranty dialog." },
       { name: "returnPolicy", type: "HTML string", required: false, description: "Sanitized HTML opened in the return policy dialog." },
       { name: "returnWindowDays", type: "number", required: false, description: "Optional return window shown on the policy button and dialog." },
@@ -544,7 +552,7 @@ export interface StorefrontSavedPaymentMethodCardData {
   status: "open" | "in-progress" | "waiting" | "resolved" | string;
   priority?: "low" | "normal" | "high" | "urgent" | string;
   createdAt: string | Date;
-  requester?: { name: string; email?: string; phone?: string };
+  requester?: { name: string; email?: string; phone?: string; phoneCountryCode?: string; avatarUrl?: string };
   assignee?: string;
   category?: string;
 }`,
@@ -554,7 +562,7 @@ export interface StorefrontSavedPaymentMethodCardData {
       { name: "status", type: "string", required: true, description: "Resolution status." },
       { name: "createdAt", type: "string | Date", required: true, description: "Ticket creation date." },
       { name: "priority", type: "string", required: false, default: "'normal'", description: "Priority level." },
-      { name: "requester", type: "{ name: string; email?: string; phone?: string }", required: false, description: "Customer contact info." },
+      { name: "requester", type: "{ name: string; email?: string; phone?: string; phoneCountryCode?: string; avatarUrl?: string }", required: false, description: "Customer contact info; phone and email render as links, and avatarUrl optionally displays the requester photo." },
       { name: "assignee", type: "string", required: false, description: "Support agent assigned to ticket." },
       { name: "category", type: "string", required: false, description: "Inquiry topic category." },
     ],
@@ -645,6 +653,33 @@ export interface AddressCardData {
   },
 
   // User & Identity Feature
+  LoginOpsCard: {
+    name: "LoginOpsCardData",
+    description: "Configurable sign-in form card with identity branding, field state, validation feedback, and submit actions.",
+    typescriptInterface: `import type { ReactNode, FormEventHandler } from "react";
+
+export interface LoginOpsCardData {
+  logo?: ReactNode;
+  tagline?: ReactNode;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  email?: string;
+  password?: string;
+  rememberMe?: boolean;
+  onSubmit?: FormEventHandler<HTMLFormElement>;
+  onForgotPassword?: () => void;
+  isSubmitting?: boolean;
+}`,
+    fields: [
+      { name: "logo / tagline", type: "ReactNode", required: false, description: "Optional brand content above the sign-in form." },
+      { name: "title / subtitle", type: "ReactNode", required: false, description: "Sign-in heading and supporting copy." },
+      { name: "email / password", type: "string", required: false, description: "Optional controlled values; the card can manage field values when omitted." },
+      { name: "rememberMe", type: "boolean", required: false, description: "Current remember-me state; use defaultRememberMe for an uncontrolled initial value." },
+      { name: "onSubmit", type: "FormEventHandler<HTMLFormElement>", required: false, description: "Application handler for a valid form submission." },
+      { name: "onForgotPassword", type: "() => void", required: false, description: "Optional forgot-password action." },
+      { name: "isSubmitting", type: "boolean", required: false, description: "Disables fields and actions while authentication is in progress." },
+    ],
+  },
   UserProfileCard: {
     name: "UserProfileCardData",
     description: "Profile fields rendered by UserProfileCard, including contact details and saved addresses.",

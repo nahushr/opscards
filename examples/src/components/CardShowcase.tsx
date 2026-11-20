@@ -59,6 +59,9 @@ function ComponentPreview({ render }: { render: () => React.ReactNode }) {
 export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<TabType>("preview");
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
+  const contentSizedGridPreview =
+    viewport === "desktop" &&
+    ["grid-no-rows-overlay", "super-data-grid-loading-overlay", "table-as-json"].includes(component.id);
 
   return (
     <article className="card-showcase" id={`card-${component.id}`}>
@@ -176,7 +179,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
 
       <main className="card-showcase-body">
         {activeTab === "preview" && (
-          <div className="preview-container">
+          <div className={`preview-container${contentSizedGridPreview ? " preview-container--content-left" : ""}`}>
             <DeviceFrame viewport={viewport}>
               <ShowcaseErrorBoundary fallbackTitle={component.name}>
                 <ComponentPreview render={component.render} />

@@ -1,6 +1,10 @@
-import { OpsText } from "../Primitives/typography";
-import { OpsPressable } from "../Primitives/inputs";
 import { useState } from "react";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import UnfoldLessOutlinedIcon from "@mui/icons-material/UnfoldLessOutlined";
+import UnfoldMoreOutlinedIcon from "@mui/icons-material/UnfoldMoreOutlined";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
 
 export interface TableAsJsonProps {
@@ -117,33 +121,45 @@ export function TableAsJson({
           <OpsText kind="inherit" component="span" className={styles.subtitle}>Explore fields and nested values</OpsText>
         </div>
         <div className={styles.controls}>
-          <OpsPressable
+          <AppButton
             className={styles.controlButton}
+            variant="outlined"
+            color="success"
+            size="small"
             type="button"
             onClick={() => setExpandAll(true)}
             aria-label="Expand all fields"
             data-test-id="json-tree-expand-all"
+            startIcon={<UnfoldMoreOutlinedIcon />}
           >
             Expand all
-          </OpsPressable>
-          <OpsPressable
+          </AppButton>
+          <AppButton
             className={styles.controlButton}
+            variant="outlined"
+            color="success"
+            size="small"
             type="button"
             onClick={() => setExpandAll(false)}
             aria-label="Collapse all fields"
             data-test-id="json-tree-collapse-all"
+            startIcon={<UnfoldLessOutlinedIcon />}
           >
             Collapse all
-          </OpsPressable>
+          </AppButton>
           {showCopyButton && (
-            <OpsPressable
+            <AppButton
               className={styles.copyButton}
+              variant="contained"
+              color="success"
+              size="small"
               type="button"
               onClick={() => void copyJson()}
               data-test-id="json-tree-copy"
+              startIcon={copied ? <CheckRoundedIcon /> : <ContentCopyOutlinedIcon />}
             >
               {copied ? "Copied" : "Copy JSON"}
-            </OpsPressable>
+            </AppButton>
           )}
         </div>
       </header>

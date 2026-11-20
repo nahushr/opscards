@@ -1,8 +1,28 @@
 import type {
   ClientCardData,
   StorefrontAddressBookCardData,
+  StorefrontTemplateCardData,
   SupportTicketCardData,
 } from "@simplishelf/opscards";
+
+export const sampleStorefrontTemplates: readonly StorefrontTemplateCardData[] = [
+  {
+    id: "northstar-spring",
+    title: "Northstar Spring Collection",
+    website: "northstar-spring.surge.sh",
+    websiteUrl: "https://northstar-spring.surge.sh",
+    statusLabel: "Deployed",
+    statusColor: "#15803d",
+  },
+  {
+    id: "northstar-outlet",
+    title: "Northstar Outlet",
+    website: "northstar-outlet.surge.sh",
+    websiteUrl: "https://northstar-outlet.surge.sh",
+    statusLabel: "Draft",
+    statusColor: "#64748b",
+  },
+];
 
 export const sampleClient: ClientCardData = {
   id: "northstar-retail",
@@ -14,6 +34,7 @@ export const sampleClient: ClientCardData = {
   status: "Healthy",
   plan: "Enterprise Plus",
   accentColor: "#0284c7",
+  logoUrl: "/clients/northstar.svg",
   metrics: [
     { label: "Annual GMV", value: "$12.4M" },
     { label: "Monthly Orders", value: "32.4K" },
@@ -21,19 +42,118 @@ export const sampleClient: ClientCardData = {
   ],
 };
 
-export const sampleTicket: SupportTicketCardData = {
-  id: "TKT-4819",
-  ticketNumber: "#4819",
-  summary: "Urgent: Expedited freight reroute requested for Purchase Order #PO-8819.",
-  status: "In Progress",
-  priority: "High",
-  createdAt: "2026-10-14T08:30:00-04:00",
-  locale: "en-US",
-  timeZone: "America/New_York",
-  requester: { name: "Sofia Bennett", phone: "+1 512 555 0194", phoneCountryCode: "US" },
-  assignee: "Marcus Vance",
-  category: "Carrier Exception",
-};
+export const sampleClients: readonly ClientCardData[] = [
+  sampleClient,
+  {
+    id: "alpine-outfitters",
+    name: "Alpine Outfitters",
+    clientCode: "CLIENT · AO-1182",
+    description: "Regional outdoor retailer coordinating seasonal replenishment across mountain stores.",
+    industry: "Outdoor Retail",
+    location: "Denver, CO · 8 Stores",
+    status: "Healthy",
+    plan: "Growth",
+    accentColor: "#4d805d",
+    logoUrl: "/clients/alpine.svg",
+    metrics: [
+      { label: "Annual GMV", value: "$4.8M" },
+      { label: "Monthly Orders", value: "11.2K" },
+      { label: "Fulfillment SLA", value: "98.6%" },
+    ],
+  },
+  {
+    id: "harbor-home",
+    name: "Harbor Home & Living",
+    clientCode: "CLIENT · HH-3096",
+    description: "Home goods group managing inventory and delivery across coastal markets.",
+    industry: "Home & Lifestyle",
+    location: "Portland, ME · 6 Stores",
+    status: "Onboarding",
+    plan: "Enterprise",
+    accentColor: "#a4793f",
+    logoUrl: "/clients/harbor.svg",
+    metrics: [
+      { label: "Annual GMV", value: "$7.1M" },
+      { label: "Monthly Orders", value: "18.6K" },
+      { label: "Fulfillment SLA", value: "97.9%" },
+    ],
+  },
+];
+
+export const sampleTickets: readonly SupportTicketCardData[] = [
+  {
+    id: "TKT-4819",
+    ticketNumber: "#4819",
+    summary: "Urgent: Expedited freight reroute requested for Purchase Order #PO-8819.",
+    status: "In Progress",
+    priority: "High",
+    createdAt: "2026-10-14T08:30:00-04:00",
+    locale: "en-US",
+    timeZone: "America/New_York",
+    requester: {
+      name: "Sofia Bennett",
+      email: "sofia.bennett@example.com",
+      phone: "+1 512 555 0194",
+      phoneCountryCode: "US",
+      avatarUrl: "/avatars/sofia-bennett.svg",
+    },
+    assignee: "Marcus Vance",
+    category: "Carrier Exception",
+  },
+  {
+    id: "TKT-4826",
+    ticketNumber: "#4826",
+    summary: "Payment authorization failed for the replacement shipment.",
+    status: "open",
+    priority: "urgent",
+    createdAt: "2026-11-10T09:15:00+00:00",
+    locale: "en-GB",
+    timeZone: "Europe/London",
+    requester: {
+      name: "Oliver Grant",
+      email: "oliver.grant@example.co.uk",
+      phone: "+44 20 7946 0958",
+      phoneCountryCode: "GB",
+    },
+    category: "Payment issue",
+  },
+  {
+    id: "TKT-4831",
+    ticketNumber: "#4831",
+    summary: "Please confirm when the backordered jacket sizes will be available.",
+    status: "waiting",
+    priority: "normal",
+    createdAt: "2026-11-09T14:40:00-08:00",
+    locale: "en-CA",
+    timeZone: "America/Vancouver",
+    requester: {
+      name: "Maya Chen",
+      email: "maya.chen@example.ca",
+      phone: "+1 604 555 0142",
+      phoneCountryCode: "CA",
+    },
+    assignee: "Priya Shah",
+    category: "Inventory availability",
+  },
+  {
+    id: "TKT-4838",
+    ticketNumber: "#4838",
+    summary: "Return label received; customer confirmed the exchange is complete.",
+    status: "resolved",
+    priority: "low",
+    createdAt: "2026-11-07T16:05:00+01:00",
+    locale: "de-DE",
+    timeZone: "Europe/Berlin",
+    requester: {
+      name: "Lena Fischer",
+      email: "lena.fischer@example.de",
+      phone: "+49 30 901820",
+      phoneCountryCode: "DE",
+    },
+    assignee: "Jonas Weber",
+    category: "Returns & exchanges",
+  },
+];
 
 export const sampleStorefrontAddress: StorefrontAddressBookCardData = {
   addressId: 1,
@@ -49,4 +169,34 @@ export const sampleStorefrontAddress: StorefrontAddressBookCardData = {
   emailOnAddress: "alex.vance@example.com",
   phoneOnAddress: "+1 (512) 555-0194",
 };
+
+export const sampleStorefrontAddresses: readonly StorefrontAddressBookCardData[] = [
+  { ...sampleStorefrontAddress, isPrimary: true },
+  {
+    addressId: 2,
+    addressType: "Office",
+    streetAddress: "1055 Dunsmuir Street, Floor 12",
+    city: "Vancouver",
+    state: "BC",
+    postalCode: "V7X 1K8",
+    country: "Canada",
+    countryCode: "CA",
+    nameOnAddress: "Alex Vance",
+    emailOnAddress: "alex.vance@northstar.example",
+    phoneOnAddress: "+1 604 555 0142",
+  },
+  {
+    addressId: 3,
+    addressType: "Billing",
+    streetAddress: "25 King Street",
+    streetAddress2: "St. James's",
+    city: "London",
+    postalCode: "SW1Y 6QY",
+    country: "United Kingdom",
+    countryCode: "GB",
+    nameOnAddress: "Northstar Retail Finance",
+    emailOnAddress: "billing@northstar.example",
+    phoneOnAddress: "+44 20 7946 0958",
+  },
+];
 

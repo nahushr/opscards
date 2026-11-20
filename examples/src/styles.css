@@ -1141,6 +1141,14 @@ body {
   border-top: 1px solid #f1f5f9;
 }
 
+.preview-container--content-left {
+  justify-content: flex-start;
+}
+
+.preview-container--content-left .device-wrapper {
+  justify-content: flex-start;
+}
+
 @media (max-width: 768px) {
   .preview-container {
     padding: 16px 8px;

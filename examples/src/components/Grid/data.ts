@@ -1,13 +1,320 @@
 export const sampleJsonData = {
-  orderId: "PO-8819",
-  client: "Northstar Retail Group",
-  status: "Fulfilled",
-  total: 4839.34,
+  exportId: "exp_01JAX8M4R2K6Q9T3W7Y5Z1C0VN",
+  generatedAt: "2026-11-11T14:32:08.421Z",
+  environment: "production",
+  dryRun: false,
+  order: {
+    id: "PO-8819",
+    status: "partially_fulfilled",
+    priority: "expedited",
+    currency: "USD",
+    subtotal: 10792.5,
+    discount: 450,
+    tax: 853.39,
+    total: 11195.89,
+    customerNote: null,
+    supplier: {
+      id: "sup_northstar_204",
+      name: "Northstar Retail Group",
+      email: "purchasing@northstar.example",
+      phone: {
+        countryCode: "+1",
+        nationalNumber: "5125550194",
+        verified: true,
+      },
+      billingAddress: {
+        line1: "410 Congress Avenue",
+        line2: "Floor 12",
+        city: "Austin",
+        region: "TX",
+        postalCode: "78701",
+        country: "US",
+      },
+    },
+    lines: [
+      {
+        lineId: "line_001",
+        sku: "ARC-TS-089-BLK-XL",
+        name: "Thermal Shell Heavyweight Parka",
+        quantity: 24,
+        unitPrice: 245,
+        lineTotal: 5880,
+        backordered: false,
+        variant: { color: "Midnight Black", size: "XL" },
+        attributes: ["waterproof", "recycled-shell", "winter-2026"],
+      },
+      {
+        lineId: "line_002",
+        sku: "ARC-VN-102-GRY-M",
+        name: "Merino Transit Vest",
+        quantity: 18,
+        unitPrice: 189.5,
+        lineTotal: 3411,
+        backordered: true,
+        expectedRestock: "2026-11-18",
+        variant: { color: "Graphite", size: "M" },
+        attributes: ["merino-wool", "layering"],
+      },
+      {
+        lineId: "line_003",
+        sku: "OPS-PK-220-OLV",
+        name: "Mobile Packing Kit",
+        quantity: 15,
+        unitPrice: 100.1,
+        lineTotal: 1501.5,
+        backordered: false,
+        variant: { color: "Olive", size: null },
+        attributes: [],
+      },
+    ],
+    fulfillment: {
+      status: "in_progress",
+      packages: [
+        {
+          trackingNumber: "1Z84X20E0391457721",
+          carrier: "UPS",
+          shippedAt: "2026-11-10T18:05:00Z",
+          deliveredAt: null,
+          lineIds: ["line_001", "line_003"],
+          weightKg: 42.75,
+        },
+        {
+          trackingNumber: null,
+          carrier: "DHL Express",
+          shippedAt: null,
+          deliveredAt: null,
+          lineIds: ["line_002"],
+          weightKg: 16.2,
+        },
+      ],
+    },
+    approvals: {
+      required: true,
+      approved: true,
+      approvedBy: "alex.morgan@example.com",
+      approvedAt: "2026-11-09T16:48:12Z",
+    },
+    tags: ["key-account", "cold-weather", "q4-restock"],
+    auditTrail: [
+      { at: "2026-11-09T15:12:04Z", action: "created", actor: "maya.chen@example.com" },
+      { at: "2026-11-09T16:48:12Z", action: "approved", actor: "alex.morgan@example.com" },
+      { at: "2026-11-10T18:05:00Z", action: "partially_shipped", actor: "system", automated: true },
+    ],
+  },
+  pagination: { page: 1, pageSize: 50, totalRecords: 1, nextCursor: null },
+};
+
+export const sampleGridIngestIds = [
+  "8f902b10-294a-48ac-b021-9981240a1b2c",
+  "a4c76c19-28bf-4cdd-9a38-11f68ac69a54",
+  "3b9d5402-8df2-4a5d-b013-6c7f47e285f0",
+] as const;
+
+export const sampleGridAddresses = [
+  {
+    id: "addr-us-01",
+    type: "Warehouse",
+    nickname: "Austin Distribution Center",
+    isPrimary: true,
+    recipient: "Sofia Bennett",
+    streetAddress: "410 Congress Avenue",
+    streetAddress2: "Floor 12",
+    city: "Austin",
+    state: "TX",
+    postalCode: "78701",
+    country: "United States",
+    email: "sofia.bennett@example.com",
+    phone: "+1 512 555 0194",
+    color: "#0f766e",
+    variant: "solid",
+  },
+  {
+    id: "addr-gb-02",
+    type: "Returns",
+    nickname: "London Returns Hub",
+    recipient: "Oliver Grant",
+    streetAddress: "18 Finsbury Square",
+    city: "London",
+    postalCode: "EC2A 1AH",
+    country: "United Kingdom",
+    email: "oliver.grant@example.co.uk",
+    phone: "+44 20 7946 0958",
+    color: "#7c3aed",
+    variant: "outlined",
+  },
+] as const;
+
+export const sampleGridUser = {
+  id: "usr_1042",
+  firstName: "Sofia",
+  lastName: "Bennett",
+  email: "sofia.bennett@example.com",
+  phone: "+1 512 555 0194",
+  countryCode: "US",
+  profilePicture: "/avatars/sofia-bennett.svg",
+  addresses: [
+    {
+      id: "addr-work-austin",
+      type: "Work",
+      nickname: "Austin office",
+      recipient: "Sofia Bennett",
+      streetAddress: "410 Congress Avenue",
+      streetAddress2: "Floor 12",
+      city: "Austin",
+      state: "TX",
+      postalCode: "78701",
+      country: "United States",
+      color: "#0f766e",
+    },
+    {
+      id: "addr-home-london",
+      type: "Home",
+      nickname: "London home",
+      recipient: "Sofia Bennett",
+      streetAddress: "18 Finsbury Square",
+      city: "London",
+      postalCode: "EC2A 1AH",
+      country: "United Kingdom",
+      color: "#7c3aed",
+      variant: "outlined",
+    },
+  ],
+} as const;
+
+export const sampleGridAudit = {
+  actor: {
+    name: "Sofia Bennett",
+    email: "sofia.bennett@example.com",
+  },
+  timestamp: "2026-10-20T10:59:00.000Z",
+} as const;
+
+export const sampleGridPackageDetails = {
+  title: "Heavy-Duty Insulated Shipper · PKG-2048",
+  type: "Fragile",
+  typeColor: "#e11d48",
+  typeVariant: "solid" as const,
+  images: [
+    { src: "/products/packing-kit.svg", alt: "Insulated shipping box" },
+  ],
+  dimensions: { length: 67, width: 19, height: 52, unit: "cm" },
+};
+
+export const sampleGridProductVariants = [
+  {
+    id: "variant-xl-olive",
+    label: "XL · Olive",
+    fallbackLabel: "O",
+    images: [{ src: "/products/field-jacket.svg", alt: "Olive jacket, front" }],
+  },
+  {
+    id: "variant-m-black",
+    label: "M · Black",
+    fallbackLabel: "B",
+    images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket, detail" }],
+  },
+  {
+    id: "variant-s-stone",
+    label: "S · Stone",
+    fallbackLabel: "S",
+    images: [{ src: "/products/outerwear-rack.jpg", alt: "Stone jacket, warehouse" }],
+  },
+];
+
+export const sampleGridProductDetails = {
+  productId: 2048,
+  title: "Thermal Shell Heavyweight Parka",
+  brand: "Arc-Ops Apparel",
+  categories: ["Apparel", "Outerwear", "Insulated Jackets"],
+  images: sampleGridProductVariants[0].images,
+  imageVariants: sampleGridProductVariants,
+};
+
+export const sampleGridProductItem = {
+  productId: 2048,
+  productVariantId: 9021,
+  sku: "ARC-TS-089-XL-OLV",
+  sizeLabel: "XL",
+  colorLabel: "Olive",
+  color: "#526348",
+  upc: "850041239817",
+  hsCode: "6201.40.90",
+  price: 245,
   currency: "USD",
-  lines: [
-    { sku: "ARC-TS-089-BLK", qty: 24, price: 245.0 },
-    { sku: "ARC-VN-102-GRY", qty: 8, price: 189.0 },
+  discount: 15,
+  isDiscountPercent: true,
+  length: 42,
+  breadth: 32,
+  height: 8,
+  weightKgs: 0.78,
+  condition: "NEW_WITH_TAGS",
+  itemAvailableFrom: "2026-11-17T15:30:00Z",
+  expiryDate: "2027-12-14",
+  images: sampleGridProductVariants[0].images,
+  pickupLocations: [
+    { pickupLocationId: 104, locationName: "Austin Distribution Center", availableStock: 42 },
+    { pickupLocationId: 208, locationName: "Denver Fulfillment Hub", availableStock: 18 },
+    { pickupLocationId: 315, locationName: "Toronto North Warehouse", availableStock: 7 },
   ],
 };
+
+export const sampleGridPurchaseOrder = {
+  purchaseOrderNumber: "210001",
+  vendor: "Northstar Retail Supply",
+  status: "Pending approval",
+  priority: "High",
+  expectedDelivery: "31 Oct 2026, 3:28 AM",
+};
+
+export const sampleGridShippingAddress = {
+  nameOnAddress: "Avery Chen",
+  emailOnAddress: "avery.chen@example.com",
+  phoneOnAddress: "+1 (415) 555-2671",
+  phoneCountryCode: "US",
+  streetAddress: "1 Microsoft Way",
+  streetAddress2: "Receiving Suite",
+  city: "Redmond",
+  state: "WA",
+  postalCode: "98052",
+  country: "United States",
+};
+
+export const sampleGridAssignedCreated = {
+  assignedTo: {
+    firstName: "Marketing Test Director",
+    lastName: "9405",
+    email: "nahushrai+lead_test1787693099405@gmail.com",
+  },
+  createdBy: {
+    firstName: "TestUser01",
+    lastName: "LastName01",
+    email: "nahushrai+testuser01@gmail.com",
+    createdAt: "2026-10-29T14:16:00Z",
+  },
+};
+
+export const sampleGridResources = [
+  { key: "products", kind: "products" as const, label: "Products", count: 3, color: "#2563eb", title: "View ordered products" },
+  { key: "shipments", kind: "shipments" as const, label: "Shipment plans", count: 1, color: "#0f766e", title: "View shipment plans" },
+  { key: "financials", kind: "financials" as const, label: "Financials", color: "#15803d", title: "View financials" },
+  { key: "payments", kind: "payments" as const, label: "Payments", count: 0, color: "#7c3aed", title: "View payments" },
+  { key: "pdf", kind: "pdf" as const, label: "PDF unavailable", color: "#64748b", title: "PDF is available after approval", disabled: true },
+  { key: "attachments", kind: "attachments" as const, label: "Attachments", count: 2, color: "#475569", title: "Download purchase order attachments" },
+];
+
+export const sampleGridCompany = {
+  company: "Juniper Works",
+  title: "Product Manager",
+  companySize: 42,
+  annualRevenue: 1450000,
+  logoUrl: "/clients/northstar.svg",
+};
+
+export const sampleGridMetrics = [
+  { label: "Open purchase orders", value: "28", icon: "↗", tone: "blue" },
+  { label: "Items awaiting receipt", value: "1,248", icon: "▦", tone: "green" },
+  { label: "On-time fulfillment", value: "96.4%", icon: "✓", tone: "teal" },
+  { label: "At-risk shipments", value: "7", icon: "!", tone: "amber" },
+] as const;
 
 

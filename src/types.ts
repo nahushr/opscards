@@ -122,6 +122,24 @@ export interface InventoryLocationCardData extends RegionFormat {
   status?: string | null;
 }
 
+export interface PackageLocationAddress {
+  id?: number | string;
+  type?: string;
+  nickname?: string;
+  primary?: boolean;
+  recipient?: string;
+  streetAddress?: string;
+  streetAddress2?: string;
+  streetAddress3?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  email?: string;
+  phone?: string;
+  phoneCountryCode?: string;
+}
+
 export interface PackageCardData extends RegionFormat {
   id?: string;
   name: string;
@@ -142,6 +160,30 @@ export interface PackageCardData extends RegionFormat {
   amountInMinorUnits?: boolean;
   minorUnits?: number;
   featured?: boolean;
+  notes?: string;
+
+  // Location & Address details
+  locationName?: string;
+  address?: string | PackageLocationAddress;
+  streetAddress?: string;
+  streetAddress2?: string;
+  streetAddress3?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  recipient?: string;
+  contactName?: string;
+  contactPhone?: string;
+  phone?: string;
+  contactPhoneHref?: string;
+  contactCountryCode?: string;
+  contactEmail?: string;
+  email?: string;
+
+  // Inventory totals at this location
+  totalProducts?: number;
+  totalPackages?: number;
 }
 
 export interface EventAttendee {
@@ -200,6 +242,7 @@ export interface SupportTicketCardData extends RegionFormat {
     email?: string;
     phone?: string;
     phoneCountryCode?: string;
+    avatarUrl?: string;
   };
   assignee?: string;
   category?: string;
