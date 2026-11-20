@@ -513,21 +513,29 @@ export default function VariantGridDetailsExample() {
         { sku: "ARC-TS-L-BRG", sizeLabel: "Large", colorLabel: "Burgundy", color: "#71384c", price: 289, discount: 12, isDiscountPercent: true, weightKgs: 0.88, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Italy", model: "ARC-TS-095", certificate: "RDS Certified", itemAvailableFrom: "2026-12-02T09:00:00Z", expiryDate: "2028-06-01", images: { main: "/products/outerwear-rack.jpg", front: "/products/quilted-jacket.jpg" }, locationCount: 4, firstStock: 59 },
         { sku: "ARC-TS-XL-SLT", sizeLabel: "Extra Large", colorLabel: "Slate Blue", color: "#66788e", price: 315, discount: 40, isDiscountPercent: false, weightKgs: 0.96, length: 46, breadth: 36, height: 9, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-096", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-12-06T09:00:00Z", expiryDate: "2028-07-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/outerwear-rack.jpg" }, locationCount: 8, firstStock: 101 },
       ];
-      const variants = variantSeeds.map(({ locationCount, firstStock, ...variant }, index) => ({
-        ...variant,
-        productId: 101,
-        productVariantId: 201 + index,
-        upc: String(850041239810 + index),
-        currency: "USD",
-        itemAvailableFromTimezone: "America/New_York",
-        pickupLocations: index === 0 ? locations50 : Array.from({ length: locationCount }, (_, locationIndex) => ({
-          pickupLocationId: 701 + locationIndex,
-          locationName: `${locationBases[(locationIndex + index) % locationBases.length]} · ${String(locationIndex + 1).padStart(2, "0")}`,
-          availableStock: locationIndex === 0 ? firstStock : 8 + ((locationIndex * 17 + index * 11) % 89),
-          packageQuantity: 1 + ((locationIndex * 5 + index) % 9),
-        })),
-        pickupLocationQuantities: { 701: firstStock },
-      }));
+      const variants = variantSeeds.map(({ locationCount, firstStock, ...variant }, index) => {
+        const pkgTypes = ["Single Unit", "6-Pack Box", "24-Pack Master Carton"];
+        const pkgQuantities = [1, 6, 24];
+        const pkgIdx = index % pkgTypes.length;
+        return {
+          ...variant,
+          productId: 101,
+          productVariantId: 201 + index,
+          upc: String(850041239810 + index),
+          packageType: pkgTypes[pkgIdx],
+          packageQuantity: pkgQuantities[pkgIdx],
+          packageUnit: pkgIdx === 0 ? "unit" : pkgIdx === 1 ? "box" : "carton",
+          currency: "USD",
+          itemAvailableFromTimezone: "America/New_York",
+          pickupLocations: index === 0 ? locations50 : Array.from({ length: locationCount }, (_, locationIndex) => ({
+            pickupLocationId: 701 + locationIndex,
+            locationName: `${locationBases[(locationIndex + index) % locationBases.length]} · ${String(locationIndex + 1).padStart(2, "0")}`,
+            availableStock: locationIndex === 0 ? firstStock : 8 + ((locationIndex * 17 + index * 11) % 89),
+            packageQuantity: 1 + ((locationIndex * 5 + index) % 9),
+          })),
+          pickupLocationQuantities: { 701: firstStock },
+        };
+      });
       return (
         <div style={{ width: "min(100%, 1240px)" }}>
           <ProductVariantGridDetails

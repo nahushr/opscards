@@ -25,6 +25,8 @@ export interface ProductVariantGridDetailsProps {
   quantityVisible?: boolean;
   quantityEditable?: boolean;
   columnVisibilityModel?: Record<string, boolean>;
+  /** Modal style when clicking variant thumbnails: "picker" (default dropdown selector) or "tabs" */
+  variantModalType?: "tabs" | "picker" | "auto";
   getQuantity?: (productId: number, productVariantId: number) => number | undefined;
   onQuantityChange?: (productId: number, productVariantId: number, quantity: number) => void;
   formatDate?: (value?: string, format?: string, timezone?: string) => string;
@@ -74,12 +76,31 @@ function buildImageVariants(variants: ProductVariantGridInfo[]): ProductGalleryV
             : (variant.images[0] as any)?.url || (variant.images[0] as any)?.src
           : undefined
       : undefined;
+    const packageType = (variant as any).packageType ?? (variant.packageQuantity && variant.packageQuantity > 1 ? `${variant.packageQuantity}-Pack` : "Single Unit");
+    const packageQuantity = variant.packageQuantity ?? 1;
+    const packageUnit = (variant as any).packageUnit ?? "unit";
+
     return {
       id: variant.productVariantId ?? index + 1,
+      sku: variant.sku,
+      upc: variant.upc,
       sizeLabel: size,
       colorLabel: color,
       color: variant.color,
       colorHex: variant.color,
+      packageType,
+      packageQuantity,
+      packageUnit,
+      price: variant.price,
+      currency: variant.currency,
+      discount: variant.discount,
+      isDiscountPercent: variant.isDiscountPercent,
+      condition: variant.condition,
+      weightKgs: variant.weightKgs,
+      dimensions: variant.length ? { length: variant.length, breadth: variant.breadth, height: variant.height, unit: "cm" } : undefined,
+      pickupLocations: variant.pickupLocations,
+      model: variant.model,
+      certificate: variant.certificate,
       previewUrl,
       label: [size, color].filter(Boolean).join(" · ") || `Variant ${index + 1}`,
       images: variant.images,
@@ -97,6 +118,7 @@ export const ProductVariantGridDetails = memo(({
   quantityVisible = false,
   quantityEditable = false,
   columnVisibilityModel = {},
+  variantModalType = "picker",
   getQuantity,
   onQuantityChange,
   formatDate = defaultFormatDate,
@@ -149,6 +171,7 @@ export const ProductVariantGridDetails = memo(({
                 quantityVisible={quantityVisible}
                 quantityEditable={quantityEditable}
                 quantity={currentQuantity}
+                variantModalType={variantModalType}
                 onQuantityChange={(_productId, changedVariantId, quantity) => handleQtyChange(changedVariantId, quantity)}
                 formatDate={formatDate}
                 getConditionColor={getConditionColor}

@@ -48,6 +48,9 @@ export interface GridProductItemData {
   breadth?: number;
   height?: number;
   weightKgs?: number;
+  packageType?: string;
+  packageQuantity?: number;
+  packageUnit?: string;
   itemAvailableFrom?: string;
   itemAvailableFromTimezone?: string;
   images?: ProductGalleryImageSource;
@@ -72,6 +75,7 @@ export interface GridProductItemCellProps {
   getConditionLabel?: (condition: string) => string;
   showConditionBadge?: boolean;
   skuPlacement?: "identity" | "before-upc";
+  variantModalType?: "tabs" | "picker" | "auto";
   className?: string;
   testId?: string;
 }
@@ -176,6 +180,7 @@ export function GridProductItemCell({
   getConditionLabel = defaultConditionLabel,
   showConditionBadge = false,
   skuPlacement = "identity",
+  variantModalType = "picker",
   className,
   testId = "grid-product-item-cell",
 }: Readonly<GridProductItemCellProps>): JSX.Element {
@@ -257,6 +262,7 @@ export function GridProductItemCell({
                 images={data.images}
                 imageVariants={imageVariants}
                 initialVariantId={variantId}
+                variantModalType={variantModalType}
                 productId={productId}
                 variantId={variantId}
                 variantLabel={variantLabel}

@@ -4,9 +4,11 @@ import {
   OpsModal,
   OpsConfirmDialog,
   OpsModalWithTabs,
+  OpsProductVariantModal,
   type OpsModalWithTabsTab,
+  type OpsProductVariantItem,
 } from "@simplishelf/opscards";
-import { sampleDialogConfig, sampleProductVariantTabs } from "./data";
+import { sampleDialogConfig, sampleProductVariantTabs, sampleLargeProductVariants } from "./data";
 
 export const dialogComponents: ComponentDoc[] = [
   {
@@ -224,6 +226,103 @@ export default function OpsModalWithTabsExample() {
             title="Product photos"
             subtitle="Quilted Arctic Parka · 4 Variants"
             tabs={sampleProductVariantTabs}
+          />
+        </div>
+      );
+    },
+  },
+  {
+    id: "ops-product-variant-modal",
+    name: "OpsProductVariantModal",
+    category: "Dialog",
+    description: "Scalable multi-attribute variant & packaging modal with dedicated searchable dropdowns for 50-100+ sizes, colors with swatches, and packaging types/quantities, quick SKU search, high-res photo stage, and inventory breakdown.",
+    tags: ["Modal", "Dialog", "Variants", "Packaging", "Colors", "Sizes", "Dropdown", "Scale 100+"],
+    props: [
+      { name: "open", type: "boolean", required: true, description: "Whether modal is visible." },
+      { name: "onClose", type: "() => void", required: true, description: "Dismiss callback for backdrop, escape, or close button." },
+      { name: "variants", type: "OpsProductVariantItem[]", required: true, description: "Full list of variants (supports 100+ items) with size, color, packageType, sku, price, stock, and photos." },
+      { name: "title / subtitle", type: "ReactNode", required: false, default: "'Product Variant & Packaging Inspector'", description: "Modal title headline and optional subtitle." },
+      { name: "selectedVariantId / onVariantChange", type: "string | number / (variant) => void", required: false, description: "Controlled active variant ID and change handler." },
+      { name: "initialVariantId", type: "string | number", required: false, description: "Pre-fills color, size, and packaging to match this variant on open." },
+      { name: "maxWidth / fullWidth", type: "OpsModalMaxWidth / boolean", required: false, default: "'lg' / true", description: "Modal container dimensions and responsiveness." },
+    ],
+    code: `import React, { useState } from "react";
+import { OpsProductVariantModal, type OpsProductVariantItem } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function OpsProductVariantModalExample() {
+  const [open, setOpen] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<OpsProductVariantItem | undefined>();
+
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>
+        Open Variant & Packaging Inspector (144 Combinations)
+      </button>
+
+      <OpsProductVariantModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Thermal Shell Heavyweight Parka"
+        variants={sampleLargeProductVariants}
+        initialVariantId="var-olv-m-1"
+        onVariantChange={(variant) => {
+          setSelectedVariant(variant);
+          console.log("Selected variant:", variant.sku);
+        }}
+      />
+    </div>
+  );
+}`,
+    render: function RenderOpsProductVariantModal() {
+      const [open, setOpen] = useState(false);
+      const [activeVariant, setActiveVariant] = useState<OpsProductVariantItem | undefined>();
+
+      return (
+        <div style={{ padding: "16px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+            <button
+              type="button"
+              className="sandbox-btn"
+              style={{
+                padding: "9px 18px",
+                cursor: "pointer",
+                backgroundColor: "#087d70",
+                color: "#ffffff",
+                border: "none",
+                borderRadius: "8px",
+                fontWeight: 600,
+                fontSize: "14px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                boxShadow: "0 2px 4px rgba(8, 125, 112, 0.2)",
+              }}
+              onClick={() => setOpen(true)}
+              data-test-id="launch-product-variant-modal-btn"
+            >
+              <span>Launch Variant & Packaging Inspector</span>
+              <span style={{ backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 7px", borderRadius: "10px", fontSize: "12px" }}>
+                144 SKUs
+              </span>
+            </button>
+            {activeVariant && (
+              <span style={{ fontSize: "13px", color: "#475569" }}>
+                Active selection: <strong>{activeVariant.sku}</strong> ({activeVariant.colorLabel} · {activeVariant.sizeLabel} · {activeVariant.packageType})
+              </span>
+            )}
+          </div>
+          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748b" }}>
+            Accommodates 50–100+ sizes, colors, and package quantities with searchable dropdowns, color swatches, quick SKU search, and high-res photo gallery without horizontal tab clutter.
+          </p>
+          <OpsProductVariantModal
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Thermal Shell Heavyweight Parka"
+            subtitle="Variant & Packaging Photo Inspector · 144 Combinations"
+            variants={sampleLargeProductVariants}
+            initialVariantId="var-olv-m-1"
+            onVariantChange={(variant) => setActiveVariant(variant)}
           />
         </div>
       );

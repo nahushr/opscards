@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { ProductImage } from "../../types";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
+import { OpsProductVariantModal } from "../Dialog/OpsProductVariantModal";
 import { AppAvatar, AppBox, AppChip } from "../Primitives";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable } from "../Primitives/inputs";
@@ -23,10 +24,28 @@ export interface ProductGalleryVariantSource {
   colorLabel?: string;
   color?: string;
   colorHex?: string;
+  packageType?: string;
+  packageQuantity?: number;
+  packageUnit?: string;
+  sku?: string;
+  upc?: string;
+  price?: number;
+  currency?: string;
+  discount?: number;
+  isDiscountPercent?: boolean;
+  condition?: string;
+  availableStock?: number;
+  pickupLocations?: any[];
+  weightKgs?: number;
+  dimensions?: { length?: number; breadth?: number; height?: number; unit?: string };
+  model?: string;
+  countryOfManufacture?: string;
+  certificate?: string;
   previewUrl?: string;
   image?: string;
   images?: ProductGalleryImageSource;
   fallbackLabel?: string;
+  [key: string]: any;
 }
 
 export interface ProductImageGalleryProps {
@@ -35,6 +54,8 @@ export interface ProductImageGalleryProps {
   imageVariants?: readonly ProductGalleryVariantSource[];
   /** Opens the modal on this variant; defaults to the first variant. */
   initialVariantId?: string | number;
+  /** Modal presentation style: "tabs" for horizontal tabs, "picker" for searchable dropdowns, or "auto" */
+  variantModalType?: "tabs" | "picker" | "auto";
   productId?: number;
   variantId?: number;
   variantLabel?: string;
@@ -124,6 +145,7 @@ export const ProductImageGallery = ({
   images,
   imageVariants,
   initialVariantId,
+  variantModalType = "auto",
   productId,
   variantId,
   variantLabel,
@@ -224,7 +246,28 @@ export const ProductImageGallery = ({
     );
   }
 
-  const modal = (
+  const isPickerModal =
+    variantModalType === "picker" ||
+    (variantModalType !== "tabs" &&
+      imageVariants &&
+      imageVariants.length > 0 &&
+      (imageVariants.length > 6 || imageVariants.some((v) => v.packageType || (v.packageQuantity && v.packageQuantity > 1))));
+
+  const modal = isPickerModal && imageVariants && imageVariants.length > 0 ? (
+    <OpsProductVariantModal
+      open={modalOpen}
+      onClose={() => setModalOpen(false)}
+      maxWidth="lg"
+      fullWidth
+      dataTestId={`product-view-image-gallery-${galleryId}`}
+      title={title ?? "Product photos"}
+      closeButtonLabel={`Close ${productLabel} image gallery`}
+      variants={imageVariants}
+      selectedVariantId={activeVariant?.id}
+      onVariantChange={(variant) => selectVariant(String(variant.id))}
+      productLabel={productLabel}
+    />
+  ) : (
     <OpsModalWithTabs
       open={modalOpen}
       onClose={() => setModalOpen(false)}

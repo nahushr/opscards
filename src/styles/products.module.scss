@@ -489,6 +489,213 @@
   }
 }
 
+/* ==========================================================================
+   OpsProductVariantModal - Multi-Attribute Variant & Packaging Photo Inspector
+   ========================================================================== */
+.ops-modal__body.ops-product-variant-modal-dialog-content {
+  padding: 0 !important;
+}
+
+.ops-product-variant-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  color: var(--app-text-primary, #192b33);
+}
+
+.ops-product-variant-modal__control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--app-surface-muted, #f8faf8);
+  border-bottom: 1px solid var(--app-divider, #e2e8e3);
+}
+
+.ops-product-variant-modal__selector-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 1 1 auto;
+}
+
+.ops-product-variant-modal__dropdown-anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.ops-product-variant-modal__dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.84375rem;
+  font-weight: 500;
+  color: var(--app-text-primary, #192b33);
+  background: #ffffff;
+  border: 1px solid var(--app-divider, #d1d5db);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 120ms ease;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--app-primary, #087d70);
+    background: #fdfdfd;
+  }
+
+  &[aria-expanded="true"] {
+    border-color: var(--app-primary, #087d70);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary, #087d70) 20%, transparent);
+  }
+}
+
+.ops-product-variant-modal__dropdown-label {
+  font-size: 0.75rem;
+  color: var(--app-text-secondary, #657368);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.ops-product-variant-modal__dropdown-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.ops-product-variant-modal__dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  min-width: 14rem;
+  max-width: 22rem;
+  background: #ffffff;
+  border: 1px solid var(--app-divider, #e2e8e3);
+  border-radius: 0.625rem;
+  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  overflow: hidden;
+  animation: ops-dropdown-fade 120ms ease;
+}
+
+.ops-product-variant-modal__search-box {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--app-divider, #e2e8e3);
+  background: #f9fafb;
+}
+
+.ops-product-variant-modal__search-input {
+  width: 100%;
+  padding: 0.4rem 0.625rem;
+  font-size: 0.8125rem;
+  border: 1px solid var(--app-divider, #d1d5db);
+  border-radius: 0.375rem;
+  outline: none;
+  background: #ffffff;
+
+  &:focus {
+    border-color: var(--app-primary, #087d70);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary, #087d70) 20%, transparent);
+  }
+}
+
+.ops-product-variant-modal__options-list {
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: 0.25rem 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ops-product-variant-modal__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.84375rem;
+  color: var(--app-text-primary, #192b33);
+  cursor: pointer;
+  transition: background 100ms ease;
+
+  &:hover {
+    background: #f3f4f6;
+  }
+
+  &--selected {
+    background: color-mix(in srgb, var(--app-primary, #087d70) 10%, #ffffff);
+    font-weight: 600;
+    color: var(--app-primary, #087d70);
+  }
+}
+
+.ops-product-variant-modal__quick-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1.5rem 0.25rem;
+  background: #ffffff;
+  overflow-x: auto;
+}
+
+.ops-product-variant-modal__swatch-btn {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #d1d5db;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  flex-shrink: 0;
+
+  &:hover {
+    transform: scale(1.15);
+  }
+
+  &--active {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--app-primary, #087d70);
+  }
+}
+
+.ops-product-variant-modal__status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 1.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid var(--app-divider, #e2e8e3);
+}
+
+.ops-product-variant-modal__specs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  margin: 0.5rem 1.5rem 1rem;
+  background: var(--app-surface-muted, #f8faf8);
+  border: 1px solid var(--app-divider, #e2e8e3);
+  border-radius: 0.75rem;
+}
+
+@keyframes ops-dropdown-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .product-details-expanded {
   container-name: product-details;
   container-type: inline-size;
