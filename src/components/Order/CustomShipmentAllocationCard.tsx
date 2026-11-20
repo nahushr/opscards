@@ -49,6 +49,10 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   products: CustomAllocationProduct[];
   packageOptions: CustomAllocationPackageOption[];
   currency?: string;
+  couriers?: Record<number, C[]> | C[];
+  initialCouriers?: Record<number, C[]> | C[];
+  initialLocationQuantities?: Record<number, number>;
+  initialPackageAllocations?: Record<string, PackageAllocationState>;
   onGetCarriers?: (request: CustomShipmentAllocationRequest) => Promise<C[]>;
   onSelectCourier?: (courier: C, request: CustomShipmentAllocationRequest) => void;
   initialPickupLocationId?: number;
@@ -75,6 +79,10 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
   products = [],
   packageOptions = [],
   currency = "USD",
+  couriers,
+  initialCouriers,
+  initialLocationQuantities,
+  initialPackageAllocations,
   onGetCarriers,
   onSelectCourier,
   initialPickupLocationId,
@@ -87,6 +95,11 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
   });
   const [productSearchQuery, setProductSearchQuery] = useState<string>("");
   const [isProductPickerOpen, setIsProductPickerOpen] = useState<boolean>(false);
+
+  // Active Selected Product
+  const selectedProduct = useMemo(() => {
+    return products.find(p => p.product.productId === selectedProductId) ?? products[0];
+  }, [products, selectedProductId]);
 
   // Step 2: Selected Pickup Location IDs (multi-select on-demand, no pre-selecting all 500 locations)
   const [selectedLocationIds, setSelectedLocationIds] = useState<number[]>(() => {
@@ -103,22 +116,27 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
 
   // Per-location allocated product quantity: locationId -> quantity
   const [locationQuantities, setLocationQuantities] = useState<Record<number, number>>(() => {
+    if (initialLocationQuantities) return { ...initialLocationQuantities };
     const initial: Record<number, number> = {};
+    const defaultQty = selectedProduct?.allocatedQuantity ?? 1;
     for (const loc of pickupLocations) {
-      initial[loc.pickupLocationId] = 5;
+      const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId];
+      initial[loc.pickupLocationId] = stock != null ? Math.max(1, Math.min(defaultQty, stock)) : defaultQty;
     }
     return initial;
   });
 
   // Per-location & per-box allocation: `${locationId}:${packageId}` -> { enabled, boxCount, unitsPerBox }
   const [packageAllocations, setPackageAllocations] = useState<Record<string, PackageAllocationState>>(() => {
+    if (initialPackageAllocations) return { ...initialPackageAllocations };
     const initial: Record<string, PackageAllocationState> = {};
+    const defaultQty = selectedProduct?.allocatedQuantity ?? 1;
     for (const loc of pickupLocations) {
       const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === loc.pickupLocationId);
       locPackages.forEach((pkg, index) => {
         const key = `${loc.pickupLocationId}:${pkg.packageInfo.packageId}`;
         if (index === 0) {
-          initial[key] = { enabled: true, boxCount: 1, unitsPerBox: 5 };
+          initial[key] = { enabled: true, boxCount: 1, unitsPerBox: defaultQty };
         } else {
           initial[key] = { enabled: false, boxCount: 1, unitsPerBox: 1 };
         }
@@ -127,17 +145,62 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     return initial;
   });
 
-  // Per-location carrier states
-  const [locationCouriers, setLocationCouriers] = useState<Record<number, C[]>>({});
-  const [locationSelectedCourier, setLocationSelectedCourier] = useState<Record<number, C | undefined>>({});
+  // Per-location carrier states (can be seeded from props)
+  const [locationCouriers, setLocationCouriers] = useState<Record<number, C[]>>(() => {
+    const source = couriers ?? initialCouriers;
+    if (source) {
+      if (Array.isArray(source)) {
+        const init: Record<number, C[]> = {};
+        for (const loc of pickupLocations) {
+          init[loc.pickupLocationId] = source;
+        }
+        return init;
+      }
+      return { ...source };
+    }
+    return {};
+  });
+
+  const [locationSelectedCourier, setLocationSelectedCourier] = useState<Record<number, C | undefined>>(() => {
+    const source = couriers ?? initialCouriers;
+    const initial: Record<number, C | undefined> = {};
+    if (source) {
+      for (const loc of pickupLocations) {
+        const list = Array.isArray(source) ? source : source[loc.pickupLocationId];
+        if (list && list.length > 0) {
+          initial[loc.pickupLocationId] = list[0];
+        }
+      }
+    }
+    return initial;
+  });
+
   const [locationLoading, setLocationLoading] = useState<Record<number, boolean>>({});
   const [locationError, setLocationError] = useState<Record<number, string | undefined>>({});
-  const [locationHasRequestedRates, setLocationHasRequestedRates] = useState<Record<number, boolean>>({});
+  const [locationHasRequestedRates, setLocationHasRequestedRates] = useState<Record<number, boolean>>(() => {
+    const source = couriers ?? initialCouriers;
+    const initial: Record<number, boolean> = {};
+    if (source) {
+      for (const loc of pickupLocations) {
+        initial[loc.pickupLocationId] = true;
+      }
+    }
+    return initial;
+  });
 
-  // Active Selected Product
-  const selectedProduct = useMemo(() => {
-    return products.find(p => p.product.productId === selectedProductId) ?? products[0];
-  }, [products, selectedProductId]);
+  const effectiveCouriers = useMemo(() => {
+    if (couriers) {
+      if (Array.isArray(couriers)) {
+        const map: Record<number, C[]> = {};
+        for (const loc of pickupLocations) {
+          map[loc.pickupLocationId] = couriers;
+        }
+        return map;
+      }
+      return couriers;
+    }
+    return locationCouriers;
+  }, [couriers, locationCouriers, pickupLocations]);
 
   // Filtered Products for 10-100+ product scalability
   const filteredProducts = useMemo(() => {
@@ -158,14 +221,14 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     if (selectedProduct.pickupLocationQuantities) {
       return Object.values(selectedProduct.pickupLocationQuantities).reduce((a, b) => a + b, 0);
     }
-    return pickupLocations.reduce((sum, loc) => sum + (loc.availableStock ?? 25), 0);
+    return pickupLocations.reduce((sum, loc) => sum + (loc.availableStock ?? 0), 0);
   }, [selectedProduct, pickupLocations]);
 
   // Filtered Locations for 500 locations scalability
   const filteredLocations = useMemo(() => {
     const q = locationSearchQuery.trim().toLowerCase();
     return pickupLocations.filter(loc => {
-      const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? 25;
+      const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
       if (locationStockOnly && stock <= 0) return false;
 
       if (!q) return true;
@@ -191,7 +254,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
         return current.filter(id => id !== locationId);
       }
       const loc = pickupLocations.find(l => l.pickupLocationId === locationId);
-      const stock = loc?.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? 25;
+      const stock = loc?.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? (selectedProduct?.availableStock ?? 0);
       if (stock <= 0) return current;
       return [...current, locationId];
     });
@@ -232,7 +295,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
     setPackageAllocations(current => {
       const existing = current[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
       const nextEnabled = !existing.enabled;
-      const currentLocQty = locationQuantities[locationId] ?? 5;
+      const currentLocQty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
       return {
         ...current,
         [key]: {
@@ -277,7 +340,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
 
   const handleGetCarriers = async (location: CustomAllocationPickupLocation): Promise<void> => {
     const locationId = location.pickupLocationId;
-    const qty = locationQuantities[locationId] ?? 1;
+    const qty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
     const locPackageOptions = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
 
     const selectedPackages = locPackageOptions
@@ -294,7 +357,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
       })
       .filter((item): item is NonNullable<typeof item> => item != null);
 
-    const unitWeight = selectedProduct?.unitWeightKgs ?? 0.5;
+    const unitWeight = selectedProduct?.unitWeightKgs ?? 0;
     const productsWeight = qty * unitWeight;
     const packagingWeight = selectedPackages.reduce(
       (sum, p) => sum + p.quantityUsed * Math.max(0, p.packageOption.tareWeightKgs),
@@ -456,7 +519,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                 const variantLabel = prod.variant?.sizeLabel ?? "";
                 const sku = prod.product.sku ?? prod.variant?.sku ?? "";
                 const imageUrl = prod.product.mainImageUrl;
-                const stock = prod.availableStock ?? 40;
+                const stock = prod.availableStock ?? (prod.pickupLocationQuantities ? Object.values(prod.pickupLocationQuantities).reduce((a, b) => a + b, 0) : 0);
 
                 return (
                   <div
@@ -539,7 +602,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
             <span className="ops-custom-allocation__chips-label">Configured hubs:</span>
             <div className="ops-custom-allocation__selected-chips">
               {selectedLocations.map(loc => {
-                const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? 25;
+                const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
                 return (
                   <span key={loc.pickupLocationId} className="ops-custom-allocation__location-chip">
                     <span className="ops-custom-allocation__chip-pin" aria-hidden="true">📍</span>
@@ -611,7 +674,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                 location.address?.postalCode,
                 location.address?.country,
               ].filter(Boolean).join(", ");
-              const stock = location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[location.pickupLocationId] ?? 25;
+              const stock = location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[location.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
               const hasStock = stock > 0;
 
               return (
@@ -717,8 +780,8 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
           <div className="ops-custom-allocation__shipments-list">
             {selectedLocations.map((location, locIndex) => {
               const locationId = location.pickupLocationId;
-              const qty = locationQuantities[locationId] ?? 1;
-              const maxStock = location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? 99;
+              const qty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
+              const maxStock = Math.max(1, location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? (selectedProduct?.availableStock ?? (selectedProduct?.allocatedQuantity ?? 1)));
               const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
 
               // Gather active packages
@@ -739,7 +802,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
               const totalPackedUnits = activePackages.reduce((sum, p) => sum + p.totalPacked, 0);
               const totalBoxesCount = activePackages.reduce((sum, p) => sum + p.boxCount, 0);
 
-              const unitWeight = selectedProduct?.unitWeightKgs ?? 0.5;
+              const unitWeight = selectedProduct?.unitWeightKgs ?? 0;
               const productsWeight = qty * unitWeight;
               const packagingWeight = activePackages.reduce(
                 (sum, p) => sum + p.boxCount * Math.max(0, p.packageOption.tareWeightKgs),
@@ -747,7 +810,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
               );
               const totalWeightKgs = Math.round((productsWeight + packagingWeight) * 1000) / 1000;
 
-              const couriers = locationCouriers[locationId] ?? [];
+              const couriers = effectiveCouriers[locationId] ?? locationCouriers[locationId] ?? [];
               const selectedCourier = locationSelectedCourier[locationId];
               const loading = locationLoading[locationId] ?? false;
               const error = locationError[locationId];
@@ -929,7 +992,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                                         <input
                                           type="number"
                                           min={1}
-                                          max={option.availableQuantity ?? 99}
+                                          max={option.availableQuantity ?? 9999}
                                           value={alloc.boxCount}
                                           className="ops-custom-allocation__mini-input"
                                           aria-label={`Number of ${option.packageInfo.packageName} boxes`}
@@ -938,7 +1001,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                                         <OpsPressable
                                           type="button"
                                           className="ops-custom-allocation__mini-btn"
-                                          disabled={alloc.boxCount >= (option.availableQuantity ?? 99)}
+                                          disabled={option.availableQuantity != null && alloc.boxCount >= option.availableQuantity}
                                           onClick={() => updateBoxCount(locationId, packageId, alloc.boxCount + 1)}
                                           aria-label="Increase box count"
                                         >+</OpsPressable>

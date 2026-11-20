@@ -99,10 +99,51 @@ function CustomShipmentAllocationCardPreview(): JSX.Element {
         onGetCarriers={async request => {
           const weight = request.totalWeightKgs;
           return [
-            { courierCompanyId: 1, providerRateId: "fedex-ground", courierName: "FedEx Ground", courierType: "Ground", rate: Number((8.5 + weight * 1.75).toFixed(2)), estimatedDeliveryDays: "2–3" },
-            { courierCompanyId: 2, providerRateId: "ups-3day", courierName: "UPS 3 Day Select", courierType: "Express", rate: Number((11 + weight * 2.1).toFixed(2)), estimatedDeliveryDays: "1–2" },
-            { courierCompanyId: 3, providerRateId: "dhl-ecommerce", courierName: "DHL eCommerce", courierType: "Economy", rate: Number((6 + weight * 1.35).toFixed(2)), estimatedDeliveryDays: "4–6" },
-            { courierCompanyId: 4, providerRateId: "usps-priority", courierName: "USPS Priority Mail", courierType: "Priority", rate: Number((9.2 + weight * 1.5).toFixed(2)), estimatedDeliveryDays: "2–4" },
+            {
+              courierCompanyId: 1,
+              providerRateId: "fedex-freight",
+              courierName: "FedEx Freight Priority",
+              courierType: "Freight",
+              providerImage: "/carriers/fedex.svg",
+              rate: Number((180 + weight * 2.5).toFixed(2)),
+              estimatedDeliveryDays: "2–3",
+              edd: "2026-11-14T12:00:00",
+              rating: 4.9,
+              deliveryPerformance: 98.4,
+              cutoffTime: "17:00 EST",
+              podAvailable: "Digital signature on delivery",
+              realtimeTracking: "Live GPS updates enabled",
+            },
+            {
+              courierCompanyId: 2,
+              providerRateId: "ups-ground-freight",
+              courierName: "UPS Ground Freight",
+              courierType: "Ground",
+              providerImage: "/carriers/ups.svg",
+              rate: Number((195 + weight * 2.8).toFixed(2)),
+              estimatedDeliveryDays: "3–4",
+              edd: "2026-11-15T12:00:00",
+              rating: 4.8,
+              deliveryPerformance: 97.2,
+              cutoffTime: "16:30 EST",
+              podAvailable: "Photo proof on delivery",
+              realtimeTracking: "Milestone & checkpoint tracking",
+            },
+            {
+              courierCompanyId: 3,
+              providerRateId: "dhl-express-freight",
+              courierName: "DHL Express Freight",
+              courierType: "Express",
+              providerImage: "/carriers/dhl.svg",
+              rate: Number((220 + weight * 3.1).toFixed(2)),
+              estimatedDeliveryDays: "1–2",
+              edd: "2026-11-13T12:00:00",
+              rating: 4.95,
+              deliveryPerformance: 99.1,
+              cutoffTime: "18:00 EST",
+              podAvailable: "Direct courier handover",
+              realtimeTracking: "Realtime telematics & temperature monitoring",
+            },
           ];
         }}
         onSelectCourier={() => undefined}
@@ -328,33 +369,140 @@ export default function AvailableCouriersExample() {
     description: "Build a shipment from a pickup location and package plan, calculate its total weight, fetch carrier rates, and select a service.",
     tags: ["Fulfillment", "Custom Allocation", "Carrier Rates"],
     props: [
-      { name: "shipmentId", type: "string | number", required: true, description: "Shipment or order identifier passed back with the allocation request." },
-      { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Pickup locations available for this shipment." },
-      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Allocated products, their quantities, and per-unit weights in kilograms." },
-      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Package choices with package tare weight and optional available quantity." },
-      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: true, description: "Fetch rates using the selected origin, packages, product quantities, and computed gross shipment weight." },
-      { name: "onSelectCourier", type: "(courier, request) => void", required: true, description: "Persist the selected carrier together with the allocation used to request its rate." },
+      { name: "shipmentId", type: "string | number", required: false, default: "'ALLOC-01'", description: "Shipment or order identifier passed back with the allocation request." },
+      { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Array of fulfillment pickup origins with ID, nickname, full address, and available inventory." },
+      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Array of distributable products with title, images, SKU, variants, allocated quantities, unit weights, and stock." },
+      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Packaging boxes available with dimensions, packaging type, price per unit, tare weight, and stock." },
+      { name: "couriers / initialCouriers", type: "Record<number, FulfillmentCourier[]> | FulfillmentCourier[]", required: false, description: "Optional pre-loaded carrier quotes with pricing, transit dates, and courier metadata." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code (e.g. 'USD', 'CAD', 'EUR')." },
+      { name: "initialSelectedLocationIds", type: "number[]", required: false, description: "Array of location IDs to initially select and generate shipments for." },
+      { name: "initialSelectedProductId", type: "number", required: false, description: "Product ID to initially select for allocation." },
+      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Dynamic callback to calculate carrier rates and metadata for each generated shipment origin." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Callback invoked when a carrier option is selected for a shipment origin." },
     ],
-    code: `import React from "react";
+    code: `import React, { useState } from "react";
 import {
   CustomShipmentAllocationCard,
   type CustomAllocationPickupLocation,
   type CustomAllocationProduct,
   type CustomAllocationPackageOption,
+  type FulfillmentCourier,
 } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
+// 1. Pickup fulfillment origins with real-time inventory and full addresses
 const pickupLocations: CustomAllocationPickupLocation[] = [
-  { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub", address: { city: "Joliet", state: "IL", country: "US" } },
+  {
+    pickupLocationId: 701,
+    addressNickName: "Chicago Fulfillment Hub #4",
+    availableStock: 25,
+    address: {
+      streetAddress: "3500 Logistics Way, Bay 14",
+      city: "Joliet",
+      state: "IL",
+      postalCode: "60431",
+      country: "US",
+    },
+  },
+  {
+    pickupLocationId: 702,
+    addressNickName: "Toronto Crossdock #2",
+    availableStock: 18,
+    address: {
+      streetAddress: "66 Carrier Loop, Dock 8",
+      city: "Mississauga",
+      state: "ON",
+      postalCode: "L5B 1M5",
+      country: "Canada",
+    },
+  },
+  {
+    pickupLocationId: 703,
+    addressNickName: "Austin Distribution Center",
+    availableStock: 32,
+    address: {
+      streetAddress: "1200 Supply Chain Pkwy",
+      city: "Austin",
+      state: "TX",
+      postalCode: "78701",
+      country: "US",
+    },
+  },
 ];
+
+// 2. Distributable products with images, SKUs, variants, weights, and stock
 const products: CustomAllocationProduct[] = [
-  { product: { productId: 101, title: "Thermal Shell Parka" }, allocatedQuantity: 24, unitWeightKgs: 0.62 },
+  {
+    product: {
+      productId: 101,
+      title: "Thermal Shell Heavyweight Parka",
+      mainImageUrl: "/products/quilted-jacket.jpg",
+      sku: "ARC-TS-089",
+    },
+    variant: {
+      productVariantId: 202,
+      sizeLabel: "XL / Midnight Black",
+      sku: "ARC-TS-089-XL-BLK",
+    },
+    allocatedQuantity: 14,
+    unitWeightKgs: 0.62,
+    availableStock: 140,
+    pickupLocationQuantities: { 701: 25, 702: 18, 703: 32 },
+  },
+  {
+    product: {
+      productId: 102,
+      title: "Insulated alpine gloves",
+      mainImageUrl: "/products/outerwear-rack.jpg",
+      sku: "ARC-IG-032",
+    },
+    variant: {
+      productVariantId: 203,
+      sizeLabel: "Large / Black",
+      sku: "ARC-IG-032-L-BLK",
+    },
+    allocatedQuantity: 10,
+    unitWeightKgs: 0.18,
+    availableStock: 95,
+    pickupLocationQuantities: { 701: 30, 702: 25, 703: 40 },
+  },
 ];
+
+// 3. Packaging carton options with dimensions, pricing, tare weights, and stock
 const packageOptions: CustomAllocationPackageOption[] = [
-  { packageInfo: { packageId: 34, packageName: "Insulated carton", packageType: "Fragile" }, tareWeightKgs: 0.45 },
+  {
+    packageInfo: {
+      packageId: 34,
+      packageName: "Insulated shipping carton",
+      packageType: "Fragile",
+      pricePerUnit: 9.25,
+      length: 60,
+      breadth: 40,
+      height: 35,
+      maxWeight: 10,
+    },
+    tareWeightKgs: 0.45,
+    availableQuantity: 10,
+  },
+  {
+    packageInfo: {
+      packageId: 35,
+      packageName: "Reinforced apparel carton",
+      packageType: "Double-wall carton",
+      pricePerUnit: 6.50,
+      length: 50,
+      breadth: 40,
+      height: 32,
+      maxWeight: 8,
+    },
+    tareWeightKgs: 0.32,
+    availableQuantity: 20,
+  },
 ];
 
 export default function CustomAllocationExample() {
+  const [selectedAllocations, setSelectedAllocations] = useState<Record<string, unknown>>({});
+
   return (
     <CustomShipmentAllocationCard
       shipmentId="SO-701"
@@ -362,13 +510,23 @@ export default function CustomAllocationExample() {
       products={products}
       packageOptions={packageOptions}
       currency="USD"
-      onGetCarriers={async request => shippingApi.getRates({
-        pickupLocationId: request.pickupLocation.pickupLocationId,
-        packages: request.packages,
-        products: request.products,
-        weightKgs: request.totalWeightKgs,
-      })}
-      onSelectCourier={(courier, request) => saveShipmentAllocation({ courier, request })}
+      initialSelectedLocationIds={[701]}
+      onGetCarriers={async (request) => {
+        // Fetch dynamic carrier rates with full courier metadata from your shipping API
+        const rates: FulfillmentCourier[] = await shippingApi.calculateRates({
+          originHubId: request.pickupLocation.pickupLocationId,
+          totalWeightKgs: request.totalWeightKgs,
+          packages: request.packages,
+          products: request.products,
+        });
+        return rates;
+      }}
+      onSelectCourier={(courier, request) => {
+        setSelectedAllocations(prev => ({
+          ...prev,
+          [request.shipmentId]: { courier, request },
+        }));
+      }}
     />
   );
 }`,
