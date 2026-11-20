@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   PickupLocationCard,
-  PickupLocationProductCard,
-  ShipmentHeader,
   ShipmentPackagesList,
 } from "@simplishelf/opscards";
 import { samplePickupLocation } from "./data";
@@ -50,114 +48,6 @@ export default function PickupLocationCardExample() {
         />
       </div>
     ),
-  },
-  {
-    id: "pickup-location-product-card",
-    name: "PickupLocationProductCard",
-    category: "Shipping",
-    description: "Depot stock card linking a specific warehouse or pickup point to real-time available inventory counts.",
-    tags: ["Depot Stock", "Cross-Docking"],
-    props: [
-      { name: "product", type: "any", required: true, description: "Product record with local depot inventory count." },
-      { name: "locationName", type: "string", required: false, description: "Depot name label." },
-    ],
-    code: `import React from "react";
-import { PickupLocationProductCard } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const product = {
-  id: 101,
-  title: "Thermal Shell Heavyweight Parka",
-  sku: "ARC-TS-089-BLK",
-  stockAtLocation: 42,
-  price: 245.0,
-  currency: "USD",
-};
-
-export default function PickupLocationProductCardExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <PickupLocationProductCard
-        product={product}
-        locationName="Chicago Central Hub"
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <PickupLocationProductCard
-          product={{
-            id: 101,
-            title: "Thermal Shell Heavyweight Parka",
-            sku: "ARC-TS-089-BLK",
-            stockAtLocation: 42,
-            price: 245.0,
-            currency: "USD",
-          }}
-          locationName="Chicago Central Hub"
-        />
-      </div>
-    ),
-  },
-  {
-    id: "shipment-header",
-    name: "ShipmentHeader",
-    category: "Shipping",
-    description: "Shipment banner card presenting dispatch origin, target arrival dates, status badges, and courier summary.",
-    tags: ["Dispatch", "Header", "Shipment Status"],
-    props: [
-      { name: "shipment", type: "any", required: true, description: "Shipment record with carrier, tracking, and routes." },
-      { name: "isExpanded", type: "boolean", required: false, default: "false", description: "Accordion open state." },
-      { name: "onToggle", type: "() => void", required: false, description: "Toggle expand callback." },
-    ],
-    code: `import React, { useState } from "react";
-import { ShipmentHeader } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function ShipmentHeaderExample() {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <div style={{ maxWidth: 540 }}>
-      <ShipmentHeader
-        shipment={{
-          id: "SHIP-01",
-          carrierName: "FedEx Freight Priority",
-          trackingNumber: "FX-9918230912",
-          status: "In Transit",
-          origin: "Chicago Depot #2",
-          destination: "Toronto Logistics Terminal",
-          rate: 260.0,
-          currency: "USD",
-        } as any}
-        isExpanded={expanded}
-        onToggle={() => setExpanded(!expanded)}
-      />
-    </div>
-  );
-}`,
-    render: function RenderShipmentHeader() {
-      const [expanded, setExpanded] = useState(false);
-      return (
-        <div style={{ maxWidth: 540 }}>
-          <ShipmentHeader
-            shipment={{
-              id: "SHIP-01",
-              carrierName: "FedEx Freight Priority",
-              trackingNumber: "FX-9918230912",
-              status: "In Transit",
-              origin: "Chicago Depot #2",
-              destination: "Toronto Logistics Terminal",
-              rate: 260.0,
-              currency: "USD",
-            } as any}
-            isExpanded={expanded}
-            onToggle={() => setExpanded(!expanded)}
-          />
-        </div>
-      );
-    },
   },
   {
     id: "shipment-packages-list",

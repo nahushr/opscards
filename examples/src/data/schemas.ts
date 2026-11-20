@@ -458,48 +458,6 @@ export interface StorefrontSavedPaymentMethodCardData {
     ],
   },
 
-  PickupLocationProductCard: {
-    name: "PickupLocationProductData",
-    description: "Product inventory availability breakdown for local store pickup.",
-    typescriptInterface: `export interface PickupLocationProductData {
-  id: number | string;
-  locationName: string;
-  availableQuantity: number;
-  reservedQuantity?: number;
-  leadTimeDays?: number;
-}`,
-    fields: [
-      { name: "id", type: "number | string", required: true, description: "Location product relation ID." },
-      { name: "locationName", type: "string", required: true, description: "Store name." },
-      { name: "availableQuantity", type: "number", required: true, description: "Units in local stock." },
-      { name: "reservedQuantity", type: "number", required: false, default: "0", description: "Units reserved by other orders." },
-      { name: "leadTimeDays", type: "number", required: false, default: "0", description: "Days needed for transfer if out of stock." },
-    ],
-  },
-
-  ShipmentHeader: {
-    name: "ShipmentHeaderData",
-    description: "Top-level dispatch banner card showing carrier tracking number, courier service, and delivery ETA.",
-    typescriptInterface: `export interface ShipmentHeaderData {
-  id: string;
-  shipmentNumber: string;
-  carrier: string;
-  trackingNumber: string;
-  status: string;
-  dispatchDate?: string;
-  estimatedDelivery?: string;
-}`,
-    fields: [
-      { name: "id", type: "string", required: true, description: "Shipment ID." },
-      { name: "shipmentNumber", type: "string", required: true, description: "Shipment reference code." },
-      { name: "carrier", type: "string", required: true, description: "Logistics courier partner." },
-      { name: "trackingNumber", type: "string", required: true, description: "Consignment tracking number." },
-      { name: "status", type: "string", required: true, description: "Shipment status." },
-      { name: "dispatchDate", type: "string", required: false, description: "Date of dispatch." },
-      { name: "estimatedDelivery", type: "string", required: false, description: "Estimated delivery ETA." },
-    ],
-  },
-
   ShipmentPackagesList: {
     name: "ShipmentPackagesData",
     description: "Container list card itemizing boxes, parcels, weights, and items in a delivery shipment.",

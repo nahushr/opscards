@@ -8,8 +8,94 @@ import {
   Straighten as DimensionsIcon,
 } from "../Primitives";
 import { ProductImageGallery } from "../Product/ProductImageGallery";
-import type { OptimizationShipment } from "./ShipmentHeader";
 import { formatOpsCurrency } from "../../utils/formatters";
+
+export interface CourierOption {
+  courierCompanyId: number;
+  courierName: string;
+  rate: number;
+  courierType?: string;
+  minWeight?: number;
+  deliveryPerformance?: number;
+  pickupPerformance?: number;
+  rtoPerformance?: number;
+  estimatedDeliveryDays?: string;
+  etd?: string;
+  insuranceCovered?: boolean;
+  courierMetadata?: string;
+}
+
+export interface OptimizationShipmentProduct {
+  productId?: number;
+  quantity?: number;
+  allocatedQuantity?: number;
+  totalWeight?: number;
+  weightKgs?: number;
+  product?: {
+    productId?: number;
+    title?: string;
+    weightKgs?: number;
+    currency?: string;
+    images?: Array<{ url: string; label?: string }>;
+    primaryImage?: string;
+  };
+}
+
+export interface OptimizationShipmentPackage {
+  packageId?: number;
+  quantityUsed?: number;
+  totalUnits?: number;
+  costPerUnit?: number;
+  totalCost?: number;
+  packageName?: string;
+  packageType?: string;
+  length?: number;
+  breadth?: number;
+  height?: number;
+  maxWeight?: number;
+  packageInfo?: {
+    packageId?: number;
+    packageName?: string;
+    packageType?: string;
+    length?: number;
+    breadth?: number;
+    height?: number;
+    maxWeight?: number;
+    pricePerUnit?: number;
+  };
+  productDetails?: Array<{
+    productId?: number;
+    quantity?: number;
+  }>;
+}
+
+export interface OptimizationShipment {
+  pickupLocationId?: number;
+  pickupLocation?: {
+    pickupLocationId?: number;
+    addressNickName?: string;
+    address?: {
+      streetAddress?: string;
+      city?: string;
+      state?: string;
+      postalCode?: string;
+      country?: string;
+    };
+  };
+  products?: OptimizationShipmentProduct[];
+  packagesUsed?: OptimizationShipmentPackage[];
+  availableCouriers?: CourierOption[];
+  totalWeightKgs?: number;
+  totalQuantity?: number;
+  packagingCost?: number;
+  shippingCost?: number;
+  totalCost?: number;
+  expectedDeliveryDate?: string;
+  selectedCourierMetadata?: string;
+  insurancePurchased?: boolean;
+  insuranceFee?: number;
+  insuranceCurrency?: string;
+}
 
 export interface ShipmentPackagesListProps {
   shipment: OptimizationShipment;
