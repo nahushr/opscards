@@ -773,6 +773,17 @@
     background: #eff8f3;
     border-color: #08776a;
   }
+
+  &.is-disabled {
+    cursor: not-allowed;
+    background: #fafcfb;
+    opacity: 0.65;
+
+    &:hover {
+      background: #fafcfb;
+      border-color: #e7ede9;
+    }
+  }
 }
 
 .ops-custom-allocation__location-row-left {

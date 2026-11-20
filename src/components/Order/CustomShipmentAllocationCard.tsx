@@ -190,6 +190,9 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
       if (current.includes(locationId)) {
         return current.filter(id => id !== locationId);
       }
+      const loc = pickupLocations.find(l => l.pickupLocationId === locationId);
+      const stock = loc?.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? 25;
+      if (stock <= 0) return current;
       return [...current, locationId];
     });
   };
@@ -614,13 +617,16 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
               return (
                 <div
                   key={location.pickupLocationId}
-                  className={`ops-custom-allocation__location-directory-row${isChecked ? " is-checked" : ""}`}
-                  onClick={() => toggleLocation(location.pickupLocationId)}
+                  className={`ops-custom-allocation__location-directory-row${isChecked ? " is-checked" : ""}${!hasStock ? " is-disabled" : ""}`}
+                  onClick={() => {
+                    if (hasStock) toggleLocation(location.pickupLocationId);
+                  }}
                   role="checkbox"
                   aria-checked={isChecked}
-                  tabIndex={0}
+                  aria-disabled={!hasStock}
+                  tabIndex={hasStock ? 0 : -1}
                   onKeyDown={e => {
-                    if (e.key === " " || e.key === "Enter") {
+                    if (hasStock && (e.key === " " || e.key === "Enter")) {
                       e.preventDefault();
                       toggleLocation(location.pickupLocationId);
                     }
@@ -629,13 +635,16 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                   <div className="ops-custom-allocation__location-row-left">
                     <AppCheckbox
                       checked={isChecked}
-                      onChange={() => toggleLocation(location.pickupLocationId)}
+                      disabled={!hasStock}
+                      onChange={() => {
+                        if (hasStock) toggleLocation(location.pickupLocationId);
+                      }}
                       inputProps={{ "aria-label": `Select ${location.addressNickName}` }}
                     />
                     <span className="ops-custom-allocation__location-row-icon" aria-hidden="true">📍</span>
                     <div className="ops-custom-allocation__location-row-text">
                       <div className="ops-custom-allocation__location-row-title">
-                        <OpsText kind="body" component="strong" sx={{ fontWeight: 650, color: "#193442" }}>
+                        <OpsText kind="body" component="strong" sx={{ fontWeight: 650, color: hasStock ? "#193442" : "#879890" }}>
                           {location.addressNickName || `Pickup location ${location.pickupLocationId}`}
                         </OpsText>
                         <span className="ops-custom-allocation__location-id-badge">ID: {location.pickupLocationId}</span>
@@ -652,16 +661,18 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
                     <span className={`ops-custom-allocation__stock-badge${hasStock ? " has-stock" : " no-stock"}`}>
                       {hasStock ? `${stock} in stock` : "Out of stock"}
                     </span>
-                    <OpsPressable
-                      type="button"
-                      className={`ops-custom-allocation__hub-action-btn${isChecked ? " is-added" : ""}`}
-                      onClick={e => {
-                        e.stopPropagation();
-                        toggleLocation(location.pickupLocationId);
-                      }}
-                    >
-                      {isChecked ? "✓ Added" : "+ Add"}
-                    </OpsPressable>
+                    {hasStock && (
+                      <OpsPressable
+                        type="button"
+                        className={`ops-custom-allocation__hub-action-btn${isChecked ? " is-added" : ""}`}
+                        onClick={e => {
+                          e.stopPropagation();
+                          toggleLocation(location.pickupLocationId);
+                        }}
+                      >
+                        {isChecked ? "✓ Added" : "+ Add"}
+                      </OpsPressable>
+                    )}
                   </div>
                 </div>
               );

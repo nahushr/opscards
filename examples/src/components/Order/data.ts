@@ -461,8 +461,8 @@ export const sample500PickupLocations: CustomAllocationPickupLocation[] = Array.
   const seed = REGION_SEEDS[index % REGION_SEEDS.length]!;
   const hubNumber = Math.floor(index / REGION_SEEDS.length) + 1;
   const locationId = 701 + index;
-  const isOutOfStock = index % 37 === 0; // occasional zero stock to demonstrate filter
-  const stock = isOutOfStock ? 0 : 15 + ((index * 7) % 55);
+  const isOutOfStock = index > 0 && index % 6 === 0; // occasional zero stock to demonstrate filter
+  const stock = isOutOfStock ? 0 : 20 + ((index * 7) % 55);
 
   return {
     pickupLocationId: locationId,
