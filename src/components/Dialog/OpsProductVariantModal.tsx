@@ -3,7 +3,6 @@ import { OpsModal, type OpsModalMaxWidth, type OpsModalCloseReason } from "./Ops
 import { AppBox, AppAvatar } from "../Primitives";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsText } from "../Primitives/typography";
-import { formatOpsCurrency } from "../../utils/formatters";
 
 export interface OpsProductVariantImage {
   key?: string;
@@ -534,24 +533,6 @@ export function OpsProductVariantModal({
     setActiveImageIndex(nextIdx);
   };
 
-  // Pricing calculations
-  const rawPrice = currentVariant?.price ?? 0;
-  const currency = currentVariant?.currency ?? "USD";
-  const discount = currentVariant?.discount ?? 0;
-  const isDiscountPercent = currentVariant?.isDiscountPercent ?? false;
-
-  const finalPrice = discount > 0
-    ? isDiscountPercent
-      ? rawPrice * (1 - discount / 100)
-      : Math.max(0, rawPrice - discount)
-    : rawPrice;
-
-  // Inventory calculations
-  const totalStock = currentVariant?.availableStock ??
-    (currentVariant?.pickupLocations
-      ? currentVariant.pickupLocations.reduce((sum, loc) => sum + (loc.availableStock ?? loc.stock ?? 0), 0)
-      : undefined);
-
   return (
     <OpsModal
       open={open}
@@ -667,126 +648,9 @@ export function OpsProductVariantModal({
           </div>
         </div>
 
-        {/* Quick Color Swatches Strip (Clickable circles) */}
-        {availableColors.length > 1 && (
-          <div className="ops-product-variant-modal__quick-swatches" aria-label="Quick color selection">
-            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "#6b7280", marginRight: "0.25rem" }}>
-              Quick Swatches:
-            </span>
-            {availableColors.slice(0, 16).map((c) => {
-              const isActive = c.label === currentColor;
-              return (
-                <button
-                  key={c.label}
-                  type="button"
-                  title={`${c.label} (${c.count} items)`}
-                  className={`ops-product-variant-modal__swatch-btn ${isActive ? "ops-product-variant-modal__swatch-btn--active" : ""}`}
-                  style={{ backgroundColor: c.hex || "#94a3b8" }}
-                  onClick={() => handleColorChange(c.label)}
-                  data-test-id={`${dataTestId}-swatch-${c.label}`}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        {/* Status & Live Spec Banner */}
-        <div className="ops-product-variant-modal__status-banner">
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.625rem" }}>
-            {currentVariant?.sku && (
-              <span
-                style={{
-                  fontFamily: "monospace",
-                  fontWeight: 700,
-                  fontSize: "0.875rem",
-                  color: "#087d70",
-                  backgroundColor: "#eef6ef",
-                  padding: "3px 8px",
-                  borderRadius: "6px",
-                  border: "1px solid #dfe9df",
-                }}
-                data-test-id={`${dataTestId}-sku-badge`}
-              >
-                SKU: {currentVariant.sku}
-              </span>
-            )}
-            <span style={{ fontWeight: 700, fontSize: "1rem", color: "#1e293b" }}>
-              {formatOpsCurrency(finalPrice, { currency })}
-            </span>
-            {discount > 0 && (
-              <>
-                <span style={{ textDecoration: "line-through", color: "#94a3b8", fontSize: "0.875rem" }}>
-                  {formatOpsCurrency(rawPrice, { currency })}
-                </span>
-                <span
-                  style={{
-                    fontSize: "0.75rem",
-                    fontWeight: 600,
-                    color: "#dc2626",
-                    backgroundColor: "#fee2e2",
-                    padding: "2px 6px",
-                    borderRadius: "4px",
-                  }}
-                >
-                  {isDiscountPercent ? `${discount}% off` : `Save ${formatOpsCurrency(discount, { currency })}`}
-                </span>
-              </>
-            )}
-            {currentVariant?.condition && (
-              <span
-                style={{
-                  fontSize: "0.6875rem",
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  color: currentVariant.condition.toLowerCase().includes("new") ? "#047857" : "#b45309",
-                  backgroundColor: currentVariant.condition.toLowerCase().includes("new") ? "#d1fae5" : "#fef3c7",
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                }}
-              >
-                {currentVariant.condition.replace(/_/g, " ")}
-              </span>
-            )}
-          </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.625rem" }}>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.375rem",
-                fontSize: "0.8125rem",
-                fontWeight: 600,
-                color: (totalStock ?? 1) > 0 ? "#15803d" : "#b91c1c",
-              }}
-            >
-              <span
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "50%",
-                  backgroundColor: (totalStock ?? 1) > 0 ? "#22c55e" : "#ef4444",
-                }}
-              />
-              {totalStock !== undefined ? `${totalStock} in stock` : "Stock tracking active"}
-            </span>
-            <span
-              style={{
-                fontSize: "0.8125rem",
-                color: "#64748b",
-                padding: "2px 8px",
-                background: "#f1f5f9",
-                borderRadius: "4px",
-              }}
-            >
-              📦 {currentPackage}
-            </span>
-          </div>
-        </div>
-
         {/* Media Stage & Filmstrip */}
         {currentImage ? (
-          <div style={{ padding: "0 0 0.5rem" }}>
+          <div style={{ padding: "0.75rem 0 1.25rem" }}>
             <AppBox className="product-details-gallery__modal-stage">
               <AppButton
                 variant="outlined"
@@ -802,7 +666,7 @@ export function OpsProductVariantModal({
               <AppBox
                 component="img"
                 src={currentImage.url}
-                alt={`${productLabel} ${currentImage.label}`}
+                alt={`${productLabel} photo ${currentImageIdx + 1}`}
                 className="product-details-gallery__modal-image"
               />
               <AppButton
@@ -819,17 +683,18 @@ export function OpsProductVariantModal({
             </AppBox>
 
             <AppBox className="product-details-gallery__modal-meta" aria-live="polite">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
-                {currentImage.label}
-              </OpsText>
-              <OpsText kind="inherit" component="span">
+              <OpsText
+                kind="inherit"
+                component="span"
+                sx={{ marginLeft: "auto", fontSize: "0.875rem", color: "var(--app-text-secondary)" }}
+              >
                 {currentImageIdx + 1} of {galleryImages.length}
               </OpsText>
             </AppBox>
 
             {galleryImages.length > 1 && (
               <AppBox
-                className="product-details-gallery__modal-thumbnails"
+                className="product-details-gallery__modal-thumbnails product-details-gallery__modal-thumbnails--no-labels"
                 role="group"
                 aria-label="Choose image"
               >
@@ -838,9 +703,9 @@ export function OpsProductVariantModal({
                     key={image.key}
                     component="button"
                     type="button"
-                    className={`product-details-gallery__modal-thumbnail ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
+                    className={`product-details-gallery__modal-thumbnail product-details-gallery__modal-thumbnail--compact ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
                     data-test-id={`${dataTestId}-thumbnail-${image.key}`}
-                    aria-label={`Show ${image.label} image`}
+                    aria-label={`Show image ${index + 1}`}
                     aria-pressed={index === currentImageIdx}
                     onClick={() => setActiveImageIndex(index)}
                   >
@@ -850,9 +715,8 @@ export function OpsProductVariantModal({
                       alt=""
                       className="product-details-gallery__modal-thumbnail-image"
                     >
-                      {image.label.slice(0, 1)}
+                      {index + 1}
                     </AppAvatar>
-                    <OpsText kind="inherit" component="span">{image.label}</OpsText>
                   </AppBox>
                 ))}
               </AppBox>
@@ -863,87 +727,6 @@ export function OpsProductVariantModal({
             No photography provided for variant {currentVariant?.sku || currentVariant?.id}
           </div>
         )}
-
-        {/* Detailed Variant Specs & Location Breakdown Grid */}
-        <div className="ops-product-variant-modal__specs-grid">
-          <div>
-            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
-              Identification
-            </div>
-            <div style={{ fontSize: "0.8125rem", color: "#1e293b", marginTop: "2px" }}>
-              <strong>SKU:</strong> {currentVariant?.sku || "—"}
-            </div>
-            {currentVariant?.upc && (
-              <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-                <strong>UPC:</strong> {currentVariant.upc}
-              </div>
-            )}
-            {currentVariant?.model && (
-              <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-                <strong>Model:</strong> {currentVariant.model}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
-              Packaging & Logistics
-            </div>
-            <div style={{ fontSize: "0.8125rem", color: "#1e293b", marginTop: "2px" }}>
-              <strong>Package Type:</strong> {currentPackage}
-            </div>
-            <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-              <strong>Units/Pack:</strong> {currentVariant?.packageQuantity ?? 1}
-            </div>
-            {currentVariant?.weightKgs != null && (
-              <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-                <strong>Weight:</strong> {currentVariant.weightKgs} kg
-              </div>
-            )}
-            {currentVariant?.dimensions && (
-              <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-                <strong>Dimensions:</strong> {currentVariant.dimensions.length} × {currentVariant.dimensions.breadth} × {currentVariant.dimensions.height} {currentVariant.dimensions.unit || "cm"}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
-              Variant Attributes
-            </div>
-            <div style={{ fontSize: "0.8125rem", color: "#1e293b", marginTop: "2px" }}>
-              <strong>Color:</strong> {currentColor}
-            </div>
-            <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-              <strong>Size:</strong> {currentSize}
-            </div>
-            {currentVariant?.certificate && (
-              <div style={{ fontSize: "0.8125rem", color: "#1e293b" }}>
-                <strong>Certification:</strong> {currentVariant.certificate}
-              </div>
-            )}
-          </div>
-
-          {currentVariant?.pickupLocations && currentVariant.pickupLocations.length > 0 && (
-            <div>
-              <div style={{ fontSize: "0.6875rem", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
-                Hub Stock ({currentVariant.pickupLocations.length} Locations)
-              </div>
-              <div style={{ maxHeight: "4.5rem", overflowY: "auto", marginTop: "2px", fontSize: "0.75rem" }}>
-                {currentVariant.pickupLocations.slice(0, 4).map((loc, idx) => (
-                  <div key={loc.pickupLocationId ?? idx} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                    <span style={{ color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {loc.locationName || loc.name || `Hub #${loc.pickupLocationId}`}
-                    </span>
-                    <strong style={{ color: "#1e293b" }}>
-                      {loc.availableStock ?? loc.stock ?? 0}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
       </div>
     </OpsModal>
   );
