@@ -35,6 +35,8 @@ export interface ProductCardVariantData extends RegionFormat {
   sizeLabel?: string;
   colorLabel?: string;
   color?: string;
+  packLabel?: string;
+  pack?: number | string;
   sku?: string;
   imageUrl?: string;
   images?: ProductImage[];
@@ -76,6 +78,7 @@ export interface ProductCardData extends RegionFormat {
   amountInMinorUnits?: boolean;
   minorUnits?: number;
   badge?: string;
+  packGroupLabel?: string;
   specs?: Record<string, string | number>;
   variants?: ProductCardVariantData[];
 }

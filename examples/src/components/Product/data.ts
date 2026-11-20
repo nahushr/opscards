@@ -67,18 +67,82 @@ export const sampleProductData: ProductCardData = {
   amountInMinorUnits: false,
   minorUnits: 2,
   badge: "High Velocity Stock",
-  discountPercent: 15,
   specs: {
     Fabric: "3-Layer GORE-TEX Pro",
     Insulation: "850 Fill Power Down",
     Weight: "780 g",
     Rating: "-25°C Cold Rating",
   },
-  variants: createApparelVariants("ARC-TS-089", (colorIndex) =>
-    colorIndex % 2 === 0 ? "/products/quilted-jacket.jpg" : "/products/outerwear-rack.jpg", 245),
+  variants: [
+    // Midnight Black (available in S, M, L, XL with dynamic pricing and discounts)
+    { id: "blk-s", color: "#17191b", colorLabel: "Black", sizeLabel: "S", sku: "ARC-TS-089-S-BLK", imageUrl: "/products/quilted-jacket.jpg", price: 235, compareAtPrice: 289, discountPercent: 19, itemsAvailable: 8 },
+    { id: "blk-m", color: "#17191b", colorLabel: "Black", sizeLabel: "M", sku: "ARC-TS-089-M-BLK", imageUrl: "/products/quilted-jacket.jpg", price: 245, compareAtPrice: 289, discountPercent: 15, itemsAvailable: 12 },
+    { id: "blk-l", color: "#17191b", colorLabel: "Black", sizeLabel: "L", sku: "ARC-TS-089-L-BLK", imageUrl: "/products/quilted-jacket.jpg", price: 259, compareAtPrice: 299, discountPercent: 13, itemsAvailable: 7 },
+    { id: "blk-xl", color: "#17191b", colorLabel: "Black", sizeLabel: "XL", sku: "ARC-TS-089-XL-BLK", imageUrl: "/products/quilted-jacket.jpg", price: 275, compareAtPrice: 320, discountPercent: 14, itemsAvailable: 5 },
+
+    // Olive (only M and L; S and XL not produced -> cancel sign when Olive selected!)
+    { id: "olv-m", color: "#65745b", colorLabel: "Olive", sizeLabel: "M", sku: "ARC-TS-089-M-OLV", imageUrl: "/products/outerwear-rack.jpg", price: 239, compareAtPrice: 289, discountPercent: 17, itemsAvailable: 9 },
+    { id: "olv-l", color: "#65745b", colorLabel: "Olive", sizeLabel: "L", sku: "ARC-TS-089-L-OLV", imageUrl: "/products/outerwear-rack.jpg", price: 255, compareAtPrice: 299, discountPercent: 15, itemsAvailable: 6 },
+
+    // Sand (S is available, M is OUT OF STOCK with cancel sign, L and XL not produced)
+    { id: "snd-s", color: "#c4ad8a", colorLabel: "Sand", sizeLabel: "S", sku: "ARC-TS-089-S-SND", imageUrl: "/products/outerwear-rack.jpg", price: 229, compareAtPrice: 289, discountPercent: 21, itemsAvailable: 4 },
+    { id: "snd-m", color: "#c4ad8a", colorLabel: "Sand", sizeLabel: "M", sku: "ARC-TS-089-M-SND", imageUrl: "/products/outerwear-rack.jpg", price: 239, compareAtPrice: 289, discountPercent: 17, itemsAvailable: 0, available: false, unavailableLabel: "Out of stock" },
+
+    // Maroon (completely sold out -> color swatch blurred with cancel sign!)
+    { id: "mrn-m", color: "#6f1d2c", colorLabel: "Maroon", sizeLabel: "M", sku: "ARC-TS-089-M-MRN", imageUrl: "/products/quilted-jacket.jpg", price: 245, compareAtPrice: 289, discountPercent: 15, itemsAvailable: 0, available: false, unavailableLabel: "Season Ended" },
+  ],
+};
+
+export const sampleMultiPackProduct: ProductCardData = {
+  id: "PROD-104",
+  title: "Merino Wool Thermal Base Layer",
+  brand: "ARC-OPS BASICS",
+  category: "Performance Apparel",
+  condition: "Brand New · Factory Sealed",
+  imageUrl: "/products/quilted-jacket.jpg",
+  images: [
+    { src: "/products/quilted-jacket.jpg", alt: "Black crew base layer" },
+    { src: "/products/outerwear-rack.jpg", alt: "Multi-pack packaging view" },
+  ],
+  description: "Moisture-wicking, odor-resistant merino base layers available in single units and Amazon-style multi-packs with bulk volume savings.",
+  sku: "ARC-BASE-PACK",
+  price: 34.0,
+  compareAtPrice: 40.0,
+  currency: "USD",
+  currencyDisplay: "symbol",
+  locale: "en-US",
+  badge: "Multi-Pack Savings",
+  packGroupLabel: "Package Quantity",
+  specs: {
+    Material: "85% Merino Wool, 15% Nylon",
+    Weight: "190 gsm",
+    Origin: "Made in Portugal",
+  },
+  variants: [
+    // Black combinations: 1-Pack, 2-Pack, 5-Pack across S, M, L
+    { id: "blk-s-1", color: "#17191b", colorLabel: "Black", sizeLabel: "S", packLabel: "1-Pack", price: 34, compareAtPrice: 40, discountPercent: 15, itemsAvailable: 12, sku: "BASE-BLK-S-1PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-m-1", color: "#17191b", colorLabel: "Black", sizeLabel: "M", packLabel: "1-Pack", price: 34, compareAtPrice: 40, discountPercent: 15, itemsAvailable: 20, sku: "BASE-BLK-M-1PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-l-1", color: "#17191b", colorLabel: "Black", sizeLabel: "L", packLabel: "1-Pack", price: 36, compareAtPrice: 42, discountPercent: 14, itemsAvailable: 15, sku: "BASE-BLK-L-1PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-m-2", color: "#17191b", colorLabel: "Black", sizeLabel: "M", packLabel: "2-Pack", price: 58, compareAtPrice: 80, discountPercent: 28, itemsAvailable: 9, sku: "BASE-BLK-M-2PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-l-2", color: "#17191b", colorLabel: "Black", sizeLabel: "L", packLabel: "2-Pack", price: 62, compareAtPrice: 84, discountPercent: 26, itemsAvailable: 7, sku: "BASE-BLK-L-2PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-m-5", color: "#17191b", colorLabel: "Black", sizeLabel: "M", packLabel: "5-Pack", price: 129, compareAtPrice: 200, discountPercent: 36, itemsAvailable: 5, sku: "BASE-BLK-M-5PK", imageUrl: "/products/quilted-jacket.jpg" },
+    { id: "blk-l-5", color: "#17191b", colorLabel: "Black", sizeLabel: "L", packLabel: "5-Pack", price: 139, compareAtPrice: 210, discountPercent: 34, itemsAvailable: 4, sku: "BASE-BLK-L-5PK", imageUrl: "/products/quilted-jacket.jpg" },
+
+    // Heather Grey: S is 1-pack, M has 1-pack & 2-pack; L is SOLD OUT (cancel sign!)
+    { id: "gry-s-1", color: "#78716c", colorLabel: "Heather Grey", sizeLabel: "S", packLabel: "1-Pack", price: 34, compareAtPrice: 40, discountPercent: 15, itemsAvailable: 8, sku: "BASE-GRY-S-1PK", imageUrl: "/products/outerwear-rack.jpg" },
+    { id: "gry-m-1", color: "#78716c", colorLabel: "Heather Grey", sizeLabel: "M", packLabel: "1-Pack", price: 34, compareAtPrice: 40, discountPercent: 15, itemsAvailable: 14, sku: "BASE-GRY-M-1PK", imageUrl: "/products/outerwear-rack.jpg" },
+    { id: "gry-m-2", color: "#78716c", colorLabel: "Heather Grey", sizeLabel: "M", packLabel: "2-Pack", price: 58, compareAtPrice: 80, discountPercent: 28, itemsAvailable: 6, sku: "BASE-GRY-M-2PK", imageUrl: "/products/outerwear-rack.jpg" },
+    { id: "gry-l-1", color: "#78716c", colorLabel: "Heather Grey", sizeLabel: "L", packLabel: "1-Pack", price: 36, compareAtPrice: 42, discountPercent: 14, itemsAvailable: 0, available: false, unavailableLabel: "Sold Out", sku: "BASE-GRY-L-1PK", imageUrl: "/products/outerwear-rack.jpg" },
+
+    // Olive: Only M & L (NO S), only 1-Pack & 2-Pack (NO 5-Pack) -> S and 5-Pack show cancel signs!
+    { id: "olv-m-1", color: "#556b2f", colorLabel: "Olive", sizeLabel: "M", packLabel: "1-Pack", price: 36, compareAtPrice: 42, discountPercent: 14, itemsAvailable: 11, sku: "BASE-OLV-M-1PK", imageUrl: "/products/outerwear-rack.jpg" },
+    { id: "olv-l-1", color: "#556b2f", colorLabel: "Olive", sizeLabel: "L", packLabel: "1-Pack", price: 38, compareAtPrice: 44, discountPercent: 14, itemsAvailable: 8, sku: "BASE-OLV-L-1PK", imageUrl: "/products/outerwear-rack.jpg" },
+    { id: "olv-m-2", color: "#556b2f", colorLabel: "Olive", sizeLabel: "M", packLabel: "2-Pack", price: 64, compareAtPrice: 84, discountPercent: 24, itemsAvailable: 4, sku: "BASE-OLV-M-2PK", imageUrl: "/products/outerwear-rack.jpg" },
+  ],
 };
 
 export const sampleProductCards: ProductCardData[] = [
+  sampleMultiPackProduct,
   sampleProductData,
   {
     id: "PROD-102",
@@ -100,8 +164,13 @@ export const sampleProductCards: ProductCardData[] = [
       Weight: "620 g",
       Fit: "Relaxed",
     },
-    variants: createApparelVariants("NL-048", (colorIndex) =>
-      colorIndex % 2 === 0 ? "/products/field-jacket.svg" : "/products/outerwear-rack.jpg", 148),
+    variants: [
+      { id: "nl-olv-s", color: "#65745b", colorLabel: "Olive", sizeLabel: "S", sku: "NL-048-S-OLV", imageUrl: "/products/field-jacket.svg", price: 148, compareAtPrice: 179, discountPercent: 17, itemsAvailable: 14 },
+      { id: "nl-olv-m", color: "#65745b", colorLabel: "Olive", sizeLabel: "M", sku: "NL-048-M-OLV", imageUrl: "/products/field-jacket.svg", price: 148, compareAtPrice: 179, discountPercent: 17, itemsAvailable: 10 },
+      { id: "nl-olv-l", color: "#65745b", colorLabel: "Olive", sizeLabel: "L", sku: "NL-048-L-OLV", imageUrl: "/products/field-jacket.svg", price: 158, compareAtPrice: 189, discountPercent: 16, itemsAvailable: 0, available: false, unavailableLabel: "Out of stock" },
+      { id: "nl-snd-s", color: "#c4ad8a", colorLabel: "Sand", sizeLabel: "S", sku: "NL-048-S-SND", imageUrl: "/products/outerwear-rack.jpg", price: 142, compareAtPrice: 179, discountPercent: 21, itemsAvailable: 7 },
+      { id: "nl-snd-m", color: "#c4ad8a", colorLabel: "Sand", sizeLabel: "M", sku: "NL-048-M-SND", imageUrl: "/products/outerwear-rack.jpg", price: 142, compareAtPrice: 179, discountPercent: 21, itemsAvailable: 5 },
+    ],
   },
   {
     id: "PROD-103",

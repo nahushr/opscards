@@ -74,6 +74,9 @@ const isVariantAvailable = (variant: ProductCardVariantData): boolean => {
 const getVariantColorKey = (variant: ProductCardVariantData): string =>
   (variant.colorLabel ?? variant.color ?? "").trim().toLocaleLowerCase();
 
+const getVariantPackKey = (variant?: ProductCardVariantData): string =>
+  (variant?.packLabel ?? (variant?.pack != null ? String(variant.pack) : "")).trim();
+
 const getCartVariantKey = (data: ProductCardData, variant: ProductCardVariantData | undefined, index: number): string => {
   const productKey = data.id ?? data.sku ?? data.title;
   const variantKey = variant?.id != null
@@ -81,10 +84,18 @@ const getCartVariantKey = (data: ProductCardData, variant: ProductCardVariantDat
     : variant?.sku
       ? `sku:${variant.sku}`
       : variant
-        ? `combination:${getVariantColorKey(variant)}|${variant.sizeLabel ?? variant.label ?? index}`
+        ? `combination:${getVariantColorKey(variant)}|${variant.sizeLabel ?? variant.label ?? index}|${getVariantPackKey(variant)}`
         : "default";
   return `${productKey}::${variantKey}`;
 };
+
+function CancelSign() {
+  return (
+    <svg className="ops-product-card__cancel-icon" viewBox="0 0 24 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="2" y1="22" x2="22" y2="2" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function getSpecIcon(label: string): IconName {
   const normalized = label.toLowerCase();
@@ -250,22 +261,131 @@ function ProductCardItem({
   };
   const selectVariantIndex = (index: number) => {
     const nextVariant = variants[index];
-    if (!nextVariant || !isVariantAvailable(nextVariant)) return;
+    if (!nextVariant) return;
     setSelectedVariantIndex(index);
     onVariantChange?.(nextVariant, data);
   };
-  const chooseVariant = (
-    matchesOption: (variant: ProductCardVariantData) => boolean,
-    preferCurrentOption?: (variant: ProductCardVariantData) => boolean,
-  ) => {
-    const matchingVariants = variants
-      .map((variant, index) => ({ variant, index }))
-      .filter(({ variant }) => matchesOption(variant));
-    const nextVariant = matchingVariants.find(
-      ({ variant }) => isVariantAvailable(variant) && preferCurrentOption?.(variant),
-    ) ?? matchingVariants.find(({ variant }) => isVariantAvailable(variant)) ?? matchingVariants[0];
-    if (nextVariant) selectVariantIndex(nextVariant.index);
+  const selectedColorKey = getVariantColorKey(selectedVariant ?? {});
+  const selectedSize = selectedVariant?.sizeLabel?.trim();
+  const selectedPack = getVariantPackKey(selectedVariant);
+
+  const chooseColor = (colorKey: string) => {
+    const exact = variants.findIndex((v) =>
+      getVariantColorKey(v) === colorKey &&
+      (!selectedSize || v.sizeLabel?.trim() === selectedSize) &&
+      (!selectedPack || getVariantPackKey(v) === selectedPack)
+    );
+    if (exact >= 0) {
+      selectVariantIndex(exact);
+      return;
+    }
+    const matchSize = variants.findIndex((v) =>
+      getVariantColorKey(v) === colorKey &&
+      (!selectedSize || v.sizeLabel?.trim() === selectedSize) &&
+      isVariantAvailable(v)
+    );
+    if (matchSize >= 0) {
+      selectVariantIndex(matchSize);
+      return;
+    }
+    const matchPack = variants.findIndex((v) =>
+      getVariantColorKey(v) === colorKey &&
+      (!selectedPack || getVariantPackKey(v) === selectedPack) &&
+      isVariantAvailable(v)
+    );
+    if (matchPack >= 0) {
+      selectVariantIndex(matchPack);
+      return;
+    }
+    const anyAvailable = variants.findIndex((v) =>
+      getVariantColorKey(v) === colorKey && isVariantAvailable(v)
+    );
+    if (anyAvailable >= 0) {
+      selectVariantIndex(anyAvailable);
+      return;
+    }
+    const anyColor = variants.findIndex((v) => getVariantColorKey(v) === colorKey);
+    if (anyColor >= 0) selectVariantIndex(anyColor);
   };
+
+  const chooseSize = (size: string) => {
+    const exact = variants.findIndex((v) =>
+      (!selectedColorKey || getVariantColorKey(v) === selectedColorKey) &&
+      v.sizeLabel?.trim() === size &&
+      (!selectedPack || getVariantPackKey(v) === selectedPack)
+    );
+    if (exact >= 0) {
+      selectVariantIndex(exact);
+      return;
+    }
+    const matchColor = variants.findIndex((v) =>
+      (!selectedColorKey || getVariantColorKey(v) === selectedColorKey) &&
+      v.sizeLabel?.trim() === size &&
+      isVariantAvailable(v)
+    );
+    if (matchColor >= 0) {
+      selectVariantIndex(matchColor);
+      return;
+    }
+    const matchPack = variants.findIndex((v) =>
+      (!selectedPack || getVariantPackKey(v) === selectedPack) &&
+      v.sizeLabel?.trim() === size &&
+      isVariantAvailable(v)
+    );
+    if (matchPack >= 0) {
+      selectVariantIndex(matchPack);
+      return;
+    }
+    const anyAvailable = variants.findIndex((v) =>
+      v.sizeLabel?.trim() === size && isVariantAvailable(v)
+    );
+    if (anyAvailable >= 0) {
+      selectVariantIndex(anyAvailable);
+      return;
+    }
+    const anySize = variants.findIndex((v) => v.sizeLabel?.trim() === size);
+    if (anySize >= 0) selectVariantIndex(anySize);
+  };
+
+  const choosePack = (pack: string) => {
+    const exact = variants.findIndex((v) =>
+      (!selectedColorKey || getVariantColorKey(v) === selectedColorKey) &&
+      (!selectedSize || v.sizeLabel?.trim() === selectedSize) &&
+      getVariantPackKey(v) === pack
+    );
+    if (exact >= 0) {
+      selectVariantIndex(exact);
+      return;
+    }
+    const matchSize = variants.findIndex((v) =>
+      (!selectedSize || v.sizeLabel?.trim() === selectedSize) &&
+      getVariantPackKey(v) === pack &&
+      isVariantAvailable(v)
+    );
+    if (matchSize >= 0) {
+      selectVariantIndex(matchSize);
+      return;
+    }
+    const matchColor = variants.findIndex((v) =>
+      (!selectedColorKey || getVariantColorKey(v) === selectedColorKey) &&
+      getVariantPackKey(v) === pack &&
+      isVariantAvailable(v)
+    );
+    if (matchColor >= 0) {
+      selectVariantIndex(matchColor);
+      return;
+    }
+    const anyAvailable = variants.findIndex((v) =>
+      getVariantPackKey(v) === pack && isVariantAvailable(v)
+    );
+    if (anyAvailable >= 0) {
+      selectVariantIndex(anyAvailable);
+      return;
+    }
+    const anyPack = variants.findIndex((v) => getVariantPackKey(v) === pack);
+    if (anyPack >= 0) selectVariantIndex(anyPack);
+  };
+
   const updateCartQuantity = (nextQuantity: number) => {
     const itemsAvailable = getVariantItemsAvailable(selectedVariant);
     const requestedQuantity = Number.isFinite(nextQuantity) ? Math.floor(nextQuantity) : 0;
@@ -276,7 +396,7 @@ function ProductCardItem({
   const images = selectedVariant?.images?.length
     ? selectedVariant.images
     : selectedVariant?.imageUrl
-      ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? "Selected variant"}` }]
+      ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? selectedVariant.packLabel ?? "Selected variant"}` }]
       : data.images?.length
         ? data.images
         : data.imageUrl
@@ -303,7 +423,7 @@ function ProductCardItem({
   const computedDiscount = productPrice != null && compareAtPrice != null && compareAtPrice > productPrice
     ? Math.round(((compareAtPrice - productPrice) / compareAtPrice) * 100)
     : undefined;
-  const discountPercent = selectedVariant?.discountPercent ?? data.discountPercent ?? computedDiscount;
+  const discountPercent = selectedVariant?.discountPercent ?? computedDiscount ?? data.discountPercent;
   const discountLabel = discountPercent != null && discountPercent > 0
     ? `${Math.round(discountPercent)}% off`
     : undefined;
@@ -319,11 +439,17 @@ function ProductCardItem({
     if (size && !options.includes(size)) options.push(size);
     return options;
   }, []);
+  const packOptions = variants.reduce<string[]>((options, variant) => {
+    const pack = getVariantPackKey(variant);
+    if (pack && !options.includes(pack)) options.push(pack);
+    return options;
+  }, []);
   const showVariantPicker = variants.length > 0;
-  const showGenericVariantOptions = showVariantPicker && colorOptions.length === 0 && sizeOptions.length === 0;
+  const showGenericVariantOptions = showVariantPicker && colorOptions.length === 0 && sizeOptions.length === 0 && packOptions.length === 0;
   const selectedVariantLabel = selectedVariant?.label?.trim() || [
     selectedVariant?.colorLabel ?? selectedVariant?.color,
     selectedVariant?.sizeLabel,
+    selectedVariant?.packLabel,
   ].filter(Boolean).join(" / ") || selectedVariant?.sku || "";
   const selectedVariantAvailable = !selectedVariant || isVariantAvailable(selectedVariant);
   const selectedVariantItemsAvailable = selectedVariant?.available === false
@@ -372,34 +498,44 @@ function ProductCardItem({
           </OpsText>
         )}
         {showVariantPicker && (
-          <div className={`ops-product-card__variant-picker${colorOptions.length > 0 && sizeOptions.length > 0 ? " ops-product-card__variant-picker--has-color-and-size" : ""}`}>
+          <div className={`ops-product-card__variant-picker${(colorOptions.length > 0 ? 1 : 0) + (sizeOptions.length > 0 ? 1 : 0) + (packOptions.length > 0 ? 1 : 0) > 1 ? " ops-product-card__variant-picker--has-color-and-size" : ""}`}>
             {colorOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
                   <OpsText kind="inherit" component="span">Color</OpsText>
-                  {(selectedVariant?.colorLabel ?? selectedVariant?.color) && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariant.colorLabel ?? selectedVariant.color}</OpsText>}
+                  {(selectedVariant?.colorLabel ?? selectedVariant?.color) && (
+                    <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                      {selectedVariant.colorLabel ?? selectedVariant.color}
+                    </OpsText>
+                  )}
                 </div>
                 <div className="ops-product-card__color-options" role="group" aria-label={`Choose ${data.title} color`}>
                   {colorOptions.map((option) => {
-                    const isSelected = getVariantColorKey(selectedVariant ?? {}) === option.key;
-                    const isAvailable = variants.some((variant) => getVariantColorKey(variant) === option.key && isVariantAvailable(variant));
+                    const isSelected = selectedColorKey === option.key;
+                    const isAvailable = variants.some((variant) =>
+                      getVariantColorKey(variant) === option.key &&
+                      (!selectedSize || variant.sizeLabel?.trim() === selectedSize) &&
+                      (!selectedPack || getVariantPackKey(variant) === selectedPack) &&
+                      isVariantAvailable(variant)
+                    );
+                    const labelWithStatus = isAvailable
+                      ? `Select ${option.label} color for ${data.title}`
+                      : `${option.label} color (Out of stock for this selection)`;
                     return (
                       <OpsPressable
                         key={option.key}
                         type="button"
-                        className={`ops-product-card__color-option${isSelected ? " is-selected" : ""}`}
-                        aria-label={`Select ${option.label} color for ${data.title}`}
+                        className={`ops-product-card__color-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
+                        aria-label={labelWithStatus}
+                        title={!isAvailable ? `${option.label} (Out of stock)` : option.label}
                         aria-pressed={isSelected}
-                        disabled={!isAvailable}
                         onClick={(event) => {
                           event.stopPropagation();
-                          chooseVariant(
-                            (variant) => getVariantColorKey(variant) === option.key,
-                            (variant) => variant.sizeLabel === selectedVariant?.sizeLabel,
-                          );
+                          chooseColor(option.key);
                         }}
                       >
                         <span className="ops-product-card__color-swatch" style={{ backgroundColor: option.color ?? "#d5ddd5" }} aria-hidden="true" />
+                        {!isAvailable && <CancelSign />}
                       </OpsPressable>
                     );
                   })}
@@ -410,33 +546,82 @@ function ProductCardItem({
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
                   <OpsText kind="inherit" component="span">Size</OpsText>
-                  {selectedVariant?.sizeLabel && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariant.sizeLabel}</OpsText>}
+                  {selectedVariant?.sizeLabel && (
+                    <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                      {selectedVariant.sizeLabel}
+                    </OpsText>
+                  )}
                 </div>
                 <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} size`}>
                   {sizeOptions.map((size) => {
-                    const isSelected = selectedVariant?.sizeLabel === size;
-                    const selectedColorKey = getVariantColorKey(selectedVariant ?? {});
+                    const isSelected = selectedSize === size;
                     const isAvailable = variants.some((variant) =>
-                      variant.sizeLabel === size
-                      && (!selectedColorKey || getVariantColorKey(variant) === selectedColorKey)
-                      && isVariantAvailable(variant));
+                      variant.sizeLabel?.trim() === size &&
+                      (!selectedColorKey || getVariantColorKey(variant) === selectedColorKey) &&
+                      (!selectedPack || getVariantPackKey(variant) === selectedPack) &&
+                      isVariantAvailable(variant)
+                    );
+                    const labelWithStatus = isAvailable
+                      ? `Select ${data.title} size ${size}`
+                      : `${size} (Out of stock for this selection)`;
                     return (
                       <OpsPressable
                         key={size}
                         type="button"
-                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}`}
-                        aria-label={`Select ${data.title} size ${size}`}
+                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
+                        aria-label={labelWithStatus}
+                        title={!isAvailable ? `${size} (Out of stock)` : size}
                         aria-pressed={isSelected}
-                        disabled={!isAvailable}
                         onClick={(event) => {
                           event.stopPropagation();
-                          chooseVariant(
-                            (variant) => variant.sizeLabel === size,
-                            (variant) => getVariantColorKey(variant) === getVariantColorKey(selectedVariant ?? {}),
-                          );
+                          chooseSize(size);
                         }}
                       >
                         {size}
+                        {!isAvailable && <CancelSign />}
+                      </OpsPressable>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {packOptions.length > 0 && (
+              <div className="ops-product-card__variant-group">
+                <div className="ops-product-card__variant-label">
+                  <OpsText kind="inherit" component="span">{data.packGroupLabel ?? "Package Quantity"}</OpsText>
+                  {selectedPack && (
+                    <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                      {selectedPack}
+                    </OpsText>
+                  )}
+                </div>
+                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} ${data.packGroupLabel ?? "package quantity"}`}>
+                  {packOptions.map((pack) => {
+                    const isSelected = selectedPack === pack;
+                    const isAvailable = variants.some((variant) =>
+                      getVariantPackKey(variant) === pack &&
+                      (!selectedColorKey || getVariantColorKey(variant) === selectedColorKey) &&
+                      (!selectedSize || variant.sizeLabel?.trim() === selectedSize) &&
+                      isVariantAvailable(variant)
+                    );
+                    const labelWithStatus = isAvailable
+                      ? `Select ${data.title} ${pack}`
+                      : `${pack} (Out of stock for this selection)`;
+                    return (
+                      <OpsPressable
+                        key={pack}
+                        type="button"
+                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
+                        aria-label={labelWithStatus}
+                        title={!isAvailable ? `${pack} (Out of stock)` : pack}
+                        aria-pressed={isSelected}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          choosePack(pack);
+                        }}
+                      >
+                        {pack}
+                        {!isAvailable && <CancelSign />}
                       </OpsPressable>
                     );
                   })}
@@ -451,21 +636,23 @@ function ProductCardItem({
                 </div>
                 <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} variant`}>
                   {variants.map((variant, index) => {
-                    const label = variant.label || [variant.colorLabel ?? variant.color, variant.sizeLabel].filter(Boolean).join(" / ") || variant.sku || `Option ${index + 1}`;
+                    const label = variant.label || [variant.colorLabel ?? variant.color, variant.sizeLabel, variant.packLabel].filter(Boolean).join(" / ") || variant.sku || `Option ${index + 1}`;
                     const isSelected = index === selectedVariantIndex;
+                    const isAvailable = isVariantAvailable(variant);
                     return (
                       <OpsPressable
                         key={variant.id ?? `${label}-${index}`}
                         type="button"
-                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}`}
+                        className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
                         aria-pressed={isSelected}
-                        disabled={!isVariantAvailable(variant)}
+                        title={!isAvailable ? `${label} (Out of stock)` : label}
                         onClick={(event) => {
                           event.stopPropagation();
                           selectVariantIndex(index);
                         }}
                       >
                         {label}
+                        {!isAvailable && <CancelSign />}
                       </OpsPressable>
                     );
                   })}

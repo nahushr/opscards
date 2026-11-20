@@ -99,8 +99,8 @@ export const productComponents: ComponentDoc[] = [
     id: "product-card",
     name: "ProductCard",
     category: "Product",
-    description: "Responsive product catalog with optional color and size selection, variant-specific images, pricing, specs, and add-to-cart actions.",
-    tags: ["Catalog", "Merchandising", "B2B Storefront"],
+    description: "Responsive product catalog with Amazon-style multi-pack options, color and size selections, dynamic combination pricing, out-of-stock cancel indicators, variant-specific images, specs, and add-to-cart actions.",
+    tags: ["Catalog", "Merchandising", "B2B Storefront", "Multi-Pack", "Amazon Variants"],
     props: [
       { name: "data", type: "ProductCardData | ProductCardData[]", required: false, description: "One product record or an array of products rendered as a responsive card grid." },
       { name: "products", type: "ProductCardData[]", required: false, description: "Array alias for data when rendering a responsive multi-product grid." },
