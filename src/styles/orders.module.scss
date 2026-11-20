@@ -1072,6 +1072,10 @@
 .ops-po-product-card__variant-specs { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; margin-top: 2px; color: #64748b; font-size: 12px; line-height: 1.35; }
 .ops-po-product-card__specs-separator { margin: 0 6px; color: #94a3b8; font-size: 12px; line-height: 1; }
 .ops-po-product-card__prices { display: flex; min-height: 29px; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ops-po-product-card__stock-row { display: flex; align-items: center; margin-top: 5px; }
+.ops-po-product-card__stock-badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 14px; background-color: #ecfdf3; color: #15803d; font-size: 11px; font-weight: 700; line-height: 1.2; }
+.ops-po-product-card__stock-badge.is-low-stock { background-color: #fffbeb; color: #b45309; }
+.ops-po-product-card__stock-badge.is-out-of-stock { background-color: #fff1f2; color: #be123c; }
 .ops-po-product-card__current-price { color: #1e604d; font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.24; }
 .ops-po-product-card__original-price { color: #94a3b8; font-size: 13px; line-height: 1.54; text-decoration: line-through; }
 .ops-po-product-card__saving { display: inline-flex; align-items: center; padding: 3px 6px; color: #a63d3d; background: #fff0ee; border: 1px solid #f4ddda; border-radius: 5px; font-size: 9px; font-weight: 650; white-space: nowrap; }
@@ -1196,7 +1200,7 @@
 
 .product-picker-card-wrapper .ops-po-product-card__header {
   grid-template-columns: 96px minmax(0, 1fr);
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   padding: 14px;
 }

@@ -352,6 +352,8 @@ export default function ProductPickerCardExample() {
         brand: "Arcteryx Pro",
         condition: "NEW",
         price: 245.0,
+        discount: 20,
+        isDiscountPercent: true,
         currency: "USD",
         currencyCountryCode: "US",
         locale: "en-US",
@@ -360,9 +362,9 @@ export default function ProductPickerCardExample() {
           { url: "/products/outerwear-rack.jpg", label: "Outerwear selection" },
         ],
         variants: [
-          { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", length: 40, breadth: 30, height: 7, weightKgs: 0.74, sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0 },
-          { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", length: 42, breadth: 32, height: 8, weightKgs: 0.78, sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0 },
-          { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", length: 44, breadth: 34, height: 9, weightKgs: 0.82, sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
+          { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0, discount: 20, isDiscountPercent: true },
+          { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0, discount: 20, isDiscountPercent: true },
+          { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, discount: 20, isDiscountPercent: true, images: { main: "/products/outerwear-rack.jpg" } },
         ],
       }}
       selectedProductLines={selectedLines}
@@ -383,6 +385,8 @@ export default function ProductPickerCardExample() {
             brand: "Arcteryx Pro",
             condition: "NEW",
             price: 245.0,
+            discount: 20,
+            isDiscountPercent: true,
             currency: "USD",
             currencyCountryCode: "US",
             locale: "en-US",
@@ -391,9 +395,9 @@ export default function ProductPickerCardExample() {
               { url: "/products/outerwear-rack.jpg", label: "Outerwear selection" },
             ],
             variants: [
-              { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", length: 40, breadth: 30, height: 7, weightKgs: 0.74, sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0 },
-              { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", length: 42, breadth: 32, height: 8, weightKgs: 0.78, sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0 },
-              { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", length: 44, breadth: 34, height: 9, weightKgs: 0.82, sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, images: { main: "/products/outerwear-rack.jpg" } },
+              { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245.0, discount: 20, isDiscountPercent: true },
+              { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245.0, discount: 20, isDiscountPercent: true },
+              { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, discount: 20, isDiscountPercent: true, images: { main: "/products/outerwear-rack.jpg" } },
             ],
           }}
           selectedProductLines={selectedLines}

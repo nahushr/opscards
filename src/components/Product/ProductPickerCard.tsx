@@ -220,16 +220,12 @@ export const ProductPickerCard = ({
   const colorLabel = selectedVariant.colorLabel ?? product.colorLabel;
   const color = selectedVariant.color ?? product.color;
   const sizeLabel = selectedVariant.sizeLabel?.trim();
-  const dimensions = [
-    selectedVariant.length ?? product.length,
-    selectedVariant.breadth ?? product.breadth,
-    selectedVariant.height ?? product.height,
-  ];
-  const dimensionsLabel = dimensions.every((value) => value != null)
-    ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
-    : undefined;
-  const weightValue = selectedVariant.weightKgs ?? product.weightKgs;
-  const weightLabel = weightValue != null ? `${weightValue} kg` : undefined;
+  const isLowStock = maxQuantity != null && maxQuantity > 0 && maxQuantity <= 5;
+  const stockLabel = outOfStock
+    ? "Out of stock"
+    : isLowStock
+      ? `Only ${maxQuantity} left`
+      : "In stock";
   const availability = outOfStock
     ? "Out of stock"
     : maxQuantity == null
@@ -353,17 +349,6 @@ export const ProductPickerCard = ({
                 )}
               </div>
             )}
-            {(dimensionsLabel || weightLabel) && (
-              <div className="ops-po-product-card__variant-specs">
-                {dimensionsLabel && <OpsText kind="secondary" component="span">{dimensionsLabel}</OpsText>}
-                {dimensionsLabel && weightLabel && (
-                  <span className="ops-po-product-card__specs-separator" aria-hidden="true">
-                    {" · "}
-                  </span>
-                )}
-                {weightLabel && <OpsText kind="secondary" component="span">{weightLabel}</OpsText>}
-              </div>
-            )}
             <div className="ops-po-product-card__prices" aria-label="Product price">
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-po-product-card__current-price">{formatCurrency(listedPrice)}</OpsText>
               {savings > 0 && <del className="ops-po-product-card__original-price">{formatCurrency(originalPrice)}</del>}
@@ -378,6 +363,15 @@ export const ProductPickerCard = ({
                   aria-label={`Discount: ${discountLabel}`}
                 />
               )}
+            </div>
+            <div className="ops-po-product-card__stock-row">
+              <span
+                className={`ops-po-product-card__stock-badge${
+                  outOfStock ? " is-out-of-stock" : isLowStock ? " is-low-stock" : ""
+                }`}
+              >
+                {stockLabel}
+              </span>
             </div>
           </div>
         </header>
