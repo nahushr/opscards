@@ -1748,24 +1748,57 @@
     }
   }
 
-  &__metrics-status {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-  }
-
   &__stock-stream {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     width: 100%;
+    min-width: 0;
   }
 
-  &__stock-group {
+  &__stock-metrics {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(84px, 1.2fr) repeat(2, minmax(60px, 1fr));
+    align-items: start;
+    gap: 6px;
+  }
+
+  &__stock-stat,
+  &__threshold {
     display: flex;
+    min-width: 0;
     flex-direction: column;
+    align-items: flex-start;
     gap: 3px;
+  }
+
+  &__stock-stat--primary {
+    gap: 4px;
+  }
+
+  &__threshold {
+    padding-top: 2px;
+
+    strong {
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    > span {
+      color: #94a3b8;
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
   }
 
   &__stock-number {
@@ -1784,6 +1817,7 @@
 
   &__stock-label {
     display: inline-flex;
+    min-width: 0;
     align-items: center;
     gap: 4px;
     font-size: 12px;
@@ -1795,6 +1829,11 @@
       color: #0284c7;
     }
 
+    > span {
+      min-width: 0;
+      white-space: normal;
+    }
+
     &--pkg svg {
       color: #7c3aed;
     }
@@ -1802,8 +1841,22 @@
 
   &__value-group {
     display: flex;
+    min-width: 0;
+    flex: 0 1 116px;
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .ops-inventory-location-card__stock-status {
+    flex: 0 0 auto;
+    min-height: 22px;
+    max-width: none;
+    margin: 0 0 1px;
+    padding: 2px 7px;
+    overflow: visible;
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: nowrap;
   }
 
   &__value-amount {
@@ -1943,9 +1996,10 @@
         font-weight: 500;
         color: #64748b;
         line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: normal;
+        text-overflow: clip;
       }
     }
 

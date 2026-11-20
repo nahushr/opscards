@@ -431,16 +431,21 @@ export const ProductItemCard = ({
         : []);
   const lineItemVariants = item.product?.variants;
   const imageVariants: ProductGalleryVariantSource[] | undefined = lineItemVariants?.length
-    ? lineItemVariants.map((v) => ({
-        id: v.productVariantId,
-        label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId}`,
-        sizeLabel: v.sizeLabel,
-        colorLabel: v.colorLabel,
-        color: v.color,
-        images: v.images
+    ? lineItemVariants.map((v) => {
+        const variantImgList = v.images
           ? Object.entries(v.images).map(([key, url]) => ({ url, label: key }))
-          : images.map((img) => ({ url: img.src, label: img.alt })),
-      }))
+          : images.map((img) => ({ url: img.src, label: img.alt }));
+        return {
+          id: v.productVariantId,
+          label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId}`,
+          sizeLabel: v.sizeLabel,
+          colorLabel: v.colorLabel,
+          color: v.color,
+          colorHex: v.color,
+          previewUrl: variantImgList[0]?.url,
+          images: variantImgList,
+        };
+      })
     : undefined;
   const currencyFormatOptions = {
     currency,

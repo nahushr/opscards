@@ -22,6 +22,9 @@ export interface ProductGalleryVariantSource {
   sizeLabel?: string;
   colorLabel?: string;
   color?: string;
+  colorHex?: string;
+  previewUrl?: string;
+  image?: string;
   images?: ProductGalleryImageSource;
   fallbackLabel?: string;
 }
@@ -140,11 +143,16 @@ export const ProductImageGallery = ({
   });
 
   const fallbackImages = useMemo(() => getGalleryImages(images), [images]);
-  const galleryVariants = useMemo(() => (imageVariants ?? []).map((variant) => ({
-    ...variant,
-    id: String(variant.id),
-    images: getGalleryImages(variant.images),
-  })), [imageVariants]);
+  const galleryVariants = useMemo(() => (imageVariants ?? []).map((variant) => {
+    const variantImages = getGalleryImages(variant.images);
+    const previewUrl = variant.previewUrl || variant.image || variantImages[0]?.url || fallbackImages[0]?.url;
+    return {
+      ...variant,
+      id: String(variant.id),
+      previewUrl,
+      images: variantImages,
+    };
+  }), [imageVariants, fallbackImages]);
 
   // If variants are provided, use them. Otherwise, synthesize a default tab from fallback images
   // so the tabbed modal stage and thumbnails render even when no multi-variant source is supplied.
@@ -159,6 +167,7 @@ export const ProductImageGallery = ({
           label: variantLabel || title || "Product photos",
           sizeLabel: variantLabel,
           title: title,
+          previewUrl: fallbackImages[0]?.url,
           images: fallbackImages,
         },
       ];

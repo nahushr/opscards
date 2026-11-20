@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   title: { color: "#17231d", fontSize: 18, fontWeight: "700", lineHeight: Platform.OS === "web" ? 1.33 : 24 },
   variantSummary: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 4 },
   variantText: { color: "#64748b", fontSize: 13, lineHeight: Platform.OS === "web" ? 1.38 : 18 },
-  variantColor: { flexDirection: "row", alignItems: "center" },
+  variantColor: { flexDirection: "row", alignItems: "center", marginLeft: 8 },
   variantDot: { width: 10, height: 10, flexBasis: 10, marginRight: 4, borderRadius: 5, borderWidth: 1, borderColor: "rgba(15,23,42,0.15)" },
   variantSeparator: { marginHorizontal: 6, color: "#94a3b8", fontSize: 12, lineHeight: Platform.OS === "web" ? 1 : 12 },
   purchaseRow: { width: "100%", minWidth: 0, flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", marginTop: 8 },

@@ -65,11 +65,22 @@ function buildImageVariants(variants: ProductVariantGridInfo[]): ProductGalleryV
   return variants.map((variant, index) => {
     const size = variant.sizeLabel?.trim();
     const color = (variant.colorLabel ?? variant.color)?.trim();
+    const previewUrl = variant.images
+      ? typeof variant.images === "object" && !Array.isArray(variant.images)
+        ? Object.values(variant.images)[0]
+        : Array.isArray(variant.images)
+          ? typeof variant.images[0] === "string"
+            ? variant.images[0]
+            : (variant.images[0] as any)?.url || (variant.images[0] as any)?.src
+          : undefined
+      : undefined;
     return {
       id: variant.productVariantId ?? index + 1,
       sizeLabel: size,
       colorLabel: color,
       color: variant.color,
+      colorHex: variant.color,
+      previewUrl,
       label: [size, color].filter(Boolean).join(" · ") || `Variant ${index + 1}`,
       images: variant.images,
       fallbackLabel: (variant.colorLabel ?? variant.sizeLabel ?? "V").slice(0, 1),

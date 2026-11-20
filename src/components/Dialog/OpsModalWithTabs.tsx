@@ -101,31 +101,37 @@ interface ParsedTabLabel {
 }
 
 const parseTabLabel = (tab: OpsModalWithTabsTab): ParsedTabLabel => {
-  const size = tab.sizeLabel?.trim() || tab.title?.trim();
-  const color = tab.colorLabel?.trim() || tab.subtitle?.trim();
-  const colorHex = tab.colorHex || tab.color;
-  if (size || color) {
-    return {
-      size: size || (typeof tab.label === "string" ? tab.label : "Tab"),
-      color,
-      colorHex,
-    };
+  let size = tab.sizeLabel?.trim() || tab.title?.trim();
+  let color = tab.colorLabel?.trim() || tab.subtitle?.trim();
+  let colorHex = tab.colorHex;
+
+  if (!colorHex && tab.color) {
+    colorHex = tab.color;
   }
 
-  const raw = (typeof tab.label === "string" ? tab.label : "") || tab.title?.trim() || "";
-  const delimiter = raw.includes(" · ") ? " · " : raw.includes(" / ") ? " / " : null;
-  if (delimiter) {
-    const parts = raw.split(delimiter);
-    return {
-      size: parts[0]?.trim() || raw,
-      color: parts.slice(1).join(" · ").trim(),
-      colorHex,
-    };
+  if (!size || !color) {
+    const raw = (typeof tab.label === "string" ? tab.label : "") || tab.title?.trim() || "";
+    const delimiter = raw.includes(" · ") ? " · " : raw.includes(" / ") ? " / " : null;
+    if (delimiter) {
+      const parts = raw.split(delimiter);
+      if (!size) {
+        size = parts[0]?.trim();
+      }
+      if (!color) {
+        color = parts.slice(1).join(" · ").trim();
+      }
+    } else if (!size) {
+      size = raw;
+    }
+  }
+
+  if (!color && tab.color && !tab.color.startsWith("#") && !tab.color.startsWith("rgb")) {
+    color = tab.color;
   }
 
   return {
-    size: raw || "Tab",
-    color: undefined,
+    size: size || "Tab",
+    color: color || undefined,
     colorHex,
   };
 };
@@ -251,8 +257,43 @@ export function OpsModalWithTabs({
             >
               {effectiveTabs.map((tab, index) => {
                 const tabDomId = `${generatedId}-tab-${index}`;
-                const previewUrl = tab.previewUrl || tab.image || (Array.isArray(tab.images) && typeof tab.images[0] === "string" ? tab.images[0] : (tab.images as any)?.[0]?.url || (tab.images as any)?.[0]?.src);
+                const normalizedTabImages = normalizeImages(tab.images as any);
+                const previewUrl =
+                  tab.previewUrl ||
+                  tab.image ||
+                  normalizedTabImages[0]?.url ||
+                  (typeof images === "string" ? images : normalizeImages(images)[0]?.url);
                 const { size, color, colorHex } = parseTabLabel(tab);
+
+                const isCustomElement = typeof tab.label !== "string" && tab.label != null;
+                const tabContent = isCustomElement ? (
+                  tab.label
+                ) : (
+                  <span className="product-details-gallery__variant-label">
+                    {previewUrl ? (
+                      <img src={previewUrl} alt="" className="product-details-gallery__variant-preview" />
+                    ) : (
+                      <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+                        {tab.fallbackLabel || size.charAt(0).toUpperCase() || "T"}
+                      </span>
+                    )}
+                    <span className="product-details-gallery__variant-text">
+                      <span className="product-details-gallery__variant-size">{size}</span>
+                      {color && (
+                        <span className="product-details-gallery__variant-color">
+                          {colorHex && (
+                            <span
+                              aria-hidden="true"
+                              className="product-details-gallery__variant-color-dot"
+                              style={{ backgroundColor: colorHex }}
+                            />
+                          )}
+                          <span>{color}</span>
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                );
 
                 return (
                   <AppTab
@@ -263,34 +304,7 @@ export function OpsModalWithTabs({
                     className="product-details-gallery__variant-tab"
                     data-test-id={`${dataTestId}-tab-${tab.id}`}
                     disableRipple
-                    label={
-                      tab.label ?? (
-                        <span className="product-details-gallery__variant-label">
-                          {previewUrl ? (
-                            <img src={previewUrl} alt="" className="product-details-gallery__variant-preview" />
-                          ) : (
-                            <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
-                              {tab.fallbackLabel || size.charAt(0).toUpperCase() || "T"}
-                            </span>
-                          )}
-                          <span className="product-details-gallery__variant-text">
-                            <span className="product-details-gallery__variant-size">{size}</span>
-                            {color && (
-                              <span className="product-details-gallery__variant-color">
-                                {colorHex && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="product-details-gallery__variant-color-dot"
-                                    style={{ backgroundColor: colorHex }}
-                                  />
-                                )}
-                                <span>{color}</span>
-                              </span>
-                            )}
-                          </span>
-                        </span>
-                      )
-                    }
+                    label={tabContent}
                   />
                 );
               })}

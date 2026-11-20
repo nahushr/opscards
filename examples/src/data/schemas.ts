@@ -387,7 +387,7 @@ export interface StorefrontSavedPaymentMethodCardData {
   // Product & Packaging Feature
   InventoryLocationCard: {
     name: "InventoryLocationCardData",
-    description: "Warehouse facility stock summary card displaying available on-hand stock, reorder thresholds, and manager contact.",
+    description: "Warehouse facility stock summary card displaying product and package stock, reorder and capacity thresholds, valuations, and manager contact.",
     typescriptInterface: `export interface InventoryLocationCardData {
   id?: string;
   name: string;
@@ -398,7 +398,6 @@ export interface StorefrontSavedPaymentMethodCardData {
   onHand: number;
   reorderPoint?: number | null;
   maxStockLevel?: number | null;
-  unitLabel?: string;
   restockDate?: string;
   contactName?: string;
   contactPhone?: string;
@@ -407,7 +406,8 @@ export interface StorefrontSavedPaymentMethodCardData {
   currency?: string;
   status?: string | null;
   packageOnHand?: number;
-  packageUnitLabel?: string;
+  packageReorderPoint?: number | null;
+  packageMaxStockLevel?: number | null;
   packageInventoryValue?: number;
   uniqueProductsCount?: number;
   uniquePackagesCount?: number;
@@ -417,13 +417,16 @@ export interface StorefrontSavedPaymentMethodCardData {
 }`,
     fields: [
       { name: "name", type: "string", required: true, description: "Warehouse or fulfillment hub name." },
-      { name: "onHand", type: "number", required: true, description: "Current inventory units physically in stock." },
+      { name: "onHand", type: "number", required: true, description: "Current product stock physically on hand." },
       { name: "code", type: "string", required: false, description: "Warehouse facility code." },
       { name: "address", type: "string", required: false, description: "Street address." },
       { name: "city", type: "string", required: false, description: "City location." },
       { name: "country", type: "string", required: false, description: "Country name or ISO code." },
-      { name: "reorderPoint", type: "number", required: false, description: "Minimum inventory threshold before trigger." },
-      { name: "unitLabel", type: "string", required: false, default: "'units'", description: "Measurement unit label." },
+      { name: "reorderPoint", type: "number", required: false, description: "Product stock level that triggers a restock." },
+      { name: "maxStockLevel", type: "number", required: false, description: "Maximum product stock capacity." },
+      { name: "packageOnHand", type: "number", required: false, description: "Current package stock physically on hand." },
+      { name: "packageReorderPoint", type: "number", required: false, description: "Package stock level that triggers a restock." },
+      { name: "packageMaxStockLevel", type: "number", required: false, description: "Maximum package stock capacity." },
       { name: "contactName", type: "string", required: false, description: "Facility manager name." },
       { name: "contactEmail", type: "string", required: false, description: "Contact email." },
       { name: "inventoryValue", type: "number", required: false, description: "Total financial valuation of on-hand inventory." },

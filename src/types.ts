@@ -120,6 +120,7 @@ export interface InventoryLocationCardData extends RegionFormat {
   onHand: number;
   reorderPoint?: number | null;
   maxStockLevel?: number | null;
+  /** @deprecated The card displays product stock in products. */
   unitLabel?: string;
   restockDate?: string;
   contactName?: string;
@@ -133,7 +134,11 @@ export interface InventoryLocationCardData extends RegionFormat {
 
   /** Packaging unit on-hand count (e.g. shipping boxes, mailers, crates). */
   packageOnHand?: number;
-  /** Packaging unit label (e.g. "packages", "boxes", "pkgs"). Defaults to "pkgs". */
+  /** Minimum packaging stock threshold before triggering a restock. */
+  packageReorderPoint?: number | null;
+  /** Maximum packaging stock capacity at this location. */
+  packageMaxStockLevel?: number | null;
+  /** @deprecated The card displays packaging stock in packages. */
   packageUnitLabel?: string;
   /** Total asset value of packaging inventory physically in stock. */
   packageInventoryValue?: number;

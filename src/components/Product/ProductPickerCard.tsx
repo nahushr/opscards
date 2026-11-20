@@ -240,14 +240,19 @@ export const ProductPickerCard = ({
   ];
   const images = getVariantImages(selectedVariant, product.images);
   const selectedVariantLabel = getVariantSizingLabel(selectedVariant);
-  const variantGallerySources: ProductGalleryVariantSource[] = variants.map((v) => ({
-    id: v.productVariantId,
-    label: getVariantSizingLabel(v),
-    sizeLabel: v.sizeLabel,
-    colorLabel: v.colorLabel,
-    color: v.color,
-    images: getVariantImages(v, product.images).map((img) => ({ url: img.src, label: img.alt })),
-  }));
+  const variantGallerySources: ProductGalleryVariantSource[] = variants.map((v) => {
+    const variantImages = getVariantImages(v, product.images);
+    return {
+      id: v.productVariantId,
+      label: getVariantSizingLabel(v),
+      sizeLabel: v.sizeLabel,
+      colorLabel: v.colorLabel,
+      color: v.color,
+      colorHex: v.color,
+      previewUrl: variantImages[0]?.src || product.images?.[0]?.url,
+      images: variantImages.map((img) => ({ url: img.src, label: img.alt })),
+    };
+  });
   const galleryTrigger = renderImage?.({
     variant: { id: selectedVariant.productVariantId, label: selectedVariantLabel },
     images: images.map((image) => ({ url: image.src, label: image.alt ?? "Product image" })),

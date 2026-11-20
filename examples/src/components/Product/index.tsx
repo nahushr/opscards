@@ -823,13 +823,19 @@ export default function InventoryByLocationExample() {
     id: "grid-product-details-cell",
     name: "GridProductDetailsCell",
     category: "Product",
-    description: "Cardless product identity cell for a product image, title, category chips, and brand; the shared image modal opens on the selected variant tab.",
+    description: "Shared product summary with a gallery, brand, title, variant, pricing, discount, and availability; used across catalog grids and product cards.",
     tags: ["Products", "Catalog", "Variants", "Images", "Grid Cells"],
     props: [
-      { name: "data", type: "GridProductDetailsData", required: true, description: "Product title, brand, categories, main images, and optional image sets for each variant." },
-      { name: "imageSize", type: "number", required: false, default: "72", description: "Square thumbnail size in pixels." },
+      { name: "data", type: "GridProductDetailsData", required: true, description: "Product title, brand, variant labels/color, images, and optional image sets for each variant." },
+      { name: "price / compareAtPrice", type: "ReactNode", required: false, description: "Current price and optional original price, formatted by the caller." },
+      { name: "discountLabel", type: "string", required: false, description: "Optional discount rendered in a red outlined chip." },
+      { name: "discountColor", type: "string", required: false, default: "#be123c", description: "Outline and text color for the discount chip." },
+      { name: "availabilityLabel / availabilityTone", type: "string / success | warning | error | neutral", required: false, description: "Optional stock status rendered below the price." },
+      { name: "action", type: "ReactNode", required: false, description: "Optional action aligned beside the price and availability summary." },
+      { name: "imageSize", type: "number", required: false, default: "72", description: "Square image size in pixels." },
+      { name: "density", type: "regular | compact", required: false, default: "regular", description: "Use compact density when embedding the shared summary in existing cards." },
       { name: "categoryColor", type: "string", required: false, default: "#64748b", description: "Color used by category chips." },
-      { name: "brandColor", type: "string", required: false, default: "#18815b", description: "Color used by the brand chip." },
+      { name: "brandColor", type: "string", required: false, default: "#18815b", description: "Color used by the brand label." },
       { name: "showImage / showTitle / showCategories / showBrand", type: "boolean", required: false, default: "true", description: "Toggle each product detail field." },
     ],
     code: `import React from "react";
@@ -838,19 +844,18 @@ import "@simplishelf/opscards/style.css";
 
 const product = {
   productId: 2048,
-  title: "Thermal Shell Heavyweight Parka",
-  brand: "Arc-Ops Apparel",
-  categories: ["Apparel", "Outerwear", "Insulated Jackets"],
+  title: "AeroVent Minimalist Trench",
+  brand: "ARC-OPS",
+  sizeLabel: "Large",
+  colorLabel: "Olive",
+  color: "#5d684f",
   imageVariants: [
     {
-      id: "xl-olive",
-      label: "XL · Olive",
+      id: "large-olive",
+      label: "Large · Olive",
       images: [
+        { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, warehouse" },
         { src: "/products/field-jacket.svg", alt: "Olive jacket, front" },
-        { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, detail" },
-        { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, full profile" },
-        { src: "/products/field-jacket.svg", alt: "Olive jacket, side" },
-        { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, lining" },
       ],
     },
     { id: "m-black", label: "M · Black", images: [{ src: "/products/quilted-jacket.jpg", alt: "Black jacket" }] },
@@ -859,11 +864,25 @@ const product = {
 };
 
 export default function GridProductDetailsCellExample() {
-  return <GridProductDetailsCell data={product} />;
+  return (
+    <GridProductDetailsCell
+      data={product}
+      price="$189.00"
+      compareAtPrice="$236.25"
+      discountLabel="20% off"
+      availabilityLabel="In stock"
+    />
+  );
 }`,
     render: () => (
       <div style={{ width: "min(100%, 820px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
-        <GridProductDetailsCell data={sampleGridProductDetails} />
+        <GridProductDetailsCell
+          data={sampleGridProductDetails}
+          price="$189.00"
+          compareAtPrice="$236.25"
+          discountLabel="20% off"
+          availabilityLabel="In stock"
+        />
       </div>
     ),
   },
@@ -943,7 +962,6 @@ const hub: InventoryLocationCardData = {
   onHand: 412,
   reorderPoint: 150,
   maxStockLevel: 800,
-  unitLabel: "units",
   restockDate: "2026-10-18T09:00:00-04:00",
   inventoryValue: 58940.0,
   currency: "USD",
@@ -953,7 +971,8 @@ const hub: InventoryLocationCardData = {
   contactCountryCode: "CA",
   contactEmail: "elena.rostova@simplishelf.com",
   packageOnHand: 185,
-  packageUnitLabel: "boxes",
+  packageReorderPoint: 80,
+  packageMaxStockLevel: 300,
   packageInventoryValue: 4320.0,
   uniqueProductsCount: 142,
   uniquePackagesCount: 38,

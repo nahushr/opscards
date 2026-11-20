@@ -29,10 +29,15 @@ export function InventoryLocationCard({
   onHover,
   testId = "inventory-location-card",
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
-  const unit = data.unitLabel ?? "units";
   const packageOnHand = data.packageOnHand;
+  const packageReorderPoint = data.packageReorderPoint != null && Number.isFinite(data.packageReorderPoint)
+    ? data.packageReorderPoint
+    : undefined;
+  const packageMaxStockLevel = data.packageMaxStockLevel != null && Number.isFinite(data.packageMaxStockLevel)
+    ? data.packageMaxStockLevel
+    : undefined;
   const packageStockValue = data.packageInventoryValue ?? data.packageStockValue;
-  const hasPackageStock = packageOnHand != null || packageStockValue != null;
+  const hasPackageStock = packageOnHand != null || packageReorderPoint != null || packageMaxStockLevel != null || packageStockValue != null;
 
   const uniqueProducts = data.uniqueProductsCount ?? data.uniqueProducts;
   const uniquePackages = data.uniquePackagesCount ?? data.uniquePackages;
@@ -57,16 +62,33 @@ export function InventoryLocationCard({
 
   const ratio = targetStock == null ? 0 : Math.min(Math.max(data.onHand, 0) / targetStock, 1);
 
-  const status =
+  const productStatus =
     data.status === null
       ? undefined
       : data.status ?? (reorderPoint == null ? undefined : isCritical ? "Critical stock" : lowStock ? "Reorder soon" : "Healthy stock");
 
-  const chipColor = isCritical ? "#b91c1c" : lowStock ? "#b45309" : "#15803d";
+  const productChipColor = isCritical ? "#b91c1c" : lowStock ? "#b45309" : "#15803d";
+  const packageLowStock = packageReorderPoint != null && packageOnHand != null && packageOnHand <= packageReorderPoint;
+  const packageIsCritical = packageOnHand != null && packageLowStock && packageOnHand <= Math.max(1, Math.floor((packageReorderPoint ?? 0) * 0.25));
+  const packageStatus = data.status === null
+    ? undefined
+    : data.status ?? (packageReorderPoint == null || packageOnHand == null
+      ? productStatus
+      : packageIsCritical ? "Critical stock" : packageLowStock ? "Reorder soon" : "Healthy stock");
+  const packageChipColor = packageReorderPoint == null
+    ? productChipColor
+    : packageIsCritical ? "#b91c1c" : packageLowStock ? "#b45309" : "#15803d";
 
   const contactPhone = data.contactPhone?.trim();
   const contactEmail = data.contactEmail?.trim();
   const contactName = data.contactName?.trim();
+
+  const renderThreshold = (label: string, value: number | null | undefined, unitLabel: string) => (
+    <span className="ops-inventory-location-card__threshold" title={`${label}: ${value == null ? "—" : `${formatOpsNumber(value, data.locale)} ${unitLabel}`}`}>
+      <strong>{value == null ? "—" : `${formatOpsNumber(value, data.locale)} ${unitLabel}`}</strong>
+      <span>{label}</span>
+    </span>
+  );
 
   const addressLine = [data.address, data.city, data.country].filter(Boolean).join(", ");
 
@@ -154,66 +176,89 @@ export function InventoryLocationCard({
 
       {/* Prominent Stock Box */}
       <div className={`ops-inventory-location-card__metrics-box ops-inventory-card__stock ${hasPackageStock ? "ops-inventory-location-card__metrics-box--dual" : ""}`.trim()}>
-        {status && (
-          <div className="ops-inventory-location-card__metrics-status">
-            <GridChip
-              label={status}
-              color={chipColor}
-              testId={`${testId}-status`}
-            />
-          </div>
-        )}
         <div className="ops-inventory-location-card__stock-stream ops-inventory-location-card__stock-stream--product">
-          <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
-            <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
-              {formatOpsNumber(data.onHand, data.locale)}
-            </OpsText>
-            <span className="ops-inventory-location-card__stock-label">
-              <Inventory2OutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
-              <span>products on hand</span>
+          <div className="ops-inventory-location-card__stock-metrics">
+            <span className="ops-inventory-location-card__stock-stat ops-inventory-location-card__stock-stat--primary">
+              <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
+                {formatOpsNumber(data.onHand, data.locale)}
+              </OpsText>
+              <span className="ops-inventory-location-card__stock-label">
+                <Inventory2OutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+                <span>Stock · products on hand</span>
+              </span>
             </span>
+            {renderThreshold("Reorder", reorderPoint, "products")}
+            {renderThreshold("Max", data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, "products")}
           </div>
 
-          {data.inventoryValue != null && data.currency && (
+          {(productStatus || (data.inventoryValue != null && data.currency)) && (
             <div className="ops-inventory-location-card__value-group ops-inventory-card__value">
-              <span className="ops-inventory-location-card__value-amount">
-                {formatOpsCurrency(data.inventoryValue, {
-                  locale: data.locale,
-                  currency: data.currency,
-                  currencyDisplay: data.currencyDisplay,
-                })}
-              </span>
-              <span className="ops-inventory-location-card__value-label">
-                {hasPackageStock ? "product stock value" : "stock value"}
-              </span>
+              {productStatus && (
+                <GridChip
+                  label={productStatus}
+                  color={productChipColor}
+                  className="ops-inventory-location-card__stock-status"
+                  testId={`${testId}-product-status`}
+                />
+              )}
+              {data.inventoryValue != null && data.currency && (
+                <>
+                  <span className="ops-inventory-location-card__value-amount">
+                    {formatOpsCurrency(data.inventoryValue, {
+                      locale: data.locale,
+                      currency: data.currency,
+                      currencyDisplay: data.currencyDisplay,
+                    })}
+                  </span>
+                  <span className="ops-inventory-location-card__value-label">
+                    {hasPackageStock ? "product stock value" : "stock value"}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
 
         {hasPackageStock && (
           <div className="ops-inventory-location-card__stock-stream ops-inventory-location-card__stock-stream--package" data-test-id={`${testId}-package-stock`}>
-            <div className="ops-inventory-location-card__stock-group ops-inventory-card__number">
-              <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }}>
-                {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : "—"}
-              </OpsText>
-              <span className="ops-inventory-location-card__stock-label ops-inventory-location-card__stock-label--pkg">
-                <AllInboxOutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
-                <span>packages on hand</span>
+            <div className="ops-inventory-location-card__stock-metrics">
+              <span className="ops-inventory-location-card__stock-stat ops-inventory-location-card__stock-stat--primary">
+                <OpsText kind="body" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }}>
+                  {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : "—"}
+                </OpsText>
+                <span className="ops-inventory-location-card__stock-label ops-inventory-location-card__stock-label--pkg">
+                  <AllInboxOutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+                  <span>Stock · packages on hand</span>
+                </span>
               </span>
+              {renderThreshold("Reorder", packageReorderPoint, "packages")}
+              {renderThreshold("Max", packageMaxStockLevel, "packages")}
             </div>
 
-            {packageStockValue != null && data.currency && (
+            {(packageStatus || (packageStockValue != null && data.currency)) && (
               <div className="ops-inventory-location-card__value-group ops-inventory-card__value">
-                <span className="ops-inventory-location-card__value-amount ops-inventory-location-card__value-amount--pkg">
-                  {formatOpsCurrency(packageStockValue, {
-                    locale: data.locale,
-                    currency: data.currency,
-                    currencyDisplay: data.currencyDisplay,
-                  })}
-                </span>
-                <span className="ops-inventory-location-card__value-label">
-                  package stock value
-                </span>
+                {packageStatus && (
+                  <GridChip
+                    label={packageStatus}
+                    color={packageChipColor}
+                    className="ops-inventory-location-card__stock-status"
+                    testId={`${testId}-package-status`}
+                  />
+                )}
+                {packageStockValue != null && data.currency && (
+                  <>
+                    <span className="ops-inventory-location-card__value-amount ops-inventory-location-card__value-amount--pkg">
+                      {formatOpsCurrency(packageStockValue, {
+                        locale: data.locale,
+                        currency: data.currency,
+                        currencyDisplay: data.currencyDisplay,
+                      })}
+                    </span>
+                    <span className="ops-inventory-location-card__value-label">
+                      package stock value
+                    </span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -233,32 +278,14 @@ export function InventoryLocationCard({
       )}
 
       {/* Key Details / Meta */}
-      {(reorderPoint != null || data.maxStockLevel != null || data.restockDate) && (
+      {data.restockDate && (
         <div className="ops-inventory-location-card__meta ops-inventory-card__meta">
-          {reorderPoint != null && (
-            <span className="ops-inventory-location-card__meta-item">
-              <Inventory2OutlinedIcon sx={{ fontSize: 15 }} />
-              <span>
-                Reorder level <strong>{formatOpsNumber(reorderPoint, data.locale)} {unit}</strong>
-              </span>
+          <span className="ops-inventory-location-card__meta-item">
+            <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />
+            <span>
+              Last restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong>
             </span>
-          )}
-          {data.maxStockLevel != null && (
-            <span className="ops-inventory-location-card__meta-item">
-              <AllInboxOutlinedIcon sx={{ fontSize: 15 }} />
-              <span>
-                Max capacity <strong>{formatOpsNumber(data.maxStockLevel, data.locale)} {unit}</strong>
-              </span>
-            </span>
-          )}
-          {data.restockDate && (
-            <span className="ops-inventory-location-card__meta-item">
-              <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} />
-              <span>
-                Last restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong>
-              </span>
-            </span>
-          )}
+          </span>
         </div>
       )}
 
@@ -328,7 +355,6 @@ export function InventoryLocationCard({
               email: contactEmail,
               countryCode: data.contactCountryCode,
             }}
-            showAvatar={false}
             showAddress={false}
             testId={`${testId}-contact`}
           />

@@ -326,15 +326,12 @@ export const sampleGridPackageDetails = {
 
 export const sampleGridProductVariants = [
   {
-    id: "variant-xl-olive",
-    label: "XL · Olive",
+    id: "variant-l-olive",
+    label: "Large · Olive",
     fallbackLabel: "O",
     images: [
+      { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, warehouse" },
       { src: "/products/field-jacket.svg", alt: "Olive jacket, front" },
-      { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, detail" },
-      { src: "/products/outerwear-rack.jpg", alt: "Olive jacket, full profile" },
-      { src: "/products/field-jacket.svg", alt: "Olive jacket, side" },
-      { src: "/products/quilted-jacket.jpg", alt: "Olive jacket, lining" },
     ],
   },
   {
@@ -344,9 +341,6 @@ export const sampleGridProductVariants = [
     images: [
       { src: "/products/quilted-jacket.jpg", alt: "Black jacket, detail" },
       { src: "/products/outerwear-rack.jpg", alt: "Black jacket, studio" },
-      { src: "/products/field-jacket.svg", alt: "Black jacket, front" },
-      { src: "/products/quilted-jacket.jpg", alt: "Black jacket, back" },
-      { src: "/products/outerwear-rack.jpg", alt: "Black jacket, packaging" },
     ],
   },
   {
@@ -356,18 +350,17 @@ export const sampleGridProductVariants = [
     images: [
       { src: "/products/outerwear-rack.jpg", alt: "Stone jacket, warehouse" },
       { src: "/products/field-jacket.svg", alt: "Stone jacket, flat lay" },
-      { src: "/products/quilted-jacket.jpg", alt: "Stone jacket, texture" },
-      { src: "/products/outerwear-rack.jpg", alt: "Stone jacket, modeled" },
-      { src: "/products/field-jacket.svg", alt: "Stone jacket, tag detail" },
     ],
   },
 ];
 
 export const sampleGridProductDetails = {
   productId: 2048,
-  title: "Thermal Shell Heavyweight Parka",
-  brand: "Arc-Ops Apparel",
-  categories: ["Apparel", "Outerwear", "Insulated Jackets"],
+  title: "AeroVent Minimalist Trench",
+  brand: "ARC-OPS",
+  sizeLabel: "Large",
+  colorLabel: "Olive",
+  color: "#5d684f",
   images: sampleGridProductVariants[0].images,
   imageVariants: sampleGridProductVariants,
 };
@@ -381,7 +374,6 @@ export const sampleInventoryHub = {
   onHand: 412,
   reorderPoint: 150,
   maxStockLevel: 800,
-  unitLabel: "units",
   restockDate: "2026-10-18T09:00:00-04:00",
   inventoryValue: 58940.0,
   currency: "USD",
@@ -393,7 +385,8 @@ export const sampleInventoryHub = {
 
   // Packaging units on-hand & packaging inventory value
   packageOnHand: 185,
-  packageUnitLabel: "boxes",
+  packageReorderPoint: 80,
+  packageMaxStockLevel: 300,
   packageInventoryValue: 4320.0,
 
   // Unique products and packaging types held

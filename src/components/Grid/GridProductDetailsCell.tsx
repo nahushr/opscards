@@ -30,6 +30,7 @@ export interface GridProductDetailsCellProps {
   action?: ReactNode;
   density?: "regular" | "compact";
   categoryColor?: string;
+  brandColor?: string;
   showImage?: boolean;
   showTitle?: boolean;
   showCategories?: boolean;
@@ -56,6 +57,7 @@ export function GridProductDetailsCell({
   action,
   density = "regular",
   categoryColor = "#64748b",
+  brandColor = "#18815b",
   showImage = true,
   showTitle = true,
   showCategories = true,
@@ -70,7 +72,7 @@ export function GridProductDetailsCell({
   const variantLabel = data.variantLabel?.trim() ?? "";
   const categories = normalizeCategories(data);
   const variantImages = data.imageVariants ?? [];
-  const resolvedImageSize = imageSize ?? (density === "regular" ? 172 : 72);
+  const resolvedImageSize = imageSize ?? 72;
   const hasPrice = price != null || compareAtPrice != null || Boolean(discountLabel);
 
   return (
@@ -94,32 +96,63 @@ export function GridProductDetailsCell({
       )}
       <div className={styles.gridProductDetailsContent}>
         {showBrand && brand && (
-          <OpsText kind="overline" component="span" className={styles.gridProductDetailsBrand}>
+          <OpsText
+            kind="overline"
+            component="span"
+            className={styles.gridProductDetailsBrand}
+            sx={{ color: brandColor, fontSize: "var(--grid-product-details-brand-size)", fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1.35 }}
+          >
             {brand}
           </OpsText>
         )}
         {showTitle && title && (
-          <OpsText kind="heading" component="span" className={styles.gridProductDetailsTitle} title={title}>
+          <OpsText
+            kind="heading"
+            component="span"
+            className={styles.gridProductDetailsTitle}
+            title={title}
+            sx={{
+              display: "block",
+              maxWidth: "100%",
+              overflow: "hidden",
+              color: "#1f2b24",
+              fontSize: "var(--grid-product-details-title-size)",
+              fontWeight: 700,
+              letterSpacing: "-0.02em",
+              lineHeight: 1.3,
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
             {title}
           </OpsText>
         )}
         {(sizeLabel || colorLabel || variantLabel) && (
           <span className={styles.gridProductDetailsVariant}>
-            {sizeLabel && <OpsText kind="secondary" component="span">{sizeLabel}</OpsText>}
+            {sizeLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{sizeLabel}</OpsText>}
             {colorLabel && (
               <span className={styles.gridProductDetailsColor}>
                 {data.color && <span className={styles.gridProductDetailsColorDot} style={{ backgroundColor: data.color }} aria-hidden="true" />}
-                <OpsText kind="secondary" component="span">{colorLabel}</OpsText>
+                <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{colorLabel}</OpsText>
               </span>
             )}
-            {!sizeLabel && !colorLabel && <OpsText kind="secondary" component="span">{variantLabel}</OpsText>}
+            {!sizeLabel && !colorLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{variantLabel}</OpsText>}
           </span>
         )}
         {hasPrice && (
           <div className={styles.gridProductDetailsPurchase} aria-label="Product price">
             <div className={styles.gridProductDetailsPurchaseInfo}>
               <div className={styles.gridProductDetailsPriceRow}>
-                {price != null && <OpsText kind="inherit" component="strong" className={styles.gridProductDetailsPrice}>{price}</OpsText>}
+                {price != null && (
+                  <OpsText
+                    kind="inherit"
+                    component="strong"
+                    className={styles.gridProductDetailsPrice}
+                    sx={{ color: "#216b55", fontSize: "var(--grid-product-details-price-size)", fontWeight: 750, letterSpacing: "-0.035em", lineHeight: 1.2 }}
+                  >
+                    {price}
+                  </OpsText>
+                )}
                 {compareAtPrice != null && <del className={styles.gridProductDetailsComparePrice}>{compareAtPrice}</del>}
                 {discountLabel && (
                   <GridChip
@@ -127,6 +160,7 @@ export function GridProductDetailsCell({
                     color={discountColor}
                     variant="outlined"
                     size="small"
+                    className={styles.gridProductDetailsDiscount}
                     testId={`${testId}-discount`}
                     title={discountLabel}
                     aria-label={`Discount: ${discountLabel}`}
