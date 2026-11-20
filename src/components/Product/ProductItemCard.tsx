@@ -574,17 +574,6 @@ export const ProductItemCard = ({
                   {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}
                 </del>
               )}
-              {discountChipLabel && (
-                <GridChip
-                  label={discountChipLabel}
-                  color="#be123c"
-                  variant="outlined"
-                  size="small"
-                  testId={`${testId}-discount`}
-                  title={discountChipLabel}
-                  aria-label={`Discount: ${discountChipLabel}`}
-                />
-              )}
             </div>
             <div className="ops-line-item__stock-row">
               <span
