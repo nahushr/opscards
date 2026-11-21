@@ -5,7 +5,7 @@ import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { AddressCard, type AddressCardData } from "../Customer/AddressCards";
+import { GridShippingAddressCell, type GridShippingAddressData } from "./GridShippingAddressCell";
 import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import styles from "../../styles/grid.module.scss";
@@ -195,11 +195,11 @@ function AddressPopoverChip({
   const addressVariant: GridChipVariant = addressVariantValue === "solid" || addressVariantValue === "outlined"
     ? addressVariantValue
     : variant;
-  const addressData: AddressCardData = {
+  const addressData: GridShippingAddressData = {
     id: String(address.addressId ?? address.id ?? index),
     type,
     nickname,
-    primary: address.isPrimary === true,
+    primary: address.isPrimary === true || address.primary === true,
     recipient: readText(address, ["recipient", "name", "contactName"]),
     streetAddress: readText(address, ["streetAddress", "street1", "addressLine1"]),
     streetAddress2: readText(address, ["streetAddress2", "street2", "addressLine2"]),
@@ -208,6 +208,7 @@ function AddressPopoverChip({
     state,
     postalCode,
     country: readText(address, ["country"]),
+    countryCode: readText(address, ["phoneCountryCode", "countryCode"]),
     email: readText(address, ["email", "emailAddress"]),
     phone: readText(address, ["phone", "phoneNumber"]),
   };
@@ -236,7 +237,7 @@ function AddressPopoverChip({
         transformOrigin={{ vertical: "top", horizontal: "left" }}
         PaperProps={{ className: styles.gridAddressPopover }}
       >
-        <AddressCard address={addressData} index={index} />
+        <GridShippingAddressCell data={addressData} card showContactInfo testId={`${testId}-${addressData.id}`} />
       </Popover>
     </>
   );
@@ -487,7 +488,7 @@ export function GridChip({
   if (kind === "addresses") {
     const records = normalizeItems(value ?? addresses).map(asRecord).filter((item): item is Record<string, unknown> => item != null)
       .map((address, index) => ({ address, index }))
-      .sort((a, b) => Number(b.address.isPrimary === true) - Number(a.address.isPrimary === true));
+      .sort((a, b) => Number(b.address.isPrimary === true || b.address.primary === true) - Number(a.address.isPrimary === true || a.address.primary === true));
     if (!records.length) return <OpsText kind="secondary" component="span" data-test-id={testId}>{emptyText}</OpsText>;
     return (
       <span className={`${styles.gridAddressChips} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}>

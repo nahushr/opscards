@@ -522,40 +522,6 @@ export interface StorefrontSavedPaymentMethodCardData {
     ],
   },
 
-  AddressCards: {
-    name: "AddressCardsData",
-    description: "Responsive read-only address cards with international contact details.",
-    typescriptInterface: `export interface AddressCardsData {
-  addresses: readonly AddressCardData[];
-  emptyText?: string;
-  minCardWidth?: string;
-  maxCardWidth?: string;
-}
-
-export interface AddressCardData {
-  id?: string | number;
-  type?: string;
-  nickname?: string;
-  primary?: boolean;
-  recipient?: string;
-  streetAddress?: string;
-  streetAddress2?: string;
-  streetAddress3?: string;
-  city?: string;
-  state?: string;
-  postalCode?: string;
-  country?: string;
-  email?: string;
-  phone?: string;
-}`,
-    fields: [
-      { name: "addresses", type: "readonly AddressCardData[]", required: true, description: "Address records rendered as cards." },
-      { name: "emptyText", type: "string", required: false, default: "'No addresses on file.'", description: "Empty-list message." },
-      { name: "minCardWidth", type: "string", required: false, default: "'24rem'", description: "Minimum width of each card." },
-      { name: "maxCardWidth", type: "string", required: false, default: "'38rem'", description: "Maximum width of each card." },
-    ],
-  },
-
   ProspectFinderSearchPanel: {
     name: "ProspectFinderData",
     description: "B2B sales lead filter panel with query input, industry tags, and verified email toggles.",
@@ -637,7 +603,7 @@ export interface LoginOpsCardData {
   UserProfileCard: {
     name: "UserProfileCardData",
     description: "Profile fields rendered by UserProfileCard, including contact details and saved addresses.",
-    typescriptInterface: `import type { AddressCardData } from "@simplishelf/opscards";
+    typescriptInterface: `import type { GridShippingAddressData } from "@simplishelf/opscards";
 
 export interface UserProfileCardData {
   firstName?: string | null;
@@ -647,7 +613,7 @@ export interface UserProfileCardData {
   role?: string;
   dateOfBirth?: Date | string | null;
   profilePicture?: string | null;
-  addresses: AddressCardData[];
+  addresses: GridShippingAddressData[];
   title?: string;
   subtitle?: string;
 }`,
@@ -657,7 +623,7 @@ export interface UserProfileCardData {
       { name: "role", type: "string", required: false, description: "Role or access level." },
       { name: "dateOfBirth", type: "Date | string", required: false, description: "Date of birth formatted for display." },
       { name: "profilePicture", type: "string", required: false, description: "Optional avatar image URL." },
-      { name: "addresses", type: "AddressCardData[]", required: true, description: "Saved addresses displayed in address cards." },
+      { name: "addresses", type: "GridShippingAddressData[]", required: true, description: "Saved addresses rendered by GridShippingAddressCell in card mode." },
       { name: "title / subtitle", type: "string", required: false, description: "Optional profile heading and supporting text." },
     ],
   },

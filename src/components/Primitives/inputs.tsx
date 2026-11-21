@@ -9,6 +9,9 @@ import {
   SelectInput as PolyFormSelectInput,
   SliderInput as PolyFormSliderInput,
   TextFieldInput as PolyFormTextFieldInput,
+  NumberStepperInput as PolyFormNumberStepperInput,
+  CheckboxInput as PolyFormCheckboxInput,
+  SearchInput as PolyFormSearchInput,
 } from "@simplishelf/polyform";
 import {
   AppAutocomplete,
@@ -49,11 +52,16 @@ import {
   IconButton,
   LinkButton,
   RedButton,
+  PolyFormButton,
+  type PolyFormButtonProps,
 } from "@simplishelf/polyform/buttons";
 import type {
   CurrencyNumberInputProps as PolyFormCurrencyNumberInputProps,
   SelectInputProps as PolyFormSelectInputProps,
   TextFieldInputProps as PolyFormTextFieldInputProps,
+  NumberStepperInputProps as PolyFormNumberStepperInputProps,
+  CheckboxInputProps as PolyFormCheckboxInputProps,
+  SearchInputProps as PolyFormSearchInputProps,
 } from "@simplishelf/polyform";
 
 export {
@@ -79,6 +87,17 @@ export {
   IconButton,
   LinkButton,
   RedButton,
+  PolyFormButton,
+  PolyFormNumberStepperInput as NumberStepperInput,
+  PolyFormCheckboxInput as CheckboxInput,
+  PolyFormSearchInput as SearchInput,
+};
+
+export type {
+  PolyFormButtonProps,
+  PolyFormNumberStepperInputProps as NumberStepperInputProps,
+  PolyFormCheckboxInputProps as CheckboxInputProps,
+  PolyFormSearchInputProps as SearchInputProps,
 };
 
 export type AppAutocompleteProps<T> = AutocompleteProps<T, boolean | undefined, boolean | undefined, boolean | undefined>;

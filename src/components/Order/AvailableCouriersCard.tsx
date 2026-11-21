@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { OpsText } from "../Primitives/typography";
-import { OpsPressable, RadioInput } from "../Primitives";
+import { RadioInput, PolyFormButton } from "../Primitives";
 import type { FulfillmentCourier } from "./FulfillmentTypes";
 
 export interface AvailableCouriersCardProps<C extends FulfillmentCourier = FulfillmentCourier> {
@@ -8,8 +8,8 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   couriers?: readonly C[] | C[];
   /** Alias for couriers */
   availableCouriers?: readonly C[] | C[];
-  /** Currently selected courier. If provided, the component acts as a controlled component. */
-  selectedCourier?: C;
+  /** Controlled selection. Pass null to clear the selection. */
+  selectedCourier?: C | null;
   /** Initial selected courier for uncontrolled usage. */
   defaultSelectedCourier?: C;
   /** Callback fired when a courier is selected. */
@@ -20,6 +20,10 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   name?: string;
   /** Section heading title. Defaults to "Available couriers". Set to null or false to hide. */
   title?: ReactNode;
+  /** Optional shipment context shown beneath the heading. */
+  subtitle?: ReactNode;
+  /** Optional actions below the comparison, such as cancel and confirm. */
+  footer?: ReactNode;
   /** Heading component level ("h4", "h5", etc.). Defaults to "h4". */
   titleComponent?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p";
   /** Whether to show the count badge next to the title. Defaults to true. */
@@ -106,6 +110,15 @@ export const metadataValue = (value: unknown): string => {
   return String(value);
 };
 
+function sameCourierService(first: FulfillmentCourier, second: FulfillmentCourier): boolean {
+  if (first.courierCompanyId !== second.courierCompanyId) return false;
+  if (first.providerRateId || second.providerRateId) return first.providerRateId === second.providerRateId;
+  return first.courierName === second.courierName &&
+    first.courierType === second.courierType &&
+    first.rate === second.rate &&
+    first.estimatedDeliveryDays === second.estimatedDeliveryDays;
+}
+
 export function AvailableCouriersCard<C extends FulfillmentCourier = FulfillmentCourier>({
   couriers,
   availableCouriers,
@@ -115,6 +128,8 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   currency = "USD",
   name,
   title = "Available couriers",
+  subtitle,
+  footer,
   titleComponent = "h4",
   showCount = true,
   readOnly = false,
@@ -152,9 +167,13 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   }, [rawList, sortByRate]);
 
   const lowestRate = useMemo(() => {
-    if (activeCouriers.length === 0) return null;
-    return Math.min(...activeCouriers.map(c => c.rate));
+    return activeCouriers.length ? activeCouriers.reduce((min, courier) => Math.min(min, courier.rate), Infinity) : null;
   }, [activeCouriers]);
+
+  const selectedReferenceIndex = currentSelected ? activeCouriers.indexOf(currentSelected) : -1;
+  const selectedIndex = selectedReferenceIndex === -1 && currentSelected
+    ? activeCouriers.findIndex(option => sameCourierService(option, currentSelected))
+    : selectedReferenceIndex;
 
   const visibleCouriers = useMemo(() => {
     if (initialVisibleCount && initialVisibleCount > 0 && !showAllRates) {
@@ -216,6 +235,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
             <OpsText kind="subtitle" component={titleComponent}>
               {title}
             </OpsText>
+            {subtitle && <div className="ops-available-couriers-card__subtitle">{subtitle}</div>}
           </div>
           {showCount && (
             <OpsText
@@ -231,13 +251,13 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
       )}
 
       {error && (
-        <OpsText kind="body" component="p" className="ops-shipment-card__error">
+        <OpsText kind="body" component="p" className="ops-shipment-card__error" role="alert">
           {error}
         </OpsText>
       )}
 
       {loading && (
-        <div className="ops-custom-allocation__empty">
+        <div className="ops-custom-allocation__empty" role="status">
           {loadingMessage}
         </div>
       )}
@@ -255,14 +275,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
           </legend>
 
           {visibleCouriers.map((courier, courierIndex) => {
-            const isSelected = Boolean(
-              currentSelected && (
-                currentSelected === courier || (
-                  currentSelected.courierCompanyId === courier.courierCompanyId &&
-                  currentSelected.providerRateId === courier.providerRateId
-                )
-              ),
-            );
+            const isSelected = selectedIndex === courierIndex;
             const isLowest = lowestRate !== null && courier.rate === lowestRate;
 
             return (
@@ -314,14 +327,15 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
           })}
 
           {initialVisibleCount > 0 && activeCouriers.length > initialVisibleCount && (
-            <OpsPressable
+            <PolyFormButton
+              variant="ghost"
+              size="small"
               className="ops-shipment-more-rates"
-              type="button"
               aria-expanded={showAllRates}
               onClick={() => setShowAllRates(value => !value)}
             >
               {showAllRates ? "Show fewer services" : `Show all ${activeCouriers.length} services`}
-            </OpsPressable>
+            </PolyFormButton>
           )}
         </fieldset>
       )}
@@ -358,22 +372,24 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
           </summary>
           <div className="ops-shipment-metadata__content">
             <div className="ops-shipment-metadata__tabs" role="tablist" aria-label="Courier details">
-              <OpsPressable
-                type="button"
+              <PolyFormButton
+                variant={metadataTab === "overview" ? "outlined" : "ghost"}
+                size="small"
                 role="tab"
                 aria-selected={metadataTab === "overview"}
                 onClick={() => setMetadataTab("overview")}
               >
                 Overview
-              </OpsPressable>
-              <OpsPressable
-                type="button"
+              </PolyFormButton>
+              <PolyFormButton
+                variant={metadataTab === "raw" ? "outlined" : "ghost"}
+                size="small"
                 role="tab"
                 aria-selected={metadataTab === "raw"}
                 onClick={() => setMetadataTab("raw")}
               >
                 Raw metadata
-              </OpsPressable>
+              </PolyFormButton>
             </div>
             {metadataTab === "overview" ? (
               <dl className="ops-shipment-metadata__list">
@@ -392,6 +408,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
           </div>
         </details>
       )}
+      {footer && <footer className="ops-available-couriers-card__footer">{footer}</footer>}
     </section>
   );
 }

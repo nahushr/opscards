@@ -705,9 +705,9 @@
 
 .gridProductDetailsCellCompact {
   --grid-product-details-brand-size: 0.625rem;
-  --grid-product-details-title-size: 1.125rem;
-  --grid-product-details-variant-size: 0.8125rem;
-  --grid-product-details-price-size: 1.3125rem;
+  --grid-product-details-title-size: 0.8125rem;
+  --grid-product-details-variant-size: 0.75rem;
+  --grid-product-details-price-size: 1.1rem;
   --grid-product-details-status-size: 0.6875rem;
 }
 
@@ -787,6 +787,16 @@
   flex: 0 0 0.66em;
   border: 1px solid rgb(15 23 42 / 15%);
   border-radius: 50%;
+}
+
+.gridProductDetailsSku {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gridProductDetailsPurchase {
@@ -2818,12 +2828,12 @@ button.copyButton:hover {
 .gridShippingAddressCellCard {
   box-sizing: border-box;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #e2ebe4;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fcf8 100%);
+  border: 1px solid #dbe7e9;
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
+  box-shadow: 0 4px 14px rgb(15 45 55 / 5%);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  gap: 14px;
+  gap: 12px;
 
   .gridShippingAddressContact {
     padding-left: 0;
@@ -2835,6 +2845,126 @@ button.copyButton:hover {
     border-color: #cbdad0;
     box-shadow: 0 4px 14px rgba(28, 56, 38, 0.07);
   }
+}
+
+.gridShippingAddressHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.gridShippingAddressHeaderIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #0e7490;
+  background: #ecfeff;
+  border: 1px solid #cffafe;
+  border-radius: 11px;
+}
+
+.gridShippingAddressHeaderIcon > :global(svg) {
+  width: 19px;
+  height: 19px;
+}
+
+.gridShippingAddressHeaderCopy {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.gridShippingAddressTitle {
+  overflow: hidden;
+  color: #0e7490;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gridShippingAddressRecipient {
+  overflow-wrap: anywhere;
+  color: #0f172a;
+  font-weight: 650 !important;
+}
+
+.gridShippingAddressPrimary {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.gridShippingAddressCardLocation {
+  padding-left: 46px;
+}
+
+.gridShippingAddressCardContact {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+}
+
+.gridShippingAddressContactItem {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  padding: 8px 10px;
+  background: #edf8f0;
+  border: 1px solid #cfe8d5;
+  border-radius: 10px;
+}
+
+.gridShippingAddressContactLabel {
+  color: #547361;
+}
+
+.gridShippingAddressContactLink {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  color: #087d58;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.gridShippingAddressContactLink > :global(svg) {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: #087d58;
+}
+
+.gridShippingAddressContactValue {
+  min-width: 0;
+  color: #075c42;
+  font-weight: 700 !important;
+  overflow-wrap: anywhere;
+}
+
+:global(.ops-user-profile-card) .gridShippingAddressCellCard {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fbf8 100%);
+  border-color: #dce9df;
+  box-shadow: 0 4px 14px rgb(30 64 42 / 5%);
+}
+
+:global(.ops-user-profile-card) .gridShippingAddressHeaderIcon {
+  color: #23704d;
+  background: #edf6ee;
+  border-color: #d9eadb;
+}
+
+:global(.ops-user-profile-card) .gridShippingAddressTitle,
+:global(.ops-user-profile-card) .gridShippingAddressContactLink,
+:global(.ops-user-profile-card) .gridShippingAddressContactLink > :global(svg) {
+  color: #087d58;
 }
 
 .gridShippingAddressLocation,

@@ -8,7 +8,6 @@ import { AppButton } from "@simplishelf/polyform/mui";
 import { PhoneInput, SelectInput, TextFieldInput } from "@simplishelf/polyform";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
-  AddressCard,
   UserProfileCard,
   UserGroupCard,
   PermissionCard,
@@ -332,7 +331,7 @@ export default function LoginExample() {
       { name: "email / phone", type: "string", required: false, description: "Optional contact details with email and international phone links." },
       { name: "role", type: "string", required: false, description: "Optional team role; its detail tile is omitted when not provided." },
       { name: "dateOfBirth", type: "Date | string", required: false, description: "Optional date of birth, formatted for display." },
-      { name: "addresses", type: "AddressCardData[]", required: false, description: "Optional saved address cards that wrap into rows up to their maximum width." },
+      { name: "addresses", type: "GridShippingAddressData[]", required: false, description: "Optional saved addresses rendered with GridShippingAddressCell in card mode." },
       { name: "customFields", type: "UserProfileCardCustomField[]", required: false, description: "Custom detail cards appended after Role; supports text, email, link, and international phone values with icons and grid placement." },
       { name: "fieldLayout", type: "Record<UserProfileCardFieldId, { row?, column?, columnSpan? }>", required: false, description: "Optional row and column placement for built-in detail cards." },
       { name: "columns", type: "number", required: false, description: "Optional desktop column count; fields stack into one column on mobile." },
@@ -413,47 +412,6 @@ export default function UserProfileCardExample() {
           customFields={profileCustomFields}
           addresses={sampleUser.addresses}
         />
-      </div>
-    ),
-  },
-  {
-    id: "address-card",
-    name: "AddressCard",
-    category: "User",
-    description: "A standalone address card with recipient, localized address, and clickable phone and email contacts.",
-    tags: ["Address", "Contact", "Location"],
-    props: [
-      { name: "address", type: "AddressCardData", required: true, description: "Address details including recipient, street lines, locality, country, and optional phone or email." },
-      { name: "index", type: "number", required: false, default: 0, description: "Fallback number used when the address has no type label." },
-      { name: "className / HTML attributes", type: "string / HTMLAttributes<HTMLElement>", required: false, description: "Optional class and native article attributes." },
-    ],
-    code: `import React from "react";
-import { AddressCard } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function AddressCardExample() {
-  return (
-    <div style={{ width: "100%", maxWidth: 520 }}>
-      <AddressCard
-        address={{
-          type: "Head office",
-          primary: true,
-          recipient: "Elena Rostova",
-          streetAddress: "120 King Street West, Suite 1800",
-          city: "Toronto",
-          state: "ON",
-          postalCode: "M5H 1J9",
-          country: "Canada",
-          email: "elena.rostova@simplishelf.com",
-          phone: "+1 416 555 0184",
-        }}
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ width: "100%", maxWidth: 520 }}>
-        <AddressCard address={sampleUser.addresses[0]} />
       </div>
     ),
   },
@@ -795,11 +753,12 @@ export default function GridAuditCellExample() {
     id: "grid-shipping-address-cell",
     name: "GridShippingAddressCell",
     category: "User",
-    description: "Structured international shipping address card or cell with recipient name, linked email, country-aware phone, and street address lines. Set card={true} to include an OpsCards card surface.",
+    description: "Reusable international shipping address renderer for grid cells and standalone cards, with recipient, linked email, country-aware phone, street lines, and primary-address status.",
     tags: ["Address", "Shipping", "Contact", "Card", "Grid Cells"],
     props: [
       { name: "data / value", type: "GridShippingAddressData | unknown", required: true, description: "Address object, address list, or preformatted address string." },
       { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
+      { name: "addressLabel", type: "string", required: false, description: "Optional title used in the standalone card header." },
       { name: "showContactInfo / showEmptyContactFields", type: "boolean", required: false, default: "true / false", description: "Control recipient contact rows and empty-field placeholders." },
       { name: "emptyText", type: "string", required: false, default: "'—'", description: "Fallback for a missing address." },
     ],

@@ -218,162 +218,6 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 .ops-avatar--small { width: 27px; height: 27px; font-size: 8px; }
 .ops-avatar--more { color: #747d73; background: #f0f1ed; }
 
-/* Address details */
-.ops-address-cards {
-  display: flex;
-  width: 100%;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 12px;
-}
-.ops-address-cards--empty {
-  display: block;
-  padding: 14px 16px;
-  color: #64748b;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 12px;
-  font-size: 13px;
-}
-.ops-address-card {
-  box-sizing: border-box;
-  display: flex;
-  flex: 0 1 32rem;
-  min-width: min(100%, var(--ops-address-card-min-width, 24rem));
-  max-width: min(100%, var(--ops-address-card-max-width, 38rem));
-  flex-direction: column;
-  gap: 12px;
-  padding: 15px 16px;
-  color: #0f172a;
-  background: linear-gradient(145deg, #fff 0%, #f8fcfc 100%);
-  border: 1px solid #dbe7e9;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgb(15 45 55 / 5%);
-}
-.ops-address-card__header {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-}
-.ops-address-card__icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  color: #0e7490;
-  background: #ecfeff;
-  border: 1px solid #cffafe;
-  border-radius: 11px;
-}
-.ops-address-card__heading { min-width: 0; flex: 1 1 auto; }
-.ops-address-card__type {
-  display: block;
-  overflow: hidden;
-  color: #0e7490;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.ops-address-card__recipient {
-  overflow-wrap: anywhere;
-  margin: 2px 0 0;
-  color: #0f172a;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.ops-address-card__primary {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 650;
-}
-.ops-address-card__body { display: grid; gap: 4px; padding-left: 46px; }
-.ops-address-card__street,
-.ops-address-card__locality,
-.ops-address-card__country {
-  margin: 0;
-  overflow-wrap: anywhere;
-  color: #334155;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.ops-address-card__locality { font-weight: 600; }
-.ops-address-card__country { color: #64748b; }
-.ops-address-card__contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
-  padding: 10px 0 0 46px;
-  border-top: 1px solid #e8eff0;
-}
-.ops-address-card__contact .ops-address-card__contact-link {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 11px;
-  color: #087d58;
-  background: #edf8f0;
-  border: 1px solid #cfe8d5;
-  border-radius: 10px;
-  line-height: 1.35;
-  text-decoration: none;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-.ops-address-card__contact .ops-address-card__contact-link:hover {
-  color: #075c42;
-  background: #e4f4e8;
-  border-color: #9dcdaa;
-  box-shadow: 0 2px 7px rgb(8 125 88 / 10%);
-  text-decoration: none;
-}
-.ops-address-card__contact .ops-address-card__contact-link:focus-visible {
-  outline: 3px solid rgb(8 125 88 / 24%);
-  outline-offset: 2px;
-}
-.ops-address-card__contact-icon {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  place-items: center;
-  color: #087d58;
-  background: #d9efdf;
-  border-radius: 8px;
-}
-.ops-address-card__contact-copy { display: grid; min-width: 0; gap: 1px; }
-.ops-address-card__contact-label {
-  color: #547361;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.ops-address-card__contact-value {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  overflow-wrap: anywhere;
-  color: #075c42;
-  font-size: 12px;
-  font-weight: 700;
-}
-.ops-address-card__contact .ops-address-card__country-flag { color: inherit; font-size: 14px; line-height: 1; }
-
 /* User profile detail view */
 .ops-user-profile-card {
   box-sizing: border-box;
@@ -430,12 +274,8 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 .ops-user-profile-card__role--amber { color: #b45309; background: #fffbeb; border-color: #fde68a; }
 .ops-user-profile-card__role--slate { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
 .ops-user-profile-card__addresses { padding-top: 17px; border-top: 1px solid #e5ece6; }
-.ops-user-profile-card .ops-address-cards { width: 100%; }
-.ops-user-profile-card .ops-address-card { background: linear-gradient(145deg, #fff 0%, #f8fbf8 100%); border-color: #dce9df; box-shadow: 0 4px 14px rgb(30 64 42 / 5%); }
-.ops-user-profile-card .ops-address-card__icon { color: #23704d; background: #edf6ee; border-color: #d9eadb; }
-.ops-user-profile-card .ops-address-card__type,
-.ops-user-profile-card .ops-address-card__contact .ops-address-card__contact-link { color: #087d58; }
-.ops-user-profile-card .ops-address-card__contact .ops-address-card__contact-link:hover { color: #075c42; }
+.ops-user-profile-card__addresses-grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); align-items: stretch; gap: 12px; }
+.ops-user-profile-card__addresses-grid > * { min-width: 0; }
 
 @media (max-width: 860px) {
   .ops-user-profile-card__facts,
@@ -888,7 +728,7 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-storefront-address-book-cards {
   display: grid !important;
   width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)) !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important;
   justify-content: stretch !important;
   align-items: stretch !important;
   gap: 16px !important;

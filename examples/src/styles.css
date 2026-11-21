@@ -35,7 +35,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Prevent runaway scroll / infinite momentum lag on Mac trackpads & page load hash jumps */
+  scroll-behavior: auto;
 }
 
 body {

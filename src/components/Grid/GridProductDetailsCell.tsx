@@ -8,6 +8,7 @@ export interface GridProductDetailsData {
   productId?: number;
   title?: string | null;
   brand?: string | null;
+  sku?: string | null;
   category?: string | null;
   categories?: readonly string[];
   sizeLabel?: string | null;
@@ -32,9 +33,15 @@ export interface GridProductDetailsCellProps {
   categoryColor?: string;
   brandColor?: string;
   showImage?: boolean;
+  /** For selectable rows, display the image without a separate gallery trigger. */
+  imageInteractive?: boolean;
   showTitle?: boolean;
   showCategories?: boolean;
   showBrand?: boolean;
+  showVariant?: boolean;
+  showSku?: boolean;
+  /** Allow title to wrap across up to two lines rather than truncating on one line */
+  multilineTitle?: boolean;
   className?: string;
   testId?: string;
 }
@@ -59,14 +66,19 @@ export function GridProductDetailsCell({
   categoryColor = "#64748b",
   brandColor = "#18815b",
   showImage = true,
+  imageInteractive = true,
   showTitle = true,
   showCategories = true,
   showBrand = true,
+  showVariant = true,
+  showSku = true,
+  multilineTitle = false,
   className,
   testId = "grid-product-details-cell",
 }: Readonly<GridProductDetailsCellProps>): JSX.Element {
   const title = data.title?.trim() ?? "";
   const brand = data.brand?.trim() ?? "";
+  const sku = data.sku?.trim() ?? "";
   const sizeLabel = data.sizeLabel?.trim() ?? "";
   const colorLabel = data.colorLabel?.trim() ?? "";
   const variantLabel = data.variantLabel?.trim() ?? "";
@@ -82,11 +94,13 @@ export function GridProductDetailsCell({
       {showImage && (
         <ProductImageGallery
           images={data.images}
+          imageVariants={data.imageVariants}
           productId={data.productId}
           title={title || "Product"}
           displayMode="thumbnail"
           size={resolvedImageSize}
           showImageLabels={false}
+          interactive={imageInteractive}
           fallbackLabel={title.slice(0, 1) || "P"}
           className={styles.gridProductDetailsGallery}
           testId={`${testId}-gallery`}
@@ -110,7 +124,9 @@ export function GridProductDetailsCell({
             className={styles.gridProductDetailsTitle}
             title={title}
             sx={{
-              display: "block",
+              display: multilineTitle ? "-webkit-box" : "block",
+              WebkitLineClamp: multilineTitle ? 2 : undefined,
+              WebkitBoxOrient: multilineTitle ? "vertical" : undefined,
               maxWidth: "100%",
               overflow: "hidden",
               color: "#1f2b24",
@@ -119,13 +135,14 @@ export function GridProductDetailsCell({
               letterSpacing: "-0.02em",
               lineHeight: 1.3,
               textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              whiteSpace: multilineTitle ? "normal" : "nowrap",
+              wordBreak: multilineTitle ? "break-word" : undefined,
             }}
           >
             {title}
           </OpsText>
         )}
-        {(sizeLabel || colorLabel || variantLabel) && (
+        {showVariant && (sizeLabel || colorLabel || variantLabel) && (
           <span className={styles.gridProductDetailsVariant}>
             {sizeLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{sizeLabel}</OpsText>}
             {colorLabel && (
@@ -136,6 +153,11 @@ export function GridProductDetailsCell({
             )}
             {!sizeLabel && !colorLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{variantLabel}</OpsText>}
           </span>
+        )}
+        {showSku && sku && (
+          <OpsText kind="secondary" component="span" className={styles.gridProductDetailsSku} title={`SKU: ${sku}`}>
+            SKU {sku}
+          </OpsText>
         )}
         {hasPrice && (
           <div className={styles.gridProductDetailsPurchase} aria-label="Product price">

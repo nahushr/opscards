@@ -11,6 +11,11 @@ export * from "./StorefrontFavouriteProductCard";
 export * from "./InventoryLocationCard";
 export * from "./PackageCard";
 export {
+  ShipmentPickupLocationCard,
+  type ShipmentPickupLocationCardProps,
+  type ShipmentPackageInstance,
+} from "../Order/ShipmentPickupLocationCard";
+export {
   GridProductItemCell,
   type GridProductItemCellProps,
   type GridProductItemData,

@@ -1,7 +1,7 @@
 import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import { AddressCards, type AddressCardData } from "../Customer/AddressCards";
+import { GridShippingAddressCell, type GridShippingAddressData } from "../Grid/GridShippingAddressCell";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay, getInitials } from "../../utils/formatters";
 
@@ -39,7 +39,7 @@ export interface UserProfileCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   role?: string | null;
   dateOfBirth?: Date | string | null;
   profilePicture?: string | null;
-  addresses?: readonly AddressCardData[];
+  addresses?: readonly GridShippingAddressData[];
   title?: string;
   subtitle?: string;
   customFields?: readonly UserProfileCardCustomField[];
@@ -275,7 +275,19 @@ export function UserProfileCard({
 
       {addresses !== undefined && (
         <section className="ops-user-profile-card__addresses" aria-label="User addresses">
-          <AddressCards addresses={addresses} emptyText="No addresses on file." />
+          <div className="ops-user-profile-card__addresses-grid">
+            {addresses.length === 0 ? (
+              <OpsText kind="secondary" component="span">No addresses on file.</OpsText>
+            ) : addresses.map((address, index) => (
+              <GridShippingAddressCell
+                key={String(address.id ?? `${address.type ?? "address"}-${index}`)}
+                data={address}
+                addressLabel={address.nickname || address.type || `Address ${index + 1}`}
+                card
+                testId={`user-profile-address-${String(address.id ?? index)}`}
+              />
+            ))}
+          </div>
         </section>
       )}
     </article>

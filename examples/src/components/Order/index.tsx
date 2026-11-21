@@ -22,6 +22,7 @@ import {
   passesLuhn,
   FulfillmentShipmentCard,
   CustomShipmentAllocationCard,
+  ShipmentPickupLocationCard,
   AvailableCouriersCard,
   ShipmentPackagesList,
   StorefrontOrderSummary,
@@ -78,23 +79,134 @@ function OrderSummaryCardPreview(): JSX.Element {
   );
 }
 
+const sampleCustomPackageOptions: CustomAllocationPackageOption[] = [
+  {
+    packageInfo: {
+      packageId: 34,
+      packageName: "Insulated shipping carton",
+      packageType: "Fragile",
+      pricePerUnit: 9.25,
+      length: 60,
+      breadth: 40,
+      height: 35,
+      maxWeight: 25,
+      images: [
+        { url: "/products/packing-kit.svg", label: "Insulated shipping carton - Exterior & seal" },
+        { url: "/products/quilted-jacket.jpg", label: "Insulated shipping carton - Foam insulation layer" },
+        { url: "/products/field-jacket.svg", label: "Insulated shipping carton - 60×40×35 cm specs" },
+        { url: "/products/outerwear-rack.jpg", label: "Insulated shipping carton - Pallet storage layout" },
+        { url: "/products/packing-kit.svg", label: "Insulated shipping carton - Fragile & orientation labels" },
+      ],
+    },
+    tareWeightKgs: 0.45,
+    availableQuantity: 10,
+  },
+  {
+    packageInfo: {
+      packageId: 35,
+      packageName: "Reinforced apparel carton",
+      packageType: "Double-wall carton",
+      pricePerUnit: 6.5,
+      length: 50,
+      breadth: 40,
+      height: 32,
+      maxWeight: 20,
+      images: [
+        { url: "/products/packing-kit.svg", label: "Reinforced apparel carton - Double-wall kraft finish" },
+        { url: "/products/field-jacket.svg", label: "Reinforced apparel carton - Fluting structure" },
+        { url: "/products/outerwear-rack.jpg", label: "Reinforced apparel carton - 50×40×32 cm footprint" },
+        { url: "/products/quilted-jacket.jpg", label: "Reinforced apparel carton - Compression test spec" },
+        { url: "/products/packing-kit.svg", label: "Reinforced apparel carton - Barcode scan surface" },
+      ],
+    },
+    tareWeightKgs: 0.32,
+    availableQuantity: 20,
+  },
+  {
+    packageInfo: {
+      packageId: 36,
+      packageName: "Thermal accessory mailer",
+      packageType: "Padded mailer",
+      pricePerUnit: 2.75,
+      length: 38,
+      breadth: 28,
+      height: 8,
+      maxWeight: 5,
+      images: [
+        { url: "/products/packing-kit.svg", label: "Thermal accessory mailer - Moisture barrier outer shell" },
+        { url: "/products/quilted-jacket.jpg", label: "Thermal accessory mailer - Bubble cushion lining" },
+        { url: "/products/field-jacket.svg", label: "Thermal accessory mailer - 38×28×8 cm self-seal flap" },
+        { url: "/products/outerwear-rack.jpg", label: "Thermal accessory mailer - Bulk transit container" },
+        { url: "/products/packing-kit.svg", label: "Thermal accessory mailer - Return service indicator" },
+      ],
+    },
+    tareWeightKgs: 0.12,
+    availableQuantity: 40,
+  },
+];
+
+const allocationPreviewLocations: CustomAllocationPickupLocation[] = Array.from({ length: 1000 }, (_, index) => {
+  const base = sample500PickupLocations[index % sample500PickupLocations.length];
+  if (index >= 7) return {
+    ...base,
+    pickupLocationId: index + 701,
+    addressNickName: index < 500 ? base.addressNickName : `${base.address?.city ?? "Regional"} Logistics Hub ${index + 1}`,
+  };
+  const origins = [
+    ["Chicago Fulfillment Hub", "Chicago", "IL", "60605", 41.86, -87.63],
+    ["Rockford Regional Hub", "Rockford", "IL", "61101", 42.27, -89.09],
+    ["Milwaukee Distribution", "Milwaukee", "WI", "53202", 43.04, -87.91],
+    ["South Bend Depot", "South Bend", "IN", "46601", 41.67, -86.25],
+    ["Indianapolis Fulfillment", "Indianapolis", "IN", "46201", 39.77, -86.16],
+    ["Grand Rapids Distribution", "Grand Rapids", "MI", "49503", 42.96, -85.67],
+    ["Aurora Reserve", "Aurora", "IL", "60505", 41.76, -88.32],
+  ] as const;
+  const [name, city, state, postalCode, latitude, longitude] = origins[index];
+  return {
+    pickupLocationId: index + 701, addressNickName: name,
+    address: {
+      streetAddress: `${180 + index * 27} Logistics Way`, streetAddress2: `Receiving bay ${index + 1}`,
+      city, state, postalCode, country: "US", latitude, longitude,
+      nameOnAddress: "Receiving desk", phoneOnAddress: "+1 312 555 0140",
+      emailOnAddress: `receiving+${postalCode}@example.com`,
+    },
+  };
+});
+
+const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length: 300 }, (_, index) => {
+  const base = sampleCustomAllocationProducts[index % sampleCustomAllocationProducts.length];
+  const sku = `${base.variant?.sku ?? base.product.sku ?? "SKU"}-${index + 1}`;
+  const [size, color] = base.variant?.sizeLabel?.split(" / ") ?? [];
+  const id = 10000 + index;
+  const quantity = 2 + index % 7;
+  const primary = 701 + index % 6;
+  return {
+    ...base, lineId: `line-${index + 1}`, lengthCm: 16 + index % 8, breadthCm: 12 + index % 4, heightCm: 4 + index % 3,
+    allocatedQuantity: quantity, productVariantId: id,
+    product: { ...base.product, productId: id, sku },
+    variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
+    pickupLocationQuantities: index >= 292
+      ? {} : index >= 288 ? { 707: quantity } : { [primary]: quantity + 5, [701 + (index + 1) % 6]: quantity + 2 },
+  };
+});
+
+const allocationPreviewPackages = allocationPreviewLocations.slice(0, 6).flatMap(location =>
+  sampleCustomPackageOptions.map(option => ({
+    ...option, pickupLocationId: location.pickupLocationId, availableQuantity: 70,
+    maxUnitsPerBox: option.packageInfo.packageId === 36 ? 5 : 18,
+  })),
+);
+
 function CustomShipmentAllocationCardPreview(): JSX.Element {
-  const pickupLocations = sample500PickupLocations;
-  const products = sampleCustomAllocationProducts;
-  const packageOptions: CustomAllocationPackageOption[] = [
-    { packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Fragile", pricePerUnit: 9.25, length: 60, breadth: 40, height: 35, maxWeight: 10 }, tareWeightKgs: 0.45, availableQuantity: 10 },
-    { packageInfo: { packageId: 35, packageName: "Reinforced apparel carton", packageType: "Double-wall carton", pricePerUnit: 6.5, length: 50, breadth: 40, height: 32, maxWeight: 8 }, tareWeightKgs: 0.32, availableQuantity: 20 },
-    { packageInfo: { packageId: 36, packageName: "Thermal accessory mailer", packageType: "Padded mailer", pricePerUnit: 2.75, length: 38, breadth: 28, height: 8, maxWeight: 5 }, tareWeightKgs: 0.12, availableQuantity: 40 },
-  ];
 
   return (
     <div style={{ width: "100%" }}>
       <CustomShipmentAllocationCard
         shipmentId="SO-701"
-        pickupLocations={pickupLocations}
-        products={products}
-        packageOptions={packageOptions}
-        initialSelectedLocationIds={[701]}
+        pickupLocations={allocationPreviewLocations}
+        products={allocationPreviewProducts}
+        packageOptions={allocationPreviewPackages}
+        deliveryAddress={{ city: "Chicago", state: "IL", postalCode: "60605", country: "US", latitude: 41.87, longitude: -87.62 }}
         currency="USD"
         onGetCarriers={async request => {
           const weight = request.totalWeightKgs;
@@ -143,6 +255,78 @@ function CustomShipmentAllocationCardPreview(): JSX.Element {
               cutoffTime: "18:00 EST",
               podAvailable: "Direct courier handover",
               realtimeTracking: "Realtime telematics & temperature monitoring",
+            },
+          ];
+        }}
+        onSelectCourier={() => undefined}
+      />
+    </div>
+  );
+}
+
+const DEFAULT_ALLOCATED_PRODUCT_IDS = [101, 102];
+const DEFAULT_INITIAL_PRODUCT_QUANTITIES = { 101: 15, 102: 10 };
+
+function ShipmentPickupLocationCardPreview(): JSX.Element {
+  const location = sample500PickupLocations[0];
+  const products = sampleCustomAllocationProducts;
+  const [isRemoved, setIsRemoved] = useState<boolean>(false);
+
+  if (isRemoved) {
+    return (
+      <div style={{ width: "100%", padding: "28px", textAlign: "center", background: "#fbfdfb", border: "1.5px dashed #d5e5db", borderRadius: "12px" }}>
+        <p style={{ margin: "0 0 12px", color: "#193442", fontWeight: 600 }}>Shipment was removed.</p>
+        <AppButton variant="outlined" size="small" onClick={() => setIsRemoved(false)}>
+          Restore shipment preview
+        </AppButton>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: "100%" }}>
+      <ShipmentPickupLocationCard
+        shipmentNumber={1}
+        totalShipments={1}
+        location={location}
+        products={products}
+        allocatedProductIds={DEFAULT_ALLOCATED_PRODUCT_IDS}
+        initialProductQuantities={DEFAULT_INITIAL_PRODUCT_QUANTITIES}
+        packageOptions={sampleCustomPackageOptions}
+        currency="USD"
+        onRemove={() => setIsRemoved(true)}
+        onGetCarriers={async request => {
+          const weight = request.totalWeightKgs;
+          return [
+            {
+              courierCompanyId: 1,
+              providerRateId: "fedex-freight",
+              courierName: "FedEx Freight Priority",
+              courierType: "Freight",
+              providerImage: "/carriers/fedex.svg",
+              rate: Number((180 + weight * 2.5).toFixed(2)),
+              estimatedDeliveryDays: "2–3",
+              edd: "2026-11-14T12:00:00",
+              rating: 4.9,
+              deliveryPerformance: 98.4,
+              cutoffTime: "17:00 EST",
+              podAvailable: "Digital signature on delivery",
+              realtimeTracking: "Live GPS updates enabled",
+            },
+            {
+              courierCompanyId: 2,
+              providerRateId: "ups-ground-freight",
+              courierName: "UPS Ground Freight",
+              courierType: "Ground",
+              providerImage: "/carriers/ups.svg",
+              rate: Number((195 + weight * 2.8).toFixed(2)),
+              estimatedDeliveryDays: "3–4",
+              edd: "2026-11-15T12:00:00",
+              rating: 4.8,
+              deliveryPerformance: 97.2,
+              cutoffTime: "16:30 EST",
+              podAvailable: "Photo proof on delivery",
+              realtimeTracking: "Milestone & checkpoint tracking",
             },
           ];
         }}
@@ -366,171 +550,100 @@ export default function AvailableCouriersExample() {
     id: "custom-shipment-allocation-card",
     name: "CustomShipmentAllocationCard",
     category: "Order",
-    description: "Build a shipment from a pickup location and package plan, calculate its total weight, fetch carrier rates, and select a service.",
+    description: "Allocate a large order from a searchable product queue. Review suggested pickups and packages, adjust individual placements, and quote every packed shipment together.",
     tags: ["Fulfillment", "Custom Allocation", "Carrier Rates"],
     props: [
-      { name: "shipmentId", type: "string | number", required: false, default: "'ALLOC-01'", description: "Shipment or order identifier passed back with the allocation request." },
-      { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Array of fulfillment pickup origins with ID, nickname, full address, and available inventory." },
-      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Array of distributable products with title, images, SKU, variants, allocated quantities, unit weights, and stock." },
-      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Packaging boxes available with dimensions, packaging type, price per unit, tare weight, and stock." },
-      { name: "couriers / initialCouriers", type: "Record<number, FulfillmentCourier[]> | FulfillmentCourier[]", required: false, description: "Optional pre-loaded carrier quotes with pricing, transit dates, and courier metadata." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code (e.g. 'USD', 'CAD', 'EUR')." },
-      { name: "initialSelectedLocationIds", type: "number[]", required: false, description: "Array of location IDs to initially select and generate shipments for." },
-      { name: "initialSelectedProductId", type: "number", required: false, description: "Product ID to initially select for allocation." },
-      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Dynamic callback to calculate carrier rates and metadata for each generated shipment origin." },
-      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Callback invoked when a carrier option is selected for a shipment origin." },
+      { name: "shipmentId", type: "string | number", required: false, description: "Order identifier used in shipment quote requests." },
+      { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Fulfillment origins with location labels, addresses, and optional contact details and coordinates." },
+      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Order lines with identifiers, per-location stock, quantity, weight, and packable dimensions." },
+      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Carton dimensions, weight and unit limits, tare, and optional origin-specific inventory." },
+      { name: "deliveryAddress", type: "AddressPoint | string", required: false, description: "Destination used for proximity ranking. Supply coordinates when available." },
+      { name: "autoSuggest", type: "boolean", required: false, default: "true", description: "Prepare a shipment draft automatically, or start from an empty plan." },
+      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Gets rates for the actual boxes, contents, and weights of one shipment. The card calls this in a batch across origins." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Receives each default lowest valid rate and subsequent manual changes." },
+      { name: "onAllocationChange", type: "(shipments: readonly CustomShipmentAllocationRequest[]) => void", required: false, description: "Receives the packed draft when a placement changes." },
     ],
-    code: `import React, { useState } from "react";
-import {
-  CustomShipmentAllocationCard,
-  type CustomAllocationPickupLocation,
-  type CustomAllocationProduct,
-  type CustomAllocationPackageOption,
-  type FulfillmentCourier,
-} from "@simplishelf/opscards";
+    code: `import { CustomShipmentAllocationCard } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-// 1. Pickup fulfillment origins with real-time inventory and full addresses
-const pickupLocations: CustomAllocationPickupLocation[] = [
-  {
-    pickupLocationId: 701,
-    addressNickName: "Chicago Fulfillment Hub #4",
-    availableStock: 25,
-    address: {
-      streetAddress: "3500 Logistics Way, Bay 14",
-      city: "Joliet",
-      state: "IL",
-      postalCode: "60431",
-      country: "US",
-    },
-  },
-  {
-    pickupLocationId: 702,
-    addressNickName: "Toronto Crossdock #2",
-    availableStock: 18,
-    address: {
-      streetAddress: "66 Carrier Loop, Dock 8",
-      city: "Mississauga",
-      state: "ON",
-      postalCode: "L5B 1M5",
-      country: "Canada",
-    },
-  },
-  {
-    pickupLocationId: 703,
-    addressNickName: "Austin Distribution Center",
-    availableStock: 32,
-    address: {
-      streetAddress: "1200 Supply Chain Pkwy",
-      city: "Austin",
-      state: "TX",
-      postalCode: "78701",
-      country: "US",
-    },
-  },
-];
-
-// 2. Distributable products with images, SKUs, variants, weights, and stock
-const products: CustomAllocationProduct[] = [
-  {
-    product: {
-      productId: 101,
-      title: "Thermal Shell Heavyweight Parka",
-      mainImageUrl: "/products/quilted-jacket.jpg",
-      sku: "ARC-TS-089",
-    },
-    variant: {
-      productVariantId: 202,
-      sizeLabel: "XL / Midnight Black",
-      sku: "ARC-TS-089-XL-BLK",
-    },
-    allocatedQuantity: 14,
-    unitWeightKgs: 0.62,
-    availableStock: 140,
-    pickupLocationQuantities: { 701: 25, 702: 18, 703: 32 },
-  },
-  {
-    product: {
-      productId: 102,
-      title: "Insulated alpine gloves",
-      mainImageUrl: "/products/outerwear-rack.jpg",
-      sku: "ARC-IG-032",
-    },
-    variant: {
-      productVariantId: 203,
-      sizeLabel: "Large / Black",
-      sku: "ARC-IG-032-L-BLK",
-    },
-    allocatedQuantity: 10,
-    unitWeightKgs: 0.18,
-    availableStock: 95,
-    pickupLocationQuantities: { 701: 30, 702: 25, 703: 40 },
-  },
-];
-
-// 3. Packaging carton options with dimensions, pricing, tare weights, and stock
-const packageOptions: CustomAllocationPackageOption[] = [
-  {
-    packageInfo: {
-      packageId: 34,
-      packageName: "Insulated shipping carton",
-      packageType: "Fragile",
-      pricePerUnit: 9.25,
-      length: 60,
-      breadth: 40,
-      height: 35,
-      maxWeight: 10,
-    },
-    tareWeightKgs: 0.45,
-    availableQuantity: 10,
-  },
-  {
-    packageInfo: {
-      packageId: 35,
-      packageName: "Reinforced apparel carton",
-      packageType: "Double-wall carton",
-      pricePerUnit: 6.50,
-      length: 50,
-      breadth: 40,
-      height: 32,
-      maxWeight: 8,
-    },
-    tareWeightKgs: 0.32,
-    availableQuantity: 20,
-  },
-];
-
 export default function CustomAllocationExample() {
-  const [selectedAllocations, setSelectedAllocations] = useState<Record<string, unknown>>({});
-
   return (
     <CustomShipmentAllocationCard
       shipmentId="SO-701"
-      pickupLocations={pickupLocations}
-      products={products}
-      packageOptions={packageOptions}
-      currency="USD"
-      initialSelectedLocationIds={[701]}
-      onGetCarriers={async (request) => {
-        // Fetch dynamic carrier rates with full courier metadata from your shipping API
-        const rates: FulfillmentCourier[] = await shippingApi.calculateRates({
-          originHubId: request.pickupLocation.pickupLocationId,
-          totalWeightKgs: request.totalWeightKgs,
-          packages: request.packages,
-          products: request.products,
-        });
-        return rates;
-      }}
-      onSelectCourier={(courier, request) => {
-        setSelectedAllocations(prev => ({
-          ...prev,
-          [request.shipmentId]: { courier, request },
-        }));
-      }}
+      deliveryAddress={{ city: "Chicago", state: "IL", postalCode: "60605", country: "US" }}
+      pickupLocations={[{
+        pickupLocationId: 701,
+        addressNickName: "Chicago Fulfillment Hub",
+        address: { streetAddress: "180 Logistics Way", city: "Chicago", state: "IL",
+          postalCode: "60605", country: "US", nameOnAddress: "Receiving desk",
+          phoneOnAddress: "+1 312 555 0140", emailOnAddress: "receiving@example.com" },
+      }]}
+      products={[{
+        lineId: "po-701-1", product: { productId: 101, title: "Thermal Shell Parka",
+          brand: "ARC-OPS", sku: "ARC-TS-089", mainImageUrl: "/products/quilted-jacket.jpg" },
+        allocatedQuantity: 8, unitWeightKgs: 0.62,
+        lengthCm: 20, breadthCm: 14, heightCm: 5,
+        pickupLocationQuantities: { 701: 14 },
+      }]}
+      packageOptions={[{
+        pickupLocationId: 701,
+        packageInfo: { packageId: 35, packageName: "Reinforced carton", packageType: "Carton",
+          length: 50, breadth: 40, height: 32, maxWeight: 20 },
+        tareWeightKgs: 0.32, availableQuantity: 10, maxUnitsPerBox: 12,
+      }]}
+      onGetCarriers={async request => [{
+        courierCompanyId: 1, courierName: "Example Ground", courierType: "Ground",
+        estimatedDeliveryDays: "2–3", rate: 15 + request.totalWeightKgs * 2,
+      }]}
     />
   );
 }`,
     render: () => <CustomShipmentAllocationCardPreview />,
+  },
+  {
+    id: "shipment-pickup-location-card",
+    name: "ShipmentPickupLocationCard",
+    category: "Order",
+    description: "Standalone fulfillment shipment card for a pickup origin with multi-product allocation, packaging box selection with 1/5 photo galleries, per-package item breakdowns, and real-time total package weights.",
+    tags: ["Fulfillment", "Pickup Location", "Packaging", "Weight Breakdown"],
+    props: [
+      { name: "location", type: "CustomAllocationPickupLocation", required: true, description: "Fulfillment origin with location ID, address, and available inventory." },
+      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Catalog products that can be packed and shipped from this origin." },
+      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Packaging boxes available with tare weights, dimensions, and image galleries." },
+      { name: "allocatedProductIds", type: "number[]", required: false, description: "Product IDs initially allocated to this shipment." },
+      { name: "initialProductQuantities", type: "Record<number, number>", required: false, description: "Map of productId to initial allocated quantity." },
+      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
+      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Calculates carrier rates based on exact package gross weights." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Triggered when a carrier is selected." },
+      { name: "onRemove", type: "() => void", required: false, description: "Optional callback invoked when user clicks Remove to delete this shipment." },
+    ],
+    code: `import React, { useState } from "react";
+import {
+  ShipmentPickupLocationCard,
+  type CustomAllocationPickupLocation,
+  type CustomAllocationProduct,
+  type CustomAllocationPackageOption,
+} from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function ShipmentPickupLocationExample() {
+  return (
+    <ShipmentPickupLocationCard
+      shipmentNumber={1}
+      totalShipments={1}
+      location={location}
+      products={products}
+      allocatedProductIds={[101, 102]} // Multi-product shipment: Parka + Gloves
+      initialProductQuantities={{ 101: 15, 102: 10 }} // 15 Parkas, 10 Gloves
+      packageOptions={packageOptions}
+      currency="USD"
+      onGetCarriers={async request => {
+        return await shippingApi.calculateRates(request);
+      }}
+    />
+  );
+}`,
+    render: () => <ShipmentPickupLocationCardPreview />,
   },
   {
     id: "storefront-order-summary",

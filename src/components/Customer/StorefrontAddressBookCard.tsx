@@ -30,7 +30,7 @@ export type StorefrontAddressBookCardData = {
   phoneOnAddress?: string | null;
 };
 
-type AddressCardValue = string | null | undefined | ((address: StorefrontAddressBookCardData) => string | null | undefined);
+type StorefrontAddressValue = string | null | undefined | ((address: StorefrontAddressBookCardData) => string | null | undefined);
 
 export type StorefrontAddressBookCardProps = {
   addresses?: readonly StorefrontAddressBookCardData[];
@@ -39,10 +39,10 @@ export type StorefrontAddressBookCardProps = {
   typeLabel?: string;
   typeIcon?: string;
   addressLines?: string[];
-  emailHref?: AddressCardValue;
-  emailLabel?: AddressCardValue;
-  phoneHref?: AddressCardValue;
-  phoneLabel?: AddressCardValue;
+  emailHref?: StorefrontAddressValue;
+  emailLabel?: StorefrontAddressValue;
+  phoneHref?: StorefrontAddressValue;
+  phoneLabel?: StorefrontAddressValue;
   busy?: boolean;
   actionsDisabled?: boolean;
   onOpenContact?: (href: string) => void;
@@ -60,7 +60,7 @@ type StorefrontAddressBookCardItemProps = Omit<StorefrontAddressBookCardProps, "
   address: StorefrontAddressBookCardData;
 };
 
-const getAddressValue = (value: AddressCardValue, address: StorefrontAddressBookCardData): string | null | undefined =>
+const getAddressValue = (value: StorefrontAddressValue, address: StorefrontAddressBookCardData): string | null | undefined =>
   typeof value === "function" ? value(address) : value;
 
 const StorefrontAddressBookCardItem = ({
@@ -313,7 +313,7 @@ export const StorefrontAddressBookCard = ({
         className="ops-storefront-address-book-cards"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
           gap: "16px",
           width: "100%",
           alignItems: "stretch",

@@ -5,6 +5,13 @@ import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
 
 export interface GridShippingAddressData {
+  id?: number | string | null;
+  type?: string | null;
+  addressType?: string | null;
+  nickname?: string | null;
+  primary?: boolean | null;
+  isPrimary?: boolean | null;
+  recipient?: string | null;
   name?: string | null;
   nameOnAddress?: string | null;
   email?: string | null;
@@ -24,6 +31,7 @@ export interface GridShippingAddressData {
   postalCode?: string | null;
   zipCode?: string | null;
   country?: string | null;
+  countryName?: string | null;
   [key: string]: unknown;
 }
 
@@ -33,6 +41,8 @@ export interface GridShippingAddressCellProps {
   showContactInfo?: boolean;
   showEmptyContactFields?: boolean;
   emptyText?: string;
+  /** Optional label shown in the standalone card header. */
+  addressLabel?: string;
   className?: string;
   testId?: string;
   /**
@@ -68,6 +78,7 @@ export function GridShippingAddressCell({
   showContactInfo = true,
   showEmptyContactFields = false,
   emptyText = "—",
+  addressLabel,
   className,
   testId = "grid-shipping-address-cell",
   card,
@@ -108,20 +119,35 @@ export function GridShippingAddressCell({
     [text(address, ["state", "region", "province"]), text(address, ["postalCode", "zipCode", "zip"])].filter(Boolean).join(" "),
   ].filter(Boolean).join(", ");
   const country = text(address, ["country", "countryName"]);
-  const name = text(address, ["nameOnAddress", "name", "fullName", "recipientName"]);
+  const type = text(address, ["type", "addressType"]);
+  const nickname = text(address, ["nickname", "addressNickname", "addressName", "label"]);
+  const title = addressLabel?.trim() || nickname || type || "Shipping address";
+  const isPrimary = address?.primary === true || address?.isPrimary === true;
+  const name = text(address, ["recipient", "nameOnAddress", "name", "fullName", "recipientName", "contactName"]);
   const email = text(address, ["emailOnAddress", "email", "emailAddress"]);
   const phone = text(address, ["phoneOnAddress", "phone", "phoneNumber", "mobile"]);
   const phoneCountryCode = text(address, ["phoneCountryCode", "countryCode"]);
   const hasContact = name || email || phone || showEmptyContactFields;
+  const hasVisibleContact = isCard ? email || phone || showEmptyContactFields : hasContact;
 
   return (
     <div
       className={`${styles.gridShippingAddressCell} ${isCard ? styles.gridShippingAddressCellCard : ""} ${className ?? ""}`.trim()}
       data-test-id={testId}
     >
+      {isCard && (
+        <div className={styles.gridShippingAddressHeader}>
+          <span className={styles.gridShippingAddressHeaderIcon} aria-hidden="true"><LocationOnOutlinedIcon /></span>
+          <span className={styles.gridShippingAddressHeaderCopy}>
+            <OpsText kind="overline" component="span" className={styles.gridShippingAddressTitle}>{title}</OpsText>
+            {name && <OpsText kind="subheader" component="span" className={styles.gridShippingAddressRecipient}>{name}</OpsText>}
+          </span>
+          {isPrimary && <span className={styles.gridShippingAddressPrimary}>Primary</span>}
+        </div>
+      )}
       {(streets.length > 0 || locality || country) && (
-        <div className={styles.gridShippingAddressLocation}>
-          <LocationOnOutlinedIcon aria-hidden="true" />
+        <div className={`${styles.gridShippingAddressLocation} ${isCard ? styles.gridShippingAddressCardLocation : ""}`.trim()}>
+          {!isCard && <LocationOnOutlinedIcon aria-hidden="true" />}
           <span className={styles.gridShippingAddressLines}>
             {streets.map((line, index) => <OpsText key={`${line}-${index}`} kind="body" component="span">{line}</OpsText>)}
             {locality && <OpsText kind="body" component="span">{locality}</OpsText>}
@@ -129,15 +155,25 @@ export function GridShippingAddressCell({
           </span>
         </div>
       )}
-      {showContactInfo && hasContact && (
-        <div className={styles.gridShippingAddressContact}>
-          {name && <span className={styles.gridShippingAddressName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{name}</OpsText></span>}
-          {(email || showEmptyContactFields) && (email
-            ? <GridDataCell type="email" value={email} wrap testId={`${testId}-email`} />
-            : <OpsText kind="secondary" component="span">{emptyText}</OpsText>)}
-          {(phone || showEmptyContactFields) && (phone
-            ? <GridDataCell type="phone" value={phone} countryCode={phoneCountryCode || undefined} showFlag wrap testId={`${testId}-phone`} />
-            : <OpsText kind="secondary" component="span">{emptyText}</OpsText>)}
+      {showContactInfo && hasVisibleContact && (
+        <div className={`${styles.gridShippingAddressContact} ${isCard ? styles.gridShippingAddressCardContact : ""}`.trim()}>
+          {!isCard && name && <span className={styles.gridShippingAddressName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{name}</OpsText></span>}
+          {(email || showEmptyContactFields) && (
+            <div className={isCard ? styles.gridShippingAddressContactItem : undefined}>
+              {isCard && <OpsText kind="overline" component="span" className={styles.gridShippingAddressContactLabel}>Email</OpsText>}
+              {email
+                ? <GridDataCell type="email" value={email} wrap className={isCard ? styles.gridShippingAddressContactLink : undefined} textClassName={isCard ? styles.gridShippingAddressContactValue : undefined} testId={`${testId}-email`} />
+                : <OpsText kind="secondary" component="span">{emptyText}</OpsText>}
+            </div>
+          )}
+          {(phone || showEmptyContactFields) && (
+            <div className={isCard ? styles.gridShippingAddressContactItem : undefined}>
+              {isCard && <OpsText kind="overline" component="span" className={styles.gridShippingAddressContactLabel}>Phone</OpsText>}
+              {phone
+                ? <GridDataCell type="phone" value={phone} countryCode={phoneCountryCode || undefined} showFlag wrap className={isCard ? styles.gridShippingAddressContactLink : undefined} textClassName={isCard ? styles.gridShippingAddressContactValue : undefined} testId={`${testId}-phone`} />
+                : <OpsText kind="secondary" component="span">{emptyText}</OpsText>}
+            </div>
+          )}
         </div>
       )}
     </div>

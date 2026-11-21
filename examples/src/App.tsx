@@ -34,11 +34,32 @@ export default function App(): JSX.Element {
           break;
         }
       }
+      // Stably align hash target without runaway smooth scroll lag
+      const targetId = hash.replace("#", "");
+      requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      });
     };
     handleHash();
     window.addEventListener("hashchange", handleHash);
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
+
+  // Ensure anchor position stabilizes once the active feature's components mount
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.location.hash) return;
+    const targetId = window.location.hash.replace("#", "");
+    const timer = setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [selectedFeatureId]);
 
   // Filter components across all features if search query is present
   const searchResults = useMemo(() => {
@@ -222,7 +243,18 @@ export default function App(): JSX.Element {
               <ul className="quick-jump-list">
                 {activeFeature.components.map((comp) => (
                   <li key={comp.id}>
-                    <a href={`#card-${comp.id}`} className="quick-jump-link">
+                    <a
+                      href={`#card-${comp.id}`}
+                      className="quick-jump-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        const target = document.getElementById(`card-${comp.id}`);
+                        if (target) {
+                          target.scrollIntoView({ behavior: "smooth", block: "start" });
+                          window.history.pushState(null, "", `#card-${comp.id}`);
+                        }
+                      }}
+                    >
                       {comp.name}
                     </a>
                   </li>

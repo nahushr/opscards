@@ -1594,7 +1594,8 @@
   cursor: zoom-in;
 }
 
-.ops-product-image-gallery__trigger img {
+.ops-product-image-gallery__trigger img,
+.ops-product-image-gallery__static-thumbnail {
   display: block;
   width: 100%;
   height: 100%;

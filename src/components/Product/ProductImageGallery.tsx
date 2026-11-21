@@ -65,6 +65,8 @@ export interface ProductImageGalleryProps {
   fallbackLabel?: string;
   /** Whether to show image names/labels in the modal. Defaults to true. */
   showImageLabels?: boolean;
+  /** Render a read-only thumbnail for use inside another interactive control. */
+  interactive?: boolean;
   className?: string;
   testId?: string;
 }
@@ -156,6 +158,7 @@ export const ProductImageGallery = ({
   size,
   fallbackLabel = "P",
   showImageLabels = true,
+  interactive = true,
   className = "",
   testId,
 }: Readonly<ProductImageGalleryProps>): JSX.Element => {
@@ -245,6 +248,23 @@ export const ProductImageGallery = ({
         aria-label={`${productLabel} image unavailable`}
       >
         <AppAvatar className="ops-product-image-gallery__fallback">{fallbackLabel}</AppAvatar>
+      </AppBox>
+    );
+  }
+
+  if (!interactive) {
+    return (
+      <AppBox
+        className={`ops-product-image-gallery ops-product-image-gallery--thumbnail ${className}`.trim()}
+        style={galleryStyle}
+        data-test-id={`${galleryId}-thumbnail`}
+      >
+        <img
+          className="ops-product-image-gallery__static-thumbnail"
+          src={selectedImage.url}
+          alt={`${productLabel} ${selectedImage.label}`}
+          loading="lazy"
+        />
       </AppBox>
     );
   }

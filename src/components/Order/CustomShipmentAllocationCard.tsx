@@ -1,18 +1,46 @@
-import { useState, useMemo } from "react";
-import { AppCheckbox, OpsPressable } from "../Primitives";
-import { OpsText } from "../Primitives/typography";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import ArrowForwardOutlined from "@mui/icons-material/ArrowForwardOutlined";
+import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
+import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
+import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
+import { AvailableCouriersCard, money } from "./AvailableCouriersCard";
+import { getShipmentPickupLocationLabel, ShipmentPickupLocationDetails } from "./ShipmentPickupLocationCard";
 import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentTypes";
-import { AvailableCouriersCard } from "./AvailableCouriersCard";
-import { GridChip } from "../Grid/GridChip";
+import { calculateInventoryAllocation, type AddressPoint } from "./shippingHelper";
+import {
+  createAllocationModel, createSuggestedAllocation, emptyAllocationDraft,
+  getAllocationProgress, getAllocationShipments, getLocationChoices, getPackageChoices,
+  placeAllocation, removeLineAllocation, removeLocationAllocation,
+  type AllocationBox, type AllocationDraft, type AllocationLine, type RankedAllocationLocation,
+} from "./allocationEngine";
+import { useAllocationQuotes, type AllocationQuoteRequest } from "./useAllocationQuotes";
+import styles from "../../styles/allocation.module.scss";
 
 export type CustomAllocationPickupLocation = NonNullable<FulfillmentShipment["pickupLocation"]> & {
+  locationName?: string;
+  name?: string;
   availableStock?: number;
+  address?: NonNullable<NonNullable<FulfillmentShipment["pickupLocation"]>["address"]> & AddressPoint;
 };
 
 export type CustomAllocationProduct = Omit<FulfillmentShipment["products"][number], "product"> & {
   product: FulfillmentShipment["products"][number]["product"] & {
     sku?: string;
+    brand?: string;
+    category?: string;
+    categories?: string[];
+    images?: Array<{ url: string; label?: string; tag?: string }>;
+    price?: number;
   };
+  /** Stable line identifier. Supply for repeated lines for the same product variant. */
+  lineId?: string | number;
+  lengthCm?: number;
+  breadthCm?: number;
+  heightCm?: number;
+  allowRotation?: boolean;
   /** Item weight before packaging, used to calculate the shipment quote weight. */
   unitWeightKgs: number;
   availableStock?: number;
@@ -20,7 +48,9 @@ export type CustomAllocationProduct = Omit<FulfillmentShipment["products"][numbe
 };
 
 export interface CustomAllocationPackageOption {
-  packageInfo: FulfillmentShipment["packagesUsed"][number]["packageInfo"];
+  packageInfo: FulfillmentShipment["packagesUsed"][number]["packageInfo"] & {
+    images?: ReadonlyArray<{ url: string; label?: string }>;
+  };
   /** Empty package weight, added once for each selected package. */
   tareWeightKgs: number;
   /** Restricts this package to a pickup location when inventory varies by origin. */
@@ -32,12 +62,17 @@ export interface CustomAllocationPackageOption {
 export interface CustomShipmentAllocationRequest {
   shipmentId: string | number;
   pickupLocation: CustomAllocationPickupLocation;
+  destination?: AddressPoint | string;
   products: CustomAllocationProduct[];
   packages: Array<{
     packageOption: CustomAllocationPackageOption;
     quantityUsed: number;
     unitsPerBox?: number;
     totalPackedUnits?: number;
+    boxId?: string;
+    totalWeightKgs?: number;
+    fitVerified?: boolean;
+    contents?: Array<{ lineId: string; productId: number; productVariantId?: number; quantity: number }>;
   }>;
   totalQuantity: number;
   totalWeightKgs: number;
@@ -51,1061 +86,913 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   currency?: string;
   couriers?: Record<number, C[]> | C[];
   initialCouriers?: Record<number, C[]> | C[];
+  /** @deprecated Use the per-line pickupLocationQuantities stock map. */
   initialLocationQuantities?: Record<number, number>;
-  initialPackageAllocations?: Record<string, PackageAllocationState>;
   onGetCarriers?: (request: CustomShipmentAllocationRequest) => Promise<C[]>;
   onSelectCourier?: (courier: C, request: CustomShipmentAllocationRequest) => void;
+  /** Optional callback fired when a shipment origin is removed */
+  onRemoveShipment?: (locationId: number) => void;
   initialPickupLocationId?: number;
   initialSelectedLocationIds?: number[];
   initialSelectedProductId?: number;
+  /** Structured delivery details or a display address with a ZIP. Coordinates give the best ranking. */
+  deliveryAddress?: AddressPoint | string;
+  /** Set false to start with an empty draft and allocate lines individually. */
+  autoSuggest?: boolean;
+  /** Fires when the packed draft changes, including after undo. */
+  onAllocationChange?: (shipments: readonly CustomShipmentAllocationRequest[]) => void;
 }
 
-interface PackageAllocationState {
-  enabled: boolean;
-  boxCount: number;
-  unitsPerBox: number;
+export interface SmartAllocationPlan {
+  locationProductMap: Record<number, number[]>;
+  locationProductQuantities: Record<number, Record<number, number>>;
+  selectedLocationIds: number[];
+  totalAllocatedUnits: number;
+  totalProductsCount: number;
 }
 
-const dimensions = (option: CustomAllocationPackageOption): string | undefined => {
-  const { length, breadth, height } = option.packageInfo;
-  return length == null || breadth == null || height == null
-    ? undefined
-    : `${length} × ${breadth} × ${height} cm`;
+export const PRESET_US_DELIVERY_ADDRESSES: Record<string, AddressPoint & { label: string }> = {
+  chicago: {
+    label: "Chicago, IL (60605)",
+    streetAddress: "1250 S Michigan Ave, Apt 14B",
+    city: "Chicago",
+    state: "IL",
+    postalCode: "60605",
+    country: "US",
+  },
+  austin: {
+    label: "Austin, TX (78701)",
+    streetAddress: "600 Congress Ave, Suite 1200",
+    city: "Austin",
+    state: "TX",
+    postalCode: "78701",
+    country: "US",
+  },
+  ontario_ca: {
+    label: "Ontario / LA, CA (91761)",
+    streetAddress: "2855 E Guasti Rd",
+    city: "Ontario",
+    state: "CA",
+    postalCode: "91761",
+    country: "US",
+  },
+  seattle: {
+    label: "Seattle, WA (98101)",
+    streetAddress: "400 Pine St, Suite 400",
+    city: "Seattle",
+    state: "WA",
+    postalCode: "98101",
+    country: "US",
+  },
+  new_york: {
+    label: "New York, NY (10001)",
+    streetAddress: "350 Fifth Ave, Floor 27",
+    city: "New York",
+    state: "NY",
+    postalCode: "10001",
+    country: "US",
+  },
 };
 
-export function CustomShipmentAllocationCard<C extends FulfillmentCourier = FulfillmentCourier>({
-  shipmentId = "ALLOC-01",
-  pickupLocations = [],
-  products = [],
-  packageOptions = [],
-  currency = "USD",
-  couriers,
-  initialCouriers,
-  initialLocationQuantities,
-  initialPackageAllocations,
-  onGetCarriers,
-  onSelectCourier,
-  initialPickupLocationId,
-  initialSelectedLocationIds,
-  initialSelectedProductId,
+/**
+ * Intelligent Multi-Hub Optimization Algorithm:
+ * Scans purchase order line items across all available pickup locations.
+ * Consolidates products into minimal origin hubs based on stock availability,
+ * prioritizing hubs with high multi-item inventory coverage to eliminate redundant shipments.
+ */
+export function computeSmartAllocation(
+  products: CustomAllocationProduct[],
+  pickupLocations: CustomAllocationPickupLocation[],
+  preferredLocationIds?: number[],
+  deliveryAddress?: AddressPoint,
+): SmartAllocationPlan {
+  return calculateInventoryAllocation({ products, pickupLocations, preferredLocationIds, deliveryAddress });
+}
+
+const PAGE_SIZE = 12;
+
+function formatDestination(value?: AddressPoint | string): string {
+  if (typeof value === "string") return value;
+  return value ? [value.streetAddress, value.city, [value.state, value.postalCode].filter(Boolean).join(" "), value.country].filter(Boolean).join(", ") : "";
+}
+
+function destinationPoint(value?: AddressPoint | string): AddressPoint {
+  if (!value) return {};
+  if (typeof value !== "string") return value;
+  const match = /\b([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/i.exec(value);
+  return { streetAddress: value, state: match?.[1]?.toUpperCase(), postalCode: match?.[2] ?? /\b\d{5}\b/.exec(value)?.[0] };
+}
+
+function productIdentity(line: AllocationLine) {
+  const { product, variant } = line.product;
+  const variantImages = Object.entries(variant?.images ?? {}).map(([label, url]) => ({ url, label }));
+  const [size, color] = variant?.sizeLabel?.split(/\s+\/\s+/, 2) ?? [];
+  return {
+    productId: product.productId, title: product.title, brand: product.brand,
+    sku: variant?.sku ?? product.sku, sizeLabel: size, colorLabel: variant?.colorLabel ?? color,
+    color: variant?.color,
+    images: variantImages.length ? variantImages : product.images?.length ? product.images
+      : product.mainImageUrl ? [{ url: product.mainImageUrl }] : [],
+  };
+}
+
+const pickupName = getShipmentPickupLocationLabel;
+
+function rangeLabel(count: number, visible: number, noun: string) {
+  return `Showing ${Math.min(visible, count)} of ${count.toLocaleString()} ${noun}`;
+}
+
+function SearchField({ id, label, value, onChange, onKeyDown }: {
+  id: string; label: string; value: string; onChange: (value: string) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+}) {
+  return <label className={styles.search}>
+    <SearchOutlined aria-hidden="true" />
+    <input type="search" aria-label={label} placeholder={label} value={value}
+      data-testid={id} onChange={event => onChange(event.target.value)} onKeyDown={onKeyDown} />
+  </label>;
+}
+
+function Badge({ children, tone }: { children: ReactNode; tone?: "green" | "amber" }) {
+  return <span className={styles.badge} data-tone={tone}>{children}</span>;
+}
+
+function MoreRows({ count, limit, increase, noun }: { count: number; limit: number; increase: () => void; noun: string }) {
+  if (!count) return null;
+  return <div className={styles.more}><small>{rangeLabel(count, limit, noun)}</small>
+    {count > limit && <button type="button" className={styles.secondary} onClick={increase}>Show more {noun}</button>}
+  </div>;
+}
+
+type Shipment = ReturnType<typeof getAllocationShipments>[number];
+type PackageChoice = ReturnType<typeof getPackageChoices>[number];
+
+function packageChoiceId(choice: PackageChoice): string {
+  return "boxId" in choice.target ? choice.target.boxId : choice.target.packageKey;
+}
+
+function makeQuote(shipment: Shipment, shipmentId: string | number, destination?: AddressPoint | string): AllocationQuoteRequest {
+  const { location, products, boxes, totalQuantity, totalWeightKgs } = shipment;
+  const productById = new Map(products.map(product => [String(product.lineId), product]));
+  const request: CustomShipmentAllocationRequest = {
+    shipmentId: `${shipmentId}-${location.pickupLocationId}`, pickupLocation: location, destination,
+    products, totalQuantity, totalWeightKgs,
+    packages: boxes.map(box => ({
+      packageOption: box.option, quantityUsed: 1, unitsPerBox: box.quantity, totalPackedUnits: box.quantity,
+      boxId: box.id, totalWeightKgs: box.totalWeightKgs, fitVerified: box.fitVerified,
+      contents: Object.entries(box.items).map(([lineId, quantity]) => {
+        const item = productById.get(lineId);
+        return { lineId, quantity, productId: item!.product.productId, productVariantId: item?.productVariantId ?? item?.variant?.productVariantId };
+      }),
+    })),
+  };
+  const signature = JSON.stringify([destination, location, totalWeightKgs, request.packages, products.map(product => [
+    product.lineId, product.product.productId, product.productVariantId ?? product.variant?.productVariantId,
+    product.allocatedQuantity, product.unitWeightKgs,
+  ])]);
+  return { locationId: location.pickupLocationId, signature, request };
+}
+
+export function CustomShipmentAllocationCard<C extends FulfillmentCourier = FulfillmentCourier>(
+  props: CustomShipmentAllocationCardProps<C>,
+): JSX.Element {
+  const { shipmentId, pickupLocations, products, packageOptions, deliveryAddress,
+    initialPickupLocationId, initialSelectedLocationIds, autoSuggest = false } = props;
+  const key = useMemo(() => JSON.stringify([
+    shipmentId, pickupLocations, products, packageOptions, deliveryAddress,
+    initialPickupLocationId, initialSelectedLocationIds, autoSuggest,
+  ]), [shipmentId, pickupLocations, products, packageOptions, deliveryAddress,
+    initialPickupLocationId, initialSelectedLocationIds, autoSuggest]);
+  const [revision, setRevision] = useState({ key, number: 0 });
+  if (key !== revision.key) setRevision({ key, number: revision.number + 1 });
+  return <AllocationWorkspace key={revision.number} {...props} />;
+}
+
+function AllocationWorkspace<C extends FulfillmentCourier>({
+  shipmentId = "Allocation", pickupLocations, products, packageOptions, currency = "USD",
+  couriers, initialCouriers, onGetCarriers, onSelectCourier, onRemoveShipment,
+  initialPickupLocationId, initialSelectedLocationIds, initialSelectedProductId,
+  deliveryAddress, autoSuggest = false, onAllocationChange,
 }: CustomShipmentAllocationCardProps<C>): JSX.Element {
-  // Step 1: Selected Product ID and Product Search / Selector state
-  const [selectedProductId, setSelectedProductId] = useState<number>(() => {
-    return initialSelectedProductId ?? products[0]?.product.productId ?? 0;
-  });
-  const [productSearchQuery, setProductSearchQuery] = useState<string>("");
-  const [isProductPickerOpen, setIsProductPickerOpen] = useState<boolean>(false);
+  const titleId = useId();
+  const editorRef = useRef<HTMLElement>(null);
+  const queueRef = useRef<HTMLElement>(null);
+  const quoteRef = useRef<HTMLElement>(null);
+  const [model] = useState(() => createAllocationModel({
+    products, pickupLocations, packageOptions, deliveryAddress: destinationPoint(deliveryAddress),
+    preferredLocationIds: [...new Set([
+      ...(initialPickupLocationId == null ? [] : [initialPickupLocationId]),
+      ...(initialSelectedLocationIds ?? []),
+    ])],
+  }));
+  const [quoteDestination] = useState(deliveryAddress);
+  const [draft, setDraft] = useState(() => autoSuggest ? createSuggestedAllocation(model) : emptyAllocationDraft());
+  const [accepted, setAccepted] = useState<ReadonlySet<string>>(() => new Set());
+  const [lastLocation, setLastLocation] = useState<number | undefined>();
+  const [undo, setUndo] = useState<{ draft: AllocationDraft; accepted: ReadonlySet<string>; lastLocation?: number; lineId?: string }>();
+  const [activeLineId, setActiveLineId] = useState<string>();
+  const [view, setView] = useState<"draft" | "edit" | "rates">("draft");
+  const [step, setStep] = useState<"pickup" | "package">("pickup");
+  const [locationId, setLocationId] = useState<number>();
+  const [targetId, setTargetId] = useState<string>();
+  const [packageQuantities, setPackageQuantities] = useState<Record<string, string>>({});
+  const [editingPlacement, setEditingPlacement] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [productSearch, setProductSearch] = useState("");
+  const [locationSearch, setLocationSearch] = useState("");
+  const [locationLimit, setLocationLimit] = useState(4);
+  const [browseLocations, setBrowseLocations] = useState(false);
+  const [packageSearch, setPackageSearch] = useState("");
+  const [packageLimit, setPackageLimit] = useState(PAGE_SIZE);
+  const [shipmentSearch, setShipmentSearch] = useState("");
+  const [shipmentLimit, setShipmentLimit] = useState(PAGE_SIZE);
+  const [quoteOnly, setQuoteOnly] = useState(false);
+  const [detailsId, setDetailsId] = useState<number>();
+  const [compareId, setCompareId] = useState<number>();
+  const [comparedCourier, setComparedCourier] = useState<C>();
+  const pendingFocus = useRef<"pickup" | "package" | "queue" | "rates" | "compare" | undefined>();
+  const initialProductRef = useRef(initialSelectedProductId);
 
-  // Active Selected Product
-  const selectedProduct = useMemo(() => {
-    return products.find(p => p.product.productId === selectedProductId) ?? products[0];
-  }, [products, selectedProductId]);
-
-  // Step 2: Selected Pickup Location IDs (multi-select on-demand, no pre-selecting all 500 locations)
-  const [selectedLocationIds, setSelectedLocationIds] = useState<number[]>(() => {
-    if (initialSelectedLocationIds && initialSelectedLocationIds.length > 0) {
-      return initialSelectedLocationIds;
+  const progress = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const box of draft.boxes) {
+      for (const [id, count] of Object.entries(box.items)) counts.set(id, (counts.get(id) ?? 0) + count);
     }
-    if (initialPickupLocationId != null) {
-      return [initialPickupLocationId];
-    }
-    return [];
-  });
-  const [locationSearchQuery, setLocationSearchQuery] = useState<string>("");
-  const [locationStockOnly, setLocationStockOnly] = useState<boolean>(false);
-
-  // Per-location allocated product quantity: locationId -> quantity
-  const [locationQuantities, setLocationQuantities] = useState<Record<number, number>>(() => {
-    if (initialLocationQuantities) return { ...initialLocationQuantities };
-    const initial: Record<number, number> = {};
-    const defaultQty = selectedProduct?.allocatedQuantity ?? 1;
-    for (const loc of pickupLocations) {
-      const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId];
-      initial[loc.pickupLocationId] = stock != null ? Math.max(1, Math.min(defaultQty, stock)) : defaultQty;
-    }
-    return initial;
-  });
-
-  // Per-location & per-box allocation: `${locationId}:${packageId}` -> { enabled, boxCount, unitsPerBox }
-  const [packageAllocations, setPackageAllocations] = useState<Record<string, PackageAllocationState>>(() => {
-    if (initialPackageAllocations) return { ...initialPackageAllocations };
-    const initial: Record<string, PackageAllocationState> = {};
-    const defaultQty = selectedProduct?.allocatedQuantity ?? 1;
-    for (const loc of pickupLocations) {
-      const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === loc.pickupLocationId);
-      locPackages.forEach((pkg, index) => {
-        const key = `${loc.pickupLocationId}:${pkg.packageInfo.packageId}`;
-        if (index === 0) {
-          initial[key] = { enabled: true, boxCount: 1, unitsPerBox: defaultQty };
-        } else {
-          initial[key] = { enabled: false, boxCount: 1, unitsPerBox: 1 };
-        }
-      });
-    }
-    return initial;
-  });
-
-  // Per-location carrier states (can be seeded from props)
-  const [locationCouriers, setLocationCouriers] = useState<Record<number, C[]>>(() => {
-    const source = couriers ?? initialCouriers;
-    if (source) {
-      if (Array.isArray(source)) {
-        const init: Record<number, C[]> = {};
-        for (const loc of pickupLocations) {
-          init[loc.pickupLocationId] = source;
-        }
-        return init;
-      }
-      return { ...source };
-    }
-    return {};
-  });
-
-  const [locationSelectedCourier, setLocationSelectedCourier] = useState<Record<number, C | undefined>>(() => {
-    const source = couriers ?? initialCouriers;
-    const initial: Record<number, C | undefined> = {};
-    if (source) {
-      for (const loc of pickupLocations) {
-        const list = Array.isArray(source) ? source : source[loc.pickupLocationId];
-        if (list && list.length > 0) {
-          initial[loc.pickupLocationId] = list[0];
-        }
+    return counts;
+  }, [draft]);
+  const openLines = model.lines.filter(line => (progress.get(line.id) ?? 0) < line.quantity);
+  const activeLine = model.lines.find(line => line.id === activeLineId);
+  const activePlacements = useMemo(() => {
+    if (!activeLine) return [];
+    const placements: Array<{
+      box: AllocationBox;
+      location: RankedAllocationLocation | undefined;
+      quantity: number;
+      otherItems: Array<{ lineId: string; title: string; quantity: number }>;
+    }> = [];
+    for (const box of draft.boxes) {
+      const qty = box.items[activeLine.id] ?? 0;
+      if (qty > 0) {
+        const loc = model.locationById.get(box.locationId);
+        const otherItems = Object.entries(box.items)
+          .filter(([id, count]) => id !== activeLine.id && count > 0)
+          .map(([id, count]) => {
+            const line = model.lineById.get(id);
+            const title = line?.product.product.title ?? id;
+            const variantDesc = line?.product.variant
+              ? [line.product.variant.sizeLabel, line.product.variant.colorLabel].filter(Boolean).join(" · ")
+              : "";
+            return {
+              lineId: id,
+              title: variantDesc ? `${title} (${variantDesc})` : title,
+              quantity: count,
+            };
+          });
+        placements.push({ box, location: loc, quantity: qty, otherItems });
       }
     }
-    return initial;
-  });
+    return placements;
+  }, [draft.boxes, activeLine, model]);
+  const baseline = useMemo(() =>
+    activeLineId && editingPlacement ? removeLineAllocation(draft, activeLineId) : draft,
+  [activeLineId, editingPlacement, draft]);
+  const lineProgress = activeLine ? getAllocationProgress(model, baseline, activeLine.id) : undefined;
+  const lineLocation = lastLocation ?? (initialPickupLocationId !== undefined ? initialPickupLocationId : initialSelectedLocationIds?.[0]);
 
-  const [locationLoading, setLocationLoading] = useState<Record<number, boolean>>({});
-  const [locationError, setLocationError] = useState<Record<number, string | undefined>>({});
-  const [locationHasRequestedRates, setLocationHasRequestedRates] = useState<Record<number, boolean>>(() => {
-    const source = couriers ?? initialCouriers;
-    const initial: Record<number, boolean> = {};
-    if (source) {
-      for (const loc of pickupLocations) {
-        initial[loc.pickupLocationId] = true;
-      }
-    }
-    return initial;
-  });
+  const locationChoices = useMemo(() => activeLineId && view === "edit" && step === "pickup"
+    ? getLocationChoices(model, baseline, activeLineId, lineLocation, locationSearch) : [],
+  [model, baseline, activeLineId, lineLocation, locationSearch, view, step]);
+  const recommendation = locationChoices.find(choice => choice.recommended) ?? locationChoices[0];
+  const packageChoices = useMemo(() => activeLineId && locationId !== undefined && view === "edit" && step === "package"
+    ? getPackageChoices(model, baseline, activeLineId, locationId) : [],
+  [model, baseline, activeLineId, locationId, view, step]);
+  const location = pickupLocations.find(entry => entry.pickupLocationId === locationId);
+  const shipments = useMemo(() => getAllocationShipments(model, draft), [model, draft]);
+  const quoteRequests = useMemo(() => shipments.map(shipment => makeQuote(shipment, shipmentId, quoteDestination)),
+    [shipments, shipmentId, quoteDestination]);
+  const requestByLocation = useMemo(() => new Map(quoteRequests.map(request => [request.locationId, request])), [quoteRequests]);
+  const allocationChange = useRef(onAllocationChange);
+  allocationChange.current = onAllocationChange;
+  useEffect(() => { allocationChange.current?.(quoteRequests.map(quote => quote.request)); }, [quoteRequests]);
 
-  const effectiveCouriers = useMemo(() => {
-    if (couriers) {
-      if (Array.isArray(couriers)) {
-        const map: Record<number, C[]> = {};
-        for (const loc of pickupLocations) {
-          map[loc.pickupLocationId] = couriers;
-        }
-        return map;
-      }
-      return couriers;
-    }
-    return locationCouriers;
-  }, [couriers, locationCouriers, pickupLocations]);
+  const staticRates = couriers ?? initialCouriers;
+  const canQuote = Boolean(onGetCarriers || staticRates);
+  const quotes = useAllocationQuotes(quoteRequests, async request =>
+    onGetCarriers ? onGetCarriers(request) : Array.isArray(staticRates) ? staticRates
+      : staticRates?.[request.pickupLocation.pickupLocationId] ?? [], onSelectCourier);
+  const activeQuoteRequest = compareId == null ? undefined : requestByLocation.get(compareId);
+  const activeQuote = activeQuoteRequest ? quotes.matchingQuote(activeQuoteRequest) : undefined;
+  const quoteCounts = quoteRequests.reduce((counts, request) => {
+    const result = quotes.matchingQuote(request);
+    if (result?.status === "quoted") { counts.quoted++; counts.cost += result.selected.rate; }
+    if (result?.status === "failed") counts.failed++;
+    return counts;
+  }, { quoted: 0, failed: 0, cost: 0 });
 
-  // Filtered Products for 10-100+ product scalability
-  const filteredProducts = useMemo(() => {
-    const q = productSearchQuery.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(p => {
-      const title = (p.product.title ?? "").toLowerCase();
-      const sku = (p.product.sku ?? p.variant?.sku ?? "").toLowerCase();
-      const variant = (p.variant?.sizeLabel ?? "").toLowerCase();
-      return title.includes(q) || sku.includes(q) || variant.includes(q);
-    });
-  }, [products, productSearchQuery]);
+  function selectProduct(line: AllocationLine, fromNext = false, currentDraft = draft) {
+    setActiveLineId(line.id);
+    setEditingPlacement(getAllocationProgress(model, currentDraft, line.id).remaining === 0);
+    setLocationSearch("");
+    setLocationLimit(4);
+    setBrowseLocations(false);
+    setPackageSearch("");
+    setPackageLimit(PAGE_SIZE);
+    setLocationId(undefined);
+    setTargetId(undefined);
+    setPackageQuantities({});
+    setError("");
+    if (!fromNext) setMessage("");
+    setStep("pickup");
+    setView("edit");
+    pendingFocus.current = "pickup";
+  }
 
-  // Overall stock for selected product across hubs
-  const totalStockAcrossHubs = useMemo(() => {
-    if (!selectedProduct) return 0;
-    if (selectedProduct.availableStock != null) return selectedProduct.availableStock;
-    if (selectedProduct.pickupLocationQuantities) {
-      return Object.values(selectedProduct.pickupLocationQuantities).reduce((a, b) => a + b, 0);
-    }
-    return pickupLocations.reduce((sum, loc) => sum + (loc.availableStock ?? 0), 0);
-  }, [selectedProduct, pickupLocations]);
+  useEffect(() => {
+    const requested = initialProductRef.current;
+    initialProductRef.current = undefined;
+    if (requested == null) return;
+    const first = model.lines.find(line => line.product.product.productId === requested);
+    if (first) selectProduct(first);
+  }, [model]);
 
-  // Filtered Locations for 500 locations scalability
-  const filteredLocations = useMemo(() => {
-    const q = locationSearchQuery.trim().toLowerCase();
-    return pickupLocations.filter(loc => {
-      const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
-      if (locationStockOnly && stock <= 0) return false;
-
-      if (!q) return true;
-      const nickname = (loc.addressNickName ?? "").toLowerCase();
-      const city = (loc.address?.city ?? "").toLowerCase();
-      const state = (loc.address?.state ?? "").toLowerCase();
-      const postal = (loc.address?.postalCode ?? "").toLowerCase();
-      const street = (loc.address?.streetAddress ?? "").toLowerCase();
-      const id = String(loc.pickupLocationId);
-      return nickname.includes(q) || city.includes(q) || state.includes(q) || postal.includes(q) || street.includes(q) || id.includes(q);
-    });
-  }, [pickupLocations, locationSearchQuery, locationStockOnly, selectedProduct]);
-
-  // Selected Locations array
-  const selectedLocations = useMemo(() => {
-    const map = new Map(pickupLocations.map(loc => [loc.pickupLocationId, loc]));
-    return selectedLocationIds.map(id => map.get(id)).filter((item): item is CustomAllocationPickupLocation => item != null);
-  }, [pickupLocations, selectedLocationIds]);
-
-  const toggleLocation = (locationId: number): void => {
-    setSelectedLocationIds(current => {
-      if (current.includes(locationId)) {
-        return current.filter(id => id !== locationId);
-      }
-      const loc = pickupLocations.find(l => l.pickupLocationId === locationId);
-      const stock = loc?.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? (selectedProduct?.availableStock ?? 0);
-      if (stock <= 0) return current;
-      return [...current, locationId];
-    });
-  };
-
-  const clearAllLocations = (): void => {
-    setSelectedLocationIds([]);
-  };
-
-  const invalidateRates = (locationId: number): void => {
-    setLocationCouriers(current => ({ ...current, [locationId]: [] }));
-    setLocationSelectedCourier(current => ({ ...current, [locationId]: undefined }));
-    setLocationHasRequestedRates(current => ({ ...current, [locationId]: false }));
-  };
-
-  const changeLocationQuantity = (locationId: number, nextQty: number): void => {
-    const safeQty = Math.max(1, nextQty);
-    setLocationQuantities(current => ({ ...current, [locationId]: safeQty }));
-
-    setPackageAllocations(current => {
-      const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
-      const enabledBoxes = locPackages.filter(p => current[`${locationId}:${p.packageInfo.packageId}`]?.enabled);
-      if (enabledBoxes.length === 1 && enabledBoxes[0]) {
-        const key = `${locationId}:${enabledBoxes[0].packageInfo.packageId}`;
-        const existing = current[key];
-        if (existing && existing.boxCount === 1) {
-          return { ...current, [key]: { ...existing, unitsPerBox: safeQty } };
-        }
-      }
-      return current;
-    });
-
-    invalidateRates(locationId);
-  };
-
-  const togglePackageEnabled = (locationId: number, packageId: number): void => {
-    const key = `${locationId}:${packageId}`;
-    setPackageAllocations(current => {
-      const existing = current[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
-      const nextEnabled = !existing.enabled;
-      const currentLocQty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
-      return {
-        ...current,
-        [key]: {
-          ...existing,
-          enabled: nextEnabled,
-          unitsPerBox: nextEnabled && existing.unitsPerBox <= 0 ? currentLocQty : existing.unitsPerBox,
-        },
-      };
-    });
-    invalidateRates(locationId);
-  };
-
-  const updateBoxCount = (locationId: number, packageId: number, count: number): void => {
-    const key = `${locationId}:${packageId}`;
-    setPackageAllocations(current => {
-      const existing = current[key] ?? { enabled: true, boxCount: 1, unitsPerBox: 1 };
-      return {
-        ...current,
-        [key]: {
-          ...existing,
-          boxCount: Math.max(1, count),
-        },
-      };
-    });
-    invalidateRates(locationId);
-  };
-
-  const updateUnitsPerBox = (locationId: number, packageId: number, units: number): void => {
-    const key = `${locationId}:${packageId}`;
-    setPackageAllocations(current => {
-      const existing = current[key] ?? { enabled: true, boxCount: 1, unitsPerBox: 1 };
-      return {
-        ...current,
-        [key]: {
-          ...existing,
-          unitsPerBox: Math.max(1, units),
-        },
-      };
-    });
-    invalidateRates(locationId);
-  };
-
-  const handleGetCarriers = async (location: CustomAllocationPickupLocation): Promise<void> => {
-    const locationId = location.pickupLocationId;
-    const qty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
-    const locPackageOptions = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
-
-    const selectedPackages = locPackageOptions
-      .map(packageOption => {
-        const key = `${locationId}:${packageOption.packageInfo.packageId}`;
-        const alloc = packageAllocations[key];
-        if (!alloc || !alloc.enabled || alloc.boxCount <= 0) return null;
-        return {
-          packageOption,
-          quantityUsed: alloc.boxCount,
-          unitsPerBox: alloc.unitsPerBox,
-          totalPackedUnits: alloc.boxCount * alloc.unitsPerBox,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item != null);
-
-    const unitWeight = selectedProduct?.unitWeightKgs ?? 0;
-    const productsWeight = qty * unitWeight;
-    const packagingWeight = selectedPackages.reduce(
-      (sum, p) => sum + p.quantityUsed * Math.max(0, p.packageOption.tareWeightKgs),
-      0,
-    );
-    const totalWeightKgs = Math.round((productsWeight + packagingWeight) * 1000) / 1000;
-
-    const request: CustomShipmentAllocationRequest = {
-      shipmentId: `${shipmentId}-LOC-${locationId}`,
-      pickupLocation: location,
-      products: selectedProduct ? [{ ...selectedProduct, allocatedQuantity: qty }] : [],
-      packages: selectedPackages,
-      totalQuantity: qty,
-      totalWeightKgs,
+  useEffect(() => {
+    const focus = pendingFocus.current;
+    if (!focus) return;
+    const roots = { pickup: editorRef.current, package: editorRef.current, queue: queueRef.current, rates: quoteRef.current, compare: quoteRef.current };
+    const selectors = {
+      pickup: '[data-recommended="true"], [data-testid="allocation-location-search"]',
+      package: '[data-testid="allocation-place-next"], input[type="number"]',
+      queue: '[data-testid="allocation-product-search"]',
+      rates: '[data-testid="allocation-rate-title"]',
+      compare: 'input[type="radio"]',
     };
+    const root = roots[focus];
+    if (!root) return;
+    const elected = focus === "pickup"
+      ? root.querySelector<HTMLElement>('[data-recommended="true"]:not(:disabled)')
+      : undefined;
+    (elected ?? root.querySelector<HTMLElement>(selectors[focus]))?.focus({ preventScroll: true });
+    pendingFocus.current = undefined;
+  });
 
-    if (!onGetCarriers) return;
+  function chooseLocation(id: number) {
+    if (!activeLine) return;
+    const options = getPackageChoices(model, baseline, activeLine.id, id);
+    if (!options.length) return;
+    const best = options.find(option => option.recommended) ?? options[0];
+    setLocationId(id);
+    setTargetId(packageChoiceId(best));
+    setPackageSearch("");
+    setPackageLimit(PAGE_SIZE);
+    setStep("package");
+    setError("");
 
-    setLocationLoading(current => ({ ...current, [locationId]: true }));
-    setLocationError(current => ({ ...current, [locationId]: undefined }));
-    setLocationCouriers(current => ({ ...current, [locationId]: [] }));
-    setLocationSelectedCourier(current => ({ ...current, [locationId]: undefined }));
-    setLocationHasRequestedRates(current => ({ ...current, [locationId]: true }));
-
-    try {
-      const rates = await onGetCarriers(request);
-      setLocationCouriers(current => ({
-        ...current,
-        [locationId]: [...rates].filter(r => Number.isFinite(r.rate) && r.rate >= 0).sort((a, b) => a.rate - b.rate),
-      }));
-    } catch (err) {
-      setLocationError(current => ({
-        ...current,
-        [locationId]: err instanceof Error ? err.message : "Carrier rates could not be retrieved.",
-      }));
-    } finally {
-      setLocationLoading(current => ({ ...current, [locationId]: false }));
+    // Initialize per-package quantities
+    const toPlace = getAllocationProgress(model, baseline, activeLine.id).remaining;
+    const initial: Record<string, string> = {};
+    let preAllocated = 0;
+    for (const opt of options) {
+      const optId = packageChoiceId(opt);
+      if (opt.box) {
+        const draftBox = draft.boxes.find(b => b.id === opt.box?.id);
+        const currentQty = draftBox?.items[activeLine.id] ?? 0;
+        if (currentQty > 0) {
+          initial[optId] = String(currentQty);
+          preAllocated += currentQty;
+        }
+      }
     }
-  };
+    if (preAllocated === 0 && best) {
+      initial[packageChoiceId(best)] = String(Math.min(toPlace, best.maxQuantity));
+    }
+    setPackageQuantities(initial);
+    pendingFocus.current = "package";
+  }
+
+  function handlePackageQuantityChange(id: string, value: string, max: number) {
+    setError("");
+    const digitsOnly = value.replace(/[^\d]/g, "");
+    if (digitsOnly === "") {
+      setPackageQuantities(prev => ({ ...prev, [id]: "" }));
+      return;
+    }
+    const num = parseInt(digitsOnly, 10);
+    const clamped = Math.min(num, max);
+    setPackageQuantities(prev => ({ ...prev, [id]: String(clamped) }));
+  }
+
+  function remember() {
+    setUndo({ draft, accepted, lastLocation, lineId: activeLineId });
+  }
+
+  function commitMulti(pickup: number, allocations: Array<{ choice: PackageChoice; count: number }>) {
+    if (!activeLine || !allocations.length) return;
+    let currentDraft = baseline;
+    let totalCount = 0;
+    for (const { choice, count } of allocations) {
+      if (count <= 0) continue;
+      const result = placeAllocation(model, currentDraft, {
+        lineId: activeLine.id, locationId: pickup, target: choice.target, quantity: count,
+      });
+      if (result.error) { setError(result.error); return; }
+      currentDraft = result.draft;
+      totalCount += count;
+    }
+    remember();
+    const nextDraft = currentDraft;
+    const remaining = getAllocationProgress(model, nextDraft, activeLine.id).remaining;
+    setDraft(nextDraft);
+    setLastLocation(pickup);
+    setAccepted(current => {
+      const next = new Set(current);
+      if (remaining === 0) next.add(activeLine.id);
+      else next.delete(activeLine.id);
+      return next;
+    });
+    const label = pickupLocations.find(entry => entry.pickupLocationId === pickup);
+    setMessage(`${totalCount} units placed${label ? ` at ${pickupName(label)}` : ""}.${remaining ? ` ${remaining} still to place.` : ""}`);
+    if (remaining > 0) { selectProduct(activeLine, true, nextDraft); return; }
+
+    const at = model.lines.indexOf(activeLine);
+    const later = model.lines.slice(at + 1);
+    const next = later.find(line => getAllocationProgress(model, nextDraft, line.id).remaining > 0)
+      ?? model.lines.slice(0, at).find(line => getAllocationProgress(model, nextDraft, line.id).remaining > 0)
+      ?? later.find(line => !accepted.has(line.id));
+    if (next) {
+      setProductSearch("");
+      selectProduct(next, true, nextDraft);
+    } else {
+      setActiveLineId(undefined);
+      setView("draft");
+      pendingFocus.current = "queue";
+    }
+  }
+
+  const totalToPlace = activeLine ? getAllocationProgress(model, baseline, activeLine.id).remaining : 0;
+  const totalAllocated = useMemo(() => {
+    let sum = 0;
+    for (const val of Object.values(packageQuantities)) {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n > 0) sum += n;
+    }
+    return sum;
+  }, [packageQuantities]);
+  const remainder = totalToPlace - totalAllocated;
+  const validMultiAllocation = totalAllocated > 0 && remainder >= 0;
+
+  function handleSubmitAllocations(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!validMultiAllocation || locationId === undefined || !activeLine) return;
+    const toCommit: Array<{ choice: PackageChoice; count: number }> = [];
+    for (const choice of packageChoices) {
+      const id = packageChoiceId(choice);
+      const val = parseInt(packageQuantities[id] ?? "0", 10);
+      if (!isNaN(val) && val > 0) {
+        toCommit.push({ choice, count: val });
+      }
+    }
+    if (!toCommit.length) return;
+    commitMulti(locationId, toCommit);
+  }
+
+  function placeSuggested() {
+    if (!recommendation || !activeLine) return;
+    const id = recommendation.location.pickupLocationId;
+    const options = getPackageChoices(model, baseline, activeLine.id, id);
+    const best = options.find(option => option.recommended) ?? options[0];
+    if (best) commitMulti(id, [{ choice: best, count: best.maxQuantity }]);
+  }
+
+  function clearLine() {
+    if (!activeLine) return;
+    remember();
+    const nextDraft = removeLineAllocation(draft, activeLine.id);
+    setDraft(nextDraft);
+    setAccepted(previous => new Set([...previous].filter(id => id !== activeLine.id)));
+    setMessage(`${activeLine.product.product.title} returned to the unplaced queue.`);
+    setPackageQuantities({});
+    selectProduct(activeLine, true, nextDraft);
+  }
+
+  function undoPlacement() {
+    if (!undo) return;
+    setDraft(undo.draft);
+    setAccepted(undo.accepted);
+    setLastLocation(undo.lastLocation);
+    setUndo(undefined);
+    setMessage("Previous draft restored.");
+    const previous = model.lines.find(line => line.id === undo.lineId);
+    if (previous) selectProduct(previous, true, undo.draft);
+    else setView("draft");
+  }
+
+  function removeShipment(shipment: Shipment) {
+    remember();
+    const id = shipment.location.pickupLocationId;
+    const next = removeLocationAllocation(draft, id);
+    setDraft(next);
+    setAccepted(previous => new Set([...previous].filter(lineId => getAllocationProgress(model, next, lineId).remaining === 0)));
+    setDetailsId(undefined);
+    setMessage(`Shipment at ${pickupName(shipment.location)} removed. Its units are back in the queue.`);
+    onRemoveShipment?.(id);
+  }
+
+  const productQuery = productSearch.trim().toLowerCase();
+  const queue = model.lines.filter(line => {
+    if (!productQuery) return true;
+    const identity = productIdentity(line);
+    return [identity.title, identity.sku, identity.brand, identity.sizeLabel, identity.colorLabel, line.id]
+      .some(value => value?.toLowerCase().includes(productQuery));
+  });
+  const shipmentQuery = shipmentSearch.trim().toLowerCase();
+  const filteredShipments = shipments.filter(shipment => {
+    const id = shipment.location.pickupLocationId;
+    const quote = quotes.matchingQuote(requestByLocation.get(id)!);
+    return (!quoteOnly || view !== "rates" || quote?.status !== "quoted") &&
+      (!shipmentQuery || [pickupName(shipment.location), shipment.location.address?.city, shipment.location.address?.postalCode, String(id)]
+        .some(value => value?.toLowerCase().includes(shipmentQuery)));
+  });
+  const matchingPackages = packageChoices.filter(choice => !packageSearch.trim() ||
+    choice.option.packageInfo.packageName.toLowerCase().includes(packageSearch.trim().toLowerCase()));
+
+  function startQuotes() {
+    setView("rates");
+    setQuoteOnly(false);
+    setCompareId(undefined);
+    setShipmentSearch("");
+    setShipmentLimit(PAGE_SIZE);
+    pendingFocus.current = "rates";
+    void quotes.run();
+  }
+
+  function openCompare(id: number, selected: C) {
+    setCompareId(id);
+    setComparedCourier(selected);
+    pendingFocus.current = "compare";
+  }
 
   return (
-    <section className="ops-custom-allocation" aria-label="Custom shipment allocation manager">
-      <header className="ops-custom-allocation__header">
-        <div>
-          <OpsText kind="heading" component="h3">Custom shipment allocation</OpsText>
-          <OpsText kind="body" component="p">
-            Select products first, choose fulfillment pickup locations, customize packaging boxes and quantities, and compare carrier rates dynamically per shipment.
-          </OpsText>
-        </div>
-        <span className="ops-custom-allocation__shipment-id">
-          {selectedLocations.length === 1 ? "1 Shipment generated" : `${selectedLocations.length} Shipments generated`}
-        </span>
+    <section className={styles.workspace} data-testid="allocation-card" aria-labelledby={titleId}>
+      <div className={styles.context}>
+        <Badge tone="green">{shipmentId}</Badge>
+        {deliveryAddress && <span><PlaceOutlined aria-hidden="true" />Deliver to {formatDestination(deliveryAddress)}</span>}
+      </div>
+      <header className={styles.header}>
+        <div><h2 id={titleId}>Custom shipment allocation</h2>
+          <p>Allocate products to packages and pickup locations to build shipments.</p></div>
+        {view !== "draft" && <button type="button" className={styles.secondary} onClick={() => {
+          setView("draft"); setCompareId(undefined); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
+        }}>{view === "rates" ? "Back to allocation" : "Review shipments"}</button>}
       </header>
 
-      {/* Step 1: Select Product First (Scalable to 10-100+ Products) */}
-      <section className="ops-custom-allocation__step" aria-label="Step 1: Select Product">
-        <div className="ops-shipment-section-heading">
-          <div>
-            <OpsText kind="subtitle" component="h4">1. Select product to allocate</OpsText>
-            <OpsText kind="caption" component="p" sx={{ color: "#71827e", margin: "2px 0 0" }}>
-              Choose the item you want to distribute across fulfillment origins ({products.length} products available)
-            </OpsText>
-          </div>
-          <OpsPressable
-            type="button"
-            className="ops-custom-allocation__switch-product-btn"
-            onClick={() => setIsProductPickerOpen(open => !open)}
-            aria-expanded={isProductPickerOpen}
-          >
-            {isProductPickerOpen ? "Hide product search" : "⇄ Switch product"}
-          </OpsPressable>
-        </div>
-
-        {/* Selected Product Card Banner */}
-        {selectedProduct && (
-          <div className="ops-custom-allocation__active-product-card">
-            {selectedProduct.product.mainImageUrl ? (
-              <img
-                src={selectedProduct.product.mainImageUrl}
-                alt=""
-                className="ops-custom-allocation__active-product-img"
-              />
-            ) : (
-              <div className="ops-custom-allocation__active-product-img-fallback" aria-hidden="true">
-                🛍️
-              </div>
-            )}
-            <div className="ops-custom-allocation__active-product-content">
-              <div className="ops-custom-allocation__active-product-title-row">
-                <OpsText kind="heading" component="strong" sx={{ fontSize: "15px", color: "#193442" }}>
-                  {selectedProduct.product.title}
-                </OpsText>
-                <span className="ops-custom-allocation__active-badge">Active Item</span>
-              </div>
-              <div className="ops-custom-allocation__active-product-meta">
-                {selectedProduct.variant?.sizeLabel && (
-                  <GridChip
-                    label={selectedProduct.variant.sizeLabel}
-                    tone="slate"
-                    variant="soft"
-                    size="small"
-                  />
-                )}
-                {(selectedProduct.product.sku || selectedProduct.variant?.sku) && (
-                  <span className="ops-custom-allocation__active-sku">
-                    SKU: {selectedProduct.product.sku || selectedProduct.variant?.sku}
-                  </span>
-                )}
-                <span className="ops-custom-allocation__active-weight">
-                  ⚖️ {selectedProduct.unitWeightKgs} kg / unit
-                </span>
-                <span className="ops-custom-allocation__active-stock">
-                  📦 {totalStockAcrossHubs} units total inventory
-                </span>
-              </div>
-            </div>
-            <OpsPressable
-              type="button"
-              className="ops-custom-allocation__change-btn"
-              onClick={() => setIsProductPickerOpen(true)}
-            >
-              Change
-            </OpsPressable>
-          </div>
-        )}
-
-        {/* Scalable Product Combobox / Search Panel */}
-        {isProductPickerOpen && (
-          <div className="ops-custom-allocation__product-picker-panel">
-            <div className="ops-custom-allocation__search-header">
-              <div className="ops-custom-allocation__search-input-wrap">
-                <span className="ops-custom-allocation__search-icon" aria-hidden="true">🔍</span>
-                <input
-                  type="text"
-                  placeholder={`Search ${products.length} products by title, SKU, or variant...`}
-                  value={productSearchQuery}
-                  onChange={e => setProductSearchQuery(e.target.value)}
-                  className="ops-custom-allocation__search-input"
-                  aria-label="Search products"
+      {view !== "rates" && <div className={styles.columns}>
+        <aside className={styles.panel} ref={queueRef} aria-label="Product queue">
+          <div className={styles.sectionHead}><h3>Products</h3><Badge>{model.lines.length.toLocaleString()} lines</Badge></div>
+          <SearchField id="allocation-product-search" label="Search by product or SKU" value={productSearch}
+            onChange={value => setProductSearch(value)}
+            onKeyDown={event => { if (event.key === "Enter" && queue[0]) selectProduct(queue[0]); }} />
+          <div className={styles.queue}>
+            {queue.map(line => {
+              const placed = progress.get(line.id) ?? 0;
+              const isFullyPlaced = placed >= line.quantity && line.quantity > 0;
+              const selected = activeLineId === line.id && view === "edit";
+              const lineBoxes = draft.boxes.filter(box => (box.items[line.id] ?? 0) > 0);
+              const boxCount = lineBoxes.length;
+              return <button type="button" key={line.id} className={styles.product}
+                data-testid={`allocation-product-${line.id}`}
+                data-fully-placed={isFullyPlaced}
+                aria-pressed={selected}
+                onClick={() => selectProduct(line)}>
+                <GridProductDetailsCell
+                  density="compact"
+                  imageSize={42}
+                  imageInteractive={false}
+                  showCategories={false}
+                  multilineTitle
+                  showSku={false}
+                  data={productIdentity(line)}
+                  testId={`allocation-identity-${line.id}`}
                 />
-                {productSearchQuery && (
+                <small className={isFullyPlaced ? styles.fullyPlacedMeta : undefined}>
+                  {isFullyPlaced && <CheckCircleOutline aria-hidden="true" />}
+                  {placed} / {line.quantity} placed{boxCount > 1 ? ` across ${boxCount} packages` : boxCount === 1 ? ` · 1 package` : ""} · {placed < line.quantity ? placed ? "Partial" : "Needs review" : "Placed"}
+                </small>
+              </button>;
+            })}
+            {queue.length === 0 && <p className={styles.empty}>{model.lines.length ? "No products match your search." : "No order lines to allocate."}</p>}
+          </div>
+          <div className={styles.queueFooter} data-testid="allocation-queue-footer">
+            <span>{productSearch.trim() ? `${queue.length.toLocaleString()} matching of ${model.lines.length.toLocaleString()} products` : `${model.lines.length.toLocaleString()} products`}</span>
+          </div>
+        </aside>
+
+        {view === "edit" && activeLine ? <section ref={editorRef} className={styles.panel} aria-label="Allocation editor">
+          <div className={styles.steps} data-testid="allocation-step">
+            <span>Product selected</span><ArrowForwardOutlined aria-hidden="true" />
+            <span aria-current={step === "pickup" ? "step" : undefined}>Pickup location</span><ArrowForwardOutlined aria-hidden="true" />
+            <span aria-current={step === "package" ? "step" : undefined}>Package & quantity</span>
+          </div>
+          <div className={styles.active}>
+            <GridProductDetailsCell
+              density="compact"
+              imageSize={46}
+              showCategories={false}
+              multilineTitle
+              data={productIdentity(activeLine)}
+            />
+            <Badge tone={editingPlacement ? undefined : "green"}>{editingPlacement ? "Editing placement" : `${lineProgress?.remaining ?? 0} to place`}</Badge>
+          </div>
+          <p className={styles.helper} data-testid="allocation-remaining">
+            {lineProgress?.remaining ?? 0} units to place{editingPlacement ? " in this edit. The current placement stays in the draft until you save." : "."}
+          </p>
+
+          {activePlacements.length > 0 && (
+            <div className={styles.currentPlacements} data-testid="allocation-current-placements">
+              <div className={styles.currentPlacementsHead}>
+                <Inventory2Outlined aria-hidden="true" />
+                <span>
+                  Current placement in draft ({activePlacements.reduce((sum, p) => sum + p.quantity, 0)} of {activeLine.quantity} units placed across {activePlacements.length} {activePlacements.length === 1 ? "package" : "packages"})
+                </span>
+              </div>
+              <div className={styles.placementList}>
+                {activePlacements.map(({ box, location: loc, quantity: placedQty, otherItems }) => (
                   <button
                     type="button"
-                    className="ops-custom-allocation__clear-search"
-                    onClick={() => setProductSearchQuery("")}
-                    aria-label="Clear search"
-                  >✕</button>
-                )}
-              </div>
-              <span className="ops-custom-allocation__search-count">
-                {filteredProducts.length} matching products
-              </span>
-            </div>
-
-            <div className="ops-custom-allocation__products-scroll-list" role="listbox" aria-label="Product list">
-              {filteredProducts.map(prod => {
-                const isSelected = prod.product.productId === selectedProductId;
-                const title = prod.product.title;
-                const variantLabel = prod.variant?.sizeLabel ?? "";
-                const sku = prod.product.sku ?? prod.variant?.sku ?? "";
-                const imageUrl = prod.product.mainImageUrl;
-                const stock = prod.availableStock ?? (prod.pickupLocationQuantities ? Object.values(prod.pickupLocationQuantities).reduce((a, b) => a + b, 0) : 0);
-
-                return (
-                  <div
-                    key={prod.product.productId}
-                    className={`ops-custom-allocation__product-list-row${isSelected ? " is-selected" : ""}`}
+                    key={box.id}
+                    className={styles.placementItem}
                     onClick={() => {
-                      setSelectedProductId(prod.product.productId);
-                      setIsProductPickerOpen(false);
+                      chooseLocation(box.locationId);
+                      setTargetId(box.id);
                     }}
-                    role="option"
-                    aria-selected={isSelected}
+                    title="Click to view or edit this package placement"
                   >
-                    {imageUrl ? (
-                      <img src={imageUrl} alt="" className="ops-custom-allocation__product-row-img" />
-                    ) : (
-                      <div className="ops-custom-allocation__product-row-img-fallback">🛍️</div>
-                    )}
-                    <div className="ops-custom-allocation__product-row-info">
-                      <div className="ops-custom-allocation__product-row-title-row">
-                        <OpsText kind="body" component="strong" sx={{ fontWeight: 650 }}>{title}</OpsText>
-                        {sku && <span className="ops-custom-allocation__product-row-sku">{sku}</span>}
+                    <div className={styles.placementTitleRow}>
+                      <div className={styles.placementBoxHeader}>
+                        <span className={styles.placementBoxBadge}>Box {box.packageNumber}</span>
+                        <strong className={styles.placementBoxTitle}>{box.option.packageInfo.packageName}</strong>
                       </div>
-                      <div className="ops-custom-allocation__product-row-sub">
-                        {variantLabel && <span>{variantLabel}</span>}
-                        <span>·</span>
-                        <span className="ops-custom-allocation__unit-weight-text">{prod.unitWeightKgs} kg/unit</span>
-                        <span>·</span>
-                        <span>{stock} in stock</span>
-                      </div>
+                      <Badge tone="green">{placedQty} {placedQty === 1 ? "unit" : "units"}</Badge>
                     </div>
-                    <OpsPressable
-                      type="button"
-                      className={`ops-custom-allocation__product-select-pill${isSelected ? " is-active" : ""}`}
-                    >
-                      {isSelected ? "Selected" : "Select"}
-                    </OpsPressable>
-                  </div>
-                );
-              })}
-
-              {filteredProducts.length === 0 && (
-                <div className="ops-custom-allocation__empty-search">
-                  No products found matching &ldquo;{productSearchQuery}&rdquo;.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Step 2: Select Pickup Locations (Scalable for 500 Locations, No Pre-Selection) */}
-      <section className="ops-custom-allocation__step" aria-label="Step 2: Select Pickup Locations">
-        <div className="ops-shipment-section-heading">
-          <div>
-            <OpsText kind="subtitle" component="h4">2. Select pickup locations</OpsText>
-            <OpsText kind="caption" component="p" sx={{ color: "#71827e", margin: "2px 0 0" }}>
-              Search and pick fulfillment hubs to generate dedicated shipment cards ({pickupLocations.length} locations available)
-            </OpsText>
-          </div>
-          <div className="ops-custom-allocation__step2-actions">
-            {selectedLocationIds.length > 0 && (
-              <OpsPressable
-                type="button"
-                className="ops-custom-allocation__quick-btn is-secondary"
-                onClick={clearAllLocations}
-                aria-label="Clear all selected locations"
-              >
-                Clear all selected ({selectedLocationIds.length})
-              </OpsPressable>
-            )}
-            <span className="ops-shipment-count">
-              {selectedLocationIds.length} of {pickupLocations.length} selected
-            </span>
-          </div>
-        </div>
-
-        {/* Selected Hubs Tags / Chips Display */}
-        {selectedLocations.length > 0 && (
-          <div className="ops-custom-allocation__selected-chips-container" aria-label="Selected pickup locations">
-            <span className="ops-custom-allocation__chips-label">Configured hubs:</span>
-            <div className="ops-custom-allocation__selected-chips">
-              {selectedLocations.map(loc => {
-                const stock = loc.availableStock ?? selectedProduct?.pickupLocationQuantities?.[loc.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
-                return (
-                  <span key={loc.pickupLocationId} className="ops-custom-allocation__location-chip">
-                    <span className="ops-custom-allocation__chip-pin" aria-hidden="true">📍</span>
-                    <span className="ops-custom-allocation__chip-title">{loc.addressNickName}</span>
-                    <span className="ops-custom-allocation__chip-stock">{stock} units</span>
-                    <OpsPressable
-                      type="button"
-                      className="ops-custom-allocation__chip-remove-btn"
-                      onClick={() => toggleLocation(loc.pickupLocationId)}
-                      aria-label={`Remove ${loc.addressNickName}`}
-                    >
-                      ✕
-                    </OpsPressable>
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Search & Filter Toolbar for 500 Hubs */}
-        <div className="ops-custom-allocation__hubs-filter-bar">
-          <div className="ops-custom-allocation__search-input-wrap is-flexible">
-            <span className="ops-custom-allocation__search-icon" aria-hidden="true">🔍</span>
-            <input
-              type="text"
-              placeholder={`Search ${pickupLocations.length} locations by hub name, city, state, postal code, or ID...`}
-              value={locationSearchQuery}
-              onChange={e => setLocationSearchQuery(e.target.value)}
-              className="ops-custom-allocation__search-input"
-              aria-label="Search pickup locations"
-            />
-            {locationSearchQuery && (
-              <button
-                type="button"
-                className="ops-custom-allocation__clear-search"
-                onClick={() => setLocationSearchQuery("")}
-                aria-label="Clear location search"
-              >✕</button>
-            )}
-          </div>
-
-          <div className="ops-custom-allocation__filter-controls">
-            <label className="ops-custom-allocation__stock-toggle">
-              <AppCheckbox
-                checked={locationStockOnly}
-                onChange={e => setLocationStockOnly(e.target.checked)}
-                inputProps={{ "aria-label": "Only show hubs with available stock" }}
-              />
-              <span className="ops-custom-allocation__toggle-label">In-stock only</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Hub Directory Scrollable List (Optimized for 500+ Hubs) */}
-        <div className="ops-custom-allocation__locations-directory" role="region" aria-label="Fulfillment Hubs Directory">
-          <div className="ops-custom-allocation__directory-status">
-            <span>Showing <strong>{filteredLocations.length}</strong> matching hubs</span>
-            <span>{selectedLocationIds.length} hubs selected</span>
-          </div>
-
-          <div className="ops-custom-allocation__directory-scroll">
-            {filteredLocations.map(location => {
-              const isChecked = selectedLocationIds.includes(location.pickupLocationId);
-              const addressParts = [
-                location.address?.streetAddress,
-                location.address?.city,
-                location.address?.state,
-                location.address?.postalCode,
-                location.address?.country,
-              ].filter(Boolean).join(", ");
-              const stock = location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[location.pickupLocationId] ?? (selectedProduct?.availableStock ?? 0);
-              const hasStock = stock > 0;
-
-              return (
-                <div
-                  key={location.pickupLocationId}
-                  className={`ops-custom-allocation__location-directory-row${isChecked ? " is-checked" : ""}${!hasStock ? " is-disabled" : ""}`}
-                  onClick={() => {
-                    if (hasStock) toggleLocation(location.pickupLocationId);
-                  }}
-                  role="checkbox"
-                  aria-checked={isChecked}
-                  aria-disabled={!hasStock}
-                  tabIndex={hasStock ? 0 : -1}
-                  onKeyDown={e => {
-                    if (hasStock && (e.key === " " || e.key === "Enter")) {
-                      e.preventDefault();
-                      toggleLocation(location.pickupLocationId);
-                    }
-                  }}
-                >
-                  <div className="ops-custom-allocation__location-row-left">
-                    <AppCheckbox
-                      checked={isChecked}
-                      disabled={!hasStock}
-                      onChange={() => {
-                        if (hasStock) toggleLocation(location.pickupLocationId);
-                      }}
-                      inputProps={{ "aria-label": `Select ${location.addressNickName}` }}
-                    />
-                    <span className="ops-custom-allocation__location-row-icon" aria-hidden="true">📍</span>
-                    <div className="ops-custom-allocation__location-row-text">
-                      <div className="ops-custom-allocation__location-row-title">
-                        <OpsText kind="body" component="strong" sx={{ fontWeight: 650, color: hasStock ? "#193442" : "#879890" }}>
-                          {location.addressNickName || `Pickup location ${location.pickupLocationId}`}
-                        </OpsText>
-                        <span className="ops-custom-allocation__location-id-badge">ID: {location.pickupLocationId}</span>
-                      </div>
-                      {addressParts && (
-                        <OpsText kind="caption" component="span" sx={{ color: "#71827e", display: "block", fontSize: "12px" }}>
-                          {addressParts}
-                        </OpsText>
+                    <div className={styles.placementMeta}>
+                      <span className={styles.placementLocationRow}>
+                        <PlaceOutlined aria-hidden="true" />
+                        {loc ? pickupName(loc) : `Location #${box.locationId}`} · Package total: {box.quantity} items ({box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 2 })} kg)
+                      </span>
+                      {otherItems.length > 0 && (
+                        <span className={styles.placementOtherItems}>
+                          Shared with: {otherItems.map(item => `${item.quantity} × ${item.title}`).join(", ")}
+                        </span>
                       )}
                     </div>
-                  </div>
-
-                  <div className="ops-custom-allocation__location-row-right">
-                    <span className={`ops-custom-allocation__stock-badge${hasStock ? " has-stock" : " no-stock"}`}>
-                      {hasStock ? `${stock} in stock` : "Out of stock"}
-                    </span>
-                    {hasStock && (
-                      <OpsPressable
-                        type="button"
-                        className={`ops-custom-allocation__hub-action-btn${isChecked ? " is-added" : ""}`}
-                        onClick={e => {
-                          e.stopPropagation();
-                          toggleLocation(location.pickupLocationId);
-                        }}
-                      >
-                        {isChecked ? "✓ Added" : "+ Add"}
-                      </OpsPressable>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {filteredLocations.length === 0 && (
-              <div className="ops-custom-allocation__empty-search">
-                No pickup locations found matching your search and filter criteria.
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Step 3: Dynamically Created Shipment Cards (1 per selected pickup location) */}
-      <section className="ops-custom-allocation__step" aria-label="Step 3: Dynamic Shipment Cards">
-        <div className="ops-shipment-section-heading">
-          <div>
-            <OpsText kind="subtitle" component="h4">3. Shipment cards by pickup location</OpsText>
-            <OpsText kind="caption" component="p" sx={{ color: "#71827e", margin: "2px 0 0" }}>
-              Configure product quantity, packaging boxes, and carrier rates for each selected origin
-            </OpsText>
-          </div>
-          {selectedLocations.length > 0 && (
-            <span className="ops-shipment-count">
-              {selectedLocations.length} {selectedLocations.length === 1 ? "Shipment" : "Shipments"} configured
-            </span>
+            </div>
           )}
-        </div>
 
-        {selectedLocations.length === 0 ? (
-          <div className="ops-custom-allocation__empty-shipments-notice">
-            <span className="ops-custom-allocation__empty-shipments-icon" aria-hidden="true">🚚</span>
-            <OpsText kind="heading" component="h5" sx={{ fontSize: "15px", margin: "0 0 4px", color: "#193442" }}>
-              No pickup locations selected
-            </OpsText>
-            <OpsText kind="caption" component="p" sx={{ color: "#71827e", margin: 0, maxWidth: "420px" }}>
-              Search and add one or more fulfillment locations in Step 2 above to generate dedicated shipment cards.
-            </OpsText>
-          </div>
-        ) : (
-          <div className="ops-custom-allocation__shipments-list">
-            {selectedLocations.map((location, locIndex) => {
-              const locationId = location.pickupLocationId;
-              const qty = locationQuantities[locationId] ?? (selectedProduct?.allocatedQuantity ?? 1);
-              const maxStock = Math.max(1, location.availableStock ?? selectedProduct?.pickupLocationQuantities?.[locationId] ?? (selectedProduct?.availableStock ?? (selectedProduct?.allocatedQuantity ?? 1)));
-              const locPackages = packageOptions.filter(p => p.pickupLocationId == null || p.pickupLocationId === locationId);
-
-              // Gather active packages
-              const activePackages = locPackages
-                .map(packageOption => {
-                  const key = `${locationId}:${packageOption.packageInfo.packageId}`;
-                  const alloc = packageAllocations[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
-                  return {
-                    packageOption,
-                    enabled: alloc.enabled,
-                    boxCount: alloc.boxCount,
-                    unitsPerBox: alloc.unitsPerBox,
-                    totalPacked: alloc.boxCount * alloc.unitsPerBox,
-                  };
-                })
-                .filter(p => p.enabled && p.boxCount > 0);
-
-              const totalPackedUnits = activePackages.reduce((sum, p) => sum + p.totalPacked, 0);
-              const totalBoxesCount = activePackages.reduce((sum, p) => sum + p.boxCount, 0);
-
-              const unitWeight = selectedProduct?.unitWeightKgs ?? 0;
-              const productsWeight = qty * unitWeight;
-              const packagingWeight = activePackages.reduce(
-                (sum, p) => sum + p.boxCount * Math.max(0, p.packageOption.tareWeightKgs),
-                0,
-              );
-              const totalWeightKgs = Math.round((productsWeight + packagingWeight) * 1000) / 1000;
-
-              const couriers = effectiveCouriers[locationId] ?? locationCouriers[locationId] ?? [];
-              const selectedCourier = locationSelectedCourier[locationId];
-              const loading = locationLoading[locationId] ?? false;
-              const error = locationError[locationId];
-              const hasRequested = locationHasRequestedRates[locationId] ?? false;
-
-              const currentRequest: CustomShipmentAllocationRequest = {
-                shipmentId: `${shipmentId}-SHP-${locIndex + 1}`,
-                pickupLocation: location,
-                products: selectedProduct ? [{ ...selectedProduct, allocatedQuantity: qty }] : [],
-                packages: activePackages.map(p => ({
-                  packageOption: p.packageOption,
-                  quantityUsed: p.boxCount,
-                  unitsPerBox: p.unitsPerBox,
-                  totalPackedUnits: p.totalPacked,
-                })),
-                totalQuantity: qty,
-                totalWeightKgs,
-              };
-
-              let packingStatusBadge: JSX.Element;
-              if (activePackages.length === 0) {
-                packingStatusBadge = (
-                  <span className="ops-packing-status is-unpacked">
-                    ⚠ No boxes selected
+          {step === "pickup" ? <>
+            <div className={styles.sectionHead}>
+              <div><h3>Choose a pickup location</h3><p>Nearby locations with both product stock and packaging come first.</p></div>
+              <button type="button" className={styles.secondary} onClick={() => {
+                setBrowseLocations(!browseLocations); setLocationLimit(browseLocations ? 4 : PAGE_SIZE); setLocationSearch("");
+              }}>{browseLocations ? "Show recommendations" : "Browse pickup locations"}</button>
+            </div>
+            <SearchField id="allocation-location-search" label={`Search ${pickupLocations.length.toLocaleString()} pickup locations`}
+              value={locationSearch} onChange={value => { setLocationSearch(value); setLocationLimit(PAGE_SIZE); }}
+              onKeyDown={event => {
+                if (event.key === "Enter" && recommendation) chooseLocation(recommendation.location.pickupLocationId);
+              }} />
+            <div className={styles.results}>
+              {locationChoices.slice(0, locationLimit).map(choice => {
+                const pickup = choice.location;
+                const id = pickup.pickupLocationId;
+                const unitsPlacedHere = draft.boxes
+                  .filter(b => b.locationId === id)
+                  .reduce((sum, b) => sum + (b.items[activeLine.id] ?? 0), 0);
+                return <button type="button" key={id} className={styles.choice}
+                  data-testid={`allocation-location-${id}`} data-recommended={id === recommendation?.location.pickupLocationId}
+                  onClick={() => chooseLocation(id)}>
+                  <PlaceOutlined aria-hidden="true" />
+                  <span><strong>{pickupName(pickup)}</strong>
+                    <small>{[pickup.address?.city, pickup.address?.state, pickup.address?.postalCode].filter(Boolean).join(" ")}
+                      {pickup.distanceMiles != null && ` · ${pickup.estimatedDistance ? "Approx. " : ""}${pickup.distanceMiles} mi`}
+                      {` · ${choice.stock} in stock · ${choice.packable} packable`}
+                      {unitsPlacedHere > 0 && ` · ${unitsPlacedHere} units already in draft here`}
+                    </small>
                   </span>
-                );
-              } else if (totalPackedUnits === qty) {
-                packingStatusBadge = (
-                  <span className="ops-packing-status is-balanced">
-                    ✓ All {qty} units packed across {totalBoxesCount} {totalBoxesCount === 1 ? "box" : "boxes"}
-                  </span>
-                );
-              } else if (totalPackedUnits < qty) {
-                packingStatusBadge = (
-                  <span className="ops-packing-status is-unpacked">
-                    ⚠ {totalPackedUnits} of {qty} units packed ({qty - totalPackedUnits} remaining to pack)
-                  </span>
-                );
-              } else {
-                packingStatusBadge = (
-                  <span className="ops-packing-status is-overpacked">
-                    ⚠ {totalPackedUnits} of {qty} units packed ({totalPackedUnits - qty} over allocated quantity)
-                  </span>
-                );
-              }
+                  {choice.recommended && <Badge tone="green">Recommended</Badge>}
+                </button>;
+              })}
+              {!locationChoices.length && <p className={styles.empty}>
+                {locationSearch ? "No eligible pickup locations match your search." : "No pickup location has both available stock and compatible packaging for this line."}
+              </p>}
+            </div>
+            <MoreRows count={locationChoices.length} limit={locationLimit} noun="pickup locations" increase={() => setLocationLimit(value => value + PAGE_SIZE)} />
+            <div className={styles.actions}>
+              {(progress.get(activeLine.id) ?? 0) > 0 && <button type="button" className={styles.secondary} onClick={clearLine}>Clear line</button>}
+              {recommendation && <button type="button" className={styles.secondary} onClick={placeSuggested}>Use suggested placement</button>}
+            </div>
+          </> : <>
+            {location && <ShipmentPickupLocationDetails location={location} testId="allocation-pickup-details" />}
+            <div className={styles.sectionHead}><div><h3>Choose a package</h3>
+              <p>Use a compatible open package or choose a new one.</p></div>
+              <button type="button" className={styles.secondary} onClick={() => {
+                setStep("pickup"); setError(""); pendingFocus.current = "pickup";
+              }}>Change pickup</button>
+            </div>
+            {packageChoices.length > PAGE_SIZE && <SearchField id="allocation-package-search" label="Search packages"
+              value={packageSearch} onChange={value => { setPackageSearch(value); setPackageLimit(PAGE_SIZE); }} />}
+            <div className={styles.results} aria-label="Package choices">
+              {matchingPackages.slice(0, packageLimit).map(choice => {
+                const id = packageChoiceId(choice);
+                const info = choice.option.packageInfo;
+                const dims = [info.length, info.breadth, info.height];
+                const title = choice.box ? `Box ${choice.box.packageNumber} · ${info.packageName}` : info.packageName;
+                const qtyVal = packageQuantities[id] ?? "";
+                const isAllocated = parseInt(qtyVal, 10) > 0;
 
-              return (
-                <div key={locationId} className="ops-custom-allocation__shipment-box" aria-label={`Shipment ${locIndex + 1}`}>
-                  {/* Shipment Card Header */}
-                  <div className="ops-custom-allocation__shipment-header">
-                    <div>
-                      <span className="ops-custom-allocation__shipment-tag">Shipment {locIndex + 1} of {selectedLocations.length}</span>
-                      <OpsText kind="heading" component="h4" sx={{ fontSize: "16px", margin: "4px 0 2px" }}>
-                        {location.addressNickName || `Pickup location ${locationId}`}
-                      </OpsText>
-                      <OpsText kind="caption" component="p" sx={{ color: "#71827e", margin: 0 }}>
-                        {[location.address?.streetAddress, location.address?.city, location.address?.state, location.address?.postalCode, location.address?.country].filter(Boolean).join(", ")}
-                      </OpsText>
-                    </div>
-                    <OpsPressable
-                      type="button"
-                      className="ops-custom-allocation__remove-btn"
-                      onClick={() => toggleLocation(locationId)}
-                      aria-label={`Remove shipment for ${location.addressNickName}`}
-                    >
-                      Remove
-                    </OpsPressable>
+                return <div
+                  key={id}
+                  className={styles.choice}
+                  data-testid={`allocation-package-${id}`}
+                  data-allocated={isAllocated}
+                  aria-pressed={id === targetId}
+                  onClick={() => {
+                    setTargetId(id);
+                    const inputEl = document.getElementById(`pkg-qty-${id}`);
+                    inputEl?.focus();
+                  }}
+                >
+                  <Inventory2Outlined aria-hidden="true" />
+                  <div className={styles.choiceBody}>
+                    <strong>{title}</strong>
+                    <small>
+                      {dims.every(value => value != null) && `${dims.join(" × ")} cm · `}
+                      {choice.box
+                        ? `Can fit up to ${choice.maxQuantity} more ${choice.maxQuantity === 1 ? "unit" : "units"}`
+                        : `Fits up to ${choice.maxQuantity} ${choice.maxQuantity === 1 ? "unit" : "units"}`}
+                      {!choice.fitVerified && " · Fit needs confirmation"}
+                    </small>
                   </div>
-
-                  <div className="ops-custom-allocation__shipment-body">
-                    {/* Left: Product & Box Allocation */}
-                    <div className="ops-custom-allocation__shipment-col">
-                      {/* Product quantity from this pickup location */}
-                      <div className="ops-custom-allocation__field-block">
-                        <div className="ops-shipment-section-heading">
-                          <div>
-                            <OpsText kind="subtitle" component="h5">Quantity to ship from this location</OpsText>
-                          </div>
-                          <span className="ops-shipment-count">Max {maxStock}</span>
-                        </div>
-                        <div className="ops-custom-allocation__qty-picker">
-                          <OpsPressable
-                            type="button"
-                            className="ops-custom-allocation__step-btn"
-                            disabled={qty <= 1}
-                            onClick={() => changeLocationQuantity(locationId, qty - 1)}
-                            aria-label="Decrease quantity"
-                          >−</OpsPressable>
-                          <input
-                            type="number"
-                            min={1}
-                            max={maxStock}
-                            value={qty}
-                            aria-label={`Quantity from ${location.addressNickName}`}
-                            className="ops-custom-allocation__qty-input"
-                            onChange={e => changeLocationQuantity(locationId, Math.min(maxStock, Math.max(1, Number(e.target.value) || 1)))}
-                          />
-                          <OpsPressable
-                            type="button"
-                            className="ops-custom-allocation__step-btn"
-                            disabled={qty >= maxStock}
-                            onClick={() => changeLocationQuantity(locationId, qty + 1)}
-                            aria-label="Increase quantity"
-                          >+</OpsPressable>
-                          <OpsPressable
-                            type="button"
-                            className="ops-custom-allocation__quick-max-btn"
-                            onClick={() => changeLocationQuantity(locationId, maxStock)}
-                          >
-                            Max ({maxStock})
-                          </OpsPressable>
-                          <span className="ops-custom-allocation__qty-meta">
-                            {selectedProduct?.product.title ?? "Item"} ({qty} × {unitWeight} kg = {(qty * unitWeight).toFixed(2)} kg)
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Box from this pickup location & quantity in each box */}
-                      <div className="ops-custom-allocation__field-block">
-                        <div className="ops-shipment-section-heading">
-                          <div>
-                            <OpsText kind="subtitle" component="h5">Packaging boxes at this location</OpsText>
-                          </div>
-                          {packingStatusBadge}
-                        </div>
-                        <div className="ops-custom-allocation__package-list">
-                          {locPackages.map(option => {
-                            const packageId = option.packageInfo.packageId;
-                            const key = `${locationId}:${packageId}`;
-                            const alloc = packageAllocations[key] ?? { enabled: false, boxCount: 1, unitsPerBox: 1 };
-                            const boxDims = dimensions(option);
-                            const boxTare = option.tareWeightKgs ?? 0;
-                            const isSelected = alloc.enabled;
-
-                            return (
-                              <div key={key} className={`ops-custom-allocation__package-item${isSelected ? " is-selected" : ""}`}>
-                                <div className="ops-custom-allocation__package-top">
-                                  <AppCheckbox
-                                    checked={isSelected}
-                                    onChange={() => togglePackageEnabled(locationId, packageId)}
-                                    inputProps={{ "aria-label": `Use ${option.packageInfo.packageName}` }}
-                                  />
-                                  <span className="ops-custom-allocation__package-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" /></svg>
-                                  </span>
-                                  <div className="ops-custom-allocation__package-main">
-                                    <OpsText kind="body" component="strong" sx={{ fontWeight: 650 }}>{option.packageInfo.packageName}</OpsText>
-                                    <span className="ops-custom-allocation__package-meta">
-                                      {option.packageInfo.packageType && (
-                                        <GridChip
-                                          label={option.packageInfo.packageType}
-                                          tone={/fragile/i.test(option.packageInfo.packageType) ? "rose" : "slate"}
-                                          variant="soft"
-                                          size="small"
-                                          title={option.packageInfo.packageType}
-                                        />
-                                      )}
-                                      {(boxDims || boxTare > 0) && (
-                                        <OpsText kind="caption" component="small">
-                                          {[boxDims, boxTare > 0 ? `${boxTare} kg tare` : undefined].filter(Boolean).join(" · ")}
-                                        </OpsText>
-                                      )}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {isSelected && (
-                                  <div className="ops-custom-allocation__package-config">
-                                    <div className="ops-custom-allocation__config-field">
-                                      <span className="ops-custom-allocation__config-title">Number of boxes:</span>
-                                      <div className="ops-custom-allocation__mini-stepper">
-                                        <OpsPressable
-                                          type="button"
-                                          className="ops-custom-allocation__mini-btn"
-                                          disabled={alloc.boxCount <= 1}
-                                          onClick={() => updateBoxCount(locationId, packageId, alloc.boxCount - 1)}
-                                          aria-label="Decrease box count"
-                                        >−</OpsPressable>
-                                        <input
-                                          type="number"
-                                          min={1}
-                                          max={option.availableQuantity ?? 9999}
-                                          value={alloc.boxCount}
-                                          className="ops-custom-allocation__mini-input"
-                                          aria-label={`Number of ${option.packageInfo.packageName} boxes`}
-                                          onChange={e => updateBoxCount(locationId, packageId, Math.max(1, Number(e.target.value) || 1))}
-                                        />
-                                        <OpsPressable
-                                          type="button"
-                                          className="ops-custom-allocation__mini-btn"
-                                          disabled={option.availableQuantity != null && alloc.boxCount >= option.availableQuantity}
-                                          onClick={() => updateBoxCount(locationId, packageId, alloc.boxCount + 1)}
-                                          aria-label="Increase box count"
-                                        >+</OpsPressable>
-                                      </div>
-                                    </div>
-
-                                    <div className="ops-custom-allocation__config-field">
-                                      <span className="ops-custom-allocation__config-title">Quantity in each box:</span>
-                                      <div className="ops-custom-allocation__mini-stepper">
-                                        <OpsPressable
-                                          type="button"
-                                          className="ops-custom-allocation__mini-btn"
-                                          disabled={alloc.unitsPerBox <= 1}
-                                          onClick={() => updateUnitsPerBox(locationId, packageId, alloc.unitsPerBox - 1)}
-                                          aria-label="Decrease units per box"
-                                        >−</OpsPressable>
-                                        <input
-                                          type="number"
-                                          min={1}
-                                          value={alloc.unitsPerBox}
-                                          className="ops-custom-allocation__mini-input"
-                                          aria-label={`Units of product in each ${option.packageInfo.packageName}`}
-                                          onChange={e => updateUnitsPerBox(locationId, packageId, Math.max(1, Number(e.target.value) || 1))}
-                                        />
-                                        <OpsPressable
-                                          type="button"
-                                          className="ops-custom-allocation__mini-btn"
-                                          onClick={() => updateUnitsPerBox(locationId, packageId, alloc.unitsPerBox + 1)}
-                                          aria-label="Increase units per box"
-                                        >+</OpsPressable>
-                                      </div>
-                                    </div>
-
-                                    <div className="ops-custom-allocation__config-total">
-                                      <span>= <strong>{alloc.boxCount * alloc.unitsPerBox}</strong> units packed</span>
-                                      {boxTare > 0 && (
-                                        <span className="ops-custom-allocation__config-tare">
-                                          ({(alloc.boxCount * boxTare).toFixed(2)} kg tare)
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Weight Breakdown */}
-                      <div className="ops-custom-allocation__weight" aria-live="polite">
-                        <div>
-                          <OpsText kind="inherit" component="span">Products weight ({qty} units)</OpsText>
-                          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{productsWeight.toFixed(2)} kg</OpsText>
-                        </div>
-                        <div>
-                          <OpsText kind="inherit" component="span">Packaging tare weight ({totalBoxesCount} {totalBoxesCount === 1 ? "box" : "boxes"})</OpsText>
-                          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{packagingWeight.toFixed(2)} kg</OpsText>
-                        </div>
-                        <div className="ops-custom-allocation__weight-total">
-                          <OpsText kind="inherit" component="span">Shipment gross weight</OpsText>
-                          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{totalWeightKgs.toFixed(2)} kg</OpsText>
-                        </div>
-                      </div>
-
-                      <OpsPressable
-                        type="button"
-                        className="ops-custom-allocation__lookup"
-                        disabled={loading || activePackages.length === 0}
-                        onClick={() => void handleGetCarriers(location)}
-                      >
-                        {loading ? "Getting carrier rates…" : "Get carrier rates for this shipment"}
-                      </OpsPressable>
-                    </div>
-
-                    {/* Right: Carrier Rates Selection */}
-                    <div className="ops-custom-allocation__shipment-col">
-                      <AvailableCouriersCard
-                        couriers={couriers}
-                        selectedCourier={selectedCourier}
-                        onSelectCourier={(courier) => {
-                          setLocationSelectedCourier(current => ({ ...current, [locationId]: courier }));
-                          onSelectCourier?.(courier, currentRequest);
+                  <div className={styles.choiceActions} onClick={e => e.stopPropagation()}>
+                    {choice.recommended && <Badge tone="green">Recommended</Badge>}
+                    <div className={styles.choiceQtyInputWrapper}>
+                      <input
+                        id={`pkg-qty-${id}`}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={choice.maxQuantity}
+                        step={1}
+                        value={qtyVal}
+                        onChange={e => handlePackageQuantityChange(id, e.target.value, choice.maxQuantity)}
+                        onKeyDown={e => {
+                          if (e.key === "Enter") handleSubmitAllocations(e);
                         }}
-                        currency={currency}
-                        name={`custom-courier-${locationId}`}
-                        title="Available couriers"
-                        titleComponent="h5"
-                        loading={loading}
-                        error={error}
-                        emptyMessage={
-                          hasRequested
-                            ? "No carriers available for this shipment configuration."
-                            : "Click 'Get carrier rates' to compare shipping options for this location."
-                        }
+                        className={styles.choiceQtyInput}
+                        aria-label={`Quantity for ${title}`}
+                        placeholder="0"
                       />
+                      <span className={styles.choiceQtyUnit}>units</span>
                     </div>
                   </div>
-                </div>
-              );
+                </div>;
+              })}
+              {!matchingPackages.length && <p className={styles.empty}>No eligible packages match.</p>}
+            </div>
+            <MoreRows count={matchingPackages.length} limit={packageLimit} noun="packages" increase={() => setPackageLimit(value => value + PAGE_SIZE)} />
+
+            <div className={styles.packageBottomBar}>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={!validMultiAllocation}
+                onClick={handleSubmitAllocations}
+                data-testid="allocation-place-next"
+              >
+                Place &amp; next <ArrowForwardOutlined aria-hidden="true" />
+              </button>
+              <div className={styles.remainderBox} data-testid="allocation-remainder">
+                {remainder === 0 ? (
+                  <span className={styles.remainderSuccess}>
+                    <CheckCircleOutline aria-hidden="true" /> All {totalToPlace} units allocated across selected packages
+                  </span>
+                ) : remainder > 0 ? (
+                  <span className={styles.remainderPending}>
+                    <strong>{remainder}</strong> {remainder === 1 ? "unit" : "units"} remaining to place ({totalAllocated} of {totalToPlace} allocated)
+                  </span>
+                ) : (
+                  <span className={styles.remainderError}>
+                    Overallocated by {-remainder} {remainder === -1 ? "unit" : "units"}. Total cannot exceed {totalToPlace} units.
+                  </span>
+                )}
+              </div>
+            </div>
+          </>}
+          {error && <p className={styles.error} role="alert">{error}</p>}
+        </section> : <section className={styles.panel} data-testid="allocation-shipments" aria-label="Draft shipments">
+          <div className={styles.sectionHead}><div><h3>Shipments by pickup location</h3>
+            <p>Review the packed draft. Unplaced units are excluded from quotes.</p></div></div>
+          <SearchField id="allocation-shipment-search" label="Find a shipment or pickup location" value={shipmentSearch}
+            onChange={value => { setShipmentSearch(value); setShipmentLimit(PAGE_SIZE); }} />
+          <div className={styles.results}>
+            {filteredShipments.slice(0, shipmentLimit).map(shipment => {
+              const id = shipment.location.pickupLocationId;
+              return <div key={id} className={styles.shipment} data-testid={`allocation-shipment-${id}`}>
+                <button type="button" className={styles.choice} aria-expanded={detailsId === id}
+                  onClick={() => setDetailsId(detailsId === id ? undefined : id)}>
+                  <PlaceOutlined aria-hidden="true" />
+                  <span><strong>{pickupName(shipment.location)}</strong>
+                    <small>{shipment.products.length} lines · {shipment.totalQuantity} units · {shipment.boxes.length} packages · {shipment.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 })} kg</small></span>
+                  <Badge>{detailsId === id ? "Hide details" : "Details"}</Badge>
+                </button>
+                {detailsId === id && <div className={styles.detail}>
+                  <ShipmentPickupLocationDetails location={shipment.location} testId={`allocation-origin-${id}`} />
+                  <ul>{shipment.boxes.map(box => <li key={box.id}><strong>{box.option.packageInfo.packageName}</strong>
+                    <span>{box.quantity} units · {box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 })} kg{!box.fitVerified && " · Fit needs confirmation"}</span>
+                    <ul>{Object.entries(box.items).map(([lineId, units]) => {
+                      const itemLine = model.lines.find(line => line.id === lineId);
+                      const itemTitle = itemLine?.product.product.title ?? lineId;
+                      const variantDesc = itemLine?.product.variant
+                        ? [itemLine.product.variant.sizeLabel, itemLine.product.variant.colorLabel].filter(Boolean).join(" · ")
+                        : "";
+                      return <li key={lineId}>
+                        {variantDesc ? `${itemTitle} (${variantDesc})` : itemTitle} · {units}
+                      </li>;
+                    })}</ul>
+                  </li>)}</ul>
+                  <button type="button" className={styles.secondary} onClick={() => removeShipment(shipment)}>Remove shipment</button>
+                </div>}
+              </div>;
             })}
+            {!filteredShipments.length && <p className={styles.empty}>{shipmentSearch ? "No shipments match your search." : "No packed shipments yet. Select a product to get started."}</p>}
           </div>
-        )}
-      </section>
+          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun="shipments" increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
+        </section>}
+      </div>}
+
+      {view === "rates" && <section ref={quoteRef} className={styles.rates} aria-label="Courier review">
+        <div className={styles.summary}>
+          <LocalShippingOutlined aria-hidden="true" />
+          <div><strong tabIndex={-1} data-testid="allocation-rate-title">Review courier rates</strong>
+            <p aria-live="polite">{quoteCounts.quoted} of {shipments.length} shipments quoted{quotes.running ? " · Getting rates…" : quoteCounts.failed ? ` · ${quoteCounts.failed} need a retry` : ""}</p></div>
+          <span><Badge tone="green">Lowest valid rate selected</Badge></span>
+          {quoteCounts.failed > 0 && <button type="button" className={styles.secondary}
+            disabled={quotes.running} onClick={() => void quotes.run(true)}>Retry failed quotes</button>}
+        </div>
+        {activeQuote?.status === "quoted" && activeQuoteRequest ? <AvailableCouriersCard
+          card title={pickupName(activeQuoteRequest.request.pickupLocation)}
+          subtitle={`${activeQuoteRequest.request.shipmentId} · ${activeQuoteRequest.request.packages.length} packages · ${activeQuoteRequest.request.totalWeightKgs} kg`}
+          couriers={activeQuote.rates} selectedCourier={comparedCourier ?? activeQuote.selected}
+          onSelectCourier={setComparedCourier} currency={currency} initialVisibleCount={0}
+          showDeliveryEstimate={false} showMetadata={false} dataTestId="allocation-courier-comparison"
+          footer={<div className={styles.actions}>
+            <button type="button" className={styles.secondary} onClick={() => setCompareId(undefined)}>Cancel</button>
+            <button type="button" className={styles.primary} onClick={() => {
+              const chosen = comparedCourier ?? activeQuote.selected;
+              if (chosen !== activeQuote.selected) quotes.select(activeQuoteRequest, chosen);
+              setCompareId(undefined);
+            }}>Use selected courier</button>
+          </div>}
+        /> : <div className={styles.panel}>
+          <div className={styles.sectionHead}><h3>Courier selections</h3>
+            <button type="button" className={styles.secondary} aria-pressed={quoteOnly}
+              onClick={() => { setQuoteOnly(!quoteOnly); setShipmentLimit(PAGE_SIZE); }}>Needs a rate</button></div>
+          <SearchField id="allocation-shipment-search" label="Search shipments for rates" value={shipmentSearch}
+            onChange={value => { setShipmentSearch(value); setShipmentLimit(PAGE_SIZE); }} />
+          <div className={styles.results}>
+            {filteredShipments.slice(0, shipmentLimit).map(shipment => {
+              const id = shipment.location.pickupLocationId;
+              const quote = quotes.matchingQuote(requestByLocation.get(id)!);
+              return <div key={id} className={styles.rateRow} data-testid={`allocation-quote-${id}`}>
+                <div><strong>{pickupName(shipment.location)}</strong><small>{shipment.boxes.length} packages · {shipment.totalWeightKgs} kg</small></div>
+                {quote?.status === "quoted" ? <>
+                  <div><strong>{quote.selected.courierName}</strong><small>{quote.selected.estimatedDeliveryDays}</small></div>
+                  <strong>{money(quote.selected.rate, currency)}</strong>
+                  <button type="button" className={styles.secondary} onClick={() => openCompare(id, quote.selected)}>Compare services</button>
+                </> : <Badge tone={quote?.status === "failed" ? "amber" : undefined}>
+                  {quote?.status === "failed" ? quote.message : quote?.status === "loading" ? "Getting rates…" : "Needs a rate"}
+                </Badge>}
+              </div>;
+            })}
+            {!filteredShipments.length && <p className={styles.empty}>No shipments match this filter.</p>}
+          </div>
+          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun="shipments" increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
+        </div>}
+        <div className={styles.summary}><div><strong>{money(quoteCounts.cost, currency)} selected shipping total</strong>
+          <p>Across {quoteCounts.quoted} quoted shipments.</p></div></div>
+      </section>}
+
+      <div className={styles.bottom}>
+        <div data-testid="allocation-status" role="status">
+          <strong>{draft.boxes.length} packages across {shipments.length} shipments</strong>
+          <p>{message || (openLines.length ? `${openLines.length} lines still need review.` : "All order lines are placed.")}</p>
+        </div>
+        {undo && <button type="button" className={styles.secondary} onClick={undoPlacement}>Undo</button>}
+        {canQuote && <button type="button" className={styles.primary} disabled={!shipments.length || quotes.running}
+          onClick={startQuotes}><LocalShippingOutlined aria-hidden="true" />Get courier rates for all</button>}
+      </div>
     </section>
   );
 }
