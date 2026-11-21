@@ -1,7 +1,7 @@
 import type React from "react";
 import { ActivityIndicator, Platform, Text, View } from "react-native";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
-import { StorefrontCard } from "../Content/StorefrontCard";
+import { StorefrontSurface } from "../Content/StorefrontSurface";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 
@@ -32,7 +32,30 @@ export type StorefrontAddressBookCardData = {
 
 type StorefrontAddressValue = string | null | undefined | ((address: StorefrontAddressBookCardData) => string | null | undefined);
 
+/** Caller supplied visual and accessibility copy for every address card state. */
+export interface StorefrontAddressBookCardLabels {
+  savedAddress: string;
+  primary: string;
+  recipient: string;
+  fallbackAddressType: string;
+  addressAriaTemplate: string;
+  primaryAriaSuffix: string;
+  countryFlagAriaTemplate: string;
+  callAriaTemplate: string;
+  emailAriaTemplate: string;
+  editAction: string;
+  editAriaTemplate: string;
+  defaultAction: string;
+  setDefaultAction: string;
+  defaultAriaTemplate: string;
+  setDefaultAriaTemplate: string;
+  removingAction: string;
+  removeAction: string;
+  removeAriaTemplate: string;
+}
+
 export type StorefrontAddressBookCardProps = {
+  labels: StorefrontAddressBookCardLabels;
   addresses?: readonly StorefrontAddressBookCardData[];
   /** @deprecated Pass addresses instead. */
   address?: StorefrontAddressBookCardData;
@@ -63,10 +86,14 @@ type StorefrontAddressBookCardItemProps = Omit<StorefrontAddressBookCardProps, "
 const getAddressValue = (value: StorefrontAddressValue, address: StorefrontAddressBookCardData): string | null | undefined =>
   typeof value === "function" ? value(address) : value;
 
+const interpolate = (template: string, values: Record<string, string>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+
 const StorefrontAddressBookCardItem = ({
+  labels,
   address,
   typeLabel,
-  typeIcon = "⌂",
+  typeIcon,
   addressLines,
   emailHref,
   emailLabel,
@@ -80,7 +107,7 @@ const StorefrontAddressBookCardItem = ({
   onMakePrimary,
   onRemove = () => {},
 }: StorefrontAddressBookCardItemProps): React.JSX.Element => {
-  const label = typeLabel || address.addressType || "Shipping Address";
+  const label = typeLabel || address.addressType || labels.fallbackAddressType;
   const isPrimary = Boolean(address.isPrimary);
   const handleMakeDefault = onMakeDefault ?? onMakePrimary ?? (() => {});
   const resolvedEmailHref = getAddressValue(emailHref, address) ?? (address.emailOnAddress ? `mailto:${address.emailOnAddress}` : undefined);
@@ -105,13 +132,16 @@ const StorefrontAddressBookCardItem = ({
   ).filter((line): line is string => Boolean(line?.trim()));
 
   return (
-    <StorefrontCard
+    <StorefrontSurface
       className={`ops-storefront-address-book-card h-full min-w-0 w-full overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-sm ${
         isPrimary
           ? "ops-storefront-address-book-card--primary border-l-4 border-l-emerald-600"
           : "ops-storefront-address-book-card--standard border-l-4 border-l-emerald-200"
       }`}
-      accessibilityLabel={`${label} address${isPrimary ? ", primary" : ""}`}
+      accessibilityLabel={interpolate(labels.addressAriaTemplate, {
+        label,
+        primarySuffix: isPrimary ? labels.primaryAriaSuffix : "",
+      })}
       testID={`address-card-${address.addressId}`}
     >
       <View className="ops-storefront-address-book-card__inner flex h-full min-w-0 flex-col gap-3 p-4 sm:p-5">
@@ -124,13 +154,11 @@ const StorefrontAddressBookCardItem = ({
             style={{ flexDirection: "row" }}
           >
             <View className="ops-storefront-address-book-card__icon h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50">
-              <Text className="ops-storefront-address-book-card__icon-text text-xl leading-none text-emerald-700">
-                {typeIcon}
-              </Text>
+              {typeIcon != null && <Text className="ops-storefront-address-book-card__icon-text text-xl leading-none text-emerald-700">{typeIcon}</Text>}
             </View>
             <View className="min-w-0 flex-1">
               <Text className="ops-storefront-address-book-card__eyebrow text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                Saved address
+                {labels.savedAddress}
               </Text>
               <Text
                 className="ops-storefront-address-book-card__title mt-0.5 text-base font-bold tracking-tight text-emerald-950"
@@ -146,7 +174,7 @@ const StorefrontAddressBookCardItem = ({
                 ✓
               </Text>
               <Text className="ops-storefront-address-book-card__primary-label text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-800">
-                Primary
+                {labels.primary}
               </Text>
             </View>
           )}
@@ -160,7 +188,7 @@ const StorefrontAddressBookCardItem = ({
           {address.nameOnAddress && (
             <>
               <Text className="ops-storefront-address-book-card__recipient-label text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                Deliver to
+                {labels.recipient}
               </Text>
               <Text className="ops-storefront-address-book-card__recipient-name mt-0.5 text-sm font-bold text-emerald-950">
                 {address.nameOnAddress}
@@ -196,7 +224,9 @@ const StorefrontAddressBookCardItem = ({
                 {formattedPhone?.flag && (
                   <Text
                     className="ops-storefront-address-book-card__country-flag"
-                    accessibilityLabel={`${formattedPhone.countryCode ?? address.countryCode ?? ""} flag`}
+                    accessibilityLabel={interpolate(labels.countryFlagAriaTemplate, {
+                      countryCode: formattedPhone.countryCode ?? address.countryCode ?? "",
+                    })}
                   >
                     {formattedPhone.flag}
                   </Text>
@@ -207,7 +237,9 @@ const StorefrontAddressBookCardItem = ({
                     style={{ flex: 1, minWidth: 0 }}
                     onPress={() => onOpenContact(resolvedPhoneHref)}
                     accessibilityRole="link"
-                    accessibilityLabel={`Call ${resolvedPhoneLabel || formattedPhone?.display || address.phoneOnAddress}`}
+                    accessibilityLabel={interpolate(labels.callAriaTemplate, {
+                      value: resolvedPhoneLabel || formattedPhone?.display || address.phoneOnAddress,
+                    })}
                   >
                     <Text className="ops-storefront-address-book-card__contact-value" numberOfLines={1}>
                       {resolvedPhoneLabel || formattedPhone?.display || address.phoneOnAddress}
@@ -231,7 +263,9 @@ const StorefrontAddressBookCardItem = ({
                     style={{ flex: 1, minWidth: 0 }}
                     onPress={() => onOpenContact(resolvedEmailHref)}
                     accessibilityRole="link"
-                    accessibilityLabel={`Email ${resolvedEmailLabel || address.emailOnAddress}`}
+                    accessibilityLabel={interpolate(labels.emailAriaTemplate, {
+                      value: resolvedEmailLabel || address.emailOnAddress,
+                    })}
                   >
                     <Text className="ops-storefront-address-book-card__contact-value" numberOfLines={1}>
                       {resolvedEmailLabel || address.emailOnAddress}
@@ -256,10 +290,10 @@ const StorefrontAddressBookCardItem = ({
             style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => onEdit(address)}
             disabled={actionsDisabled}
-            accessibilityLabel={`Edit ${label} address`}
+            accessibilityLabel={interpolate(labels.editAriaTemplate, { label })}
           >
             <Text className="ops-storefront-address-book-card__action-label">
-              ✎ Edit
+              {labels.editAction}
             </Text>
           </Pressable>
           <Pressable
@@ -267,13 +301,13 @@ const StorefrontAddressBookCardItem = ({
             style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => handleMakeDefault(address)}
             disabled={actionsDisabled || isPrimary}
-            accessibilityLabel={isPrimary ? `${label} address is the default` : `Make ${label} address default`}
+            accessibilityLabel={interpolate(isPrimary ? labels.defaultAriaTemplate : labels.setDefaultAriaTemplate, { label })}
           >
             {busy && !isPrimary ? (
               <ActivityIndicator size="small" color="#087d70" />
             ) : (
               <Text className="ops-storefront-address-book-card__action-label">
-                {isPrimary ? "★ Default" : "★ Set default"}
+                {isPrimary ? labels.defaultAction : labels.setDefaultAction}
               </Text>
             )}
           </Pressable>
@@ -282,15 +316,15 @@ const StorefrontAddressBookCardItem = ({
             style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
             onPress={() => onRemove(address)}
             disabled={actionsDisabled}
-            accessibilityLabel={`Remove ${label} address`}
+            accessibilityLabel={interpolate(labels.removeAriaTemplate, { label })}
           >
             <Text className="ops-storefront-address-book-card__action-label">
-              {busy ? "Removing…" : "⌫ Remove"}
+              {busy ? labels.removingAction : labels.removeAction}
             </Text>
           </Pressable>
         </View>
       </View>
-    </StorefrontCard>
+    </StorefrontSurface>
   );
 };
 

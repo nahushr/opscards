@@ -35,32 +35,60 @@ type PingramUsage = ProviderUsageBase & {
   billingCycleEndAt?: string | null;
 };
 
+export interface ProviderUsagePanelLabels {
+  title: string;
+  description: string;
+  valueLabel: string;
+  emptyMessage: string;
+  refreshLabel: string;
+  providerName: string;
+  unavailableDateTemplate: string;
+  unavailableMessage: string;
+  emptyValue: string;
+  loadingAriaLabelTemplate: string;
+  remainingAriaLabelTemplate: string;
+  currencyCode: string;
+  locale?: string;
+  planLabel: string;
+  cycleEndLabel: string;
+  resetLabel: string;
+  usageLabel: string;
+  smsUnitLabel: string;
+  sentSummaryTemplate: string;
+  sentDetailTemplate: string;
+  usedOfTotalTemplate: string;
+}
+
 interface ProviderUsagePanelProps<TUsage> {
   usage: TUsage | null;
   loading: boolean;
   onRefresh: () => void;
+  labels: ProviderUsagePanelLabels;
 }
 
-const money = (value?: number | null): string =>
+const money = (value: number | null | undefined, currencyCode: string, emptyValue: string, locale?: string): string =>
   value == null
-    ? "—"
-    : value.toLocaleString(undefined, {
+    ? emptyValue
+    : value.toLocaleString(locale, {
         style: "currency",
-        currency: "USD",
+        currency: currencyCode,
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
 
-const number = (value?: number | null): string =>
-  value == null ? "—" : value.toLocaleString();
+const number = (value: number | null | undefined, emptyValue: string, locale?: string): string =>
+  value == null ? emptyValue : value.toLocaleString(locale);
 
-const date = (value?: string | null, provider = "provider"): string => {
-  if (!value) return `Not provided by ${provider}`;
+const date = (value: string | null | undefined, labels: ProviderUsagePanelLabels): string => {
+  if (!value) return labels.unavailableDateTemplate.replace("{provider}", labels.providerName);
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime())
-    ? `Not provided by ${provider}`
-    : parsed.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    ? labels.unavailableDateTemplate.replace("{provider}", labels.providerName)
+    : parsed.toLocaleString(labels.locale, { dateStyle: "medium", timeStyle: "short" });
 };
+
+const fill = (template: string, values: Record<string, string>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 
 const percentageRemaining = (remaining?: number | null, total?: number | null) =>
   remaining == null || total == null || total <= 0
@@ -76,6 +104,7 @@ export function ApifyUsagePanel({
   usage,
   loading,
   onRefresh,
+  labels,
 }: ProviderUsagePanelProps<ApifyUsage>): JSX.Element {
   const maximum = usage?.maxMonthlyUsageUsd;
   const current = usage?.currentMonthlyUsageUsd;
@@ -84,16 +113,19 @@ export function ApifyUsagePanel({
     ? {
         available: usage.available,
         value: remaining ?? null,
-        valueLabel: "remaining monthly usage",
+        valueLabel: labels.valueLabel,
         summary:
           maximum != null && current != null
-            ? `${money(current)} used of ${money(maximum)}`
+            ? fill(labels.usedOfTotalTemplate, {
+              used: money(current, labels.currencyCode, labels.emptyValue, labels.locale),
+              total: money(maximum, labels.currencyCode, labels.emptyValue, labels.locale),
+            })
             : undefined,
         remainingPercent: percentageRemaining(remaining, maximum),
         details: usageDetails(
-          ["Plan", usage.activePlanName ?? undefined],
-          ["Cycle ends", usage.cycleEndAt ?? usage.monthlyUsageCycleEnd
-            ? date(usage.cycleEndAt ?? usage.monthlyUsageCycleEnd, "Apify")
+          [labels.planLabel, usage.activePlanName ?? undefined],
+          [labels.cycleEndLabel, usage.cycleEndAt ?? usage.monthlyUsageCycleEnd
+            ? date(usage.cycleEndAt ?? usage.monthlyUsageCycleEnd, labels)
             : undefined],
         ),
         message: usage.message,
@@ -102,13 +134,17 @@ export function ApifyUsagePanel({
 
   return (
     <IntegrationUsageCard
-      title="Apify monthly credit"
-      description="Remaining monthly usage allowance in USD"
+      title={labels.title}
+      description={labels.description}
       icon={<TrendingUp fontSize="small" />}
       usage={cardUsage}
       loading={loading}
-      emptyMessage="Save an active Apify API token above to inspect your monthly credit."
-      refreshLabel="Refresh Apify usage"
+      emptyMessage={labels.emptyMessage}
+      unavailableMessage={labels.unavailableMessage}
+      emptyValue={labels.emptyValue}
+      loadingAriaLabelTemplate={labels.loadingAriaLabelTemplate}
+      refreshLabel={labels.refreshLabel}
+      remainingAriaLabelTemplate={labels.remainingAriaLabelTemplate}
       onRefresh={onRefresh}
       className="settings-panel__usage-panel"
       data-testid="apify-usage-panel"
@@ -120,6 +156,7 @@ export function BrevoUsagePanel({
   usage,
   loading,
   onRefresh,
+  labels,
 }: ProviderUsagePanelProps<BrevoUsage>): JSX.Element {
   const remaining = usage?.remainingCredits;
   const total = usage?.totalCredits;
@@ -128,16 +165,16 @@ export function BrevoUsagePanel({
     ? {
         available: usage.available,
         value: remaining ?? null,
-        valueLabel: "credits remaining",
+        valueLabel: labels.valueLabel,
         summary:
           total != null && used != null
-            ? `${number(used)} used of ${number(total)}`
+            ? fill(labels.usedOfTotalTemplate, { used: number(used, labels.emptyValue, labels.locale), total: number(total, labels.emptyValue, labels.locale) })
             : undefined,
         remainingPercent: percentageRemaining(remaining, total),
         details: usageDetails(
-          ["Plan", usage.planName ?? usage.planType ?? undefined],
-          ["Reset", usage.resetAt ?? usage.cycleEndAt
-            ? date(usage.resetAt ?? usage.cycleEndAt, "Brevo")
+          [labels.planLabel, usage.planName ?? usage.planType ?? undefined],
+          [labels.resetLabel, usage.resetAt ?? usage.cycleEndAt
+            ? date(usage.resetAt ?? usage.cycleEndAt, labels)
             : undefined],
         ),
         message: usage.message,
@@ -146,13 +183,17 @@ export function BrevoUsagePanel({
 
   return (
     <IntegrationUsageCard
-      title="Brevo email balance"
-      description="Remaining transactional emails for the current plan cycle"
+      title={labels.title}
+      description={labels.description}
       icon={<TrendingUp fontSize="small" />}
       usage={cardUsage}
       loading={loading}
-      emptyMessage="Save an active Brevo API key above to inspect remaining email credits."
-      refreshLabel="Refresh Brevo usage"
+      emptyMessage={labels.emptyMessage}
+      unavailableMessage={labels.unavailableMessage}
+      emptyValue={labels.emptyValue}
+      loadingAriaLabelTemplate={labels.loadingAriaLabelTemplate}
+      refreshLabel={labels.refreshLabel}
+      remainingAriaLabelTemplate={labels.remainingAriaLabelTemplate}
       onRefresh={onRefresh}
       className="settings-panel__usage-panel"
       data-testid="brevo-usage-panel"
@@ -164,6 +205,7 @@ export function PingramUsagePanel({
   usage,
   loading,
   onRefresh,
+  labels,
 }: ProviderUsagePanelProps<PingramUsage>): JSX.Element {
   const cap = usage?.smsCap;
   const used = usage?.smsUsed;
@@ -172,16 +214,23 @@ export function PingramUsagePanel({
     ? {
         available: usage.available,
         value: remaining ?? null,
-        valueLabel: "SMS remaining",
+        valueLabel: labels.valueLabel,
         summary:
           cap != null && used != null
-            ? `${number(used)} sent of ${number(cap)}`
+            ? fill(labels.sentSummaryTemplate, {
+              sent: number(used, labels.emptyValue, labels.locale),
+              total: number(cap, labels.emptyValue, labels.locale),
+              unit: labels.smsUnitLabel,
+            })
             : undefined,
         remainingPercent: percentageRemaining(remaining, cap),
         details: usageDetails(
-          ["Usage", used == null ? undefined : `${number(used)} SMS sent`],
-          ["Billing cycle ends", usage.billingCycleEndAt
-            ? date(usage.billingCycleEndAt, "Pingram")
+          [labels.usageLabel, used == null ? undefined : fill(labels.sentDetailTemplate, {
+            sent: number(used, labels.emptyValue, labels.locale),
+            unit: labels.smsUnitLabel,
+          })],
+          [labels.cycleEndLabel, usage.billingCycleEndAt
+            ? date(usage.billingCycleEndAt, labels)
             : undefined],
         ),
         message: usage.message,
@@ -190,13 +239,17 @@ export function PingramUsagePanel({
 
   return (
     <IntegrationUsageCard
-      title="Pingram SMS monthly usage"
-      description="Current cycle SMS delivery against account cap"
+      title={labels.title}
+      description={labels.description}
       icon={<Sms fontSize="small" />}
       usage={cardUsage}
       loading={loading}
-      emptyMessage="Save an active Pingram API token above to inspect your SMS usage and cap."
-      refreshLabel="Refresh Pingram usage"
+      emptyMessage={labels.emptyMessage}
+      unavailableMessage={labels.unavailableMessage}
+      emptyValue={labels.emptyValue}
+      loadingAriaLabelTemplate={labels.loadingAriaLabelTemplate}
+      refreshLabel={labels.refreshLabel}
+      remainingAriaLabelTemplate={labels.remainingAriaLabelTemplate}
       onRefresh={onRefresh}
       className="settings-panel__usage-panel"
       data-testid="pingram-usage-panel"

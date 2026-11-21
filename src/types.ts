@@ -119,6 +119,8 @@ export interface InventoryLocationCardData extends RegionFormat {
   country?: string;
   onHand: number;
   reorderPoint?: number | null;
+  /** Explicit critical-stock threshold; critical status is not inferred by the card. */
+  criticalStockLevel?: number | null;
   maxStockLevel?: number | null;
   /** @deprecated The card displays product stock in products. */
   unitLabel?: string;
@@ -136,6 +138,8 @@ export interface InventoryLocationCardData extends RegionFormat {
   packageOnHand?: number;
   /** Minimum packaging stock threshold before triggering a restock. */
   packageReorderPoint?: number | null;
+  /** Explicit critical packaging-stock threshold; critical status is not inferred by the card. */
+  packageCriticalStockLevel?: number | null;
   /** Maximum packaging stock capacity at this location. */
   packageMaxStockLevel?: number | null;
   /** @deprecated The card displays packaging stock in packages. */
@@ -215,7 +219,7 @@ export interface PackageCardData extends RegionFormat {
   minorUnits?: number;
   featured?: boolean;
   notes?: string;
-  images?: any;
+  images?: readonly ProductImage[];
 
   // Location & Address details
   /** Stock locations stocking this package. Rendered via ProductStockLocationList. */
@@ -248,7 +252,16 @@ export interface EventAttendee {
   avatarUrl?: string;
 }
 
+export interface EventDetailsCardLabels {
+  calendarStatusFallback: string;
+  priorityTemplate: string;
+  organizerRoleFallback: string;
+  attendeesAriaTemplate: string;
+  attendeeCountTemplate: string;
+}
+
 export interface EventDetailsCardData extends RegionFormat {
+  labels: EventDetailsCardLabels;
   id?: string;
   title: string;
   startAt: string | Date;
@@ -280,6 +293,8 @@ export interface MetricCardData extends RegionFormat {
   prefix?: string;
   suffix?: string;
   change?: number;
+  /** Caller-supplied suffix shown after the change value (for example, a percent sign). */
+  changeSuffix?: string;
   comparisonLabel?: string;
   detail?: string;
   icon?: ReactNode;

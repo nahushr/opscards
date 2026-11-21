@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip, type GridChipTone, type GridChipVariant } from "./GridChip";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
@@ -21,6 +21,7 @@ export interface GridPackageDetailsCellProps {
   images?: ProductGalleryImageSource;
   /** Package variants shown as tabs inside the gallery modal. */
   imageVariants?: readonly ProductGalleryVariantSource[];
+  imageGalleryLabels: ProductImageGalleryLabels;
   /** Package type used for the built-in type chip. */
   type?: string | null;
   /** Optional custom chip, which replaces the built-in type chip. */
@@ -35,6 +36,8 @@ export interface GridPackageDetailsCellProps {
   dimensions?: GridPackageDimensions | string | null;
   dimensionUnit?: string;
   dimensionLabel?: string;
+  /** Caller-supplied captions. Any caption not supplied is omitted. */
+  labels?: GridPackageDetailsCellLabels;
   /** Package price, formatted using the supplied currency and locale. */
   price?: number | null;
   currency?: string;
@@ -54,8 +57,18 @@ export interface GridPackageDetailsCellProps {
   showType?: boolean;
   showDimensions?: boolean;
   emptyText?: string;
+  /** Used only when the caller has no package title. */
+  fallbackTitle?: string;
   className?: string;
   testId?: string;
+}
+
+export interface GridPackageDetailsCellLabels {
+  price?: string;
+  totalWeight?: string;
+  capacity?: string;
+  maxWeight?: string;
+  pricePerUnit?: string;
 }
 
 const TYPE_TONES: Readonly<Record<string, GridChipTone>> = {
@@ -70,7 +83,7 @@ const TYPE_TONES: Readonly<Record<string, GridChipTone>> = {
 
 function formatDimensions(
   dimensions: GridPackageDetailsCellProps["dimensions"],
-  defaultUnit: string,
+  defaultUnit?: string,
 ): string {
   if (typeof dimensions === "string") return dimensions.trim();
   if (!dimensions) return "";
@@ -79,7 +92,8 @@ function formatDimensions(
   if (values.every((value) => value == null || String(value).trim() === "")) return "";
 
   const unit = dimensions.unit ?? defaultUnit;
-  return `${values.map((value) => value == null || String(value).trim() === "" ? "—" : String(value).trim()).join(" × ")}${unit ? ` ${unit}` : ""}`;
+  const presentValues = values.flatMap((value) => value == null || String(value).trim() === "" ? [] : [String(value).trim()]);
+  return `${presentValues.join(" × ")}${unit ? ` ${unit}` : ""}`;
 }
 
 function formatType(type: string): string {
@@ -93,33 +107,36 @@ export function GridPackageDetailsCell({
   title,
   images,
   imageVariants,
+  imageGalleryLabels,
   type,
   typeChip,
   typeColor,
   typeTone,
   typeVariant,
   dimensions,
-  dimensionUnit = "cm",
-  dimensionLabel = "Dims",
+  dimensionUnit,
+  dimensionLabel,
+  labels,
   price,
-  currency = "USD",
-  locale = "en-US",
+  currency,
+  locale,
   amountInMinorUnits = false,
   minorUnits = 2,
   weight,
-  weightUnit = "kg",
+  weightUnit,
   capacity,
-  capacityUnit = "products",
+  capacityUnit,
   imageSize = 72,
   fallbackLabel,
   showImage = true,
   showTitle = true,
   showType = true,
   showDimensions = true,
-  emptyText = "—",
+  emptyText,
+  fallbackTitle,
   className,
   testId = "grid-package-details-cell",
-}: Readonly<GridPackageDetailsCellProps>): JSX.Element {
+}: Readonly<GridPackageDetailsCellProps>): JSX.Element | null {
   const titleText = title?.trim() ?? "";
   const typeText = formatType(type ?? "");
   const formattedDimensions = formatDimensions(dimensions, dimensionUnit);
@@ -132,22 +149,25 @@ export function GridPackageDetailsCell({
     : Boolean(images && Object.values(images).some((image) => Boolean(image?.trim()))));
 
   if (!hasContent && !(showImage && hasImages)) {
-    return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
+    return emptyText
+      ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+      : null;
   }
 
   const defaultTone = typeTone ?? TYPE_TONES[(type ?? "").trim().toUpperCase()] ?? "slate";
-  const galleryTitle = titleText || "Package";
+  const galleryTitle = titleText || fallbackTitle;
 
   return (
     <div className={`${styles.gridPackageDetailsCell} ${className ?? ""}`.trim()} data-test-id={testId}>
       {showImage && (
         <ProductImageGallery
+          labels={imageGalleryLabels}
           images={images}
           title={galleryTitle}
           displayMode="thumbnail"
           size={imageSize}
           showImageLabels={false}
-          fallbackLabel={fallbackLabel ?? (titleText.slice(0, 1) || "P")}
+          fallbackLabel={fallbackLabel ?? (titleText.slice(0, 1) || undefined)}
           className={styles.gridPackageDetailsGallery}
           testId={`${testId}-gallery`}
         />
@@ -177,8 +197,8 @@ export function GridPackageDetailsCell({
         {showDimensions && formattedDimensions && (
           <span className={styles.gridPackageDetailsDimensions}>
             <StraightenOutlinedIcon aria-hidden="true" className={styles.gridPackageDetailsDimensionsIcon} />
-            <OpsText kind="secondary" component="span" title={`${dimensionLabel}: ${formattedDimensions}`}>
-              {dimensionLabel}: {formattedDimensions}
+            <OpsText kind="secondary" component="span" title={dimensionLabel ? `${dimensionLabel}: ${formattedDimensions}` : formattedDimensions}>
+              {dimensionLabel ? `${dimensionLabel}: ${formattedDimensions}` : formattedDimensions}
             </OpsText>
           </span>
         )}
@@ -186,25 +206,27 @@ export function GridPackageDetailsCell({
           <span className={styles.gridPackageDetailsMetrics}>
             {price != null && (
               <span className={styles.gridPackageDetailsMetric}>
-                <span className={styles.gridPackageDetailsMetricLabel}>Price</span>
+                {labels?.price && <span className={styles.gridPackageDetailsMetricLabel}>{labels.price}</span>}
                 <strong className={`${styles.gridPackageDetailsMetricValue} ${styles.gridPackageDetailsPrice}`}>
-                  {formatOpsCurrency(price, { locale, currency, amountInMinorUnits, minorUnits })}
+                  {currency
+                    ? formatOpsCurrency(price, { locale, currency, amountInMinorUnits, minorUnits })
+                    : formatOpsNumber(amountInMinorUnits ? price / 10 ** minorUnits : price, locale)}
                 </strong>
               </span>
             )}
             {weight != null && (
               <span className={styles.gridPackageDetailsMetric}>
-                <span className={styles.gridPackageDetailsMetricLabel}>Total weight</span>
+                {labels?.totalWeight && <span className={styles.gridPackageDetailsMetricLabel}>{labels.totalWeight}</span>}
                 <strong className={styles.gridPackageDetailsMetricValue}>
-                  {formatOpsNumber(weight, locale, { maximumFractionDigits: 2 })} {weightUnit}
+                  {[formatOpsNumber(weight, locale, { maximumFractionDigits: 2 }), weightUnit].filter(Boolean).join(" ")}
                 </strong>
               </span>
             )}
             {capacity != null && (
               <span className={styles.gridPackageDetailsMetric}>
-                <span className={styles.gridPackageDetailsMetricLabel}>Capacity</span>
+                {labels?.capacity && <span className={styles.gridPackageDetailsMetricLabel}>{labels.capacity}</span>}
                 <strong className={styles.gridPackageDetailsMetricValue}>
-                  {formatOpsNumber(capacity, locale)} {capacityUnit}
+                  {formatOpsNumber(capacity, locale)}{capacityUnit ? ` ${capacityUnit}` : ""}
                 </strong>
               </span>
             )}

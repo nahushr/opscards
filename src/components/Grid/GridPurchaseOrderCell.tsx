@@ -19,6 +19,10 @@ export interface GridPurchaseOrderCellLabels {
   vendor?: string;
   expectedDelivery?: string;
   unscheduled?: string;
+  emptyText?: string;
+  purchaseOrderTemplate?: string;
+  missingPurchaseOrder?: string;
+  priorityTemplate?: string;
 }
 
 export interface GridPurchaseOrderCellProps {
@@ -47,6 +51,9 @@ const textOf = (value: unknown): string => {
   if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toLocaleDateString();
   return "";
 };
+
+const interpolate = (template: string, values: Record<string, string>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 
 const statusColor = (status: string): string => {
   const key = status.toLowerCase().replace(/[^a-z]/g, "");
@@ -82,15 +89,25 @@ export function GridPurchaseOrderCell({
   const vendor = textOf(source?.vendor);
   const status = textOf(source?.status);
   const priority = textOf(source?.priority);
-  const expectedDelivery = textOf(source?.expectedDelivery) || labels.unscheduled || "Not scheduled";
+  const expectedDelivery = textOf(source?.expectedDelivery) || labels.unscheduled || "";
+  const purchaseOrderTitle = orderNumber
+    ? labels.purchaseOrderTemplate
+      ? interpolate(labels.purchaseOrderTemplate, { number: orderNumber })
+      : orderNumber
+    : labels.missingPurchaseOrder;
+  const priorityTitle = priority
+    ? labels.priorityTemplate
+      ? interpolate(labels.priorityTemplate, { priority })
+      : priority
+    : "";
 
   if (!orderNumber && !vendor && !status && !priority && !source?.expectedDelivery) {
     return isCard ? (
       <div className={`${styles.gridPurchaseOrderCell} ${styles.gridPurchaseOrderCellCard} ${className ?? ""}`.trim()} data-test-id={testId}>
-        <OpsText kind="secondary" component="span">—</OpsText>
+        {labels.emptyText && <OpsText kind="secondary" component="span">{labels.emptyText}</OpsText>}
       </div>
     ) : (
-      <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>—</OpsText>
+      <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{labels.emptyText ?? ""}</OpsText>
     );
   }
 
@@ -101,39 +118,37 @@ export function GridPurchaseOrderCell({
     >
       <div className={styles.gridPurchaseOrderHeader}>
         <span className={styles.gridPurchaseOrderIcon} aria-hidden="true"><DescriptionOutlinedIcon /></span>
-        <OpsText kind="overline" component="span" className={styles.gridPurchaseOrderEyebrow}>{labels.heading ?? "Purchase order"}</OpsText>
+        {labels.heading && <OpsText kind="overline" component="span" className={styles.gridPurchaseOrderEyebrow}>{labels.heading}</OpsText>}
         {status && <GridChip label={status} color={statusColor(status)} title={status} />}
       </div>
-      <div className={styles.gridPurchaseOrderTitleRow}>
-        <OpsText kind="subheader" component="span" className={styles.gridPurchaseOrderNumber}>
-          {orderNumber ? `PO #${orderNumber}` : "PO —"}
-        </OpsText>
+      {(purchaseOrderTitle || priorityTitle) && <div className={styles.gridPurchaseOrderTitleRow}>
+        {purchaseOrderTitle && <OpsText kind="subheader" component="span" className={styles.gridPurchaseOrderNumber}>{purchaseOrderTitle}</OpsText>}
         {priority && (
           <GridChip
-            label={/priority/i.test(priority) ? priority : `${priority} priority`}
+            label={priorityTitle}
             color={priorityColor(priority)}
             variant="soft"
             leadingIcon={<ArrowUpwardRoundedIcon />}
           />
         )}
-      </div>
+      </div>}
       <div className={styles.gridPurchaseOrderMeta}>
         {vendor && (
           <div className={styles.gridPurchaseOrderMetaItem}>
             <StorefrontOutlinedIcon aria-hidden="true" />
             <span className={styles.gridPurchaseOrderMetaContent}>
-              <OpsText kind="caption" component="span">{labels.vendor ?? "Vendor"}</OpsText>
+              {labels.vendor && <OpsText kind="caption" component="span">{labels.vendor}</OpsText>}
               <OpsText kind="body" component="span" className={styles.gridPurchaseOrderMetaValue} title={vendor}>{vendor}</OpsText>
             </span>
           </div>
         )}
-        <div className={styles.gridPurchaseOrderMetaItem}>
+        {(expectedDelivery || labels.expectedDelivery) && <div className={styles.gridPurchaseOrderMetaItem}>
           <LocalShippingOutlinedIcon aria-hidden="true" />
           <span className={styles.gridPurchaseOrderMetaContent}>
-            <OpsText kind="caption" component="span">{labels.expectedDelivery ?? "Expected delivery"}</OpsText>
+            {labels.expectedDelivery && <OpsText kind="caption" component="span">{labels.expectedDelivery}</OpsText>}
             <OpsText kind="body" component="span" className={styles.gridPurchaseOrderMetaValue}>{expectedDelivery}</OpsText>
           </span>
-        </div>
+        </div>}
       </div>
     </div>
   );

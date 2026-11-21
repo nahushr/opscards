@@ -1,6 +1,6 @@
 import Avatar from "@mui/material/Avatar";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import { GridChip } from "./GridChip";
+import { GridChip, type GridChipAddressLabels } from "./GridChip";
 import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
@@ -37,11 +37,15 @@ export interface GridUserDetailsCellProps {
   /** Address value, or a list of address values, overrides the user object's address fields. */
   addresses?: unknown;
   addressField?: string;
+  /** Display and accessibility copy for address chips and the opened address panel. */
+  addressLabels?: GridChipAddressLabels;
   showAvatar?: boolean;
   showNameIcon?: boolean;
   showPhone?: boolean;
   showAddress?: boolean;
   showEmptyFields?: boolean;
+  /** Accessible alternative text used only when the avatar has no name in the supplied user data. */
+  avatarAlt?: string;
   emptyText?: string;
   className?: string;
   avatarClassName?: string;
@@ -82,12 +86,14 @@ export function GridUserDetailsCell({
   row,
   addresses,
   addressField,
+  addressLabels,
   showAvatar = true,
   showNameIcon = true,
   showPhone = true,
   showAddress = true,
   showEmptyFields = false,
-  emptyText = "—",
+  avatarAlt,
+  emptyText,
   className,
   avatarClassName,
   testId = "grid-user-details-cell",
@@ -96,6 +102,7 @@ export function GridUserDetailsCell({
   asCard,
 }: Readonly<GridUserDetailsCellProps>): JSX.Element {
   const isCard = Boolean(card ?? withCard ?? asCard);
+  const resolvedEmptyText = emptyText ?? "";
   const input = user ?? value;
   const inputRecord = recordOf(input);
   const nestedUser = recordOf(inputRecord?.userDetails) ?? recordOf(inputRecord?.user) ?? recordOf(inputRecord?.person);
@@ -122,10 +129,10 @@ export function GridUserDetailsCell({
   if (!hasDetails && !showEmptyFields) {
     return isCard ? (
       <div className={`${styles.gridUserDetailsCell} ${styles.gridUserDetailsCellCard} ${className ?? ""}`.trim()} data-test-id={testId}>
-        <OpsText kind="secondary" component="span">{emptyText}</OpsText>
+        <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
       </div>
     ) : (
-      <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+      <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{resolvedEmptyText}</OpsText>
     );
   }
 
@@ -137,7 +144,7 @@ export function GridUserDetailsCell({
       {(showAvatar || (showNameIcon && name)) && (
         <span className={styles.gridUserAvatarSlot}>
           {showAvatar ? (
-            <Avatar src={avatar || undefined} alt={name || "User"} className={`${styles.gridUserAvatar} ${avatarClassName ?? ""}`.trim()}>
+            <Avatar src={avatar || undefined} alt={name || avatarAlt || ""} className={`${styles.gridUserAvatar} ${avatarClassName ?? ""}`.trim()}>
               {initials || <PersonOutlineOutlinedIcon aria-hidden="true" />}
             </Avatar>
           ) : <PersonOutlineOutlinedIcon className={styles.gridUserFallbackIcon} aria-hidden="true" />}
@@ -150,22 +157,22 @@ export function GridUserDetailsCell({
             component="span"
             className={styles.gridUserName}
             sx={{ color: "#26372d", fontSize: "0.92rem", fontWeight: 700, lineHeight: 1.3 }}
-            title={name || emptyText}
+            title={name || resolvedEmptyText}
           >
-            {name || emptyText}
+            {name || resolvedEmptyText}
           </OpsText>
         )}
         {(email || showEmptyFields) && (
           email
             ? <GridDataCell type="email" value={email} wrap testId={`${testId}-email`} />
-            : <OpsText kind="secondary" component="span">{emptyText}</OpsText>
+            : <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
         )}
         {showPhone && (phone != null && String(phone).trim() !== "" || showEmptyFields) && (
           phone != null && String(phone).trim() !== ""
             ? <GridDataCell type="phone" value={phone} countryCode={phoneCountry || undefined} showFlag wrap testId={`${testId}-phone`} />
-            : <OpsText kind="secondary" component="span">{emptyText}</OpsText>
+            : <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
         )}
-        {showAddress && hasAddress && <GridChip kind="addresses" value={explicitAddresses} testId={`${testId}-addresses`} />}
+        {showAddress && hasAddress && <GridChip kind="addresses" value={explicitAddresses} addressLabels={addressLabels} testId={`${testId}-addresses`} />}
       </span>
     </div>
   );

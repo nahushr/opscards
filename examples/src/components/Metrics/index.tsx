@@ -38,7 +38,7 @@ export const metricsComponents: ComponentDoc[] = [
     description: `Dashboard KPI card with ${metricCardCount} live examples for sales, inventory, fulfillment, payments, purchasing, and customer operations.`,
     tags: ["KPI", "Analytics", "Sparkline", "Dashboard", `${metricCardCount} Examples`],
     props: [
-      { name: "data", type: "MetricCardData", required: true, description: "Metric details (label, value, format, change, comparisonLabel, trend array)." },
+      { name: "data", type: "MetricCardData", required: true, description: "Metric details (label, value, format, currency, caller-supplied value/change suffixes, comparisonLabel, detail, and trend array)." },
       { name: "className", type: "string", required: false, description: "Optional CSS class override." },
       { name: "style", type: "CSSProperties", required: false, description: "Inline styling override." },
     ],

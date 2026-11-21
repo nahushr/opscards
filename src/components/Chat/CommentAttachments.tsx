@@ -14,30 +14,35 @@ const hasImageExtension = (value: string): boolean => {
 
 interface CommentAttachmentsProps {
   attachments?: ThreadCraftAttachmentInput[];
+  labels: {
+    attachmentListAriaLabel: string;
+    attachmentNameTemplate: string;
+  };
 }
 
-const getAttachment = (attachment: ThreadCraftAttachmentInput, index: number) => {
+const getAttachment = (attachment: ThreadCraftAttachmentInput, index: number, labels: CommentAttachmentsProps["labels"]) => {
+  const fallbackName = labels.attachmentNameTemplate.replace("{index}", String(index + 1));
   if (typeof attachment === "string") {
     return {
-      name: `Attachment ${index + 1}`,
+      name: fallbackName,
       url: attachment,
       isImage: hasImageExtension(attachment),
     };
   }
   return {
-    name: attachment.name || `Attachment ${index + 1}`,
+    name: attachment.name || fallbackName,
     url: attachment.url || attachment.dataUrl,
     isImage: Boolean(attachment.mimeType?.startsWith("image/")) || Boolean(attachment.dataUrl),
   };
 };
 
-export const CommentAttachments = ({ attachments = [] }: CommentAttachmentsProps): JSX.Element | null => {
+export const CommentAttachments = ({ attachments = [], labels }: CommentAttachmentsProps): JSX.Element | null => {
   if (!attachments.length) return null;
 
   return (
-    <div className={styles.attachments} aria-label="Attachments">
+    <div className={styles.attachments} aria-label={labels.attachmentListAriaLabel}>
       {attachments.map((attachment, index) => {
-        const file = getAttachment(attachment, index);
+        const file = getAttachment(attachment, index, labels);
         return file.url ? (
           <AppLink
             className={styles.attachment}

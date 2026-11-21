@@ -1,0 +1,235 @@
+.todoList {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  color: #23372d;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0 !important;
+  color: #21372c !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+}
+
+.summary {
+  color: #728177 !important;
+  white-space: nowrap;
+}
+
+.addCard,
+.section,
+.emptyCard,
+.loadingCard {
+  border-color: #dce8de !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 8px 22px rgba(29, 57, 39, 0.045) !important;
+}
+
+.addForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+.addButton {
+  min-height: 40px !important;
+  padding: 8px 16px !important;
+  border-radius: 10px !important;
+  background: #14815d !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  white-space: nowrap;
+}
+
+.addButton:hover {
+  background: #0f6c4e !important;
+}
+
+.addButton:disabled {
+  background: #a7cbb8 !important;
+  color: #fff !important;
+}
+
+.sectionContent {
+  padding: 0 !important;
+}
+
+.sectionContent:last-child {
+  padding-bottom: 0 !important;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+  color: #2f4739 !important;
+  font-size: 0.94rem !important;
+  font-weight: 700 !important;
+}
+
+.pendingCount,
+.completedCount {
+  min-width: 28px;
+  height: 25px;
+  border: 1px solid #d8e9dd !important;
+  background: #f0f7f1 !important;
+  color: #537362 !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+}
+
+.completedCount {
+  border-color: #bde4cc !important;
+  background: #e7f7ec !important;
+  color: #147346 !important;
+}
+
+.divider {
+  border-color: #edf2ee !important;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+
+.taskRow {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 18px 34px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 0;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.taskRow[draggable="true"] {
+  cursor: grab;
+}
+
+.taskRow:active {
+  cursor: grabbing;
+}
+
+.dragHandle {
+  width: 18px;
+  color: #9aa99e;
+  cursor: grab;
+}
+
+.checkbox {
+  padding: 5px !important;
+  color: #8c9a90 !important;
+}
+
+.checkbox.Mui-checked {
+  color: #168253 !important;
+}
+
+.taskText {
+  min-width: 0;
+  color: #33473a !important;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem !important;
+}
+
+.taskCompleted .taskText {
+  color: #8b978e !important;
+  text-decoration: line-through;
+  text-decoration-color: #aab7ad;
+}
+
+.deleteButton {
+  color: #9caaa0 !important;
+}
+
+.deleteButton:hover {
+  background: #fff0ef !important;
+  color: #c14c47 !important;
+}
+
+.rowDivider {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 60px;
+  height: 1px;
+  background: #edf2ee;
+}
+
+.dragging {
+  opacity: 0.48;
+}
+
+.dragOver {
+  border-radius: 8px;
+  background: #f0f8f3;
+}
+
+.emptyCard,
+.loadingCard {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 22px;
+  text-align: center;
+}
+
+.emptyIcon {
+  margin-bottom: 4px;
+  color: #4b9b70;
+  font-size: 30px !important;
+}
+
+@media (max-width: 560px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .addForm {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .list {
+    padding: 0 10px;
+  }
+
+  .taskRow {
+    grid-template-columns: 14px 30px minmax(0, 1fr) 30px;
+    gap: 5px;
+  }
+}

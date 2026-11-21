@@ -2,6 +2,62 @@ import type { DataSchemaDoc } from "../types";
 
 export const COMPONENT_SCHEMAS: Record<string, DataSchemaDoc> = {
   // Product Feature
+  ProductStockLocationList: {
+    name: "ProductStockLocationListProps",
+    description: "Caller supplied inventory by location, presentation controls, and the complete copy/accessibility label set.",
+    typescriptInterface: `export interface ProductStockLocation {
+  id?: number | string;
+  name: string;
+  quantity?: number | null;
+  packageQuantity?: number | null;
+}
+
+export interface ProductStockLocationListLabels {
+  title: string;
+  locationSingular: string;
+  locationPlural: string;
+  productSingular: string;
+  productPlural: string;
+  packageSingular: string;
+  packagePlural: string;
+  productsLabel: string;
+  packagesLabel: string;
+  unavailableProductSummary: string;
+  incompletePackageSummary: string;
+  unknownCount: string;
+  emptyText: string;
+  summarySeparator: string;
+  inventoryAriaLabel: string;
+  dualCountAtLocationAriaLabel: string;
+  productCountAtLocationAriaLabel: string;
+  unavailableProductCountAtLocationAriaLabel: string;
+  packageCountAtLocationAriaLabel: string;
+}
+
+export interface ProductStockLocationListProps {
+  locations: readonly ProductStockLocation[];
+  labels: ProductStockLocationListLabels;
+  title?: string;
+  maxHeight?: number;
+  showSummary?: boolean;
+  showQuantity?: boolean;
+  testId?: string;
+  className?: string;
+}`,
+    fields: [
+      { name: "locations", type: "readonly ProductStockLocation[]", required: true, description: "Inventory records. Each record has a caller supplied name, optional stable ID, optional product quantity, and optional package quantity." },
+      { name: "locations[].quantity", type: "number | null", required: false, description: "Product quantity at the location; null or omitted means unavailable." },
+      { name: "locations[].packageQuantity", type: "number | null", required: false, description: "Package quantity at the location; null or omitted hides package count for that location." },
+      { name: "labels", type: "ProductStockLocationListLabels", required: true, description: "All displayed nouns, summary phrases, empty-state content, chip labels, and accessibility templates." },
+      { name: "labels.*AriaLabel", type: "string", required: true, description: "Caller-owned accessibility labels. Count templates support {count}, {products}, {packages}, and {location} as appropriate." },
+      { name: "title", type: "string", required: false, description: "Optional per-instance heading override. When omitted, labels.title is used." },
+      { name: "maxHeight", type: "number", required: false, default: "116", description: "Maximum list viewport height in pixels before the locations scroll." },
+      { name: "showSummary", type: "boolean", required: false, default: "true", description: "Whether the location/product/package total summary is shown." },
+      { name: "showQuantity", type: "boolean", required: false, default: "true", description: "Whether each row displays its product or product/package count chip." },
+      { name: "testId", type: "string", required: false, description: "Optional stable test identifier for the list." },
+      { name: "className", type: "string", required: false, description: "Optional web class applied to the list root." },
+    ],
+  },
   ProductCard: {
     name: "ProductCardData",
     description: "Structured product catalog record rendered by ProductCard, featuring pricing, variant selectors, multi-image gallery, specs, and stock badges.",
@@ -92,9 +148,12 @@ export interface ProductCardData {
   ProductSubDetailsComponent: {
     name: "ProductSubDetailsComponentData",
     description: "Variant information, specifications, location inventory, optional long-form descriptions, and warranty or return policy content.",
-    typescriptInterface: `export interface ProductSubDetailsComponentData {
-  productInformation: Array<[label: string, value: string]>;
-  specifications: Array<[label: string, value: string]>;
+    typescriptInterface: `export type ProductSubDetailsRowKind = "catalogPrice" | "variantDiscount" | "finalPrice" | "color" | "country";
+
+export interface ProductSubDetailsComponentData {
+  productInformation: Array<[label: string, value: string, kind?: ProductSubDetailsRowKind]>;
+  specifications: Array<[label: string, value: string, kind?: ProductSubDetailsRowKind]>;
+  pricing?: { listPrice?: number | null; discount?: number | null; isDiscountPercent?: boolean; currency: string; locale?: string; finalPrice?: number | null };
   colorValue?: string;
   descriptionHtml?: string | null;
   notes?: string | null;
@@ -103,10 +162,39 @@ export interface ProductCardData {
   warrantyInformation?: string | null;
   returnPolicy?: string | null;
   returnWindowDays?: number;
+}
+
+export interface ProductSubDetailsComponentLabels {
+  productInformationTitle: string; specificationsTitle: string; inventoryTitle: string;
+  variantDescriptionTitle: string; modificationDetailsTitle: string; variantNotesTitle: string;
+  policiesGroupLabel: string; warrantyLabel: string; warrantyTitle: string; warrantySubtitle: string;
+  returnPolicyLabel: string; returnPolicyLabelWithDays: string; returnPolicyTitle: string;
+  returnPolicySubtitle: string; returnWindowSubtitle: string; returnsUnavailableSubtitle: string;
+  openPolicyAriaLabel: string; closePolicyAriaLabel: string; fallbackPolicyTitle: string;
+  descriptionTitle: string; variantDiscountAriaLabel: string; discountPercentTemplate: string;
+  discountAmountTemplate: string; countryFlagAriaLabel: string;
+  inventoryListLabels: ProductStockLocationListLabels;
+}
+
+export interface ProductStockLocationListLabels {
+  title: string; locationSingular: string; locationPlural: string;
+  productSingular: string; productPlural: string; packageSingular: string; packagePlural: string;
+  productsLabel: string; packagesLabel: string; unavailableProductSummary: string;
+  incompletePackageSummary: string; unknownCount: string; emptyText: string; summarySeparator: string;
+  inventoryAriaLabel: string; dualCountAtLocationAriaLabel: string; productCountAtLocationAriaLabel: string;
+  unavailableProductCountAtLocationAriaLabel: string; packageCountAtLocationAriaLabel: string;
+}
+
+export interface ProductSubDetailsComponentProps {
+  data: ProductSubDetailsComponentData;
+  labels: ProductSubDetailsComponentLabels;
+  testId?: string;
+  policyTestId?: string;
 }`,
     fields: [
-      { name: "productInformation", type: "Array<[string, string]>", required: true, description: "Variant identifiers and catalog values such as SKU, certificate, HS code, country, condition, manufacture and expiry dates, availability, and quantity." },
-      { name: "specifications", type: "Array<[string, string]>", required: true, description: "Dimensions, weight, color, model/UPC, and item handling flags." },
+      { name: "productInformation", type: "Array<[label: string, value: string, kind?: ProductSubDetailsRowKind]>", required: true, description: "Variant labels and values. Set kind to catalogPrice or variantDiscount for structured price rendering, and country for a flag; labels remain caller data." },
+      { name: "specifications", type: "Array<[label: string, value: string, kind?: ProductSubDetailsRowKind]>", required: true, description: "Dimension, weight, color, model/UPC, and handling rows. Set kind=color for the color swatch and country when appropriate." },
+      { name: "pricing", type: "ProductSubDetailsPricing", required: false, description: "Structured price values. currency is required when pricing is supplied. locale defaults to the host locale for formatting only." },
       { name: "colorValue", type: "string", required: false, description: "Color value used for the specification swatch." },
       { name: "descriptionHtml", type: "HTML string", required: false, description: "Sanitized rich-text description for this variant." },
       { name: "notes", type: "string", required: false, description: "Plain-text variant notes." },
@@ -115,6 +203,13 @@ export interface ProductCardData {
       { name: "warrantyInformation", type: "HTML string", required: false, description: "Sanitized HTML opened in the warranty dialog." },
       { name: "returnPolicy", type: "HTML string", required: false, description: "Sanitized HTML opened in the return policy dialog." },
       { name: "returnWindowDays", type: "number", required: false, description: "Optional return window shown on the policy button and dialog." },
+      { name: "labels", type: "ProductSubDetailsComponentLabels", required: true, description: "Caller-owned copy for all headings, dialogs, discount templates, accessibility phrases, and empty inventory state." },
+      { name: "labels.returnPolicyLabelWithDays / labels.returnWindowSubtitle", type: "string", required: true, description: "Templates supporting {days}." },
+      { name: "labels.openPolicyAriaLabel / labels.closePolicyAriaLabel", type: "string", required: true, description: "Templates supporting {title}." },
+      { name: "labels.discountPercentTemplate / labels.discountAmountTemplate", type: "string", required: true, description: "Templates supporting {discount}." },
+      { name: "labels.variantDiscountAriaLabel", type: "string", required: true, description: "Accessible discount phrase template supporting {discount}." },
+      { name: "labels.countryFlagAriaLabel", type: "string", required: true, description: "Accessible flag description template supporting {country}." },
+      { name: "labels.inventoryListLabels", type: "ProductStockLocationListLabels", required: true, description: "Labels passed through to the nested location inventory list." },
     ],
   },
 
@@ -333,19 +428,6 @@ export interface ProductCardData {
   },
 
   // Order and billing cards
-  ShipmentPackagesList: {
-    name: "ShipmentPackagesData",
-    description: "Container list card itemizing boxes, parcels, weights, and items in a delivery shipment.",
-    typescriptInterface: `export interface ShipmentPackagesData {
-  shipmentId: string;
-  packages: Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>;
-}`,
-    fields: [
-      { name: "shipmentId", type: "string", required: true, description: "Parent shipment ID." },
-      { name: "packages", type: "Array<{ id: number | string; packageNumber: string; weight: string; dimensions?: string; itemsCount: number }>", required: true, description: "List of packed parcels in shipment." },
-    ],
-  },
-
   StorefrontSavedPaymentMethodCard: {
     name: "StorefrontSavedPaymentMethodCardData",
     description: "Tokenized saved payment method metadata and its optional international billing contact details.",
@@ -703,31 +785,12 @@ export interface UserProfileCardData {
       { name: "format", type: "string", required: false, default: "'number'", description: "Auto-formatting rule ('number', 'currency', 'percent')." },
       { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol if formatting as currency." },
       { name: "change", type: "number", required: false, description: "Percentage delta from previous period." },
-      { name: "comparisonLabel", type: "string", required: false, default: "'vs last month'", description: "Baseline period description." },
+      { name: "comparisonLabel", type: "string", required: false, description: "Baseline period description, shown when supplied." },
       { name: "trend", type: "number[]", required: false, description: "Historical data point array for SVG sparkline." },
     ],
   },
 
   // Content Feature
-  OpsContentCard: {
-    name: "OpsContentCardData",
-    description: "Generic container card supporting header badges, body content, and action button slots.",
-    typescriptInterface: `export interface OpsContentCardData {
-  title: string;
-  subtitle?: string;
-  content: string;
-  badge?: string;
-  actions?: Array<{ label: string; primary?: boolean }>;
-}`,
-    fields: [
-      { name: "title", type: "string", required: true, description: "Card header title." },
-      { name: "content", type: "string", required: true, description: "Body text or markdown content." },
-      { name: "subtitle", type: "string", required: false, description: "Supporting subtitle." },
-      { name: "badge", type: "string", required: false, description: "Header pill tag." },
-      { name: "actions", type: "Array<{ label: string; primary?: boolean }>", required: false, description: "Button actions array." },
-    ],
-  },
-
   EventDetailsCard: {
     name: "EventDetailsCardData",
     description: "Calendar scheduling card showing date, time, physical/virtual location, host, and attendees.",
@@ -755,45 +818,45 @@ export interface UserProfileCardData {
 
   // Chat Feature
   ReviewThread: {
-    name: "ReviewThreadData",
-    description: "Customer feedback thread with star rating, verified buyer badge, and community replies.",
-    typescriptInterface: `export interface ReviewThreadData {
-  id: string;
-  rating: number;
-  author: string;
-  date: string;
-  comment: string;
-  verified?: boolean;
-  replies?: Array<{ author: string; text: string; date: string }>;
-}`,
-    fields: [
-      { name: "id", type: "string", required: true, description: "Review ID." },
-      { name: "rating", type: "number", required: true, description: "Star count (1-5)." },
-      { name: "author", type: "string", required: true, description: "Customer name." },
-      { name: "comment", type: "string", required: true, description: "Review text." },
-      { name: "date", type: "string", required: true, description: "Date of post." },
-      { name: "verified", type: "boolean", required: false, default: "false", description: "Verified buyer flag." },
-    ],
-  },
+    name: "ThreadCraftData",
+    description: "ThreadCraft-compatible review, issue, or chat data with nested comments, reactions, ratings, and attachments.",
+    typescriptInterface: `export interface ThreadCraftData {
+  id?: string | number;
+  kind?: "issue" | "review" | "chat";
+  title: string;
+  author?: string;
+  authorAvatarUrl?: string;
+  createdAt?: string;
+  body?: string;
+  status?: string;
+  url?: string;
+  comments: ThreadCraftComment[];
+  authorTypeStyles?: Record<string, ThreadCraftAuthorTypeStyle>;
+  showRating?: boolean;
+  hasMore?: boolean;
+  totalRootComments?: number;
+}
 
-  CommentThread: {
-    name: "CommentThreadData",
-    description: "Discussion comment thread supporting nested replies, timestamps, and emoji reactions.",
-    typescriptInterface: `export interface CommentThreadData {
-  id: number | string;
+export interface ThreadCraftComment {
+  id: string | number;
   author: string;
-  avatarUrl?: string;
-  createdAt: string;
-  text: string;
-  replies?: CommentThreadData[];
+  text?: string;
+  body?: string;
+  authorAvatarUrl?: string;
+  authorType?: "customer" | "business" | "support" | "user";
+  createdAt?: string;
+  rating?: number;
+  reactions?: Record<string, number>;
+  attachments?: Array<string | { name: string; url?: string; dataUrl?: string; size?: number }>;
+  replies?: ThreadCraftComment[];
 }`,
     fields: [
-      { name: "id", type: "number | string", required: true, description: "Comment identifier." },
-      { name: "author", type: "string", required: true, description: "Commenter name." },
-      { name: "text", type: "string", required: true, description: "Message body." },
-      { name: "createdAt", type: "string", required: true, description: "Timestamp." },
-      { name: "avatarUrl", type: "string", required: false, description: "Avatar photo." },
-      { name: "replies", type: "CommentThreadData[]", required: false, description: "Nested responses." },
+      { name: "kind", type: "'issue' | 'review' | 'chat'", required: false, default: "'review'", description: "Thread presentation mode." },
+      { name: "title", type: "string", required: true, description: "Thread title shown in the shared OpsCards header." },
+      { name: "author", type: "string", required: false, description: "Thread owner or storefront name." },
+      { name: "comments", type: "ThreadCraftComment[]", required: true, description: "Root comments, each with optional nested replies, ratings, reactions, and attachments." },
+      { name: "authorTypeStyles", type: "Record<string, ThreadCraftAuthorTypeStyle>", required: false, description: "Optional per-role colors, labels, and avatar styling." },
+      { name: "hasMore / totalRootComments", type: "boolean / number", required: false, description: "Pagination state and total root-comment count." },
     ],
   },
 

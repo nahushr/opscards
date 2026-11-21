@@ -2,11 +2,15 @@ import { OpsText } from "../Primitives/typography";
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
-import { ProductSubDetailsComponent } from "./ProductSubDetailsComponent";
+import {
+  ProductSubDetailsComponent,
+  type ProductSubDetailsComponentLabels,
+  type ProductSubDetailsRow,
+} from "./ProductSubDetailsComponent";
 import type { RegionFormat } from "../../types";
-import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
+import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
-import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 
@@ -111,7 +115,7 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   productImageUrl?: string;
   quantity: number;
   pricePerUnit: number;
-  currency?: string;
+  currency: string;
   /** Country used for the editable price field's flag when it differs from the currency default. */
   currencyCountryCode?: string;
   /** Optional PolyForm currency metadata for app-specific code, symbol, or flag choices. */
@@ -126,8 +130,59 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   variant?: PurchaseOrderLineItemVariant;
 }
 
+export interface ProductItemCardLabels {
+  imageGalleryLabels: ProductImageGalleryLabels;
+  rootAriaLabelTemplate: string;
+  fallbackProductTitleTemplate: string;
+  pickupLocationIndexTemplate: string;
+  pickupLocationIdTemplate: string;
+  variantFallbackTemplate: string;
+  dimensionUnit: string;
+  dimensionsTemplate: string;
+  weightUnit: string;
+  weightTemplate: string;
+  booleanTrueLabel: string;
+  booleanFalseLabel: string;
+  productInformationLabels: {
+    variantId: string; variant: string; sku: string; catalogPrice: string;
+    variantDiscount: string; certificate: string; hsCode: string; country: string;
+    condition: string; dateOfManufacture: string; expiryDate: string;
+    availableFrom: string; availableQuantity: string;
+  };
+  specificationLabels: {
+    dimensions: string; weight: string; colorValue: string; modelAndUpc: string;
+    modified: string; alcohol: string; hazardousMaterial: string;
+  };
+  availabilityLabels: { unavailable: string; inStock: string; outOfStock: string };
+  removeItemLabel: string;
+  removeItemAriaLabel: string;
+  quantityLabel: string;
+  quantityAriaLabelTemplate: string;
+  decreaseQuantityAriaLabelTemplate: string;
+  increaseQuantityAriaLabelTemplate: string;
+  pricePerUnitLabel: string;
+  unitPriceAriaLabelTemplate: string;
+  wasPriceTemplate: string;
+  discountTemplate: string;
+  discountPercentTemplate: string;
+  discountAriaLabelTemplate: string;
+  noDiscountLabel: string;
+  discountAppliedTemplate: string;
+  itemTotalLabel: string;
+  subtotalLabel: string;
+  taxLabel: string;
+  taxRateLabelTemplate: string;
+  taxPendingLabel: string;
+  totalDiscountLabel: string;
+  totalLabel: string;
+  showProductDetailsLabel: string;
+  hideProductDetailsLabel: string;
+}
+
 export interface ProductItemCardProps {
   item: PurchaseOrderLineItemData;
+  labels: ProductItemCardLabels;
+  productDetailsLabels: ProductSubDetailsComponentLabels;
   isExpanded?: boolean;
   isView?: boolean;
   disabled?: boolean;
@@ -210,6 +265,12 @@ export const getPurchaseOrderLineAmounts = (item: {
 const getLocale = (): string =>
   typeof navigator === "undefined" ? "en-US" : navigator.language;
 
+const formatLabel = (template: string, values: Record<string, string | number>): string =>
+  Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, String(value)),
+    template,
+  );
+
 const displayValue = (value: unknown): string | undefined => {
   if (value === null || value === undefined || value === "") return undefined;
   return String(value);
@@ -230,6 +291,8 @@ const formatVariantDate = (value?: string, timeZone?: string): string | undefine
 
 export const ProductItemCard = ({
   item,
+  labels,
+  productDetailsLabels,
   isExpanded = false,
   isView = false,
   disabled = false,
@@ -243,7 +306,7 @@ export const ProductItemCard = ({
   taxMessage,
   imageGalleryTrigger,
 }: ProductItemCardProps): JSX.Element => {
-  const currency = item.currency ?? item.product?.currency ?? "USD";
+  const currency = item.currency ?? item.product?.currency;
   const locale = item.locale ?? item.product?.locale ?? getLocale();
   const currencyCountryCode =
     item.currencyCountryCode ?? item.product?.currencyCountryCode;
@@ -331,8 +394,8 @@ export const ProductItemCard = ({
   const catalogDiscountLabel = catalogDiscount == null || catalogDiscount <= 0
     ? undefined
     : selectedVariant?.isDiscountPercent
-      ? `${formatOpsNumber(catalogDiscount, locale, { maximumFractionDigits: 2 })}% off`
-      : `${formatOpsCurrency(catalogDiscount, { currency: catalogCurrency, locale })} off`;
+      ? formatLabel(labels.discountPercentTemplate, { value: formatOpsNumber(catalogDiscount, locale, { maximumFractionDigits: 2 }) })
+      : formatLabel(labels.discountTemplate, { value: formatOpsCurrency(catalogDiscount, { currency: catalogCurrency, locale }) });
   const locationNameById = new Map<number | undefined, string | undefined>(
     (item.product?.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
       location.pickupLocation?.pickupLocationId,
@@ -345,77 +408,78 @@ export const ProductItemCard = ({
     ? variantPickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
-          name: location.pickupLocation?.addressNickName?.trim() || `Pickup location ${index + 1}`,
+          name: location.pickupLocation?.addressNickName?.trim() || formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 }),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
     : variantLocationQuantities && Object.keys(variantLocationQuantities).length > 0
       ? Object.entries(variantLocationQuantities).map(([id, quantity]) => ({
-          name: locationNameById.get(Number(id))?.trim() || `Pickup location ${id}`,
+          name: locationNameById.get(Number(id))?.trim() || formatLabel(labels.pickupLocationIdTemplate, { id }),
           quantity: Number(quantity),
         }))
       : (item.product?.pickupLocations ?? [])
           .filter((location) => location.availableStock != null)
           .map((location, index) => ({
-            name: location.pickupLocation?.addressNickName?.trim() || `Pickup location ${index + 1}`,
+            name: location.pickupLocation?.addressNickName?.trim() || formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 }),
             quantity: Number(location.availableStock),
             packageQuantity: location.packageQuantity,
           }));
   const productInformation = [
-    ["Variant ID", displayValue(selectedVariant?.productVariantId ?? item.productVariantId)],
-    ["Variant", displayValue(variant)],
-    ["SKU", displayValue(selectedVariant?.sku ?? item.sku)],
-    ["Catalog price", catalogPrice == null ? undefined : formatOpsCurrency(catalogPrice, { currency: catalogCurrency, locale })],
-    ["Variant discount", catalogDiscountLabel],
-    ["Certificate", displayValue(selectedVariant?.certificate ?? item.product?.certificate)],
-    ["HS code", displayValue(selectedVariant?.hsCode ?? item.product?.hsCode)],
+    [labels.productInformationLabels.variantId, displayValue(selectedVariant?.productVariantId ?? item.productVariantId)],
+    [labels.productInformationLabels.variant, displayValue(variant)],
+    [labels.productInformationLabels.sku, displayValue(selectedVariant?.sku ?? item.sku)],
+    [labels.productInformationLabels.catalogPrice, catalogPrice == null ? undefined : formatOpsCurrency(catalogPrice, { currency: catalogCurrency, locale }), "catalogPrice"],
+    [labels.productInformationLabels.variantDiscount, catalogDiscountLabel, "variantDiscount"],
+    [labels.productInformationLabels.certificate, displayValue(selectedVariant?.certificate ?? item.product?.certificate)],
+    [labels.productInformationLabels.hsCode, displayValue(selectedVariant?.hsCode ?? item.product?.hsCode)],
     [
-      "Country",
+      labels.productInformationLabels.country,
       displayValue(
         selectedVariant?.countryOfManufacture ?? item.product?.countryOfManufacture,
       ),
+      "country",
     ],
-    ["Condition", formatOpsProductCondition(selectedVariant?.condition ?? item.product?.condition)],
-    ["Date of manufacture", formatVariantDate(selectedVariant?.dateOfManufacture ?? item.product?.dateOfManufacture)],
-    ["Expiry date", formatVariantDate(selectedVariant?.expiryDate ?? item.product?.expiryDate)],
-    ["Available from", formatVariantDate(productAvailableFrom, productAvailabilityTimezone)],
+    [labels.productInformationLabels.condition, displayValue(selectedVariant?.condition ?? item.product?.condition)],
+    [labels.productInformationLabels.dateOfManufacture, formatVariantDate(selectedVariant?.dateOfManufacture ?? item.product?.dateOfManufacture)],
+    [labels.productInformationLabels.expiryDate, formatVariantDate(selectedVariant?.expiryDate ?? item.product?.expiryDate)],
+    [labels.productInformationLabels.availableFrom, formatVariantDate(productAvailableFrom, productAvailabilityTimezone)],
     [
-      "Available quantity",
+      labels.productInformationLabels.availableQuantity,
       displayValue(selectedVariant?.availableQuantity ?? item.product?.availableQuantity ?? item.product?.totalAvailableStock),
     ],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const dimensions = [
     selectedVariant?.length ?? item.product?.length,
     selectedVariant?.breadth ?? item.product?.breadth,
     selectedVariant?.height ?? item.product?.height,
   ];
   const dimensionsLabel = dimensions.every((value) => value != null)
-    ? `${dimensions[0]} × ${dimensions[1]} × ${dimensions[2]} cm`
+    ? formatLabel(labels.dimensionsTemplate, { length: dimensions[0]!, breadth: dimensions[1]!, height: dimensions[2]!, unit: labels.dimensionUnit })
     : undefined;
   const weightValue = selectedVariant?.weightKgs ?? item.product?.weightKgs;
-  const weightLabel = displayValue(weightValue) ? `${weightValue} kg` : undefined;
+  const weightLabel = displayValue(weightValue) ? formatLabel(labels.weightTemplate, { value: weightValue!, unit: labels.weightUnit }) : undefined;
   const specifications = [
-    ["Dimensions", dimensionsLabel],
-    ["Weight", weightLabel],
-    ["Color value", colorValue],
+    [labels.specificationLabels.dimensions, dimensionsLabel],
+    [labels.specificationLabels.weight, weightLabel],
+    [labels.specificationLabels.colorValue, colorValue, "color"],
     [
-      "Model / UPC",
+      labels.specificationLabels.modelAndUpc,
       [selectedVariant?.model ?? item.product?.model, selectedVariant?.upc ?? item.product?.upc]
         .map(displayValue)
         .filter((value): value is string => Boolean(value))
         .join(" / ") || undefined,
     ],
-    ["Modified", modifiedValue == null ? undefined : modifiedValue ? "Yes" : "No"],
-    ["Alcohol", alcoholValue == null ? undefined : alcoholValue ? "Yes" : "No"],
-    ["Hazardous material", hazardousValue == null ? undefined : hazardousValue ? "Yes" : "No"],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+    [labels.specificationLabels.modified, modifiedValue == null ? undefined : modifiedValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    [labels.specificationLabels.alcohol, alcoholValue == null ? undefined : alcoholValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    [labels.specificationLabels.hazardousMaterial, hazardousValue == null ? undefined : hazardousValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+  ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const returnPolicy =
     item.product?.returnPolicy ??
     item.product?.returnPolicies?.[item.product.returnPolicies.length - 1]?.returnPolicy ??
     "";
   const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
   const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
-  const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? `Product #${item.productId}`;
+  const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? formatLabel(labels.fallbackProductTitleTemplate, { productId: item.productId });
   const brand = item.product?.brand || item.brand;
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
@@ -427,7 +491,7 @@ export const ProductItemCard = ({
     ? item.images.map((img) => ({ src: img.url, alt: img.label }))
     : item.product?.images?.map((img) => ({ src: img.url, alt: img.label })) ??
       (item.mainImageUrl || item.productImageUrl
-        ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? "Product" }]
+        ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? productTitle }]
         : []);
   const lineItemVariants = item.product?.variants;
   const imageVariants: ProductGalleryVariantSource[] | undefined = lineItemVariants?.length
@@ -437,7 +501,7 @@ export const ProductItemCard = ({
           : images.map((img) => ({ url: img.src, label: img.alt }));
         return {
           id: v.productVariantId,
-          label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId}`,
+          label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || formatLabel(labels.variantFallbackTemplate, { variantId: v.productVariantId ?? "" }),
           sizeLabel: v.sizeLabel,
           colorLabel: v.colorLabel,
           color: v.color,
@@ -460,9 +524,9 @@ export const ProductItemCard = ({
       : undefined;
   const discountChipLabel =
     itemDiscountPercent != null && itemDiscountPercent > 0
-      ? `${itemDiscountPercent}% off`
+      ? formatLabel(labels.discountPercentTemplate, { value: itemDiscountPercent })
       : unitDiscount > 0
-        ? `${formatOpsCurrency(unitDiscount, currencyFormatOptions)} off`
+        ? formatLabel(labels.discountTemplate, { value: formatOpsCurrency(unitDiscount, currencyFormatOptions) })
         : undefined;
   const effectiveTax = taxRatePercent != null
     ? roundPurchaseOrderAmount(netSubtotal * (taxRatePercent / 100))
@@ -471,10 +535,10 @@ export const ProductItemCard = ({
       : 0;
   const lineTotal = roundPurchaseOrderAmount(netSubtotal + effectiveTax);
   const availabilityLabel = totalAvailableStock == null
-    ? "Stock unavailable"
+    ? labels.availabilityLabels.unavailable
     : totalAvailableStock > 0
-      ? "In stock"
-      : "Out of stock";
+      ? labels.availabilityLabels.inStock
+      : labels.availabilityLabels.outOfStock;
 
   const commitPriceChange = (value: number | null): void => {
     isEditingPrice.current = false;
@@ -577,12 +641,13 @@ export const ProductItemCard = ({
       <CardFrame
         data={item}
         variant="order-line"
-        ariaLabel={`${productTitle}, quantity ${item.quantity}`}
+        ariaLabel={formatLabel(labels.rootAriaLabelTemplate, { productTitle, quantity: item.quantity })}
       >
         <div className="ops-line-item__top">
           <div className="ops-line-item__media">
             {imageGalleryTrigger ?? (
               <ProductImageGallery
+                labels={labels.imageGalleryLabels}
                 images={images}
                 imageVariants={imageVariants}
                 initialVariantId={item.productVariantId}
@@ -593,6 +658,7 @@ export const ProductItemCard = ({
             )}
           </div>
           <GridProductDetailsCell
+            imageGalleryLabels={labels.imageGalleryLabels}
             data={{
               productId: item.productId,
               title: productTitle,
@@ -621,10 +687,10 @@ export const ProductItemCard = ({
                 data-test-id={`${testId}-remove`}
                 disabled={disabled}
                 onClick={onRemove}
-                aria-label="Remove item"
+                aria-label={labels.removeItemAriaLabel}
               >
                 <span className="ops-line-item__remove-icon"><Icon name="trash" size={25} /></span>
-                <OpsText kind="inherit" component="span">Remove</OpsText>
+                <OpsText kind="inherit" component="span">{labels.removeItemLabel}</OpsText>
               </OpsPressable>
             </div>
           )}
@@ -634,12 +700,12 @@ export const ProductItemCard = ({
 
         <div className="ops-line-item__pricing">
           <div className="ops-line-item__field">
-            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">Quantity</OpsText>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">{labels.quantityLabel}</OpsText>
             {canEdit ? (
               <div className="ops-line-item__quantity-stepper">
                 <OpsPressable
                   type="button"
-                  aria-label={`Decrease ${productTitle} quantity`}
+                  aria-label={formatLabel(labels.decreaseQuantityAriaLabelTemplate, { productTitle })}
                   disabled={effectiveQuantity <= 1}
                   onClick={() => stepQuantity(-1)}
                 >−</OpsPressable>
@@ -650,7 +716,7 @@ export const ProductItemCard = ({
                   value={quantityInput}
                   inputProps={{
                     "data-test-id": `${testId}-qty`,
-                    "aria-label": `${productTitle} quantity`,
+                    "aria-label": formatLabel(labels.quantityAriaLabelTemplate, { productTitle }),
                     min: 1,
                     max: maxQuantity ?? undefined,
                   }}
@@ -666,7 +732,7 @@ export const ProductItemCard = ({
                 />
                 <OpsPressable
                   type="button"
-                  aria-label={`Increase ${productTitle} quantity`}
+                  aria-label={formatLabel(labels.increaseQuantityAriaLabelTemplate, { productTitle })}
                   disabled={maxQuantity != null && effectiveQuantity >= maxQuantity}
                   onClick={() => stepQuantity(1)}
                 >+</OpsPressable>
@@ -677,7 +743,7 @@ export const ProductItemCard = ({
           </div>
 
           <div className="ops-line-item__field">
-            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">Price per unit</OpsText>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">{labels.pricePerUnitLabel}</OpsText>
             {canEdit ? (
               <div className="product-item-card__field">
                 <CurrencyNumberInput
@@ -694,7 +760,7 @@ export const ProductItemCard = ({
                   disabled={disabled}
                   className="product-item-card__input product-item-card__price-input"
                   inputProps={{
-                    "aria-label": `Unit price for ${productTitle}`,
+                    "aria-label": formatLabel(labels.unitPriceAriaLabelTemplate, { productTitle }),
                     "data-test-id": `${testId}-price`,
                     min: 0,
                     step: 0.01,
@@ -708,7 +774,7 @@ export const ProductItemCard = ({
               {unitDiscount > 0 ? (
                 <>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <s>Was {formatOpsCurrency(originalUnitPrice, currencyFormatOptions)}</s>
+                    <s>{formatLabel(labels.wasPriceTemplate, { price: formatOpsCurrency(originalUnitPrice, currencyFormatOptions) })}</s>
                     {discountChipLabel && (
                       <GridChip
                         label={discountChipLabel}
@@ -717,35 +783,35 @@ export const ProductItemCard = ({
                         size="small"
                         testId={`${testId}-pricing-discount`}
                         title={discountChipLabel}
-                        aria-label={`Discount: ${discountChipLabel}`}
+                        aria-label={formatLabel(labels.discountAriaLabelTemplate, { discount: discountChipLabel })}
                       />
                     )}
                   </span>
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>Discount applied: {formatOpsCurrency(unitDiscount, currencyFormatOptions)} / unit</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatLabel(labels.discountAppliedTemplate, { amount: formatOpsCurrency(unitDiscount, currencyFormatOptions) })}</OpsText>
                 </>
               ) : (
-                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>No discount applied per unit</OpsText>
+                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{labels.noDiscountLabel}</OpsText>
               )}
             </span>
           </div>
 
           <div className="ops-line-item__total">
-            <OpsText kind="inherit" component="span" className="ops-line-item__total-heading">Item total</OpsText>
+            <OpsText kind="inherit" component="span" className="ops-line-item__total-heading">{labels.itemTotalLabel}</OpsText>
             <div className="ops-line-item__total-rows">
-              <span><OpsText kind="inherit" component="span">Subtotal</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</OpsText></span>
+              <span><OpsText kind="inherit" component="span">{labels.subtotalLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</OpsText></span>
               {(taxAmount != null || taxMessage || taxRatePercent != null || taxPending) && (
                 <span>
-                  <OpsText kind="inherit" component="span">Tax{taxRatePercent != null ? ` (${formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 })}%)` : ""}</OpsText>
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : (taxRatePercent != null || taxAmount != null) ? formatOpsCurrency(effectiveTax, currencyFormatOptions) : taxMessage}</OpsText>
+                  <OpsText kind="inherit" component="span">{taxRatePercent != null ? formatLabel(labels.taxRateLabelTemplate, { rate: formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 }) }) : labels.taxLabel}</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? labels.taxPendingLabel : (taxRatePercent != null || taxAmount != null) ? formatOpsCurrency(effectiveTax, currencyFormatOptions) : taxMessage}</OpsText>
                 </span>
               )}
               {discountTotal > 0 && (
-                <span className="is-discount"><OpsText kind="inherit" component="span">Total discount</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</OpsText></span>
+                <span className="is-discount"><OpsText kind="inherit" component="span">{labels.totalDiscountLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</OpsText></span>
               )}
             </div>
             <div className="ops-line-item__final-total">
-              <OpsText kind="inherit" component="span">Total</OpsText>
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? "Calculating…" : formatOpsCurrency(lineTotal, currencyFormatOptions)}</OpsText>
+              <OpsText kind="inherit" component="span">{labels.totalLabel}</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? labels.taxPendingLabel : formatOpsCurrency(lineTotal, currencyFormatOptions)}</OpsText>
             </div>
           </div>
         </div>
@@ -763,7 +829,7 @@ export const ProductItemCard = ({
                   onClick={onToggleExpand}
                 >
                   <Icon name="chevron-right" size={19} />
-                  {isExpanded ? "Hide details" : "Product details"}
+                  {isExpanded ? labels.hideProductDetailsLabel : labels.showProductDetailsLabel}
                 </OpsPressable>
               ) : <span />}
             </div>
@@ -771,6 +837,7 @@ export const ProductItemCard = ({
               <div className="ops-line-item__details-content">
                 <div className="product-item-card__expanded">
                   <ProductSubDetailsComponent
+                    labels={productDetailsLabels}
                     data={{
                       productInformation,
                       specifications,

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
-import { StorefrontCard } from "../Content/StorefrontCard";
+import { StorefrontSurface } from "../Content/StorefrontSurface";
 import type { Metrics } from "../../types/metrics";
 
 export type StorefrontOrderSummaryProps = {
   /** Retained for compatibility with existing storefront page callers. */
-  metrics: Metrics;
+  metrics?: Metrics;
+  labels: StorefrontOrderSummaryLabels;
   products: ReactNode;
   discounts: ReactNode;
   packaging: ReactNode;
@@ -18,6 +19,18 @@ export type StorefrontOrderSummaryProps = {
   additionalContent?: ReactNode;
   footerContent?: ReactNode;
   style?: StyleProp<ViewStyle>;
+};
+
+export type StorefrontOrderSummaryLabels = {
+  eyebrow: string;
+  title: string;
+  products: string;
+  discounts: string;
+  packaging: string;
+  shipping: string;
+  insurance: string;
+  salesTax: string;
+  total: string;
 };
 
 type SummaryValueKey =
@@ -33,6 +46,7 @@ const isTextValue = (value: ReactNode): value is string | number =>
 
 /** Compact storefront checkout summary. */
 export const StorefrontOrderSummary = ({
+  labels,
   products,
   discounts,
   packaging,
@@ -65,16 +79,16 @@ export const StorefrontOrderSummary = ({
     label: string;
     value: ReactNode;
   }> = [
-    { key: "products", label: "🛍️ Products", value: products },
-    { key: "discounts", label: "🏷️ Discounts", value: discounts },
-    { key: "packaging", label: "📦 Packaging", value: packaging },
-    { key: "shipping", label: "🚚 Shipping", value: shipping },
-    { key: "insurance", label: "🛡️ Insurance", value: insurance },
-    { key: "salesTax", label: "🧾 Sales tax", value: salesTax },
+    { key: "products", label: labels.products, value: products },
+    { key: "discounts", label: labels.discounts, value: discounts },
+    { key: "packaging", label: labels.packaging, value: packaging },
+    { key: "shipping", label: labels.shipping, value: shipping },
+    { key: "insurance", label: labels.insurance, value: insurance },
+    { key: "salesTax", label: labels.salesTax, value: salesTax },
   ];
 
   return (
-    <StorefrontCard
+    <StorefrontSurface
       className="ops-storefront-order-summary !overflow-visible !rounded-[1.75rem] !border !border-slate-200/80 !bg-white !shadow-sm dark:!border-slate-700 dark:!bg-slate-900"
       style={style}
     >
@@ -86,10 +100,10 @@ export const StorefrontOrderSummary = ({
             </View>
             <View className="min-w-0">
               <Text className="ops-storefront-order-summary__eyebrow text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-                Your order
+                {labels.eyebrow}
               </Text>
               <Text className="ops-storefront-order-summary__title mt-1 text-lg font-bold tracking-tight text-slate-950 dark:text-white">
-                Order summary
+                {labels.title}
               </Text>
             </View>
           </View>
@@ -117,7 +131,7 @@ export const StorefrontOrderSummary = ({
         {additionalContent}
 
         <View className="ops-storefront-order-summary__total flex-row items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-slate-800/70">
-          <Text className="ops-storefront-order-summary__total-label text-base font-bold text-slate-950 dark:text-white">💳 Order total</Text>
+          <Text className="ops-storefront-order-summary__total-label text-base font-bold text-slate-950 dark:text-white">{labels.total}</Text>
           <View className="ops-storefront-order-summary__total-value min-w-0 items-end">
             {isTextValue(total) ? (
               <Text className="ops-storefront-order-summary__total-amount text-xl font-bold tracking-tight text-storefront-accent">
@@ -131,6 +145,6 @@ export const StorefrontOrderSummary = ({
 
         {footerContent ? <View className="ops-storefront-order-summary__footer pt-1">{footerContent}</View> : null}
       </View>
-    </StorefrontCard>
+    </StorefrontSurface>
   );
 };

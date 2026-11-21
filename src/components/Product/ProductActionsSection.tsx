@@ -4,7 +4,7 @@ import { PolyFormActionButton, PolyFormActionRow } from "../Content/PolyFormCard
 export interface ProductActionsSectionProps {
   disabled?: boolean;
   onAddProduct: () => void;
-  label?: string;
+  label: string;
   testId?: string;
 }
 
@@ -12,7 +12,7 @@ export interface ProductActionsSectionProps {
 export const ProductActionsSection = ({
   disabled = false,
   onAddProduct,
-  label = "Add product",
+  label,
   testId = "purchase-order-add-product",
 }: Readonly<ProductActionsSectionProps>): JSX.Element => (
   <PolyFormActionRow>

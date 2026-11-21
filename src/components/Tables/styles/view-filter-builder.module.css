@@ -1,0 +1,128 @@
+.builder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.builderHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #cffafe;
+}
+
+.builderTitle {
+  color: #0e7490;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.builderDescription,
+.emptyState {
+  color: #64748b;
+  font-size: 0.75rem !important;
+  line-height: 1.625 !important;
+}
+
+.addConditionButton {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  color: #0e7490 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+.addConditionButton:hover {
+  background: #ecfeff !important;
+  color: #083344 !important;
+}
+
+.matchRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #475569;
+  font-size: 0.8rem;
+}
+
+.matchRow :global(.MuiToggleButton-root) {
+  padding: 4px 9px;
+  font-size: 0.75rem;
+  text-transform: none;
+}
+
+.conditionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.conditionDivider {
+  border-color: #e2e8f0 !important;
+}
+
+.conditionRow {
+  display: grid;
+  grid-template-columns: minmax(250px, 2fr) minmax(100px, 1fr) minmax(60px, 0.6fr) 34px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.valueField {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.noValue {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.removeConditionButton {
+  color: #c62828 !important;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: rgb(248 250 252 / 0.7);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .builderHeader {
+    flex-direction: column;
+  }
+
+  .conditionRow {
+    grid-template-columns: minmax(0, 1fr) 34px;
+  }
+
+  .conditionRow > :nth-child(1),
+  .conditionRow > :nth-child(2),
+  .valueField {
+    grid-column: 1;
+  }
+
+  .removeConditionButton {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}

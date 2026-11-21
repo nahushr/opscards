@@ -14,6 +14,7 @@ export type GridResourceKind = "products" | "shipments" | "financials" | "paymen
 export interface GridResourceChipData {
   key: string;
   label: string;
+  ariaLabel: string;
   kind?: GridResourceKind;
   count?: number;
   color?: string;
@@ -45,11 +46,13 @@ const defaultResourceAppearance: Record<GridResourceKind, { icon: ReactNode; col
 export function GridResourceChipsCell({
   resources,
   chipsPerRow = 3,
-  emptyText = "—",
+  emptyText,
   className,
   testId = "grid-resource-chips-cell",
 }: Readonly<GridResourceChipsCellProps>): JSX.Element {
-  if (!resources.length) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
+  if (!resources.length) return emptyText
+    ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+    : <span className={className} data-test-id={testId} />;
   const columns = Math.max(1, Math.min(6, Math.floor(chipsPerRow) || 1));
 
   return (
@@ -74,7 +77,7 @@ export function GridResourceChipsCell({
             variant={resource.variant ?? "soft"}
             leadingIcon={resource.icon ?? appearance?.icon}
             title={resource.title ?? resource.label}
-            aria-label={resource.count === undefined ? resource.label : `${resource.label}: ${resource.count}`}
+            aria-label={resource.ariaLabel}
             disabled={resource.disabled}
             onClick={resource.onClick ? (event) => { event.stopPropagation(); resource.onClick?.(); } : undefined}
             className={styles.gridResourceChip}

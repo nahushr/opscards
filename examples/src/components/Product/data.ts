@@ -1,4 +1,26 @@
-import type { ProductCardData, ProductCardVariantData, ProductGalleryVariantSource } from "@simplishelf/opscards";
+import type {
+  ProductAllocationQueueItem,
+  ProductAllocationQueueLabels,
+  ProductCardData,
+  ProductCardVariantData,
+  ProductCardLabels,
+  ProductGalleryVariantSource,
+  ProductImageGalleryLabels,
+  InventoryLocationCardData,
+  InventoryLocationCardLabels,
+  InventoryLocationCardProps,
+  FulfillmentCenterDetailsCardLabels,
+  ProductPackageAllocationBox,
+  ProductPackageAllocationLabels,
+  ProductSubDetailsComponentLabels,
+  ProductStockLocationListLabels,
+  ProductPickerProduct,
+  ProductPickerCardLabels,
+  ProductItemCardLabels,
+  GridProductItemCellLabels,
+  ProductVariantGridDetailsProps,
+  StorefrontFavouriteProductCardLabels,
+} from "@simplishelf/opscards";
 
 const apparelColorOptions = [
   { label: "Black", color: "#17191b" },
@@ -193,6 +215,44 @@ export const sampleProductCards: ProductCardData[] = [
   },
 ];
 
+export const sampleProductCardLabels: ProductCardLabels = {
+  carouselRoleDescription: "carousel",
+  addToFavoritesTemplate: "Add {productTitle} to favorites",
+  removeFromFavoritesTemplate: "Remove {productTitle} from favorites",
+  selectedVariantLabel: "Selected variant",
+  variantLabel: "Variant",
+  optionTemplate: "Option {index}",
+  currencyRegionTemplate: "{countryCode} currency region",
+  discountTemplate: "{percent}% off",
+  colorLabel: "Color",
+  chooseColorTemplate: "Choose {productTitle} color",
+  selectColorTemplate: "Select {color} color for {productTitle}",
+  colorUnavailableTemplate: "{color} color (Out of stock for this selection)",
+  selectionUnavailableTemplate: "{value} (Out of stock for this selection)",
+  unavailableTemplate: "Unavailable: {value}",
+  sizeLabel: "Size",
+  chooseSizeTemplate: "Choose {productTitle} size",
+  selectSizeTemplate: "Select {productTitle} size {size}",
+  packageQuantityLabel: "Package Quantity",
+  choosePackageTemplate: "Choose {productTitle} {packageLabel}",
+  selectPackageTemplate: "Select {package} for {productTitle}",
+  chooseVariantTemplate: "Choose {productTitle} variant",
+  removeFromCartTemplate: "Remove {productTitle} from cart",
+  removeLabel: "Remove",
+  viewProductTemplate: "View {productTitle}",
+  discountAriaTemplate: "Discount: {discount}",
+  productSpecificationsLabel: "Product specifications",
+  specificationValueTemplate: "{label}: {value}",
+  skuLabel: "SKU",
+  quantityLabel: "Qty",
+  decreaseQuantityTemplate: "Decrease {productTitle} quantity",
+  increaseQuantityTemplate: "Increase {productTitle} quantity",
+  productQuantityTemplate: "{productTitle} quantity",
+  addToCartTemplate: "Add {productTitle}{variantLabel} to cart",
+  addActionLabel: "Add to cart",
+  unavailableLabel: "Out of stock",
+};
+
 export const sampleLineItem = {
   productId: 101,
   productVariantId: 201,
@@ -252,6 +312,112 @@ export const sampleLineItem = {
     breadth: 30,
     height: 7,
   },
+};
+
+export const sampleProductImageGalleryLabels: ProductImageGalleryLabels = {
+  galleryTitle: "Product photos",
+  variantInspectorTitle: "Product variant inspector",
+  variantInspectorSubtitleTemplate: "Variant and package photo inspector · {count} combinations",
+  emptyVariantsMessage: "No variants are available.",
+  unprovidedAttributeLabel: "Not specified",
+  singleUnitPackageLabel: "Single unit",
+  packageQuantityTemplate: "{quantity}-Pack",
+  colorSelectorLabel: "Color",
+  sizeSelectorLabel: "Size",
+  packagingSelectorLabel: "Packaging",
+  selectPlaceholder: "Select an option",
+  noSearchResultsTemplate: "No matches for ‘{query}’",
+  optionCountTemplate: "{count} options",
+  availableLabel: "Available",
+  noMatchLabel: "No match",
+  packageUnitBadgeTemplate: "{count} units",
+  packageSearchTemplate: "Search {count} package types…",
+  colorSearchTemplate: "Search {count} colors…",
+  sizeSearchTemplate: "Search {count} sizes…",
+  skuSearchPlaceholder: "Jump to SKU or UPC…",
+  clearSkuSearchAriaLabel: "Clear SKU search",
+  noPhotographyTemplate: "No photos provided for variant {variantLabel}.",
+  productFallbackLabel: "Product",
+  modalTabsAriaLabel: "Product image variants",
+  photoTemplate: "Photo {index}",
+  fallbackTabLabel: "Default",
+  fallbackTabInitial: "D",
+  closeModalLabel: "Close image modal",
+  productFallbackInitial: "P",
+  noImagesMessage: "No variant images provided",
+  imageUnavailableTemplate: "{productLabel} image unavailable",
+  productImagesAriaTemplate: "{productLabel} product images",
+  openGalleryAriaTemplate: "Open {productLabel} image gallery",
+  closeGalleryAriaTemplate: "Close {productLabel} image gallery",
+  previousImageAriaLabel: "Previous product image",
+  nextImageAriaLabel: "Next product image",
+  thumbnailsAriaLabel: "Product image thumbnails",
+  chooseImageAriaLabel: "Choose product image",
+  showImageAriaTemplate: "Show {imageLabel} image",
+  imageAltTemplate: "{productLabel} {imageLabel}",
+  imageCountTemplate: "Image {current} of {total}",
+  imageCollectionCountTemplate: "{count} images",
+  openGalleryLabel: "Open gallery",
+  openImageAriaTemplate: "Open {imageLabel} image in gallery",
+  viewFullGalleryLabel: "View full gallery",
+  additionalImageTemplate: "Additional {index}",
+  imageTypeLabels: {
+    main: "Main", top: "Top", bottom: "Bottom", front: "Front", back: "Back",
+    right: "Right", left: "Left", details: "Details", defect: "Defect",
+    additional1: "Additional 1", additional2: "Additional 2", additional3: "Additional 3",
+  },
+  keyboardNavigationHint: "Use ← → to browse",
+  variantGalleryTitleTemplate: "Photos for {variantLabel}",
+  variantPhotoPickerLabel: "Photos by variant",
+};
+
+export const sampleProductItemCardLabels: ProductItemCardLabels = {
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  rootAriaLabelTemplate: "{productTitle}, quantity {quantity}",
+  fallbackProductTitleTemplate: "Product #{productId}",
+  pickupLocationIndexTemplate: "Pickup location {index}",
+  pickupLocationIdTemplate: "Pickup location {id}",
+  variantFallbackTemplate: "Variant {variantId}",
+  dimensionUnit: "cm",
+  dimensionsTemplate: "{length} × {breadth} × {height} {unit}",
+  weightUnit: "kg",
+  weightTemplate: "{value} {unit}",
+  booleanTrueLabel: "Yes",
+  booleanFalseLabel: "No",
+  productInformationLabels: {
+    variantId: "Variant ID", variant: "Variant", sku: "SKU", catalogPrice: "Catalog price",
+    variantDiscount: "Variant discount", certificate: "Certificate", hsCode: "HS code",
+    country: "Country", condition: "Condition", dateOfManufacture: "Date of manufacture",
+    expiryDate: "Expiry date", availableFrom: "Available from", availableQuantity: "Available quantity",
+  },
+  specificationLabels: {
+    dimensions: "Dimensions", weight: "Weight", colorValue: "Color value", modelAndUpc: "Model / UPC",
+    modified: "Modified", alcohol: "Alcohol", hazardousMaterial: "Hazardous material",
+  },
+  availabilityLabels: { unavailable: "Stock unavailable", inStock: "In stock", outOfStock: "Out of stock" },
+  removeItemLabel: "Remove",
+  removeItemAriaLabel: "Remove item",
+  quantityLabel: "Quantity",
+  quantityAriaLabelTemplate: "{productTitle} quantity",
+  decreaseQuantityAriaLabelTemplate: "Decrease {productTitle} quantity",
+  increaseQuantityAriaLabelTemplate: "Increase {productTitle} quantity",
+  pricePerUnitLabel: "Price per unit",
+  unitPriceAriaLabelTemplate: "Unit price for {productTitle}",
+  wasPriceTemplate: "Was {price}",
+  discountTemplate: "{value} off",
+  discountPercentTemplate: "{value}% off",
+  discountAriaLabelTemplate: "Discount: {discount}",
+  noDiscountLabel: "No discount applied per unit",
+  discountAppliedTemplate: "Discount applied: {amount} / unit",
+  itemTotalLabel: "Item total",
+  subtotalLabel: "Subtotal",
+  taxLabel: "Tax",
+  taxRateLabelTemplate: "Tax ({rate}%)",
+  taxPendingLabel: "Calculating…",
+  totalDiscountLabel: "Total discount",
+  totalLabel: "Total",
+  showProductDetailsLabel: "Product details",
+  hideProductDetailsLabel: "Hide details",
 };
 
 export const sampleStorefrontProduct = {
@@ -346,12 +512,23 @@ export const sampleStorefrontProduct = {
 };
 
 export const sampleGridPackageDetails = {
+  imageGalleryLabels: sampleProductImageGalleryLabels,
   title: "Heavy-Duty Insulated Shipper",
+  fallbackTitle: "Package",
+  fallbackLabel: "P",
   type: "Fragile",
   typeColor: "#e11d48",
   typeVariant: "solid" as const,
+  dimensionLabel: "Dimensions",
+  dimensionUnit: "cm",
+  labels: {
+    price: "Package price",
+    totalWeight: "Total weight",
+    capacity: "Product capacity",
+  },
   price: 24.95,
   currency: "USD",
+  locale: "en-US",
   weight: 18.5,
   weightUnit: "kg",
   capacity: 24,
@@ -406,7 +583,61 @@ export const sampleGridProductDetails = {
   images: sampleGridProductVariants[0].images,
 };
 
-export const sampleInventoryHub = {
+export const sampleGridProductItemLabels: GridProductItemCellLabels = {
+  emptyValue: "—",
+  defaultCurrency: "USD",
+  dateLocale: "en-US",
+  variantTemplate: "Variant {index}",
+  skuTemplate: "SKU: {sku}",
+  skuLabel: "SKU",
+  upcLabel: "UPC",
+  dimensionsTemplate: "{length} × {breadth} × {height} {unit}",
+  dimensionsUnit: "cm",
+  weightTemplate: "{weight} {unit}",
+  weightUnit: "kg",
+  hsCodeLabel: "HS code",
+  hazardousLabel: "Hazardous",
+  alcoholLabel: "Alcohol",
+  modifiedLabel: "Modified",
+  standardConditionLabel: "Standard",
+  pricingTitle: "Pricing",
+  discountPercentTemplate: "{percent}% off",
+  discountAmountTemplate: "{amount} off",
+  availabilityTitle: "Availability",
+  availableLabel: "Available:",
+  expiryLabel: "Expiry:",
+  stockTitle: "Stock",
+  notStockedPlaceholder: "Not stocked",
+  unitSingular: "unit",
+  unitPlural: "units",
+  quantityTemplate: "{quantity} {unit}",
+  locationNameTemplate: "Location {locationId}",
+  imageFallbackInitial: "V",
+  conditionLabels: {
+    NEW: "New",
+    NEW_WITH_TAGS: "New with tags",
+    LIKE_NEW: "Like new",
+    USED_WITH_DEFECTS: "Used with defects",
+  },
+};
+
+export const sampleGridProductDetailsProps = {
+  data: sampleGridProductDetails,
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  labels: {
+    productFallbackTitle: "Product",
+    productFallbackInitial: "P",
+    skuTemplate: "SKU: {sku}",
+    priceAriaLabel: "Product price",
+    discountAriaLabelTemplate: "Discount: {discountLabel}",
+  },
+  price: "$189.00",
+  compareAtPrice: "$236.25",
+  discountLabel: "20% off",
+  availabilityLabel: "In stock",
+};
+
+export const sampleInventoryHub: InventoryLocationCardData = {
   id: "loc-toronto-west",
   name: "Toronto West Logistics Hub",
   address: "88 Sterling Road, Building B",
@@ -414,6 +645,7 @@ export const sampleInventoryHub = {
   country: "Canada",
   onHand: 412,
   reorderPoint: 150,
+  criticalStockLevel: 38,
   maxStockLevel: 800,
   restockDate: "2026-10-18T09:00:00-04:00",
   inventoryValue: 58940.0,
@@ -427,6 +659,7 @@ export const sampleInventoryHub = {
   // Packaging units on-hand & packaging inventory value
   packageOnHand: 185,
   packageReorderPoint: 80,
+  packageCriticalStockLevel: 20,
   packageMaxStockLevel: 300,
   packageInventoryValue: 4320.0,
 
@@ -438,6 +671,127 @@ export const sampleInventoryHub = {
   ordersPendingPickup: 24,
   ordersInTransit: 68,
   returnsInTransit: 12,
+};
+
+export const sampleInventoryLocationCardLabels: InventoryLocationCardLabels = {
+  rootAriaLabelTemplate: "{name} inventory{interactiveHint}",
+  interactiveHint: ". Press Enter to open.",
+  criticalStock: "Critical stock",
+  reorderSoon: "Reorder soon",
+  healthyStock: "Healthy stock",
+  missingValue: "—",
+  uniqueProductsTitleTemplate: "{count} unique product lines stocked",
+  uniquePackagesTitleTemplate: "{count} unique packaging types held",
+  uniqueProductLabelTemplate: "unique {label}",
+  uniquePackageLabelTemplate: "unique {label}",
+  uniqueProductSingular: "product",
+  uniqueProductsPlural: "products",
+  uniquePackageSingular: "package",
+  uniquePackagesPlural: "packages",
+  productsOnHand: "Products on hand",
+  productsInStock: "products in stock",
+  productStockValue: "Product stock value",
+  packagesOnHand: "Packages on hand",
+  packagesInStock: "packages in stock",
+  packageStockValue: "Package stock value",
+  storageCapacity: "Storage capacity",
+  maximumSuffix: "max",
+  capacityValueTemplate: "{percent}% ({current} / {maximum} {maximumSuffix})",
+  productCapacityAriaLabelTemplate: "{percent} percent of product stock capacity",
+  packageCapacityAriaLabelTemplate: "{percent} percent of packaging stock capacity",
+  reorderThreshold: "Reorder",
+  maximumThreshold: "Max",
+  productUnitSingular: "product",
+  productUnitPlural: "products",
+  packageUnitSingular: "package",
+  packageUnitPlural: "packages",
+  thresholdTitleTemplate: "{label}: {value}",
+  lastRestockedTitleTemplate: "Last restocked: {date}",
+  restockedTemplate: "Restocked {date}",
+  ordersAndLogistics: "Orders & Logistics",
+  pendingPickup: "Pending pickup",
+  pendingPickupTitleTemplate: "{count} orders packed and pending carrier pickup",
+  inTransit: "In transit",
+  inTransitTitleTemplate: "{count} outbound orders in transit to customers",
+  returnsInTransit: "Returns in transit",
+  returnsInTransitTitleTemplate: "{count} customer returns in transit back to this location",
+};
+
+export const sampleInventoryLocationCardProps: InventoryLocationCardProps = {
+  data: sampleInventoryHub,
+  labels: sampleInventoryLocationCardLabels,
+};
+
+export const sampleFulfillmentCenterDetailsCardLabels: FulfillmentCenterDetailsCardLabels = {
+  rootAriaLabelTemplate: "Fulfillment center details for {name}",
+  locationFallbackTemplate: "Pickup location {locationId}",
+  fallbackInitials: "FC",
+  fallbackContactName: "Receiving desk",
+  fallbackRole: "On-site Contact",
+  fallbackTag: "Fulfillment Hub",
+  distanceTemplate: "{distance} {unit} away",
+  approximateDistanceTemplate: "Approx. {distance} {unit} away",
+  distanceUnit: "mi",
+  defaultPhoneCountry: "US",
+  emailTitleTemplate: "Email {email}",
+  phoneTitleTemplate: "Call {phone}",
+  countryFallbackLabel: "Country",
+};
+
+export const sampleProductPickerCardLabels: ProductPickerCardLabels = {
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  variantImageLabels: {
+    main: "Main", top: "Top", bottom: "Bottom", front: "Front", back: "Back",
+    right: "Right", left: "Left", details: "Details", defect: "Defect",
+    additional1: "Additional 1", additional2: "Additional 2", additional3: "Additional 3",
+  },
+  variantLabelTemplate: "Variant {variantId}",
+  outOfStock: "Out of stock",
+  onlyCountLeftTemplate: "Only {count} left",
+  inStock: "In stock",
+  stockUnavailable: "Stock unavailable",
+  availableTemplate: "{count} available",
+  sku: "SKU",
+  model: "Model",
+  availability: "Availability",
+  productImageFallback: "Product image",
+  percentOffTemplate: "{percent}% off",
+  amountOffTemplate: "{amount} off",
+  sizing: "Sizing",
+  variantSelectorAriaTemplate: "{title} size and variant",
+  quantityAndPricing: "Quantity and pricing",
+  quantity: "Quantity",
+  decreaseQuantity: "Decrease quantity",
+  increaseQuantity: "Increase quantity",
+  pricePerUnit: "Price / unit",
+  lineTotal: "Line total",
+  productQuantityAriaTemplate: "{title} quantity",
+  productPriceAriaTemplate: "{title} price per unit",
+  addedToOrder: "Added to order",
+  addToOrder: "Add to order",
+};
+
+export const sampleProductPickerProduct: ProductPickerProduct = {
+  productId: 101,
+  title: "Thermal Shell Heavyweight Parka",
+  sku: "ARC-TS-089",
+  brand: "Arcteryx Pro",
+  condition: "NEW",
+  price: 245,
+  discount: 20,
+  isDiscountPercent: true,
+  currency: "USD",
+  currencyCountryCode: "US",
+  locale: "en-US",
+  images: [
+    { url: "/products/quilted-jacket.jpg", label: "Jacket detail" },
+    { url: "/products/outerwear-rack.jpg", label: "Outerwear selection" },
+  ],
+  variants: [
+    { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", sku: "ARC-089-S-BLK", availableQuantity: 14, price: 245, discount: 20, isDiscountPercent: true },
+    { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#65745b", sku: "ARC-089-M-OLV", availableQuantity: 8, price: 245, discount: 20, isDiscountPercent: true },
+    { productVariantId: 203, sizeLabel: "Large", colorLabel: "Navy", color: "#28384d", sku: "ARC-089-L-NVY", availableQuantity: 11, price: 259.5, discount: 20, isDiscountPercent: true, images: { main: "/products/outerwear-rack.jpg" } },
+  ],
 };
 
 export const samplePackage = {
@@ -477,6 +831,22 @@ export const samplePackage = {
     { id: "loc-denver", name: "Denver Fulfillment Hub", packageQuantity: 40 },
   ],
 };
+
+export const samplePackageCardLabels = {
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  rootAriaLabelTemplate: "{name} package specification{instruction}",
+  clickableInstruction: ". Press Enter to open.",
+  packageNameTemplate: "Package #{packageId}",
+  packageIdTemplate: "ID {packageId}",
+  packageTypeAndIdTemplate: "{packageType} · ID {packageId}",
+  priceUnitLabel: "per pack",
+  quantityLabel: "Pack qty",
+  unitsLabel: "units",
+  weightLabel: "Weight",
+  capacityLabel: "Capacity",
+  locationInventoryLabel: "LOCATION & INVENTORY",
+  stockLocationsInventoryLabel: "STOCK LOCATIONS & INVENTORY",
+} as const;
 
 export const sampleGalleryImages = [
   { src: "/products/quilted-jacket.jpg", alt: "Thermal shell parka front view" },
@@ -536,6 +906,316 @@ export const sampleGalleryImageVariants: ProductGalleryVariantSource[] = [
     ],
   },
 ];
+
+type ProductAllocationQueueSeed = {
+  id: string;
+  title: string;
+  brand: string;
+  sku: string;
+  sizeLabel: string;
+  colorLabel: string;
+  color: string;
+  image: string;
+  quantity: number;
+  placedQuantity: number;
+  packageCount: number;
+};
+
+const productAllocationQueueSeeds: ProductAllocationQueueSeed[] = [
+  { id: "alloc-101", title: "Thermal Shell Heavyweight Parka", brand: "ARC'TERYX", sku: "ARC-TS-089-XL-BLK", sizeLabel: "XL", colorLabel: "Midnight Black", color: "#17191b", image: "/products/quilted-jacket.jpg", quantity: 2, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-102", title: "Insulated Alpine Gloves", brand: "ARC'TERYX", sku: "ARC-IG-032-L-BLK", sizeLabel: "Large", colorLabel: "Black", color: "#17191b", image: "/products/outerwear-rack.jpg", quantity: 3, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-103", title: "All-Weather Technical Pack", brand: "ARC'TERYX", sku: "ARC-BP-550-OLV-3", sizeLabel: "35L", colorLabel: "Forest Green", color: "#365846", image: "/products/packing-kit.svg", quantity: 4, placedQuantity: 4, packageCount: 2 },
+  { id: "alloc-104", title: "Summit Series Hardshell Jacket", brand: "THE NORTH FACE", sku: "NF-SS-421-M-BLK", sizeLabel: "Medium", colorLabel: "Black", color: "#17191b", image: "/products/outerwear-rack.jpg", quantity: 5, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-105", title: "Merino Wool Thermal Base Layer", brand: "SMARTWOOL", sku: "SW-MW-104-L-GRY", sizeLabel: "Large", colorLabel: "Heather Grey", color: "#85847d", image: "/products/quilted-jacket.jpg", quantity: 6, placedQuantity: 2, packageCount: 1 },
+  { id: "alloc-106", title: "Expedition 800-Fill Down Vest", brand: "PATAGONIA", sku: "PAT-DV-340-M-ORG", sizeLabel: "Medium", colorLabel: "Rust Orange", color: "#b45309", image: "/products/quilted-jacket.jpg", quantity: 7, placedQuantity: 7, packageCount: 3 },
+  { id: "alloc-107", title: "Glacier Waterproof Alpine Pants", brand: "ARC'TERYX", sku: "ARC-GW-330-34-BLK", sizeLabel: "34W", colorLabel: "Black", color: "#17191b", image: "/products/outerwear-rack.jpg", quantity: 8, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-108", title: "Trailhead Mid Waterproof Boots", brand: "SALOMON", sku: "SAL-TH-208-10-EAR", sizeLabel: "US 10.5", colorLabel: "Dark Earth", color: "#66513e", image: "/products/outerwear-rack.jpg", quantity: 2, placedQuantity: 2, packageCount: 1 },
+  { id: "alloc-109", title: "High-Altitude Climbing Helmet", brand: "BLACK DIAMOND", sku: "BD-HA-110-OS-WHT", sizeLabel: "One Size", colorLabel: "Matte White", color: "#f2f1eb", image: "/products/packing-kit.svg", quantity: 3, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-110", title: "Modular 70L Expedition Duffel", brand: "OSPREY", sku: "OSP-MD-700-70L-GRY", sizeLabel: "70L", colorLabel: "Storm Grey", color: "#64748b", image: "/products/packing-kit.svg", quantity: 4, placedQuantity: 4, packageCount: 1 },
+  { id: "alloc-111", title: "Windproof Alpine Running Anorak", brand: "ARC'TERYX", sku: "ARC-WA-071-S-YLW", sizeLabel: "Small", colorLabel: "Solar Yellow", color: "#eab308", image: "/products/field-jacket.svg", quantity: 5, placedQuantity: 1, packageCount: 1 },
+  { id: "alloc-112", title: "Thermal Polar Fleece Pullover", brand: "PATAGONIA", sku: "PAT-TP-603-XL-FOR", sizeLabel: "XL", colorLabel: "Deep Forest", color: "#1f5d42", image: "/products/quilted-jacket.jpg", quantity: 6, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-113", title: "Alpine Trekking Poles", brand: "BLACK DIAMOND", sku: "BD-AT-230-PAIR", sizeLabel: "Pair", colorLabel: "Slate", color: "#64748b", image: "/products/packing-kit.svg", quantity: 3, placedQuantity: 3, packageCount: 2 },
+  { id: "alloc-114", title: "Summit Insulated Bottle", brand: "HYDRO FLASK", sku: "HF-SI-032-32OZ", sizeLabel: "32 oz", colorLabel: "Cobalt", color: "#2457c5", image: "/products/packing-kit.svg", quantity: 5, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-115", title: "Stormproof Shell Mitts", brand: "OUTDOOR RESEARCH", sku: "OR-SS-150-M-BLK", sizeLabel: "Medium", colorLabel: "Black", color: "#17191b", image: "/products/outerwear-rack.jpg", quantity: 7, placedQuantity: 7, packageCount: 2 },
+  { id: "alloc-116", title: "Trail Running Hydration Vest", brand: "SALOMON", sku: "SAL-TR-310-M-RED", sizeLabel: "Medium", colorLabel: "Red Clay", color: "#b44b42", image: "/products/packing-kit.svg", quantity: 8, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-117", title: "Lightweight Hiking Socks", brand: "SMARTWOOL", sku: "SW-LH-044-L-SGE", sizeLabel: "Large", colorLabel: "Sage", color: "#9aa98d", image: "/products/quilted-jacket.jpg", quantity: 2, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-118", title: "Alpine Expedition Tent 2P", brand: "MSR", sku: "MSR-AE-220-2P-RED", sizeLabel: "2 Person", colorLabel: "Red", color: "#c2413a", image: "/products/field-jacket.svg", quantity: 4, placedQuantity: 2, packageCount: 1 },
+  { id: "alloc-119", title: "Climbing Harness", brand: "PETZL", sku: "PTZ-CH-180-M-BLU", sizeLabel: "Medium", colorLabel: "Blue", color: "#2563a6", image: "/products/packing-kit.svg", quantity: 3, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-120", title: "Compact First Aid Kit", brand: "ADVENTURE MEDICAL", sku: "AMK-CF-020-STD", sizeLabel: "Standard", colorLabel: "Red", color: "#c2413a", image: "/products/packing-kit.svg", quantity: 6, placedQuantity: 6, packageCount: 3 },
+  { id: "alloc-121", title: "Stormline Rain Shell", brand: "MARMOT", sku: "MAR-SR-441-L-BLU", sizeLabel: "Large", colorLabel: "Deep Blue", color: "#245b83", image: "/products/field-jacket.svg", quantity: 4, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-122", title: "Merino Trail Beanie", brand: "ICEBREAKER", sku: "ICE-MB-090-OS-GRY", sizeLabel: "One Size", colorLabel: "Granite", color: "#73777a", image: "/products/quilted-jacket.jpg", quantity: 5, placedQuantity: 2, packageCount: 1 },
+  { id: "alloc-123", title: "Carbon Trekking Pole Set", brand: "LEKI", sku: "LEK-CT-260-PAIR-BLK", sizeLabel: "Pair", colorLabel: "Black", color: "#17191b", image: "/products/packing-kit.svg", quantity: 3, placedQuantity: 0, packageCount: 0 },
+  { id: "alloc-124", title: "Alpine Insulated Sleeping Pad", brand: "THERM-A-REST", sku: "TAR-AI-720-LNG-ORG", sizeLabel: "Long", colorLabel: "Burnt Orange", color: "#c4622d", image: "/products/field-jacket.svg", quantity: 2, placedQuantity: 1, packageCount: 1 },
+];
+
+export const sampleProductAllocationQueue: ProductAllocationQueueItem[] = productAllocationQueueSeeds.map(item => ({
+  id: item.id,
+  product: {
+    productId: Number(item.id.replace("alloc-", "")),
+    title: item.title,
+    brand: item.brand,
+    sku: item.sku,
+    sizeLabel: item.sizeLabel,
+    colorLabel: item.colorLabel,
+    color: item.color,
+    images: [{ url: item.image, label: item.title }],
+  },
+  quantity: item.quantity,
+  placedQuantity: item.placedQuantity,
+  packageCount: item.packageCount,
+}));
+
+export const sampleProductAllocationQueueLabels: ProductAllocationQueueLabels = {
+  queueAriaLabel: "Product allocation queue",
+  title: "Products",
+  searchPlaceholder: "Search by product or SKU",
+  searchAriaLabel: "Search by product or SKU",
+  loadingAriaLabel: "Loading products",
+  loadingText: "Loading products…",
+  updatingResults: "Updating results…",
+  noServerResults: "No products returned.",
+  noSearchMatches: "No products match your search.",
+  noProducts: "No products to allocate.",
+  placedStatus: "Placed",
+  partialStatus: "Partial",
+  needsReviewStatus: "Needs review",
+  packageSingular: "package",
+  packagePlural: "packages",
+  singlePackageTemplate: " · {count} {package}",
+  multiplePackagesTemplate: " across {count} {package}",
+  placementTemplate: "{placed} / {quantity} placed{packageSummary} · {status}",
+  resultsTemplate: "{count} results",
+  matchingTemplate: "{count} matching of {total} products",
+  productsTemplate: "{count} products",
+};
+
+const packageNames = [
+  "Reinforced apparel carton",
+  "Insulated shipping carton",
+  "Corrugated fulfillment box",
+  "Heavy-duty parcel carton",
+  "Weather-resistant shipper",
+];
+
+const packageLocations = [
+  "South Bend Depot",
+  "Chicago Fulfillment Hub",
+  "Austin Distribution Center",
+  "Toronto North Warehouse",
+  "Denver Fulfillment Hub",
+];
+
+const packageDimensions = [
+  "50 × 40 × 32 cm",
+  "60 × 40 × 35 cm",
+  "48 × 36 × 30 cm",
+  "55 × 42 × 34 cm",
+  "52 × 38 × 28 cm",
+];
+
+/** Ten allocated boxes, each with a long 24-line contents list to demonstrate independent scrolling. */
+export const sampleProductPackageAllocations: ProductPackageAllocationBox[] = Array.from({ length: 10 }, (_, boxIndex) => {
+  const products = Array.from({ length: 24 }, (_, productIndex) => {
+    const item = sampleProductAllocationQueue[(productIndex + boxIndex * 3) % sampleProductAllocationQueue.length];
+    const variantLabel = [item.product.sizeLabel, item.product.colorLabel].filter(Boolean).join(" · ");
+    return {
+      id: `box-${boxIndex + 1}-${item.id}-${productIndex + 1}`,
+      title: item.product.title,
+      quantity: 1 + ((boxIndex + productIndex * 3) % 4),
+      variantLabel,
+      sku: item.product.sku,
+      imageUrl: item.product.images?.[0]?.url,
+      imageAlt: item.product.images?.[0]?.label,
+    };
+  });
+
+  return {
+    id: `sample-box-${boxIndex + 1}`,
+    boxNumber: boxIndex + 1,
+    packageName: packageNames[boxIndex % packageNames.length],
+    locationName: packageLocations[boxIndex % packageLocations.length],
+    dimensions: packageDimensions[boxIndex % packageDimensions.length],
+    totalWeightKgs: Number((2.62 + boxIndex * 0.38).toFixed(2)),
+    totalUnits: products.reduce((total, product) => total + product.quantity, 0),
+    products,
+  };
+});
+
+export const sampleProductPackageAllocationLabels: ProductPackageAllocationLabels = {
+  title: "Allocated packages",
+  emptyState: "No packages have been allocated yet.",
+  boxNumber: "Box {boxNumber}",
+  boxAriaLabel: "Box {boxNumber}: {packageName}",
+  productsAriaLabel: "Products in box {boxNumber}",
+  unitSingular: "unit",
+  unitPlural: "units",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productLineSingular: "product line",
+  productLinePlural: "product lines",
+  totalWeight: "Total weight: {weight} {unit}",
+  weightUnit: "kg",
+  sku: "SKU: {sku}",
+};
+
+export const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
+  title: "Inventory",
+  locationSingular: "location",
+  locationPlural: "locations",
+  productSingular: "product",
+  productPlural: "products",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productsLabel: "Products",
+  packagesLabel: "Packages",
+  unavailableProductSummary: "Product count unavailable",
+  incompletePackageSummary: "Package count incomplete",
+  unknownCount: "—",
+  emptyText: "No locations assigned",
+  summarySeparator: " · ",
+  inventoryAriaLabel: "Inventory",
+  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
+  productCountAtLocationAriaLabel: "{count} products at {location}",
+  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
+  packageCountAtLocationAriaLabel: "{count} packages at {location}",
+};
+
+const sampleVariantLocationBases = [
+  "Austin Distribution Center", "Denver Fulfillment Hub", "Toronto North Warehouse", "Seattle Regional Depot", "Chicago Lakeside Hub",
+  "Atlanta Distribution Center", "Phoenix Valley Warehouse", "Boston Harbor Depot", "Portland Returns Center", "Miami South Logistics Hub",
+];
+
+const sampleVariantSeeds = [
+  { sku: "ARC-TS-S-BLK", sizeLabel: "Small", colorLabel: "Black", color: "#17191b", price: 245, discount: 15, isDiscountPercent: true, weightKgs: 0.74, length: 40, breadth: 30, height: 7, condition: "NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-01T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/quilted-jacket.jpg", front: "/products/outerwear-rack.jpg" }, locationCount: 50, firstStock: 40 },
+  { sku: "ARC-TS-M-BLK", sizeLabel: "Medium", colorLabel: "Black", color: "#17191b", price: 245, discount: 40, isDiscountPercent: false, weightKgs: 0.78, length: 42, breadth: 32, height: 8, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-04T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/outerwear-rack.jpg", details: "/products/quilted-jacket.jpg" }, locationCount: 3, firstStock: 120 },
+  { sku: "ARC-TS-L-OLV", sizeLabel: "Large", colorLabel: "Olive", color: "#5d684f", price: 259.5, weightKgs: 0.82, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Canada", model: "ARC-TS-089", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-08T09:00:00Z", expiryDate: "2027-12-31", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 3, firstStock: 95 },
+  { sku: "ARC-TS-XS-NVY", sizeLabel: "Extra Small", colorLabel: "Navy", color: "#263b58", price: 229, discount: 10, isDiscountPercent: true, weightKgs: 0.68, length: 38, breadth: 28, height: 6, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-090", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-12T09:00:00Z", expiryDate: "2028-01-15", images: { main: "/products/quilted-jacket.jpg", front: "/products/field-jacket.svg" }, locationCount: 4, firstStock: 64 },
+  { sku: "ARC-TS-XL-CHR", sizeLabel: "Extra Large", colorLabel: "Charcoal", color: "#45484c", price: 279, discount: 25, isDiscountPercent: false, weightKgs: 0.91, length: 46, breadth: 36, height: 9, condition: "LIKE_NEW", countryOfManufacture: "Vietnam", model: "ARC-TS-091", certificate: "RDS Certified", itemAvailableFrom: "2026-11-16T09:00:00Z", expiryDate: "2028-02-01", images: { main: "/products/outerwear-rack.jpg", details: "/products/field-jacket.svg" }, locationCount: 6, firstStock: 88 },
+  { sku: "ARC-TS-XXL-RED", sizeLabel: "2X Large", colorLabel: "Red", color: "#a63d3d", price: 299, discount: 20, isDiscountPercent: true, weightKgs: 1.02, length: 48, breadth: 38, height: 10, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-092", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-11-20T09:00:00Z", expiryDate: "2028-03-01", images: { main: "/products/field-jacket.svg", front: "/products/quilted-jacket.jpg" }, locationCount: 5, firstStock: 47 },
+  { sku: "ARC-TS-S-SND", sizeLabel: "Small", colorLabel: "Sand", color: "#c8b99b", price: 235, weightKgs: 0.7, length: 40, breadth: 29, height: 7, condition: "NEW_WITH_TAGS", countryOfManufacture: "Portugal", model: "ARC-TS-093", certificate: "Global Recycled Standard", itemAvailableFrom: "2026-11-24T09:00:00Z", expiryDate: "2028-04-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/field-jacket.svg" }, locationCount: 5, firstStock: 73 },
+  { sku: "ARC-TS-M-FOR", sizeLabel: "Medium", colorLabel: "Forest Green", color: "#315842", price: 269, discount: 30, isDiscountPercent: false, weightKgs: 0.81, length: 42, breadth: 32, height: 8, condition: "NEW", countryOfManufacture: "United States", model: "ARC-TS-094", certificate: "Bluesign® Approved", itemAvailableFrom: "2026-11-28T09:00:00Z", expiryDate: "2028-05-01", images: { main: "/products/field-jacket.svg", front: "/products/outerwear-rack.jpg" }, locationCount: 7, firstStock: 112 },
+  { sku: "ARC-TS-L-BRG", sizeLabel: "Large", colorLabel: "Burgundy", color: "#71384c", price: 289, discount: 12, isDiscountPercent: true, weightKgs: 0.88, length: 44, breadth: 34, height: 8, condition: "LIKE_NEW", countryOfManufacture: "Italy", model: "ARC-TS-095", certificate: "RDS Certified", itemAvailableFrom: "2026-12-02T09:00:00Z", expiryDate: "2028-06-01", images: { main: "/products/outerwear-rack.jpg", front: "/products/quilted-jacket.jpg" }, locationCount: 4, firstStock: 59 },
+  { sku: "ARC-TS-XL-SLT", sizeLabel: "Extra Large", colorLabel: "Slate Blue", color: "#66788e", price: 315, discount: 40, isDiscountPercent: false, weightKgs: 0.96, length: 46, breadth: 36, height: 9, condition: "USED_WITH_DEFECTS", countryOfManufacture: "Canada", model: "ARC-TS-096", certificate: "OEKO-TEX® STANDARD 100", itemAvailableFrom: "2026-12-06T09:00:00Z", expiryDate: "2028-07-01", images: { main: "/products/quilted-jacket.jpg", details: "/products/outerwear-rack.jpg" }, locationCount: 8, firstStock: 101 },
+];
+
+const sampleProductVariantGridVariants = sampleVariantSeeds.map(({ locationCount, firstStock, ...variant }, index) => ({
+  ...variant,
+  productId: 101,
+  productVariantId: 201 + index,
+  upc: String(850041239810 + index),
+  packageType: ["Single Unit", "6-Pack Box", "24-Pack Master Carton"][index % 3],
+  packageQuantity: [1, 6, 24][index % 3],
+  packageUnit: ["unit", "box", "carton"][index % 3],
+  currency: "USD",
+  itemAvailableFromTimezone: "America/New_York",
+  pickupLocations: Array.from({ length: index === 0 ? 50 : locationCount }, (_, locationIndex) => ({
+    pickupLocationId: 701 + locationIndex,
+    locationName: `${sampleVariantLocationBases[(locationIndex + index) % sampleVariantLocationBases.length]} · ${String(locationIndex + 1).padStart(2, "0")}`,
+    availableStock: locationIndex === 0 ? firstStock : 8 + ((locationIndex * 17 + index * 11) % 89),
+    packageQuantity: 1 + ((locationIndex * 5 + index) % 9),
+  })),
+  pickupLocationQuantities: { 701: firstStock },
+}));
+
+export const sampleProductVariantGridProps: ProductVariantGridDetailsProps = {
+  productItemLabels: sampleGridProductItemLabels,
+  locationLabels: sampleProductStockLocationLabels,
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  product: { productId: 101 },
+  variants: sampleProductVariantGridVariants,
+  pickupLocationId: 701,
+  showZeroWhenUnmapped: true,
+  bleedLeft: false,
+  quantityVisible: true,
+  quantityEditable: true,
+  columnVisibilityModel: {},
+};
+
+export const sampleProductSubDetailsLabels: ProductSubDetailsComponentLabels = {
+  productInformationTitle: "Product information",
+  specificationsTitle: "Specifications",
+  inventoryTitle: "Inventory",
+  variantDescriptionTitle: "Variant description",
+  modificationDetailsTitle: "Modification details",
+  variantNotesTitle: "Variant notes",
+  policiesGroupLabel: "Product policies",
+  warrantyLabel: "Warranty",
+  warrantyTitle: "Warranty information",
+  warrantySubtitle: "Coverage, service, and exclusions",
+  returnPolicyLabel: "Return policy",
+  returnPolicyLabelWithDays: "Return policy · {days} days",
+  returnPolicyTitle: "Return policy",
+  returnPolicySubtitle: "Product return terms",
+  returnWindowSubtitle: "Return window · {days} days",
+  returnsUnavailableSubtitle: "Returns are not available",
+  openPolicyAriaLabel: "Open {title}",
+  closePolicyAriaLabel: "Close {title}",
+  fallbackPolicyTitle: "Product policy",
+  descriptionTitle: "Description",
+  variantDiscountAriaLabel: "Variant discount: {discount}",
+  discountPercentTemplate: "{discount}% off",
+  discountAmountTemplate: "{discount} off",
+  countryFlagAriaLabel: "{country} flag",
+  inventoryListLabels: sampleProductStockLocationLabels,
+};
+
+export const sampleStorefrontFavouriteProductCardLabels: StorefrontFavouriteProductCardLabels = {
+  fallbackProductTitleTemplate: "Product #{productId}",
+  fallbackImageInitial: "Saved product",
+  savedImageCaption: "Saved for later",
+  inStockLabel: "In stock",
+  lowStockLabel: "Low stock",
+  outOfStockLabel: "Out of stock",
+  onlyLeftTemplate: "Only {quantity} left",
+  discountPercentTemplate: "{discount}% off",
+  discountAmountTemplate: "{discount} off",
+  discountAriaLabelTemplate: "Discount: {discountLabel}",
+  mainImageLabel: "Main",
+  imageNumberTemplate: "Image {index}",
+  variantFallbackTemplate: "Variant {variantId}",
+  pickupLocationIndexTemplate: "Pickup location {index}",
+  pickupLocationIdTemplate: "Pickup location {id}",
+  variantInformationLabel: "Variant",
+  skuLabel: "SKU",
+  certificateLabel: "Certificate",
+  hsCodeLabel: "HS code",
+  countryLabel: "Country",
+  conditionLabel: "Condition",
+  conditionLabels: {
+    NEW_WITH_TAGS: "New with tags",
+    NEW_WITHOUT_TAGS: "New without tags",
+    NEW_WITH_DEFECTS: "New with defects",
+    PRE_OWNED: "Pre-owned",
+    PRE_OWNED_WITH_DEFECTS: "Pre-owned with defects",
+  },
+  dateOfManufactureLabel: "Date of manufacture",
+  expiryDateLabel: "Expiry date",
+  availableFromLabel: "Available from",
+  availableQuantityLabel: "Available quantity",
+  dimensionsLabel: "Dimensions",
+  weightLabel: "Weight",
+  colorValueLabel: "Color value",
+  modelAndUpcLabel: "Model / UPC",
+  modifiedLabel: "Modified",
+  alcoholLabel: "Alcohol",
+  hazardousMaterialLabel: "Hazardous material",
+  dimensionUnit: "cm",
+  weightUnit: "kg",
+  booleanTrueLabel: "Yes",
+  booleanFalseLabel: "No",
+  variantValuesSeparator: " / ",
+  modelAndUpcSeparator: " / ",
+  outOfStockActionLabel: "Out of stock",
+  maximumInCartActionLabel: "Max in cart",
+  moveToCartActionLabel: "Move to cart",
+  maximumQuantityAriaLabel: "Maximum quantity in cart",
+  detailsExpandedAriaLabel: "Hide product details",
+  detailsCollapsedAriaLabel: "Show product details",
+  detailsExpandedLabel: "Hide details",
+  detailsCollapsedLabel: "Product details",
+  removeFromFavouritesAriaLabel: "Delete from favourites",
+  formatLocale: "en-US",
+};
 
 
 

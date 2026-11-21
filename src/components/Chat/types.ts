@@ -4,6 +4,7 @@ export type ThreadCraftId = string | number;
 export type ThreadCraftVariant = "issue" | "review" | "chat";
 
 export interface ThreadCraftAttachment {
+  /** Source filename/caption; use an empty value when only the caller's fallback template is available. */
   name: string;
   url?: string;
   dataUrl?: string;
@@ -87,6 +88,58 @@ export interface ThreadCraftLoadMoreResult {
   hasMore?: boolean;
 }
 
+export interface ThreadCraftVariantLabels {
+  sectionTitle: string;
+  sectionAriaLabel: string;
+  commentNoun: string;
+  emptyMessage: string;
+  loadMore: string;
+  loadingMore: string;
+  loadError: string;
+  headerEyebrow: string;
+  issueHeaderEyebrowTemplate: string;
+  defaultHeaderTitle: string;
+  headerAuthorLabel: string;
+  externalLinkLabel: string;
+}
+
+/** Every user-facing label and role default used by ReviewThread. */
+export interface ThreadCraftLabels {
+  variants: Readonly<Record<ThreadCraftVariant, ThreadCraftVariantLabels>>;
+  currentUserFallback: string;
+  anonymousAuthor: string;
+  comment: {
+    reactionsAriaLabel: string;
+    reactAriaTemplate: string;
+    reactCountAriaTemplate: string;
+    reply: string;
+    ratingAriaTemplate: string;
+    ratingValueTemplate: string;
+    ratingMaximum: number;
+    attachmentListAriaLabel: string;
+    attachmentNameTemplate: string;
+  };
+  composer: {
+    inputPlaceholder: string;
+    label: string;
+    submitButton: string;
+    submitting: string;
+    roleOptions: Readonly<Record<ThreadCraftVariant, readonly ThreadCraftReplyAuthorType[]>>;
+    newCommentRole: Readonly<Record<ThreadCraftVariant, ThreadCraftReplyAuthorType>>;
+  };
+  chatSettings: {
+    closeButton: string;
+    eyebrow: string;
+    title: string;
+    description: string;
+    triggerLabel: string;
+    change: string;
+    changeAriaTemplate: string;
+    chooseProvider: string;
+    typingIndicator: string;
+  };
+}
+
 export type ThreadCraftReplyAuthorType = "customer" | "business" | "support" | "user";
 
 export interface ThreadCraftIdentityField {
@@ -139,6 +192,9 @@ export interface ThreadCraftLoadChatModelsRequest {
 
 export interface ThreadCraftDiscussionProps {
   data: ThreadCraftData;
+  labels: ThreadCraftLabels;
+  /** Reaction glyphs shown on comments. Each entry is a caller-owned value. */
+  reactionEmojis: readonly string[];
   variant?: ThreadCraftVariant;
   currentUser?: string;
   /** Whether to render the issue/review metadata card. Defaults to true. */

@@ -2,6 +2,8 @@ import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
+  /** Caller-owned member count copy when metadata is not supplied. */
+  labels: UserGroupCardLabels;
   /** Group display name. */
   name: ReactNode;
   /** Optional group description. */
@@ -24,11 +26,16 @@ export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
   metadataClassName?: string;
 }
 
+export interface UserGroupCardLabels {
+  memberCountTemplate: string;
+}
+
 const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
 /** A reusable user-group card for membership summaries and access dialogs. */
 export function UserGroupCard({
+  labels,
   name,
   description,
   icon,
@@ -43,7 +50,7 @@ export function UserGroupCard({
   ...rootProps
 }: UserGroupCardProps) {
   const metaContent = metadata ?? (
-    memberCount != null ? <OpsText kind="inherit" component="span">{memberCount} members</OpsText> : null
+    memberCount != null ? <OpsText kind="inherit" component="span">{labels.memberCountTemplate.replace("{count}", String(memberCount))}</OpsText> : null
   );
 
   return (

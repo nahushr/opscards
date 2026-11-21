@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useState } from "react";
+import { Box } from "@mui/material";
+import { OpsModal } from "../internal";
+import { AppButton } from "../../Primitives/inputs";
+import {
+  GridLogicOperator,
+} from "@mui/x-data-grid";
+import type { SuperDataGridFilterModel, SuperDataGridLabels } from "../types";
+import type { SuperDataGridFilterField } from "../utils/filterFields";
+import SuperDataGridPolyFilterForm from "./SuperDataGridPolyFilterForm";
+import styles from "../styles/filter-panel.module.css";
+
+interface FilterPanelProps {
+  labels: SuperDataGridLabels["filterPanel"];
+  builderLabels: SuperDataGridLabels["filterBuilder"];
+  open: boolean;
+  columns: SuperDataGridFilterField[];
+  filterModel: SuperDataGridFilterModel;
+  onClose: () => void;
+  onApply: (model: SuperDataGridFilterModel) => void;
+}
+
+const EMPTY_FILTER_MODEL: SuperDataGridFilterModel = {
+  items: [],
+  logicOperator: GridLogicOperator.And,
+};
+
+export default function SuperDataGridFilterPanel({
+  labels,
+  builderLabels,
+  open,
+  columns,
+  filterModel,
+  onClose,
+  onApply,
+}: Readonly<FilterPanelProps>) {
+  const [draftModel, setDraftModel] = useState<SuperDataGridFilterModel>(filterModel);
+  const [resetModel, setResetModel] = useState<SuperDataGridFilterModel>(filterModel);
+  const [resetKey, setResetKey] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    setDraftModel(filterModel);
+    setResetModel(filterModel);
+    setResetKey((revision) => revision + 1);
+  }, [filterModel, open]);
+
+  const handleDraftChange = useCallback((model: SuperDataGridFilterModel) => {
+    setDraftModel(model);
+  }, []);
+
+  const clearFilters = () => {
+    setDraftModel(EMPTY_FILTER_MODEL);
+    setResetModel(EMPTY_FILTER_MODEL);
+    setResetKey((revision) => revision + 1);
+    onApply(EMPTY_FILTER_MODEL);
+  };
+
+  const applyFilters = () => {
+    onApply(draftModel);
+    onClose();
+  };
+
+  return (
+    <OpsModal
+      open={open}
+      onClose={onClose}
+      maxWidth="lg"
+      fullWidth
+      title={labels.title}
+      subtitle={labels.subtitle}
+      closeButtonLabel={labels.closeButtonLabel}
+      classNames={{ content: styles.dialogContent, actions: styles.actions }}
+      actions={(
+        <>
+          <AppButton
+            data-test-id="clear-grid-filters"
+            onClick={clearFilters}
+            variant="outlined"
+            color="error"
+          >
+            {labels.removeAll}
+          </AppButton>
+          <Box className={styles.actionsSpacer} />
+          <AppButton
+            data-test-id="cancel-grid-filters"
+            onClick={onClose}
+            variant="outlined"
+            color="inherit"
+          >
+            {labels.cancel}
+          </AppButton>
+          <AppButton
+            data-test-id="apply-grid-filters"
+            onClick={applyFilters}
+            variant="contained"
+            color="success"
+          >
+            {labels.apply}
+          </AppButton>
+        </>
+      )}
+    >
+      <div>
+        <SuperDataGridPolyFilterForm
+          columns={columns}
+          labels={builderLabels}
+          initialModel={resetModel}
+          resetKey={resetKey}
+          onChange={handleDraftChange}
+          addButtonLabel={labels.addFilter}
+          startWithBlankCondition
+        />
+      </div>
+    </OpsModal>
+  );
+}

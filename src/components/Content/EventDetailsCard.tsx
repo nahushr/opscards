@@ -6,6 +6,8 @@ import { Avatar, CardFrame, Eyebrow, Icon, Pill } from "../Content/shared";
 export type EventDetailsCardProps = OpsCardProps<EventDetailsCardData>;
 
 export function EventDetailsCard({ data, ...props }: EventDetailsCardProps) {
+  const interpolate = (template: string, values: Record<string, string | number>) =>
+    template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
   const day = formatOpsDateTime(data.startAt, data.locale, data.timeZone, { day: "2-digit" });
   const month = formatOpsDateTime(data.startAt, data.locale, data.timeZone, { month: "short" });
   const start = formatOpsDateTime(data.startAt, data.locale, data.timeZone, { hour: "numeric", minute: "2-digit" });
@@ -22,8 +24,8 @@ export function EventDetailsCard({ data, ...props }: EventDetailsCardProps) {
       </div>
       <div className="ops-event-card__content">
         <div className="ops-event-card__topline">
-          <Eyebrow>{data.status ?? "ON THE CALENDAR"}</Eyebrow>
-          {data.priority && <Pill tone={priorityTone}>{data.priority} priority</Pill>}
+          <Eyebrow>{data.status ?? data.labels.calendarStatusFallback}</Eyebrow>
+          {data.priority && <Pill tone={priorityTone}>{interpolate(data.labels.priorityTemplate, { priority: data.priority })}</Pill>}
         </div>
         <OpsText kind="heading" component="h3">{data.title}</OpsText>
         {data.description && <OpsText kind="body" component="p" className="ops-card__description">{data.description}</OpsText>}
@@ -34,12 +36,12 @@ export function EventDetailsCard({ data, ...props }: EventDetailsCardProps) {
         <div className="ops-event-card__bottom">
           <div className="ops-event-card__organizer">
             {data.organizer && <Avatar name={data.organizer.name} src={data.organizer.avatarUrl} size="small" />}
-            {data.organizer && <span><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{data.organizer.name}</OpsText><OpsText kind="caption" component="small">{data.organizer.role ?? "Organizer"}{data.organizer.phone ? ` · ${formatOpsPhone(data.organizer.phone, data.organizer.phoneCountryCode)}` : ""}</OpsText></span>}
+            {data.organizer && <span><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{data.organizer.name}</OpsText><OpsText kind="caption" component="small">{data.organizer.role ?? data.labels.organizerRoleFallback}{data.organizer.phone ? ` · ${formatOpsPhone(data.organizer.phone, data.organizer.phoneCountryCode)}` : ""}</OpsText></span>}
           </div>
-          <div className="ops-event-card__attendees" aria-label={`${attendeeCount} attendees`}>
+          <div className="ops-event-card__attendees" aria-label={interpolate(data.labels.attendeesAriaTemplate, { count: attendeeCount })}>
             {(data.attendees ?? []).slice(0, 3).map((person, index) => <Avatar key={`${person.name}-${index}`} name={person.name} src={person.avatarUrl} size="small" />)}
             {attendeeCount > (data.attendees?.length ?? 0) && <OpsText kind="inherit" component="span" className="ops-avatar ops-avatar--small ops-avatar--more">+{attendeeCount - (data.attendees?.length ?? 0)}</OpsText>}
-            <OpsText kind="caption" component="small">{attendeeCount} attending</OpsText>
+            <OpsText kind="caption" component="small">{interpolate(data.labels.attendeeCountTemplate, { count: attendeeCount })}</OpsText>
           </div>
         </div>
         <span className="ops-card__arrow"><Icon name="arrow-up-right" size={17} /></span>

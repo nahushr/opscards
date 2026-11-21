@@ -4,20 +4,20 @@ import type React from "react";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { GridChip } from "../Grid/GridChip";
-import { ProductStockLocationList } from "./ProductStockLocationList";
+import { ProductStockLocationList, type ProductStockLocationListLabels } from "./ProductStockLocationList";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
-import { HtmlRenderer } from "../Content/HtmlRenderer";
-import { RichTextCard } from "../Content/RichTextCard";
 import { OpsModal } from "../Dialog/OpsModal";
 import { Icon, type IconName } from "../Content/shared";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
+import { plainText } from "../../utils/storefront";
 
-export type ProductSubDetailsRow = [label: string, value: string];
+export type ProductSubDetailsRowKind = "catalogPrice" | "variantDiscount" | "finalPrice" | "color" | "country";
+export type ProductSubDetailsRow = [label: string, value: string, kind?: ProductSubDetailsRowKind, icon?: IconName];
 
 const getVisibleDetailRows = (items: ProductSubDetailsRow[], combineDiscount = false): ProductSubDetailsRow[] => {
-  const hasCatalogPrice = combineDiscount || items.some(([label]) => label.trim().toLowerCase() === "catalog price");
+  const hasCatalogPrice = combineDiscount || items.some(([, , kind]) => kind === "catalogPrice");
   return hasCatalogPrice
-    ? items.filter(([label]) => label.trim().toLowerCase() !== "variant discount")
+    ? items.filter(([, , kind]) => kind !== "variantDiscount")
     : items;
 };
 
@@ -32,7 +32,8 @@ export interface ProductSubDetailsPricing {
   listPrice?: number | null;
   discount?: number | null;
   isDiscountPercent?: boolean;
-  currency?: string;
+  currency: string;
+  /** Defaults to the host locale for number and currency formatting only. */
   locale?: string;
   /** Optional override when the final price is calculated elsewhere. */
   finalPrice?: number | null;
@@ -57,8 +58,38 @@ export interface ProductSubDetailsComponentData {
   returnWindowDays?: number;
 }
 
+/** All user-facing copy used by variant details and policy dialogs. */
+export interface ProductSubDetailsComponentLabels {
+  productInformationTitle: string;
+  specificationsTitle: string;
+  inventoryTitle: string;
+  variantDescriptionTitle: string;
+  modificationDetailsTitle: string;
+  variantNotesTitle: string;
+  policiesGroupLabel: string;
+  warrantyLabel: string;
+  warrantyTitle: string;
+  warrantySubtitle: string;
+  returnPolicyLabel: string;
+  returnPolicyLabelWithDays: string;
+  returnPolicyTitle: string;
+  returnPolicySubtitle: string;
+  returnWindowSubtitle: string;
+  returnsUnavailableSubtitle: string;
+  openPolicyAriaLabel: string;
+  closePolicyAriaLabel: string;
+  fallbackPolicyTitle: string;
+  descriptionTitle: string;
+  variantDiscountAriaLabel: string;
+  discountPercentTemplate: string;
+  discountAmountTemplate: string;
+  countryFlagAriaLabel: string;
+  inventoryListLabels: ProductStockLocationListLabels;
+}
+
 export interface ProductSubDetailsComponentProps {
   data: ProductSubDetailsComponentData;
+  labels: ProductSubDetailsComponentLabels;
   testId?: string;
   policyTestId?: string;
 }
@@ -107,10 +138,16 @@ interface ProductSubDetailsPricingDisplay {
   hasDiscount: boolean;
 }
 
-function getPricingDisplay(pricing?: ProductSubDetailsPricing): ProductSubDetailsPricingDisplay | undefined {
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+function getPricingDisplay(
+  pricing: ProductSubDetailsPricing | undefined,
+  labels: ProductSubDetailsComponentLabels,
+): ProductSubDetailsPricingDisplay | undefined {
   if (!pricing) return undefined;
   const locale = pricing.locale ?? "en-US";
-  const currency = pricing.currency ?? "USD";
+  const currency = pricing.currency;
   const listPrice = typeof pricing.listPrice === "number" && Number.isFinite(pricing.listPrice)
     ? Math.max(0, pricing.listPrice)
     : undefined;
@@ -134,30 +171,16 @@ function getPricingDisplay(pricing?: ProductSubDetailsPricing): ProductSubDetail
     finalPrice: finalPrice == null ? undefined : formatOpsCurrency(finalPrice, { currency, locale }),
     discountLabel: hasDiscount
       ? pricing.isDiscountPercent
-        ? `${formatOpsNumber(discount, locale, { maximumFractionDigits: 2 })}% off`
-        : `${formatOpsCurrency(discount, { currency, locale })} off`
+        ? interpolate(labels.discountPercentTemplate, {
+            discount: formatOpsNumber(discount, locale, { maximumFractionDigits: 2 }),
+          })
+        : interpolate(labels.discountAmountTemplate, {
+            discount: formatOpsCurrency(discount, { currency, locale }),
+          })
       : undefined,
     hasDiscount,
   };
 }
-
-const iconForDetail = (label: string): IconName => {
-  const normalized = label.toLowerCase();
-  if (/country|origin/.test(normalized)) return "globe";
-  if (/date|expiry|available from/.test(normalized)) return "calendar";
-  if (/price|currency/.test(normalized)) return "currency";
-  if (/discount|percent/.test(normalized)) return "percent";
-  if (/condition/.test(normalized)) return "spark";
-  if (/certificate|hazard|alcohol|modified/.test(normalized)) return "shield-check";
-  if (/dimension|size/.test(normalized)) return "ruler";
-  if (/weight/.test(normalized)) return "weight";
-  if (/color/.test(normalized)) return "palette";
-  if (/quantity|stock/.test(normalized)) return "box";
-  if (/sku|upc|hs code|barcode/.test(normalized)) return "barcode";
-  if (/variant/.test(normalized)) return "shirt";
-  if (/model/.test(normalized)) return "tag";
-  return "tag";
-};
 
 const nativeIconGlyph: Record<IconName, string> = {
   "arrow-up-right": "↗", barcode: "▥", box: "▣", calendar: "▦", check: "✓",
@@ -201,10 +224,10 @@ const countryFlagFor = (country: string): string | undefined => {
   return [...code].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join("");
 };
 
-function CountryFlag({ country }: { country: string }): React.JSX.Element | null {
+function CountryFlag({ country, ariaLabel }: { country: string; ariaLabel: string }): React.JSX.Element | null {
   const flag = countryFlagFor(country);
   if (!flag) return null;
-  const label = `${country} flag`;
+  const label = interpolate(ariaLabel, { country });
   return Platform.OS === "web" ? (
     <span className="product-details-expanded__country-flag" role="img" aria-label={label}>{flag}</span>
   ) : (
@@ -215,6 +238,7 @@ function CountryFlag({ country }: { country: string }): React.JSX.Element | null
 /** Shared expandable product specifications and policy links. */
 export function ProductSubDetailsComponent({
   data,
+  labels,
   testId = "product-sub-details",
   policyTestId = `${testId}-policy`,
 }: ProductSubDetailsComponentProps): React.JSX.Element {
@@ -225,44 +249,42 @@ export function ProductSubDetailsComponent({
   const descriptionHtml = DOMPurify.sanitize(data.descriptionHtml?.trim() ?? "");
   const modificationHtml = DOMPurify.sanitize(data.modificationHtml?.trim() ?? "");
   const notes = data.notes?.trim();
-  const pricingDisplay = getPricingDisplay(data.pricing);
+  const pricingDisplay = getPricingDisplay(data.pricing, labels);
   const allDetailRows = [...data.productInformation, ...data.specifications];
-  const hasCatalogPrice = allDetailRows.some(([label]) => label.trim().toLowerCase() === "catalog price");
+  const hasCatalogPrice = allDetailRows.some(([, , kind]) => kind === "catalogPrice");
   const variantDiscountValue = allDetailRows
-    .find(([label]) => label.trim().toLowerCase() === "variant discount")?.[1];
+    .find(([, , kind]) => kind === "variantDiscount")?.[1];
   const variantDiscountLabel = pricingDisplay?.discountLabel ?? variantDiscountValue;
   const policies = [
     warrantyHtml
       ? {
           id: "warranty" as const,
-          label: "Warranty",
-          title: "Warranty information",
-          subtitle: "Coverage, service, and exclusions",
+          label: labels.warrantyLabel,
+          title: labels.warrantyTitle,
+          subtitle: labels.warrantySubtitle,
           html: warrantyHtml,
         }
       : undefined,
     returnPolicyHtml
       ? {
           id: "returns" as const,
-          label:
-            data.returnWindowDays != null && data.returnWindowDays > 0
-              ? `Return policy · ${data.returnWindowDays} days`
-              : "Return policy",
-          title: "Return policy",
+          label: data.returnWindowDays != null && data.returnWindowDays > 0
+            ? interpolate(labels.returnPolicyLabelWithDays, { days: data.returnWindowDays })
+            : labels.returnPolicyLabel,
+          title: labels.returnPolicyTitle,
           subtitle:
             data.returnWindowDays == null
-              ? "Product return terms"
+              ? labels.returnPolicySubtitle
               : data.returnWindowDays > 0
-                ? `Return window · ${data.returnWindowDays} days`
-                : "Returns are not available",
+                ? interpolate(labels.returnWindowSubtitle, { days: data.returnWindowDays })
+                : labels.returnsUnavailableSubtitle,
           html: returnPolicyHtml,
         }
       : undefined,
   ].filter((policy): policy is NonNullable<typeof policy> => policy != null);
   const selectedPolicy = policies.find((policy) => policy.id === openPolicyId);
-  const renderDetailValue = (label: string, value: string, group: string): React.ReactNode => {
-    const normalizedLabel = label.trim().toLowerCase();
-    if (normalizedLabel === "variant discount") {
+  const renderDetailValue = (value: string, kind: ProductSubDetailsRowKind | undefined, group: string): React.ReactNode => {
+    if (kind === "variantDiscount") {
       const discountLabel = pricingDisplay?.discountLabel ?? value;
       return (
         <GridChip
@@ -273,11 +295,11 @@ export function ProductSubDetailsComponent({
           className="product-details-expanded__discount-chip"
           testId={`${testId}-${group}-variant-discount`}
           title={discountLabel}
-          aria-label={`Variant discount: ${discountLabel}`}
+          aria-label={interpolate(labels.variantDiscountAriaLabel, { discount: discountLabel })}
         />
       );
     }
-    if (normalizedLabel === "catalog price") {
+    if (kind === "catalogPrice") {
       const priceTitle = pricingDisplay?.hasDiscount && pricingDisplay.listPrice && pricingDisplay.finalPrice
         ? `${pricingDisplay.listPrice} → ${pricingDisplay.finalPrice}`
         : pricingDisplay?.finalPrice ?? value;
@@ -298,13 +320,13 @@ export function ProductSubDetailsComponent({
               className="product-details-expanded__discount-chip"
               testId={`${testId}-${group}-variant-discount`}
               title={variantDiscountLabel}
-              aria-label={`Variant discount: ${variantDiscountLabel}`}
+              aria-label={interpolate(labels.variantDiscountAriaLabel, { discount: variantDiscountLabel })}
             />
           )}
         </>
       );
     }
-    if (normalizedLabel === "final price") {
+    if (kind === "finalPrice") {
       return (
         <span className="product-details-expanded__spec-value" title={value}>
           <strong className="product-details-expanded__final-price">{value}</strong>
@@ -319,21 +341,21 @@ export function ProductSubDetailsComponent({
       <div className="product-details-expanded" data-test-id={testId}>
         <div className="product-details-expanded__spec-grid">
           {data.productInformation.length > 0 && (
-            <section aria-label="Product information">
+            <section aria-label={labels.productInformationTitle}>
               <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon">
                 <DetailIcon name="package" />
-                <span>Product information</span>
+                <span>{labels.productInformationTitle}</span>
               </OpsText>
               <dl className="product-details-expanded__spec-list">
-                {getVisibleDetailRows(data.productInformation, hasCatalogPrice).map(([label, value]) => (
+                {getVisibleDetailRows(data.productInformation, hasCatalogPrice).map(([label, value, kind, icon]) => (
                   <div className="product-details-expanded__spec-row" key={label}>
                     <OpsText kind="overline" component="dt" className="product-details-expanded__spec-label" title={label}>
-                      <DetailIcon name={iconForDetail(label)} />
+                      <DetailIcon name={icon ?? "tag"} />
                       <span>{label}</span>
                     </OpsText>
                     <OpsText kind="body" component="dd">
-                      {/country|origin/i.test(label) && <CountryFlag country={value} />}
-                      {renderDetailValue(label, value, "product-information")}
+                      {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
+                      {renderDetailValue(value, kind, "product-information")}
                     </OpsText>
                   </div>
                 ))}
@@ -341,21 +363,21 @@ export function ProductSubDetailsComponent({
             </section>
           )}
           {data.specifications.length > 0 && (
-            <section aria-label="Specifications">
+            <section aria-label={labels.specificationsTitle}>
               <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon">
                 <DetailIcon name="ruler" />
-                <span>Specifications</span>
+                <span>{labels.specificationsTitle}</span>
               </OpsText>
               <dl className="product-details-expanded__spec-list">
-                {getVisibleDetailRows(data.specifications, hasCatalogPrice).map(([label, value]) => (
+                {getVisibleDetailRows(data.specifications, hasCatalogPrice).map(([label, value, kind, icon]) => (
                   <div className="product-details-expanded__spec-row" key={label}>
                     <OpsText kind="overline" component="dt" className="product-details-expanded__spec-label" title={label}>
-                      <DetailIcon name={iconForDetail(label)} />
+                      <DetailIcon name={icon ?? "tag"} />
                       <span>{label}</span>
                     </OpsText>
                     <OpsText kind="body" component="dd">
-                      {/country|origin/i.test(label) && <CountryFlag country={value} />}
-                      {label === "Color value" && colorValue && (
+                      {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
+                      {kind === "color" && colorValue && (
                         <svg
                           className="product-details-expanded__color-swatch"
                           viewBox="0 0 12 12"
@@ -364,7 +386,7 @@ export function ProductSubDetailsComponent({
                           <circle cx="6" cy="6" r="5.5" fill={colorValue} />
                         </svg>
                       )}
-                      {renderDetailValue(label, value, "specification")}
+                      {renderDetailValue(value, kind, "specification")}
                     </OpsText>
                   </div>
                 ))}
@@ -375,9 +397,9 @@ export function ProductSubDetailsComponent({
         {(descriptionHtml || notes || modificationHtml || (data.pickupLocations?.length ?? 0) > 0) && (
           <div className="product-details-expanded__additional">
             {data.pickupLocations && data.pickupLocations.length > 0 && (
-              <section className="product-details-expanded__additional-section" aria-label="Inventory">
+              <section className="product-details-expanded__additional-section" aria-label={labels.inventoryTitle}>
                 <ProductStockLocationList
-                  title="Inventory"
+                  title={labels.inventoryTitle}
                   locations={data.pickupLocations.map((location, index) => ({
                     id: `${location.name}-${index}`,
                     name: location.name,
@@ -386,25 +408,26 @@ export function ProductSubDetailsComponent({
                   }))}
                   maxHeight={220}
                   showQuantity
+                  labels={labels.inventoryListLabels}
                   testId={`${testId}-inventory-locations`}
                 />
               </section>
             )}
             {descriptionHtml && (
-              <section className="product-details-expanded__additional-section" aria-label="Variant description">
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="package" /><span>Variant description</span></OpsText>
-                <HtmlRenderer html={descriptionHtml} />
+              <section className="product-details-expanded__additional-section" aria-label={labels.variantDescriptionTitle}>
+                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="package" /><span>{labels.variantDescriptionTitle}</span></OpsText>
+                <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
               </section>
             )}
             {modificationHtml && (
-              <section className="product-details-expanded__additional-section" aria-label="Modification details">
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="shield-check" /><span>Modification details</span></OpsText>
-                <HtmlRenderer html={modificationHtml} />
+              <section className="product-details-expanded__additional-section" aria-label={labels.modificationDetailsTitle}>
+                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="shield-check" /><span>{labels.modificationDetailsTitle}</span></OpsText>
+                <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: modificationHtml }} />
               </section>
             )}
             {notes && (
-              <section className="product-details-expanded__additional-section" aria-label="Variant notes">
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="tag" /><span>Variant notes</span></OpsText>
+              <section className="product-details-expanded__additional-section" aria-label={labels.variantNotesTitle}>
+                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="tag" /><span>{labels.variantNotesTitle}</span></OpsText>
                 <OpsText kind="body" component="p" className="product-details-expanded__additional-text">{notes}</OpsText>
               </section>
             )}
@@ -415,7 +438,7 @@ export function ProductSubDetailsComponent({
             className="product-details-expanded__policies"
             data-test-id={policyTestId}
             role="group"
-            aria-label="Product policies"
+            aria-label={labels.policiesGroupLabel}
           >
             {policies.map((policy) => (
               <GridChip
@@ -425,7 +448,7 @@ export function ProductSubDetailsComponent({
                 variant="soft"
                 size="medium"
                 className="product-details-expanded__policy-button"
-                aria-label={`Open ${policy.title}`}
+                aria-label={interpolate(labels.openPolicyAriaLabel, { title: policy.title })}
                 aria-haspopup="dialog"
                 testId={`${policyTestId}-${policy.id}-button`}
                 leadingIcon={(
@@ -467,15 +490,16 @@ export function ProductSubDetailsComponent({
           maxWidth="md"
           fullWidth
           wrapContent
-          title={selectedPolicy?.title ?? "Product policy"}
+          title={selectedPolicy?.title ?? labels.fallbackPolicyTitle}
           subtitle={selectedPolicy?.subtitle}
-          closeButtonLabel={`Close ${selectedPolicy?.title ?? "product policy"}`}
+          closeButtonLabel={interpolate(labels.closePolicyAriaLabel, { title: selectedPolicy?.title ?? labels.fallbackPolicyTitle })}
           dataTestId={`${policyTestId}-dialog`}
         >
           {selectedPolicy && (
-            <RichTextCard title="Description" data-test-id={`${policyTestId}-content`}>
-              <div dangerouslySetInnerHTML={{ __html: selectedPolicy.html }} />
-            </RichTextCard>
+            <section data-test-id={`${policyTestId}-content`}>
+              <OpsText kind="heading" component="h3">{labels.descriptionTitle}</OpsText>
+              <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: selectedPolicy.html }} />
+            </section>
           )}
         </OpsModal>
       </div>
@@ -485,15 +509,15 @@ export function ProductSubDetailsComponent({
   return (
     <View className="product-details-expanded" style={nativeStyles.root} testID={testId}>
       <View className="product-details-expanded__spec-grid" style={nativeStyles.columns}>
-        <NativeDetailGroup title="Product information" items={data.productInformation} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} />
-        <NativeDetailGroup title="Specifications" items={data.specifications} colorValue={colorValue} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} />
+        <NativeDetailGroup title={labels.productInformationTitle} items={data.productInformation} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} labels={labels} />
+        <NativeDetailGroup title={labels.specificationsTitle} items={data.specifications} colorValue={colorValue} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} labels={labels} />
       </View>
       {(descriptionHtml || notes || modificationHtml || (data.pickupLocations?.length ?? 0) > 0) && (
         <View style={nativeStyles.additional}>
           {data.pickupLocations && data.pickupLocations.length > 0 && (
             <View style={nativeStyles.additionalSection}>
               <ProductStockLocationList
-                title="Inventory"
+                title={labels.inventoryTitle}
                 locations={data.pickupLocations.map((location, index) => ({
                   id: `${location.name}-${index}`,
                   name: location.name,
@@ -502,25 +526,26 @@ export function ProductSubDetailsComponent({
                 }))}
                 maxHeight={220}
                 showQuantity
+                labels={labels.inventoryListLabels}
                 testId={`${testId}-inventory-locations`}
               />
             </View>
           )}
           {descriptionHtml && (
             <View style={nativeStyles.additionalSection}>
-              <View style={nativeStyles.labelWithIcon}><DetailIcon name="package" /><Text style={nativeStyles.additionalTitle}>VARIANT DESCRIPTION</Text></View>
-              <HtmlRenderer html={descriptionHtml} />
+              <View style={nativeStyles.labelWithIcon}><DetailIcon name="package" /><Text style={nativeStyles.additionalTitle}>{labels.variantDescriptionTitle.toUpperCase()}</Text></View>
+              <Text style={nativeStyles.additionalText}>{plainText(descriptionHtml)}</Text>
             </View>
           )}
           {modificationHtml && (
             <View style={nativeStyles.additionalSection}>
-              <View style={nativeStyles.labelWithIcon}><DetailIcon name="shield-check" /><Text style={nativeStyles.additionalTitle}>MODIFICATION DETAILS</Text></View>
-              <HtmlRenderer html={modificationHtml} />
+              <View style={nativeStyles.labelWithIcon}><DetailIcon name="shield-check" /><Text style={nativeStyles.additionalTitle}>{labels.modificationDetailsTitle.toUpperCase()}</Text></View>
+              <Text style={nativeStyles.additionalText}>{plainText(modificationHtml)}</Text>
             </View>
           )}
           {notes && (
             <View style={nativeStyles.additionalSection}>
-              <View style={nativeStyles.labelWithIcon}><DetailIcon name="tag" /><Text style={nativeStyles.additionalTitle}>VARIANT NOTES</Text></View>
+              <View style={nativeStyles.labelWithIcon}><DetailIcon name="tag" /><Text style={nativeStyles.additionalTitle}>{labels.variantNotesTitle.toUpperCase()}</Text></View>
               <Text style={nativeStyles.additionalText}>{notes}</Text>
             </View>
           )}
@@ -535,7 +560,7 @@ export function ProductSubDetailsComponent({
               style={nativeStyles.policyButton}
               onPress={() => setOpenPolicyId(policy.id)}
               accessibilityRole="button"
-              accessibilityLabel={`Open ${policy.title}`}
+              accessibilityLabel={interpolate(labels.openPolicyAriaLabel, { title: policy.title })}
               testID={`${policyTestId}-${policy.id}-button`}
             >
               <View style={nativeStyles.policyIcon}>
@@ -566,13 +591,13 @@ export function ProductSubDetailsComponent({
                 style={nativeStyles.modalClose}
                 onPress={() => setOpenPolicyId(null)}
                 accessibilityRole="button"
-                accessibilityLabel={`Close ${selectedPolicy?.title ?? "policy"}`}
+                accessibilityLabel={interpolate(labels.closePolicyAriaLabel, { title: selectedPolicy?.title ?? labels.fallbackPolicyTitle })}
               >
                 <Text style={nativeStyles.modalCloseText}>×</Text>
               </StorefrontPressable>
             </View>
             <ScrollView style={{ maxHeight: "65%" }} contentContainerStyle={nativeStyles.modalContent}>
-              {selectedPolicy && <HtmlRenderer html={selectedPolicy.html} />}
+              {selectedPolicy && <Text style={nativeStyles.additionalText}>{plainText(selectedPolicy.html)}</Text>}
             </ScrollView>
           </View>
         </View>
@@ -588,6 +613,7 @@ function NativeDetailGroup({
   pricingDisplay,
   variantDiscountLabel,
   hasCatalogPrice,
+  labels,
 }: {
   title: string;
   items: ProductSubDetailsRow[];
@@ -595,32 +621,33 @@ function NativeDetailGroup({
   pricingDisplay?: ProductSubDetailsPricingDisplay;
   variantDiscountLabel?: string;
   hasCatalogPrice: boolean;
+  labels: ProductSubDetailsComponentLabels;
 }): React.JSX.Element | null {
   if (!items.length) return null;
   return (
     <View style={nativeStyles.group}>
       <View style={nativeStyles.labelWithIcon}>
-        <DetailIcon name={title === "Product information" ? "package" : "ruler"} />
+        <DetailIcon name={title === labels.productInformationTitle ? "package" : "ruler"} />
         <Text style={nativeStyles.groupTitle}>{title.toUpperCase()}</Text>
       </View>
-      {getVisibleDetailRows(items, hasCatalogPrice).map(([label, value]) => (
+      {getVisibleDetailRows(items, hasCatalogPrice).map(([label, value, kind, icon]) => (
         <View key={label} style={nativeStyles.row}>
           <View style={nativeStyles.labelWithIcon}>
-            <DetailIcon name={iconForDetail(label)} />
+            <DetailIcon name={icon ?? "tag"} />
             <Text style={nativeStyles.label} numberOfLines={1} ellipsizeMode="tail">{label}</Text>
           </View>
           <View style={nativeStyles.valueRow}>
-            {/country|origin/i.test(label) && <CountryFlag country={value} />}
-            {label === "Color value" && colorValue && (
+            {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
+            {kind === "color" && colorValue && (
               <View style={[nativeStyles.swatch, { backgroundColor: colorValue }]} />
             )}
-            {label.trim().toLowerCase() === "variant discount" ? (
-              <View style={nativeStyles.discountChip} accessibilityLabel={`Variant discount: ${pricingDisplay?.discountLabel ?? value}`}>
+            {kind === "variantDiscount" ? (
+              <View style={nativeStyles.discountChip} accessibilityLabel={interpolate(labels.variantDiscountAriaLabel, { discount: pricingDisplay?.discountLabel ?? value })}>
                 <Text style={nativeStyles.discountChipText} numberOfLines={1} ellipsizeMode="tail">
                   {pricingDisplay?.discountLabel ?? value}
                 </Text>
               </View>
-            ) : label.trim().toLowerCase() === "catalog price" ? (
+            ) : kind === "catalogPrice" ? (
               <View style={nativeStyles.priceValues}>
                 {pricingDisplay?.hasDiscount && pricingDisplay.listPrice && (
                   <Text style={nativeStyles.listPrice} numberOfLines={1} ellipsizeMode="tail">
@@ -631,14 +658,14 @@ function NativeDetailGroup({
                   {pricingDisplay?.finalPrice ?? value}
                 </Text>
                 {variantDiscountLabel && (
-                  <View style={nativeStyles.discountChip} accessibilityLabel={`Variant discount: ${variantDiscountLabel}`}>
+                  <View style={nativeStyles.discountChip} accessibilityLabel={interpolate(labels.variantDiscountAriaLabel, { discount: variantDiscountLabel })}>
                     <Text style={nativeStyles.discountChipText} numberOfLines={1} ellipsizeMode="tail">
                       {variantDiscountLabel}
                     </Text>
                   </View>
                 )}
               </View>
-            ) : label.trim().toLowerCase() === "final price" ? (
+            ) : kind === "finalPrice" ? (
               <Text style={nativeStyles.finalPrice} numberOfLines={1} ellipsizeMode="tail">{value}</Text>
             ) : (
               <Text style={nativeStyles.value} numberOfLines={1} ellipsizeMode="tail">{value}</Text>

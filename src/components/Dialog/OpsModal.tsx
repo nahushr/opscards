@@ -53,7 +53,7 @@ export interface OpsModalProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   dataTestId?: string;
   "data-test-id"?: string;
   disableCloseButton?: boolean;
-  closeButtonLabel?: string;
+  closeButtonLabel: string;
   closeButtonTestId?: string;
   maxWidth?: OpsModalMaxWidth;
   fullWidth?: boolean;
@@ -111,12 +111,12 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
       tabs,
       activeTab,
       onTabChange,
-      tabListLabel = "Dialog sections",
+      tabListLabel,
       classNames = {},
       wrapContent = false,
       dataTestId,
       disableCloseButton = false,
-      closeButtonLabel = "Close dialog",
+      closeButtonLabel,
       closeButtonTestId,
       maxWidth = "md",
       fullWidth = false,
@@ -275,7 +275,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
           data-full-screen={fullScreen ? "true" : undefined}
           role={dialogRole}
           aria-modal={open ? "true" : undefined}
-          aria-label={ariaLabel ?? (labelledBy ? undefined : "Dialog")}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           aria-describedby={ariaDescribedBy}
           tabIndex={-1}

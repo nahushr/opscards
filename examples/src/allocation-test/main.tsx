@@ -1,10 +1,13 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CustomShipmentAllocationCard, type CustomShipmentAllocationRequest } from "../../../src/components/Order/CustomShipmentAllocationCard";
+import { OpsPressable } from "../../../src/components/Primitives/inputs";
 import type { FulfillmentCourier } from "../../../src/components/Order/FulfillmentTypes";
 import "../../../src/styles/index.scss";
 import { engineScenarios } from "./engineScenarios";
 import { fixtureNames, makeFixture, type FixtureName } from "./fixtures";
+import { sampleAllocationPackageLabels, sampleCustomShipmentAllocationLabels } from "../components/Order/data";
+import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels } from "../components/Product/data";
 
 type QuoteEvent = {
   type: "request" | "response" | "selection";
@@ -93,6 +96,10 @@ function FixtureApp(): JSX.Element {
         products={specimen.products}
         pickupLocations={pickupLocations}
         packageOptions={specimen.packageOptions}
+        labels={sampleCustomShipmentAllocationLabels}
+        productQueueLabels={sampleProductAllocationQueueLabels}
+        packageAllocationLabels={sampleAllocationPackageLabels}
+        fulfillmentCenterLabels={sampleFulfillmentCenterDetailsCardLabels}
         deliveryAddress={specimen.deliveryAddress}
         autoSuggest={name !== "manual"}
         currency="USD"
@@ -102,11 +109,11 @@ function FixtureApp(): JSX.Element {
       <details open style={styles.report} data-testid="fixture-log">
         <summary>Shipment fixture diagnostics</summary>
         <p data-testid="fixture-input-counts">{specimen.products.length} lines · {pickupLocations.length} locations</p>
-        <button type="button" onClick={() => setChanged(previous => !previous)}>{changed ? "Restore Lakeside Hub" : "Remove Lakeside Hub from source data"}</button>
+        <OpsPressable type="button" onClick={() => setChanged(previous => !previous)}>{changed ? "Restore Lakeside Hub" : "Remove Lakeside Hub from source data"}</OpsPressable>
         <ol style={styles.log} aria-label="Quote history">
           {events.map((event, index) => <li key={index} data-testid={`fixture-${event.type}-${event.locationId}`}>{JSON.stringify(event)}</li>)}
         </ol>
-        <button type="button" onClick={runEngineChecks}>Run allocation engine checks</button>
+        <OpsPressable type="button" onClick={runEngineChecks}>Run allocation engine checks</OpsPressable>
         {results.length > 0 && <>
           <p data-testid="fixture-engine-summary">{results.filter(result => !result.error).length} / {results.length} engine scenarios passed</p>
           <ol style={styles.log} aria-label="Allocation engine scenario results">

@@ -6,6 +6,7 @@ import { toastStore } from "./toastStore";
 
 interface ToastNotificationProps {
   toast: ToastRecord;
+  closeButtonAriaLabel: string;
   hideProgressBar?: boolean;
   closeOnClick?: boolean;
   pauseOnHover?: boolean;
@@ -37,6 +38,7 @@ const CloseIcon = (): JSX.Element => (
 
 export const ToastNotification: React.FC<ToastNotificationProps> = ({
   toast,
+  closeButtonAriaLabel,
   hideProgressBar = false,
   closeOnClick = true,
   pauseOnHover = true,
@@ -168,7 +170,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         action={
           <IconButton
             size="small"
-            aria-label="close"
+            aria-label={closeButtonAriaLabel}
             color="inherit"
             onClick={handleCloseButtonClick}
             className="tw-text-white tw-opacity-80 hover:tw-opacity-100 tw-p-1 text-white opacity-80 hover:opacity-100 p-1"

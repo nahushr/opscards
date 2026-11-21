@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   base: "/",
   optimizeDeps: {
     include: [
@@ -15,10 +16,11 @@ export default defineConfig({
       "@mui/material/Tooltip",
       "@mui/icons-material",
       "@mui/x-charts",
+      "@mui/x-data-grid",
     ],
   },
   resolve: {
-    dedupe: ["react", "react-dom", "@mui/material", "@emotion/react", "@emotion/styled"],
+      dedupe: ["react", "react-dom", "@mui/material", "@emotion/react", "@emotion/styled", "@mui/x-data-grid"],
     alias: {
       "@simplishelf/opscards/style.css": fileURLToPath(new URL("../dist/style.css", import.meta.url)),
       "@simplishelf/opscards": fileURLToPath(new URL("../src/index.ts", import.meta.url)),

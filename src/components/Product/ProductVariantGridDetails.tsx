@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
-import { GridProductItemCell, type GridProductItemData, type ProductBadgeColor } from "../Grid";
-import type { ProductGalleryVariantSource } from "./ProductImageGallery";
+import { GridProductItemCell, type GridProductItemCellLabels, type GridProductItemData, type ProductBadgeColor } from "../Grid";
+import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
+import type { ProductStockLocationListLabels } from "./ProductStockLocationList";
 
 export type { ProductBadgeColor } from "../Grid/GridProductItemCell";
 export type SuperDataGridBadgeColor = ProductBadgeColor;
@@ -17,6 +18,9 @@ export interface ProductData {
 }
 
 export interface ProductVariantGridDetailsProps {
+  productItemLabels: GridProductItemCellLabels;
+  locationLabels: ProductStockLocationListLabels;
+  imageGalleryLabels: ProductImageGalleryLabels;
   product?: ProductData;
   variants?: ProductVariantGridInfo[];
   pickupLocationId?: number;
@@ -50,20 +54,7 @@ const getVariantQuantityAtLocation = (
   return location?.availableStock == null ? undefined : Number(location.availableStock);
 };
 
-const defaultFormatDate = (value?: string, _format?: string, timezone?: string): string => {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    ...(value.includes("T") ? { hour: "numeric", minute: "2-digit" } : {}),
-    ...(timezone ? { timeZone: timezone } : {}),
-  });
-};
-
-function buildImageVariants(variants: ProductVariantGridInfo[]): ProductGalleryVariantSource[] {
+function buildImageVariants(variants: ProductVariantGridInfo[], labels: GridProductItemCellLabels): ProductGalleryVariantSource[] {
   return variants.map((variant, index) => {
     const size = variant.sizeLabel?.trim();
     const color = (variant.colorLabel ?? variant.color)?.trim();
@@ -76,10 +67,6 @@ function buildImageVariants(variants: ProductVariantGridInfo[]): ProductGalleryV
             : (variant.images[0] as any)?.url || (variant.images[0] as any)?.src
           : undefined
       : undefined;
-    const packageType = (variant as any).packageType ?? (variant.packageQuantity && variant.packageQuantity > 1 ? `${variant.packageQuantity}-Pack` : "Single Unit");
-    const packageQuantity = variant.packageQuantity ?? 1;
-    const packageUnit = (variant as any).packageUnit ?? "unit";
-
     return {
       id: variant.productVariantId ?? index + 1,
       sku: variant.sku,
@@ -88,28 +75,31 @@ function buildImageVariants(variants: ProductVariantGridInfo[]): ProductGalleryV
       colorLabel: color,
       color: variant.color,
       colorHex: variant.color,
-      packageType,
-      packageQuantity,
-      packageUnit,
+      packageType: variant.packageType,
+      packageQuantity: variant.packageQuantity,
+      packageUnit: variant.packageUnit,
       price: variant.price,
       currency: variant.currency,
       discount: variant.discount,
       isDiscountPercent: variant.isDiscountPercent,
       condition: variant.condition,
       weightKgs: variant.weightKgs,
-      dimensions: variant.length ? { length: variant.length, breadth: variant.breadth, height: variant.height, unit: "cm" } : undefined,
+      dimensions: variant.length ? { length: variant.length, breadth: variant.breadth, height: variant.height, unit: labels.dimensionsUnit } : undefined,
       pickupLocations: variant.pickupLocations,
       model: variant.model,
       certificate: variant.certificate,
       previewUrl,
-      label: [size, color].filter(Boolean).join(" · ") || `Variant ${index + 1}`,
+      label: [size, color].filter(Boolean).join(" · ") || labels.variantTemplate.replace(/\{index\}/g, String(index + 1)),
       images: variant.images,
-      fallbackLabel: (variant.colorLabel ?? variant.sizeLabel ?? "V").slice(0, 1),
+      fallbackLabel: (variant.colorLabel ?? variant.sizeLabel ?? labels.imageFallbackInitial).slice(0, 1),
     };
   });
 }
 
 export const ProductVariantGridDetails = memo(({
+  productItemLabels,
+  locationLabels,
+  imageGalleryLabels,
   product,
   variants: variantsProp,
   pickupLocationId,
@@ -121,7 +111,7 @@ export const ProductVariantGridDetails = memo(({
   variantModalType = "picker",
   getQuantity,
   onQuantityChange,
-  formatDate = defaultFormatDate,
+  formatDate,
   getConditionColor,
   getConditionLabel,
 }: ProductVariantGridDetailsProps): JSX.Element => {
@@ -132,7 +122,7 @@ export const ProductVariantGridDetails = memo(({
     if (product) return getVariants(product);
     return [];
   }, [variantsProp, product]);
-  const imageVariants = useMemo(() => buildImageVariants(variants), [variants]);
+  const imageVariants = useMemo(() => buildImageVariants(variants, productItemLabels), [variants, productItemLabels]);
 
   const handleQtyChange = (variantId: number, quantity: number): void => {
     setLocalQuantities((current) => ({ ...current, [variantId]: quantity }));
@@ -162,6 +152,9 @@ export const ProductVariantGridDetails = memo(({
             <div className="ops-product-variant-grid-details__row" key={variantId}>
               <GridProductItemCell
                 data={{ ...variant, productId }}
+                labels={productItemLabels}
+                locationLabels={locationLabels}
+                imageGalleryLabels={imageGalleryLabels}
                 productId={productId}
                 variantIndex={index}
                 imageVariants={imageVariants}

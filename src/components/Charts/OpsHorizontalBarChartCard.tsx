@@ -19,7 +19,7 @@ export function OpsHorizontalBarChartCard({ data, ...props }: OpsHorizontalBarCh
   );
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {hasData ? (
         <div className="ops-chart-card__plot">
           <BarChart
@@ -35,7 +35,7 @@ export function OpsHorizontalBarChartCard({ data, ...props }: OpsHorizontalBarCh
             margin={{ top: 16, right: 20, bottom: 24, left: 12 }}
           />
         </div>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

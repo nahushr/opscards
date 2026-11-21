@@ -1,3 +1,54 @@
+import type { GridChipAddressLabels, GridIdentifierListLabels, TableAsJsonLabels } from "@simplishelf/opscards";
+
+export const sampleGridChipAddressLabels: GridChipAddressLabels = {
+  addressTitleTemplate: "Address {index}",
+  triggerAriaTemplate: "Open {label}: {citySummary}",
+  shippingCell: {
+    addressTitle: "Shipping address",
+    primary: "Primary",
+    email: "Email",
+    phone: "Phone",
+    emptyText: "Not provided",
+  },
+};
+
+export const sampleGridIdentifierListLabels: GridIdentifierListLabels = {
+  titleTemplate: "{label} IDs",
+  defaultSubtitle: "Identifiers attached to this record",
+  emptyText: "No IDs provided.",
+  totalTemplate: "{count} total",
+  identifiersAriaTemplate: "{count} {label} identifiers",
+  triggerAriaTemplate: "{count} {label}",
+};
+
+export const sampleGridIdentifierListContext = {
+  recordId: "PO-8819",
+  description: "Purchase order row · import identifiers",
+};
+
+export const sampleTableAsJsonTitle = "Purchase order payload";
+
+export const sampleTableAsJsonLabels: TableAsJsonLabels = {
+  arrayType: "Array",
+  objectType: "Object",
+  emptyEntries: "No entries",
+  nullValue: "null",
+  undefinedValue: "undefined",
+  booleanType: "boolean",
+  numberType: "number",
+  nullType: "null",
+  undefinedType: "undefined",
+  stringType: "string",
+  rootLabel: "Root",
+  subtitle: "Explore fields and nested values",
+  expandAll: "Expand all",
+  collapseAll: "Collapse all",
+  copyJson: "Copy JSON",
+  copied: "Copied",
+  expandAllAriaLabel: "Expand all fields",
+  collapseAllAriaLabel: "Collapse all fields",
+};
+
 export const sampleJsonData = {
   exportId: "exp_01JAX8M4R2K6Q9T3W7Y5Z1C0VN",
   generatedAt: "2026-11-11T14:32:08.421Z",
@@ -104,7 +155,7 @@ export const sampleJsonData = {
   pagination: { page: 1, pageSize: 50, totalRecords: 1, nextCursor: null },
 };
 
-export const sampleGridIngestIds = [
+export const sampleGridIds = [
   "8f902b10-294a-48ac-b021-9981240a1b2c",
   "a4c76c19-28bf-4cdd-9a38-11f68ac69a54",
   "3b9d5402-8df2-4a5d-b013-6c7f47e285f0",
@@ -321,12 +372,12 @@ export const sampleGridAssignedCreated = {
 };
 
 export const sampleGridResources = [
-  { key: "products", kind: "products" as const, label: "Products", count: 3, color: "#2563eb", title: "View ordered products" },
-  { key: "shipments", kind: "shipments" as const, label: "Shipment plans", count: 1, color: "#0f766e", title: "View shipment plans" },
-  { key: "financials", kind: "financials" as const, label: "Financials", color: "#15803d", title: "View financials" },
-  { key: "payments", kind: "payments" as const, label: "Payments", count: 0, color: "#7c3aed", title: "View payments" },
-  { key: "pdf", kind: "pdf" as const, label: "PDF unavailable", color: "#64748b", title: "PDF is available after approval", disabled: true },
-  { key: "attachments", kind: "attachments" as const, label: "Attachments", count: 2, color: "#475569", title: "Download purchase order attachments" },
+  { key: "products", kind: "products" as const, label: "Products", ariaLabel: "Products: 3 items", count: 3, color: "#2563eb", title: "View ordered products" },
+  { key: "shipments", kind: "shipments" as const, label: "Shipment plans", ariaLabel: "Shipment plans: 1 shipment", count: 1, color: "#0f766e", title: "View shipment plans" },
+  { key: "financials", kind: "financials" as const, label: "Financials", ariaLabel: "Open financials", color: "#15803d", title: "View financials" },
+  { key: "payments", kind: "payments" as const, label: "Payments", ariaLabel: "Payments: 0 payments", count: 0, color: "#7c3aed", title: "View payments" },
+  { key: "pdf", kind: "pdf" as const, label: "PDF unavailable", ariaLabel: "PDF unavailable", color: "#64748b", title: "PDF is available after approval", disabled: true },
+  { key: "attachments", kind: "attachments" as const, label: "Attachments", ariaLabel: "Attachments: 2 files", count: 2, color: "#475569", title: "Download purchase order attachments" },
 ];
 
 export const sampleGridCompany = {
@@ -334,7 +385,6 @@ export const sampleGridCompany = {
   title: "Product Manager",
   companySize: 42,
   annualRevenue: 1450000,
-  logoUrl: "/clients/northstar.svg",
 };
 
 export const sampleGridMetrics = [

@@ -1815,7 +1815,7 @@
   border-radius: 8px !important;
   background: #fff !important;
   box-shadow: 0 1px 2px rgb(30 70 42 / 6%) !important;
-  color: #315c43 !important;
+  color: var(--grid-action-text-color, #315c43) !important;
   font-size: 0.8125rem !important;
   font-weight: 650 !important;
   line-height: 1.25 !important;
@@ -1826,7 +1826,7 @@
 .gridActionButton:global(.MuiButton-root:hover) {
   border-color: #a8c8ad !important;
   background: #f1f8f2 !important;
-  color: #185b3c !important;
+  color: var(--grid-action-text-color, #185b3c) !important;
 }
 
 .gridActionButton:global(.MuiButton-root:focus-visible) {
@@ -1837,51 +1837,51 @@
 .gridActionButton :global(.MuiButton-startIcon) {
   margin-right: 6px;
   margin-left: 0;
-  color: #4d8060;
+  color: var(--grid-action-text-color, #4d8060) !important;
 }
 
 .gridActionButtonView:global(.MuiButton-root) {
   border-color: #cfe5d2 !important;
   background: #f3faf4 !important;
-  color: #21613d !important;
+  color: var(--grid-action-text-color, #21613d) !important;
 }
 
 .gridActionButtonEdit:global(.MuiButton-root) {
   background: #fff !important;
-  color: #43564a !important;
+  color: var(--grid-action-text-color, #43564a) !important;
 }
 
 .gridActionButtonSuccess:global(.MuiButton-root) {
   border-color: #14734f !important;
   background: #14734f !important;
-  color: #fff !important;
+  color: var(--grid-action-text-color, #fff) !important;
 }
 
 .gridActionButtonSuccess:global(.MuiButton-root:hover) {
   border-color: #105d3f !important;
   background: #105d3f !important;
-  color: #fff !important;
+  color: var(--grid-action-text-color, #fff) !important;
 }
 
 .gridActionButtonDestructive:global(.MuiButton-root) {
   border-color: #fca5a5 !important;
   background: #fff !important;
-  color: #e11d48 !important;
+  color: var(--grid-action-text-color, #e11d48) !important;
 
   :global(.MuiButton-startIcon),
   :global(svg) {
-    color: #e11d48 !important;
+    color: var(--grid-action-text-color, #e11d48) !important;
   }
 }
 
 .gridActionButtonDestructive:global(.MuiButton-root:hover) {
   border-color: #f87171 !important;
   background: #fff1f2 !important;
-  color: #be123c !important;
+  color: var(--grid-action-text-color, #be123c) !important;
 
   :global(.MuiButton-startIcon),
   :global(svg) {
-    color: #be123c !important;
+    color: var(--grid-action-text-color, #be123c) !important;
   }
 }
 
@@ -1956,17 +1956,17 @@
   font-size: 0.875rem;
 }
 
-.trigger {
+.identifierTrigger {
   display: inline-flex;
   max-width: 100%;
   min-height: 26px;
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border: 1px solid #a5f3fc;
+  border: 1px solid #b7dfc4;
   border-radius: 999px;
-  background: #ecfeff;
-  color: #0e7490;
+  background: #eff8f0;
+  color: #17603d;
   cursor: pointer;
   font: inherit;
   font-size: 0.75rem;
@@ -1975,46 +1975,46 @@
   transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
 }
 
-.triggerAnchor {
+.identifierTriggerAnchor {
   display: inline-flex;
 }
 
-.trigger:hover,
-.trigger[aria-expanded="true"] {
-  border-color: #0891b2;
-  background: #cffafe;
+.identifierTrigger:hover,
+.identifierTrigger[aria-expanded="true"] {
+  border-color: #7fba8c;
+  background: #e4f3e6;
 }
 
-.trigger:focus-visible {
-  outline: 2px solid #06b6d4;
+.identifierTrigger:focus-visible {
+  outline: 2px solid #31845b;
   outline-offset: 2px;
 }
 
-.triggerIcon {
+.identifierTriggerIcon {
   width: 15px;
   height: 15px;
   flex: 0 0 auto;
-  color: #0891b2;
+  color: #247348;
 }
 
-.count {
+.identifierCount {
   display: inline-flex;
   min-width: 19px;
   height: 19px;
   align-items: center;
   justify-content: center;
   padding: 0 5px;
-  border: 1px solid #a5f3fc;
+  border: 1px solid #d2e8d6;
   border-radius: 999px;
   background: #ffffff;
-  color: #0e7490;
+  color: #17603d;
   font-family: var(--ops-font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-size: 0.6875rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.popoverPaper {
+.identifierPopoverPaper {
   width: min(430px, calc(100vw - 32px));
   max-width: min(430px, calc(100vw - 32px)) !important;
   overflow: visible !important;
@@ -2024,84 +2024,84 @@
   box-shadow: none !important;
 }
 
-.idCard {
+.identifierCard {
   width: min(430px, 100%);
   box-sizing: border-box;
   padding: 14px;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #dce8de;
   border-radius: 14px;
   background: #ffffff;
-  box-shadow: 0 18px 48px rgb(15 23 42 / 0.16), 0 3px 10px rgb(15 23 42 / 0.06);
-  color: #0f172a;
+  box-shadow: 0 18px 48px rgb(28 56 38 / 0.16), 0 3px 10px rgb(28 56 38 / 0.06);
+  color: #263e50;
   font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
 }
 
-.popoverHeader {
+.identifierHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 2px 2px 11px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2ebe4;
 }
 
-.popoverHeader h3 {
+.identifierHeader h3 {
   margin: 0;
-  color: #083344;
+  color: #24573a;
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
-.popoverHeader p {
+.identifierHeader p {
   margin: 3px 0 0;
-  color: #64748b;
+  color: #647a6d;
   font-size: 0.75rem;
   line-height: 1.4;
 }
 
-.total {
+.identifierTotal {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border: 1px solid #a5f3fc;
+  border: 1px solid #c9e2cc;
   border-radius: 999px;
-  background: #ecfeff;
-  color: #0e7490;
+  background: #edf7ee;
+  color: #256a43;
   font-size: 0.6875rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.values {
+.identifierValues {
   display: flex;
   max-height: min(310px, 45vh);
   flex-wrap: wrap;
   gap: 6px;
   overflow-y: auto;
   padding: 12px 2px 2px;
-  scrollbar-color: #94a3b8 #f1f5f9;
+  scrollbar-color: #98b79c #edf4ed;
   scrollbar-width: thin;
 }
 
-.value {
+.identifierValue {
   display: inline-flex;
   min-height: 25px;
   align-items: center;
   padding: 3px 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dce8de;
   border-radius: 7px;
-  background: #f8fafc;
-  color: #334155;
+  background: #f6faf6;
+  color: #304b3d;
   font-family: var(--ops-font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 
-.empty {
+.identifierEmpty {
   margin: 12px 2px 2px;
-  color: #64748b;
+  color: #647a6d;
   font-size: 0.75rem;
 }
 .root {

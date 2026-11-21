@@ -1,0 +1,15 @@
+.dialogContent {
+  min-height: 0;
+  max-height: min(65vh, 680px);
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionsSpacer {
+  flex: 1;
+}

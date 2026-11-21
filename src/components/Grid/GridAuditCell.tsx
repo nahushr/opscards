@@ -67,7 +67,7 @@ export function GridAuditCell({
   formattedTimestamp,
   locale = "en-US",
   timeZone = "UTC",
-  emptyText = "—",
+  emptyText,
   className,
   testId = "grid-audit-cell",
   showAvatar: showAvatarProp,
@@ -76,6 +76,7 @@ export function GridAuditCell({
   asCard,
 }: Readonly<GridAuditCellProps>): JSX.Element {
   const isCard = Boolean(card ?? withCard ?? asCard);
+  const resolvedEmptyText = emptyText ?? "";
   const showAvatar = showAvatarProp ?? (isCard ? true : false);
   const resolvedActor = normalizeActor(actor);
   const hasTimestamp = timestamp != null && String(timestamp).trim() !== "";
@@ -91,13 +92,13 @@ export function GridAuditCell({
         showPhone={false}
         showAddress={false}
         showEmptyFields
-        emptyText={emptyText}
+        emptyText={resolvedEmptyText}
         testId={`${testId}-actor`}
       />
       <span className={styles.gridAuditTimestamp} data-test-id={`${testId}-timestamp`}>
         <AccessTimeOutlinedIcon aria-hidden="true" className={styles.gridValueIcon} />
         {formattedTimestamp != null ? (
-          <OpsText kind="inherit" component="span">{formattedTimestamp || emptyText}</OpsText>
+          <OpsText kind="inherit" component="span">{formattedTimestamp || resolvedEmptyText}</OpsText>
         ) : hasTimestamp ? (
           <GridDataCell
             type="datetime"
@@ -116,11 +117,11 @@ export function GridAuditCell({
                 timeZoneName: "short",
               },
             }}
-            emptyText={emptyText}
+            emptyText={resolvedEmptyText}
             testId={`${testId}-datetime`}
           />
         ) : (
-          <OpsText kind="secondary" component="span">{emptyText}</OpsText>
+          <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
         )}
       </span>
     </div>

@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { OpsModal, type OpsModalMaxWidth, type OpsModalCloseReason } from "./OpsModal";
 import { AppBox, AppAvatar } from "../Primitives";
+import { OpsPressable } from "../Primitives/inputs";
 import { AppTab, AppTabs } from "../Primitives/navigation";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsText } from "../Primitives/typography";
@@ -35,7 +36,27 @@ export interface OpsModalWithTabsTab {
   content?: ReactNode;
 }
 
+/** Caller-owned copy used by every modal control, fallback, and image label. */
+export interface OpsModalWithTabsLabels {
+  galleryTitle: string;
+  productFallbackLabel: string;
+  modalTabsAriaLabel: string;
+  previousImageAriaLabel: string;
+  nextImageAriaLabel: string;
+  chooseImageAriaLabel: string;
+  showImageAriaTemplate: string;
+  imageAltTemplate: string;
+  imageCountTemplate: string;
+  additionalImageTemplate: string;
+  photoTemplate: string;
+  fallbackTabLabel: string;
+  fallbackTabInitial: string;
+  closeModalLabel: string;
+  imageTypeLabels: Readonly<Record<string, string>>;
+}
+
 export interface OpsModalWithTabsProps {
+  labels: OpsModalWithTabsLabels;
   open: boolean;
   onClose: (event?: any, reason?: OpsModalCloseReason) => void;
   title?: ReactNode;
@@ -65,34 +86,34 @@ interface NormalizedImage {
   url: string;
 }
 
-const formatImageLabel = (key: string): string => {
+const formatImageLabel = (key: string, labels: OpsModalWithTabsLabels): string => {
   const additionalMatch = key.match(/^additional(?:Image)?(\d+)$/i);
-  if (additionalMatch) return `Additional ${additionalMatch[1]}`;
-  const imageType = key.replace(/image$/i, "").replace(/[-_]/g, " ");
-  return imageType.charAt(0).toUpperCase() + imageType.slice(1);
+  if (additionalMatch) return labels.additionalImageTemplate.replace("{index}", additionalMatch[1]);
+  return labels.imageTypeLabels[key] ?? key;
 };
 
 const normalizeImages = (
-  images?: readonly (string | OpsModalWithTabsImage)[] | Readonly<Record<string, string>>,
+  images: readonly (string | OpsModalWithTabsImage)[] | Readonly<Record<string, string>> | undefined,
+  labels: OpsModalWithTabsLabels,
 ): NormalizedImage[] => {
   if (!images) return [];
   if (Array.isArray(images)) {
     return images.flatMap((img, index): NormalizedImage[] => {
       if (typeof img === "string") {
         const url = img.trim();
-        return url ? [{ key: `img-${index}`, label: `Photo ${index + 1}`, url }] : [];
+        return url ? [{ key: `img-${index}`, label: labels.photoTemplate.replace("{index}", String(index + 1)), url }] : [];
       }
       const url = img.url?.trim() || img.src?.trim();
       if (!url) return [];
-      const label = img.label?.trim() || img.alt?.trim() || `Photo ${index + 1}`;
       const key = img.key?.trim() || `img-${index}`;
+      const label = img.label?.trim() || img.alt?.trim() || labels.photoTemplate.replace("{index}", String(index + 1));
       return [{ key, label, url }];
     });
   }
   return Object.entries(images).flatMap(([key, value]): NormalizedImage[] => {
     const url = typeof value === "string" ? value.trim() : "";
     if (!url) return [];
-    return [{ key, label: formatImageLabel(key), url }];
+    return [{ key, label: formatImageLabel(key, labels), url }];
   });
 };
 
@@ -102,7 +123,7 @@ interface ParsedTabLabel {
   colorHex?: string;
 }
 
-const parseTabLabel = (tab: OpsModalWithTabsTab): ParsedTabLabel => {
+const parseTabLabel = (tab: OpsModalWithTabsTab, fallbackTabLabel: string): ParsedTabLabel => {
   let size = tab.sizeLabel?.trim() || tab.title?.trim();
   let color = tab.colorLabel?.trim() || tab.subtitle?.trim();
   let colorHex = tab.colorHex;
@@ -132,7 +153,7 @@ const parseTabLabel = (tab: OpsModalWithTabsTab): ParsedTabLabel => {
   }
 
   return {
-    size: size || "Tab",
+    size: size || fallbackTabLabel,
     color: color || undefined,
     colorHex,
   };
@@ -143,11 +164,12 @@ const parseTabLabel = (tab: OpsModalWithTabsTab): ParsedTabLabel => {
  * high-resolution media stage, previous/next controls, and interactive thumbnail filmstrip.
  */
 export function OpsModalWithTabs({
+  labels,
   open,
   onClose,
-  title = "Product photos",
+  title,
   subtitle,
-  closeButtonLabel = "Close modal",
+  closeButtonLabel,
   dataTestId = "ops-modal-with-tabs",
   maxWidth = "lg",
   fullWidth = true,
@@ -158,7 +180,7 @@ export function OpsModalWithTabs({
   defaultTabId,
   activeImageIndex,
   onImageIndexChange,
-  productLabel = "Product",
+  productLabel,
   showImageLabels = true,
   className = "",
   actions,
@@ -172,13 +194,13 @@ export function OpsModalWithTabs({
       return [
         {
           id: "default",
-          label: typeof title === "string" ? title : "Product photos",
+          label: typeof title === "string" ? title : labels.galleryTitle,
           images,
         },
       ];
     }
     return [];
-  }, [tabs, images, title]);
+  }, [tabs, images, title, labels.galleryTitle]);
 
   const [internalTabId, setInternalTabId] = useState<string | number>(
     () => defaultTabId ?? effectiveTabs[0]?.id ?? "",
@@ -192,10 +214,10 @@ export function OpsModalWithTabs({
   );
 
   const galleryImages = useMemo(() => {
-    if (activeTab?.images) return normalizeImages(activeTab.images);
-    if (images) return normalizeImages(images);
+    if (activeTab?.images) return normalizeImages(activeTab.images, labels);
+    if (images) return normalizeImages(images, labels);
     return [];
-  }, [activeTab, images]);
+  }, [activeTab, images, labels]);
 
   const currentImageIdx =
     activeImageIndex !== undefined
@@ -237,7 +259,7 @@ export function OpsModalWithTabs({
       fullWidth={fullWidth}
       title={title}
       subtitle={subtitle}
-      closeButtonLabel={closeButtonLabel}
+      closeButtonLabel={closeButtonLabel ?? labels.closeModalLabel}
       dataTestId={dataTestId}
       classNames={{ content: `product-details-gallery__modal-content ${className}`.trim() }}
       actions={actions}
@@ -255,18 +277,18 @@ export function OpsModalWithTabs({
               variant="scrollable"
               scrollButtons="auto"
               allowScrollButtonsMobile
-              aria-label="Modal tabs"
+              aria-label={labels.modalTabsAriaLabel}
               className="product-details-gallery__variant-tabs tw:flex tw:w-full tw:min-w-0 tw:items-center"
             >
               {effectiveTabs.map((tab, index) => {
                 const tabDomId = `${generatedId}-tab-${index}`;
-                const normalizedTabImages = normalizeImages(tab.images as any);
+                const normalizedTabImages = normalizeImages(tab.images as any, labels);
                 const previewUrl =
                   tab.previewUrl ||
                   tab.image ||
                   normalizedTabImages[0]?.url ||
-                  (typeof images === "string" ? images : normalizeImages(images)[0]?.url);
-                const { size, color, colorHex } = parseTabLabel(tab);
+                  normalizeImages(images, labels)[0]?.url;
+                const { size, color, colorHex } = parseTabLabel(tab, labels.fallbackTabLabel);
 
                 const isCustomElement = typeof tab.label !== "string" && tab.label != null;
                 const tabContent = isCustomElement ? (
@@ -277,7 +299,7 @@ export function OpsModalWithTabs({
                       <img src={previewUrl} alt="" className="product-details-gallery__variant-preview" />
                     ) : (
                       <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
-                        {tab.fallbackLabel || size.charAt(0).toUpperCase() || "T"}
+                        {tab.fallbackLabel || size.charAt(0).toUpperCase() || labels.fallbackTabInitial}
                       </span>
                     )}
                     <span className="product-details-gallery__variant-text">
@@ -332,7 +354,7 @@ export function OpsModalWithTabs({
                   <AppButton
                     variant="outlined"
                     size="small"
-                    aria-label="Previous image"
+                    aria-label={labels.previousImageAriaLabel}
                     data-test-id={`${dataTestId}-previous`}
                     disabled={galleryImages.length < 2}
                     onClick={() => handleImageNav(-1)}
@@ -343,13 +365,13 @@ export function OpsModalWithTabs({
                   <AppBox
                     component="img"
                     src={currentImage.url}
-                    alt={`${productLabel} ${currentImage.label}`}
+                    alt={labels.imageAltTemplate.replace("{productLabel}", productLabel ?? labels.productFallbackLabel).replace("{imageLabel}", currentImage.label)}
                     className="product-details-gallery__modal-image"
                   />
                   <AppButton
                     variant="outlined"
                     size="small"
-                    aria-label="Next image"
+                    aria-label={labels.nextImageAriaLabel}
                     data-test-id={`${dataTestId}-next`}
                     disabled={galleryImages.length < 2}
                     onClick={() => handleImageNav(1)}
@@ -370,7 +392,7 @@ export function OpsModalWithTabs({
                     component="span"
                     sx={!showImageLabels ? { marginLeft: "auto", fontSize: "0.875rem", color: "var(--app-text-secondary)" } : undefined}
                   >
-                    {currentImageIdx + 1} of {galleryImages.length}
+                    {labels.imageCountTemplate.replace("{current}", String(currentImageIdx + 1)).replace("{total}", String(galleryImages.length))}
                   </OpsText>
                 </AppBox>
 
@@ -378,16 +400,15 @@ export function OpsModalWithTabs({
                   <AppBox
                     className={`product-details-gallery__modal-thumbnails ${!showImageLabels ? "product-details-gallery__modal-thumbnails--no-labels" : ""}`.trim()}
                     role="group"
-                    aria-label="Choose image"
+                    aria-label={labels.chooseImageAriaLabel}
                   >
                     {galleryImages.map((image, index) => (
-                      <AppBox
+                      <OpsPressable
                         key={image.key}
-                        component="button"
                         type="button"
                         className={`product-details-gallery__modal-thumbnail ${!showImageLabels ? "product-details-gallery__modal-thumbnail--compact" : ""} ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`.trim()}
                         data-test-id={`${dataTestId}-thumbnail-${image.key}`}
-                        aria-label={`Show image ${index + 1}`}
+                        aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                         aria-pressed={index === currentImageIdx}
                         onClick={() => handleThumbnailClick(index)}
                       >
@@ -400,7 +421,7 @@ export function OpsModalWithTabs({
                           {index + 1}
                         </AppAvatar>
                         {showImageLabels && <OpsText kind="inherit" component="span">{image.label}</OpsText>}
-                      </AppBox>
+                      </OpsPressable>
                     ))}
                   </AppBox>
                 )}

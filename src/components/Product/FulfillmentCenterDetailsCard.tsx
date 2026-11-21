@@ -1,0 +1,216 @@
+import { type ReactNode } from "react";
+import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
+import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
+import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import { AppAvatar } from "../Primitives";
+import { formatOpsPhoneDisplay } from "../../utils/formatters";
+import styles from "../../styles/fulfillmentCenter.module.scss";
+
+export interface FulfillmentCenterLocationData {
+  pickupLocationId?: number | string;
+  locationName?: string;
+  name?: string;
+  addressNickName?: string;
+  facilityType?: string;
+  address?: any;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string | number;
+  contactAvatarUrl?: string;
+  avatarUrl?: string;
+  avatar?: string;
+  role?: string;
+  distanceMiles?: number;
+  estimatedDistance?: boolean;
+}
+
+export interface FulfillmentCenterDetailsCardProps {
+  location: FulfillmentCenterLocationData | any;
+  labels: FulfillmentCenterDetailsCardLabels;
+  proximityLabel?: string;
+  showLocationName?: boolean;
+  avatarUrl?: string;
+  tag?: string;
+  className?: string;
+  testId?: string;
+  children?: ReactNode;
+}
+
+export interface FulfillmentCenterDetailsCardLabels {
+  rootAriaLabelTemplate: string;
+  locationFallbackTemplate: string;
+  fallbackInitials: string;
+  fallbackContactName: string;
+  fallbackRole: string;
+  fallbackTag: string;
+  distanceTemplate: string;
+  approximateDistanceTemplate: string;
+  distanceUnit: string;
+  defaultPhoneCountry: string;
+  emailTitleTemplate: string;
+  phoneTitleTemplate: string;
+  countryFallbackLabel: string;
+}
+
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
+
+function getInitials(name: string | undefined, fallback: string): string {
+  if (!name) return fallback;
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+/** Display label for fulfillment center and pickup location details. */
+export function getFulfillmentCenterLabel(location: {
+  pickupLocationId?: number | string;
+  locationName?: string;
+  name?: string;
+  addressNickName?: string;
+  [key: string]: any;
+}, labels: FulfillmentCenterDetailsCardLabels): string {
+  return location.locationName?.trim() || location.addressNickName?.trim() ||
+    location.name?.trim() || interpolate(labels.locationFallbackTemplate, {
+      locationId: location.pickupLocationId ?? "",
+    });
+}
+
+/**
+ * Compact, modern Fulfillment Center / Pickup Location Details Card.
+ * Displays facility identity, contact person with user avatar, communication links, and postal address.
+ */
+export function FulfillmentCenterDetailsCard({
+  location,
+  labels,
+  proximityLabel,
+  showLocationName = true,
+  avatarUrl,
+  tag,
+  className,
+  testId = "fulfillment-center-details-card",
+  children,
+}: FulfillmentCenterDetailsCardProps): JSX.Element {
+  const name = getFulfillmentCenterLabel(location, labels);
+  const address = location.address;
+
+  const contactName = (
+    location.contactName ||
+    (typeof address?.nameOnAddress === "string" ? address.nameOnAddress : "") ||
+    labels.fallbackContactName
+  ).trim();
+
+  const contactAvatar = avatarUrl || location.contactAvatarUrl || location.avatarUrl || (typeof location.avatar === "string" ? location.avatar : undefined);
+  const email = (location.contactEmail || address?.emailOnAddress || "") as string;
+  const rawPhone = (location.contactPhone || address?.phoneOnAddress || "") as string;
+  const phoneCountryHint = (address?.country || address?.countryCode || location.country || labels.defaultPhoneCountry) as string;
+  const phoneInfo = rawPhone ? formatOpsPhoneDisplay(rawPhone, phoneCountryHint) : undefined;
+
+  let street = "";
+  let cityStateZipCountry = "";
+  if (typeof address === "string") {
+    street = address;
+  } else if (address && typeof address === "object") {
+    street = [address.streetAddress, address.streetAddress2, address.streetAddress3]
+      .filter(Boolean)
+      .join(", ");
+    const cityState = [address.city, address.state].filter(Boolean).join(", ");
+    const postal = address.postalCode || "";
+    const cityStateZip = [cityState, postal].filter(Boolean).join(" ");
+    cityStateZipCountry = [cityStateZip, address.country].filter(Boolean).join(", ");
+  }
+
+  const fullAddressTitle = [street, cityStateZipCountry].filter(Boolean).join(", ");
+
+  const resolvedProximity = proximityLabel || (
+    location.distanceMiles != null
+      ? interpolate(location.estimatedDistance ? labels.approximateDistanceTemplate : labels.distanceTemplate, {
+        distance: location.distanceMiles,
+        unit: labels.distanceUnit,
+      })
+      : undefined
+  );
+
+  const initials = getInitials(contactName, labels.fallbackInitials);
+
+  return (
+    <section
+      aria-label={interpolate(labels.rootAriaLabelTemplate, { name })}
+      className={[styles.fulfillmentCard, className].filter(Boolean).join(" ")}
+      data-testid={testId}
+    >
+      <div className={styles.headerRow}>
+        <div className={styles.titleGroup}>
+          <StorefrontOutlined className={styles.facilityIcon} aria-hidden="true" />
+          {showLocationName && <strong className={styles.title}>{name}</strong>}
+          <span className={styles.facilityBadge}>{tag || location.facilityType || labels.fallbackTag}</span>
+        </div>
+        {resolvedProximity && (
+          <span className={styles.proximityBadge}>{resolvedProximity}</span>
+        )}
+      </div>
+
+      <div className={styles.contentGrid}>
+        <div className={styles.contactBlock}>
+          <AppAvatar
+            src={contactAvatar || undefined}
+            alt={contactName}
+            className={styles.contactAvatar}
+            sx={{
+              width: 36,
+              height: 36,
+              fontSize: "0.825rem",
+              fontWeight: 750,
+              bgcolor: "#087d70",
+              color: "#ffffff",
+            }}
+          >
+            {initials}
+          </AppAvatar>
+          <div className={styles.contactInfo}>
+            <div className={styles.contactNameRow}>
+              <span className={styles.contactName}>{contactName}</span>
+              <span className={styles.contactRole}>{location.role || labels.fallbackRole}</span>
+            </div>
+            <div className={styles.contactLinks}>
+              {email && (
+                <a href={`mailto:${email}`} className={styles.contactLink} title={interpolate(labels.emailTitleTemplate, { email })}>
+                  <EmailOutlined aria-hidden="true" />
+                  <span>{email}</span>
+                </a>
+              )}
+              {phoneInfo?.display && (
+                <a href={`tel:${rawPhone}`} className={styles.contactLink} title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display })}>
+                  <PhoneOutlined aria-hidden="true" />
+                  {phoneInfo.flag && (
+                    <span className={styles.flagIcon} role="img" aria-label={phoneInfo.countryCode || labels.countryFallbackLabel}>
+                      {phoneInfo.flag}
+                    </span>
+                  )}
+                  <span>{phoneInfo.display}</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {(street || cityStateZipCountry) && (
+          <div className={styles.addressBlock} title={fullAddressTitle}>
+            <PlaceOutlined className={styles.addressIcon} aria-hidden="true" />
+            <div className={styles.addressText}>
+              {street && <div className={styles.addressLine}>{street}</div>}
+              {cityStateZipCountry && <div className={styles.addressLine}>{cityStateZipCountry}</div>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {children}
+    </section>
+  );
+}
+

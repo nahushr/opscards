@@ -10,12 +10,19 @@ import {
 import "./order-summary-examples.css";
 
 const money = (amount: number): string => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+const labels = {
+  costBreakdownHeading: "Cost breakdown",
+  productCountSingular: "product",
+  productCountPlural: "products",
+  savingsPrefix: "You saved ",
+};
 
 function OrderSummaryExamples() {
   const [serviceFee, setServiceFee] = useState(0);
   const [shippingCalculated, setShippingCalculated] = useState(false);
   const fulfilment = shippingCalculated ? 17 : 0;
   const summary: OrderSummaryCardProps = {
+    labels,
     itemCount: 3,
     currency: "USD",
     lines: [

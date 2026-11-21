@@ -9,10 +9,53 @@ import type {
 } from "../../types";
 import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
-import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 
+export interface ProductCardLabels {
+  carouselRoleDescription: string;
+  addToFavoritesTemplate: string;
+  removeFromFavoritesTemplate: string;
+  selectedVariantLabel: string;
+  variantLabel: string;
+  optionTemplate: string;
+  currencyRegionTemplate: string;
+  discountTemplate: string;
+  colorLabel: string;
+  chooseColorTemplate: string;
+  selectColorTemplate: string;
+  colorUnavailableTemplate: string;
+  selectionUnavailableTemplate: string;
+  unavailableTemplate: string;
+  sizeLabel: string;
+  chooseSizeTemplate: string;
+  selectSizeTemplate: string;
+  packageQuantityLabel: string;
+  choosePackageTemplate: string;
+  selectPackageTemplate: string;
+  chooseVariantTemplate: string;
+  removeFromCartTemplate: string;
+  removeLabel: string;
+  viewProductTemplate: string;
+  discountAriaTemplate: string;
+  productSpecificationsLabel: string;
+  specificationValueTemplate: string;
+  skuLabel: string;
+  quantityLabel: string;
+  decreaseQuantityTemplate: string;
+  increaseQuantityTemplate: string;
+  productQuantityTemplate: string;
+  addToCartTemplate: string;
+  addActionLabel: string;
+  unavailableLabel: string;
+}
+
+const interpolateLabel = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data"> {
+  imageGalleryLabels: ProductImageGalleryLabels;
+  labels: ProductCardLabels;
   /** Called after the favorite button changes state on any card. */
   onFavoriteToggle?: (isFavorite: boolean, data: ProductCardData) => void;
   /** Optional action for removing a product from an existing cart. */
@@ -48,6 +91,8 @@ export type ProductCardProps = ProductCardCallbacks & (
 );
 
 interface ProductCardItemProps extends OpsCardProps<ProductCardData> {
+  imageGalleryLabels: ProductImageGalleryLabels;
+  labels: ProductCardLabels;
   isGridItem?: boolean;
   /** Controlled favorite state for the gallery heart button. */
   isFavorite?: boolean;
@@ -118,6 +163,8 @@ const getCountryFlag = (countryCode?: string): string | undefined => {
 
 function ProductGallery({
   images,
+  imageGalleryLabels,
+  labels,
   imageVariants,
   initialVariantId,
   title,
@@ -130,6 +177,8 @@ function ProductGallery({
   testId,
 }: {
   images: ProductImageData[];
+  imageGalleryLabels: ProductImageGalleryLabels;
+  labels: ProductCardLabels;
   imageVariants?: readonly ProductGalleryVariantSource[];
   initialVariantId?: string | number;
   title: string;
@@ -142,11 +191,12 @@ function ProductGallery({
   testId: string;
 }) {
   return (
-    <div className="ops-product-card__gallery" role="group" aria-label={`${title} product images`} aria-roledescription="carousel">
+    <div className="ops-product-card__gallery" role="group" aria-label={imageGalleryLabels.productImagesAriaTemplate.replace("{productLabel}", title)} aria-roledescription={labels.carouselRoleDescription}>
       {renderImageGallery ? (
         <div className="ops-product-card__gallery-custom">{renderImageGallery}</div>
       ) : (
         <ProductImageGallery
+          labels={imageGalleryLabels}
           images={images.map((image) => ({ url: image.src, label: image.alt ?? title }))}
           imageVariants={imageVariants}
           initialVariantId={initialVariantId}
@@ -162,7 +212,7 @@ function ProductGallery({
       <OpsPressable
         type="button"
         className={`ops-product-card__favorite${isFavorite ? " is-active" : ""}`}
-        aria-label={`${isFavorite ? "Remove" : "Add"} ${title} ${isFavorite ? "from" : "to"} favorites`}
+        aria-label={interpolateLabel(isFavorite ? labels.removeFromFavoritesTemplate : labels.addToFavoritesTemplate, { productTitle: title })}
         aria-pressed={isFavorite}
         style={{
           position: "absolute",
@@ -203,6 +253,8 @@ export function ProductCard(props: ProductCardProps) {
             key={product.id ?? `${product.title}-${index}`}
             isGridItem
             data={product}
+            imageGalleryLabels={props.imageGalleryLabels}
+            labels={props.labels}
             onClick={props.onClick}
             onHover={props.onHover}
             onFavoriteToggle={props.onFavoriteToggle}
@@ -222,6 +274,8 @@ export function ProductCard(props: ProductCardProps) {
   return (
     <ProductCardItem
       data={props.data}
+      imageGalleryLabels={props.imageGalleryLabels}
+      labels={props.labels}
       isFavorite={props.isFavorite}
       onFavoriteToggle={props.onFavoriteToggle}
       onRemoveFromCart={props.onRemoveFromCart}
@@ -247,6 +301,8 @@ function ProductCardItem({
   onAddToCart,
   onQuantityChange,
   renderImageGallery,
+  imageGalleryLabels,
+  labels,
   ...props
 }: ProductCardItemProps) {
   const variants = data.variants ?? [];
@@ -402,7 +458,7 @@ function ProductCardItem({
   const images = selectedVariant?.images?.length
     ? selectedVariant.images
     : selectedVariant?.imageUrl
-      ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? selectedVariant.packLabel ?? "Selected variant"}` }]
+    ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? selectedVariant.packLabel ?? labels.selectedVariantLabel}` }]
       : data.images?.length
         ? data.images
         : data.imageUrl
@@ -431,7 +487,7 @@ function ProductCardItem({
     : undefined;
   const discountPercent = selectedVariant?.discountPercent ?? computedDiscount ?? data.discountPercent;
   const discountLabel = discountPercent != null && discountPercent > 0
-    ? `${Math.round(discountPercent)}% off`
+    ? interpolateLabel(labels.discountTemplate, { percent: Math.round(discountPercent) })
     : undefined;
   const colorOptions = variants.reduce<Array<{ key: string; label: string; color?: string }>>((options, variant) => {
     const key = getVariantColorKey(variant);
@@ -473,7 +529,7 @@ function ProductCardItem({
       color: v.color,
       colorHex: v.color,
       previewUrl: v.imageUrl || images[0]?.src,
-      images: v.imageUrl ? [{ url: v.imageUrl, label: v.colorLabel || v.sizeLabel || "Variant" }] : undefined,
+      images: v.imageUrl ? [{ url: v.imageUrl, label: v.colorLabel || v.sizeLabel || labels.variantLabel }] : undefined,
     }));
   }, [data.variants, images]);
 
@@ -483,6 +539,8 @@ function ProductCardItem({
         <ProductGallery
           key={galleryKey}
           images={images}
+          imageGalleryLabels={imageGalleryLabels}
+          labels={labels}
           imageVariants={imageVariants}
           initialVariantId={selectedVariant?.id}
           title={data.title}
@@ -504,7 +562,7 @@ function ProductCardItem({
         {price && (
             <div className="ops-product-card__price">
               <span className="ops-product-card__price-current">
-                {currencyFlag && <OpsText kind="inherit" component="span" className="ops-product-card__currency-flag" aria-label={`${currencyCountryCode} currency region`}>{currencyFlag}</OpsText>}
+                {currencyFlag && <OpsText kind="inherit" component="span" className="ops-product-card__currency-flag" aria-label={interpolateLabel(labels.currencyRegionTemplate, { countryCode: currencyCountryCode ?? "" })}>{currencyFlag}</OpsText>}
                 <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{price}</OpsText>
               </span>
               {compareAt && <del>{compareAt}</del>}
@@ -524,14 +582,14 @@ function ProductCardItem({
             {colorOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <OpsText kind="inherit" component="span">Color</OpsText>
+                  <OpsText kind="inherit" component="span">{labels.colorLabel}</OpsText>
                   {(selectedVariant?.colorLabel ?? selectedVariant?.color) && (
                     <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
                       {selectedVariant.colorLabel ?? selectedVariant.color}
                     </OpsText>
                   )}
                 </div>
-                <div className="ops-product-card__color-options" role="group" aria-label={`Choose ${data.title} color`}>
+                <div className="ops-product-card__color-options" role="group" aria-label={interpolateLabel(labels.chooseColorTemplate, { productTitle: data.title })}>
                   {colorOptions.map((option) => {
                     const isSelected = selectedColorKey === option.key;
                     const isAvailable = variants.some((variant) =>
@@ -541,15 +599,15 @@ function ProductCardItem({
                       isVariantAvailable(variant)
                     );
                     const labelWithStatus = isAvailable
-                      ? `Select ${option.label} color for ${data.title}`
-                      : `${option.label} color (Out of stock for this selection)`;
+                      ? interpolateLabel(labels.selectColorTemplate, { color: option.label, productTitle: data.title })
+                      : interpolateLabel(labels.colorUnavailableTemplate, { color: option.label });
                     return (
                       <OpsPressable
                         key={option.key}
                         type="button"
                         className={`ops-product-card__color-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
                         aria-label={labelWithStatus}
-                        title={!isAvailable ? `${option.label} (Out of stock)` : option.label}
+                        title={!isAvailable ? interpolateLabel(labels.unavailableTemplate, { value: option.label }) : option.label}
                         aria-pressed={isSelected}
                         onClick={(event) => {
                           event.stopPropagation();
@@ -567,14 +625,14 @@ function ProductCardItem({
             {sizeOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <OpsText kind="inherit" component="span">Size</OpsText>
+                  <OpsText kind="inherit" component="span">{labels.sizeLabel}</OpsText>
                   {selectedVariant?.sizeLabel && (
                     <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
                       {selectedVariant.sizeLabel}
                     </OpsText>
                   )}
                 </div>
-                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} size`}>
+                <div className="ops-product-card__size-options" role="group" aria-label={interpolateLabel(labels.chooseSizeTemplate, { productTitle: data.title })}>
                   {sizeOptions.map((size) => {
                     const isSelected = selectedSize === size;
                     const isAvailable = variants.some((variant) =>
@@ -584,15 +642,15 @@ function ProductCardItem({
                       isVariantAvailable(variant)
                     );
                     const labelWithStatus = isAvailable
-                      ? `Select ${data.title} size ${size}`
-                      : `${size} (Out of stock for this selection)`;
+                      ? interpolateLabel(labels.selectSizeTemplate, { productTitle: data.title, size })
+                      : interpolateLabel(labels.selectionUnavailableTemplate, { value: size });
                     return (
                       <OpsPressable
                         key={size}
                         type="button"
                         className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
                         aria-label={labelWithStatus}
-                        title={!isAvailable ? `${size} (Out of stock)` : size}
+                        title={!isAvailable ? interpolateLabel(labels.unavailableTemplate, { value: size }) : size}
                         aria-pressed={isSelected}
                         onClick={(event) => {
                           event.stopPropagation();
@@ -610,14 +668,14 @@ function ProductCardItem({
             {packOptions.length > 0 && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <OpsText kind="inherit" component="span">{data.packGroupLabel ?? "Package Quantity"}</OpsText>
+                  <OpsText kind="inherit" component="span">{data.packGroupLabel ?? labels.packageQuantityLabel}</OpsText>
                   {selectedPack && (
                     <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
                       {selectedPack}
                     </OpsText>
                   )}
                 </div>
-                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} ${data.packGroupLabel ?? "package quantity"}`}>
+                <div className="ops-product-card__size-options" role="group" aria-label={interpolateLabel(labels.choosePackageTemplate, { productTitle: data.title, packageLabel: data.packGroupLabel ?? labels.packageQuantityLabel })}>
                   {packOptions.map((pack) => {
                     const isSelected = selectedPack === pack;
                     const isAvailable = variants.some((variant) =>
@@ -627,15 +685,15 @@ function ProductCardItem({
                       isVariantAvailable(variant)
                     );
                     const labelWithStatus = isAvailable
-                      ? `Select ${data.title} ${pack}`
-                      : `${pack} (Out of stock for this selection)`;
+                      ? interpolateLabel(labels.selectPackageTemplate, { productTitle: data.title, package: pack })
+                      : interpolateLabel(labels.selectionUnavailableTemplate, { value: pack });
                     return (
                       <OpsPressable
                         key={pack}
                         type="button"
                         className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
                         aria-label={labelWithStatus}
-                        title={!isAvailable ? `${pack} (Out of stock)` : pack}
+                        title={!isAvailable ? interpolateLabel(labels.unavailableTemplate, { value: pack }) : pack}
                         aria-pressed={isSelected}
                         onClick={(event) => {
                           event.stopPropagation();
@@ -653,12 +711,12 @@ function ProductCardItem({
             {showGenericVariantOptions && (
               <div className="ops-product-card__variant-group">
                 <div className="ops-product-card__variant-label">
-                  <OpsText kind="inherit" component="span">Variant</OpsText>
+                  <OpsText kind="inherit" component="span">{labels.variantLabel}</OpsText>
                   {selectedVariantLabel && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedVariantLabel}</OpsText>}
                 </div>
-                <div className="ops-product-card__size-options" role="group" aria-label={`Choose ${data.title} variant`}>
+                <div className="ops-product-card__size-options" role="group" aria-label={interpolateLabel(labels.chooseVariantTemplate, { productTitle: data.title })}>
                   {variants.map((variant, index) => {
-                    const label = variant.label || [variant.colorLabel ?? variant.color, variant.sizeLabel, variant.packLabel].filter(Boolean).join(" / ") || variant.sku || `Option ${index + 1}`;
+                    const label = variant.label || [variant.colorLabel ?? variant.color, variant.sizeLabel, variant.packLabel].filter(Boolean).join(" / ") || variant.sku || interpolateLabel(labels.optionTemplate, { index: index + 1 });
                     const isSelected = index === selectedVariantIndex;
                     const isAvailable = isVariantAvailable(variant);
                     return (
@@ -667,7 +725,7 @@ function ProductCardItem({
                         type="button"
                         className={`ops-product-card__size-option${isSelected ? " is-selected" : ""}${!isAvailable ? " is-unavailable" : ""}`}
                         aria-pressed={isSelected}
-                        title={!isAvailable ? `${label} (Out of stock)` : label}
+                        title={!isAvailable ? interpolateLabel(labels.unavailableTemplate, { value: label }) : label}
                         onClick={(event) => {
                           event.stopPropagation();
                           selectVariantIndex(index);
@@ -705,13 +763,13 @@ function ProductCardItem({
                 className="ops-product-card__discount"
                 testId={`product-card-${data.id ?? "item"}-discount`}
                 title={discountLabel}
-                aria-label={`Discount: ${discountLabel}`}
+                aria-label={interpolateLabel(labels.discountAriaTemplate, { discount: discountLabel })}
               />
             )}
             {onRemoveFromCart && (
               <OpsPressable
                 type="button"
-                aria-label={`Remove ${data.title} from cart`}
+                aria-label={interpolateLabel(labels.removeFromCartTemplate, { productTitle: data.title })}
                 data-test-id={`product-card-remove-${data.id ?? "item"}`}
                 style={{
                   display: "inline-flex",
@@ -732,14 +790,14 @@ function ProductCardItem({
                 }}
               >
                 <Icon name="trash" size={15} />
-                <OpsText kind="inherit" component="span">Remove</OpsText>
+                <OpsText kind="inherit" component="span">{labels.removeLabel}</OpsText>
               </OpsPressable>
             )}
             {props.onClick ? (
               <OpsPressable
                 type="button"
                 className="ops-card__arrow ops-product-card__action"
-                aria-label={`View ${data.title}`}
+                aria-label={interpolateLabel(labels.viewProductTemplate, { productTitle: data.title })}
                 onClick={(event) => { event.stopPropagation(); props.onClick?.(data); }}
               >
                 <Icon name="arrow-up-right" size={18} />
@@ -749,14 +807,14 @@ function ProductCardItem({
             )}
           </div>
           {(displaySku || (data.specs && Object.keys(data.specs).length > 0)) && (
-            <div className="ops-product-card__specs" aria-label="Product specifications">
+            <div className="ops-product-card__specs" aria-label={labels.productSpecificationsLabel}>
               {displaySku && (
-                <span className="ops-product-card__spec ops-product-card__spec--sku" title={`SKU ${displaySku}`}>
-                  <Icon name="tag" size={15} /><OpsText kind="inherit" component="span" className="ops-product-card__spec-label">SKU</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{displaySku}</OpsText>
+                <span className="ops-product-card__spec ops-product-card__spec--sku" title={interpolateLabel(labels.specificationValueTemplate, { label: labels.skuLabel, value: displaySku })}>
+                  <Icon name="tag" size={15} /><OpsText kind="inherit" component="span" className="ops-product-card__spec-label">{labels.skuLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{displaySku}</OpsText>
                 </span>
               )}
           {Object.entries(selectedVariant?.specs ?? data.specs ?? {}).map(([label, value]) => (
-                <span className={`ops-product-card__spec ops-product-card__spec--${getSpecIcon(label)}`} key={label} title={`${label}: ${value}`}>
+                <span className={`ops-product-card__spec ops-product-card__spec--${getSpecIcon(label)}`} key={label} title={interpolateLabel(labels.specificationValueTemplate, { label, value })}>
                   <Icon name={getSpecIcon(label)} size={15} /><OpsText kind="inherit" component="span" className="ops-product-card__spec-label">{label}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{value}</OpsText>
                 </span>
               ))}
@@ -764,11 +822,11 @@ function ProductCardItem({
           )}
           {onAddToCart && (
             cartQuantity > 0 && !selectedVariant?.alreadyAdded ? (
-              <div className="ops-product-card__quantity-control" role="group" aria-label={`${data.title} quantity`}>
+              <div className="ops-product-card__quantity-control" role="group" aria-label={interpolateLabel(labels.productQuantityTemplate, { productTitle: data.title })}>
                 <OpsPressable
                   type="button"
                   className="ops-product-card__quantity-button"
-                  aria-label={`Decrease ${data.title} quantity`}
+                  aria-label={interpolateLabel(labels.decreaseQuantityTemplate, { productTitle: data.title })}
                   data-test-id={`product-card-quantity-decrease-${data.id ?? "item"}`}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -778,13 +836,13 @@ function ProductCardItem({
                   <OpsText kind="inherit" component="span" aria-hidden="true">−</OpsText>
                 </OpsPressable>
                 <span className="ops-product-card__quantity-value" aria-live="polite">
-                  <OpsText kind="inherit" component="span">Qty</OpsText>
+                  <OpsText kind="inherit" component="span">{labels.quantityLabel}</OpsText>
                   <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{cartQuantity}</OpsText>
                 </span>
                 <OpsPressable
                   type="button"
                   className="ops-product-card__quantity-button"
-                  aria-label={`Increase ${data.title} quantity`}
+                  aria-label={interpolateLabel(labels.increaseQuantityTemplate, { productTitle: data.title })}
                   data-test-id={`product-card-quantity-increase-${data.id ?? "item"}`}
                   disabled={selectedVariantItemsAvailable != null && cartQuantity >= selectedVariantItemsAvailable}
                   onClick={(event) => {
@@ -800,7 +858,9 @@ function ProductCardItem({
                 type="button"
                 className="ops-product-card__add-to-cart"
                 style={{ color: "#fff" }}
-                aria-label={selectedVariantAvailable ? `Add ${data.title}${selectedVariantLabel ? `, ${selectedVariantLabel}` : ""} to cart` : `${selectedVariantLabel || data.title} is unavailable`}
+                aria-label={selectedVariantAvailable
+                  ? interpolateLabel(labels.addToCartTemplate, { productTitle: data.title, variantLabel: selectedVariantLabel ? `, ${selectedVariantLabel}` : "" })
+                  : interpolateLabel(labels.unavailableTemplate, { value: selectedVariantLabel || data.title })}
                 disabled={!selectedVariantAvailable}
                 data-test-id={`product-card-add-to-cart-${data.id ?? "item"}`}
                 onClick={(event) => {
@@ -814,7 +874,7 @@ function ProductCardItem({
                   <circle cx="10" cy="20" r="1" />
                   <circle cx="18" cy="20" r="1" />
                 </svg>
-                <OpsText kind="inherit" component="span">{selectedVariantAvailable ? (data.addActionLabel ?? "Add to cart") : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? "Out of stock")}</OpsText>
+                <OpsText kind="inherit" component="span">{selectedVariantAvailable ? (data.addActionLabel ?? labels.addActionLabel) : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? labels.unavailableLabel)}</OpsText>
               </OpsPressable>
             )
           )}

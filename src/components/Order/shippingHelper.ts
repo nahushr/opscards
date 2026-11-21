@@ -52,7 +52,6 @@ export interface LocationShipmentPlan {
   distanceKm?: number;
   distanceMiles?: number;
   proximityRank: number;
-  proximityLabel: string;
   products: Array<{
     productId: number;
     product: CustomAllocationProduct;
@@ -216,7 +215,6 @@ export function calculateOptimalFulfillment(options: LocationInput & {
       distanceKm: location.distanceKm,
       distanceMiles: location.distanceMiles,
       proximityRank: location.proximityRank,
-      proximityLabel: location.distanceMiles == null ? "Distance unavailable" : `${location.distanceMiles} miles`,
       products: shipment.products.map(product => ({
         productId: product.product.productId,
         product,

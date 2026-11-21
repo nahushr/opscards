@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import type { PropDoc, DataSchemaDoc } from "../types";
 import { getSchemaForComponent } from "../data/schemas";
 import { renderHighlightedCode } from "../utils/syntaxHighlighter";
+import { OpsPressable } from "@simplishelf/opscards";
 
 export interface PropsTableProps {
   componentName?: string;
@@ -150,13 +151,13 @@ export function PropsTable({
             <div className="api-typescript-preview">
               <div className="api-ts-header">
                 <span className="api-ts-label">TypeScript Interface Definition</span>
-                <button
+                <OpsPressable
                   type="button"
                   className={`copy-code-btn api-ts-copy-btn ${copiedTs ? "copied" : ""}`}
                   onClick={() => handleCopyTs(schema!.typescriptInterface!)}
                 >
                   {copiedTs ? "✓ Copied" : "Copy Interface"}
-                </button>
+                </OpsPressable>
               </div>
               <pre className="code-block-pre">
                 <code>{renderHighlightedCode(schema.typescriptInterface)}</code>

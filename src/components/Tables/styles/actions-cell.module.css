@@ -1,0 +1,132 @@
+.actionsCell {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-items: center;
+  justify-content: start;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.actionsCell > .actionWrapper:only-child {
+  grid-column: 1 / -1;
+}
+
+.actionsCellInline {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.actionsCellCompact {
+  display: grid;
+  grid-template-columns: repeat(2, 34px);
+  align-items: center;
+  justify-content: start;
+  align-content: center;
+  gap: 4px;
+  width: max-content;
+  min-width: 0;
+  padding: 0;
+}
+
+.actionButton {
+  min-width: 0 !important;
+  min-height: 0;
+  justify-content: center;
+  padding: 4px 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: #475569;
+  font-size: 13px !important;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.actionWrapper {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.actionButtonIconOnly {
+  width: 34px;
+  height: 34px;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border-color: #e2e8f0 !important;
+  border-radius: 9px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+}
+
+.actionButtonIconOnly:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #f8fafc !important;
+}
+
+.actionButtonIconOnly :global(.MuiButton-startIcon) {
+  margin: 0;
+}
+
+.actionButtonLabelHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.viewAction {
+  color: #0e7490 !important;
+}
+
+.viewAction:hover {
+  background-color: #ecfeff !important;
+  color: #083344 !important;
+}
+
+.editAction {
+  border-color: #e2e8f0 !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 1px rgb(15 23 42 / 6%);
+  color: #334155 !important;
+}
+
+.editAction:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #f1f5f9 !important;
+  color: #020617 !important;
+}
+
+.actionButton :global(.MuiButton-startIcon) {
+  flex: 0 0 auto;
+  margin-right: 8px;
+  margin-left: 0;
+}
+
+.destructiveAction {
+  color: #e11d48 !important;
+}
+
+.destructiveAction:hover {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+}
+
+.emptyValue {
+  color: #64748b;
+}

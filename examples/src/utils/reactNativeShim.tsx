@@ -1,4 +1,5 @@
 import React, { forwardRef } from "react";
+import { PolyFormPressable } from "@simplishelf/polyform/buttons";
 
 function flattenStyle(style: any): Record<string, any> {
   if (!style) return {};
@@ -108,13 +109,45 @@ export const ScrollView = forwardRef<HTMLDivElement, any>(({ style, contentConta
   </div>
 ));
 
-export const Pressable = forwardRef<HTMLButtonElement, any>(({ onPress, style, children, ...props }, ref) => {
+export const Pressable = forwardRef<HTMLButtonElement, any>(({
+  onPress,
+  onPressIn,
+  onPressOut,
+  onHoverIn,
+  onHoverOut,
+  accessibilityHint,
+  accessibilityLabel,
+  accessibilityRole,
+  accessibilityState,
+  disabled,
+  focusable,
+  hitSlop,
+  nativeID,
+  testID,
+  type,
+  style,
+  children,
+  ...props
+}, ref) => {
   const resolved = typeof style === "function" ? style({ pressed: false }) : style;
   return (
-    <button
+    <PolyFormPressable
       ref={ref}
-      type="button"
-      onClick={onPress}
+      type={type ?? "button"}
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      onHoverIn={onHoverIn}
+      onHoverOut={onHoverOut}
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={accessibilityState}
+      disabled={disabled}
+      focusable={focusable}
+      hitSlop={hitSlop}
+      nativeID={nativeID}
+      testID={testID}
       style={{
         background: "transparent",
         border: "none",
@@ -128,7 +161,7 @@ export const Pressable = forwardRef<HTMLButtonElement, any>(({ onPress, style, c
       {...cleanDomProps(props)}
     >
       {typeof children === "function" ? children({ pressed: false }) : children}
-    </button>
+    </PolyFormPressable>
   );
 });
 

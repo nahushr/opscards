@@ -44,7 +44,7 @@
   transition: border-color .16s ease, background .16s ease;
 }
 
-.attachment:hover { border-color: #b9c6ff; background: #f9faff; }
+.attachment:hover { border-color: var(--tc-accent-line, #c9e2d1); background: var(--tc-accent-soft, #e8f5ed); }
 .attachment img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; }
 .name { display: inline-flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .comment { min-width: 0; }
@@ -56,7 +56,7 @@
 .chatMessageUser .chatHeading { justify-content: flex-end; }
 .bubbleChatUser,
 .bubbleChatAssistant { max-width: min(760px, 84%); }
-.bubbleChatUser { border: 1px solid var(--tc-comment-card-border, #294ec5); border-radius: 18px 18px 5px 18px; color: #fff; background: var(--tc-comment-card-background, linear-gradient(145deg, #315efb, #2449cb)); }
+.bubbleChatUser { border: 1px solid var(--tc-comment-card-border, var(--tc-accent-dark, #0b5e57)); border-radius: 18px 18px 5px 18px; color: #fff; background: var(--tc-comment-card-background, linear-gradient(145deg, var(--tc-accent, #0f766e), var(--tc-accent-dark, #0b5e57))); }
 .bubbleChatAssistant { border: 1px solid var(--tc-comment-card-border, #e4e7ec); border-radius: 5px 18px 18px; background: var(--tc-comment-card-background, #fff); }
 
 .reply {
@@ -66,7 +66,7 @@
   transition: border-color .16s ease;
 }
 
-.reply:hover { border-left-color: #a7b7ff; }
+.reply:hover { border-left-color: var(--tc-accent, #0f766e); }
 .reply:first-child { margin-top: 0; }
 
 .heading {
@@ -95,8 +95,8 @@
 }
 
 .avatarCustomer {
-  color: var(--tc-avatar-text, #315efb);
-  background: var(--tc-avatar-background, #e9efff);
+  color: var(--tc-avatar-text, #0f766e);
+  background: var(--tc-avatar-background, #e8f5ed);
   border-color: var(--tc-avatar-border, #fff);
 }
 
@@ -138,9 +138,9 @@
 }
 
 .bubbleCustomer {
-  border-color: var(--tc-comment-card-border, #d5ddfc);
+  border-color: var(--tc-comment-card-border, var(--tc-accent-line, #c9e2d1));
   border-radius: 16px 5px 16px 16px;
-  background: var(--tc-comment-card-background, linear-gradient(145deg, #f0f3ff, #f8f9ff));
+  background: var(--tc-comment-card-background, linear-gradient(145deg, var(--tc-accent-soft, #e8f5ed), var(--tc-soft, #f6faf7)));
 }
 
 .bubbleSupport {
@@ -178,7 +178,7 @@
 
 .reaction:hover { transform: translateY(-1px); background: #eaecf0; }
 .reaction span { margin-left: 3px; font-size: 10px; }
-.reactionSelected { border-color: #b9c6ff; background: #edf1ff; }
+.reactionSelected { border-color: var(--tc-accent-line, #c9e2d1); background: var(--tc-accent-soft, #e8f5ed); }
 
 .replyButton {
   padding: 4px 8px;
@@ -191,7 +191,7 @@
   cursor: pointer;
 }
 
-.replyButton:hover { color: var(--tc-accent); background: #f3f5ff; }
+.replyButton:hover { color: var(--tc-accent, #0f766e); background: var(--tc-accent-soft, #e8f5ed); }
 .replies { width: 100%; margin-top: 11px; }
 
 @container ops-discussion (max-width: 600px) {
@@ -275,17 +275,17 @@
   align-items: center;
   gap: 5px;
   padding: 8px 10px;
-  border: 1px solid #dce3ff;
+  border: 1px solid var(--tc-accent-line, #c9e2d1);
   border-radius: 9px;
   color: var(--tc-accent);
-  background: #f8f9ff;
+  background: var(--tc-accent-soft, #e8f5ed);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   transition: background .16s ease, border-color .16s ease;
 }
 
-.externalLink:hover { border-color: #b8c5ff; background: #eef2ff; }
+.externalLink:hover { border-color: var(--tc-accent, #0f766e); background: #dff1e6; }
 
 @container ops-discussion (max-width: 600px) {
   .header { flex-direction: column; gap: 14px; padding: 18px; }

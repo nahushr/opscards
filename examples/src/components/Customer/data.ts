@@ -1,9 +1,51 @@
 import type {
   ClientCardData,
+  ClientCardLabels,
+  ProspectFinderSearchPanelLabels,
+  ProspectFinderSearchValues,
   StorefrontAddressBookCardData,
   StorefrontTemplateCardData,
+  SupportTicketCardLabels,
   SupportTicketCardData,
 } from "@simplishelf/opscards";
+
+export const sampleClientCardLabels: ClientCardLabels = {
+  openWorkspace: "Open workspace",
+  cardAriaTemplate: "{name}{selectedSuffix}",
+  selectedAriaSuffix: ", selected",
+};
+
+export const sampleProspectFinderFieldOptions = [
+  { value: "title", label: "Title" },
+  { value: "categoryName", label: "Category name" },
+  { value: "address", label: "Address" },
+  { value: "street", label: "Street" },
+  { value: "city", label: "City" },
+  { value: "state", label: "State" },
+  { value: "phone", label: "Phone" },
+  { value: "website", label: "Website" },
+  { value: "emails", label: "Emails" },
+];
+
+export const sampleProspectFinderInitialValues: ProspectFinderSearchValues = {
+  searchString: "",
+  maxPlaces: 50,
+  fields: ["title", "categoryName", "address", "city", "state", "phone", "website", "emails"],
+};
+
+export const sampleProspectFinderPlaceRange = { minimum: 1, maximum: 500 } as const;
+
+export const sampleProspectFinderLabels: ProspectFinderSearchPanelLabels = {
+  title: "Find prospects",
+  submitAction: "Find prospects",
+  submittingAction: "Starting…",
+  searchString: "Search string",
+  searchStringPlaceholder: "e.g., Dental clinics in Austin, TX",
+  maxPlaces: "Max places to crawl",
+  fieldsTitle: "Fields to return",
+  emptySearchError: "Please enter a search query.",
+  searchError: "Unable to execute search.",
+};
 
 export const sampleStorefrontTemplates: readonly StorefrontTemplateCardData[] = [
   {
@@ -154,6 +196,18 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
     category: "Returns & exchanges",
   },
 ];
+
+export const sampleSupportTicketCardLabels: SupportTicketCardLabels = {
+  supportRequest: "Support request",
+  priorityTemplate: "{priority} priority",
+  ticketAriaTemplate: "Ticket {ticketNumber}: {summary}",
+  fallbackRequester: "Customer",
+  callAriaTemplate: "Call {value}",
+  countryFlagAriaTemplate: "{countryCode} flag",
+  emailAriaTemplate: "Email {value}",
+  assignedToTemplate: "Assigned to {assignee}",
+  unassigned: "Unassigned",
+};
 
 export const sampleStorefrontAddress: StorefrontAddressBookCardData = {
   addressId: 1,

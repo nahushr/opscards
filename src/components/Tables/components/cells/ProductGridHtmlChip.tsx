@@ -1,0 +1,118 @@
+import { useMemo, useState, type MouseEvent } from "react";
+import { BlueButton } from "@simplishelf/polyform/buttons";
+import DOMPurify from "dompurify";
+import { GridChip, OpsModal, AppPaper } from "../../internal";
+import styles from "../../styles/resource-cells.module.css";
+import type { SuperDataGridLabels } from "../../types";
+
+type ProductGridHtmlChipLabels = SuperDataGridLabels["cells"]["productHtml"];
+
+export interface ProductGridHtmlChipProps {
+  label: string;
+  title: string;
+  subtitle?: string;
+  extractTitleFromHtml?: boolean;
+  html?: string;
+  testId: string;
+  appearance?: "chip" | "link";
+  labels: ProductGridHtmlChipLabels;
+}
+
+/**
+ * Compact grid chip/link that opens sanitized HTML in a standard OpsCards modal.
+ */
+export function ProductGridHtmlChip({
+  label,
+  title,
+  subtitle,
+  extractTitleFromHtml = false,
+  html,
+  testId,
+  appearance = "chip",
+  labels,
+}: Readonly<ProductGridHtmlChipProps>): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const content = html?.trim() ?? "";
+  const hasContent = content.length > 0;
+  const safeContent = useMemo(() => DOMPurify.sanitize(content), [content]);
+
+  const policyContent = useMemo(() => {
+    if (!extractTitleFromHtml || !safeContent || typeof DOMParser === "undefined") {
+      return { heading: "", html: safeContent };
+    }
+
+    const doc = new DOMParser().parseFromString(safeContent, "text/html");
+    const headingElement = doc.body.querySelector("h1, h2, h3, h4, h5, h6");
+    const heading = headingElement?.textContent?.trim() ?? "";
+    headingElement?.remove();
+
+    return {
+      heading,
+      html: doc.body.innerHTML.trim() || (heading ? "" : safeContent),
+    };
+  }, [extractTitleFromHtml, safeContent]);
+
+  const modalTitle = policyContent.heading || title;
+
+  const openContent = (event: MouseEvent<HTMLButtonElement>): void => {
+    event.stopPropagation();
+    if (hasContent) setOpen(true);
+  };
+
+  return (
+    <>
+      {appearance === "link" ? (
+        <BlueButton
+          type="button"
+          variant="text"
+          size="small"
+          disabled={!hasContent}
+          onClick={openContent}
+          className={styles.htmlLink}
+          data-test-id={testId}
+          aria-label={hasContent ? label : labels.unavailableTemplate.replace("{title}", title)}
+        >
+          {label} <span aria-hidden="true">↗</span>
+        </BlueButton>
+      ) : (
+        <GridChip
+          label={hasContent ? label : `${label} · ${labels.emptyValue}`}
+          size="small"
+          tone="teal"
+          variant={hasContent ? "outlined" : "solid"}
+          disabled={!hasContent}
+          onClick={hasContent ? openContent : undefined}
+          className={styles.htmlChip}
+          testId={testId}
+          aria-label={hasContent ? labels.openTemplate.replace("{title}", title) : labels.unavailableTemplate.replace("{title}", title)}
+        />
+      )}
+      <OpsModal
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="md"
+        fullWidth
+        title={modalTitle}
+        subtitle={subtitle ?? labels.modalSubtitle}
+        closeButtonLabel={labels.closeTemplate.replace("{title}", modalTitle)}
+        dataTestId={`${testId}-dialog`}
+      >
+        {policyContent.html ? (
+          <AppPaper component="section" elevation={0} sx={{ p: 2, border: "1px solid #dfe9e2", borderRadius: 2 }}>
+            <strong>{labels.description}</strong>
+            <div
+              className={styles.htmlContent}
+              dangerouslySetInnerHTML={{ __html: policyContent.html }}
+            />
+          </AppPaper>
+        ) : (
+          <p className={styles.htmlContent}>
+            {labels.emptyDescription}
+          </p>
+        )}
+      </OpsModal>
+    </>
+  );
+}
+
+export default ProductGridHtmlChip;

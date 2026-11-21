@@ -438,6 +438,36 @@
   object-fit: cover;
 }
 
+.product-details-gallery__modal-thumbnail--captioned {
+  flex: 0 0 6rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.375rem;
+  text-align: center;
+}
+
+.product-details-gallery__modal-thumbnail--captioned .product-details-gallery__modal-thumbnail-image {
+  width: 5.125rem !important;
+  height: 5.125rem !important;
+  flex: 0 0 5.125rem;
+  border: 1px solid var(--app-divider);
+  border-radius: 0.5rem;
+}
+
+.product-details-gallery__modal-thumbnail-label {
+  display: block;
+  width: 100%;
+  overflow: visible !important;
+  color: var(--app-text-secondary);
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
 .product-details-gallery__modal-thumbnail span {
   overflow: hidden;
   color: var(--app-text-secondary);
@@ -506,6 +536,16 @@
 
   .product-details-gallery__modal-thumbnail {
     flex-basis: 5.75rem;
+  }
+
+  .product-details-gallery__modal-thumbnail--captioned {
+    flex-basis: 5.5rem;
+  }
+
+  .product-details-gallery__modal-thumbnail--captioned .product-details-gallery__modal-thumbnail-image {
+    width: 4.625rem !important;
+    height: 4.625rem !important;
+    flex-basis: 4.625rem;
   }
 }
 
@@ -609,19 +649,35 @@
   background: #f9fafb;
 }
 
-.ops-product-variant-modal__search-input {
-  width: 100%;
-  padding: 0.4rem 0.625rem;
-  font-size: 0.8125rem;
-  border: 1px solid var(--app-divider, #d1d5db);
-  border-radius: 0.375rem;
-  outline: none;
-  background: #ffffff;
+.ops-product-variant-modal__search-field,
+.ops-product-variant-modal__sku-search-field {
+  min-width: 0;
 
-  &:focus {
+  :global(.MuiOutlinedInput-root) {
+    min-height: 32px;
+    padding: 0;
+    border-radius: 0.375rem;
+    background: #fff;
+  }
+
+  :global(.MuiOutlinedInput-notchedOutline) { border-color: var(--app-divider, #d1d5db); }
+  &:hover :global(.MuiOutlinedInput-notchedOutline) { border-color: var(--app-primary, #087d70); }
+  :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
     border-color: var(--app-primary, #087d70);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary, #087d70) 20%, transparent);
   }
+  :global(.MuiInputBase-input) {
+    min-width: 0;
+    padding: 0.4rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.ops-product-variant-modal__search-field { width: 100%; }
+.ops-product-variant-modal__sku-search-field { width: 11.5rem; }
+
+.ops-product-variant-modal__search-input {
+  min-width: 0;
 }
 
 .ops-product-variant-modal__options-list {
@@ -892,6 +948,78 @@
   margin: 0;
   color: #65736b;
   white-space: pre-wrap;
+}
+
+.product-details-expanded__rich-html {
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.product-details-expanded__rich-html h1,
+.product-details-expanded__rich-html h2,
+.product-details-expanded__rich-html h3 {
+  margin: 18px 0 8px;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.product-details-expanded__rich-html h4,
+.product-details-expanded__rich-html h5 {
+  margin: 14px 0 6px;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.product-details-expanded__rich-html p {
+  margin: 0 0 10px;
+  color: #334155;
+}
+
+.product-details-expanded__rich-html ul,
+.product-details-expanded__rich-html ol {
+  margin: 4px 0 12px;
+  padding-left: 22px;
+}
+
+.product-details-expanded__rich-html li {
+  margin-bottom: 6px;
+  color: #334155;
+}
+
+.product-details-expanded__rich-html li p {
+  display: inline;
+  margin-bottom: 2px;
+}
+
+.product-details-expanded__rich-html strong,
+.product-details-expanded__rich-html b {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.product-details-expanded__rich-html em,
+.product-details-expanded__rich-html i {
+  font-style: italic;
+}
+
+.product-details-expanded__rich-html blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #127c78;
+  border-radius: 4px;
+  background-color: #f0fdfa;
+  color: #134e4a;
+  font-style: italic;
+}
+
+.product-details-expanded__rich-html blockquote p {
+  margin-bottom: 0;
+  color: #134e4a;
 }
 
 

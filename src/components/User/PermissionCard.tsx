@@ -14,6 +14,11 @@ export interface PermissionCardPermission {
   enabled?: boolean;
 }
 
+export interface PermissionCardLabels {
+  enabled: string;
+  disabled: string;
+}
+
 interface PermissionCardStyleProps {
   /** Override the code badge styling. */
   codeClassName?: string;
@@ -27,7 +32,12 @@ interface PermissionCardStyleProps {
 
 type PermissionCardRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & PermissionCardStyleProps;
 
-export type PermissionCardProps = PermissionCardRootProps & (
+type PermissionCardCopyProps = {
+  /** Caller-owned state labels shown when a permission's enabled value is present. */
+  labels: PermissionCardLabels;
+};
+
+export type PermissionCardProps = PermissionCardRootProps & PermissionCardCopyProps & (
   | {
       /** Render a list of permission cards. */
       permissions: readonly PermissionCardPermission[];
@@ -51,6 +61,7 @@ const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
 type PermissionCardRowProps = PermissionCardPermission & PermissionCardStyleProps & {
+  labels: PermissionCardLabels;
   listItem?: boolean;
   className?: string;
   rootProps?: HTMLAttributes<HTMLDivElement>;
@@ -61,6 +72,7 @@ const PermissionCardRow = ({
   name,
   description,
   enabled,
+  labels,
   codeClassName,
   contentClassName,
   nameClassName,
@@ -78,7 +90,7 @@ const PermissionCardRow = ({
         <OpsText kind="inherit" component="span"
           className={`ops-pill ops-pill--${enabled ? "green" : "red"} ops-permission-card__status`}
         >
-          {enabled ? "Active" : "Disabled"}
+          {enabled ? labels.enabled : labels.disabled}
         </OpsText>
       )}
     </div>
@@ -100,6 +112,7 @@ export function PermissionCard(props: PermissionCardProps) {
   if ("permissions" in props && props.permissions) {
     const {
       permissions,
+      labels,
       className,
       codeClassName,
       contentClassName,
@@ -113,6 +126,7 @@ export function PermissionCard(props: PermissionCardProps) {
           <PermissionCardRow
             key={permission.id ?? permission.code ?? index}
             {...permission}
+            labels={labels}
             codeClassName={codeClassName}
             contentClassName={contentClassName}
             nameClassName={nameClassName}
@@ -129,6 +143,7 @@ export function PermissionCard(props: PermissionCardProps) {
     name,
     description,
     enabled,
+    labels,
     className,
     codeClassName,
     contentClassName,
@@ -143,6 +158,7 @@ export function PermissionCard(props: PermissionCardProps) {
       name={name}
       description={description}
       enabled={enabled}
+      labels={labels}
       codeClassName={codeClassName}
       contentClassName={contentClassName}
       nameClassName={nameClassName}

@@ -1,261 +1,198 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   ReviewThread,
-  CommentThread,
-  DiscussionHeader,
-  ChatTypingIndicator,
-  CommentAttachments,
+  type ReviewThreadProps,
 } from "@simplishelf/opscards";
-import { sampleChatThread } from "./data";
+
+const sampleReviewThreadProps: ReviewThreadProps = {
+  variant: "review",
+  data: {
+    id: "review-8819",
+    kind: "review",
+    title: "All-Weather Technical Pack",
+    author: "ARC'TERYX Store",
+    createdAt: "2026-10-18T14:30:00Z",
+    body: "Verified feedback from customers who use this pack in the field.",
+    status: "Verified product feedback",
+    showRating: true,
+    comments: [
+      {
+        id: "review-1",
+        author: "Elena Rostova",
+        authorType: "customer",
+        text: "The pack stayed completely dry during a full day in heavy rain. The internal organization is excellent for field gear.",
+        createdAt: "2026-10-18T14:32:00Z",
+        rating: 5,
+        reactions: { "+1": 8, heart: 3 },
+        replies: [
+          {
+            id: "reply-1",
+            author: "ARC'TERYX Store",
+            authorType: "business",
+            text: "Thanks for sharing your field notes, Elena. We are glad the weather protection and pocket layout are working well for you.",
+            createdAt: "2026-10-18T15:04:00Z",
+          },
+        ],
+      },
+      {
+        id: "review-2",
+        author: "Marcus Vance",
+        authorType: "customer",
+        text: "Comfortable under load and easy to adjust. I would like a slightly larger pocket for a water bottle.",
+        createdAt: "2026-10-17T09:12:00Z",
+        rating: 4,
+        reactions: { hooray: 2 },
+      },
+    ],
+    authorTypeStyles: {
+      business: {
+        label: "Store",
+        icon: "✓",
+        color: "#0f766e",
+        backgroundColor: "#e8f5ed",
+        borderColor: "#c9e2d1",
+        cardColor: "#f5faf6",
+        cardBorderColor: "#dce7dd",
+        cardTextColor: "#26372d",
+        avatarBackgroundColor: "#dff1e6",
+        avatarTextColor: "#0f766e",
+      },
+    },
+    hasMore: true,
+    totalRootComments: 24,
+  },
+  labels: {
+    variants: {
+      issue: {
+        sectionTitle: "Issue discussion",
+        sectionAriaLabel: "Issue discussion thread",
+        commentNoun: "comments",
+        emptyMessage: "No comments yet.",
+        loadMore: "Load older comments",
+        loadingMore: "Loading comments…",
+        loadError: "Comments could not be loaded.",
+        headerEyebrow: "Issue",
+        issueHeaderEyebrowTemplate: "Issue #{id}",
+        defaultHeaderTitle: "Discussion",
+        headerAuthorLabel: "Opened by",
+        externalLinkLabel: "Open issue",
+      },
+      review: {
+        sectionTitle: "Customer reviews",
+        sectionAriaLabel: "Customer review thread",
+        commentNoun: "reviews",
+        emptyMessage: "No reviews yet.",
+        loadMore: "Load more reviews",
+        loadingMore: "Loading reviews…",
+        loadError: "Reviews could not be loaded.",
+        headerEyebrow: "Product review",
+        issueHeaderEyebrowTemplate: "Review #{id}",
+        defaultHeaderTitle: "Review",
+        headerAuthorLabel: "Posted by",
+        externalLinkLabel: "Open review",
+      },
+      chat: {
+        sectionTitle: "Conversation",
+        sectionAriaLabel: "Chat conversation",
+        commentNoun: "messages",
+        emptyMessage: "Start the conversation.",
+        loadMore: "Load older messages",
+        loadingMore: "Loading messages…",
+        loadError: "Messages could not be loaded.",
+        headerEyebrow: "Conversation",
+        issueHeaderEyebrowTemplate: "Conversation #{id}",
+        defaultHeaderTitle: "Conversation",
+        headerAuthorLabel: "Started by",
+        externalLinkLabel: "Open conversation",
+      },
+    },
+    currentUserFallback: "You",
+    anonymousAuthor: "Anonymous",
+    comment: {
+      reactionsAriaLabel: "Reactions",
+      reactAriaTemplate: "React with {emoji}",
+      reactCountAriaTemplate: "React with {emoji}; {count} reactions",
+      reply: "Reply",
+      ratingAriaTemplate: "{rating} out of {maximum} stars",
+      ratingValueTemplate: "{rating}/{maximum}",
+      ratingMaximum: 5,
+      attachmentListAriaLabel: "Attachments",
+      attachmentNameTemplate: "Attachment {index}",
+    },
+    composer: {
+      inputPlaceholder: "Write a reply…",
+      label: "Your reply",
+      submitButton: "Post reply",
+      submitting: "Posting…",
+      roleOptions: {
+        issue: ["customer", "support"],
+        review: ["customer", "business"],
+        chat: ["user", "support"],
+      },
+      newCommentRole: {
+        issue: "customer",
+        review: "customer",
+        chat: "user",
+      },
+    },
+    chatSettings: {
+      closeButton: "Close chat settings",
+      eyebrow: "Assistant setup",
+      title: "Chat provider",
+      description: "Choose the provider and model used for this conversation.",
+      triggerLabel: "Assistant",
+      change: "Change",
+      changeAriaTemplate: "Change provider {provider} and model {model}",
+      chooseProvider: "Choose a provider",
+      typingIndicator: "Assistant is typing",
+    },
+  },
+  reactionEmojis: ["+1", "heart", "hooray"],
+  showHeader: true,
+  allowReplies: true,
+  allowReactions: true,
+  allowAttachments: true,
+};
+
+const copyableProps = JSON.stringify(sampleReviewThreadProps, null, 2);
 
 export const chatComponents: ComponentDoc[] = [
   {
     id: "review-thread",
     name: "ReviewThread",
     category: "Chat",
-    description: "End-to-end review and discussion thread manager featuring interactive star ratings, comment posting, and reply threads.",
-    tags: ["Reviews", "Discussion", "Replies"],
+    description: "A complete ThreadCraft discussion surface with review, issue, and chat modes; nested replies, reactions, attachments, paging, and a rich composer, styled in OpsCards green.",
+    tags: ["ThreadCraft", "Reviews", "Discussions", "Replies"],
     props: [
-      { name: "data", type: "ThreadCraftData", required: true, description: "Thread data with title, author, and comments array." },
-      { name: "showHeader", type: "boolean", required: false, default: "true", description: "Shows thread header banner." },
-      { name: "allowReplies", type: "boolean", required: false, default: "true", description: "Allows nested replies." },
-      { name: "showRating", type: "boolean", required: false, default: "true", description: "Displays 5-star ratings." },
+      { name: "data", type: "ThreadCraftData", required: true, description: "Thread metadata, comments, author styling, and pagination state." },
+      { name: "labels", type: "ThreadCraftLabels", required: true, description: "All visible copy and accessible names. labels.comment.ratingMaximum sets the star scale; ratingAriaTemplate and ratingValueTemplate accept {rating} and {maximum}." },
+      { name: "reactionEmojis", type: "readonly string[]", required: true, description: "Caller-supplied reaction glyphs displayed for each comment." },
+      { name: "variant", type: "'review' | 'issue' | 'chat'", required: false, default: "data.kind or 'review'", description: "Select the review, issue discussion, or chat presentation." },
+      { name: "currentUser", type: "string", required: false, description: "Author name for comments created locally when the host does not supply a saved comment." },
+      { name: "showHeader / showStreamHeading", type: "boolean", required: false, description: "Toggle the thread summary and stream title/count." },
+      { name: "allowNewComments / allowReplies", type: "boolean", required: false, description: "Enable the composer and threaded replies." },
+      { name: "allowReactions / allowEmoji / allowAttachments", type: "boolean", required: false, description: "Enable comment reactions and composer features." },
+      { name: "showRating / allowRatingInput", type: "boolean", required: false, description: "Show review ratings and optionally collect ratings in the composer." },
+      { name: "initialRootLimit / loadMoreCount", type: "number", required: false, description: "Control the number of root comments initially shown and loaded per page." },
+      { name: "onLoadMore", type: "(request) => Promise<ThreadCraftLoadMoreResult>", required: false, description: "Load additional root comments from the host application." },
+      { name: "onSubmitComment", type: "(payload) => Promise<ThreadCraftComment | void>", required: false, description: "Receive new comments and replies, including text, rating, identity, and attachments." },
+      { name: "onReact", type: "(comment, emoji) => void", required: false, description: "Notify the host when a reaction is toggled." },
+      { name: "identityFields", type: "ThreadCraftIdentityFields", required: false, description: "Add optional name and email fields to the composer." },
+      { name: "controlledComments", type: "boolean", required: false, description: "Let the host own comment state and pass updated comments through data." },
+      { name: "showChatProviderControls / chatProviders", type: "boolean / ThreadCraftChatProviderOption[]", required: false, description: "Enable optional provider and model selection for chat mode." },
     ],
     code: `import React from "react";
-import { ReviewThread } from "@simplishelf/opscards";
+import { ReviewThread, type ReviewThreadProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const thread = {
-  id: "thread-8819",
-  title: "Purchase Order #PO-8819 Quality Inspection",
-  author: "Elena Rostova",
-  createdAt: "2026-10-18T14:30:00Z",
-  status: "In Progress",
-  comments: [
-    {
-      id: 1,
-      author: "Elena Rostova",
-      content: "All 24 units have passed waterproof tape sealing inspection.",
-      createdAt: "2026-10-18T14:32:00Z",
-      rating: 5,
-    },
-  ],
-};
+const props: ReviewThreadProps = ${copyableProps};
 
 export default function ReviewThreadExample() {
-  return (
-    <div style={{ maxWidth: 540 }}>
-      <ReviewThread data={thread as any} />
-    </div>
-  );
+  return <ReviewThread {...props} />;
 }`,
     render: () => (
-      <div style={{ maxWidth: 540 }}>
-        <ReviewThread data={sampleChatThread as any} />
-      </div>
-    ),
-  },
-  {
-    id: "comment-thread",
-    name: "CommentThread",
-    category: "Chat",
-    description: "Reusable comment and reply card with author details, reactions, and role-based card colors.",
-    tags: ["Comment", "Reply Card", "Reactions"],
-    props: [
-      { name: "comment", type: "ThreadCraftComment", required: true, description: "Comment object." },
-      { name: "showRating", type: "boolean", required: false, default: "false", description: "Show star rating." },
-      { name: "allowReplies", type: "boolean", required: false, default: "true", description: "Show reply button." },
-      { name: "allowReactions", type: "boolean", required: false, default: "true", description: "Show reaction emoji bar." },
-    ],
-    code: `import React from "react";
-import { CommentThread } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const comment = {
-  id: 1,
-  author: "Elena Rostova",
-  authorType: "customer",
-  text: "All 24 units of Thermal Shell Parka passed inspection.",
-  createdAt: "2026-10-18T14:32:00Z",
-  rating: 5,
-  replies: [
-    {
-      id: 2,
-      author: "ARC-OPS APPAREL",
-      authorType: "business",
-      text: "Thanks for confirming. The inspection certificate is attached to this order.",
-      createdAt: "2026-10-18T14:42:00Z",
-    },
-  ],
-};
-
-const authorTypeStyles = {
-  business: {
-    label: "Store",
-    icon: "🏬",
-    color: "#175cd3",
-    backgroundColor: "#eff8ff",
-    borderColor: "#b2ddff",
-    cardColor: "#eff8ff",
-    cardBorderColor: "#b2ddff",
-    cardTextColor: "#1849a9",
-  },
-};
-
-export default function CommentThreadExample() {
-  return (
-    <div style={{ maxWidth: 500 }}>
-      <CommentThread
-        comment={comment}
-        authorTypeStyles={authorTypeStyles}
-        showRating
-        allowReplies
-        allowReactions
-        variant="review"
-      />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 500 }}>
-        <CommentThread
-        comment={{
-            id: 1,
-            author: "Elena Rostova",
-            authorType: "customer",
-            text: "All 24 units of Thermal Shell Parka passed inspection.",
-            createdAt: "2026-10-18T14:32:00Z",
-            rating: 5,
-            replies: [
-              {
-                id: 2,
-                author: "ARC-OPS APPAREL",
-                authorType: "business",
-                isCustomer: false,
-                text: "Thanks for confirming. The inspection certificate is attached to this order.",
-                createdAt: "2026-10-18T14:42:00Z",
-              },
-            ],
-          }}
-          authorTypeStyles={{
-            business: {
-              label: "Store",
-              icon: "🏬",
-              color: "#175cd3",
-              backgroundColor: "#eff8ff",
-              borderColor: "#b2ddff",
-              cardColor: "#eff8ff",
-              cardBorderColor: "#b2ddff",
-              cardTextColor: "#1849a9",
-            },
-          }}
-          showRating
-          allowReplies
-          allowReactions
-          variant="review"
-        />
-      </div>
-    ),
-  },
-  {
-    id: "discussion-header",
-    name: "DiscussionHeader",
-    category: "Chat",
-    description: "Header summary bar for discussions showing topic, author name, timestamp, and active status badge.",
-    tags: ["Header", "Discussion Status", "Topic"],
-    props: [
-      { name: "data", type: "ThreadCraftData", required: true, description: "Thread summary details." },
-      { name: "variant", type: "'review' | 'chat' | 'issue'", required: false, default: "'review'", description: "Display style." },
-    ],
-    code: `import React from "react";
-import { DiscussionHeader } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const data = {
-  id: 101,
-  title: "Purchase Order #PO-8819 Quality Inspection",
-  author: "Elena Rostova",
-  createdAt: "2026-10-18T14:30:00Z",
-  status: "In Progress",
-};
-
-export default function DiscussionHeaderExample() {
-  return (
-    <div style={{ maxWidth: 520 }}>
-      <DiscussionHeader data={data as any} variant="issue" />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 520 }}>
-        <DiscussionHeader
-          data={{
-            id: 101,
-            title: "Purchase Order #PO-8819 Quality Inspection",
-            author: "Elena Rostova",
-            createdAt: "2026-10-18T14:30:00Z",
-            status: "In Progress",
-          } as any}
-          variant="issue"
-        />
-      </div>
-    ),
-  },
-  {
-    id: "chat-typing-indicator",
-    name: "ChatTypingIndicator",
-    category: "Chat",
-    description: "Three-dot animated pulsing bubble indicating active message composition by other team members or AI assistant.",
-    tags: ["Typing", "Animation", "Live Status"],
-    props: [],
-    code: `import React from "react";
-import { ChatTypingIndicator } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function ChatTypingIndicatorExample() {
-  return (
-    <div style={{ padding: 16 }}>
-      <ChatTypingIndicator />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ padding: 16 }}>
-        <ChatTypingIndicator />
-      </div>
-    ),
-  },
-  {
-    id: "comment-attachments",
-    name: "CommentAttachments",
-    category: "Chat",
-    description: "Attachment thumbnails and document links bar for comments supporting images, PDFs, and invoices.",
-    tags: ["Attachments", "Files", "Inspection Photos"],
-    props: [
-      { name: "attachments", type: "any[]", required: true, description: "List of uploaded files." },
-    ],
-    code: `import React from "react";
-import { CommentAttachments } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const attachments = [
-  { url: "/products/quilted-jacket.jpg", name: "sealing-inspection.jpg", size: "1.2 MB" },
-];
-
-export default function CommentAttachmentsExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <CommentAttachments attachments={attachments as any} />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <CommentAttachments
-          attachments={[
-            { url: "/products/quilted-jacket.jpg", name: "sealing-inspection.jpg", size: "1.2 MB" } as any,
-          ]}
-        />
+      <div style={{ width: "100%", maxWidth: 960 }}>
+        <ReviewThread {...sampleReviewThreadProps} />
       </div>
     ),
   },
@@ -265,7 +202,7 @@ export const chatCategory: FeatureGroup = {
   id: "Chat",
   name: "Chat & Discussions",
   icon: "chat",
-  badge: "5 Cards",
-  description: "Threaded review timelines, comment reply cards, typing animations, and attachment viewers.",
+  badge: "1 Card",
+  description: "One complete, ThreadCraft-powered review and discussion component.",
   components: chatComponents,
 };

@@ -17,6 +17,8 @@ export {
 } from "./components/Dialog/OpsModal";
 export { default as AppTypography } from "@mui/material/Typography";
 export * from "./components/Grid";
+export * from "./components/Tables";
+export * from "./components/Miscellaneous";
 export * from "./components/Integrations";
 export * from "./components/Chat";
 export * from "./components/Primitives";

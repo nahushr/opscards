@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AppBox, AppPaper } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
 import {
@@ -17,70 +17,53 @@ export interface ProspectFinderSearchValues {
   fields: string[];
 }
 
-export interface ProspectFinderSearchPanelProps {
-  onSearch?: (values: ProspectFinderSearchValues) => Promise<void> | void;
-  disabled?: boolean;
-  isSubmitting?: boolean;
-  fieldOptions?: Array<{ value: string; label: string }>;
+export interface ProspectFinderSearchPanelLabels {
+  title: string;
+  submitAction: string;
+  submittingAction: string;
+  searchString: string;
+  searchStringPlaceholder: string;
+  maxPlaces: string;
+  fieldsTitle: string;
+  emptySearchError: string;
+  searchError: string;
 }
 
-const DEFAULT_PROSPECT_FIELDS = [
-  "title",
-  "categoryName",
-  "address",
-  "street",
-  "city",
-  "state",
-  "phone",
-  "website",
-  "emails",
-];
-
-const formatFieldLabel = (field: string): string =>
-  field
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/^./, (value) => value.toUpperCase());
+export interface ProspectFinderSearchPanelProps {
+  onSearch: (values: ProspectFinderSearchValues) => Promise<void> | void;
+  labels: ProspectFinderSearchPanelLabels;
+  fieldOptions: readonly { value: string; label: string }[];
+  initialValues: ProspectFinderSearchValues;
+  placeRange: { minimum: number; maximum: number };
+  disabled?: boolean;
+  isSubmitting?: boolean;
+}
 
 export const ProspectFinderSearchPanel = ({
   onSearch,
+  labels,
+  fieldOptions,
+  initialValues,
+  placeRange,
   disabled = false,
   isSubmitting = false,
-  fieldOptions,
 }: ProspectFinderSearchPanelProps): JSX.Element => {
   const [localSubmitting, setLocalSubmitting] = useState(false);
   const submitting = isSubmitting || localSubmitting;
 
-  const [searchString, setSearchString] = useState("");
-  const [maxPlaces, setMaxPlaces] = useState(50);
-  const [selectedFields, setSelectedFields] = useState<string[]>([
-    "title",
-    "categoryName",
-    "address",
-    "city",
-    "state",
-    "phone",
-    "website",
-    "emails",
-  ]);
+  const [searchString, setSearchString] = useState(initialValues.searchString);
+  const [maxPlaces, setMaxPlaces] = useState(initialValues.maxPlaces);
+  const [selectedFields, setSelectedFields] = useState<string[]>(initialValues.fields);
 
-  const resolvedFieldOptions = useMemo(
-    () =>
-      fieldOptions ??
-      DEFAULT_PROSPECT_FIELDS.map((value) => ({
-        value,
-        label: formatFieldLabel(value),
-      })),
-    [fieldOptions],
-  );
+  const boundedMaxPlaces = (value: number): number =>
+    Math.max(placeRange.minimum, Math.min(placeRange.maximum, value));
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!searchString.trim()) {
-      toast.error("Please enter a search query.");
+      toast.error(labels.emptySearchError);
       return;
     }
-
-    if (!onSearch) return;
 
     setLocalSubmitting(true);
     try {
@@ -91,7 +74,7 @@ export const ProspectFinderSearchPanel = ({
       });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Unable to execute search.",
+        error instanceof Error ? error.message : labels.searchError,
       );
     } finally {
       setLocalSubmitting(false);
@@ -115,7 +98,7 @@ export const ProspectFinderSearchPanel = ({
     >
       <AppBox className={styles.header}>
         <OpsText kind="heading" component="h2" className={styles.title}>
-          Find Prospects
+          {labels.title}
         </OpsText>
         <AppButton
           className={styles.submitButton}
@@ -126,15 +109,15 @@ export const ProspectFinderSearchPanel = ({
           startIcon={<SearchIcon />}
           disabled={disabled || submitting}
         >
-          {submitting ? "Starting…" : "Find prospects"}
+          {submitting ? labels.submittingAction : labels.submitAction}
         </AppButton>
       </AppBox>
 
       <AppBox className={styles.fields}>
         <AppTextField
           className={styles.textField}
-          label="Search string"
-          placeholder="e.g., Dental clinics in Austin, TX"
+          label={labels.searchString}
+          placeholder={labels.searchStringPlaceholder}
           value={searchString}
           onChange={(e) => setSearchString(e.target.value)}
           required
@@ -145,17 +128,20 @@ export const ProspectFinderSearchPanel = ({
         />
         <AppTextField
           className={styles.textField}
-          label="Max places to crawl"
+          label={labels.maxPlaces}
           type="number"
           value={maxPlaces}
-          onChange={(e) => setMaxPlaces(Math.max(1, Math.min(500, parseInt(e.target.value, 10) || 1)))}
+          onChange={(e) => {
+            const parsed = Number.parseInt(e.target.value, 10);
+            setMaxPlaces(boundedMaxPlaces(Number.isFinite(parsed) ? parsed : placeRange.minimum));
+          }}
           required
           disabled={disabled || submitting}
           fullWidth
           color="success"
           inputProps={{
-            min: 1,
-            max: 500,
+            min: placeRange.minimum,
+            max: placeRange.maximum,
             step: 1,
             "data-test-id": "prospect-finder-max-places-input",
           }}
@@ -164,10 +150,10 @@ export const ProspectFinderSearchPanel = ({
 
       <AppBox className={styles.fieldsSection}>
         <OpsText kind="subheader" component="h3" className={styles.fieldsTitle}>
-          Fields to return
+          {labels.fieldsTitle}
         </OpsText>
         <AppBox className={styles.fieldOptions}>
-          {resolvedFieldOptions.map((opt) => (
+          {fieldOptions.map((opt) => (
             <AppFormControlLabel
               key={opt.value}
               className={styles.fieldOption}

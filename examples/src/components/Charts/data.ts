@@ -8,9 +8,19 @@ import type {
   OpsSparklineChartData,
 } from "@simplishelf/opscards";
 
+const chartLabels = {
+  chartAriaTemplate: "{title} chart",
+  emptyStateTitle: "No chart data yet",
+  emptyStateDescription: "Add categories and values to display this chart.",
+  trendAriaTemplate: "{title} trend",
+  trendComparisonTemplate: "{change} vs previous",
+  breakdownAriaTemplate: "{title} breakdown",
+};
+
 export const salesTrendData: OpsCartesianChartData = {
   id: "sales-trend",
   title: "Net sales trend",
+  labels: chartLabels,
   subtitle: "Six month view · net and gross sales",
   categories: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
   valueFormat: "currency",
@@ -25,6 +35,7 @@ export const salesTrendData: OpsCartesianChartData = {
 export const fulfillmentVolumeData: OpsCartesianChartData = {
   id: "fulfillment-volume",
   title: "Fulfillment volume",
+  labels: chartLabels,
   subtitle: "Orders packed and handed to the carrier each week",
   categories: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
   valueFormat: "number",
@@ -38,6 +49,7 @@ export const fulfillmentVolumeData: OpsCartesianChartData = {
 export const channelOrdersData: OpsCartesianChartData = {
   id: "channel-orders",
   title: "Orders by sales channel",
+  labels: chartLabels,
   subtitle: "Compare channel performance over the last four weeks",
   categories: ["Week 1", "Week 2", "Week 3", "Week 4"],
   valueFormat: "number",
@@ -52,6 +64,7 @@ export const channelOrdersData: OpsCartesianChartData = {
 export const orderStatusData: OpsDonutChartData = {
   id: "orders-by-status",
   title: "Orders by status",
+  labels: chartLabels,
   subtitle: "Current order mix across the operation",
   centerValue: "876",
   centerLabel: "total orders",
@@ -66,6 +79,7 @@ export const orderStatusData: OpsDonutChartData = {
 export const salesChannelShareData: OpsPieChartData = {
   id: "sales-channel-share",
   title: "Revenue by sales channel",
+  labels: chartLabels,
   subtitle: "Net revenue mix for the current quarter",
   valueFormat: "currency",
   currency: "USD",
@@ -81,6 +95,7 @@ export const salesChannelShareData: OpsPieChartData = {
 export const discountSellThroughData: OpsScatterChartData = {
   id: "discount-sell-through",
   title: "Discount vs. sell-through",
+  labels: chartLabels,
   subtitle: "Each point is a product category; compare promotion depth with weekly unit sales",
   xAxisLabel: "Discount rate",
   yAxisLabel: "Units sold per week",
@@ -127,6 +142,7 @@ export const discountSellThroughData: OpsScatterChartData = {
 export const warehousePerformanceData: OpsRadarChartData = {
   id: "warehouse-performance",
   title: "Warehouse service profile",
+  labels: chartLabels,
   subtitle: "Compare fulfillment quality across five operational measures",
   metrics: ["Pick accuracy", "Inventory match", "On-time dispatch", "Pack accuracy", "Returns handled"],
   max: 100,
@@ -141,6 +157,7 @@ export const warehousePerformanceData: OpsRadarChartData = {
 export const shippingSlaData: OpsGaugeChartData = {
   id: "shipping-sla",
   title: "On-time ship rate",
+  labels: chartLabels,
   subtitle: "Current month against a 95% service target",
   value: 93.8,
   valueMin: 0,
@@ -153,6 +170,7 @@ export const shippingSlaData: OpsGaugeChartData = {
 export const netSalesSparklineData: OpsSparklineChartData = {
   id: "net-sales-sparkline",
   title: "Net sales · 12 weeks",
+  labels: chartLabels,
   subtitle: "Compact trend for dashboard summaries",
   values: [38400, 41200, 39800, 45100, 47600, 46300, 51200, 53800, 52100, 58600, 61200, 64800],
   valueFormat: "currency",
@@ -165,6 +183,7 @@ export const netSalesSparklineData: OpsSparklineChartData = {
 export const openOrdersSparklineData: OpsSparklineChartData = {
   id: "open-orders-sparkline",
   title: "Open orders · 12 weeks",
+  labels: chartLabels,
   subtitle: "Bar sparkline variant for compact workload comparisons",
   values: [184, 202, 197, 225, 218, 244, 239, 261, 252, 278, 291, 286],
   valueFormat: "number",
@@ -176,6 +195,7 @@ export const openOrdersSparklineData: OpsSparklineChartData = {
 export const categoryRevenueData: OpsCartesianChartData = {
   id: "category-revenue",
   title: "Revenue by product category",
+  labels: chartLabels,
   subtitle: "Ranked net revenue · current quarter",
   categories: ["Outerwear & insulation", "Packs & travel gear", "Footwear", "Lighting & power", "Camp kitchen"],
   series: [
@@ -190,6 +210,7 @@ export const categoryRevenueData: OpsCartesianChartData = {
 export const fulfillmentStagesData: OpsCartesianChartData = {
   id: "fulfillment-stages",
   title: "Orders by fulfillment stage",
+  labels: chartLabels,
   subtitle: "Stacked weekly totals reveal workload mix and overall throughput",
   categories: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6"],
   valueFormat: "number",

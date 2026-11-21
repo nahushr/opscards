@@ -15,7 +15,7 @@ export function OpsStackedBarChartCard({ data, ...props }: OpsStackedBarChartCar
   const hasData = data.categories.length > 0 && series.some((item) => item.data.some((value) => value != null));
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {hasData ? (
         <div className="ops-chart-card__plot">
           <BarChart
@@ -30,7 +30,7 @@ export function OpsStackedBarChartCard({ data, ...props }: OpsStackedBarChartCar
             margin={{ top: 16, right: 16, bottom: 28, left: 12 }}
           />
         </div>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

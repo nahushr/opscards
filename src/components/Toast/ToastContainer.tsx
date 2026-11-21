@@ -29,6 +29,7 @@ const positionClasses: Record<ToastPosition, string> = {
 };
 
 export const ToastContainer: React.FC<ToastContainerProps> = ({
+  closeButtonAriaLabel,
   position = "top-right",
   autoClose = 5000,
   hideProgressBar = false,
@@ -104,6 +105,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
         <ToastNotification
           key={toastItem.id}
           toast={toastItem}
+          closeButtonAriaLabel={closeButtonAriaLabel}
           hideProgressBar={hideProgressBar}
           closeOnClick={closeOnClick}
           pauseOnHover={pauseOnHover}

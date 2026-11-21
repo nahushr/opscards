@@ -1,11 +1,9 @@
 import React, { useState } from "react";
-import Popover from "@mui/material/Popover";
+import { AppPopover as Popover } from "../Primitives/navigation";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
-import { GridShippingAddressCell, type GridShippingAddressData } from "./GridShippingAddressCell";
+import { GridShippingAddressCell, type GridShippingAddressCellLabels, type GridShippingAddressData } from "./GridShippingAddressCell";
 import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
 import styles from "../../styles/grid.module.scss";
@@ -38,6 +36,22 @@ export interface GridChipSegment {
   icon?: React.ReactNode;
 }
 
+export interface GridChipAccountStatusLabels {
+  active: string;
+  inactive: string;
+  pending: string;
+  locked: string;
+  unlocked: string;
+  lastLoginPrefix?: string;
+  lastLoginTitleTemplate?: string;
+}
+
+export interface GridChipAddressLabels {
+  addressTitleTemplate?: string;
+  triggerAriaTemplate?: string;
+  shippingCell?: GridShippingAddressCellLabels;
+}
+
 export interface GridChipProps {
   /** Selects a reusable chip layout. All layouts share this component and color API. */
   kind?: GridChipKind;
@@ -63,6 +77,10 @@ export interface GridChipProps {
   "aria-expanded"?: React.AriaAttributes["aria-expanded"];
   /** Status-mode text/icon overrides keyed by the raw status value. */
   labels?: Readonly<Record<string, string>>;
+  /** Display copy for account-status mode; omitted status labels are not rendered. */
+  accountStatusLabels?: GridChipAccountStatusLabels;
+  /** Optional display and accessibility copy for address chips and their popovers. */
+  addressLabels?: GridChipAddressLabels;
   colors?: Readonly<Record<string, string>>;
   fontColors?: Readonly<Record<string, string>>;
   icons?: Readonly<Record<string, React.ReactNode>>;
@@ -80,6 +98,8 @@ export interface GridChipProps {
   /** Count-mode noun and zero state. */
   countLabel?: string;
   zeroLabel?: string;
+  /** Optional title template for the overflow chip. Supports `{count}`. */
+  moreItemsTitleTemplate?: string;
   /** Dual-mode segments; each segment may override the shared `color`. */
   segments?: readonly GridChipSegment[];
   /** Address-mode data can be passed as `addresses` or `value`. */
@@ -169,6 +189,11 @@ function recordLabel(item: unknown, labelField?: string): string {
   return readText(asRecord(item), [labelField ?? "", "name", "label", "value", "locationName", "id"]);
 }
 
+function applyTemplate(template: string | undefined, values: Readonly<Record<string, string>>): string | undefined {
+  if (!template) return undefined;
+  return Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`{${key}}`, value), template);
+}
+
 function normalizeItems(value: unknown, items?: readonly GridChipItem[]): readonly unknown[] {
   if (items) return items;
   if (Array.isArray(value)) return value;
@@ -182,15 +207,16 @@ function AddressPopoverChip({
   testId,
   color,
   variant,
-}: Readonly<{ address: Record<string, unknown>; index: number; testId: string; color?: string; variant: GridChipVariant }>): JSX.Element {
+  addressLabels,
+}: Readonly<{ address: Record<string, unknown>; index: number; testId: string; color?: string; variant: GridChipVariant; addressLabels?: GridChipAddressLabels }>): JSX.Element {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const nickname = readText(address, ["nickname", "addressNickname", "addressName", "label"]);
   const type = readText(address, ["addressType", "type"]);
-  const label = nickname || type || `Address ${index + 1}`;
   const city = readText(address, ["city"]);
   const state = readText(address, ["state"]);
   const postalCode = readText(address, ["postalCode", "zipCode"]);
   const citySummary = [city, [state, postalCode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const label = nickname || type || applyTemplate(addressLabels?.addressTitleTemplate, { index: String(index + 1) }) || "";
   const addressVariantValue = readText(address, ["variant"]);
   const addressVariant: GridChipVariant = addressVariantValue === "solid" || addressVariantValue === "outlined"
     ? addressVariantValue
@@ -216,13 +242,13 @@ function AddressPopoverChip({
   return (
     <>
       <GridChip
-        label={<><span>{label}</span>{citySummary && <OpsText kind="inherit" component="span" className={styles.gridAddressChipSummary}>{citySummary}</OpsText>}</>}
+        label={<>{label && <span>{label}</span>}{citySummary && citySummary !== label && <OpsText kind="inherit" component="span" className={styles.gridAddressChipSummary}>{citySummary}</OpsText>}</>}
         color={color}
         variant={addressVariant}
         className={`${styles.gridAddressChip} ${addressVariant === "outlined" ? styles.gridAddressChipOutlined : ""}`.trim()}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${label}${citySummary ? `, ${citySummary}` : ""}. Show full address`}
+        aria-label={applyTemplate(addressLabels?.triggerAriaTemplate, { label, citySummary }) || undefined}
         data-test-id={`${testId}-${addressData.id}`}
         onClick={(event) => {
           event.stopPropagation();
@@ -237,7 +263,7 @@ function AddressPopoverChip({
         transformOrigin={{ vertical: "top", horizontal: "left" }}
         PaperProps={{ className: styles.gridAddressPopover }}
       >
-        <GridShippingAddressCell data={addressData} card showContactInfo testId={`${testId}-${addressData.id}`} />
+        <GridShippingAddressCell data={addressData} card showContactInfo labels={addressLabels?.shippingCell} testId={`${testId}-${addressData.id}`} />
       </Popover>
     </>
   );
@@ -278,11 +304,14 @@ export function GridChip({
   row = {},
   onItemClick,
   countLabel,
-  zeroLabel = "None",
+  zeroLabel,
+  moreItemsTitleTemplate,
   segments = [],
   addresses,
-  emptyText = "—",
+  emptyText,
   formattedLastLogin,
+  accountStatusLabels,
+  addressLabels,
 }: Readonly<GridChipProps>): JSX.Element {
   const renderLabelChip = (chipLabel: React.ReactNode, props: Partial<GridChipProps> = {}): JSX.Element => {
     const chipTone = props.tone ?? tone;
@@ -338,7 +367,7 @@ export function GridChip({
     const raw = record?.status ?? record?.value ?? value;
     const key = raw == null ? "" : String(raw);
     const statusLabel = labels?.[key] || readText(record, ["label"]) || key || fallbackLabel || "";
-    if (!String(statusLabel).trim()) return <OpsText kind="secondary" component="span">—</OpsText>;
+    if (!String(statusLabel).trim()) return emptyText ? <OpsText kind="secondary" component="span">{emptyText}</OpsText> : <></>;
     const selectedColor = colors?.[key] ?? (readText(record, ["color"]) || color || fallbackColor || tone);
     const selectedIcon = icons?.[key] ?? fallbackIcon;
     const fontColor = fontColors?.[key] ?? fallbackFontColor;
@@ -355,24 +384,19 @@ export function GridChip({
     const numeric = typeof value === "number" ? value : Number(record?.count ?? record?.value ?? value);
     const count = Number.isFinite(numeric) ? numeric : 0;
     const noun = countLabel?.trim();
-    const nounLabel = noun ? `${noun}${noun.endsWith("s") || count === 1 ? "" : "s"}` : "";
-    const countText = count <= 0 ? zeroLabel : noun ? `${nounLabel} ${count}` : String(count);
-    const chipContent = count <= 0 || !noun
+    const countText = count <= 0 && zeroLabel ? zeroLabel : noun ? `${noun} ${count.toLocaleString()}` : count.toLocaleString();
+    const chipContent = count <= 0 && zeroLabel
       ? countText
-      : (
+      : noun
+        ? (
         <span className={styles.gridChipCount}>
-          <OpsText kind="inherit" component="span">{nounLabel}</OpsText>
+          <OpsText kind="inherit" component="span">{noun}</OpsText>
           <OpsText kind="inherit" component="span" className={styles.gridChipCountValue}>{count.toLocaleString()}</OpsText>
         </span>
-      );
-    const countType = noun?.toLowerCase().replace(/s$/, "");
-    const defaultIcon = countType === "product"
-      ? <Inventory2OutlinedIcon />
-      : countType === "package"
-        ? <AllInboxOutlinedIcon />
-        : undefined;
+        )
+        : countText;
     return renderLabelChip(chipContent, {
-      leadingIcon: leadingIcon ?? defaultIcon,
+      leadingIcon,
       disabled: disabled || count <= 0,
       "aria-label": ariaLabel ?? countText,
       testId: testId === "super-data-grid-chip" ? "grid-count-chip" : testId,
@@ -383,7 +407,7 @@ export function GridChip({
     const normalized = normalizeItems(value, items);
     const badges = normalized.map((item) => ({ item, label: recordLabel(asRecord(item)?.[labelField ?? ""] ?? item, labelField) }))
       .filter((badge) => badge.label);
-    if (!badges.length) return <OpsText kind="secondary" component="span">—</OpsText>;
+    if (!badges.length) return emptyText ? <OpsText kind="secondary" component="span">{emptyText}</OpsText> : <></>;
     const visible = badges.slice(0, Math.max(0, maxItems));
     const remaining = badges.length - visible.length;
     return (
@@ -413,7 +437,7 @@ export function GridChip({
         })}
         {remaining > 0 && renderLabelChip(`+${remaining}`, {
           color: "slate",
-          title: `${remaining} more tags`,
+          title: applyTemplate(moreItemsTitleTemplate, { count: String(remaining) }),
           testId: `${testId}-more`,
         })}
       </span>
@@ -461,26 +485,28 @@ export function GridChip({
     const isDeleted = account.isDeleted === true;
     const isConfirmed = account.emailConfirmed === true;
     const isLocked = account.locked === true;
-    const accountLabel = isDeleted ? "Inactive" : isConfirmed ? "Active" : "Pending";
-    const lastLogin = formattedLastLogin || (account.lastLoginAt ? String(account.lastLoginAt) : "—");
+    const accountLabel = isDeleted ? accountStatusLabels?.inactive : isConfirmed ? accountStatusLabels?.active : accountStatusLabels?.pending;
+    const lockedLabel = isLocked ? accountStatusLabels?.locked : accountStatusLabels?.unlocked;
+    const lastLogin = formattedLastLogin || (account.lastLoginAt ? String(account.lastLoginAt) : "");
+    const loginTitle = applyTemplate(accountStatusLabels?.lastLoginTitleTemplate, { value: lastLogin });
     return (
       <span className={`${styles.gridUserStatus} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-user-status-chips" : testId}>
         <span className={styles.gridBadgeList}>
-          {renderLabelChip(accountLabel, {
+          {accountLabel && renderLabelChip(accountLabel, {
             color: colors?.[accountLabel] ?? color ?? (isDeleted ? "slate" : isConfirmed ? "green" : "amber"),
             testId: `${testId}-account`,
           })}
-          {renderLabelChip(isLocked ? "Locked" : "Unlocked", {
-            color: colors?.[isLocked ? "Locked" : "Unlocked"] ?? color ?? (isLocked ? "rose" : "slate"),
+          {lockedLabel && renderLabelChip(lockedLabel, {
+            color: colors?.[lockedLabel] ?? color ?? (isLocked ? "rose" : "slate"),
             variant: "outlined",
             leadingIcon: isLocked ? <LockOutlinedIcon /> : <LockOpenOutlinedIcon />,
             testId: `${testId}-lock`,
           })}
         </span>
-        <OpsText kind="secondary" component="span" className={styles.gridUserLastLogin} title={`Last login: ${lastLogin}`}>
+        {lastLogin && <OpsText kind="secondary" component="span" className={styles.gridUserLastLogin} title={loginTitle}>
           <AccessTimeOutlinedIcon aria-hidden="true" />
-          Last login: {lastLogin}
-        </OpsText>
+          {accountStatusLabels?.lastLoginPrefix}{lastLogin}
+        </OpsText>}
       </span>
     );
   }
@@ -489,7 +515,7 @@ export function GridChip({
     const records = normalizeItems(value ?? addresses).map(asRecord).filter((item): item is Record<string, unknown> => item != null)
       .map((address, index) => ({ address, index }))
       .sort((a, b) => Number(b.address.isPrimary === true || b.address.primary === true) - Number(a.address.isPrimary === true || a.address.primary === true));
-    if (!records.length) return <OpsText kind="secondary" component="span" data-test-id={testId}>{emptyText}</OpsText>;
+    if (!records.length) return emptyText ? <OpsText kind="secondary" component="span" data-test-id={testId}>{emptyText}</OpsText> : <></>;
     return (
       <span className={`${styles.gridAddressChips} ${className ?? ""}`.trim()} data-test-id={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}>
         {records.map(({ address, index }) => (
@@ -500,6 +526,7 @@ export function GridChip({
             testId={testId === "super-data-grid-chip" ? "grid-address-chips" : testId}
             color={readText(address, ["color"]) || color}
             variant={variant}
+            addressLabels={addressLabels}
           />
         ))}
       </span>

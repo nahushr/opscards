@@ -15,7 +15,10 @@ export interface OrderSummaryLine {
 }
 
 export interface OrderSummaryCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+  /** All visible copy owned by the summary layout. */
+  labels: OrderSummaryCardLabels;
   title?: ReactNode;
+  ariaLabel?: string;
   description?: ReactNode;
   itemCount?: number;
   lines: OrderSummaryLine[];
@@ -30,6 +33,13 @@ export interface OrderSummaryCardProps extends Omit<HTMLAttributes<HTMLElement>,
   actionDetail?: ReactNode;
 }
 
+export interface OrderSummaryCardLabels {
+  costBreakdownHeading: string;
+  productCountSingular: string;
+  productCountPlural: string;
+  savingsPrefix: string;
+}
+
 interface OrderSummaryLayoutProps extends OrderSummaryCardProps {
   orientation: "horizontal" | "vertical";
 }
@@ -38,11 +48,13 @@ const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
 function OrderSummaryLayout({
-  title = "Order summary",
-  description = "Products, fulfilment & tax",
+  labels,
+  title,
+  ariaLabel,
+  description,
   itemCount,
   lines,
-  totalLabel = "Estimated total",
+  totalLabel,
   total,
   currency,
   totalDetail,
@@ -64,24 +76,26 @@ function OrderSummaryLayout({
     <section
       {...rootProps}
       className={joinClasses("ops-summary", `ops-summary--${orientation}`, className)}
-      aria-label={typeof title === "string" ? title : "Order summary"}
+      aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
     >
       <header className="ops-summary__header">
         {orientation === "horizontal" && (
           <span className="ops-summary__icon" aria-hidden="true"><Icon name="cube" size={32} /></span>
         )}
         <div className="ops-summary__heading">
-          <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>
+          {title != null && <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>}
           {description != null && <OpsText kind="body" component="p" className="ops-summary__description">{description}</OpsText>}
         </div>
         {itemCount != null && (
-          <OpsText kind="inherit" component="span" className="ops-summary__count">{itemCount} {itemCount === 1 ? "product" : "products"}</OpsText>
+          <OpsText kind="inherit" component="span" className="ops-summary__count">
+            {itemCount} {itemCount === 1 ? labels.productCountSingular : labels.productCountPlural}
+          </OpsText>
         )}
       </header>
 
       <div className="ops-summary__layout">
         <div className="ops-summary__breakdown">
-          {orientation === "horizontal" && <OpsText kind="subtitle" component="h4" className="ops-summary__eyebrow">Cost breakdown</OpsText>}
+          {orientation === "horizontal" && <OpsText kind="subtitle" component="h4" className="ops-summary__eyebrow">{labels.costBreakdownHeading}</OpsText>}
           <dl className="ops-summary__lines">
             {lines.map((line) => (
               <div
@@ -108,7 +122,7 @@ function OrderSummaryLayout({
 
         <div className="ops-summary__checkout">
           <div className="ops-summary__total">
-            <OpsText kind="inherit" component="span" className="ops-summary__total-label">{totalLabel}</OpsText>
+            {totalLabel != null && <OpsText kind="inherit" component="span" className="ops-summary__total-label">{totalLabel}</OpsText>}
             <div className="ops-summary__amount">
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-summary__total-value">{total}</OpsText>
               {currency && <OpsText kind="inherit" component="span" className="ops-summary__currency">{currency}</OpsText>}
@@ -117,7 +131,7 @@ function OrderSummaryLayout({
             {savings != null && (
               <div className="ops-summary__savings">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C8 3 3 8 5 15c1 5 9 5 12 0 3-5 3-11 3-11Z" /><path d="m4 21 12-12" /></svg>
-                <OpsText kind="inherit" component="span">You saved {savings}</OpsText>
+                <OpsText kind="inherit" component="span">{labels.savingsPrefix}{savings}</OpsText>
               </div>
             )}
             {orientation === "horizontal" && actionContent}

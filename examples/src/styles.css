@@ -161,28 +161,41 @@ body {
   pointer-events: none;
 }
 
-.search-input {
+.search-input-field {
   width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-input-field .MuiOutlinedInput-root {
   height: 38px;
-  padding: 0 34px 0 38px;
+  padding: 0;
   background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  color: #0f172a;
-  font-size: 13.5px;
-  font-family: var(--font-sans);
-  outline: none;
   transition: all 0.2s ease;
 }
 
-.search-input:focus {
+.search-input-field .MuiOutlinedInput-notchedOutline { border-color: #e2e8f0; }
+.search-input-field:hover .MuiOutlinedInput-notchedOutline { border-color: #cbd5e1; }
+.search-input-field .MuiOutlinedInput-root.Mui-focused {
   background-color: #ffffff;
-  border-color: #94a3b8;
   box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.05);
 }
+.search-input-field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline { border-color: #94a3b8; }
+.search-input-field .MuiInputBase-input {
+  min-width: 0;
+  height: auto;
+  padding: 0 34px 0 38px;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+}
+.search-input-field .MuiInputBase-input::placeholder { color: #94a3b8; opacity: 1; }
 
-.search-input::placeholder {
-  color: #94a3b8;
+.search-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
 }
 
 .search-clear-btn {
@@ -194,6 +207,8 @@ body {
   font-size: 14px;
   cursor: pointer;
   padding: 4px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .search-clear-btn:hover {

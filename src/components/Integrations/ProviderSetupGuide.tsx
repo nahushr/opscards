@@ -12,30 +12,44 @@ import {
 } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
 
-export interface ProviderSetupStep {
-  title: string;
-  description: ReactNode;
-  link?: {
-    label: string;
-    href: string;
-  };
+export interface ProviderSetupGuideLink {
+  label: string;
+  href: string;
 }
 
-export interface ProviderSetupGuideProps {
-  provider: string;
-  description: string;
-  dashboardLabel: string;
-  dashboardUrl: string;
+export interface ProviderSetupStep {
+  id?: string;
+  title: ReactNode;
+  description: ReactNode;
+  link?: ProviderSetupGuideLink;
+}
+
+interface ProviderSetupGuideBaseProps {
+  description: ReactNode;
   steps?: ProviderSetupStep[];
   requiredFields?: string[];
-  securityNote?: string;
+  securityNote?: ReactNode;
   footer?: ReactNode;
   logo?: ReactNode;
 }
 
+type ProviderSetupGuideTitleProps =
+  | { title: ReactNode; provider?: string }
+  | { title?: undefined; provider: string };
+
+type ProviderSetupGuideDashboardProps =
+  | { dashboard: ProviderSetupGuideLink; dashboardLabel?: string; dashboardUrl?: string }
+  | { dashboard?: undefined; dashboardLabel: string; dashboardUrl: string };
+
+export type ProviderSetupGuideProps = ProviderSetupGuideBaseProps
+  & ProviderSetupGuideTitleProps
+  & ProviderSetupGuideDashboardProps;
+
 export const ProviderSetupGuide = ({
+  title,
   provider,
   description,
+  dashboard,
   dashboardLabel,
   dashboardUrl,
   steps = [],
@@ -43,7 +57,11 @@ export const ProviderSetupGuide = ({
   securityNote = "",
   footer,
   logo,
-}: ProviderSetupGuideProps): JSX.Element => (
+}: ProviderSetupGuideProps): JSX.Element => {
+  const guideTitle = title ?? provider;
+  const dashboardLink = dashboard ?? { label: dashboardLabel, href: dashboardUrl };
+
+  return (
   <AppBox className="settings-panel__setup-guide">
     <AppStack
       direction={{ xs: "column", sm: "row" }}
@@ -56,7 +74,7 @@ export const ProviderSetupGuide = ({
         <AppStack direction="row" spacing={1.25} alignItems="center" className="settings-panel__provider-title">
           {logo && <AppBox className="settings-panel__setup-logo">{logo}</AppBox>}
           <OpsText kind="subtitle" component="h3" sx={{ fontWeight: 700 }} className="settings-panel__provider-name">
-            {provider}
+            {guideTitle}
           </OpsText>
         </AppStack>
         <OpsText
@@ -69,19 +87,19 @@ export const ProviderSetupGuide = ({
         </OpsText>
       </AppBox>
       <LinkButton
-        href={dashboardUrl}
+        href={dashboardLink.href}
         variant="contained"
         endIcon={<LaunchIcon fontSize="small" />}
         className="settings-panel__external-button"
         {...({ target: "_blank", rel: "noopener noreferrer" } as object)}
       >
-        {dashboardLabel}
+        {dashboardLink.label}
       </LinkButton>
     </AppStack>
 
     <AppGrid container spacing={1.5} className="settings-panel__steps">
       {steps.map((step, index) => (
-        <AppGrid key={step.title} item xs={12} md={4}>
+        <AppGrid key={step.id ?? index} item xs={12} md={4}>
           <AppBox className="settings-panel__step">
             <AppBox className="settings-panel__step-number">
               {index + 1}
@@ -117,7 +135,7 @@ export const ProviderSetupGuide = ({
       ))}
     </AppGrid>
 
-    <AppStack
+    {(securityNote || requiredFields.length > 0) && <AppStack
       direction={{ xs: "column", md: "row" }}
       spacing={1}
       alignItems={{ xs: "flex-start", md: "center" }}
@@ -141,7 +159,7 @@ export const ProviderSetupGuide = ({
           />
         ))}
       </AppStack>
-    </AppStack>
+    </AppStack>}
 
     {footer && (
       <AppAlert severity="success" className="settings-panel__footer">
@@ -149,6 +167,7 @@ export const ProviderSetupGuide = ({
       </AppAlert>
     )}
   </AppBox>
-);
+  );
+};
 
 export default ProviderSetupGuide;

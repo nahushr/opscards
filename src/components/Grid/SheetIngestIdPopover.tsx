@@ -1,13 +1,9 @@
-import { OpsText } from "../Primitives/typography";
-import { OpsPressable } from "../Primitives/inputs";
-import { useEffect, useRef, useState } from "react";
 import type React from "react";
-import Popover from "@mui/material/Popover";
-import VpnKeyOutlined from "@mui/icons-material/VpnKeyOutlined";
+import { GridIdentifierListCard, GridIdentifierListCell, type GridIdentifierListLabels } from "./GridIdentifierListCell";
 
-import styles from "../../styles/grid.module.scss";
-
+/** @deprecated Use GridIdentifierListCell from the Grid module. */
 export interface SheetIngestIdPopoverProps {
+  labels: GridIdentifierListLabels;
   /** Short label shown on the trigger chip. */
   label: string;
   /** IDs displayed in the popup. */
@@ -20,10 +16,12 @@ export interface SheetIngestIdPopoverProps {
   ariaLabel?: string;
 }
 
+/** @deprecated Use GridIdentifierListCard from the Grid module. */
 export interface SheetIngestIdCardProps {
+  labels: GridIdentifierListLabels;
   /** Heading shown above the identifiers. */
   label: string;
-  /** Optional custom card title. Defaults to the label followed by "IDs". */
+  /** Optional custom card title. */
   title?: string;
   /** Optional supporting text shown below the title. */
   subtitle?: string;
@@ -34,88 +32,29 @@ export interface SheetIngestIdCardProps {
   className?: string;
 }
 
-function normalizeIds(values?: readonly (string | number)[], id?: string | number): string[] {
-  return (values ?? (id != null ? [id] : [])).map(String).map((value) => value.trim()).filter(Boolean);
-}
-
-/** Standalone card used as the contents of SheetIngestIdPopover. */
+/** @deprecated Use GridIdentifierListCard. */
 export function SheetIngestIdCard({
   label,
-  title = `${label} IDs`,
-  subtitle = "IDs included in this spreadsheet row",
+  labels,
+  title,
+  subtitle,
   values,
   id,
   className,
 }: Readonly<SheetIngestIdCardProps>): React.JSX.Element {
-  const ids = normalizeIds(values, id);
-  return (
-    <section aria-label={title} className={`${styles.idCard} ${className ?? ""}`.trim()}>
-      <header className={styles.popoverHeader}>
-        <div>
-          <OpsText kind="heading" component="h3">{title}</OpsText>
-          {subtitle && <OpsText kind="body" component="p">{subtitle}</OpsText>}
-        </div>
-        <OpsText kind="inherit" component="span" className={styles.total}>{ids.length} total</OpsText>
-      </header>
-      {ids.length > 0 ? (
-        <div className={styles.values}>
-          {ids.map((value, index) => (
-            <OpsText kind="inherit" component="span" className={styles.value} key={`${value}-${index}`}>{value}</OpsText>
-          ))}
-        </div>
-      ) : (
-        <OpsText kind="body" component="p" className={styles.empty}>No IDs provided.</OpsText>
-      )}
-    </section>
-  );
+  return <GridIdentifierListCard label={label} labels={labels} title={title} subtitle={subtitle} values={values} id={id} className={className} />;
 }
 
-/** A compact count chip that opens the reusable ID card in a popover. */
+/** @deprecated Use GridIdentifierListCell. */
 export const SheetIngestIdPopover = ({
   label,
+  labels,
   values,
   id,
   defaultOpen = false,
   ariaLabel,
 }: SheetIngestIdPopoverProps): React.JSX.Element => {
-  const anchorRef = useRef<HTMLSpanElement | null>(null);
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const ids = normalizeIds(values, id);
-  const open = Boolean(anchorEl);
-
-  useEffect(() => {
-    if (defaultOpen && anchorRef.current) setAnchorEl(anchorRef.current);
-  }, [defaultOpen]);
-
-  return (
-    <>
-      <span ref={anchorRef} className={styles.triggerAnchor}>
-        <OpsPressable
-          aria-label={ariaLabel ?? `${ids.length} ${label.toLowerCase()} IDs`}
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          className={styles.trigger}
-          onClick={() => setAnchorEl((current) => current ? null : anchorRef.current)}
-          type="button"
-        >
-          <VpnKeyOutlined aria-hidden="true" className={styles.triggerIcon} />
-          <OpsText kind="inherit" component="span">{label}</OpsText>
-          <OpsText kind="inherit" component="span" className={styles.count}>{ids.length}</OpsText>
-        </OpsPressable>
-      </span>
-      <Popover
-        anchorEl={anchorEl}
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        classes={{ paper: styles.popoverPaper }}
-        onClose={() => setAnchorEl(null)}
-        open={open}
-        sx={{ zIndex: 1500 }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-      >
-        <SheetIngestIdCard label={label} values={ids} />
-      </Popover>
-    </>
-  );
+  return <GridIdentifierListCell label={label} labels={labels} values={values} id={id} defaultOpen={defaultOpen} ariaLabel={ariaLabel} />;
 };
 
 export default SheetIngestIdPopover;

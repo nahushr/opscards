@@ -3,6 +3,9 @@ import { OpsText } from "../Primitives/typography";
 import { RadioInput, PolyFormButton } from "../Primitives";
 import type { FulfillmentCourier } from "./FulfillmentTypes";
 
+const interpolateTemplate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export interface AvailableCouriersCardProps<C extends FulfillmentCourier = FulfillmentCourier> {
   /** List of couriers/rates available for this shipment. */
   couriers?: readonly C[] | C[];
@@ -14,11 +17,13 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   defaultSelectedCourier?: C;
   /** Callback fired when a courier is selected. */
   onSelectCourier?: (courier: C) => void;
-  /** Currency code or symbol, e.g. "USD". Defaults to "USD". */
+  /** Currency code used for rate formatting. Omit to show a plain localized number. */
   currency?: string;
+  /** All visible and accessible copy in the courier selector. */
+  labels: AvailableCouriersCardLabels;
   /** Form radio input name, e.g. "fulfillment-courier-0". Defaults to an auto-generated unique name. */
   name?: string;
-  /** Section heading title. Defaults to "Available couriers". Set to null or false to hide. */
+  /** Optional direct heading override. Set to null or false to hide the heading. */
   title?: ReactNode;
   /** Optional shipment context shown beneath the heading. */
   subtitle?: ReactNode;
@@ -32,11 +37,11 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   readOnly?: boolean;
   /** Loading state while fetching rates. */
   loading?: boolean;
-  /** Loading message. Defaults to "Fetching rates from carriers…". */
+  /** Optional loading copy override. Defaults to labels.loadingMessage. */
   loadingMessage?: ReactNode;
   /** Error message if rates fetching failed. */
   error?: ReactNode;
-  /** Custom empty state message when no couriers are available. */
+  /** Optional empty state copy override. Defaults to labels.emptyMessage. */
   emptyMessage?: ReactNode;
   /** How many rates to show initially before the "Show all X services" toggle appears. Defaults to 3. Set to 0 or null to show all. */
   initialVisibleCount?: number;
@@ -60,15 +65,62 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   dataTestId?: string;
 }
 
-export const money = (amount: number, currency: string = "USD"): string => {
+export interface AvailableCouriersCardLabels {
+  title: string;
+  sectionAriaLabel: string;
+  couriersAvailableTemplate: string;
+  savedRatesLegend: string;
+  chooseCarrierLegend: string;
+  courierOptionAriaTemplate: string;
+  lowestPrice: string;
+  showFewerServices: string;
+  showAllServicesTemplate: string;
+  loadingMessage: string;
+  emptyMessage: string;
+  transitEstimate: string;
+  estimatedDelivery: string;
+  notProvided: string;
+  carrierEstimateTemplate: string;
+  deliveryEstimateUnavailable: string;
+  daySingularTemplate: string;
+  dayPluralTemplate: string;
+  dayRangeTemplate: string;
+  detailsSummary: string;
+  metadataTabsAriaLabel: string;
+  overviewTab: string;
+  rawMetadataTab: string;
+  noMetadata: string;
+  missingValue: string;
+  booleanTrue: string;
+  booleanFalse: string;
+  metadata: {
+    carrier: string;
+    service: string;
+    rate: string;
+    providerRateId: string;
+    transitEstimate: string;
+    estimatedDelivery: string;
+    chargeableWeight: string;
+    weightUnit: string;
+    serviceMode: string;
+    surface: string;
+    air: string;
+    zone: string;
+    rating: string;
+    deliveryPerformance: string;
+    pickupPerformance: string;
+    tracking: string;
+    proofOfDelivery: string;
+  };
+}
+
+export const money = (amount: number, currency?: string, locale?: string): string => {
   try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 2,
-    }).format(amount);
+    return currency
+      ? new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount)
+      : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(amount);
   } catch {
-    return `$${amount.toFixed(2)}`;
+    return amount.toFixed(2);
   }
 };
 
@@ -80,14 +132,14 @@ export const dateLabel = (value?: string): string | undefined => {
     : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 };
 
-export const transitLabel = (value?: string): string => {
-  if (!value) return "Delivery estimate unavailable";
+export const transitLabel = (value: string | undefined, labels: AvailableCouriersCardLabels): string => {
+  if (!value) return labels.deliveryEstimateUnavailable;
   const normalized = value.trim();
   if (/^\d+(?:\.\d+)?$/.test(normalized)) {
-    return `${normalized} ${Number(normalized) === 1 ? "day" : "days"}`;
+    return interpolateTemplate(Number(normalized) === 1 ? labels.daySingularTemplate : labels.dayPluralTemplate, { count: normalized });
   }
   const range = normalized.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
-  if (range) return `${range[1]}–${range[2]} days`;
+  if (range) return interpolateTemplate(labels.dayRangeTemplate, { range: `${range[1]}–${range[2]}` });
   return normalized;
 };
 
@@ -104,9 +156,9 @@ export const providerMetadata = (courier: FulfillmentCourier): unknown => ({
   ...(courier.courierOption ?? {}),
 });
 
-export const metadataValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+export const metadataValue = (value: unknown, labels: AvailableCouriersCardLabels): string => {
+  if (value === null || value === undefined || value === "") return labels.missingValue;
+  if (typeof value === "boolean") return value ? labels.booleanTrue : labels.booleanFalse;
   return String(value);
 };
 
@@ -125,18 +177,19 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   selectedCourier,
   defaultSelectedCourier,
   onSelectCourier,
-  currency = "USD",
+  currency,
+  labels,
   name,
-  title = "Available couriers",
+  title,
   subtitle,
   footer,
   titleComponent = "h4",
   showCount = true,
   readOnly = false,
   loading = false,
-  loadingMessage = "Fetching rates from carriers…",
+  loadingMessage,
   error,
-  emptyMessage = "No courier options are available for this pickup location and destination.",
+  emptyMessage,
   initialVisibleCount = 3,
   showDeliveryEstimate = true,
   showMetadata = true,
@@ -150,6 +203,9 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
 }: AvailableCouriersCardProps<C>): JSX.Element {
   const generatedId = useId();
   const radioGroupName = name || `available-couriers-${generatedId}`;
+  const sectionTitle = title === undefined ? labels.title : title;
+  const loadingCopy = loadingMessage ?? labels.loadingMessage;
+  const emptyCopy = emptyMessage ?? labels.emptyMessage;
 
   const [internalSelected, setInternalSelected] = useState<C | undefined>(defaultSelectedCourier);
   const [showAllRates, setShowAllRates] = useState(false);
@@ -196,23 +252,23 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   const metadataFields: Array<[string, unknown]> = useMemo(() => {
     if (!currentSelected) return [];
     const fields: Array<[string, unknown]> = [
-      ["Carrier", currentSelected.courierName],
-      ["Service", currentSelected.courierType],
-      ["Rate", money(currentSelected.rate, currency)],
-      ["Provider rate ID", currentSelected.providerRateId],
-      ["Transit estimate", transitLabel(currentSelected.estimatedDeliveryDays)],
-      ["Estimated delivery", selectedExpectedDelivery],
-      ["Chargeable weight", currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} kg`],
-      ["Service mode", currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? "Surface" : "Air"],
-      ["Zone", currentSelected.zone],
-      ["Rating", currentSelected.rating],
-      ["Delivery performance", currentSelected.deliveryPerformance],
-      ["Pickup performance", currentSelected.pickupPerformance],
-      ["Tracking", currentSelected.realtimeTracking],
-      ["Proof of delivery", currentSelected.podAvailable],
+      [labels.metadata.carrier, currentSelected.courierName],
+      [labels.metadata.service, currentSelected.courierType],
+      [labels.metadata.rate, money(currentSelected.rate, currency)],
+      [labels.metadata.providerRateId, currentSelected.providerRateId],
+      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels)],
+      [labels.metadata.estimatedDelivery, selectedExpectedDelivery],
+      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`],
+      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air],
+      [labels.metadata.zone, currentSelected.zone],
+      [labels.metadata.rating, currentSelected.rating],
+      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance],
+      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance],
+      [labels.metadata.tracking, currentSelected.realtimeTracking],
+      [labels.metadata.proofOfDelivery, currentSelected.podAvailable],
     ];
     return fields.filter(([, val]) => val !== undefined && val !== "");
-  }, [currentSelected, currency, selectedExpectedDelivery]);
+  }, [currentSelected, currency, labels, selectedExpectedDelivery]);
 
   const isCardSurface = card || variant === "card";
   const containerClasses = [
@@ -226,14 +282,14 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
     <section
       className={containerClasses}
       style={style}
-      aria-label="Available courier rates"
+      aria-label={labels.sectionAriaLabel}
       data-test-id={dataTestId}
     >
-      {title != null && title !== false && (
+      {sectionTitle != null && sectionTitle !== false && (
         <div className="ops-shipment-section-heading">
           <div>
             <OpsText kind="subtitle" component={titleComponent}>
-              {title}
+              {sectionTitle}
             </OpsText>
             {subtitle && <div className="ops-available-couriers-card__subtitle">{subtitle}</div>}
           </div>
@@ -242,7 +298,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
               kind="inherit"
               component="span"
               className="ops-shipment-count"
-              aria-label={`${activeCouriers.length} couriers available`}
+              aria-label={interpolateTemplate(labels.couriersAvailableTemplate, { count: activeCouriers.length })}
             >
               {activeCouriers.length}
             </OpsText>
@@ -258,20 +314,20 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
 
       {loading && (
         <div className="ops-custom-allocation__empty" role="status">
-          {loadingMessage}
+          {loadingCopy}
         </div>
       )}
 
       {!loading && !error && activeCouriers.length === 0 && (
         <div className="ops-custom-allocation__empty">
-          {emptyMessage}
+          {emptyCopy}
         </div>
       )}
 
       {!loading && !error && activeCouriers.length > 0 && (
         <fieldset className="ops-shipment-rate-list" disabled={readOnly}>
           <legend className="ops-shipment-visually-hidden">
-            {readOnly ? "Saved courier rates" : "Choose a shipping carrier option"}
+            {readOnly ? labels.savedRatesLegend : labels.chooseCarrierLegend}
           </legend>
 
           {visibleCouriers.map((courier, courierIndex) => {
@@ -289,7 +345,11 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                   onChange={() => handleSelect(courier)}
                   name={radioGroupName}
                   inputProps={{
-                    "aria-label": `${courier.courierName} ${courier.courierType}, ${money(courier.rate, currency)}`,
+                    "aria-label": interpolateTemplate(labels.courierOptionAriaTemplate, {
+                      name: courier.courierName,
+                      service: courier.courierType,
+                      rate: money(courier.rate, currency),
+                    }),
                   }}
                 />
                 {courier.providerImage ? (
@@ -315,9 +375,9 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                   </OpsText>
                   <OpsText kind="caption" component="small">
                     {courier.courierType}
-                    {courier.estimatedDeliveryDays ? ` · ${transitLabel(courier.estimatedDeliveryDays)}` : ""}
+                    {courier.estimatedDeliveryDays ? ` · ${transitLabel(courier.estimatedDeliveryDays, labels)}` : ""}
                   </OpsText>
-                  {isLowest && <em>Lowest price</em>}
+                  {isLowest && <em>{labels.lowestPrice}</em>}
                 </span>
                 <OpsText kind="inherit" component="span" className="ops-shipment-rate__price">
                   {money(courier.rate, currency)}
@@ -334,7 +394,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
               aria-expanded={showAllRates}
               onClick={() => setShowAllRates(value => !value)}
             >
-              {showAllRates ? "Show fewer services" : `Show all ${activeCouriers.length} services`}
+              {showAllRates ? labels.showFewerServices : interpolateTemplate(labels.showAllServicesTemplate, { count: activeCouriers.length })}
             </PolyFormButton>
           )}
         </fieldset>
@@ -343,20 +403,20 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
       {currentSelected && showDeliveryEstimate && (
         <div className="ops-shipment-delivery-estimate">
           <div>
-            <OpsText kind="inherit" component="span">Transit estimate</OpsText>
+            <OpsText kind="inherit" component="span">{labels.transitEstimate}</OpsText>
             <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
-              {transitLabel(currentSelected.estimatedDeliveryDays)}
+              {transitLabel(currentSelected.estimatedDeliveryDays, labels)}
             </OpsText>
           </div>
           <div>
-            <OpsText kind="inherit" component="span">Estimated delivery</OpsText>
+            <OpsText kind="inherit" component="span">{labels.estimatedDelivery}</OpsText>
             <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
-              {selectedExpectedDelivery || "Not provided"}
+              {selectedExpectedDelivery || labels.notProvided}
             </OpsText>
           </div>
           {currentSelected.etd && (
             <OpsText kind="body" component="p">
-              Carrier estimate: {currentSelected.etd}
+              {interpolateTemplate(labels.carrierEstimateTemplate, { estimate: currentSelected.etd })}
             </OpsText>
           )}
         </div>
@@ -365,13 +425,13 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
       {currentSelected && showMetadata && (
         <details className="ops-shipment-metadata">
           <summary>
-            Courier details &amp; full metadata{" "}
+            {labels.detailsSummary}{" "}
             <svg className="ops-shipment-chevron" viewBox="0 0 20 20" aria-hidden="true">
               <path d="m5 7.5 5 5 5-5" />
             </svg>
           </summary>
           <div className="ops-shipment-metadata__content">
-            <div className="ops-shipment-metadata__tabs" role="tablist" aria-label="Courier details">
+            <div className="ops-shipment-metadata__tabs" role="tablist" aria-label={labels.metadataTabsAriaLabel}>
               <PolyFormButton
                 variant={metadataTab === "overview" ? "outlined" : "ghost"}
                 size="small"
@@ -379,7 +439,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                 aria-selected={metadataTab === "overview"}
                 onClick={() => setMetadataTab("overview")}
               >
-                Overview
+                {labels.overviewTab}
               </PolyFormButton>
               <PolyFormButton
                 variant={metadataTab === "raw" ? "outlined" : "ghost"}
@@ -388,7 +448,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                 aria-selected={metadataTab === "raw"}
                 onClick={() => setMetadataTab("raw")}
               >
-                Raw metadata
+                {labels.rawMetadataTab}
               </PolyFormButton>
             </div>
             {metadataTab === "overview" ? (
@@ -396,13 +456,13 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                 {metadataFields.map(([label, value]) => (
                   <div key={label}>
                     <OpsText kind="overline" component="dt">{label}</OpsText>
-                    <OpsText kind="body" component="dd">{metadataValue(value)}</OpsText>
+                    <OpsText kind="body" component="dd">{metadataValue(value, labels)}</OpsText>
                   </div>
                 ))}
               </dl>
             ) : (
               <pre className="ops-shipment-metadata__raw">
-                {JSON.stringify(selectedMetadata, null, 2) ?? "No provider metadata was returned."}
+                {JSON.stringify(selectedMetadata, null, 2) ?? labels.noMetadata}
               </pre>
             )}
           </div>

@@ -3,6 +3,10 @@ export const sampleDialogConfig = {
   content: "Are you sure you want to approve and tender 12 purchase orders for freight booking?",
   confirmLabel: "Yes, approve orders",
   cancelLabel: "No, keep them",
+  closeButtonLabel: "Close confirmation dialog",
+  processingLabel: "Approving orders...",
+  triggerLabel: "Launch confirmation dialog",
+  confirmationAlert: "Purchase orders approved.",
 };
 
 export const sampleProductVariantTabs = [

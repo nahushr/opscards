@@ -21,7 +21,7 @@ export function OpsRadarChartCard({ data, ...props }: OpsRadarChartCardProps): J
   const hasData = data.metrics.length > 2 && series.some((item) => item.data.some((value) => value > 0));
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {hasData ? (
         <div className="ops-chart-card__plot">
           <RadarChart
@@ -33,7 +33,7 @@ export function OpsRadarChartCard({ data, ...props }: OpsRadarChartCardProps): J
             hideLegend={data.showLegend === false || series.length < 2}
           />
         </div>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

@@ -2,6 +2,7 @@ import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { GridShippingAddressCell, type GridShippingAddressData } from "../Grid/GridShippingAddressCell";
+import type { GridShippingAddressCellLabels } from "../Grid/GridShippingAddressCell";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay, getInitials } from "../../utils/formatters";
 
@@ -42,9 +43,25 @@ export interface UserProfileCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   addresses?: readonly GridShippingAddressData[];
   title?: string;
   subtitle?: string;
+  labels: UserProfileCardLabels;
   customFields?: readonly UserProfileCardCustomField[];
   fieldLayout?: Partial<Record<UserProfileCardFieldId, UserProfileCardFieldPlacement>>;
   columns?: number;
+}
+
+export interface UserProfileCardLabels {
+  profileAriaSuffix: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  role: string;
+  addressesSection: string;
+  noAddresses: string;
+  addressTitleTemplate: string;
+  invalidDate: string;
+  address: GridShippingAddressCellLabels;
 }
 
 type ProfileFactProps = {
@@ -93,13 +110,13 @@ const getRoleTone = (role: string): string => {
   return "slate";
 };
 
-const formatDateOfBirth = (value: Date | string): string => {
+const formatDateOfBirth = (value: Date | string, invalidDateText: string): string => {
   const date = value instanceof Date
     ? value
     : /^\d{4}-\d{2}-\d{2}$/u.test(value)
       ? new Date(`${value}T00:00:00`)
       : new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not provided";
+  if (Number.isNaN(date.getTime())) return invalidDateText;
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -130,7 +147,7 @@ const renderCustomFieldData = (field: UserProfileCardCustomField): ReactNode => 
           <OpsText kind="inherit" component="span"
             className="ops-user-profile-card__phone-flag"
             role="img"
-            aria-label={`${phone.countryCode} flag`}
+            aria-hidden="true"
           >
             {phone.flag}
           </OpsText>
@@ -153,8 +170,9 @@ export function UserProfileCard({
   dateOfBirth,
   profilePicture,
   addresses,
-  title = "User details",
-  subtitle = "Profile, contact details, and saved addresses for this user.",
+  title,
+  subtitle,
+  labels,
   customFields,
   fieldLayout,
   columns,
@@ -171,13 +189,13 @@ export function UserProfileCard({
   const classes = ["ops-user-profile-card", className].filter(Boolean).join(" ");
   const profileFacts: ProfileFactItem[] = [];
 
-  if (first) profileFacts.push({ id: "firstName", icon: <Icon name="user" size={17} />, label: "First name", data: first, placement: fieldLayout?.firstName });
-  if (last) profileFacts.push({ id: "lastName", icon: <Icon name="user" size={17} />, label: "Last name", data: last, placement: fieldLayout?.lastName });
+  if (first) profileFacts.push({ id: "firstName", icon: <Icon name="user" size={17} />, label: labels.firstName, data: first, placement: fieldLayout?.firstName });
+  if (last) profileFacts.push({ id: "lastName", icon: <Icon name="user" size={17} />, label: labels.lastName, data: last, placement: fieldLayout?.lastName });
   if (emailValue) {
     profileFacts.push({
       id: "email",
       icon: <Icon name="mail" size={17} />,
-      label: "Email",
+      label: labels.email,
       data: <AppLink href={`mailto:${emailValue}`} className="ops-user-profile-card__link">{emailValue}</AppLink>,
       placement: fieldLayout?.email,
     });
@@ -186,14 +204,13 @@ export function UserProfileCard({
     profileFacts.push({
       id: "phone",
       icon: <Icon name="phone" size={17} />,
-      label: "Phone",
+      label: labels.phone,
       data: (
         <AppLink href={`tel:${phoneValue}`} className="ops-user-profile-card__link">
           {phoneDisplay.flag && (
             <OpsText kind="inherit" component="span"
               className="ops-user-profile-card__phone-flag"
-              role="img"
-              aria-label={`${phoneDisplay.countryCode} flag`}
+              aria-hidden="true"
             >
               {phoneDisplay.flag}
             </OpsText>
@@ -205,13 +222,13 @@ export function UserProfileCard({
     });
   }
   if (dateOfBirth) {
-    profileFacts.push({ id: "dateOfBirth", icon: <Icon name="calendar" size={17} />, label: "Date of birth", data: formatDateOfBirth(dateOfBirth), placement: fieldLayout?.dateOfBirth });
+    profileFacts.push({ id: "dateOfBirth", icon: <Icon name="calendar" size={17} />, label: labels.dateOfBirth, data: formatDateOfBirth(dateOfBirth, labels.invalidDate), placement: fieldLayout?.dateOfBirth });
   }
   if (roleValue) {
     profileFacts.push({
       id: "role",
       icon: <Icon name="shield-check" size={17} />,
-      label: "Role",
+      label: labels.role,
       data: (
         <OpsText kind="inherit" component="span" className={`ops-user-profile-card__role ops-user-profile-card__role--${getRoleTone(roleValue)}`}>
           <Icon name="shield-check" size={14} />
@@ -246,20 +263,20 @@ export function UserProfileCard({
     <article
       {...rootProps}
       className={classes}
-      aria-label={fullName ? `${fullName} user profile` : title}
+      aria-label={fullName ? `${fullName} ${labels.profileAriaSuffix}` : title}
     >
       <header className="ops-user-profile-card__header">
         <span className="ops-user-profile-card__avatar" aria-hidden="true">
           {profilePicture ? (
             <img src={profilePicture} alt="" />
           ) : (
-            fullName ? getInitials(fullName) : "U"
+            fullName ? getInitials(fullName) : null
           )}
         </span>
         <div className="ops-user-profile-card__heading">
-          <OpsText kind="inherit" component="span" className="ops-user-profile-card__eyebrow">{title}</OpsText>
-          <OpsText kind="title" component="h2">{fullName || "User profile"}</OpsText>
-          <OpsText kind="body" component="p">{subtitle}</OpsText>
+          {title && <OpsText kind="inherit" component="span" className="ops-user-profile-card__eyebrow">{title}</OpsText>}
+          {fullName && <OpsText kind="title" component="h2">{fullName}</OpsText>}
+          {subtitle && <OpsText kind="body" component="p">{subtitle}</OpsText>}
         </div>
       </header>
 
@@ -274,15 +291,16 @@ export function UserProfileCard({
       )}
 
       {addresses !== undefined && (
-        <section className="ops-user-profile-card__addresses" aria-label="User addresses">
+        <section className="ops-user-profile-card__addresses" aria-label={labels.addressesSection}>
           <div className="ops-user-profile-card__addresses-grid">
             {addresses.length === 0 ? (
-              <OpsText kind="secondary" component="span">No addresses on file.</OpsText>
+              <OpsText kind="secondary" component="span">{labels.noAddresses}</OpsText>
             ) : addresses.map((address, index) => (
               <GridShippingAddressCell
                 key={String(address.id ?? `${address.type ?? "address"}-${index}`)}
                 data={address}
-                addressLabel={address.nickname || address.type || `Address ${index + 1}`}
+                addressLabel={address.nickname || address.type || labels.addressTitleTemplate.replaceAll("{index}", String(index + 1))}
+                labels={labels.address}
                 card
                 testId={`user-profile-address-${String(address.id ?? index)}`}
               />

@@ -1,8 +1,9 @@
 import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
+import { AppAvatar } from "../Primitives/display";
 import type { CSSProperties, JSX, ReactNode } from "react";
-import type { ThreadCraftAuthorTypeStyle, ThreadCraftComment, ThreadCraftVariant } from "./types";
-import { formatDate, getInitials, isCustomerComment, normalizeReactions, REACTION_EMOJIS } from "./utils";
+import type { ThreadCraftAuthorTypeStyle, ThreadCraftComment, ThreadCraftLabels, ThreadCraftVariant } from "./types";
+import { formatDate, getInitials, isCustomerComment, normalizeReactions } from "./utils";
 import CommentAttachments from "./CommentAttachments";
 import styles from "../../styles/discussions.module.scss";
 
@@ -46,6 +47,8 @@ export interface CommentThreadProps {
   allowReplies: boolean;
   allowReactions: boolean;
   variant: ThreadCraftVariant;
+  labels: ThreadCraftLabels;
+  reactionEmojis: readonly string[];
   renderCommentBody?: (comment: ThreadCraftComment) => ReactNode;
   onReply?: (comment: ThreadCraftComment) => void;
   reactionCounts?: Record<string, Record<string, number>>;
@@ -61,6 +64,7 @@ interface CommentHeadingProps {
   depth: number;
   isChat: boolean;
   isCustomer: boolean;
+  anonymousAuthor: string;
 }
 
 const CommentHeading = ({
@@ -71,6 +75,7 @@ const CommentHeading = ({
   depth,
   isChat,
   isCustomer,
+  anonymousAuthor,
 }: CommentHeadingProps): JSX.Element => {
   const avatarClassName = `${styles.avatar} ${isCustomer ? styles.avatarCustomer : styles.avatarSupport}`;
   const showAuthorType = !isChat && Boolean(comment.authorType);
@@ -78,12 +83,16 @@ const CommentHeading = ({
 
   return (
     <div className={`${styles.heading} ${isChat ? styles.chatHeading : ""}`}>
-      {comment.authorAvatarUrl ? (
-        <img className={avatarClassName} src={comment.authorAvatarUrl} alt="" style={avatarStyle} />
-      ) : (
-        <OpsText kind="inherit" component="span" className={avatarClassName} aria-hidden="true" style={avatarStyle}>{getInitials(comment.author)}</OpsText>
-      )}
-      <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.author}>{comment.author || "Anonymous"}</OpsText>
+      <AppAvatar
+        alt=""
+        aria-hidden="true"
+        className={avatarClassName}
+        src={comment.authorAvatarUrl || undefined}
+        style={avatarStyle}
+      >
+        {getInitials(comment.author)}
+      </AppAvatar>
+      <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.author}>{comment.author || anonymousAuthor}</OpsText>
       {showAuthorType && (
         <OpsText kind="inherit" component="span" className={styles.authorBadge} style={badgeStyle}>
           {authorTypeStyle?.icon && <OpsText kind="inherit" component="span" aria-hidden="true" className={styles.authorBadgeIcon}>{authorTypeStyle.icon}</OpsText>}
@@ -104,6 +113,8 @@ interface CommentActionsProps {
   allowReactions: boolean;
   onReply?: (comment: ThreadCraftComment) => void;
   onReact?: (comment: ThreadCraftComment, emoji: string) => void;
+  labels: ThreadCraftLabels["comment"];
+  reactionEmojis: readonly string[];
 }
 
 const CommentActions = ({
@@ -114,24 +125,28 @@ const CommentActions = ({
   allowReactions,
   onReply,
   onReact,
+  labels,
+  reactionEmojis,
 }: CommentActionsProps): JSX.Element | null => {
   if (!allowReplies && !allowReactions) return null;
 
   return (
     <div className={styles.actions}>
       {allowReactions && (
-        <div className={styles.reactions} aria-label="Reactions">
-          {REACTION_EMOJIS.map((emoji) => {
+        <div className={styles.reactions} aria-label={labels.reactionsAriaLabel}>
+          {reactionEmojis.map((emoji) => {
             const count = reactions[emoji] || 0;
             const selected = selectedReactions.includes(emoji);
-            const label = count > 0 ? `React with ${emoji}, ${count} reactions` : `React with ${emoji}`;
+            const label = count > 0
+              ? labels.reactCountAriaTemplate.replace("{emoji}", emoji).replace("{count}", String(count))
+              : labels.reactAriaTemplate.replace("{emoji}", emoji);
             return (
               <OpsPressable
                 aria-label={label}
                 aria-pressed={selected}
                 className={`${styles.reaction} ${selected ? styles.reactionSelected : ""}`}
                 key={emoji}
-                title={`React with ${emoji}`}
+                title={labels.reactAriaTemplate.replace("{emoji}", emoji)}
                 type="button"
                 onClick={() => onReact?.(comment, emoji)}
               >
@@ -143,7 +158,7 @@ const CommentActions = ({
       )}
       {allowReplies && (
         <OpsPressable className={styles.replyButton} type="button" onClick={() => onReply?.(comment)}>
-          Reply
+          {labels.reply}
         </OpsPressable>
       )}
     </div>
@@ -163,6 +178,8 @@ export const CommentThread = ({
   reactionCounts = {},
   selectedReactions = {},
   onReact,
+  labels,
+  reactionEmojis,
 }: CommentThreadProps): JSX.Element => {
   const commentKey = String(comment.id);
   const reactions = { ...normalizeReactions(comment.reactions), ...reactionCounts[commentKey] };
@@ -199,21 +216,32 @@ export const CommentThread = ({
         depth={depth}
         isChat={isChat}
         isCustomer={isCustomer}
+        anonymousAuthor={labels.anonymousAuthor}
       />
       <div className={getBubbleClassName(isChat, isChatUser, isCustomer)} style={cardStyle}>
         <div className={styles.text}>
           {renderCommentBody ? renderCommentBody(comment) : comment.text ?? comment.body ?? ""}
         </div>
-        {showRating && rating != null && (
-          <div className={styles.rating} aria-label={`Rated ${rating} out of 5`}>
+        {showRating && rating != null && (() => {
+          const ratingMaximum = Math.max(0, Math.round(labels.comment.ratingMaximum));
+          const roundedRating = Math.max(0, Math.min(ratingMaximum, Math.round(rating)));
+          const ratingValue = labels.comment.ratingValueTemplate
+            .replace("{rating}", String(rating))
+            .replace("{maximum}", String(ratingMaximum));
+          const ratingAriaLabel = labels.comment.ratingAriaTemplate
+            .replace("{rating}", String(rating))
+            .replace("{maximum}", String(ratingMaximum));
+          return (
+          <div className={styles.rating} aria-label={ratingAriaLabel}>
             <OpsText kind="inherit" component="span" aria-hidden="true">
-              {"★".repeat(Math.max(0, Math.min(5, Math.round(rating))))}
-              {"☆".repeat(5 - Math.max(0, Math.min(5, Math.round(rating))))}
+              {"★".repeat(roundedRating)}
+              {"☆".repeat(ratingMaximum - roundedRating)}
             </OpsText>
-            <OpsText kind="inherit" component="span" className={styles.ratingValue}>{rating}/5</OpsText>
+            <OpsText kind="inherit" component="span" className={styles.ratingValue}>{ratingValue}</OpsText>
           </div>
-        )}
-        <CommentAttachments attachments={comment.attachments} />
+          );
+        })()}
+        <CommentAttachments attachments={comment.attachments} labels={labels.comment} />
         {isChat && (
           <time className={`${styles.timestamp} ${styles.chatTimestamp}`}>
             {formatDate(comment.createdAt)}
@@ -227,6 +255,8 @@ export const CommentThread = ({
           allowReactions={allowReactions}
           onReply={onReply}
           onReact={onReact}
+          labels={labels.comment}
+          reactionEmojis={reactionEmojis}
         />
       </div>
       {!!comment.replies?.length && (
@@ -241,6 +271,8 @@ export const CommentThread = ({
               allowReplies={allowReplies}
               allowReactions={allowReactions}
               variant={variant}
+              labels={labels}
+              reactionEmojis={reactionEmojis}
               renderCommentBody={renderCommentBody}
               onReply={onReply}
               reactionCounts={reactionCounts}

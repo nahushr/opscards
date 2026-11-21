@@ -9,8 +9,31 @@ import styles from "../../styles/grid.module.scss";
 
 export interface TableAsJsonProps {
   data: unknown;
-  title?: string;
+  title: string;
+  labels: TableAsJsonLabels;
   showCopyButton?: boolean;
+}
+
+/** Complete caller-owned copy and type labels for the expandable JSON tree. */
+export interface TableAsJsonLabels {
+  arrayType: string;
+  objectType: string;
+  emptyEntries: string;
+  nullValue: string;
+  undefinedValue: string;
+  booleanType: string;
+  numberType: string;
+  nullType: string;
+  undefinedType: string;
+  stringType: string;
+  rootLabel: string;
+  subtitle: string;
+  expandAll: string;
+  collapseAll: string;
+  copyJson: string;
+  copied: string;
+  expandAllAriaLabel: string;
+  collapseAllAriaLabel: string;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -21,6 +44,7 @@ type JsonNodeProps = {
   value: unknown;
   depth: number;
   expandAll: boolean | null;
+  labels: TableAsJsonLabels;
   root?: boolean;
 };
 
@@ -29,6 +53,7 @@ const JsonNode = ({
   value,
   depth,
   expandAll,
+  labels,
   root = false,
 }: JsonNodeProps) => {
   const entries = Array.isArray(value)
@@ -49,7 +74,7 @@ const JsonNode = ({
           <span className={styles.chevron} aria-hidden="true" />
           <OpsText kind="inherit" component="span" className={styles.key}>{label}</OpsText>
           <OpsText kind="inherit" component="span" className={`${styles.typeBadge} ${isArray ? styles.typeArray : styles.typeObject}`}>
-            {isArray ? "Array" : "Object"}
+            {isArray ? labels.arrayType : labels.objectType}
             <OpsText kind="inherit" component="span" className={styles.count}>{entries.length}</OpsText>
           </OpsText>
         </summary>
@@ -61,9 +86,10 @@ const JsonNode = ({
               value={childValue}
               depth={depth + 1}
               expandAll={expandAll}
+              labels={labels}
             />
           )) : (
-            <div className={styles.empty}>No entries</div>
+            <div className={styles.empty}>{labels.emptyEntries}</div>
           )}
         </div>
       </details>
@@ -71,23 +97,29 @@ const JsonNode = ({
   }
 
   const valueType = value === null
-    ? "null"
+    ? labels.nullType
     : value === undefined
-      ? "undefined"
-      : typeof value;
-  const typeClassName = valueType === "boolean"
+      ? labels.undefinedType
+      : typeof value === "boolean"
+        ? labels.booleanType
+        : typeof value === "number"
+          ? labels.numberType
+          : typeof value === "string"
+            ? labels.stringType
+            : typeof value;
+  const typeClassName = valueType === labels.booleanType
     ? styles.typeBoolean
-    : valueType === "number"
+    : valueType === labels.numberType
       ? styles.typeNumber
-      : valueType === "null" || valueType === "undefined"
+      : valueType === labels.nullType || valueType === labels.undefinedType
         ? styles.typeNull
         : styles.typeString;
 
   return (
     <div className={styles.leaf}>
       <OpsText kind="inherit" component="span" className={styles.key}>{label}</OpsText>
-      <OpsText kind="inherit" component="span" className={`${styles.value} ${valueType === "boolean" ? styles.booleanValue : ""}`}>
-        {value === null ? "null" : value === undefined ? "undefined" : String(value)}
+      <OpsText kind="inherit" component="span" className={`${styles.value} ${valueType === labels.booleanType ? styles.booleanValue : ""}`}>
+        {value === null ? labels.nullValue : value === undefined ? labels.undefinedValue : String(value)}
       </OpsText>
       <OpsText kind="inherit" component="span" className={`${styles.typeBadge} ${typeClassName}`}>{valueType}</OpsText>
     </div>
@@ -98,6 +130,7 @@ const JsonNode = ({
 export function TableAsJson({
   data,
   title,
+  labels,
   showCopyButton = true,
 }: Readonly<TableAsJsonProps>) {
   const [copied, setCopied] = useState(false);
@@ -114,11 +147,11 @@ export function TableAsJson({
   };
 
   return (
-    <section className={styles.root} aria-label={title ?? "JSON data"}>
+    <section className={styles.root} aria-label={title}>
       <header className={styles.header}>
         <div className={styles.heading}>
           {title && <OpsText kind="heading" component="h3" className={styles.title}>{title}</OpsText>}
-          <OpsText kind="inherit" component="span" className={styles.subtitle}>Explore fields and nested values</OpsText>
+          <OpsText kind="inherit" component="span" className={styles.subtitle}>{labels.subtitle}</OpsText>
         </div>
         <div className={styles.controls}>
           <AppButton
@@ -128,11 +161,11 @@ export function TableAsJson({
             size="small"
             type="button"
             onClick={() => setExpandAll(true)}
-            aria-label="Expand all fields"
+            aria-label={labels.expandAllAriaLabel}
             data-test-id="json-tree-expand-all"
             startIcon={<UnfoldMoreOutlinedIcon />}
           >
-            Expand all
+            {labels.expandAll}
           </AppButton>
           <AppButton
             className={styles.controlButton}
@@ -141,11 +174,11 @@ export function TableAsJson({
             size="small"
             type="button"
             onClick={() => setExpandAll(false)}
-            aria-label="Collapse all fields"
+            aria-label={labels.collapseAllAriaLabel}
             data-test-id="json-tree-collapse-all"
             startIcon={<UnfoldLessOutlinedIcon />}
           >
-            Collapse all
+            {labels.collapseAll}
           </AppButton>
           {showCopyButton && (
             <AppButton
@@ -158,17 +191,18 @@ export function TableAsJson({
               data-test-id="json-tree-copy"
               startIcon={copied ? <CheckRoundedIcon /> : <ContentCopyOutlinedIcon />}
             >
-              {copied ? "Copied" : "Copy JSON"}
+              {copied ? labels.copied : labels.copyJson}
             </AppButton>
           )}
         </div>
       </header>
       <div className={styles.tree}>
         <JsonNode
-          label="Root"
+          label={labels.rootLabel}
           value={data}
           depth={0}
           expandAll={expandAll}
+          labels={labels}
           root
         />
       </div>

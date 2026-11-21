@@ -6,19 +6,24 @@ import type { Product } from "../../types/storefront";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { OpsPressable } from "../Primitives/inputs";
 import { Icon } from "../Content/shared";
-import { StorefrontCard } from "../Content/StorefrontCard";
-import { ProductSubDetailsComponent, type ProductSubDetailsComponentData } from "./ProductSubDetailsComponent";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { StorefrontSurface } from "../Content/StorefrontSurface";
+import {
+  ProductSubDetailsComponent,
+  type ProductSubDetailsComponentData,
+  type ProductSubDetailsComponentLabels,
+  type ProductSubDetailsRow,
+} from "./ProductSubDetailsComponent";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 
-const formatProductDate = (value?: string, timeZone?: string): string | undefined => {
+const formatProductDate = (value?: string, timeZone?: string, locale?: string): string | undefined => {
   if (!value) return undefined;
   if (Number.isNaN(new Date(value).getTime())) return value;
   const includesTime = /T\d{2}:\d{2}/.test(value);
   const formatted = formatOpsDateTime(
     value,
-    "en-US",
+    locale,
     includesTime ? timeZone : "UTC",
     includesTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
   );
@@ -27,9 +32,12 @@ const formatProductDate = (value?: string, timeZone?: string): string | undefine
 
 export type StorefrontFavouriteProductCardProps = {
   product: Product;
+  labels: StorefrontFavouriteProductCardLabels;
+  productDetailsLabels: ProductSubDetailsComponentLabels;
   imageUrl?: string | null;
   images?: ProductGalleryImageSource;
   imageVariants?: readonly ProductGalleryVariantSource[];
+  imageGalleryLabels: ProductImageGalleryLabels;
   priceLabel: string;
   originalPriceLabel?: string | null;
   stockState: "in-stock" | "low-stock" | "out-of-stock";
@@ -38,6 +46,61 @@ export type StorefrontFavouriteProductCardProps = {
   onMoveToCart: () => void;
   onRemove: () => void;
 };
+
+/** Caller-supplied copy for the saved-product card and its product detail rows. */
+export interface StorefrontFavouriteProductCardLabels {
+  fallbackProductTitleTemplate: string;
+  fallbackImageInitial: string;
+  savedImageCaption: string;
+  inStockLabel: string;
+  lowStockLabel: string;
+  outOfStockLabel: string;
+  onlyLeftTemplate: string;
+  discountPercentTemplate: string;
+  discountAmountTemplate: string;
+  discountAriaLabelTemplate: string;
+  mainImageLabel: string;
+  imageNumberTemplate: string;
+  variantFallbackTemplate: string;
+  pickupLocationIndexTemplate: string;
+  pickupLocationIdTemplate: string;
+  variantInformationLabel: string;
+  skuLabel: string;
+  certificateLabel: string;
+  hsCodeLabel: string;
+  countryLabel: string;
+  conditionLabel: string;
+  /** Display copy keyed by the raw product condition enum. Unmapped values are omitted. */
+  conditionLabels: Readonly<Record<string, string>>;
+  dateOfManufactureLabel: string;
+  expiryDateLabel: string;
+  availableFromLabel: string;
+  availableQuantityLabel: string;
+  dimensionsLabel: string;
+  weightLabel: string;
+  colorValueLabel: string;
+  modelAndUpcLabel: string;
+  modifiedLabel: string;
+  alcoholLabel: string;
+  hazardousMaterialLabel: string;
+  dimensionUnit: string;
+  weightUnit: string;
+  booleanTrueLabel: string;
+  booleanFalseLabel: string;
+  variantValuesSeparator: string;
+  modelAndUpcSeparator: string;
+  outOfStockActionLabel: string;
+  maximumInCartActionLabel: string;
+  moveToCartActionLabel: string;
+  maximumQuantityAriaLabel: string;
+  detailsExpandedAriaLabel: string;
+  detailsCollapsedAriaLabel: string;
+  detailsExpandedLabel: string;
+  detailsCollapsedLabel: string;
+  removeFromFavouritesAriaLabel: string;
+  /** Formatting locale only; all business copy is supplied by the required labels. */
+  formatLocale?: string;
+}
 
 const styles = StyleSheet.create({
   card: {
@@ -167,9 +230,12 @@ const styles = StyleSheet.create({
 /** Compact customer-facing favourite card with optional expanded product details. */
 export const StorefrontFavouriteProductCard = ({
   product,
+  labels,
+  productDetailsLabels,
   imageUrl,
   images: imagesProp,
   imageVariants: imageVariantsProp,
+  imageGalleryLabels,
   priceLabel,
   originalPriceLabel,
   stockState,
@@ -183,19 +249,21 @@ export const StorefrontFavouriteProductCard = ({
   const isAtMaxQuantity = currentInCart >= maxQuantity;
   const moveDisabled = isOutOfStock || isAtMaxQuantity;
   const stockLabel = isOutOfStock
-    ? "Out of stock"
+    ? labels.outOfStockLabel
     : stockState === "low-stock"
       ? product.availableQuantity != null
-        ? `Only ${product.availableQuantity} left`
-        : "Low stock"
-      : "In stock";
+        ? labels.onlyLeftTemplate.replace("{quantity}", String(product.availableQuantity))
+        : labels.lowStockLabel
+      : labels.inStockLabel;
   const stockBadgeStyle = isOutOfStock ? styles.stockOut : stockState === "low-stock" ? styles.stockLow : styles.stockIn;
   const stockTextStyle = isOutOfStock ? styles.stockTextOut : stockState === "low-stock" ? styles.stockTextLow : styles.stockTextIn;
   const numericDiscount = product.discount == null ? Number.NaN : Number(product.discount);
   const discountLabel = Number.isFinite(numericDiscount) && numericDiscount > 0
     ? product.isDiscountPercent
-      ? `${formatOpsNumber(numericDiscount, "en-US", { maximumFractionDigits: 2 })}% off`
-      : `${formatOpsCurrency(numericDiscount, { currency: product.currency ?? "USD" })} off`
+      ? labels.discountPercentTemplate.replace("{discount}", formatOpsNumber(numericDiscount, labels.formatLocale, { maximumFractionDigits: 2 }))
+      : product.currency
+        ? labels.discountAmountTemplate.replace("{discount}", formatOpsCurrency(numericDiscount, { currency: product.currency }))
+        : undefined
     : undefined;
 
   const suppliedImages = imagesProp ?? (product as any).images;
@@ -212,7 +280,7 @@ export const StorefrontFavouriteProductCard = ({
 
   const fallbackImagesFromUrls = rawImageUrls.map((url, index) => ({
     url,
-    label: index === 0 ? "Main" : `Image ${index + 1}`,
+    label: index === 0 ? labels.mainImageLabel : labels.imageNumberTemplate.replace("{index}", String(index + 1)),
   }));
 
   const resolvedImages = suppliedImages ?? (fallbackImagesFromUrls.length > 0 ? fallbackImagesFromUrls : undefined);
@@ -225,7 +293,7 @@ export const StorefrontFavouriteProductCard = ({
             : undefined;
           return {
             id: v.productVariantId ?? i + 1,
-            label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || `Variant ${v.productVariantId ?? i + 1}`,
+            label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || labels.variantFallbackTemplate.replace("{variantId}", String(v.productVariantId ?? i + 1)),
             sizeLabel: v.sizeLabel,
             colorLabel: v.colorLabel,
             color: v.color,
@@ -243,32 +311,32 @@ export const StorefrontFavouriteProductCard = ({
     .find((entry) => entry.returnPolicy?.trim());
   const returnWindowDays = product.returnWindowDays ?? returnPolicyEntry?.returnWindowDays;
   const productInformation = [
-    ["Variant", [product.sizeLabel, product.colorLabel].filter(Boolean).join(" / ") || undefined],
-    ["SKU", product.sku],
-    ["Certificate", product.certificate],
-    ["HS code", product.hsCode],
-    ["Country", product.countryOfManufacture],
-    ["Condition", formatOpsProductCondition(product.condition)],
-    ["Date of manufacture", formatProductDate(product.dateOfManufacture)],
-    ["Expiry date", formatProductDate(product.expiryDate)],
-    ["Available from", formatProductDate(product.itemAvailableFrom, product.itemAvailableFromTimezone)],
-    ["Available quantity", product.availableQuantity == null ? undefined : String(product.availableQuantity)],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+    [labels.variantInformationLabel, [product.sizeLabel, product.colorLabel].filter(Boolean).join(labels.variantValuesSeparator) || undefined],
+    [labels.skuLabel, product.sku],
+    [labels.certificateLabel, product.certificate],
+    [labels.hsCodeLabel, product.hsCode],
+    [labels.countryLabel, product.countryOfManufacture, "country"],
+    [labels.conditionLabel, formatOpsProductCondition(product.condition, labels.conditionLabels)],
+    [labels.dateOfManufactureLabel, formatProductDate(product.dateOfManufacture, undefined, labels.formatLocale)],
+    [labels.expiryDateLabel, formatProductDate(product.expiryDate, undefined, labels.formatLocale)],
+    [labels.availableFromLabel, formatProductDate(product.itemAvailableFrom, product.itemAvailableFromTimezone, labels.formatLocale)],
+    [labels.availableQuantityLabel, product.availableQuantity == null ? undefined : String(product.availableQuantity)],
+  ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const dimensions = [product.length, product.breadth, product.height];
   const dimensionsLabel = dimensions.some((value) => value == null || value === "")
     ? undefined
-    : `${dimensions.join(" × ")} cm`;
+    : `${dimensions.join(" × ")} ${labels.dimensionUnit}`;
   const colorValue = product.color;
-  const modelAndUpc = [product.model, product.upc].filter(Boolean).join(" / ");
+  const modelAndUpc = [product.model, product.upc].filter(Boolean).join(labels.modelAndUpcSeparator);
   const specifications = [
-    ["Dimensions", dimensionsLabel],
-    ["Weight", product.weightKgs == null || product.weightKgs === "" ? undefined : `${product.weightKgs} kg`],
-    ["Color value", colorValue],
-    ["Model / UPC", modelAndUpc || undefined],
-    ["Modified", product.itemModified == null ? undefined : product.itemModified ? "Yes" : "No"],
-    ["Alcohol", product.isAlcohol == null ? undefined : product.isAlcohol ? "Yes" : "No"],
-    ["Hazardous material", product.isHazardous == null ? undefined : product.isHazardous ? "Yes" : "No"],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+    [labels.dimensionsLabel, dimensionsLabel],
+    [labels.weightLabel, product.weightKgs == null || product.weightKgs === "" ? undefined : `${product.weightKgs} ${labels.weightUnit}`],
+    [labels.colorValueLabel, colorValue, "color"],
+    [labels.modelAndUpcLabel, modelAndUpc || undefined],
+    [labels.modifiedLabel, product.itemModified == null ? undefined : product.itemModified ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    [labels.alcoholLabel, product.isAlcohol == null ? undefined : product.isAlcohol ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    [labels.hazardousMaterialLabel, product.isHazardous == null ? undefined : product.isHazardous ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+  ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const locationNameById = new Map<number | undefined, string | undefined>(
     (product.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
       location.pickupLocation?.pickupLocationId,
@@ -279,12 +347,12 @@ export const StorefrontFavouriteProductCard = ({
     ? product.pickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
-          name: location.pickupLocation?.addressNickName?.trim() || `Pickup location ${index + 1}`,
+          name: location.pickupLocation?.addressNickName?.trim() || labels.pickupLocationIndexTemplate.replace("{index}", String(index + 1)),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
     : Object.entries(product.pickupLocationQuantities ?? {}).map(([id, quantity]) => ({
-        name: locationNameById.get(Number(id))?.trim() || `Pickup location ${id}`,
+        name: locationNameById.get(Number(id))?.trim() || labels.pickupLocationIdTemplate.replace("{id}", id),
         quantity: Number(quantity),
       }));
   const productSubDetails: ProductSubDetailsComponentData = {
@@ -317,22 +385,22 @@ export const StorefrontFavouriteProductCard = ({
         onPress={onMoveToCart}
         accessibilityLabel={
           isOutOfStock
-            ? "Out of stock"
+            ? labels.outOfStockLabel
             : isAtMaxQuantity
-              ? "Maximum quantity in cart"
-              : "Move to cart"
+              ? labels.maximumQuantityAriaLabel
+              : labels.moveToCartActionLabel
         }
       >
         {!moveDisabled && <Text style={styles.plus}>＋</Text>}
         <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]}>
-          {isOutOfStock ? "Out of stock" : isAtMaxQuantity ? "Max in cart" : "Move to cart"}
+          {isOutOfStock ? labels.outOfStockActionLabel : isAtMaxQuantity ? labels.maximumInCartActionLabel : labels.moveToCartActionLabel}
         </Text>
       </Pressable>
     </View>
   );
 
   return (
-    <StorefrontCard className="ops-storefront-favourite-product-card" style={styles.card}>
+    <StorefrontSurface className="ops-storefront-favourite-product-card" style={styles.card}>
       <View
         className="ops-storefront-favourite-product-card__layout"
         style={[styles.layout, isCompact ? styles.layoutCompact : styles.layoutWide]}
@@ -343,13 +411,14 @@ export const StorefrontFavouriteProductCard = ({
         >
           {Platform.OS === "web" ? (
             <ProductImageGallery
+              labels={imageGalleryLabels}
               images={resolvedImages}
               imageVariants={resolvedImageVariants}
               initialVariantId={resolvedImageVariants?.[0]?.id}
               productId={product.productId}
-              title={product.title || `Product #${product.productId}`}
+              title={product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
               variantLabel={product.colorLabel || product.sizeLabel}
-              fallbackLabel={(product.brand || product.title || "S").trim().charAt(0).toUpperCase()}
+              fallbackLabel={(product.brand || product.title || labels.fallbackImageInitial).trim().charAt(0).toUpperCase()}
               className="ops-storefront-favourite-product-card__gallery"
               testId={`favourite-product-${product.productId}`}
             />
@@ -359,10 +428,10 @@ export const StorefrontFavouriteProductCard = ({
             <View style={styles.placeholder}>
               <View style={styles.placeholderMark}>
                 <Text style={styles.placeholderLetter}>
-                  {(product.brand || product.title || "S").trim().charAt(0).toUpperCase()}
+                  {(product.brand || product.title || labels.fallbackImageInitial).trim().charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <Text style={styles.placeholderCaption}>Saved for later</Text>
+              <Text style={styles.placeholderCaption}>{labels.savedImageCaption}</Text>
             </View>
           )}
         </View>
@@ -373,9 +442,10 @@ export const StorefrontFavouriteProductCard = ({
         >
           {Platform.OS === "web" ? (
             <GridProductDetailsCell
+              imageGalleryLabels={imageGalleryLabels}
               data={{
                 productId: product.productId,
-                title: product.title || `Product #${product.productId}`,
+                title: product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId)),
                 brand: product.brand,
                 sizeLabel: product.sizeLabel,
                 colorLabel: product.colorLabel,
@@ -398,7 +468,7 @@ export const StorefrontFavouriteProductCard = ({
             <>
               {Boolean(product.brand) && <Text style={styles.brand}>{product.brand}</Text>}
               <Text style={styles.title} numberOfLines={2}>
-                {product.title || `Product #${product.productId}`}
+                {product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
               </Text>
               {(product.sizeLabel || product.colorLabel) && (
                 <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary}>
@@ -417,7 +487,7 @@ export const StorefrontFavouriteProductCard = ({
                     <Text style={styles.price}>{priceLabel}</Text>
                     {originalPriceLabel && <Text style={styles.originalPrice}>{originalPriceLabel}</Text>}
                     {discountLabel && (
-                      <View style={styles.discountChip} accessibilityLabel={`Discount: ${discountLabel}`}>
+                      <View style={styles.discountChip} accessibilityLabel={labels.discountAriaLabelTemplate.replace("{discountLabel}", discountLabel)}>
                         <Text style={styles.discountChipText} numberOfLines={1} ellipsizeMode="tail">{discountLabel}</Text>
                       </View>
                     )}
@@ -444,15 +514,16 @@ export const StorefrontFavouriteProductCard = ({
             className="ops-line-item__details-toggle"
             style={{ color: "#47675f" }}
             aria-expanded={detailsExpanded}
-            aria-label={detailsExpanded ? "Hide product details" : "Show product details"}
+            aria-label={detailsExpanded ? labels.detailsExpandedAriaLabel : labels.detailsCollapsedAriaLabel}
             onClick={() => setDetailsExpanded((expanded) => !expanded)}
           >
             <Icon name="chevron-right" size={19} />
-            {detailsExpanded ? "Hide details" : "Product details"}
+            {detailsExpanded ? labels.detailsExpandedLabel : labels.detailsCollapsedLabel}
           </OpsPressable>
           {detailsExpanded && (
             <ProductSubDetailsComponent
               data={productSubDetails}
+              labels={productDetailsLabels}
               testId={`favourite-product-details-${product.productId}`}
               policyTestId={`favourite-product-policy-${product.productId}`}
             />
@@ -464,11 +535,11 @@ export const StorefrontFavouriteProductCard = ({
         iconButton
         style={styles.removeButton}
         onPress={onRemove}
-        accessibilityLabel="Delete from favourites"
+        accessibilityLabel={labels.removeFromFavouritesAriaLabel}
       >
         <DeleteOutline aria-hidden="true" style={{ color: "#dc2626", fontSize: 19 }} />
       </Pressable>
-    </StorefrontCard>
+    </StorefrontSurface>
   );
 };
 

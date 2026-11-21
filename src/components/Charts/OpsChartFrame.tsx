@@ -2,10 +2,15 @@ import { OpsText } from "../Primitives/typography";
 import type { ReactNode } from "react";
 import type { OpsCardProps } from "../../types";
 import { CardFrame } from "../Content/shared";
+import type { OpsChartLabels } from "./types";
+
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 interface OpsChartFrameProps<TData> extends OpsCardProps<TData> {
   title: string;
   subtitle?: string;
+  labels: OpsChartLabels;
   children: ReactNode;
   className?: string;
 }
@@ -14,11 +19,12 @@ export function OpsChartFrame<TData>({
   data,
   title,
   subtitle,
+  labels,
   children,
   ...props
 }: OpsChartFrameProps<TData>): JSX.Element {
   return (
-    <CardFrame data={data} variant="chart" ariaLabel={`${title} chart`} {...props}>
+    <CardFrame data={data} variant="chart" ariaLabel={interpolate(labels.chartAriaTemplate, { title })} {...props}>
       <header className="ops-chart-card__header">
         <div className="ops-chart-card__heading">
           <OpsText
@@ -62,7 +68,7 @@ export function OpsChartFrame<TData>({
   );
 }
 
-export function OpsChartEmptyState(): JSX.Element {
+export function OpsChartEmptyState({ labels }: { labels: OpsChartLabels }): JSX.Element {
   return (
     <div className="ops-chart-card__empty" role="status">
       <OpsText
@@ -83,8 +89,8 @@ export function OpsChartEmptyState(): JSX.Element {
       >
         ∿
       </OpsText>
-      <OpsText kind="body" component="strong" sx={{ color: "var(--ops-chart-ink, #455247)", fontSize: "14px", fontWeight: 700 }}>No chart data yet</OpsText>
-      <OpsText kind="caption" component="span" sx={{ color: "var(--ops-chart-muted, #828c82)", fontSize: "12px" }}>Add categories and values to display this chart.</OpsText>
+      <OpsText kind="body" component="strong" sx={{ color: "var(--ops-chart-ink, #455247)", fontSize: "14px", fontWeight: 700 }}>{labels.emptyStateTitle}</OpsText>
+      <OpsText kind="caption" component="span" sx={{ color: "var(--ops-chart-muted, #828c82)", fontSize: "12px" }}>{labels.emptyStateDescription}</OpsText>
     </div>
   );
 }

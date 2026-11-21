@@ -29,8 +29,12 @@ export interface IntegrationUsageCardProps extends Omit<HTMLAttributes<HTMLEleme
   icon?: ReactNode;
   usage: IntegrationUsageData | null;
   loading?: boolean;
-  emptyMessage?: string;
-  refreshLabel?: string;
+  emptyMessage: string;
+  unavailableMessage: string;
+  emptyValue: string;
+  loadingAriaLabelTemplate: string;
+  refreshLabel: string;
+  remainingAriaLabelTemplate: string;
   onRefresh?: () => void;
 }
 
@@ -41,8 +45,12 @@ export function IntegrationUsageCard({
   icon,
   usage,
   loading = false,
-  emptyMessage = "Connect this provider to see its usage.",
-  refreshLabel = `Refresh ${title}`,
+  emptyMessage,
+  unavailableMessage,
+  emptyValue,
+  loadingAriaLabelTemplate,
+  refreshLabel,
+  remainingAriaLabelTemplate,
   onRefresh,
   className,
   ...rootProps
@@ -51,7 +59,7 @@ export function IntegrationUsageCard({
     ? null
     : Math.min(100, Math.max(0, usage.remainingPercent));
   const message = usage?.available === false
-    ? usage.message || "Usage details are currently unavailable."
+    ? usage.message || unavailableMessage
     : emptyMessage;
 
   return (
@@ -89,7 +97,7 @@ export function IntegrationUsageCard({
         <AppLinearProgress
           className="ops-integration-usage-card__loading"
           color="success"
-          aria-label={`Loading ${title}`}
+          aria-label={loadingAriaLabelTemplate.replace("{title}", title)}
         />
       ) : !usage || usage.available === false ? (
         <div
@@ -102,7 +110,7 @@ export function IntegrationUsageCard({
         <div className="ops-integration-usage-card__content">
           <div className="ops-integration-usage-card__summary">
             <div className="ops-integration-usage-card__primary">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{usage.value ?? "—"}</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{usage.value ?? emptyValue}</OpsText>
               <OpsText kind="inherit" component="span">{usage.valueLabel}</OpsText>
             </div>
             {usage.summary && <OpsText kind="body" component="p">{usage.summary}</OpsText>}
@@ -114,7 +122,7 @@ export function IntegrationUsageCard({
                 variant="determinate"
                 value={remainingPercent}
                 color="success"
-                aria-label={`${remainingPercent}% remaining`}
+                aria-label={remainingAriaLabelTemplate.replace("{percent}", String(remainingPercent))}
               />
             </div>
           )}

@@ -10,6 +10,7 @@ import { formatOpsCurrency } from "../../utils/formatters";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 
 export interface GrandTotalSummaryProps {
+  labels: GrandTotalSummaryLabels;
   grandTotals: {
     grossSubtotal: number;
     subtotal: number;
@@ -35,6 +36,36 @@ export interface GrandTotalSummaryProps {
   shippingLoading?: boolean;
 }
 
+export interface GrandTotalSummaryLabels {
+  serviceFeePlaceholder: string;
+  serviceFeeAriaLabel: string;
+  productsSubtotal: string;
+  beforeDiscounts: string;
+  productDiscounts: string;
+  packaging: string;
+  shipping: string;
+  serviceFee: string;
+  fulfilmentPendingNote: string;
+  subtotalBeforeTax: string;
+  tax: string;
+  pending: string;
+  calculatingTax: string;
+  taxUnsupported: string;
+  taxUnavailable: string;
+  taxNeedsAddress: string;
+  includesTaxAndFulfilmentTemplate: string;
+  includesTaxWithoutFulfilmentTemplate: string;
+  orderTitle: string;
+  grandTotal: string;
+  calculateShipping: string;
+  recalculateShipping: string;
+  calculatingShipping: string;
+  productCountSingular: string;
+  productCountPlural: string;
+  costBreakdownHeading: string;
+  savingsPrefix: string;
+}
+
 const roundAmount = (value: number): number =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -42,6 +73,7 @@ const getLocale = (): string =>
   typeof navigator === "undefined" ? "en-US" : navigator.language;
 
 export const GrandTotalSummary = ({
+  labels,
   grandTotals,
   totalPackagingCost,
   totalShippingCost,
@@ -49,7 +81,7 @@ export const GrandTotalSummary = ({
   hasShippingData = false,
   serviceFee = 0,
   onServiceFeeChange,
-  currency = "USD",
+  currency,
   isView = false,
   disabled = false,
   itemCount = 0,
@@ -72,9 +104,7 @@ export const GrandTotalSummary = ({
     grandTotals.subtotal + packagingCost + shippingCost + serviceFee,
   );
   const orderTotal = roundAmount(subtotalBeforeTax + taxAmount);
-  const fulfilmentNote = hasFulfilmentCosts
-    ? undefined
-    : "Packaging and shipping are calculated after delivery details.";
+  const fulfilmentNote = hasFulfilmentCosts ? undefined : labels.fulfilmentPendingNote;
 
   const serviceFeeValue =
     isView || !onServiceFeeChange ? (
@@ -86,14 +116,14 @@ export const GrandTotalSummary = ({
         variant="outlined"
         size="small"
         value={serviceFee || ""}
-        placeholder="0.00"
+        placeholder={labels.serviceFeePlaceholder}
         onChange={(event) => {
           const value = Number(event.target.value);
           onServiceFeeChange(Math.max(0, Number.isFinite(value) ? value : 0));
         }}
         disabled={disabled}
         inputProps={{
-          "aria-label": "Service fee",
+          "aria-label": labels.serviceFeeAriaLabel,
           "data-test-id": "purchase-order-service-fee",
           min: 0,
           step: 0.01,
@@ -105,60 +135,60 @@ export const GrandTotalSummary = ({
     taxStatus === "ready"
       ? formatAmount(taxAmount)
       : taxStatus === "pending"
-        ? "Calculating…"
+        ? labels.calculatingTax
         : taxStatus === "unsupported"
-          ? "Not calculated for this destination"
+          ? labels.taxUnsupported
           : taxStatus === "error"
-            ? "Unavailable"
-            : "Enter a valid U.S. ZIP code";
+            ? labels.taxUnavailable
+            : labels.taxNeedsAddress;
 
   const lines: OrderSummaryLine[] = [
     {
       id: "products",
-      label: "Products subtotal",
-      detail: "Before discounts",
+      label: labels.productsSubtotal,
+      detail: labels.beforeDiscounts,
       value: formatAmount(grandTotals.grossSubtotal),
     },
     {
       id: "discount",
-      label: "Product discounts",
+      label: labels.productDiscounts,
       value: `−${formatAmount(grandTotals.discount)}`,
       tone: "discount",
     },
     {
       id: "packaging",
-      label: "Packaging",
-      value: hasFulfilmentCosts ? formatAmount(packagingCost) : "Pending",
+      label: labels.packaging,
+      value: hasFulfilmentCosts ? formatAmount(packagingCost) : labels.pending,
       pending: !hasFulfilmentCosts,
       dividerBefore: true,
     },
     {
       id: "shipping",
-      label: "Shipping",
-      value: hasFulfilmentCosts ? formatAmount(shippingCost) : "Pending",
+      label: labels.shipping,
+      value: hasFulfilmentCosts ? formatAmount(shippingCost) : labels.pending,
       pending: !hasFulfilmentCosts,
     },
     {
       id: "service-fee",
-      label: "Service fee",
+      label: labels.serviceFee,
       value: serviceFeeValue,
       after: fulfilmentNote,
     },
     {
       id: "subtotal",
-      label: "Subtotal before tax",
+      label: labels.subtotalBeforeTax,
       value: formatAmount(subtotalBeforeTax),
       tone: "accent",
       dividerBefore: true,
     },
-    { id: "tax", label: "Tax", value: taxValue },
+    { id: "tax", label: labels.tax, value: taxValue },
   ];
 
   const totalDetail =
     taxStatus === "ready"
-      ? hasFulfilmentCosts
-        ? `Includes ${formatAmount(taxAmount)} tax, packaging and shipping.`
-        : `Includes ${formatAmount(taxAmount)} tax. Packaging and shipping are not included yet.`
+        ? hasFulfilmentCosts
+        ? labels.includesTaxAndFulfilmentTemplate.replace("{tax}", formatAmount(taxAmount))
+        : labels.includesTaxWithoutFulfilmentTemplate.replace("{tax}", formatAmount(taxAmount))
       : undefined;
 
   const action =
@@ -171,21 +201,22 @@ export const GrandTotalSummary = ({
         data-test-id="calculate-shipping-summary-button"
       >
         {shippingLoading
-          ? "Calculating…"
+          ? labels.calculatingShipping
           : shippingCalculated
-            ? "Recalculate shipping & fees"
-            : "Calculate shipping & fees"}
+            ? labels.recalculateShipping
+            : labels.calculateShipping}
       </PolyFormActionButton>
     ) : undefined;
 
   return (
     <HorizontalOrderSummaryCard
       id="purchase-order-financial-totals"
-      title="Order totals"
+      title={labels.orderTitle}
+      labels={labels}
       itemCount={itemCount}
       lines={lines}
       total={formatAmount(orderTotal)}
-      totalLabel="Grand total"
+      totalLabel={labels.grandTotal}
       totalDetail={totalDetail}
       currency={currency}
       action={action}

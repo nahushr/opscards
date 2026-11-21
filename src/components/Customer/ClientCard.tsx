@@ -7,6 +7,7 @@ import { CardFrame, Icon } from "../Content/shared";
 export type ClientCardProps = Omit<OpsCardProps<ClientCardData>, "data"> & {
   /** A single client record or a list of client records to render. */
   data: ClientCardData | readonly ClientCardData[];
+  labels: ClientCardLabels;
   /** Marks a single client card as the current selection. */
   selected?: boolean;
   /** Marks the matching card as selected when data is an array. */
@@ -17,6 +18,12 @@ export type ClientCardProps = Omit<OpsCardProps<ClientCardData>, "data"> & {
   nameTestId?: string;
 };
 
+export interface ClientCardLabels {
+  openWorkspace: string;
+  cardAriaTemplate: string;
+  selectedAriaSuffix: string;
+}
+
 type ClientCardItemProps = Omit<ClientCardProps, "data"> & {
   data: ClientCardData;
 };
@@ -25,6 +32,7 @@ const isClientList = (data: ClientCardData | readonly ClientCardData[]): data is
 
 function ClientCardItem({
   data,
+  labels,
   className,
   style: customStyle,
   selected = false,
@@ -47,7 +55,7 @@ function ClientCardItem({
       variant="client"
       className={cardClassName}
       style={style}
-      ariaLabel={`${data.name}${selected ? ", selected" : ""}`}
+      ariaLabel={labels.cardAriaTemplate.replace("{name}", data.name).replace("{selectedSuffix}", selected ? labels.selectedAriaSuffix : "")}
       onClick={onClick}
       onHover={onHover}
     >
@@ -91,7 +99,7 @@ function ClientCardItem({
       )}
 
       <div className="ops-client-card__footer">
-        <OpsText kind="inherit" component="span">Open workspace</OpsText>
+        <OpsText kind="inherit" component="span">{labels.openWorkspace}</OpsText>
         <span className="ops-client-card__arrow"><Icon name="arrow-up-right" size={16} /></span>
       </div>
     </CardFrame>

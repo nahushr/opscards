@@ -2,8 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import { TextFieldInput } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
-import { ProductStockLocationList } from "../Product/ProductStockLocationList";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import { ProductStockLocationList, type ProductStockLocationListLabels } from "../Product/ProductStockLocationList";
 import { GridChip, type GridChipTone } from "./GridChip";
 import styles from "../../styles/grid.module.scss";
 
@@ -58,11 +58,48 @@ export interface GridProductItemData {
   pickupLocations?: GridProductItemLocation[];
 }
 
+/** Display copy and formatting labels used by a product variant row. */
+export interface GridProductItemCellLabels {
+  emptyValue: string;
+  defaultCurrency: string;
+  dateLocale?: string;
+  variantTemplate: string;
+  skuTemplate: string;
+  skuLabel: string;
+  upcLabel: string;
+  dimensionsTemplate: string;
+  dimensionsUnit: string;
+  weightTemplate: string;
+  weightUnit: string;
+  hsCodeLabel: string;
+  hazardousLabel: string;
+  alcoholLabel: string;
+  modifiedLabel: string;
+  standardConditionLabel: string;
+  pricingTitle: string;
+  discountPercentTemplate: string;
+  discountAmountTemplate: string;
+  availabilityTitle: string;
+  availableLabel: string;
+  expiryLabel: string;
+  stockTitle: string;
+  notStockedPlaceholder: string;
+  unitSingular: string;
+  unitPlural: string;
+  quantityTemplate: string;
+  locationNameTemplate: string;
+  imageFallbackInitial: string;
+  conditionLabels: Readonly<Record<string, string>>;
+}
+
 export interface GridProductItemCellProps {
   data: GridProductItemData;
+  labels: GridProductItemCellLabels;
+  locationLabels: ProductStockLocationListLabels;
   productId?: number;
   variantIndex?: number;
   imageVariants?: readonly ProductGalleryVariantSource[];
+  imageGalleryLabels: ProductImageGalleryLabels;
   pickupLocationId?: number;
   showZeroWhenUnmapped?: boolean;
   columnVisibilityModel?: Record<string, boolean>;
@@ -92,11 +129,6 @@ const conditionTone = (color: ProductBadgeColor): GridChipTone => {
   }
 };
 
-const defaultConditionLabel = (condition: string): string => condition
-  .toLowerCase()
-  .replace(/_/g, " ")
-  .replace(/\b\w/g, (letter) => letter.toUpperCase());
-
 const defaultConditionColor = (condition: string): ProductBadgeColor => {
   if (condition.includes("DEFECT")) return "warning";
   if (condition.includes("PRE_OWNED")) return "purple";
@@ -104,11 +136,14 @@ const defaultConditionColor = (condition: string): ProductBadgeColor => {
   return "slate";
 };
 
-const defaultFormatDate = (value?: string, _format?: string, timezone?: string): string => {
-  if (!value) return "—";
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+const defaultFormatDate = (value: string | undefined, timezone: string | undefined, locale: string | undefined, emptyValue: string): string => {
+  if (!value) return emptyValue;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  const formatted = date.toLocaleString("en-US", {
+  const formatted = date.toLocaleString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -121,7 +156,7 @@ const defaultFormatDate = (value?: string, _format?: string, timezone?: string):
 const getLocationId = (location: GridProductItemLocation): number | undefined =>
   location.pickupLocation?.pickupLocationId ?? location.pickupLocationId;
 
-function getLocations(data: GridProductItemData): GridProductItemLocation[] {
+function getLocations(data: GridProductItemData, locationNameTemplate: string): GridProductItemLocation[] {
   const quantities = data.pickupLocationQuantities ?? {};
   if (data.pickupLocations?.length) {
     return data.pickupLocations.map((location) => {
@@ -136,13 +171,13 @@ function getLocations(data: GridProductItemData): GridProductItemLocation[] {
   }
   return Object.entries(quantities).map(([locationId, availableStock]) => ({
     pickupLocationId: Number(locationId),
-    locationName: `Location ${locationId}`,
+    locationName: interpolate(locationNameTemplate, { locationId }),
     availableStock: Number(availableStock),
   }));
 }
 
-function formatMoney(value: number | undefined, currency: string): string {
-  if (value == null || !Number.isFinite(value)) return "—";
+function formatMoney(value: number | undefined, currency: string, emptyValue: string): string {
+  if (value == null || !Number.isFinite(value)) return emptyValue;
   try {
     return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(value);
   } catch {
@@ -165,9 +200,12 @@ function SpecValue({ label, value, swatch }: { label?: string; value: ReactNode;
 /** Cardless details content for one product variant; parent layouts own any card surface. */
 export function GridProductItemCell({
   data,
+  labels,
+  locationLabels,
   productId = data.productId ?? 0,
   variantIndex = 0,
   imageVariants = [],
+  imageGalleryLabels,
   pickupLocationId,
   showZeroWhenUnmapped = false,
   columnVisibilityModel = {},
@@ -175,23 +213,27 @@ export function GridProductItemCell({
   quantityEditable = false,
   quantity,
   onQuantityChange,
-  formatDate = defaultFormatDate,
-  getConditionColor = defaultConditionColor,
-  getConditionLabel = defaultConditionLabel,
+  formatDate,
+  getConditionColor,
+  getConditionLabel,
   showConditionBadge = false,
   skuPlacement = "identity",
   variantModalType = "picker",
   className,
   testId = "grid-product-item-cell",
 }: Readonly<GridProductItemCellProps>): JSX.Element {
+  const resolvedFormatDate = formatDate ?? ((value?: string, _format?: string, timezone?: string) =>
+    defaultFormatDate(value, timezone, labels.dateLocale, labels.emptyValue));
+  const resolvedConditionColor = getConditionColor ?? defaultConditionColor;
+  const resolvedConditionLabel = getConditionLabel ?? ((condition: string) => labels.conditionLabels[condition] ?? condition);
   const variantId = data.productVariantId ?? variantIndex + 1;
   const sizeLabel = data.sizeLabel?.trim();
   const colorLabel = (data.colorLabel ?? data.color)?.trim();
   const variantLabel = [sizeLabel, colorLabel]
     .map((value) => value?.trim())
     .filter(Boolean)
-    .join(" · ") || `Variant ${variantIndex + 1}`;
-  const locations = getLocations(data);
+    .join(" · ") || interpolate(labels.variantTemplate, { index: variantIndex + 1 });
+  const locations = getLocations(data, labels.locationNameTemplate);
   const mappedQuantity = data.pickupLocationQuantities?.[pickupLocationId ?? -1]
     ?? locations.find((location) => getLocationId(location) === pickupLocationId)?.availableStock;
   const currentQuantity = quantity ?? (mappedQuantity == null && showZeroWhenUnmapped ? 0 : mappedQuantity);
@@ -202,7 +244,7 @@ export function GridProductItemCell({
     : data.isDiscountPercent
       ? (listPrice * Math.min(discount, 100)) / 100
       : Math.min(discount, listPrice);
-  const currency = data.currency ?? "USD";
+  const currency = data.currency ?? labels.defaultCurrency;
   const currentPrice = listPrice == null ? undefined : Math.max(0, listPrice - discountAmount);
   const visible = (column: string): boolean => columnVisibilityModel[column] !== false;
   const showPricing = visible("pricing");
@@ -217,25 +259,30 @@ export function GridProductItemCell({
   ].join(" ");
   const conditionBadge = showConditionBadge && visible("compliance") && data.condition ? (
     <GridChip
-      label={getConditionLabel(data.condition)}
-      tone={conditionTone(getConditionColor(data.condition))}
+      label={resolvedConditionLabel(data.condition)}
+      tone={conditionTone(resolvedConditionColor(data.condition))}
       size="small"
       className={styles.gridProductItemImageBadgeChip}
     />
   ) : null;
   const specifications: ReactNode[] = [];
   if (data.length != null || data.breadth != null || data.height != null) {
-    specifications.push(<SpecValue key="dimensions" value={`${data.length ?? "—"} × ${data.breadth ?? "—"} × ${data.height ?? "—"} cm`} />);
+    specifications.push(<SpecValue key="dimensions" value={interpolate(labels.dimensionsTemplate, {
+      length: data.length ?? labels.emptyValue,
+      breadth: data.breadth ?? labels.emptyValue,
+      height: data.height ?? labels.emptyValue,
+      unit: labels.dimensionsUnit,
+    })} />);
   }
-  if (data.weightKgs != null) specifications.push(<SpecValue key="weight" value={`${data.weightKgs} kg`} />);
-  if (data.hsCode) specifications.push(<SpecValue key="hs-code" label="HS code" value={data.hsCode} />);
+  if (data.weightKgs != null) specifications.push(<SpecValue key="weight" value={interpolate(labels.weightTemplate, { weight: data.weightKgs, unit: labels.weightUnit })} />);
+  if (data.hsCode) specifications.push(<SpecValue key="hs-code" label={labels.hsCodeLabel} value={data.hsCode} />);
   const hasAdditionalCompliance = data.isHazardous || data.isAlcohol || data.itemModified || !data.condition;
   const complianceChips = visible("compliance") && hasAdditionalCompliance ? (
     <span className={styles.gridProductItemInlineBadges}>
-      {data.isHazardous && <GridChip label="Hazardous" tone="rose" size="small" />}
-      {data.isAlcohol && <GridChip label="Alcohol" tone="purple" size="small" />}
-      {data.itemModified && <GridChip label="Modified" tone="amber" size="small" />}
-      {!data.condition && !data.isHazardous && !data.isAlcohol && !data.itemModified && <OpsText kind="caption" component="span">Standard</OpsText>}
+      {data.isHazardous && <GridChip label={labels.hazardousLabel} tone="rose" size="small" />}
+      {data.isAlcohol && <GridChip label={labels.alcoholLabel} tone="purple" size="small" />}
+      {data.itemModified && <GridChip label={labels.modifiedLabel} tone="amber" size="small" />}
+      {!data.condition && !data.isHazardous && !data.isAlcohol && !data.itemModified && <OpsText kind="caption" component="span">{labels.standardConditionLabel}</OpsText>}
     </span>
   ) : null;
   const gridColumns = [
@@ -259,6 +306,7 @@ export function GridProductItemCell({
           <div className={styles.gridProductItemIdentityHeader}>
             <span className={styles.gridProductItemImageBadgeWrap}>
               <ProductImageGallery
+                labels={imageGalleryLabels}
                 images={data.images}
                 imageVariants={imageVariants}
                 initialVariantId={variantId}
@@ -266,10 +314,10 @@ export function GridProductItemCell({
                 productId={productId}
                 variantId={variantId}
                 variantLabel={variantLabel}
-                title={data.sku || `Variant ${variantIndex + 1}`}
+                title={data.sku ? interpolate(labels.skuTemplate, { sku: data.sku }) : interpolate(labels.variantTemplate, { index: variantIndex + 1 })}
                 displayMode="thumbnail"
                 size={96}
-                fallbackLabel={(data.colorLabel ?? data.sizeLabel ?? "V").slice(0, 1)}
+                fallbackLabel={(data.colorLabel ?? data.sizeLabel ?? labels.imageFallbackInitial).slice(0, 1)}
                 testId={`${testId}-variant-${variantId}-gallery`}
               />
               {conditionBadge && <span className={styles.gridProductItemImageBadge}>{conditionBadge}</span>}
@@ -277,7 +325,7 @@ export function GridProductItemCell({
             <div className={styles.gridProductItemIdentityText}>
               {skuPlacement === "identity" && (
                 <OpsText kind="inherit" component="strong" className={styles.gridProductItemSku}>
-                  {data.sku ? `SKU: ${data.sku}` : `Variant ${variantIndex + 1}`}
+                  {data.sku ? interpolate(labels.skuTemplate, { sku: data.sku }) : interpolate(labels.variantTemplate, { index: variantIndex + 1 })}
                 </OpsText>
               )}
               {sizeLabel && (
@@ -306,12 +354,12 @@ export function GridProductItemCell({
           </div>
           {skuPlacement === "before-upc" && data.sku && (
             <div className={styles.gridProductItemUpcRow}>
-              <SpecValue label="SKU:" value={data.sku} />
+                  <SpecValue label={labels.skuLabel} value={data.sku} />
             </div>
           )}
           {data.upc && (
             <div className={styles.gridProductItemUpcRow}>
-              <SpecValue label="UPC" value={data.upc} />
+              <SpecValue label={labels.upcLabel} value={data.upc} />
             </div>
           )}
         </section>
@@ -321,16 +369,18 @@ export function GridProductItemCell({
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemFinancials}`}>
           {showPricing && (
             <div className={`${styles.gridProductItemFinancialGroup} ${styles.gridProductItemPricing}`}>
-              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Pricing</OpsText>
+              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>{labels.pricingTitle}</OpsText>
               <span className={styles.gridProductItemFinancialValues}>
                 <OpsText kind="body" component="strong" className={styles.gridProductItemCurrentPrice}>
-                  {formatMoney(currentPrice, currency)}
+                  {formatMoney(currentPrice, currency, labels.emptyValue)}
                 </OpsText>
                 {discount > 0 && (
                   <>
-                    <OpsText kind="caption" component="span" className={styles.gridProductItemListPrice}>{formatMoney(listPrice, currency)}</OpsText>
+                    <OpsText kind="caption" component="span" className={styles.gridProductItemListPrice}>{formatMoney(listPrice, currency, labels.emptyValue)}</OpsText>
                     <GridChip
-                      label={data.isDiscountPercent ? `${discount}% off` : `${formatMoney(discount, currency)} off`}
+                      label={data.isDiscountPercent
+                        ? interpolate(labels.discountPercentTemplate, { percent: discount })
+                        : interpolate(labels.discountAmountTemplate, { amount: formatMoney(discount, currency, labels.emptyValue) })}
                       color="#be123c"
                       variant="outlined"
                       size="small"
@@ -343,19 +393,19 @@ export function GridProductItemCell({
           )}
           {showAvailability && (
             <div className={`${styles.gridProductItemFinancialGroup} ${styles.gridProductItemAvailability}`}>
-              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Availability</OpsText>
+              <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>{labels.availabilityTitle}</OpsText>
               <span className={styles.gridProductItemAvailabilityDates}>
                 <OpsText kind="secondary" component="span" className={styles.gridProductItemAvailabilityLine}>
                   <EventOutlinedIcon aria-hidden="true" className={styles.gridProductItemAvailabilityIcon} />
-                  <span className={styles.gridProductItemAvailabilityLabel}>Available:</span>
+                  <span className={styles.gridProductItemAvailabilityLabel}>{labels.availableLabel}</span>
                   <span className={styles.gridProductItemAvailabilityValue}>
-                    {formatDate(data.itemAvailableFrom, undefined, data.itemAvailableFromTimezone)}
+                    {resolvedFormatDate(data.itemAvailableFrom, undefined, data.itemAvailableFromTimezone)}
                   </span>
                 </OpsText>
                 <OpsText kind="secondary" component="span" className={styles.gridProductItemAvailabilityLine}>
                   <EventOutlinedIcon aria-hidden="true" className={styles.gridProductItemAvailabilityIcon} />
-                  <span className={styles.gridProductItemAvailabilityLabel}>Expiry:</span>
-                  <span className={styles.gridProductItemAvailabilityValue}>{formatDate(data.expiryDate)}</span>
+                  <span className={styles.gridProductItemAvailabilityLabel}>{labels.expiryLabel}</span>
+                  <span className={styles.gridProductItemAvailabilityValue}>{resolvedFormatDate(data.expiryDate)}</span>
                 </OpsText>
               </span>
             </div>
@@ -366,7 +416,8 @@ export function GridProductItemCell({
       {visible("pickupStock") && (
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemStock}`}>
           <ProductStockLocationList
-            title="Inventory"
+            labels={locationLabels}
+            title={locationLabels.title}
             locations={locations.map((location, index) => {
               const locationId = getLocationId(location);
               return {
@@ -374,7 +425,7 @@ export function GridProductItemCell({
                 name: location.pickupLocation?.addressNickName
                   ?? location.addressNickName
                   ?? location.locationName
-                  ?? `Location ${locationId ?? index + 1}`,
+                  ?? interpolate(labels.locationNameTemplate, { locationId: locationId ?? index + 1 }),
                 quantity: location.availableStock,
                 packageQuantity: location.packageQuantity,
               };
@@ -382,7 +433,6 @@ export function GridProductItemCell({
             maxHeight={116}
             showSummary
             showQuantity
-            emptyText="No locations assigned"
             testId={`${testId}-locations`}
           />
         </section>
@@ -390,14 +440,14 @@ export function GridProductItemCell({
 
       {showQuantity && (
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemQuantity}`}>
-          <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>Stock</OpsText>
+          <OpsText kind="caption" component="span" className={styles.gridProductItemSectionTitle}>{labels.stockTitle}</OpsText>
           {quantityEditable ? (
             <TextFieldInput
               className="ops-variant-stock-input"
               type="number"
               fullWidth
               value={currentQuantity ?? ""}
-              placeholder="Not stocked"
+              placeholder={labels.notStockedPlaceholder}
               inputProps={{ min: 0 }}
               onChange={(event) => {
                 const nextQuantity = Number.parseInt(event.target.value, 10);
@@ -406,7 +456,9 @@ export function GridProductItemCell({
                 }
               }}
             />
-          ) : <OpsText kind="body" component="strong">{currentQuantity == null ? "—" : `${currentQuantity} units`}</OpsText>}
+          ) : <OpsText kind="body" component="strong">{currentQuantity == null
+            ? labels.emptyValue
+            : interpolate(labels.quantityTemplate, { quantity: currentQuantity, unit: currentQuantity === 1 ? labels.unitSingular : labels.unitPlural })}</OpsText>}
         </section>
       )}
     </div>

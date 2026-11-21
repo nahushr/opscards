@@ -1,3 +1,49 @@
+import type { GridChipAddressLabels, GridShippingAddressCellLabels, PermissionCategoryCardLabels, StorefrontAddressBookCardLabels, UserGroupCardLabels, UserProfileCardLabels } from "@simplishelf/opscards";
+
+export const sampleUserProfileCardLabels: UserProfileCardLabels = {
+  profileAriaSuffix: "user profile",
+  firstName: "First name",
+  lastName: "Last name",
+  email: "Email",
+  phone: "Phone",
+  dateOfBirth: "Date of birth",
+  role: "Role",
+  addressesSection: "User addresses",
+  noAddresses: "No addresses on file.",
+  addressTitleTemplate: "Address {index}",
+  invalidDate: "Not provided",
+  address: {
+    addressTitle: "Shipping address",
+    primary: "Primary",
+    email: "Email",
+    phone: "Phone",
+    emptyText: "Not provided",
+  },
+};
+
+export const sampleUserProfileCardTitle = "User details";
+export const sampleUserProfileCardSubtitle = "Profile, contact details, and saved addresses for this user.";
+
+export const sampleGridUserAddressLabels: GridChipAddressLabels = {
+  addressTitleTemplate: "Address {index}",
+  triggerAriaTemplate: "Open {label}: {citySummary}",
+  shippingCell: {
+    addressTitle: "Shipping address",
+    primary: "Primary",
+    email: "Email",
+    phone: "Phone",
+    emptyText: "Not provided",
+  },
+};
+
+export const sampleGridShippingAddressLabels: GridShippingAddressCellLabels = {
+  addressTitle: "Shipping address",
+  primary: "Primary",
+  email: "Email",
+  phone: "Phone",
+  emptyText: "Not provided",
+};
+
 export const sampleUser = {
   firstName: "Elena",
   lastName: "Rostova",
@@ -48,6 +94,19 @@ export const sampleUserGroup = {
   description: "Shift managers with authority to release line-haul carrier tenders and approve packaging overrides.",
   memberCount: 8,
   code: "GRP-DISPATCH-LEAD",
+};
+
+export const sampleUserGroupLabels: UserGroupCardLabels = {
+  memberCountTemplate: "{count} members",
+};
+
+export const samplePermissionCategoryLabels: PermissionCategoryCardLabels = {
+  permissionSingularLabel: "permission",
+  permissionPluralLabel: "permissions",
+  permissionSummaryTemplate: "{count} {permissionLabel} granted",
+  permissionSummaryAriaLabelTemplate: "{count} {permissionLabel} granted",
+  permissionsListAriaLabelTemplate: "{category} permissions",
+  emptyPermissionsLabel: "No permissions are granted in this category.",
 };
 
 export const sampleLoginCard = {
@@ -166,4 +225,25 @@ export const sampleStorefrontAddresses = [
     phoneOnAddress: "+44 20 7946 0958",
   },
 ];
+
+export const sampleStorefrontAddressBookLabels: StorefrontAddressBookCardLabels = {
+  savedAddress: "Saved address",
+  primary: "Primary",
+  recipient: "Deliver to",
+  fallbackAddressType: "Shipping address",
+  addressAriaTemplate: "{label} address{primarySuffix}",
+  primaryAriaSuffix: ", primary",
+  countryFlagAriaTemplate: "{countryCode} flag",
+  callAriaTemplate: "Call {value}",
+  emailAriaTemplate: "Email {value}",
+  editAction: "✎ Edit",
+  editAriaTemplate: "Edit {label} address",
+  defaultAction: "★ Default",
+  setDefaultAction: "★ Set default",
+  defaultAriaTemplate: "{label} address is the default",
+  setDefaultAriaTemplate: "Make {label} address default",
+  removingAction: "Removing…",
+  removeAction: "⌫ Remove",
+  removeAriaTemplate: "Remove {label} address",
+};
 

@@ -12,6 +12,7 @@ export * from "./GridProductDetailsCell";
 export * from "./GridProductItemCell";
 export * from "./GridUserDetailsCell";
 export * from "./GridNoRowsOverlay";
+export * from "./GridIdentifierListCell";
 export * from "./SheetIngestIdPopover";
 export * from "./SuperDataGridLoadingOverlay";
 export * from "./TableAsJson";

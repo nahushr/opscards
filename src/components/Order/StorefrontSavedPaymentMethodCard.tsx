@@ -3,7 +3,7 @@ import type React from "react";
 import { ActivityIndicator, Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { AppLink } from "../Primitives/inputs";
-import { StorefrontCard } from "../Content/StorefrontCard";
+import { StorefrontSurface } from "../Content/StorefrontSurface";
 import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, formatCardNumber, type CardBrand } from "./CardBrand";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 
@@ -45,6 +45,7 @@ export type StorefrontSavedPaymentMethodCardData = {
 };
 
 export type StorefrontSavedPaymentMethodCardProps = {
+  labels: StorefrontSavedPaymentMethodCardLabels;
   methods?: StorefrontSavedPaymentMethodCardData[];
   method?: StorefrontSavedPaymentMethodCardData;
   card?: any;
@@ -61,8 +62,36 @@ export type StorefrontSavedPaymentMethodCardProps = {
   styles?: any;
 };
 
+export type StorefrontSavedPaymentMethodCardLabels = {
+  savedPaymentCard: string;
+  defaultBadge: string;
+  showCardNumber: string;
+  hideCardNumber: string;
+  cardNumberToggleAriaTemplate: string;
+  cardholderLabel: string;
+  cardholderFallback: string;
+  expiresLabel: string;
+  billingAddressLabel: string;
+  billingAddressFallback: string;
+  emailAriaTemplate: string;
+  callAriaTemplate: string;
+  editAction: string;
+  editAriaTemplate: string;
+  defaultAction: string;
+  defaultStateAriaTemplate: string;
+  makeDefaultAriaTemplate: string;
+  removeAction: string;
+  removingAction: string;
+  removeAriaTemplate: string;
+  brandNames: Record<CardBrand, string>;
+};
+
+const fillPaymentMethodLabel = (template: string, values: Record<string, string>): string =>
+  Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`{${key}}`, value), template);
+
 /** Saved payment method tile with host-independent responsive styling. */
 export const StorefrontSavedPaymentMethodCard = ({
+  labels,
   methods,
   method,
   card,
@@ -85,6 +114,7 @@ export const StorefrontSavedPaymentMethodCard = ({
           <StorefrontSavedPaymentMethodCard
             key={savedMethod.savedPaymentMethodId ?? savedMethod.id ?? `${savedMethod.cardBrand ?? "card"}-${savedMethod.last4}-${index}`}
             method={savedMethod}
+            labels={labels}
             brand={brand}
             expiry={expiry}
             busy={busy}
@@ -144,7 +174,7 @@ export const StorefrontSavedPaymentMethodCard = ({
   const handleRemove = onRemove ?? onDelete ?? (() => {});
 
   return (
-    <StorefrontCard
+    <StorefrontSurface
       className="ops-saved-payment-method-card"
       style={cardStyles.root}
       testID={`payment-method-card-${item.savedPaymentMethodId ?? item.id ?? "default"}`}
@@ -157,9 +187,9 @@ export const StorefrontSavedPaymentMethodCard = ({
           <View style={cardStyles.visualContent}>
             <View style={cardStyles.header}>
               <View style={cardStyles.headerCopy}>
-                <Text style={cardStyles.eyebrow}>Saved payment card</Text>
+                <Text style={cardStyles.eyebrow}>{labels.savedPaymentCard}</Text>
                 <Text style={cardStyles.brandName} numberOfLines={1}>
-                  {CARD_BRAND_LABELS[effectiveBrand]}
+                  {labels.brandNames[effectiveBrand]}
                 </Text>
                 {item.nickname && (
                   <Text style={cardStyles.nickname} numberOfLines={1}>{item.nickname}</Text>
@@ -169,7 +199,7 @@ export const StorefrontSavedPaymentMethodCard = ({
                 <CardBrandLogo brand={effectiveBrand} compact />
                 {isDefault && (
                   <View style={cardStyles.defaultBadge}>
-                    <Text style={cardStyles.defaultBadgeText}>Default</Text>
+                    <Text style={cardStyles.defaultBadgeText}>{labels.defaultBadge}</Text>
                   </View>
                 )}
               </View>
@@ -190,23 +220,23 @@ export const StorefrontSavedPaymentMethodCard = ({
                   style={cardStyles.numberToggle}
                   onPress={() => setShowCardNumber((visible) => !visible)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${showCardNumber ? "Hide" : "Show"} full card number`}
+                  accessibilityLabel={fillPaymentMethodLabel(labels.cardNumberToggleAriaTemplate, { action: showCardNumber ? labels.hideCardNumber : labels.showCardNumber })}
                   accessibilityState={{ expanded: showCardNumber }}
                 >
-                  <Text style={cardStyles.numberToggleText}>{showCardNumber ? "Hide" : "Show"}</Text>
+                  <Text style={cardStyles.numberToggleText}>{showCardNumber ? labels.hideCardNumber : labels.showCardNumber}</Text>
                 </Pressable>
               )}
             </View>
 
             <View style={cardStyles.detailsRow}>
               <View style={cardStyles.cardholder}>
-                <Text style={cardStyles.fieldLabel}>Cardholder</Text>
+                <Text style={cardStyles.fieldLabel}>{labels.cardholderLabel}</Text>
                 <Text style={cardStyles.fieldValue} numberOfLines={1}>
-                  {item.cardholderName || "Cardholder"}
+                  {item.cardholderName || labels.cardholderFallback}
                 </Text>
               </View>
               <View style={cardStyles.expiry}>
-                <Text style={cardStyles.fieldLabel}>Expires</Text>
+                <Text style={cardStyles.fieldLabel}>{labels.expiresLabel}</Text>
                 <Text style={cardStyles.fieldValue}>{effectiveExpiry}</Text>
               </View>
             </View>
@@ -220,9 +250,9 @@ export const StorefrontSavedPaymentMethodCard = ({
                 <Text style={cardStyles.billingIconText}>⌖</Text>
               </View>
               <View style={cardStyles.billingTitleGroup}>
-                <Text style={cardStyles.billingEyebrow}>Billing address</Text>
+                <Text style={cardStyles.billingEyebrow}>{labels.billingAddressLabel}</Text>
                 <Text style={cardStyles.billingCountry} numberOfLines={1}>
-                  {billingFlag ? `${billingFlag} ` : ""}{billingAddress.country || "Address on file"}
+                  {billingFlag ? `${billingFlag} ` : ""}{billingAddress.country || labels.billingAddressFallback}
                 </Text>
               </View>
               {billingAddress.countryCode && (
@@ -248,7 +278,7 @@ export const StorefrontSavedPaymentMethodCard = ({
                   <Text
                     style={cardStyles.addressEmail}
                     accessibilityRole="link"
-                    accessibilityLabel={`Email ${billingEmail}`}
+                    accessibilityLabel={fillPaymentMethodLabel(labels.emailAriaTemplate, { email: billingEmail })}
                     onPress={() => { void Linking.openURL(`mailto:${billingEmail}`).catch(() => undefined); }}
                   >
                     {billingEmail}
@@ -279,7 +309,7 @@ export const StorefrontSavedPaymentMethodCard = ({
                   <Text
                     style={cardStyles.addressPhone}
                     accessibilityRole="link"
-                    accessibilityLabel={`Call ${billingPhone.display}`}
+                    accessibilityLabel={fillPaymentMethodLabel(labels.callAriaTemplate, { phone: billingPhone.display })}
                     onPress={() => { void Linking.openURL(`tel:${billingPhoneHref}`).catch(() => undefined); }}
                   >
                     ☎ {billingPhone.flag ? `${billingPhone.flag} ` : ""}{billingPhone.display}
@@ -296,23 +326,21 @@ export const StorefrontSavedPaymentMethodCard = ({
             style={[cardStyles.actionButton, cardStyles.editButton]}
             onPress={onEdit}
             disabled={actionsDisabled}
-            accessibilityLabel={`Edit ${CARD_BRAND_LABELS[effectiveBrand]} ending in ${last4}`}
+            accessibilityLabel={fillPaymentMethodLabel(labels.editAriaTemplate, { brand: labels.brandNames[effectiveBrand], last4 })}
           >
-            <Text style={cardStyles.editButtonText}>✎ Edit</Text>
+            <Text style={cardStyles.editButtonText}>✎ {labels.editAction}</Text>
           </Pressable>
 
           <Pressable
             style={[cardStyles.actionButton, cardStyles.defaultButton]}
             onPress={onMakeDefault}
             disabled={actionsDisabled || isDefault}
-            accessibilityLabel={isDefault
-              ? `Card ending in ${last4} is the default payment method`
-              : `Make card ending in ${last4} default`}
+            accessibilityLabel={fillPaymentMethodLabel(isDefault ? labels.defaultStateAriaTemplate : labels.makeDefaultAriaTemplate, { last4 })}
           >
             {busy && !isDefault ? (
               <ActivityIndicator size="small" color="#127c78" />
             ) : (
-              <Text style={cardStyles.defaultButtonText}>★ Default</Text>
+              <Text style={cardStyles.defaultButtonText}>★ {labels.defaultAction}</Text>
             )}
           </Pressable>
 
@@ -320,15 +348,15 @@ export const StorefrontSavedPaymentMethodCard = ({
             style={[cardStyles.actionButton, cardStyles.removeButton]}
             onPress={handleRemove}
             disabled={actionsDisabled}
-            accessibilityLabel={`Remove card ending in ${last4}`}
+            accessibilityLabel={fillPaymentMethodLabel(labels.removeAriaTemplate, { last4 })}
           >
             <Text style={cardStyles.removeButtonText}>
-              {busy ? "Removing…" : "⌫ Remove"}
+              {busy ? labels.removingAction : `⌫ ${labels.removeAction}`}
             </Text>
           </Pressable>
         </View>
       </View>
-    </StorefrontCard>
+    </StorefrontSurface>
   );
 };
 

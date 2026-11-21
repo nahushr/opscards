@@ -4,7 +4,7 @@ import QueryStatsOutlinedIcon from "@mui/icons-material/QueryStatsOutlined";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import { GridChip } from "./GridChip";
 import { OpsText } from "../Primitives/typography";
-import { formatOpsCompactCurrency } from "../../utils/formatters";
+import { formatOpsCompactCurrency, formatOpsNumber } from "../../utils/formatters";
 import styles from "../../styles/grid.module.scss";
 
 export interface GridCompanyDetailsData {
@@ -27,8 +27,10 @@ export interface GridCompanyDetailsData {
 export interface GridCompanyDetailsCellProps {
   data?: GridCompanyDetailsData | string | null;
   value?: unknown;
+  labels?: GridCompanyDetailsCellLabels;
   employeeLabel?: string;
   revenueLabel?: string;
+  emptyText?: string;
   currency?: string;
   locale?: string;
   companyColor?: string;
@@ -36,6 +38,11 @@ export interface GridCompanyDetailsCellProps {
   showLogo?: boolean;
   className?: string;
   testId?: string;
+}
+
+export interface GridCompanyDetailsCellLabels {
+  employeeLabel?: string;
+  revenueLabel?: string;
 }
 
 const asRecord = (value: unknown): GridCompanyDetailsData | undefined =>
@@ -54,27 +61,33 @@ const text = (record: GridCompanyDetailsData | undefined, fields: readonly strin
   return "";
 };
 
-const formatRevenue = (value: string, currency: string, locale: string): string => {
+const formatRevenue = (value: string, currency: string | undefined, locale: string | undefined): string => {
   if (!value) return "";
   const numeric = Number(value.replace(/[^\d.-]/g, ""));
   if (!Number.isFinite(numeric)) return value;
-  return formatOpsCompactCurrency(numeric, { currency, locale });
+  return currency
+    ? formatOpsCompactCurrency(numeric, { currency, locale })
+    : formatOpsNumber(numeric, locale, { notation: "compact", maximumFractionDigits: 1 });
 };
 
 /** Company profile and size data for grid cells. It has no card wrapper. */
 export function GridCompanyDetailsCell({
   data,
   value,
-  employeeLabel = "employees",
-  revenueLabel = "Annual revenue",
-  currency = "USD",
-  locale = "en-US",
+  labels,
+  employeeLabel,
+  revenueLabel,
+  emptyText,
+  currency,
+  locale,
   companyColor = "#0e7490",
   metricsColor = "#475569",
   showLogo = true,
   className,
   testId = "grid-company-details-cell",
 }: Readonly<GridCompanyDetailsCellProps>): JSX.Element {
+  const resolvedEmployeeLabel = employeeLabel ?? labels?.employeeLabel;
+  const resolvedRevenueLabel = revenueLabel ?? labels?.revenueLabel;
   const input = data ?? value;
   const record = asRecord(input);
   const company = record ? text(record, ["company", "companyName", "name"]) : typeof input === "string" ? input.trim() : "";
@@ -83,7 +96,9 @@ export function GridCompanyDetailsCell({
   const revenue = formatRevenue(text(record, ["annualRevenue", "revenue"]), currency, locale);
   const logoUrl = text(record, ["logoUrl", "logo", "imageUrl"]);
 
-  if (!company && !role && !employeeCount && !revenue) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>—</OpsText>;
+  if (!company && !role && !employeeCount && !revenue) return emptyText
+    ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+    : <span className={className} data-test-id={testId} />;
 
   return (
     <div className={`${styles.gridCompanyDetailsCell} ${className ?? ""}`.trim()} data-test-id={testId}>
@@ -100,8 +115,8 @@ export function GridCompanyDetailsCell({
       )}
       {(employeeCount || revenue) && (
         <div className={styles.gridCompanyMetrics}>
-          {employeeCount && <GridChip label={`${employeeCount} ${employeeLabel}`} color={metricsColor} leadingIcon={<GroupsOutlinedIcon />} />}
-          {revenue && <GridChip label={`${revenueLabel}: ${revenue}`} color={metricsColor} leadingIcon={<QueryStatsOutlinedIcon />} />}
+          {employeeCount && <GridChip label={[employeeCount, resolvedEmployeeLabel].filter(Boolean).join(" ")} color={metricsColor} leadingIcon={<GroupsOutlinedIcon />} />}
+          {revenue && <GridChip label={[resolvedRevenueLabel, revenue].filter(Boolean).join(": ")} color={metricsColor} leadingIcon={<QueryStatsOutlinedIcon />} />}
         </div>
       )}
     </div>

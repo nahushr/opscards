@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import {
   PolyFormPressable,
   type PolyFormPressableProps,
@@ -18,11 +18,16 @@ import {
   AppButton,
   AppButtonBase,
   AppButtonGroup,
+  AppFab,
   AppCheckbox,
   AppFormControl,
   AppFormControlLabel,
+  AppFormGroup,
+  AppFormHelperText,
+  AppFormLabel,
   AppIconButton,
   AppInputAdornment,
+  AppInputBase,
   AppInputLabel,
   AppLink,
   AppMenuItem,
@@ -32,6 +37,8 @@ import {
   AppSelect,
   AppSwitch,
   AppTextField,
+  AppToggleButton,
+  AppToggleButtonGroup,
   type AutocompleteProps,
   type ButtonProps,
   type ButtonGroupProps,
@@ -66,13 +73,19 @@ import type {
 
 export {
   AppAutocomplete,
+  AppButton,
   AppButtonBase,
   AppButtonGroup,
+  AppFab,
   AppCheckbox,
   AppFormControl,
   AppFormControlLabel,
+  AppFormGroup,
+  AppFormHelperText,
+  AppFormLabel,
   AppIconButton,
   AppInputAdornment,
+  AppInputBase,
   AppInputLabel,
   AppLink,
   AppMenuItem,
@@ -82,6 +95,8 @@ export {
   AppSelect,
   AppSwitch,
   AppTextField,
+  AppToggleButton,
+  AppToggleButtonGroup,
   BlueButton,
   GridActionButton,
   IconButton,
@@ -102,11 +117,17 @@ export type {
 
 export type AppAutocompleteProps<T> = AutocompleteProps<T, boolean | undefined, boolean | undefined, boolean | undefined>;
 export type AppButtonGroupProps = ButtonGroupProps;
+export type AppButtonProps = ButtonProps;
+export type AppFabProps = ComponentProps<typeof AppFab>;
 export type AppCheckboxProps = CheckboxProps;
 export type AppFormControlLabelProps = ComponentProps<typeof AppFormControlLabel>;
 export type AppFormControlProps = ComponentProps<typeof AppFormControl>;
+export type AppFormGroupProps = ComponentProps<typeof AppFormGroup>;
+export type AppFormHelperTextProps = ComponentProps<typeof AppFormHelperText>;
+export type AppFormLabelProps = ComponentProps<typeof AppFormLabel>;
 export type AppIconButtonProps = IconButtonProps;
 export type AppInputAdornmentProps = InputAdornmentProps;
+export type AppInputBaseProps = ComponentProps<typeof AppInputBase>;
 export type AppInputLabelProps = InputLabelProps;
 export type AppRadioProps = RadioProps;
 export type AppRadioGroupProps = RadioGroupProps;
@@ -115,6 +136,8 @@ export type AppSelectProps = SelectProps;
 export type AppSliderProps = ComponentProps<typeof PolyFormSliderInput>;
 export type AppSwitchProps = SwitchProps;
 export type AppTextFieldProps = TextFieldProps;
+export type AppToggleButtonProps = ComponentProps<typeof AppToggleButton>;
+export type AppToggleButtonGroupProps = ComponentProps<typeof AppToggleButtonGroup>;
 export type TextFieldInputProps = PolyFormTextFieldInputProps;
 export type SelectInputProps = PolyFormSelectInputProps;
 export type CurrencyNumberInputProps = PolyFormCurrencyNumberInputProps;
@@ -123,7 +146,7 @@ export type CurrencyNumberInputProps = PolyFormCurrencyNumberInputProps;
 export { PolyFormSliderInput as AppSlider };
 
 /** Uses PolyForm's pressable while retaining the familiar HTML button API. */
-export function OpsPressable({
+export const OpsPressable = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(function OpsPressable({
   onClick,
   role,
   type: _type,
@@ -132,7 +155,7 @@ export function OpsPressable({
   "aria-checked": ariaChecked,
   "aria-expanded": ariaExpanded,
   ...props
-}: Readonly<ButtonHTMLAttributes<HTMLButtonElement>>): JSX.Element {
+}, ref): JSX.Element {
   const accessibilityState: PolyFormPressableProps["accessibilityState"] = {
     ...(typeof ariaPressed === "boolean" ? { selected: ariaPressed } : {}),
     ...(typeof ariaChecked === "boolean" ? { checked: ariaChecked } : {}),
@@ -142,13 +165,15 @@ export function OpsPressable({
   return (
     <PolyFormPressable
       {...(props as PolyFormPressableProps)}
+      ref={ref}
+      type={_type}
       onPress={onClick}
       accessibilityLabel={ariaLabel}
       accessibilityRole={role}
       accessibilityState={accessibilityState}
     />
   );
-}
+});
 
 /** Compatibility defaults; the rendered field and its behavior come from PolyForm. */
 export function TextFieldInput(props: Readonly<TextFieldInputProps>): JSX.Element {

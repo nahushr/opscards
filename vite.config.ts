@@ -1,12 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   root: rootDir,
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   build: {
     lib: {
       entry: {
@@ -33,6 +34,7 @@ export default defineConfig({
           "@mui/material",
           "@mui/icons-material",
           "@mui/x-charts",
+          "@mui/x-data-grid",
           "@simplishelf/polyform",
         ].some((name) => id === name || id.startsWith(`${name}/`)),
     },

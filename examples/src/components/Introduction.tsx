@@ -1,5 +1,6 @@
 import { FeatureIcon } from "./FeatureIcon";
 import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "../data";
+import { OpsPressable } from "@simplishelf/opscards";
 
 interface IntroductionProps {
   onExploreProducts: () => void;
@@ -22,14 +23,14 @@ export function Introduction({ onExploreProducts }: IntroductionProps): JSX.Elem
             Explore typed React components for real operational workflows. Pass in your data;
             OpsCards brings the layout, responsive behavior, and interaction points.
           </p>
-          <button type="button" className="introduction-cta" onClick={onExploreProducts}>
+          <OpsPressable type="button" className="introduction-cta" onClick={onExploreProducts}>
             <FeatureIcon name="tag" size={17} />
             <span>Explore Product &amp; Packaging</span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14" />
               <path d="m12 5 7 7-7 7" />
             </svg>
-          </button>
+          </OpsPressable>
           <div className="introduction-meta">
             <span>{TOTAL_CARDS_COUNT} components</span>
             <span className="introduction-meta-divider" aria-hidden="true">/</span>

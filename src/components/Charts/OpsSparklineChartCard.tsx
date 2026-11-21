@@ -5,6 +5,9 @@ import { OpsChartEmptyState, OpsChartFrame } from "./OpsChartFrame";
 import { formatOpsChartValue } from "./utils";
 import type { OpsSparklineChartData } from "./types";
 
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export type OpsSparklineChartCardProps = OpsCardProps<OpsSparklineChartData>;
 
 /** Compact trend card for dashboards and dense operational summaries. */
@@ -16,7 +19,7 @@ export function OpsSparklineChartCard({ data, ...props }: OpsSparklineChartCardP
   const color = data.color ?? "var(--app-primary, #16836d)";
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {values.length > 0 ? (
         <>
           <div className="ops-chart-card__sparkline-summary">
@@ -45,11 +48,13 @@ export function OpsSparklineChartCard({ data, ...props }: OpsSparklineChartCardP
                   fontWeight: 700,
                 }}
               >
-                {change > 0 ? "+" : change < 0 ? "−" : ""}{formatOpsChartValue(Math.abs(change), data)} vs previous
+                {interpolate(data.labels.trendComparisonTemplate, {
+                  change: `${change > 0 ? "+" : change < 0 ? "−" : ""}${formatOpsChartValue(Math.abs(change), data)}`,
+                })}
               </OpsText>
             )}
           </div>
-          <div className="ops-chart-card__sparkline" aria-label={`${data.title} trend`}>
+          <div className="ops-chart-card__sparkline" aria-label={interpolate(data.labels.trendAriaTemplate, { title: data.title })}>
             {data.plotType === "bar" ? (
               <SparkLineChart
                 data={[...values]}
@@ -75,7 +80,7 @@ export function OpsSparklineChartCard({ data, ...props }: OpsSparklineChartCardP
             )}
           </div>
         </>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

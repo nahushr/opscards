@@ -6,6 +6,7 @@ import {
 import type { RegionFormat } from "../types";
 
 export interface MoneyFormatOptions {
+  /** Currency is caller data. If omitted, format the amount as a number without inventing a currency. */
   locale?: string;
   currency?: string;
   amountInMinorUnits?: boolean;
@@ -47,7 +48,7 @@ export function formatOpsCompactCurrency(
 ): string {
   const {
     locale = "en-US",
-    currency = "USD",
+    currency,
     amountInMinorUnits = false,
     minorUnits = 2,
     currencyDisplay = "symbol",
@@ -55,11 +56,15 @@ export function formatOpsCompactCurrency(
   const majorAmount = amountInMinorUnits ? amount / 10 ** minorUnits : amount;
   const notation = getCompactNotation(majorAmount);
   if (!notation) return formatOpsCurrency(amount, options);
+  const currencyCode = currency?.trim().toUpperCase();
+  if (!currencyCode) {
+    return `${formatOpsNumber(notation.value, locale, { maximumFractionDigits: 2 })}${notation.suffix}`;
+  }
 
   try {
     const parts = new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: currency.toUpperCase(),
+      currency: currencyCode,
       currencyDisplay,
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
@@ -75,6 +80,7 @@ export function formatOpsCompactCurrency(
   } catch {
     return `${formatOpsCurrency(notation.value, {
       ...options,
+      currency: currencyCode,
       amountInMinorUnits: false,
     })}${notation.suffix}`;
   }
@@ -139,21 +145,25 @@ export function formatOpsCurrency(
   amount: number,
   {
     locale = "en-US",
-    currency = "USD",
+    currency,
     amountInMinorUnits = false,
     minorUnits = 2,
     currencyDisplay = "symbol",
   }: MoneyFormatOptions = {},
 ): string {
   const majorAmount = amountInMinorUnits ? amount / 10 ** minorUnits : amount;
+  const currencyCode = currency?.trim().toUpperCase();
+  if (!currencyCode) {
+    return formatOpsNumber(majorAmount, locale, { maximumFractionDigits: 2 });
+  }
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: currency.toUpperCase(),
+      currency: currencyCode,
       currencyDisplay,
     }).format(majorAmount);
   } catch {
-    return `${currency.toUpperCase()} ${new Intl.NumberFormat("en-US").format(majorAmount)}`;
+    return `${currencyCode} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(majorAmount)}`;
   }
 }
 
@@ -169,19 +179,14 @@ export function formatOpsNumber(
   }
 }
 
-const PRODUCT_CONDITION_LABELS: Record<string, string> = {
-  NEW_WITH_TAGS: "New with Tags",
-  NEW_WITHOUT_TAGS: "New without Tags",
-  NEW_WITH_DEFECTS: "New with Defects",
-  PRE_OWNED: "Pre-Owned",
-  PRE_OWNED_WITH_DEFECTS: "Pre-Owned with Defects",
-};
-
-/** Formats the catalog condition enum with the labels used in product grids. */
-export function formatOpsProductCondition(value?: string | null): string | undefined {
+/** Resolves a catalog condition enum through labels supplied by the consuming component. */
+export function formatOpsProductCondition(
+  value: string | null | undefined,
+  labels: Readonly<Record<string, string>>,
+): string | undefined {
   const normalized = value?.trim();
   if (!normalized) return undefined;
-  return PRODUCT_CONDITION_LABELS[normalized.toUpperCase()] ?? normalized;
+  return labels[normalized] ?? labels[normalized.toUpperCase()];
 }
 
 export function formatOpsDateTime(
@@ -191,7 +196,7 @@ export function formatOpsDateTime(
   options: Intl.DateTimeFormatOptions = {},
 ): string {
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  if (Number.isNaN(date.getTime())) return "";
   const format = (zone?: string) =>
     new Intl.DateTimeFormat(locale, { ...options, ...(zone ? { timeZone: zone } : {}) }).format(date);
   try {

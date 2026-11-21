@@ -1,0 +1,366 @@
+.peopleDetails,
+.addressCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.auditCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.peopleAuditPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.peopleAuditPairSide {
+  min-width: 0;
+  padding: 2px 10px 2px 0;
+  overflow: hidden;
+}
+
+.peopleAuditPairSideTrailing {
+  padding: 2px 0 2px 10px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.personRow,
+.addressStreetRow,
+.contactLink,
+.auditTimestamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.personIcon {
+  flex: 0 0 16px;
+  width: 16px !important;
+  height: 16px !important;
+  color: #94a3b8;
+}
+
+.addressIcon {
+  flex: 0 0 14px;
+  width: 14px !important;
+  height: 14px !important;
+  color: #94a3b8;
+}
+
+.personAvatar {
+  flex: 0 0 36px;
+  width: 36px !important;
+  height: 36px !important;
+  background: #cffafe !important;
+  color: #0e7490 !important;
+  font-size: 14px !important;
+  font-weight: 700;
+}
+
+.avatarColor0 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor1 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor2 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor3 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor4 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor5 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor6 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor7 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor8 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.avatarColor9 {
+  background-color: #cffafe !important;
+  color: #0e7490 !important;
+}
+
+.contactIcon {
+  flex: 0 0 20px;
+  width: 20px !important;
+  height: 20px !important;
+  color: #0284c7;
+}
+
+.emailContactLink .contactIcon {
+  color: #0284c7;
+}
+
+.phoneContactLink .contactIcon {
+  color: #0d9488;
+}
+
+.auditIcon {
+  flex: 0 0 20px;
+  width: 20px !important;
+  height: 20px !important;
+  color: #64748b;
+}
+
+.personName,
+.addressStreet,
+.addressSubtextText,
+.contactText,
+.auditTimestampText {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.personName {
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.auditPersonName {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.contactLink {
+  color: #1976d2;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.contactLink:hover {
+  color: #0369a1;
+}
+
+.emailContactLink {
+  color: #0284c7;
+  text-decoration-color: #7dd3fc;
+}
+
+.emailContactLink:hover {
+  color: #0369a1;
+  text-decoration-color: #0284c7;
+}
+
+.phoneContactLink {
+  color: #0d9488;
+  font-family: var(--ops-font-mono, ui-monospace, monospace);
+  text-decoration-color: #5eead4;
+}
+
+.phoneContactLink:hover {
+  color: #0f766e;
+  text-decoration-color: #0d9488;
+}
+
+.contactText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.contactTextWrap {
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.contactTextNoWrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contactLabel {
+  color: #64748b;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.contactLabelPrimary {
+  color: #0e7490;
+}
+
+.contactLabelSecondary {
+  color: #64748b;
+}
+
+.phoneContactLink {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.phoneContactLinkWrap {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.phoneContactLinkWrap .phoneContactText {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.phoneContactText {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.auditTimestamp {
+  align-items: flex-start;
+  color: #64748b;
+}
+
+.auditTimestampText {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.addressSubtext {
+  width: 100%;
+  min-width: 0;
+  padding-left: 22px;
+}
+
+.addressSubtextText {
+  display: block;
+}
+
+.addressContact {
+  width: 100%;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.emptyValue {
+  color: #64748b;
+}
+
+.emptyContactValue {
+  padding-left: 24px;
+  color: #64748b;
+  font-size: 0.8125rem;
+}
+
+.addressChipList {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.addressChip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  overflow: hidden;
+  color: #0e7490;
+  background: #ecfeff;
+  border: 1px solid #a5f3fc;
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.addressChip:hover,
+.addressChip:focus-visible {
+  background: #cffafe;
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 2px rgb(34 211 238 / 16%);
+  outline: none;
+}
+
+.addressChipType {
+  flex: 0 0 auto;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.addressChipLocation {
+  min-width: 0;
+  overflow: hidden;
+  color: #475569;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addressPopover {
+  width: min(360px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}

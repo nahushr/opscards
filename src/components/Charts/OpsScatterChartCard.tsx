@@ -25,7 +25,7 @@ export function OpsScatterChartCard({ data, ...props }: OpsScatterChartCardProps
     });
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {hasData ? (
         <div className="ops-chart-card__plot">
           <ScatterChart
@@ -48,7 +48,7 @@ export function OpsScatterChartCard({ data, ...props }: OpsScatterChartCardProps
             margin={{ top: 20, right: 20, bottom: 48, left: 60 }}
           />
         </div>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

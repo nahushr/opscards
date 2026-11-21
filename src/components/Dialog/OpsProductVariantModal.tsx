@@ -1,8 +1,10 @@
 import { useMemo, useState, useEffect, useRef, type ReactNode } from "react";
 import { OpsModal, type OpsModalMaxWidth, type OpsModalCloseReason } from "./OpsModal";
 import { AppBox, AppAvatar } from "../Primitives";
+import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsText } from "../Primitives/typography";
+import type { OpsModalWithTabsLabels } from "./OpsModalWithTabs";
 
 export interface OpsProductVariantImage {
   key?: string;
@@ -53,7 +55,33 @@ export interface OpsProductVariantItem {
   [key: string]: any;
 }
 
+/** Caller-owned copy and formatting fallbacks for the searchable variant inspector. */
+export interface OpsProductVariantModalLabels extends OpsModalWithTabsLabels {
+  variantInspectorTitle: string;
+  variantInspectorSubtitleTemplate: string;
+  emptyVariantsMessage: string;
+  unprovidedAttributeLabel: string;
+  singleUnitPackageLabel: string;
+  packageQuantityTemplate: string;
+  colorSelectorLabel: string;
+  sizeSelectorLabel: string;
+  packagingSelectorLabel: string;
+  selectPlaceholder: string;
+  noSearchResultsTemplate: string;
+  optionCountTemplate: string;
+  availableLabel: string;
+  noMatchLabel: string;
+  packageUnitBadgeTemplate: string;
+  packageSearchTemplate: string;
+  colorSearchTemplate: string;
+  sizeSearchTemplate: string;
+  skuSearchPlaceholder: string;
+  clearSkuSearchAriaLabel: string;
+  noPhotographyTemplate: string;
+}
+
 export interface OpsProductVariantModalProps {
+  labels: OpsProductVariantModalLabels;
   open: boolean;
   onClose: (event?: any, reason?: OpsModalCloseReason) => void;
   title?: ReactNode;
@@ -78,25 +106,35 @@ interface NormalizedImage {
 }
 
 const formatImageLabel = (key: string): string => {
-  const additionalMatch = key.match(/^additional(?:Image)?(\d+)$/i);
-  if (additionalMatch) return `Additional ${additionalMatch[1]}`;
-  const imageType = key.replace(/image$/i, "").replace(/[-_]/g, " ");
-  return imageType.charAt(0).toUpperCase() + imageType.slice(1);
+  return key;
 };
 
+const interpolate = (template: string, values: Readonly<Record<string, string | number>>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+const getColorLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string =>
+  variant.colorLabel?.trim() || variant.color?.trim() || labels.unprovidedAttributeLabel;
+const getSizeLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string =>
+  variant.sizeLabel?.trim() || labels.unprovidedAttributeLabel;
+const getPackageLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string =>
+  variant.packageType?.trim() || (variant.packageQuantity && variant.packageQuantity > 1
+    ? interpolate(labels.packageQuantityTemplate, { quantity: variant.packageQuantity })
+    : labels.singleUnitPackageLabel);
+
 const normalizeVariantImages = (
-  images?: readonly (string | OpsProductVariantImage)[] | Readonly<Record<string, string>>,
+  images: readonly (string | OpsProductVariantImage)[] | Readonly<Record<string, string>> | undefined,
+  labels: OpsProductVariantModalLabels,
 ): NormalizedImage[] => {
   if (!images) return [];
   if (Array.isArray(images)) {
     return images.flatMap((img, index): NormalizedImage[] => {
       if (typeof img === "string") {
         const url = img.trim();
-        return url ? [{ key: `img-${index}`, label: `Photo ${index + 1}`, url }] : [];
+        return url ? [{ key: `img-${index}`, label: labels.photoTemplate.replace("{index}", String(index + 1)), url }] : [];
       }
       const url = img.url?.trim() || img.src?.trim();
       if (!url) return [];
-      const label = img.label?.trim() || img.alt?.trim() || `Photo ${index + 1}`;
+      const label = img.label?.trim() || img.alt?.trim() || labels.photoTemplate.replace("{index}", String(index + 1));
       const key = img.key?.trim() || `img-${index}`;
       return [{ key, label, url }];
     });
@@ -104,7 +142,11 @@ const normalizeVariantImages = (
   return Object.entries(images).flatMap(([key, value]): NormalizedImage[] => {
     const url = typeof value === "string" ? value.trim() : "";
     if (!url) return [];
-    return [{ key, label: formatImageLabel(key), url }];
+    const additionalMatch = key.match(/^additional(?:Image)?(\d+)$/i);
+    const label = additionalMatch
+      ? labels.additionalImageTemplate.replace("{index}", additionalMatch[1])
+      : labels.imageTypeLabels[key] ?? formatImageLabel(key);
+    return [{ key, label, url }];
   });
 };
 
@@ -122,8 +164,9 @@ interface SearchableSelectProps {
   value: string;
   options: SearchableSelectOption[];
   onChange: (value: string) => void;
-  placeholder?: string;
-  searchPlaceholder?: string;
+  placeholder: string;
+  searchPlaceholder: string;
+  noSearchResultsTemplate: string;
   testId?: string;
 }
 
@@ -132,8 +175,9 @@ function SearchableSelect({
   value,
   options,
   onChange,
-  placeholder = "Select...",
-  searchPlaceholder = "Search options...",
+  placeholder,
+  searchPlaceholder,
+  noSearchResultsTemplate,
   testId,
 }: SearchableSelectProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
@@ -170,7 +214,7 @@ function SearchableSelect({
 
   return (
     <div className="ops-product-variant-modal__dropdown-anchor" ref={containerRef}>
-      <button
+      <OpsPressable
         type="button"
         className="ops-product-variant-modal__dropdown-btn"
         aria-haspopup="listbox"
@@ -209,28 +253,31 @@ function SearchableSelect({
         >
           <path d="M6 8l4 4 4-4" />
         </svg>
-      </button>
+      </OpsPressable>
 
       {isOpen && (
         <div className="ops-product-variant-modal__dropdown-menu" role="listbox">
           {options.length > 5 && (
             <div className="ops-product-variant-modal__search-box">
-              <input
-                ref={searchInputRef}
+              <TextFieldInput
+                inputRef={searchInputRef}
                 type="text"
-                className="ops-product-variant-modal__search-input"
+                className="ops-product-variant-modal__search-field"
                 placeholder={searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
-                data-test-id={testId ? `${testId}-search` : undefined}
+                inputProps={{
+                  className: "ops-product-variant-modal__search-input",
+                  "data-test-id": testId ? `${testId}-search` : undefined,
+                }}
               />
             </div>
           )}
           <ul className="ops-product-variant-modal__options-list">
             {filteredOptions.length === 0 ? (
               <li style={{ padding: "0.75rem", fontSize: "0.8125rem", color: "#6b7280", textAlign: "center" }}>
-                No matches for "{searchQuery}"
+                {noSearchResultsTemplate.replace("{query}", searchQuery)}
               </li>
             ) : (
               filteredOptions.map((opt) => {
@@ -294,61 +341,47 @@ function SearchableSelect({
  * and live warehouse stock breakdown. Accommodates 50-100+ sizes and colors cleanly without horizontal tab clutter.
  */
 export function OpsProductVariantModal({
+  labels,
   open,
   onClose,
-  title = "Product Variant & Packaging Inspector",
+  title,
   subtitle,
-  variants = [],
+  variants,
   selectedVariantId,
   initialVariantId,
   onVariantChange,
-  productLabel = "Product",
-  closeButtonLabel = "Close modal",
+  productLabel,
+  closeButtonLabel,
   maxWidth = "lg",
   fullWidth = true,
   dataTestId = "ops-product-variant-modal",
   className = "",
   actions,
 }: OpsProductVariantModalProps): JSX.Element {
-  // Fallback if variants is empty
-  const safeVariants = useMemo(() => {
-    if (variants && variants.length > 0) return variants;
-    return [
-      {
-        id: "default",
-        title: typeof title === "string" ? title : "Default Variant",
-        sizeLabel: "Standard",
-        colorLabel: "Default",
-        packageType: "Single Unit",
-        packageQuantity: 1,
-      },
-    ];
-  }, [variants, title]);
-
   // Initial variant resolution
   const [internalVariantId, setInternalVariantId] = useState<string | number>(() => {
     if (selectedVariantId !== undefined) return selectedVariantId;
     if (initialVariantId !== undefined) {
-      const matched = safeVariants.find((v) => String(v.id) === String(initialVariantId));
+      const matched = variants.find((v) => String(v.id) === String(initialVariantId));
       if (matched) return matched.id;
     }
-    return safeVariants[0]?.id ?? "default";
+    return variants[0]?.id ?? "";
   });
 
   const activeId = selectedVariantId !== undefined ? selectedVariantId : internalVariantId;
   const currentVariant = useMemo(() => {
-    return safeVariants.find((v) => String(v.id) === String(activeId)) ?? safeVariants[0];
-  }, [safeVariants, activeId]);
+    return variants.find((v) => String(v.id) === String(activeId)) ?? variants[0];
+  }, [variants, activeId]);
 
   // Synchronize when initialVariantId changes externally
   useEffect(() => {
     if (initialVariantId !== undefined) {
-      const matched = safeVariants.find((v) => String(v.id) === String(initialVariantId));
+      const matched = variants.find((v) => String(v.id) === String(initialVariantId));
       if (matched) {
         setInternalVariantId(matched.id);
       }
     }
-  }, [initialVariantId, safeVariants]);
+  }, [initialVariantId, variants]);
 
   // Active image index within current variant
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -359,8 +392,8 @@ export function OpsProductVariantModal({
   // Extract unique colors with count and hex
   const availableColors = useMemo(() => {
     const colorMap = new Map<string, { label: string; hex?: string; count: number }>();
-    safeVariants.forEach((v) => {
-      const label = v.colorLabel?.trim() || v.color?.trim() || "Standard";
+    variants.forEach((v) => {
+      const label = getColorLabel(v, labels);
       const hex = v.colorHex || (v.color?.startsWith("#") ? v.color : undefined);
       const existing = colorMap.get(label);
       if (existing) {
@@ -371,13 +404,13 @@ export function OpsProductVariantModal({
       }
     });
     return Array.from(colorMap.values());
-  }, [safeVariants]);
+  }, [variants, labels]);
 
   // Extract unique sizes with count
   const availableSizes = useMemo(() => {
     const sizeMap = new Map<string, { label: string; count: number }>();
-    safeVariants.forEach((v) => {
-      const label = v.sizeLabel?.trim() || "One Size";
+    variants.forEach((v) => {
+      const label = getSizeLabel(v, labels);
       const existing = sizeMap.get(label);
       if (existing) {
         existing.count += 1;
@@ -386,14 +419,14 @@ export function OpsProductVariantModal({
       }
     });
     return Array.from(sizeMap.values());
-  }, [safeVariants]);
+  }, [variants, labels]);
 
   // Extract unique package types with count
   const availablePackages = useMemo(() => {
     const pkgMap = new Map<string, { label: string; quantity?: number; count: number }>();
-    safeVariants.forEach((v) => {
+    variants.forEach((v) => {
       const qty = v.packageQuantity ?? 1;
-      const label = v.packageType?.trim() || (qty > 1 ? `${qty}-Pack` : "Single Unit");
+      const label = getPackageLabel(v, labels);
       const existing = pkgMap.get(label);
       if (existing) {
         existing.count += 1;
@@ -402,16 +435,12 @@ export function OpsProductVariantModal({
       }
     });
     return Array.from(pkgMap.values());
-  }, [safeVariants]);
+  }, [variants, labels]);
 
   // Resolve current attributes
-  const currentColor = currentVariant?.colorLabel?.trim() || currentVariant?.color?.trim() || "Standard";
-  const currentSize = currentVariant?.sizeLabel?.trim() || "One Size";
-  const currentPackage =
-    currentVariant?.packageType?.trim() ||
-    (currentVariant?.packageQuantity && currentVariant.packageQuantity > 1
-      ? `${currentVariant.packageQuantity}-Pack`
-      : "Single Unit");
+  const currentColor = currentVariant ? getColorLabel(currentVariant, labels) : "";
+  const currentSize = currentVariant ? getSizeLabel(currentVariant, labels) : "";
+  const currentPackage = currentVariant ? getPackageLabel(currentVariant, labels) : "";
 
   // Selection handlers
   const handleSelectVariant = (targetVariant: OpsProductVariantItem) => {
@@ -424,26 +453,26 @@ export function OpsProductVariantModal({
 
   const handleColorChange = (newColor: string) => {
     // Attempt exact match on currentSize and currentPackage
-    let matched = safeVariants.find((v) => {
-      const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-      const vSize = v.sizeLabel?.trim() || "One Size";
-      const vPkg = v.packageType?.trim() || (v.packageQuantity && v.packageQuantity > 1 ? `${v.packageQuantity}-Pack` : "Single Unit");
+    let matched = variants.find((v) => {
+      const vColor = getColorLabel(v, labels);
+      const vSize = getSizeLabel(v, labels);
+      const vPkg = getPackageLabel(v, labels);
       return vColor === newColor && vSize === currentSize && vPkg === currentPackage;
     });
 
     // Fallback: match color and currentSize
     if (!matched) {
-      matched = safeVariants.find((v) => {
-        const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-        const vSize = v.sizeLabel?.trim() || "One Size";
+      matched = variants.find((v) => {
+        const vColor = getColorLabel(v, labels);
+        const vSize = getSizeLabel(v, labels);
         return vColor === newColor && vSize === currentSize;
       });
     }
 
     // Fallback: first variant with newColor
     if (!matched) {
-      matched = safeVariants.find((v) => {
-        const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
+      matched = variants.find((v) => {
+        const vColor = getColorLabel(v, labels);
         return vColor === newColor;
       });
     }
@@ -454,24 +483,24 @@ export function OpsProductVariantModal({
   };
 
   const handleSizeChange = (newSize: string) => {
-    let matched = safeVariants.find((v) => {
-      const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-      const vSize = v.sizeLabel?.trim() || "One Size";
-      const vPkg = v.packageType?.trim() || (v.packageQuantity && v.packageQuantity > 1 ? `${v.packageQuantity}-Pack` : "Single Unit");
+    let matched = variants.find((v) => {
+      const vColor = getColorLabel(v, labels);
+      const vSize = getSizeLabel(v, labels);
+      const vPkg = getPackageLabel(v, labels);
       return vColor === currentColor && vSize === newSize && vPkg === currentPackage;
     });
 
     if (!matched) {
-      matched = safeVariants.find((v) => {
-        const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-        const vSize = v.sizeLabel?.trim() || "One Size";
+      matched = variants.find((v) => {
+        const vColor = getColorLabel(v, labels);
+        const vSize = getSizeLabel(v, labels);
         return vColor === currentColor && vSize === newSize;
       });
     }
 
     if (!matched) {
-      matched = safeVariants.find((v) => {
-        const vSize = v.sizeLabel?.trim() || "One Size";
+      matched = variants.find((v) => {
+        const vSize = getSizeLabel(v, labels);
         return vSize === newSize;
       });
     }
@@ -482,16 +511,16 @@ export function OpsProductVariantModal({
   };
 
   const handlePackageChange = (newPkg: string) => {
-    let matched = safeVariants.find((v) => {
-      const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-      const vSize = v.sizeLabel?.trim() || "One Size";
-      const vPkg = v.packageType?.trim() || (v.packageQuantity && v.packageQuantity > 1 ? `${v.packageQuantity}-Pack` : "Single Unit");
+    let matched = variants.find((v) => {
+      const vColor = getColorLabel(v, labels);
+      const vSize = getSizeLabel(v, labels);
+      const vPkg = getPackageLabel(v, labels);
       return vColor === currentColor && vSize === currentSize && vPkg === newPkg;
     });
 
     if (!matched) {
-      matched = safeVariants.find((v) => {
-        const vPkg = v.packageType?.trim() || (v.packageQuantity && v.packageQuantity > 1 ? `${v.packageQuantity}-Pack` : "Single Unit");
+      matched = variants.find((v) => {
+        const vPkg = getPackageLabel(v, labels);
         return vPkg === newPkg;
       });
     }
@@ -506,7 +535,7 @@ export function OpsProductVariantModal({
     setSkuSearchQuery(query);
     if (!query.trim()) return;
     const q = query.toLowerCase().trim();
-    const matched = safeVariants.find((v) => {
+    const matched = variants.find((v) => {
       return (
         (v.sku && v.sku.toLowerCase().includes(q)) ||
         (v.upc && v.upc.toLowerCase().includes(q)) ||
@@ -520,12 +549,13 @@ export function OpsProductVariantModal({
 
   // Normalized gallery images for current variant
   const galleryImages = useMemo(() => {
-    if (currentVariant?.images) return normalizeVariantImages(currentVariant.images);
+    if (currentVariant?.images) return normalizeVariantImages(currentVariant.images, labels);
     return [];
-  }, [currentVariant]);
+  }, [currentVariant, labels]);
 
   const currentImageIdx = Math.min(activeImageIndex, Math.max(0, galleryImages.length - 1));
   const currentImage = galleryImages[currentImageIdx] ?? galleryImages[0];
+  const visibleProductLabel = productLabel ?? labels.productFallbackLabel;
 
   const handleImageNav = (direction: -1 | 1): void => {
     if (galleryImages.length < 2) return;
@@ -539,16 +569,9 @@ export function OpsProductVariantModal({
       onClose={onClose}
       maxWidth={maxWidth}
       fullWidth={fullWidth}
-      title={title}
-      subtitle={subtitle ?? (
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-          <span>Variant & Packaging Photo Inspector</span>
-          <span style={{ fontSize: "0.75rem", padding: "1px 6px", borderRadius: "4px", background: "#e2e8e3", color: "#475569" }}>
-            {safeVariants.length} Combinations
-          </span>
-        </span>
-      )}
-      closeButtonLabel={closeButtonLabel}
+      title={title ?? labels.variantInspectorTitle}
+      subtitle={subtitle ?? interpolate(labels.variantInspectorSubtitleTemplate, { count: variants.length })}
+      closeButtonLabel={closeButtonLabel ?? labels.closeModalLabel}
       dataTestId={dataTestId}
       classNames={{ content: `ops-product-variant-modal-dialog-content ${className}`.trim() }}
       actions={actions}
@@ -560,16 +583,18 @@ export function OpsProductVariantModal({
             {/* Color Selector */}
             {availableColors.length > 0 && (
               <SearchableSelect
-                label="Color"
+                label={labels.colorSelectorLabel}
                 value={currentColor}
                 options={availableColors.map((c) => ({
                   value: c.label,
                   label: c.label,
                   colorHex: c.hex,
-                  badge: `${c.count} ${c.count === 1 ? "opt" : "opts"}`,
+                  badge: interpolate(labels.optionCountTemplate, { count: c.count }),
                 }))}
                 onChange={handleColorChange}
-                searchPlaceholder={`Search ${availableColors.length} colors...`}
+                placeholder={labels.selectPlaceholder}
+                searchPlaceholder={interpolate(labels.colorSearchTemplate, { count: availableColors.length })}
+                noSearchResultsTemplate={labels.noSearchResultsTemplate}
                 testId={`${dataTestId}-color-select`}
               />
             )}
@@ -577,22 +602,24 @@ export function OpsProductVariantModal({
             {/* Size Selector */}
             {availableSizes.length > 0 && (
               <SearchableSelect
-                label="Size"
+                label={labels.sizeSelectorLabel}
                 value={currentSize}
                 options={availableSizes.map((s) => {
-                  const hasStockInCurrentColor = safeVariants.some((v) => {
-                    const vColor = v.colorLabel?.trim() || v.color?.trim() || "Standard";
-                    const vSize = v.sizeLabel?.trim() || "One Size";
+                  const hasStockInCurrentColor = variants.some((v) => {
+                    const vColor = getColorLabel(v, labels);
+                    const vSize = getSizeLabel(v, labels);
                     return vColor === currentColor && vSize === s.label;
                   });
                   return {
                     value: s.label,
                     label: s.label,
-                    badge: hasStockInCurrentColor ? "Available" : "No match",
+                    badge: hasStockInCurrentColor ? labels.availableLabel : labels.noMatchLabel,
                   };
                 })}
                 onChange={handleSizeChange}
-                searchPlaceholder={`Search ${availableSizes.length} sizes...`}
+                placeholder={labels.selectPlaceholder}
+                searchPlaceholder={interpolate(labels.sizeSearchTemplate, { count: availableSizes.length })}
+                noSearchResultsTemplate={labels.noSearchResultsTemplate}
                 testId={`${dataTestId}-size-select`}
               />
             )}
@@ -600,33 +627,39 @@ export function OpsProductVariantModal({
             {/* Packaging / Package Type Selector */}
             {availablePackages.length > 0 && (
               <SearchableSelect
-                label="Packaging"
+                label={labels.packagingSelectorLabel}
                 value={currentPackage}
                 options={availablePackages.map((p) => ({
                   value: p.label,
                   label: p.label,
-                  badge: p.quantity && p.quantity > 1 ? `${p.quantity} units` : "1 unit",
+                  badge: interpolate(labels.packageUnitBadgeTemplate, { count: p.quantity ?? 1 }),
                 }))}
                 onChange={handlePackageChange}
-                searchPlaceholder={`Search ${availablePackages.length} package types...`}
+                placeholder={labels.selectPlaceholder}
+                searchPlaceholder={interpolate(labels.packageSearchTemplate, { count: availablePackages.length })}
+                noSearchResultsTemplate={labels.noSearchResultsTemplate}
                 testId={`${dataTestId}-package-select`}
               />
             )}
           </div>
 
           {/* Quick SKU / Barcode Search Input */}
-          <div style={{ display: "inline-flex", alignItems: "center", position: "relative" }}>
-            <input
+          {variants.length > 0 && <div style={{ display: "inline-flex", alignItems: "center", position: "relative" }}>
+            <TextFieldInput
               type="text"
-              placeholder="Jump to SKU / UPC..."
+              placeholder={labels.skuSearchPlaceholder}
               value={skuSearchQuery}
               onChange={(e) => handleSkuSearch(e.target.value)}
-              className="ops-product-variant-modal__search-input"
+              className="ops-product-variant-modal__sku-search-field"
+              fullWidth={false}
               style={{ width: "11.5rem", paddingRight: "1.5rem" }}
-              data-test-id={`${dataTestId}-sku-search`}
+              inputProps={{
+                className: "ops-product-variant-modal__search-input",
+                "data-test-id": `${dataTestId}-sku-search`,
+              }}
             />
             {skuSearchQuery && (
-              <button
+              <OpsPressable
                 type="button"
                 onClick={() => setSkuSearchQuery("")}
                 style={{
@@ -640,22 +673,26 @@ export function OpsProductVariantModal({
                   lineHeight: 1,
                   padding: "2px",
                 }}
-                aria-label="Clear SKU search"
+                aria-label={labels.clearSkuSearchAriaLabel}
               >
                 ×
-              </button>
+              </OpsPressable>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Media Stage & Filmstrip */}
-        {currentImage ? (
+        {variants.length === 0 ? (
+          <div style={{ padding: "3rem", textAlign: "center", color: "#6b7280" }}>
+            {labels.emptyVariantsMessage}
+          </div>
+        ) : currentImage ? (
           <div style={{ padding: "0.75rem 0 1.25rem" }}>
             <AppBox className="product-details-gallery__modal-stage">
               <AppButton
                 variant="outlined"
                 size="small"
-                aria-label="Previous image"
+                aria-label={labels.previousImageAriaLabel}
                 data-test-id={`${dataTestId}-previous`}
                 disabled={galleryImages.length < 2}
                 onClick={() => handleImageNav(-1)}
@@ -666,13 +703,13 @@ export function OpsProductVariantModal({
               <AppBox
                 component="img"
                 src={currentImage.url}
-                alt={`${productLabel} photo ${currentImageIdx + 1}`}
+                alt={interpolate(labels.imageAltTemplate, { productLabel: visibleProductLabel, imageLabel: currentImage.label })}
                 className="product-details-gallery__modal-image"
               />
               <AppButton
                 variant="outlined"
                 size="small"
-                aria-label="Next image"
+                aria-label={labels.nextImageAriaLabel}
                 data-test-id={`${dataTestId}-next`}
                 disabled={galleryImages.length < 2}
                 onClick={() => handleImageNav(1)}
@@ -688,24 +725,23 @@ export function OpsProductVariantModal({
                 component="span"
                 sx={{ marginLeft: "auto", fontSize: "0.875rem", color: "var(--app-text-secondary)" }}
               >
-                {currentImageIdx + 1} of {galleryImages.length}
+                {interpolate(labels.imageCountTemplate, { current: currentImageIdx + 1, total: galleryImages.length })}
               </OpsText>
             </AppBox>
 
-            {galleryImages.length > 1 && (
+            {galleryImages.length > 0 && (
               <AppBox
-                className="product-details-gallery__modal-thumbnails product-details-gallery__modal-thumbnails--no-labels"
+                className="product-details-gallery__modal-thumbnails"
                 role="group"
-                aria-label="Choose image"
+                aria-label={labels.chooseImageAriaLabel}
               >
                 {galleryImages.map((image, index) => (
-                  <AppBox
+                  <OpsPressable
                     key={image.key}
-                    component="button"
                     type="button"
-                    className={`product-details-gallery__modal-thumbnail product-details-gallery__modal-thumbnail--compact ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
+                    className={`product-details-gallery__modal-thumbnail product-details-gallery__modal-thumbnail--captioned ${index === currentImageIdx ? "product-details-gallery__modal-thumbnail--selected" : ""}`}
                     data-test-id={`${dataTestId}-thumbnail-${image.key}`}
-                    aria-label={`Show image ${index + 1}`}
+                    aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                     aria-pressed={index === currentImageIdx}
                     onClick={() => setActiveImageIndex(index)}
                   >
@@ -717,14 +753,17 @@ export function OpsProductVariantModal({
                     >
                       {index + 1}
                     </AppAvatar>
-                  </AppBox>
+                    <OpsText kind="inherit" component="span" className="product-details-gallery__modal-thumbnail-label">
+                      {image.label}
+                    </OpsText>
+                  </OpsPressable>
                 ))}
               </AppBox>
             )}
           </div>
         ) : (
           <div style={{ padding: "3rem", textAlign: "center", color: "#6b7280" }}>
-            No photography provided for variant {currentVariant?.sku || currentVariant?.id}
+            {interpolate(labels.noPhotographyTemplate, { variantLabel: currentVariant?.sku || currentVariant?.id || "" })}
           </div>
         )}
       </div>

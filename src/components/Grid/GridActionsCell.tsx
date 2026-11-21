@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import type { ButtonProps } from "@simplishelf/polyform/mui";
 import Tooltip from "@mui/material/Tooltip";
 import { GridActionButton } from "../Primitives/inputs";
@@ -10,6 +10,8 @@ export interface GridActionDefinition {
   icon?: ReactNode;
   href?: string;
   color?: ButtonProps["color"];
+  /** Optional CSS color applied to the action label and icon. */
+  textColor?: string;
   dataTestId?: string;
   ariaLabel?: string;
   disabled?: boolean;
@@ -39,7 +41,7 @@ export interface GridActionsCellProps {
 /** Reusable row actions using PolyForm buttons, arranged two per row by default. */
 export function GridActionsCell({
   actions,
-  emptyText = "—",
+  emptyText,
   layout = "grid",
   iconOnly = false,
   className,
@@ -85,6 +87,7 @@ export function GridActionsCell({
             data-testid={action.dataTestId}
             aria-label={action.ariaLabel ?? action.label}
             startIcon={action.icon}
+            style={action.textColor ? { "--grid-action-text-color": action.textColor } as CSSProperties : undefined}
             onClick={(event) => {
               event.stopPropagation();
               if (action.href === "#") event.preventDefault();

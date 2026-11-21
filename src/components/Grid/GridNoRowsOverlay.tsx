@@ -7,31 +7,44 @@ import styles from "../../styles/grid.module.scss";
 export interface GridNoRowsOverlayProps {
   hasFilters?: boolean;
   selectedViewName?: string;
+  labels?: GridNoRowsOverlayLabels;
   title?: string;
   description?: string;
 }
 
+export interface GridNoRowsOverlayLabels {
+  eyebrow?: string;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  filteredTitle?: string;
+  filteredDescription?: string;
+  viewTitleTemplate?: string;
+  viewDescriptionTemplate?: string;
+}
+
+const interpolate = (template: string | undefined, values: Record<string, string>): string | undefined =>
+  template?.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+
 export function GridNoRowsOverlay({
   hasFilters = false,
   selectedViewName,
+  labels,
   title: customTitle,
   description: customDescription,
 }: Readonly<GridNoRowsOverlayProps>) {
-  const title =
-    customTitle ??
-    (hasFilters
-      ? "No rows match these filters"
-      : selectedViewName != null
-        ? "Nothing in this view yet"
-        : "No rows to display");
-
-  const description =
-    customDescription ??
-    (hasFilters
-      ? "These conditions returned no results. Adjust or clear the filters to bring matching records back."
-      : selectedViewName != null
-        ? `“${selectedViewName}” currently has no matching records. Choose another view or adjust its conditions.`
-        : "There are no records to show right now. When data is available, it will appear here.");
+  const viewTitle = interpolate(labels?.viewTitleTemplate, { viewName: selectedViewName ?? "" });
+  const viewDescription = interpolate(labels?.viewDescriptionTemplate, { viewName: selectedViewName ?? "" });
+  const title = customTitle ?? (hasFilters
+    ? labels?.filteredTitle
+    : selectedViewName != null
+      ? viewTitle ?? labels?.emptyTitle
+      : labels?.emptyTitle);
+  const description = customDescription ?? (hasFilters
+    ? labels?.filteredDescription
+    : selectedViewName != null
+      ? viewDescription ?? labels?.emptyDescription
+      : labels?.emptyDescription);
+  const eyebrow = selectedViewName ?? labels?.eyebrow;
 
   return (
     <output className={styles.noRowsOverlay}>
@@ -39,11 +52,9 @@ export function GridNoRowsOverlay({
         <span aria-hidden="true" className={styles.icon}>
           {hasFilters ? <FilterAltOffOutlinedIcon /> : <InboxOutlinedIcon />}
         </span>
-        <OpsText kind="inherit" component="span" className={styles.eyebrow}>
-          {selectedViewName != null ? selectedViewName : "GRID STATUS"}
-        </OpsText>
-        <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.title}>{title}</OpsText>
-        <OpsText kind="inherit" component="span" className={styles.description}>{description}</OpsText>
+        {eyebrow && <OpsText kind="inherit" component="span" className={styles.eyebrow}>{eyebrow}</OpsText>}
+        {title && <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className={styles.title}>{title}</OpsText>}
+        {description && <OpsText kind="inherit" component="span" className={styles.description}>{description}</OpsText>}
       </span>
     </output>
   );

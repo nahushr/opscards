@@ -17,12 +17,62 @@ import {
   formatOpsNumber,
 } from "../../utils/formatters";
 
+export interface InventoryLocationCardLabels {
+  rootAriaLabelTemplate: string;
+  interactiveHint: string;
+  criticalStock: string;
+  reorderSoon: string;
+  healthyStock: string;
+  missingValue: string;
+  uniqueProductsTitleTemplate: string;
+  uniquePackagesTitleTemplate: string;
+  uniqueProductLabelTemplate: string;
+  uniquePackageLabelTemplate: string;
+  uniqueProductSingular: string;
+  uniqueProductsPlural: string;
+  uniquePackageSingular: string;
+  uniquePackagesPlural: string;
+  productsOnHand: string;
+  productsInStock: string;
+  productStockValue: string;
+  packagesOnHand: string;
+  packagesInStock: string;
+  packageStockValue: string;
+  storageCapacity: string;
+  maximumSuffix: string;
+  capacityValueTemplate: string;
+  productCapacityAriaLabelTemplate: string;
+  packageCapacityAriaLabelTemplate: string;
+  reorderThreshold: string;
+  maximumThreshold: string;
+  productUnitSingular: string;
+  productUnitPlural: string;
+  packageUnitSingular: string;
+  packageUnitPlural: string;
+  thresholdTitleTemplate: string;
+  lastRestockedTitleTemplate: string;
+  restockedTemplate: string;
+  ordersAndLogistics: string;
+  pendingPickup: string;
+  pendingPickupTitleTemplate: string;
+  inTransit: string;
+  inTransitTitleTemplate: string;
+  returnsInTransit: string;
+  returnsInTransitTitleTemplate: string;
+}
+
 export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData> & {
+  labels: InventoryLocationCardLabels;
   testId?: string;
 };
 
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
+
 export function InventoryLocationCard({
   data,
+  labels,
   className = "",
   style,
   onClick,
@@ -51,24 +101,18 @@ export function InventoryLocationCard({
   const hasReorderPoint = data.reorderPoint != null && Number.isFinite(data.reorderPoint);
   const reorderPoint = hasReorderPoint ? data.reorderPoint : undefined;
   const lowStock = reorderPoint != null && data.onHand <= reorderPoint;
-  const isCritical = lowStock && data.onHand <= Math.max(1, Math.floor((reorderPoint ?? 0) * 0.25));
+  const isCritical = lowStock && data.criticalStockLevel != null && data.onHand <= data.criticalStockLevel;
 
-  const targetStock =
-    data.maxStockLevel != null && data.maxStockLevel > 0
-      ? data.maxStockLevel
-      : reorderPoint != null && reorderPoint > 0
-        ? reorderPoint * 2
-        : undefined;
+  const targetStock = data.maxStockLevel != null && data.maxStockLevel > 0
+    ? data.maxStockLevel
+    : undefined;
 
   const productRatio = targetStock == null ? 0 : Math.min(Math.max(data.onHand, 0) / targetStock, 1);
   const productPercent = Math.round(productRatio * 100);
 
-  const packageTargetStock =
-    packageMaxStockLevel != null && packageMaxStockLevel > 0
-      ? packageMaxStockLevel
-      : packageReorderPoint != null && packageReorderPoint > 0
-        ? packageReorderPoint * 2
-        : undefined;
+  const packageTargetStock = packageMaxStockLevel != null && packageMaxStockLevel > 0
+    ? packageMaxStockLevel
+    : undefined;
 
   const packageRatio =
     packageOnHand == null || packageTargetStock == null
@@ -80,16 +124,19 @@ export function InventoryLocationCard({
   const productStatus =
     data.status === null
       ? undefined
-      : data.status ?? (reorderPoint == null ? undefined : isCritical ? "Critical stock" : lowStock ? "Reorder soon" : "Healthy stock");
+      : data.status ?? (reorderPoint == null ? undefined : isCritical ? labels.criticalStock : lowStock ? labels.reorderSoon : labels.healthyStock);
 
   const productChipColor = isCritical ? "#b91c1c" : lowStock ? "#b45309" : "#15803d";
   const packageLowStock = packageReorderPoint != null && packageOnHand != null && packageOnHand <= packageReorderPoint;
-  const packageIsCritical = packageOnHand != null && packageLowStock && packageOnHand <= Math.max(1, Math.floor((packageReorderPoint ?? 0) * 0.25));
+  const packageIsCritical = packageOnHand != null
+    && packageLowStock
+    && data.packageCriticalStockLevel != null
+    && packageOnHand <= data.packageCriticalStockLevel;
   const packageStatus = data.status === null
     ? undefined
     : data.status ?? (packageReorderPoint == null || packageOnHand == null
       ? productStatus
-      : packageIsCritical ? "Critical stock" : packageLowStock ? "Reorder soon" : "Healthy stock");
+      : packageIsCritical ? labels.criticalStock : packageLowStock ? labels.reorderSoon : labels.healthyStock);
   const packageChipColor = packageReorderPoint == null
     ? productChipColor
     : packageIsCritical ? "#b91c1c" : packageLowStock ? "#b45309" : "#15803d";
@@ -98,12 +145,36 @@ export function InventoryLocationCard({
   const contactEmail = data.contactEmail?.trim();
   const contactName = data.contactName?.trim();
 
-  const renderThreshold = (label: string, value: number | null | undefined, unitLabel: string) => (
-    <span className="ops-inventory-location-card__threshold" title={`${label}: ${value == null ? "—" : `${formatOpsNumber(value, data.locale)} ${unitLabel}`}`}>
-      <strong>{value == null ? "—" : `${formatOpsNumber(value, data.locale)} ${unitLabel}`}</strong>
-      <span>{label}</span>
-    </span>
-  );
+  const renderThreshold = (
+    label: string,
+    value: number | null | undefined,
+    singularUnit: string,
+    pluralUnit: string,
+  ) => {
+    const formattedValue = value == null
+      ? labels.missingValue
+      : `${formatOpsNumber(value, data.locale)} ${value === 1 ? singularUnit : pluralUnit}`;
+    return (
+      <span className="ops-inventory-location-card__threshold" title={interpolate(labels.thresholdTitleTemplate, { label, value: formattedValue })}>
+        <strong>{formattedValue}</strong>
+        <span>{label}</span>
+      </span>
+    );
+  };
+
+  const formatCapacity = (current: number, maximum: number, percent: number) => interpolate(labels.capacityValueTemplate, {
+    current: formatOpsNumber(current, data.locale),
+    maximum: formatOpsNumber(maximum, data.locale),
+    percent,
+    maximumSuffix: labels.maximumSuffix,
+  });
+  const formatRestocked = (date: string) => {
+    const formattedDate = formatOpsDateTime(date, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" });
+    return {
+      title: interpolate(labels.lastRestockedTitleTemplate, { date: formatOpsDateTime(date, data.locale, data.timeZone) }),
+      text: interpolate(labels.restockedTemplate, { date: formattedDate }),
+    };
+  };
 
   const addressLine = [data.address, data.city, data.country].filter(Boolean).join(", ");
 
@@ -122,7 +193,7 @@ export function InventoryLocationCard({
       className={`ops-inventory-location-card ops-card ops-card--inventory ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
       style={style}
       data-test-id={testId}
-      aria-label={`${data.name} inventory${isClickable ? ". Press Enter to open." : ""}`}
+      aria-label={interpolate(labels.rootAriaLabelTemplate, { name: data.name, interactiveHint: isClickable ? labels.interactiveHint : "" })}
       tabIndex={isClickable ? 0 : undefined}
       role={isClickable ? "button" : undefined}
       onClick={isClickable ? () => onClick?.(data) : undefined}
@@ -167,23 +238,23 @@ export function InventoryLocationCard({
           {uniqueProducts != null && (
             <span
               className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--products"
-              title={`${formatOpsNumber(uniqueProducts, data.locale)} unique product lines stocked`}
+              title={interpolate(labels.uniqueProductsTitleTemplate, { count: formatOpsNumber(uniqueProducts, data.locale) })}
               data-test-id={`${testId}-unique-products`}
             >
               <Inventory2OutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
               <strong>{formatOpsNumber(uniqueProducts, data.locale)}</strong>
-              <span>unique {uniqueProducts === 1 ? "product" : "products"}</span>
+              <span>{interpolate(labels.uniqueProductLabelTemplate, { label: uniqueProducts === 1 ? labels.uniqueProductSingular : labels.uniqueProductsPlural })}</span>
             </span>
           )}
           {uniquePackages != null && (
             <span
               className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--packages"
-              title={`${formatOpsNumber(uniquePackages, data.locale)} unique packaging types held`}
+              title={interpolate(labels.uniquePackagesTitleTemplate, { count: formatOpsNumber(uniquePackages, data.locale) })}
               data-test-id={`${testId}-unique-packages`}
             >
               <AllInboxOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
               <strong>{formatOpsNumber(uniquePackages, data.locale)}</strong>
-              <span>unique {uniquePackages === 1 ? "package" : "packages"}</span>
+              <span>{interpolate(labels.uniquePackageLabelTemplate, { label: uniquePackages === 1 ? labels.uniquePackageSingular : labels.uniquePackagesPlural })}</span>
             </span>
           )}
         </div>
@@ -203,7 +274,7 @@ export function InventoryLocationCard({
                 <Inventory2OutlinedIcon sx={{ fontSize: 16 }} />
               </div>
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }}>
-                Products on hand
+                {labels.productsOnHand}
               </OpsText>
             </div>
             {productStatus && (
@@ -222,7 +293,7 @@ export function InventoryLocationCard({
               <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
                 {formatOpsNumber(data.onHand, data.locale)}
               </OpsText>
-              <span className="ops-inventory-location-card__hero-sub">products in stock</span>
+              <span className="ops-inventory-location-card__hero-sub">{labels.productsInStock}</span>
             </div>
             {data.inventoryValue != null && data.currency && (
               <div className="ops-inventory-location-card__hero-value">
@@ -233,9 +304,7 @@ export function InventoryLocationCard({
                     currencyDisplay: data.currencyDisplay,
                   })}
                 </span>
-                <span className="ops-inventory-location-card__value-label">
-                  Product stock value
-                </span>
+                <span className="ops-inventory-location-card__value-label">{labels.productStockValue}</span>
               </div>
             )}
           </div>
@@ -244,16 +313,14 @@ export function InventoryLocationCard({
           {targetStock != null && (
             <div className="ops-inventory-location-card__card-meter-wrap">
               <div className="ops-inventory-location-card__meter-label-row">
-                <span className="ops-inventory-location-card__meter-label">Storage capacity</span>
-                <span className="ops-inventory-location-card__meter-val">
-                  <strong>{productPercent}%</strong> ({formatOpsNumber(data.onHand, data.locale)} / {formatOpsNumber(targetStock, data.locale)} max)
-                </span>
+                <span className="ops-inventory-location-card__meter-label">{labels.storageCapacity}</span>
+                <span className="ops-inventory-location-card__meter-val">{formatCapacity(data.onHand, targetStock, productPercent)}</span>
               </div>
               <div
                 className={`ops-inventory-location-card__card-meter ${
                   isCritical ? "ops-inventory-location-card__card-meter--critical" : lowStock ? "ops-inventory-location-card__card-meter--low" : ""
                 }`}
-                aria-label={`${productPercent} percent of product stock capacity`}
+                aria-label={interpolate(labels.productCapacityAriaLabelTemplate, { percent: productPercent })}
               >
                 <span style={{ width: `${Math.min(Math.max(productRatio * 100, 4), 100)}%` }} />
               </div>
@@ -263,13 +330,13 @@ export function InventoryLocationCard({
           {/* Thresholds & Restock Footer */}
           <div className="ops-inventory-location-card__card-footer">
             <div className="ops-inventory-location-card__thresholds">
-              {renderThreshold("Reorder", reorderPoint, "products")}
-              {renderThreshold("Max", data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, "products")}
+              {renderThreshold(labels.reorderThreshold, reorderPoint, labels.productUnitSingular, labels.productUnitPlural)}
+              {renderThreshold(labels.maximumThreshold, data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, labels.productUnitSingular, labels.productUnitPlural)}
             </div>
             {data.restockDate && (
-              <span className="ops-inventory-location-card__restock" title={`Last restocked: ${formatOpsDateTime(data.restockDate, data.locale, data.timeZone)}`}>
+              <span className="ops-inventory-location-card__restock" title={formatRestocked(data.restockDate).title}>
                 <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
-                <span>Restocked <strong>{formatOpsDateTime(data.restockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong></span>
+                <span>{formatRestocked(data.restockDate).text}</span>
               </span>
             )}
           </div>
@@ -288,7 +355,7 @@ export function InventoryLocationCard({
                   <AllInboxOutlinedIcon sx={{ fontSize: 16 }} />
                 </div>
                 <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }}>
-                  Packages on hand
+                  {labels.packagesOnHand}
                 </OpsText>
               </div>
               {packageStatus && (
@@ -305,9 +372,9 @@ export function InventoryLocationCard({
             <div className="ops-inventory-location-card__hero-row">
               <div className="ops-inventory-location-card__hero-stat">
                 <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }}>
-                  {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : "—"}
+                  {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : labels.missingValue}
                 </OpsText>
-                <span className="ops-inventory-location-card__hero-sub">packages in stock</span>
+                <span className="ops-inventory-location-card__hero-sub">{labels.packagesInStock}</span>
               </div>
               {packageStockValue != null && data.currency && (
                 <div className="ops-inventory-location-card__hero-value">
@@ -318,9 +385,7 @@ export function InventoryLocationCard({
                       currencyDisplay: data.currencyDisplay,
                     })}
                   </span>
-                  <span className="ops-inventory-location-card__value-label">
-                    Package stock value
-                  </span>
+                  <span className="ops-inventory-location-card__value-label">{labels.packageStockValue}</span>
                 </div>
               )}
             </div>
@@ -329,16 +394,14 @@ export function InventoryLocationCard({
             {packageTargetStock != null && (
               <div className="ops-inventory-location-card__card-meter-wrap">
                 <div className="ops-inventory-location-card__meter-label-row">
-                  <span className="ops-inventory-location-card__meter-label">Storage capacity</span>
-                  <span className="ops-inventory-location-card__meter-val">
-                    <strong>{packagePercent}%</strong> ({packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : 0} / {formatOpsNumber(packageTargetStock, data.locale)} max)
-                  </span>
+                  <span className="ops-inventory-location-card__meter-label">{labels.storageCapacity}</span>
+                  <span className="ops-inventory-location-card__meter-val">{formatCapacity(packageOnHand ?? 0, packageTargetStock, packagePercent)}</span>
                 </div>
                 <div
                   className={`ops-inventory-location-card__card-meter ops-inventory-location-card__card-meter--pkg ${
                     packageIsCritical ? "ops-inventory-location-card__card-meter--critical" : packageLowStock ? "ops-inventory-location-card__card-meter--low" : ""
                   }`}
-                  aria-label={`${packagePercent} percent of packaging stock capacity`}
+                  aria-label={interpolate(labels.packageCapacityAriaLabelTemplate, { percent: packagePercent })}
                 >
                   <span style={{ width: `${Math.min(Math.max(packageRatio * 100, 4), 100)}%` }} />
                 </div>
@@ -348,13 +411,13 @@ export function InventoryLocationCard({
             {/* Thresholds & Restock Footer */}
             <div className="ops-inventory-location-card__card-footer">
               <div className="ops-inventory-location-card__thresholds">
-                {renderThreshold("Reorder", packageReorderPoint, "packages")}
-                {renderThreshold("Max", packageMaxStockLevel, "packages")}
+                {renderThreshold(labels.reorderThreshold, packageReorderPoint, labels.packageUnitSingular, labels.packageUnitPlural)}
+                {renderThreshold(labels.maximumThreshold, packageMaxStockLevel, labels.packageUnitSingular, labels.packageUnitPlural)}
               </div>
               {packageRestockDate && (
-                <span className="ops-inventory-location-card__restock" title={`Last restocked: ${formatOpsDateTime(packageRestockDate, data.locale, data.timeZone)}`}>
+                <span className="ops-inventory-location-card__restock" title={formatRestocked(packageRestockDate).title}>
                   <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
-                  <span>Restocked <strong>{formatOpsDateTime(packageRestockDate, data.locale, data.timeZone, { month: "short", day: "numeric", year: "numeric" })}</strong></span>
+                  <span>{formatRestocked(packageRestockDate).text}</span>
                 </span>
               )}
             </div>
@@ -366,13 +429,13 @@ export function InventoryLocationCard({
       {hasLogisticsActivity && (
         <div className="ops-inventory-location-card__activity" data-test-id={`${testId}-activity`}>
           <div className="ops-inventory-location-card__activity-header">
-            <span>Orders & Logistics</span>
+            <span>{labels.ordersAndLogistics}</span>
           </div>
           <div className="ops-inventory-location-card__activity-grid">
             {pendingPickup != null && (
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--pickup"
-                title={`${formatOpsNumber(pendingPickup, data.locale)} orders packed and pending carrier pickup`}
+                title={interpolate(labels.pendingPickupTitleTemplate, { count: formatOpsNumber(pendingPickup, data.locale) })}
                 data-test-id={`${testId}-pending-pickup`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
@@ -380,14 +443,14 @@ export function InventoryLocationCard({
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
                   <strong>{formatOpsNumber(pendingPickup, data.locale)}</strong>
-                  <span>Pending pickup</span>
+                  <span>{labels.pendingPickup}</span>
                 </div>
               </div>
             )}
             {inTransit != null && (
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--transit"
-                title={`${formatOpsNumber(inTransit, data.locale)} outbound orders in transit to customers`}
+                title={interpolate(labels.inTransitTitleTemplate, { count: formatOpsNumber(inTransit, data.locale) })}
                 data-test-id={`${testId}-in-transit`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
@@ -395,14 +458,14 @@ export function InventoryLocationCard({
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
                   <strong>{formatOpsNumber(inTransit, data.locale)}</strong>
-                  <span>In transit</span>
+                  <span>{labels.inTransit}</span>
                 </div>
               </div>
             )}
             {returnsInTransit != null && (
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--returns"
-                title={`${formatOpsNumber(returnsInTransit, data.locale)} customer returns in transit back to this location`}
+                title={interpolate(labels.returnsInTransitTitleTemplate, { count: formatOpsNumber(returnsInTransit, data.locale) })}
                 data-test-id={`${testId}-returns-in-transit`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
@@ -410,7 +473,7 @@ export function InventoryLocationCard({
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
                   <strong>{formatOpsNumber(returnsInTransit, data.locale)}</strong>
-                  <span>Returns in transit</span>
+                  <span>{labels.returnsInTransit}</span>
                 </div>
               </div>
             )}

@@ -1,20 +1,34 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import AddOutlined from "@mui/icons-material/AddOutlined";
 import ArrowForwardOutlined from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import { OpsPressable, SearchInput, TextFieldInput } from "../Primitives/inputs";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
-import { AvailableCouriersCard, money } from "./AvailableCouriersCard";
-import { getShipmentPickupLocationLabel, ShipmentPickupLocationDetails } from "./ShipmentPickupLocationCard";
+import type { ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import {
+  ProductAllocationQueue,
+  type ProductAllocationQueueItem,
+  type ProductAllocationQueueLabels,
+} from "../Product/ProductAllocationQueue";
+import {
+  ProductPackageAllocationList,
+  type ProductPackageAllocationLabels,
+} from "../Product/ProductPackageAllocationList";
+import { FulfillmentShipmentCard } from "./FulfillmentShipmentCard";
+import type { FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
+import { FulfillmentCenterDetailsCard, getFulfillmentCenterLabel } from "../Product/FulfillmentCenterDetailsCard";
+import type { FulfillmentCenterDetailsCardLabels } from "../Product/FulfillmentCenterDetailsCard";
 import type { FulfillmentCourier, FulfillmentShipment } from "./FulfillmentTypes";
 import { calculateInventoryAllocation, type AddressPoint } from "./shippingHelper";
 import {
-  createAllocationModel, createSuggestedAllocation, emptyAllocationDraft,
-  getAllocationProgress, getAllocationShipments, getLocationChoices, getPackageChoices,
-  placeAllocation, removeLineAllocation, removeLocationAllocation,
-  type AllocationBox, type AllocationDraft, type AllocationLine, type RankedAllocationLocation,
+  commitBoxes, createAllocationModel, createSuggestedAllocation, emptyAllocationDraft,
+  createAllocationEditBaseline, getAllocationProgress, getAllocationShipments, getLocationAllocationMap,
+  getLocationChoices, getPackageChoices, placeAllocation, previewAllocationPlacements, previewPacking,
+  removeLineAllocation, removeLocationAllocation,
+  type AllocationDraft, type AllocationLine, type AllocationPlacementErrorCode, type PackageFitReason,
 } from "./allocationEngine";
 import { useAllocationQuotes, type AllocationQuoteRequest } from "./useAllocationQuotes";
 import styles from "../../styles/allocation.module.scss";
@@ -78,12 +92,125 @@ export interface CustomShipmentAllocationRequest {
   totalWeightKgs: number;
 }
 
+/** Required caller-owned copy for every control, status, and message in the allocator. */
+export interface CustomShipmentAllocationLabels {
+  rootAriaLabel: string;
+  editorAriaLabel: string;
+  draftShipmentsAriaLabel: string;
+  courierReviewAriaLabel: string;
+  productSelectedStep: string;
+  pickupLocationStep: string;
+  packageQuantityStep: string;
+  editingPlacement: string;
+  placed: string;
+  toPlaceTemplate: string;
+  boxesAtLocationTemplate: string;
+  boxesInDraftTemplate: string;
+  clickPackageToEdit: string;
+  boxNumberTemplate: string;
+  locationNumberTemplate: string;
+  totalWeightTemplate: string;
+  weightUnit: string;
+  dimensionUnit: string;
+  skuTemplate: string;
+  unitSingular: string;
+  unitPlural: string;
+  packageSingular: string;
+  packagePlural: string;
+  pickupLocationPlural: string;
+  shipmentSingular: string;
+  shipmentPlural: string;
+  pickupSearchTemplate: string;
+  approximateDistancePrefix: string;
+  distanceUnit: string;
+  stockPackableTemplate: string;
+  recommended: string;
+  selectPackage: string;
+  noPickupMatches: string;
+  noCompatiblePickup: string;
+  rangeSummaryTemplate: string;
+  showMoreTemplate: string;
+  clearLine: string;
+  useSuggestedPlacement: string;
+  choosePackageTitle: string;
+  choosePackageDescription: string;
+  changePickup: string;
+  searchPackages: string;
+  packageChoicesAriaLabel: string;
+  existingBoxTitleTemplate: string;
+  newBoxTitleTemplate: string;
+  currentQuantityTemplate: string;
+  partiallyFilledCanFitMore: string;
+  wontFit: string;
+  defaultWontFitReason: string;
+  additionalUnitsTemplate: string;
+  noAdditionalRoom: string;
+  fitsUpToTemplate: string;
+  fitNeedsConfirmation: string;
+  fitReasonTemplates: Record<PackageFitReason["code"], string>;
+  placementErrorMessages: Record<AllocationPlacementErrorCode, string>;
+  addAnotherBoxAriaTemplate: string;
+  addAnotherBoxAction: string;
+  removeBoxAriaTemplate: string;
+  removeBoxAction: string;
+  quantityAriaTemplate: string;
+  quantityPlaceholder: string;
+  quantityUnit: string;
+  noEligiblePackages: string;
+  placeAndNext: string;
+  allUnitsAllocatedTemplate: string;
+  unitsRemainingTemplate: string;
+  overallocatedTemplate: string;
+  shipmentsTitle: string;
+  shipmentsDescription: string;
+  shipmentSearch: string;
+  shipmentSummaryTemplate: string;
+  hideDetails: string;
+  details: string;
+  shipmentPackageSummaryTemplate: string;
+  productInBoxTemplate: string;
+  shipmentBoxSummaryTemplate: string;
+  removeShipment: string;
+  noShipmentMatches: string;
+  noShipmentsYet: string;
+  reviewCourierRates: string;
+  quotedShipmentsTemplate: string;
+  gettingRatesSuffix: string;
+  retryRequiredTemplate: string;
+  lowestRateSelected: string;
+  backToAllocation: string;
+  retryFailedQuotes: string;
+  packageShipmentSummaryTemplate: string;
+  linesNeedReviewTemplate: string;
+  allLinesPlaced: string;
+  undoAll: string;
+  viewShipments: string;
+  getCourierRatesForAll: string;
+  placedUnitsMessageTemplate: string;
+  suggestedPlacementMessageTemplate: string;
+  returnedLineMessageTemplate: string;
+  previousDraftRestored: string;
+  removedShipmentMessageTemplate: string;
+}
+
 export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier = FulfillmentCourier> {
   shipmentId?: string | number;
   pickupLocations: CustomAllocationPickupLocation[];
   products: CustomAllocationProduct[];
   packageOptions: CustomAllocationPackageOption[];
-  currency?: string;
+  /** Required visible and accessible copy for the allocator's own interface. */
+  labels: CustomShipmentAllocationLabels;
+  /** Required display copy for the product search and placement queue. */
+  productQueueLabels: ProductAllocationQueueLabels;
+  /** Required fallback, image, dialog, and accessible copy shared by product thumbnails. */
+  imageGalleryLabels: ProductImageGalleryLabels;
+  /** Display labels used by the package contents list inside the allocation editor. */
+  packageAllocationLabels: ProductPackageAllocationLabels;
+  /** Display copy and formatting defaults used by each pickup location card. */
+  fulfillmentCenterLabels: FulfillmentCenterDetailsCardLabels;
+  /** Display copy for the shipment and courier review shown after quoting rates. */
+  fulfillmentShipmentLabels: FulfillmentShipmentCardLabels;
+  currency: string;
   couriers?: Record<number, C[]> | C[];
   initialCouriers?: Record<number, C[]> | C[];
   /** @deprecated Use the per-line pickupLocationQuantities stock map. */
@@ -111,49 +238,6 @@ export interface SmartAllocationPlan {
   totalProductsCount: number;
 }
 
-export const PRESET_US_DELIVERY_ADDRESSES: Record<string, AddressPoint & { label: string }> = {
-  chicago: {
-    label: "Chicago, IL (60605)",
-    streetAddress: "1250 S Michigan Ave, Apt 14B",
-    city: "Chicago",
-    state: "IL",
-    postalCode: "60605",
-    country: "US",
-  },
-  austin: {
-    label: "Austin, TX (78701)",
-    streetAddress: "600 Congress Ave, Suite 1200",
-    city: "Austin",
-    state: "TX",
-    postalCode: "78701",
-    country: "US",
-  },
-  ontario_ca: {
-    label: "Ontario / LA, CA (91761)",
-    streetAddress: "2855 E Guasti Rd",
-    city: "Ontario",
-    state: "CA",
-    postalCode: "91761",
-    country: "US",
-  },
-  seattle: {
-    label: "Seattle, WA (98101)",
-    streetAddress: "400 Pine St, Suite 400",
-    city: "Seattle",
-    state: "WA",
-    postalCode: "98101",
-    country: "US",
-  },
-  new_york: {
-    label: "New York, NY (10001)",
-    streetAddress: "350 Fifth Ave, Floor 27",
-    city: "New York",
-    state: "NY",
-    postalCode: "10001",
-    country: "US",
-  },
-};
-
 /**
  * Intelligent Multi-Hub Optimization Algorithm:
  * Scans purchase order line items across all available pickup locations.
@@ -170,11 +254,6 @@ export function computeSmartAllocation(
 }
 
 const PAGE_SIZE = 12;
-
-function formatDestination(value?: AddressPoint | string): string {
-  if (typeof value === "string") return value;
-  return value ? [value.streetAddress, value.city, [value.state, value.postalCode].filter(Boolean).join(" "), value.country].filter(Boolean).join(", ") : "";
-}
 
 function destinationPoint(value?: AddressPoint | string): AddressPoint {
   if (!value) return {};
@@ -196,31 +275,53 @@ function productIdentity(line: AllocationLine) {
   };
 }
 
-const pickupName = getShipmentPickupLocationLabel;
-
-function rangeLabel(count: number, visible: number, noun: string) {
-  return `Showing ${Math.min(visible, count)} of ${count.toLocaleString()} ${noun}`;
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 }
 
-function SearchField({ id, label, value, onChange, onKeyDown }: {
+function formatFitReason(reason: PackageFitReason | undefined, labels: CustomShipmentAllocationLabels): string {
+  if (!reason) return labels.defaultWontFitReason;
+  const { code, ...values } = reason;
+  return interpolate(labels.fitReasonTemplates[code], {
+    ...values,
+    weightUnit: labels.weightUnit,
+    dimensionUnit: labels.dimensionUnit,
+  });
+}
+
+function SearchField({ id, label, value, onChange, onEnter }: {
   id: string; label: string; value: string; onChange: (value: string) => void;
-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onEnter?: () => void;
 }) {
-  return <label className={styles.search}>
-    <SearchOutlined aria-hidden="true" />
-    <input type="search" aria-label={label} placeholder={label} value={value}
-      data-testid={id} onChange={event => onChange(event.target.value)} onKeyDown={onKeyDown} />
-  </label>;
+  return <SearchInput
+    value={value}
+    onChange={onChange}
+    onEnter={onEnter}
+    minCharacters={0}
+    placeholder={label}
+    inputAriaLabel={label}
+    testId={id}
+    className={styles.searchField}
+  />;
 }
 
 function Badge({ children, tone }: { children: ReactNode; tone?: "green" | "amber" }) {
   return <span className={styles.badge} data-tone={tone}>{children}</span>;
 }
 
-function MoreRows({ count, limit, increase, noun }: { count: number; limit: number; increase: () => void; noun: string }) {
+function MoreRows({ count, limit, increase, noun, summaryTemplate, buttonTemplate }: {
+  count: number;
+  limit: number;
+  increase: () => void;
+  noun: string;
+  summaryTemplate: string;
+  buttonTemplate: string;
+}) {
   if (!count) return null;
-  return <div className={styles.more}><small>{rangeLabel(count, limit, noun)}</small>
-    {count > limit && <button type="button" className={styles.secondary} onClick={increase}>Show more {noun}</button>}
+  return <div className={styles.more}><small>{interpolate(summaryTemplate, { visible: Math.min(limit, count), count: count.toLocaleString(), noun })}</small>
+    {count > limit && <OpsPressable type="button" className={styles.secondary} onClick={increase}>
+      {interpolate(buttonTemplate, { noun })}
+    </OpsPressable>}
   </div>;
 }
 
@@ -228,14 +329,16 @@ type Shipment = ReturnType<typeof getAllocationShipments>[number];
 type PackageChoice = ReturnType<typeof getPackageChoices>[number];
 
 function packageChoiceId(choice: PackageChoice): string {
-  return "boxId" in choice.target ? choice.target.boxId : choice.target.packageKey;
+  return "boxId" in choice.target
+    ? choice.target.boxId
+    : choice.target.instanceId ?? choice.target.packageKey;
 }
 
-function makeQuote(shipment: Shipment, shipmentId: string | number, destination?: AddressPoint | string): AllocationQuoteRequest {
+function makeQuote(shipment: Shipment, shipmentId: string | number | undefined, destination?: AddressPoint | string): AllocationQuoteRequest {
   const { location, products, boxes, totalQuantity, totalWeightKgs } = shipment;
   const productById = new Map(products.map(product => [String(product.lineId), product]));
   const request: CustomShipmentAllocationRequest = {
-    shipmentId: `${shipmentId}-${location.pickupLocationId}`, pickupLocation: location, destination,
+    shipmentId: `${shipmentId ?? location.pickupLocationId}-${location.pickupLocationId}`, pickupLocation: location, destination,
     products, totalQuantity, totalWeightKgs,
     packages: boxes.map(box => ({
       packageOption: box.option, quantityUsed: 1, unitsPerBox: box.quantity, totalPackedUnits: box.quantity,
@@ -269,12 +372,12 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
 }
 
 function AllocationWorkspace<C extends FulfillmentCourier>({
-  shipmentId = "Allocation", pickupLocations, products, packageOptions, currency = "USD",
+  shipmentId, pickupLocations, products, packageOptions, labels, productQueueLabels, imageGalleryLabels, packageAllocationLabels, fulfillmentCenterLabels, fulfillmentShipmentLabels, currency,
   couriers, initialCouriers, onGetCarriers, onSelectCourier, onRemoveShipment,
   initialPickupLocationId, initialSelectedLocationIds, initialSelectedProductId,
   deliveryAddress, autoSuggest = false, onAllocationChange,
 }: CustomShipmentAllocationCardProps<C>): JSX.Element {
-  const titleId = useId();
+  const pickupName = (location: CustomAllocationPickupLocation) => getFulfillmentCenterLabel(location, fulfillmentCenterLabels);
   const editorRef = useRef<HTMLElement>(null);
   const queueRef = useRef<HTMLElement>(null);
   const quoteRef = useRef<HTMLElement>(null);
@@ -294,24 +397,21 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   const [view, setView] = useState<"draft" | "edit" | "rates">("draft");
   const [step, setStep] = useState<"pickup" | "package">("pickup");
   const [locationId, setLocationId] = useState<number>();
-  const [targetId, setTargetId] = useState<string>();
+  const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<number | undefined>();
   const [packageQuantities, setPackageQuantities] = useState<Record<string, string>>({});
-  const [editingPlacement, setEditingPlacement] = useState(false);
+  const [additionalPackageInstances, setAdditionalPackageInstances] = useState<Array<{ id: string; packageKey: string }>>([]);
+  const packageInstanceSequence = useRef(0);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<AllocationPlacementErrorCode | null>(null);
   const [productSearch, setProductSearch] = useState("");
   const [locationSearch, setLocationSearch] = useState("");
-  const [locationLimit, setLocationLimit] = useState(4);
-  const [browseLocations, setBrowseLocations] = useState(false);
+  const [locationLimit, setLocationLimit] = useState(PAGE_SIZE);
   const [packageSearch, setPackageSearch] = useState("");
   const [packageLimit, setPackageLimit] = useState(PAGE_SIZE);
   const [shipmentSearch, setShipmentSearch] = useState("");
   const [shipmentLimit, setShipmentLimit] = useState(PAGE_SIZE);
-  const [quoteOnly, setQuoteOnly] = useState(false);
   const [detailsId, setDetailsId] = useState<number>();
-  const [compareId, setCompareId] = useState<number>();
-  const [comparedCourier, setComparedCourier] = useState<C>();
-  const pendingFocus = useRef<"pickup" | "package" | "queue" | "rates" | "compare" | undefined>();
+  const pendingFocus = useRef<"pickup" | "package" | "queue" | "rates" | undefined>();
   const initialProductRef = useRef(initialSelectedProductId);
 
   const progress = useMemo(() => {
@@ -321,42 +421,30 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     }
     return counts;
   }, [draft]);
-  const openLines = model.lines.filter(line => (progress.get(line.id) ?? 0) < line.quantity);
-  const activeLine = model.lines.find(line => line.id === activeLineId);
-  const activePlacements = useMemo(() => {
-    if (!activeLine) return [];
-    const placements: Array<{
-      box: AllocationBox;
-      location: RankedAllocationLocation | undefined;
-      quantity: number;
-      otherItems: Array<{ lineId: string; title: string; quantity: number }>;
-    }> = [];
+  const allocatedPackageCounts = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const box of draft.boxes) {
-      const qty = box.items[activeLine.id] ?? 0;
-      if (qty > 0) {
-        const loc = model.locationById.get(box.locationId);
-        const otherItems = Object.entries(box.items)
-          .filter(([id, count]) => id !== activeLine.id && count > 0)
-          .map(([id, count]) => {
-            const line = model.lineById.get(id);
-            const title = line?.product.product.title ?? id;
-            const variantDesc = line?.product.variant
-              ? [line.product.variant.sizeLabel, line.product.variant.colorLabel].filter(Boolean).join(" · ")
-              : "";
-            return {
-              lineId: id,
-              title: variantDesc ? `${title} (${variantDesc})` : title,
-              quantity: count,
-            };
-          });
-        placements.push({ box, location: loc, quantity: qty, otherItems });
+      for (const [lineId, quantity] of Object.entries(box.items)) {
+        if (quantity > 0) counts.set(lineId, (counts.get(lineId) ?? 0) + 1);
       }
     }
-    return placements;
-  }, [draft.boxes, activeLine, model]);
+    return counts;
+  }, [draft.boxes]);
+  const productQueueItems = useMemo<ProductAllocationQueueItem[]>(() => model.lines.map(line => ({
+    id: line.id,
+    product: productIdentity(line),
+    quantity: line.quantity,
+    placedQuantity: progress.get(line.id) ?? 0,
+    packageCount: allocatedPackageCounts.get(line.id) ?? 0,
+  })), [model.lines, progress, allocatedPackageCounts]);
+  const openLines = model.lines.filter(line => (progress.get(line.id) ?? 0) < line.quantity);
+  const activeLine = model.lines.find(line => line.id === activeLineId);
+  const activeLineProgress = activeLineId ? getAllocationProgress(model, draft, activeLineId) : undefined;
+  const editingPlacement = Boolean(activeLineProgress && activeLineProgress.requested > 0 &&
+    activeLineProgress.placed >= activeLineProgress.requested);
   const baseline = useMemo(() =>
-    activeLineId && editingPlacement ? removeLineAllocation(draft, activeLineId) : draft,
-  [activeLineId, editingPlacement, draft]);
+    activeLineId && editingPlacement ? createAllocationEditBaseline(model, draft, activeLineId) : draft,
+  [model, activeLineId, editingPlacement, draft]);
   const lineProgress = activeLine ? getAllocationProgress(model, baseline, activeLine.id) : undefined;
   const lineLocation = lastLocation ?? (initialPickupLocationId !== undefined ? initialPickupLocationId : initialSelectedLocationIds?.[0]);
 
@@ -364,10 +452,68 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     ? getLocationChoices(model, baseline, activeLineId, lineLocation, locationSearch) : [],
   [model, baseline, activeLineId, lineLocation, locationSearch, view, step]);
   const recommendation = locationChoices.find(choice => choice.recommended) ?? locationChoices[0];
-  const packageChoices = useMemo(() => activeLineId && locationId !== undefined && view === "edit" && step === "package"
-    ? getPackageChoices(model, baseline, activeLineId, locationId) : [],
-  [model, baseline, activeLineId, locationId, view, step]);
+  const activePickupLocationId = useMemo(() => {
+    if (locationChoices.length > 0) {
+      if (selectedPickupLocationId != null && locationChoices.some(c => c.location.pickupLocationId === selectedPickupLocationId)) {
+        return selectedPickupLocationId;
+      }
+      return recommendation?.location.pickupLocationId ?? locationChoices[0]?.location.pickupLocationId;
+    }
+    // When all units of the active line are placed, locationChoices is empty ([]).
+    // In that case, use selectedPickupLocationId or the location where this product was placed in draft.boxes.
+    if (selectedPickupLocationId != null) return selectedPickupLocationId;
+    if (activeLine) {
+      const placedBox = draft.boxes.find(b => (b.items[activeLine.id] ?? 0) > 0);
+      if (placedBox) return placedBox.locationId;
+    }
+    return undefined;
+  }, [selectedPickupLocationId, locationChoices, recommendation, activeLine, draft.boxes]);
+  const packageChoices = useMemo(() => {
+    if (!activeLineId || locationId === undefined || view !== "edit" || step !== "package") return [];
+    const baseChoices = getPackageChoices(model, baseline, activeLineId, locationId);
+    const instanceNumbers = new Map<string, number>();
+    const extraChoicesById = new Map<string, PackageChoice>();
+
+    for (const instance of additionalPackageInstances) {
+      const baseChoice = baseChoices.find(choice => !choice.box &&
+        "packageKey" in choice.target && choice.target.packageKey === instance.packageKey);
+      if (!baseChoice || !("packageKey" in baseChoice.target)) continue;
+      const instanceNumber = (instanceNumbers.get(instance.packageKey) ?? 1) + 1;
+      instanceNumbers.set(instance.packageKey, instanceNumber);
+      extraChoicesById.set(instance.id, {
+        ...baseChoice,
+        target: { packageKey: instance.packageKey, instanceId: instance.id, instanceNumber },
+        recommended: false,
+      });
+    }
+
+    return baseChoices.flatMap(choice => {
+      if (choice.box || !("packageKey" in choice.target)) return [choice];
+      const packageKey = choice.target.packageKey;
+      const extras = additionalPackageInstances
+        .filter(instance => instance.packageKey === packageKey)
+        .map(instance => extraChoicesById.get(instance.id))
+        .filter((extra): extra is PackageChoice => Boolean(extra));
+      return [choice, ...extras];
+    });
+  }, [model, baseline, activeLineId, locationId, view, step, additionalPackageInstances]);
   const location = pickupLocations.find(entry => entry.pickupLocationId === locationId);
+
+  const locationPreviewDraft = useMemo(() => {
+    if (!activeLineId || locationId === undefined || view !== "edit" || step !== "package") return draft;
+    const placements = packageChoices.flatMap(choice => {
+      const quantity = Number.parseInt(packageQuantities[packageChoiceId(choice)] ?? "0", 10);
+      return Number.isSafeInteger(quantity) && quantity > 0
+        ? [{ lineId: activeLineId, locationId, target: choice.target, quantity }]
+        : [];
+    });
+    return previewAllocationPlacements(model, baseline, placements);
+  }, [activeLineId, locationId, view, step, draft, packageChoices, packageQuantities, model, baseline]);
+  const locationAllocationMap = useMemo(() => getLocationAllocationMap(locationPreviewDraft), [locationPreviewDraft]);
+  const selectedLocationAllocation = locationId !== undefined ? locationAllocationMap[locationId] : undefined;
+
+  const selectedLocationBoxes = selectedLocationAllocation?.packages.map(allocation => allocation.box) ?? [];
+  const selectedLocationTotalUnits = selectedLocationAllocation?.totalUnits ?? 0;
   const shipments = useMemo(() => getAllocationShipments(model, draft), [model, draft]);
   const quoteRequests = useMemo(() => shipments.map(shipment => makeQuote(shipment, shipmentId, quoteDestination)),
     [shipments, shipmentId, quoteDestination]);
@@ -381,31 +527,105 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   const quotes = useAllocationQuotes(quoteRequests, async request =>
     onGetCarriers ? onGetCarriers(request) : Array.isArray(staticRates) ? staticRates
       : staticRates?.[request.pickupLocation.pickupLocationId] ?? [], onSelectCourier);
-  const activeQuoteRequest = compareId == null ? undefined : requestByLocation.get(compareId);
-  const activeQuote = activeQuoteRequest ? quotes.matchingQuote(activeQuoteRequest) : undefined;
+
+  const fulfillmentShipments: Array<FulfillmentShipment<C>> = useMemo(() => {
+    return shipments.map(shipment => {
+      const locId = shipment.location.pickupLocationId;
+      const quote = quotes.matchingQuote(requestByLocation.get(locId)!);
+      const availableCouriers = (quote?.status === "quoted" ? quote.rates : []) as C[];
+      const packagingCost = shipment.boxes.reduce((sum, b) => sum + (b.option.packageInfo.pricePerUnit ?? 0), 0);
+
+      const packagesUsed = shipment.boxes.map(box => ({
+        packageInfo: {
+          packageId: box.option.packageInfo.packageId,
+          packageName: box.option.packageInfo.packageName,
+          packageType: box.option.packageInfo.packageType,
+          pricePerUnit: box.option.packageInfo.pricePerUnit,
+          length: box.option.packageInfo.length,
+          breadth: box.option.packageInfo.breadth,
+          height: box.option.packageInfo.height,
+          maxWeight: box.option.packageInfo.maxWeight,
+        },
+        quantityUsed: 1,
+        totalCost: box.option.packageInfo.pricePerUnit ?? 0,
+        totalWeightKgs: Number(box.totalWeightKgs.toFixed(2)),
+        productDetails: Object.entries(box.items).map(([lineId, qty]) => {
+          const line = model.lineById.get(lineId);
+          return {
+            productId: line?.product.product.productId ?? 0,
+            productVariantId: line?.product.productVariantId ?? line?.product.variant?.productVariantId,
+            quantity: qty,
+          };
+        }),
+      }));
+
+      const products = shipment.products.map(p => ({
+        product: {
+          productId: p.product.productId,
+          title: p.product.title,
+          mainImageUrl: p.product.mainImageUrl,
+        },
+        productVariantId: p.productVariantId,
+        variant: p.variant ? {
+          productVariantId: p.variant.productVariantId,
+          sizeLabel: p.variant.sizeLabel,
+          color: p.variant.color,
+          colorLabel: p.variant.colorLabel,
+          sku: p.variant.sku,
+          price: p.variant.price,
+          currency: p.variant.currency,
+          images: p.variant.images,
+        } : undefined,
+        allocatedQuantity: p.allocatedQuantity,
+      }));
+
+      return {
+        pickupLocation: shipment.location,
+        totalWeightKgs: Number(shipment.totalWeightKgs.toFixed(2)),
+        totalQuantity: shipment.totalQuantity,
+        products,
+        packagesUsed,
+        packagingCost,
+        availableCouriers,
+      };
+    });
+  }, [shipments, quotes, requestByLocation, model]);
+
+  const selectedCouriers = useMemo(() => {
+    return fulfillmentShipments.map(s => {
+      const locId = s.pickupLocation?.pickupLocationId;
+      if (locId === undefined) return undefined;
+      const quote = quotes.matchingQuote(requestByLocation.get(locId)!);
+      return quote?.status === "quoted" ? (quote.selected as C) : undefined;
+    });
+  }, [fulfillmentShipments, quotes, requestByLocation]);
+
   const quoteCounts = quoteRequests.reduce((counts, request) => {
     const result = quotes.matchingQuote(request);
     if (result?.status === "quoted") { counts.quoted++; counts.cost += result.selected.rate; }
     if (result?.status === "failed") counts.failed++;
     return counts;
   }, { quoted: 0, failed: 0, cost: 0 });
+  const unitNoun = (quantity: number) => quantity === 1 ? labels.unitSingular : labels.unitPlural;
+  const packageNoun = (quantity: number) => quantity === 1 ? labels.packageSingular : labels.packagePlural;
 
-  function selectProduct(line: AllocationLine, fromNext = false, currentDraft = draft) {
+  function selectProduct(line: AllocationLine, fromNext = false) {
     setActiveLineId(line.id);
-    setEditingPlacement(getAllocationProgress(model, currentDraft, line.id).remaining === 0);
     setLocationSearch("");
-    setLocationLimit(4);
-    setBrowseLocations(false);
+    setLocationLimit(PAGE_SIZE);
     setPackageSearch("");
     setPackageLimit(PAGE_SIZE);
-    setLocationId(undefined);
-    setTargetId(undefined);
-    setPackageQuantities({});
-    setError("");
+    setError(null);
     if (!fromNext) setMessage("");
+
+    // Whenever navigating to a product (via product queue or place and next), ALWAYS land on the pickup location list page
+    setLocationId(undefined);
+    setSelectedPickupLocationId(undefined);
+    setPackageQuantities({});
+    setAdditionalPackageInstances([]);
     setStep("pickup");
-    setView("edit");
     pendingFocus.current = "pickup";
+    setView("edit");
   }
 
   useEffect(() => {
@@ -419,7 +639,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   useEffect(() => {
     const focus = pendingFocus.current;
     if (!focus) return;
-    const roots = { pickup: editorRef.current, package: editorRef.current, queue: queueRef.current, rates: quoteRef.current, compare: quoteRef.current };
+    const roots = { pickup: editorRef.current, package: editorRef.current, queue: queueRef.current, rates: quoteRef.current };
     const selectors = {
       pickup: '[data-recommended="true"], [data-testid="allocation-location-search"]',
       package: '[data-testid="allocation-place-next"], input[type="number"]',
@@ -440,13 +660,13 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     if (!activeLine) return;
     const options = getPackageChoices(model, baseline, activeLine.id, id);
     if (!options.length) return;
-    const best = options.find(option => option.recommended) ?? options[0];
+    const best = options.find(option => option.recommended) ?? options.find(option => option.canFit) ?? options[0];
     setLocationId(id);
-    setTargetId(packageChoiceId(best));
     setPackageSearch("");
     setPackageLimit(PAGE_SIZE);
+    setAdditionalPackageInstances([]);
     setStep("package");
-    setError("");
+    setError(null);
 
     // Initialize per-package quantities
     const toPlace = getAllocationProgress(model, baseline, activeLine.id).remaining;
@@ -463,7 +683,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
         }
       }
     }
-    if (preAllocated === 0 && best) {
+    if (preAllocated === 0 && best && best.canFit && best.maxQuantity > 0) {
       initial[packageChoiceId(best)] = String(Math.min(toPlace, best.maxQuantity));
     }
     setPackageQuantities(initial);
@@ -471,7 +691,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   }
 
   function handlePackageQuantityChange(id: string, value: string, max: number) {
-    setError("");
+    setError(null);
     const digitsOnly = value.replace(/[^\d]/g, "");
     if (digitsOnly === "") {
       setPackageQuantities(prev => ({ ...prev, [id]: "" }));
@@ -480,6 +700,27 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     const num = parseInt(digitsOnly, 10);
     const clamped = Math.min(num, max);
     setPackageQuantities(prev => ({ ...prev, [id]: String(clamped) }));
+  }
+
+  function addPackageInstance(choice: PackageChoice) {
+    if (choice.box || !("packageKey" in choice.target) || !choice.canFit) return;
+    const packageKey = choice.target.packageKey;
+    const available = choice.availablePackageCount ?? 0;
+    const added = additionalPackageInstances.filter(instance => instance.packageKey === packageKey).length;
+    if (added + 1 >= available) return;
+
+    const id = `allocation-new-box-${packageInstanceSequence.current++}`;
+    setAdditionalPackageInstances(previous => [...previous, { id, packageKey }]);
+    setPackageQuantities(previous => ({ ...previous, [id]: "" }));
+  }
+
+  function removePackageInstance(id: string) {
+    setAdditionalPackageInstances(previous => previous.filter(instance => instance.id !== id));
+    setPackageQuantities(previous => {
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
   }
 
   function remember() {
@@ -500,9 +741,13 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
       totalCount += count;
     }
     remember();
-    const nextDraft = currentDraft;
+    // Editing a fully placed line temporarily keeps its emptied cartons available
+    // as editable targets. Do not retain untouched empty boxes in the saved draft.
+    const nextDraft = { ...currentDraft, boxes: currentDraft.boxes.filter(box => box.quantity > 0) };
     const remaining = getAllocationProgress(model, nextDraft, activeLine.id).remaining;
     setDraft(nextDraft);
+    setAdditionalPackageInstances([]);
+    setPackageQuantities({});
     setLastLocation(pickup);
     setAccepted(current => {
       const next = new Set(current);
@@ -511,8 +756,13 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
       return next;
     });
     const label = pickupLocations.find(entry => entry.pickupLocationId === pickup);
-    setMessage(`${totalCount} units placed${label ? ` at ${pickupName(label)}` : ""}.${remaining ? ` ${remaining} still to place.` : ""}`);
-    if (remaining > 0) { selectProduct(activeLine, true, nextDraft); return; }
+    setMessage(interpolate(labels.placedUnitsMessageTemplate, {
+      quantity: totalCount,
+      unit: unitNoun(totalCount),
+      locationSuffix: label ? ` at ${pickupName(label)}` : "",
+      remainingSuffix: remaining ? ` ${interpolate(labels.toPlaceTemplate, { count: remaining, unit: unitNoun(remaining) })}.` : "",
+    }));
+    if (remaining > 0) { selectProduct(activeLine, true); return; }
 
     const at = model.lines.indexOf(activeLine);
     const later = model.lines.slice(at + 1);
@@ -521,7 +771,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
       ?? later.find(line => !accepted.has(line.id));
     if (next) {
       setProductSearch("");
-      selectProduct(next, true, nextDraft);
+      selectProduct(next, true);
     } else {
       setActiveLineId(undefined);
       setView("draft");
@@ -557,11 +807,47 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   }
 
   function placeSuggested() {
-    if (!recommendation || !activeLine) return;
-    const id = recommendation.location.pickupLocationId;
+    if (!activeLine) return;
+    const targetChoice = (activePickupLocationId != null
+      ? locationChoices.find(c => c.location.pickupLocationId === activePickupLocationId)
+      : undefined) ?? recommendation;
+    if (!targetChoice) return;
+    const id = targetChoice.location.pickupLocationId;
+    const toPlace = getAllocationProgress(model, baseline, activeLine.id).remaining;
+    const packableUnits = Math.min(targetChoice.packable, toPlace);
+    const plan = previewPacking(model, baseline, activeLine, id, packableUnits);
+
+    if (plan.quantity > 0 && plan.boxes.length > 0) {
+      remember();
+      const suggestedDraft = commitBoxes(baseline, plan.boxes, plan.nextBoxNumber);
+      const nextDraft = { ...suggestedDraft, boxes: suggestedDraft.boxes.filter(box => box.quantity > 0) };
+      setDraft(nextDraft);
+      setLastLocation(id);
+      setSelectedPickupLocationId(id);
+      const remainingAfter = getAllocationProgress(model, nextDraft, activeLine.id).remaining;
+      setAccepted(prev => {
+        const next = new Set(prev);
+        if (remainingAfter === 0) next.add(activeLine.id);
+        return next;
+      });
+      setMessage(interpolate(labels.suggestedPlacementMessageTemplate, {
+        quantity: plan.quantity,
+        unit: unitNoun(plan.quantity),
+        product: activeLine.product.product.title,
+        packageCount: plan.boxes.length,
+        package: packageNoun(plan.boxes.length),
+      }));
+      setPackageQuantities({});
+      return;
+    }
+
     const options = getPackageChoices(model, baseline, activeLine.id, id);
-    const best = options.find(option => option.recommended) ?? options[0];
-    if (best) commitMulti(id, [{ choice: best, count: best.maxQuantity }]);
+    const best = options.find(option => option.recommended) ?? options.find(option => option.canFit) ?? options[0];
+    if (best && best.canFit && best.maxQuantity > 0) {
+      commitMulti(id, [{ choice: best, count: Math.min(toPlace, best.maxQuantity) }]);
+      setLastLocation(id);
+      setSelectedPickupLocationId(id);
+    }
   }
 
   function clearLine() {
@@ -570,9 +856,9 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     const nextDraft = removeLineAllocation(draft, activeLine.id);
     setDraft(nextDraft);
     setAccepted(previous => new Set([...previous].filter(id => id !== activeLine.id)));
-    setMessage(`${activeLine.product.product.title} returned to the unplaced queue.`);
+    setMessage(interpolate(labels.returnedLineMessageTemplate, { product: activeLine.product.product.title }));
     setPackageQuantities({});
-    selectProduct(activeLine, true, nextDraft);
+    selectProduct(activeLine, true);
   }
 
   function undoPlacement() {
@@ -581,9 +867,9 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     setAccepted(undo.accepted);
     setLastLocation(undo.lastLocation);
     setUndo(undefined);
-    setMessage("Previous draft restored.");
+    setMessage(labels.previousDraftRestored);
     const previous = model.lines.find(line => line.id === undo.lineId);
-    if (previous) selectProduct(previous, true, undo.draft);
+    if (previous) selectProduct(previous, true);
     else setView("draft");
   }
 
@@ -594,404 +880,599 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     setDraft(next);
     setAccepted(previous => new Set([...previous].filter(lineId => getAllocationProgress(model, next, lineId).remaining === 0)));
     setDetailsId(undefined);
-    setMessage(`Shipment at ${pickupName(shipment.location)} removed. Its units are back in the queue.`);
+    setMessage(interpolate(labels.removedShipmentMessageTemplate, { location: pickupName(shipment.location) }));
     onRemoveShipment?.(id);
   }
 
-  const productQuery = productSearch.trim().toLowerCase();
-  const queue = model.lines.filter(line => {
-    if (!productQuery) return true;
-    const identity = productIdentity(line);
-    return [identity.title, identity.sku, identity.brand, identity.sizeLabel, identity.colorLabel, line.id]
-      .some(value => value?.toLowerCase().includes(productQuery));
-  });
   const shipmentQuery = shipmentSearch.trim().toLowerCase();
   const filteredShipments = shipments.filter(shipment => {
     const id = shipment.location.pickupLocationId;
-    const quote = quotes.matchingQuote(requestByLocation.get(id)!);
-    return (!quoteOnly || view !== "rates" || quote?.status !== "quoted") &&
-      (!shipmentQuery || [pickupName(shipment.location), shipment.location.address?.city, shipment.location.address?.postalCode, String(id)]
-        .some(value => value?.toLowerCase().includes(shipmentQuery)));
+    return !shipmentQuery || [pickupName(shipment.location), shipment.location.address?.city, shipment.location.address?.postalCode, String(id)]
+      .some(value => value?.toLowerCase().includes(shipmentQuery));
   });
   const matchingPackages = packageChoices.filter(choice => !packageSearch.trim() ||
     choice.option.packageInfo.packageName.toLowerCase().includes(packageSearch.trim().toLowerCase()));
 
   function startQuotes() {
     setView("rates");
-    setQuoteOnly(false);
-    setCompareId(undefined);
     setShipmentSearch("");
     setShipmentLimit(PAGE_SIZE);
     pendingFocus.current = "rates";
     void quotes.run();
   }
 
-  function openCompare(id: number, selected: C) {
-    setCompareId(id);
-    setComparedCourier(selected);
-    pendingFocus.current = "compare";
-  }
-
   return (
-    <section className={styles.workspace} data-testid="allocation-card" aria-labelledby={titleId}>
-      <div className={styles.context}>
-        <Badge tone="green">{shipmentId}</Badge>
-        {deliveryAddress && <span><PlaceOutlined aria-hidden="true" />Deliver to {formatDestination(deliveryAddress)}</span>}
-      </div>
-      <header className={styles.header}>
-        <div><h2 id={titleId}>Custom shipment allocation</h2>
-          <p>Allocate products to packages and pickup locations to build shipments.</p></div>
-        {view !== "draft" && <button type="button" className={styles.secondary} onClick={() => {
-          setView("draft"); setCompareId(undefined); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
-        }}>{view === "rates" ? "Back to allocation" : "Review shipments"}</button>}
-      </header>
-
+    <section className={styles.workspace} data-testid="allocation-card" aria-label={labels.rootAriaLabel}>
       {view !== "rates" && <div className={styles.columns}>
-        <aside className={styles.panel} ref={queueRef} aria-label="Product queue">
-          <div className={styles.sectionHead}><h3>Products</h3><Badge>{model.lines.length.toLocaleString()} lines</Badge></div>
-          <SearchField id="allocation-product-search" label="Search by product or SKU" value={productSearch}
-            onChange={value => setProductSearch(value)}
-            onKeyDown={event => { if (event.key === "Enter" && queue[0]) selectProduct(queue[0]); }} />
-          <div className={styles.queue}>
-            {queue.map(line => {
-              const placed = progress.get(line.id) ?? 0;
-              const isFullyPlaced = placed >= line.quantity && line.quantity > 0;
-              const selected = activeLineId === line.id && view === "edit";
-              const lineBoxes = draft.boxes.filter(box => (box.items[line.id] ?? 0) > 0);
-              const boxCount = lineBoxes.length;
-              return <button type="button" key={line.id} className={styles.product}
-                data-testid={`allocation-product-${line.id}`}
-                data-fully-placed={isFullyPlaced}
-                aria-pressed={selected}
-                onClick={() => selectProduct(line)}>
-                <GridProductDetailsCell
-                  density="compact"
-                  imageSize={42}
-                  imageInteractive={false}
-                  showCategories={false}
-                  multilineTitle
-                  showSku={false}
-                  data={productIdentity(line)}
-                  testId={`allocation-identity-${line.id}`}
-                />
-                <small className={isFullyPlaced ? styles.fullyPlacedMeta : undefined}>
-                  {isFullyPlaced && <CheckCircleOutline aria-hidden="true" />}
-                  {placed} / {line.quantity} placed{boxCount > 1 ? ` across ${boxCount} packages` : boxCount === 1 ? ` · 1 package` : ""} · {placed < line.quantity ? placed ? "Partial" : "Needs review" : "Placed"}
-                </small>
-              </button>;
-            })}
-            {queue.length === 0 && <p className={styles.empty}>{model.lines.length ? "No products match your search." : "No order lines to allocate."}</p>}
-          </div>
-          <div className={styles.queueFooter} data-testid="allocation-queue-footer">
-            <span>{productSearch.trim() ? `${queue.length.toLocaleString()} matching of ${model.lines.length.toLocaleString()} products` : `${model.lines.length.toLocaleString()} products`}</span>
-          </div>
-        </aside>
+        <ProductAllocationQueue
+          rootRef={queueRef}
+          items={productQueueItems}
+          labels={productQueueLabels}
+          imageGalleryLabels={imageGalleryLabels}
+          selectedProductId={view === "edit" ? activeLineId : undefined}
+          searchValue={productSearch}
+          onSearchChange={setProductSearch}
+          maxListHeight={520}
+          testId="allocation-product"
+          onSelectProduct={item => {
+            const line = model.lines.find(candidate => candidate.id === String(item.id));
+            if (line) selectProduct(line);
+          }}
+        />
 
-        {view === "edit" && activeLine ? <section ref={editorRef} className={styles.panel} aria-label="Allocation editor">
-          <div className={styles.steps} data-testid="allocation-step">
-            <span>Product selected</span><ArrowForwardOutlined aria-hidden="true" />
-            <span aria-current={step === "pickup" ? "step" : undefined}>Pickup location</span><ArrowForwardOutlined aria-hidden="true" />
-            <span aria-current={step === "package" ? "step" : undefined}>Package & quantity</span>
+        {view === "edit" && activeLine ? <section ref={editorRef} className={styles.panel} aria-label={labels.editorAriaLabel}>
+          <div className={styles.editorHead}>
+            <div className={styles.steps} data-testid="allocation-step">
+              <span>{labels.productSelectedStep}</span><ArrowForwardOutlined aria-hidden="true" />
+              <span aria-current={step === "pickup" ? "step" : undefined}>{labels.pickupLocationStep}</span><ArrowForwardOutlined aria-hidden="true" />
+              <span aria-current={step === "package" ? "step" : undefined}>{labels.packageQuantityStep}</span>
+            </div>
           </div>
           <div className={styles.active}>
             <GridProductDetailsCell
+              imageGalleryLabels={imageGalleryLabels}
               density="compact"
-              imageSize={46}
+              imageSize={76}
               showCategories={false}
               multilineTitle
+              labels={{ skuTemplate: labels.skuTemplate }}
+              className={styles.activeProductCell}
               data={productIdentity(activeLine)}
             />
-            <Badge tone={editingPlacement ? undefined : "green"}>{editingPlacement ? "Editing placement" : `${lineProgress?.remaining ?? 0} to place`}</Badge>
+            <Badge tone={editingPlacement ? undefined : "green"}>{editingPlacement ? labels.editingPlacement : (lineProgress?.remaining ?? 0) === 0
+              ? labels.placed
+              : interpolate(labels.toPlaceTemplate, { count: lineProgress?.remaining ?? 0, unit: unitNoun(lineProgress?.remaining ?? 0) })}</Badge>
           </div>
-          <p className={styles.helper} data-testid="allocation-remaining">
-            {lineProgress?.remaining ?? 0} units to place{editingPlacement ? " in this edit. The current placement stays in the draft until you save." : "."}
-          </p>
 
-          {activePlacements.length > 0 && (
-            <div className={styles.currentPlacements} data-testid="allocation-current-placements">
-              <div className={styles.currentPlacementsHead}>
-                <Inventory2Outlined aria-hidden="true" />
-                <span>
-                  Current placement in draft ({activePlacements.reduce((sum, p) => sum + p.quantity, 0)} of {activeLine.quantity} units placed across {activePlacements.length} {activePlacements.length === 1 ? "package" : "packages"})
-                </span>
+          {step === "pickup" && (() => {
+            if (activePickupLocationId == null) return null;
+            const targetLoc = model.locationById.get(activePickupLocationId);
+            const targetLocName = targetLoc ? pickupName(targetLoc) : undefined;
+            // ONLY show boxes for the selected pickup location from the list below!
+            // Never fall back to other pickup locations!
+            const boxesAtTargetLocation = draft.boxes.filter(b => b.locationId === activePickupLocationId);
+
+            if (!boxesAtTargetLocation.length) return null;
+
+            const displayDraftUnits = boxesAtTargetLocation.reduce((sum, b) => sum + b.quantity, 0);
+            const placedDraftTitle = targetLocName
+              ? interpolate(labels.boxesAtLocationTemplate, {
+                location: targetLocName,
+                packageCount: boxesAtTargetLocation.length,
+                package: packageNoun(boxesAtTargetLocation.length),
+                units: displayDraftUnits,
+                unit: unitNoun(displayDraftUnits),
+              })
+              : interpolate(labels.boxesInDraftTemplate, {
+                packageCount: boxesAtTargetLocation.length,
+                package: packageNoun(boxesAtTargetLocation.length),
+                units: displayDraftUnits,
+                unit: unitNoun(displayDraftUnits),
+              });
+
+            return (
+              <div className={styles.currentPlacements} data-testid="allocation-current-placements">
+                <div className={styles.currentPlacementsHead}>
+                  <Inventory2Outlined aria-hidden="true" />
+                  <span>{placedDraftTitle}</span>
+                </div>
+                <div className={styles.placementList}>
+                  {boxesAtTargetLocation.map(box => {
+                    const info = box.option.packageInfo;
+                    const dims = [info.length, info.breadth, info.height].filter(v => v != null);
+                    const loc = model.locationById.get(box.locationId);
+                    const items = Object.entries(box.items)
+                      .filter(([_, count]) => count > 0)
+                      .map(([lineId, count]) => {
+                        const line = model.lineById.get(lineId);
+                        const p = line?.product;
+                        const title = p?.product.title ?? lineId;
+                        const variantDesc = p?.variant
+                          ? [p.variant.sizeLabel, p.variant.colorLabel].filter(Boolean).join(" · ")
+                          : "";
+                        const sku = p?.variant?.sku ?? p?.product.sku ?? "";
+                        const img = p?.product.mainImageUrl || p?.product.images?.[0]?.url;
+                        return { lineId, count, title, variantDesc, sku, img };
+                      });
+
+                    return (
+                      <OpsPressable
+                        key={box.id}
+                        type="button"
+                        className={styles.placedPackageCard}
+                        onClick={() => chooseLocation(box.locationId)}
+                        title={labels.clickPackageToEdit}
+                      >
+                        <div className={styles.placedPackageHead}>
+                          <div className={styles.placedPackageNameRow}>
+                            <span className={styles.placedPackageNumber}>{interpolate(labels.boxNumberTemplate, { boxNumber: box.packageNumber })}</span>
+                            <strong className={styles.placedPackageTitle}>{info.packageName}</strong>
+                          </div>
+                          <span className={styles.placedPackageTotalQty}>
+                            {box.quantity} {unitNoun(box.quantity)}
+                          </span>
+                        </div>
+
+                        <div className={styles.placedPackageSpecs}>
+                          <span>{loc ? pickupName(loc) : interpolate(labels.locationNumberTemplate, { locationId: box.locationId })}</span>
+                          <span>·</span>
+                          {dims.length === 3 && <span>{dims.join(" × ")} {labels.dimensionUnit}</span>}
+                          {dims.length === 3 && <span>·</span>}
+                          <span>{interpolate(labels.totalWeightTemplate, { weight: box.totalWeightKgs.toFixed(2), unit: labels.weightUnit })}</span>
+                        </div>
+
+                        <div className={styles.placedPackageDivider} />
+
+                        <div className={styles.placedPackageFooter}>
+                          {items.map(item => (
+                            <div key={item.lineId} className={styles.placedProductRow}>
+                              {item.img ? (
+                                <img src={item.img} alt={item.title} className={styles.placedProductImg} loading="lazy" />
+                              ) : (
+                                <div className={styles.placedProductPlaceholder}>
+                                  <Inventory2Outlined aria-hidden="true" />
+                                </div>
+                              )}
+                              <div className={styles.placedProductInfo}>
+                                <div className={styles.placedProductTitleRow}>
+                                  <span className={styles.placedProductTitle}>{item.title}</span>
+                                </div>
+                                {(item.variantDesc || item.sku) && (
+                                  <span className={styles.placedProductMeta}>
+                                    {[item.variantDesc, item.sku ? interpolate(labels.skuTemplate, { sku: item.sku }) : ""].filter(Boolean).join(" · ")}
+                                  </span>
+                                )}
+                              </div>
+                              <span className={styles.placedProductQuantity}>{item.count} {unitNoun(item.count)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </OpsPressable>
+                    );
+                  })}
+                </div>
               </div>
-              <div className={styles.placementList}>
-                {activePlacements.map(({ box, location: loc, quantity: placedQty, otherItems }) => (
-                  <button
-                    type="button"
-                    key={box.id}
-                    className={styles.placementItem}
-                    onClick={() => {
-                      chooseLocation(box.locationId);
-                      setTargetId(box.id);
-                    }}
-                    title="Click to view or edit this package placement"
-                  >
-                    <div className={styles.placementTitleRow}>
-                      <div className={styles.placementBoxHeader}>
-                        <span className={styles.placementBoxBadge}>Box {box.packageNumber}</span>
-                        <strong className={styles.placementBoxTitle}>{box.option.packageInfo.packageName}</strong>
-                      </div>
-                      <Badge tone="green">{placedQty} {placedQty === 1 ? "unit" : "units"}</Badge>
-                    </div>
-                    <div className={styles.placementMeta}>
-                      <span className={styles.placementLocationRow}>
-                        <PlaceOutlined aria-hidden="true" />
-                        {loc ? pickupName(loc) : `Location #${box.locationId}`} · Package total: {box.quantity} items ({box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 2 })} kg)
-                      </span>
-                      {otherItems.length > 0 && (
-                        <span className={styles.placementOtherItems}>
-                          Shared with: {otherItems.map(item => `${item.quantity} × ${item.title}`).join(", ")}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {step === "pickup" ? <>
-            <div className={styles.sectionHead}>
-              <div><h3>Choose a pickup location</h3><p>Nearby locations with both product stock and packaging come first.</p></div>
-              <button type="button" className={styles.secondary} onClick={() => {
-                setBrowseLocations(!browseLocations); setLocationLimit(browseLocations ? 4 : PAGE_SIZE); setLocationSearch("");
-              }}>{browseLocations ? "Show recommendations" : "Browse pickup locations"}</button>
-            </div>
-            <SearchField id="allocation-location-search" label={`Search ${pickupLocations.length.toLocaleString()} pickup locations`}
+            <SearchField id="allocation-location-search" label={interpolate(labels.pickupSearchTemplate, { count: pickupLocations.length.toLocaleString() })}
               value={locationSearch} onChange={value => { setLocationSearch(value); setLocationLimit(PAGE_SIZE); }}
-              onKeyDown={event => {
-                if (event.key === "Enter" && recommendation) chooseLocation(recommendation.location.pickupLocationId);
+              onEnter={() => {
+                if (recommendation) chooseLocation(recommendation.location.pickupLocationId);
               }} />
             <div className={styles.results}>
               {locationChoices.slice(0, locationLimit).map(choice => {
                 const pickup = choice.location;
                 const id = pickup.pickupLocationId;
-                const unitsPlacedHere = draft.boxes
-                  .filter(b => b.locationId === id)
-                  .reduce((sum, b) => sum + (b.items[activeLine.id] ?? 0), 0);
-                return <button type="button" key={id} className={styles.choice}
-                  data-testid={`allocation-location-${id}`} data-recommended={id === recommendation?.location.pickupLocationId}
-                  onClick={() => chooseLocation(id)}>
-                  <PlaceOutlined aria-hidden="true" />
-                  <span><strong>{pickupName(pickup)}</strong>
-                    <small>{[pickup.address?.city, pickup.address?.state, pickup.address?.postalCode].filter(Boolean).join(" ")}
-                      {pickup.distanceMiles != null && ` · ${pickup.estimatedDistance ? "Approx. " : ""}${pickup.distanceMiles} mi`}
-                      {` · ${choice.stock} in stock · ${choice.packable} packable`}
-                      {unitsPlacedHere > 0 && ` · ${unitsPlacedHere} units already in draft here`}
-                    </small>
-                  </span>
-                  {choice.recommended && <Badge tone="green">Recommended</Badge>}
-                </button>;
+                const isSelected = id === activePickupLocationId;
+                return (
+                  <OpsPressable
+                    type="button"
+                    key={id}
+                    className={styles.choice}
+                    data-testid={`allocation-location-${id}`}
+                    data-recommended={choice.recommended}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      if (isSelected) {
+                        chooseLocation(id);
+                      } else {
+                        setSelectedPickupLocationId(id);
+                      }
+                    }}
+                  >
+                    <PlaceOutlined aria-hidden="true" />
+                    <span>
+                      <strong>{pickupName(pickup)}</strong>
+                      <small>
+                        {[pickup.address?.city, pickup.address?.state, pickup.address?.postalCode].filter(Boolean).join(" ")}
+                        {pickup.distanceMiles != null && ` · ${pickup.estimatedDistance ? labels.approximateDistancePrefix : ""}${pickup.distanceMiles} ${labels.distanceUnit}`}
+                        {` · ${interpolate(labels.stockPackableTemplate, { stock: choice.stock, packable: choice.packable })}`}
+                      </small>
+                    </span>
+                    <div className={styles.choiceActions}>
+                      {choice.recommended && <Badge tone="green">{labels.recommended}</Badge>}
+                      {isSelected && (
+                        <span
+                          className={styles.choosePackageLink}
+                          onClick={e => {
+                            e.stopPropagation();
+                            chooseLocation(id);
+                          }}
+                        >
+                          {labels.selectPackage} &rarr;
+                        </span>
+                      )}
+                    </div>
+                  </OpsPressable>
+                );
               })}
               {!locationChoices.length && <p className={styles.empty}>
-                {locationSearch ? "No eligible pickup locations match your search." : "No pickup location has both available stock and compatible packaging for this line."}
+                {locationSearch ? labels.noPickupMatches : labels.noCompatiblePickup}
               </p>}
             </div>
-            <MoreRows count={locationChoices.length} limit={locationLimit} noun="pickup locations" increase={() => setLocationLimit(value => value + PAGE_SIZE)} />
+            <MoreRows count={locationChoices.length} limit={locationLimit} noun={labels.pickupLocationPlural}
+              summaryTemplate={labels.rangeSummaryTemplate} buttonTemplate={labels.showMoreTemplate}
+              increase={() => setLocationLimit(value => value + PAGE_SIZE)} />
             <div className={styles.actions}>
-              {(progress.get(activeLine.id) ?? 0) > 0 && <button type="button" className={styles.secondary} onClick={clearLine}>Clear line</button>}
-              {recommendation && <button type="button" className={styles.secondary} onClick={placeSuggested}>Use suggested placement</button>}
+              {(progress.get(activeLine.id) ?? 0) > 0 && <OpsPressable type="button" className={styles.secondary} onClick={clearLine}>{labels.clearLine}</OpsPressable>}
+              {recommendation && <OpsPressable type="button" className={styles.secondary} onClick={placeSuggested}>{labels.useSuggestedPlacement}</OpsPressable>}
             </div>
           </> : <>
-            {location && <ShipmentPickupLocationDetails location={location} testId="allocation-pickup-details" />}
-            <div className={styles.sectionHead}><div><h3>Choose a package</h3>
-              <p>Use a compatible open package or choose a new one.</p></div>
-              <button type="button" className={styles.secondary} onClick={() => {
-                setStep("pickup"); setError(""); pendingFocus.current = "pickup";
-              }}>Change pickup</button>
+            {location && (
+              <div className={styles.locationHeaderWrapper}>
+                <FulfillmentCenterDetailsCard location={location} labels={fulfillmentCenterLabels} testId="allocation-pickup-details" />
+                {selectedLocationBoxes.length > 0 && (
+                  <ProductPackageAllocationList
+                    labels={packageAllocationLabels}
+                    summary={`${selectedLocationBoxes.length} ${selectedLocationBoxes.length === 1 ? packageAllocationLabels.packageSingular : packageAllocationLabels.packagePlural} · ${selectedLocationTotalUnits} ${selectedLocationTotalUnits === 1 ? packageAllocationLabels.unitSingular : packageAllocationLabels.unitPlural}`}
+                    productListMaxHeight={224}
+                    testId="location-placed-packages"
+                    packages={selectedLocationBoxes.map(box => {
+                      const info = box.option.packageInfo;
+                      const dimensions = [info.length, info.breadth, info.height];
+                      const dimensionLabel = dimensions.every(value => value != null)
+                        ? `${dimensions.join(" × ")} cm`
+                        : undefined;
+                      const productsInBox = Object.entries(box.items)
+                        .filter(([, quantity]) => quantity > 0)
+                        .map(([lineId, quantity]) => {
+                          const line = model.lineById.get(lineId);
+                          const product = line?.product;
+                          return {
+                            id: lineId,
+                            title: product?.product.title ?? lineId,
+                            quantity,
+                            variantLabel: product?.variant
+                              ? [product.variant.sizeLabel, product.variant.colorLabel].filter(Boolean).join(" · ")
+                              : undefined,
+                            sku: product?.variant?.sku ?? product?.product.sku,
+                            imageUrl: product?.product.mainImageUrl || product?.product.images?.[0]?.url,
+                          };
+                        });
+                      return {
+                        id: box.id,
+                        boxNumber: box.packageNumber,
+                        packageName: info.packageName,
+                        locationName: pickupName(location),
+                        dimensions: dimensionLabel,
+                        totalWeightKgs: box.totalWeightKgs,
+                        totalUnits: box.quantity,
+                        products: productsInBox,
+                      };
+                    })}
+                  />
+                )}
+              </div>
+            )}
+            <div className={styles.sectionHead}><div><h3>{labels.choosePackageTitle}</h3>
+              <p>{labels.choosePackageDescription}</p></div>
+              <OpsPressable type="button" className={styles.secondary} onClick={() => {
+                setStep("pickup");
+                if (locationId != null) setSelectedPickupLocationId(locationId);
+                setError(null);
+                pendingFocus.current = "pickup";
+              }}>{labels.changePickup}</OpsPressable>
             </div>
-            {packageChoices.length > PAGE_SIZE && <SearchField id="allocation-package-search" label="Search packages"
+            {packageChoices.length > PAGE_SIZE && <SearchField id="allocation-package-search" label={labels.searchPackages}
               value={packageSearch} onChange={value => { setPackageSearch(value); setPackageLimit(PAGE_SIZE); }} />}
-            <div className={styles.results} aria-label="Package choices">
+            <div className={styles.results} aria-label={labels.packageChoicesAriaLabel}>
               {matchingPackages.slice(0, packageLimit).map(choice => {
                 const id = packageChoiceId(choice);
                 const info = choice.option.packageInfo;
                 const dims = [info.length, info.breadth, info.height];
-                const title = choice.box ? `Box ${choice.box.packageNumber} · ${info.packageName}` : info.packageName;
+                const target = choice.target;
+                const addedInstanceId = !choice.box && "packageKey" in target ? target.instanceId : undefined;
+                const instanceNumber = !choice.box && "packageKey" in target ? target.instanceNumber : undefined;
+                const title = choice.box
+                  ? interpolate(labels.existingBoxTitleTemplate, { boxNumber: choice.box.packageNumber, packageName: info.packageName })
+                  : interpolate(labels.newBoxTitleTemplate, { instanceNumber: instanceNumber ? ` ${instanceNumber}` : "", packageName: info.packageName });
+                const packageKey = !choice.box && "packageKey" in target ? target.packageKey : undefined;
+                const addedInstancesOfType = packageKey
+                  ? additionalPackageInstances.filter(instance => instance.packageKey === packageKey).length
+                  : 0;
+                const canAddAnotherBox = Boolean(packageKey && !addedInstanceId && choice.canFit &&
+                  (choice.availablePackageCount ?? 0) > addedInstancesOfType + 1);
+                const existingLineQuantity = editingPlacement && choice.box
+                  ? draft.boxes.find(box => box.id === choice.box?.id)?.items[activeLine.id] ?? 0
+                  : 0;
                 const qtyVal = packageQuantities[id] ?? "";
+                const enteredQuantity = Number.parseInt(qtyVal || "0", 10);
+                const displayedLineQuantity = editingPlacement && choice.box
+                  ? Number.isSafeInteger(enteredQuantity) && enteredQuantity > 0 ? enteredQuantity : 0
+                  : existingLineQuantity;
+                const additionalCapacity = Math.max(0, choice.maxQuantity - displayedLineQuantity);
                 const isAllocated = parseInt(qtyVal, 10) > 0;
+                const cannotFit = !choice.canFit;
+                const isPartiallyFilled = Boolean(choice.isPartiallyFilled && choice.box && choice.canFit);
 
                 return <div
                   key={id}
-                  className={styles.choice}
+                  className={[
+                    styles.choice,
+                    cannotFit ? styles.choiceWontFit : "",
+                    isPartiallyFilled ? styles.choicePartiallyFilled : "",
+                  ].filter(Boolean).join(" ")}
                   data-testid={`allocation-package-${id}`}
                   data-allocated={isAllocated}
-                  aria-pressed={id === targetId}
+                  data-wont-fit={cannotFit}
+                  data-partially-filled={isPartiallyFilled}
                   onClick={() => {
-                    setTargetId(id);
+                    if (cannotFit) return;
                     const inputEl = document.getElementById(`pkg-qty-${id}`);
                     inputEl?.focus();
                   }}
                 >
                   <Inventory2Outlined aria-hidden="true" />
                   <div className={styles.choiceBody}>
-                    <strong>{title}</strong>
+                    <div className={styles.choiceTitleRow}>
+                      <strong>{title}</strong>
+                      {displayedLineQuantity > 0 && (
+                        <span className={styles.currentAllocationBadge}>
+                          {interpolate(labels.currentQuantityTemplate, { count: displayedLineQuantity, unit: unitNoun(displayedLineQuantity) })}
+                        </span>
+                      )}
+                      {isPartiallyFilled && (
+                        <span className={styles.partiallyFilledBadge}>
+                          {labels.partiallyFilledCanFitMore}
+                        </span>
+                      )}
+                      {cannotFit && (
+                        <span className={styles.wontFitBadge}>
+                          {labels.wontFit}
+                        </span>
+                      )}
+                    </div>
                     <small>
-                      {dims.every(value => value != null) && `${dims.join(" × ")} cm · `}
-                      {choice.box
-                        ? `Can fit up to ${choice.maxQuantity} more ${choice.maxQuantity === 1 ? "unit" : "units"}`
-                        : `Fits up to ${choice.maxQuantity} ${choice.maxQuantity === 1 ? "unit" : "units"}`}
-                      {!choice.fitVerified && " · Fit needs confirmation"}
+                      {dims.every(value => value != null) && `${dims.join(" × ")} ${labels.dimensionUnit} · `}
+                      {cannotFit ? (
+                        <span className={styles.wontFitReasonText}>
+                          {formatFitReason(choice.wontFitReason, labels)}
+                        </span>
+                      ) : choice.box ? (
+                        additionalCapacity > 0
+                          ? interpolate(labels.additionalUnitsTemplate, { count: additionalCapacity, unit: unitNoun(additionalCapacity) })
+                          : labels.noAdditionalRoom
+                      ) : (
+                        interpolate(labels.fitsUpToTemplate, { count: choice.maxQuantity, unit: unitNoun(choice.maxQuantity) })
+                      )}
+                      {!choice.fitVerified && choice.canFit && ` · ${labels.fitNeedsConfirmation}`}
                     </small>
+                    {canAddAnotherBox && (
+                      <OpsPressable
+                        type="button"
+                        className={styles.packageInstanceAction}
+                        aria-label={interpolate(labels.addAnotherBoxAriaTemplate, { packageName: info.packageName })}
+                        onClick={event => {
+                          event.stopPropagation();
+                          addPackageInstance(choice);
+                        }}
+                      >
+                        <AddOutlined aria-hidden="true" />{labels.addAnotherBoxAction}
+                      </OpsPressable>
+                    )}
+                    {addedInstanceId && (
+                      <OpsPressable
+                        type="button"
+                        className={`${styles.packageInstanceAction} ${styles.removePackageInstanceAction}`}
+                        aria-label={interpolate(labels.removeBoxAriaTemplate, { title })}
+                        onClick={event => {
+                          event.stopPropagation();
+                          removePackageInstance(addedInstanceId);
+                        }}
+                      >
+                        {labels.removeBoxAction}
+                      </OpsPressable>
+                    )}
                   </div>
                   <div className={styles.choiceActions} onClick={e => e.stopPropagation()}>
-                    {choice.recommended && <Badge tone="green">Recommended</Badge>}
-                    <div className={styles.choiceQtyInputWrapper}>
-                      <input
-                        id={`pkg-qty-${id}`}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={choice.maxQuantity}
-                        step={1}
-                        value={qtyVal}
-                        onChange={e => handlePackageQuantityChange(id, e.target.value, choice.maxQuantity)}
-                        onKeyDown={e => {
-                          if (e.key === "Enter") handleSubmitAllocations(e);
-                        }}
-                        className={styles.choiceQtyInput}
-                        aria-label={`Quantity for ${title}`}
-                        placeholder="0"
-                      />
-                      <span className={styles.choiceQtyUnit}>units</span>
-                    </div>
+                    {choice.recommended && choice.canFit && <Badge tone="green">{labels.recommended}</Badge>}
+                    {cannotFit ? (
+                      <div className={styles.choiceQtyDisabledWrapper}>
+                        <span className={styles.wontFitPill}>{labels.wontFit}</span>
+                      </div>
+                    ) : (
+                      <div className={styles.choiceQtyInputWrapper}>
+                        <TextFieldInput
+                          id={`pkg-qty-${id}`}
+                          type="number"
+                          fullWidth={false}
+                          inputProps={{
+                            inputMode: "numeric",
+                            min: 0,
+                            max: choice.maxQuantity,
+                            step: 1,
+                            className: styles.choiceQtyInput,
+                            "aria-label": interpolate(labels.quantityAriaTemplate, { title }),
+                            placeholder: labels.quantityPlaceholder,
+                          }}
+                          value={qtyVal}
+                          disabled={cannotFit}
+                          onChange={e => handlePackageQuantityChange(id, e.target.value, choice.maxQuantity)}
+                          onKeyDown={e => {
+                            if (e.key === "Enter") handleSubmitAllocations(e);
+                          }}
+                          className={styles.choiceQtyField}
+                        />
+                        <span className={styles.choiceQtyUnit}>{labels.quantityUnit}</span>
+                      </div>
+                    )}
                   </div>
                 </div>;
               })}
-              {!matchingPackages.length && <p className={styles.empty}>No eligible packages match.</p>}
+              {!matchingPackages.length && <p className={styles.empty}>{labels.noEligiblePackages}</p>}
             </div>
-            <MoreRows count={matchingPackages.length} limit={packageLimit} noun="packages" increase={() => setPackageLimit(value => value + PAGE_SIZE)} />
+            <MoreRows count={matchingPackages.length} limit={packageLimit} noun={labels.packagePlural}
+              summaryTemplate={labels.rangeSummaryTemplate} buttonTemplate={labels.showMoreTemplate}
+              increase={() => setPackageLimit(value => value + PAGE_SIZE)} />
 
             <div className={styles.packageBottomBar}>
-              <button
+              <OpsPressable
                 type="button"
                 className={styles.primary}
                 disabled={!validMultiAllocation}
                 onClick={handleSubmitAllocations}
                 data-testid="allocation-place-next"
               >
-                Place &amp; next <ArrowForwardOutlined aria-hidden="true" />
-              </button>
+                {labels.placeAndNext} <ArrowForwardOutlined aria-hidden="true" />
+              </OpsPressable>
               <div className={styles.remainderBox} data-testid="allocation-remainder">
                 {remainder === 0 ? (
                   <span className={styles.remainderSuccess}>
-                    <CheckCircleOutline aria-hidden="true" /> All {totalToPlace} units allocated across selected packages
+                    <CheckCircleOutline aria-hidden="true" />{interpolate(labels.allUnitsAllocatedTemplate, { count: totalToPlace, unit: unitNoun(totalToPlace) })}
                   </span>
                 ) : remainder > 0 ? (
                   <span className={styles.remainderPending}>
-                    <strong>{remainder}</strong> {remainder === 1 ? "unit" : "units"} remaining to place ({totalAllocated} of {totalToPlace} allocated)
+                    <strong>{remainder}</strong> {interpolate(labels.unitsRemainingTemplate, {
+                      unit: unitNoun(remainder), allocated: totalAllocated, total: totalToPlace,
+                    })}
                   </span>
                 ) : (
                   <span className={styles.remainderError}>
-                    Overallocated by {-remainder} {remainder === -1 ? "unit" : "units"}. Total cannot exceed {totalToPlace} units.
+                    {interpolate(labels.overallocatedTemplate, { count: -remainder, unit: unitNoun(-remainder), total: totalToPlace })}
                   </span>
                 )}
               </div>
             </div>
           </>}
-          {error && <p className={styles.error} role="alert">{error}</p>}
-        </section> : <section className={styles.panel} data-testid="allocation-shipments" aria-label="Draft shipments">
-          <div className={styles.sectionHead}><div><h3>Shipments by pickup location</h3>
-            <p>Review the packed draft. Unplaced units are excluded from quotes.</p></div></div>
-          <SearchField id="allocation-shipment-search" label="Find a shipment or pickup location" value={shipmentSearch}
+          {error && <p className={styles.error} role="alert">{labels.placementErrorMessages[error]}</p>}
+        </section> : <section className={styles.panel} data-testid="allocation-shipments" aria-label={labels.draftShipmentsAriaLabel}>
+          <div className={styles.sectionHead}><div><h3>{labels.shipmentsTitle}</h3>
+            <p>{labels.shipmentsDescription}</p></div></div>
+          <SearchField id="allocation-shipment-search" label={labels.shipmentSearch} value={shipmentSearch}
             onChange={value => { setShipmentSearch(value); setShipmentLimit(PAGE_SIZE); }} />
           <div className={styles.results}>
             {filteredShipments.slice(0, shipmentLimit).map(shipment => {
               const id = shipment.location.pickupLocationId;
               return <div key={id} className={styles.shipment} data-testid={`allocation-shipment-${id}`}>
-                <button type="button" className={styles.choice} aria-expanded={detailsId === id}
+                <OpsPressable type="button" className={styles.choice} aria-expanded={detailsId === id}
                   onClick={() => setDetailsId(detailsId === id ? undefined : id)}>
                   <PlaceOutlined aria-hidden="true" />
                   <span><strong>{pickupName(shipment.location)}</strong>
-                    <small>{shipment.products.length} lines · {shipment.totalQuantity} units · {shipment.boxes.length} packages · {shipment.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 })} kg</small></span>
-                  <Badge>{detailsId === id ? "Hide details" : "Details"}</Badge>
-                </button>
+                    <small>{interpolate(labels.shipmentSummaryTemplate, {
+                      lines: shipment.products.length,
+                      units: shipment.totalQuantity,
+                      packages: shipment.boxes.length,
+                      weight: shipment.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 }),
+                      weightUnit: labels.weightUnit,
+                      unit: unitNoun(shipment.totalQuantity),
+                      package: packageNoun(shipment.boxes.length),
+                    })}</small></span>
+                  <Badge>{detailsId === id ? labels.hideDetails : labels.details}</Badge>
+                </OpsPressable>
                 {detailsId === id && <div className={styles.detail}>
-                  <ShipmentPickupLocationDetails location={shipment.location} testId={`allocation-origin-${id}`} />
+                  <FulfillmentCenterDetailsCard location={shipment.location} labels={fulfillmentCenterLabels} testId={`allocation-origin-${id}`} />
                   <ul>{shipment.boxes.map(box => <li key={box.id}><strong>{box.option.packageInfo.packageName}</strong>
-                    <span>{box.quantity} units · {box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 })} kg{!box.fitVerified && " · Fit needs confirmation"}</span>
+                    <span>{interpolate(labels.shipmentBoxSummaryTemplate, {
+                      count: box.quantity,
+                      unit: unitNoun(box.quantity),
+                      weight: box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 }),
+                      weightUnit: labels.weightUnit,
+                      fitSuffix: box.fitVerified ? "" : ` · ${labels.fitNeedsConfirmation}`,
+                    })}</span>
                     <ul>{Object.entries(box.items).map(([lineId, units]) => {
                       const itemLine = model.lines.find(line => line.id === lineId);
                       const itemTitle = itemLine?.product.product.title ?? lineId;
                       const variantDesc = itemLine?.product.variant
                         ? [itemLine.product.variant.sizeLabel, itemLine.product.variant.colorLabel].filter(Boolean).join(" · ")
                         : "";
-                      return <li key={lineId}>
-                        {variantDesc ? `${itemTitle} (${variantDesc})` : itemTitle} · {units}
-                      </li>;
+                      return <li key={lineId}>{interpolate(labels.productInBoxTemplate, {
+                        product: itemTitle,
+                        variantSuffix: variantDesc ? ` (${variantDesc})` : "",
+                        count: units,
+                      })}</li>;
                     })}</ul>
                   </li>)}</ul>
-                  <button type="button" className={styles.secondary} onClick={() => removeShipment(shipment)}>Remove shipment</button>
+                  <OpsPressable type="button" className={styles.secondary} onClick={() => removeShipment(shipment)}>{labels.removeShipment}</OpsPressable>
                 </div>}
               </div>;
             })}
-            {!filteredShipments.length && <p className={styles.empty}>{shipmentSearch ? "No shipments match your search." : "No packed shipments yet. Select a product to get started."}</p>}
+            {!filteredShipments.length && <p className={styles.empty}>{shipmentSearch ? labels.noShipmentMatches : labels.noShipmentsYet}</p>}
           </div>
-          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun="shipments" increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
+          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun={labels.shipmentPlural}
+            summaryTemplate={labels.rangeSummaryTemplate} buttonTemplate={labels.showMoreTemplate}
+            increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
         </section>}
       </div>}
 
-      {view === "rates" && <section ref={quoteRef} className={styles.rates} aria-label="Courier review">
+      {view === "rates" && <section ref={quoteRef} className={styles.rates} aria-label={labels.courierReviewAriaLabel}>
         <div className={styles.summary}>
           <LocalShippingOutlined aria-hidden="true" />
-          <div><strong tabIndex={-1} data-testid="allocation-rate-title">Review courier rates</strong>
-            <p aria-live="polite">{quoteCounts.quoted} of {shipments.length} shipments quoted{quotes.running ? " · Getting rates…" : quoteCounts.failed ? ` · ${quoteCounts.failed} need a retry` : ""}</p></div>
-          <span><Badge tone="green">Lowest valid rate selected</Badge></span>
-          {quoteCounts.failed > 0 && <button type="button" className={styles.secondary}
-            disabled={quotes.running} onClick={() => void quotes.run(true)}>Retry failed quotes</button>}
+          <div><strong tabIndex={-1} data-testid="allocation-rate-title">{labels.reviewCourierRates}</strong>
+            <p aria-live="polite">{interpolate(labels.quotedShipmentsTemplate, {
+              quoted: quoteCounts.quoted,
+              total: shipments.length,
+              suffix: quotes.running ? ` · ${labels.gettingRatesSuffix}` : quoteCounts.failed
+                ? ` · ${interpolate(labels.retryRequiredTemplate, { count: quoteCounts.failed })}`
+                : "",
+            })}</p></div>
+          <span><Badge tone="green">{labels.lowestRateSelected}</Badge></span>
+          <OpsPressable type="button" className={styles.secondary} onClick={() => {
+            setView("draft"); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
+          }}>{labels.backToAllocation}</OpsPressable>
+          {quoteCounts.failed > 0 && <OpsPressable type="button" className={styles.secondary}
+            disabled={quotes.running} onClick={() => void quotes.run(true)}>{labels.retryFailedQuotes}</OpsPressable>}
         </div>
-        {activeQuote?.status === "quoted" && activeQuoteRequest ? <AvailableCouriersCard
-          card title={pickupName(activeQuoteRequest.request.pickupLocation)}
-          subtitle={`${activeQuoteRequest.request.shipmentId} · ${activeQuoteRequest.request.packages.length} packages · ${activeQuoteRequest.request.totalWeightKgs} kg`}
-          couriers={activeQuote.rates} selectedCourier={comparedCourier ?? activeQuote.selected}
-          onSelectCourier={setComparedCourier} currency={currency} initialVisibleCount={0}
-          showDeliveryEstimate={false} showMetadata={false} dataTestId="allocation-courier-comparison"
-          footer={<div className={styles.actions}>
-            <button type="button" className={styles.secondary} onClick={() => setCompareId(undefined)}>Cancel</button>
-            <button type="button" className={styles.primary} onClick={() => {
-              const chosen = comparedCourier ?? activeQuote.selected;
-              if (chosen !== activeQuote.selected) quotes.select(activeQuoteRequest, chosen);
-              setCompareId(undefined);
-            }}>Use selected courier</button>
-          </div>}
-        /> : <div className={styles.panel}>
-          <div className={styles.sectionHead}><h3>Courier selections</h3>
-            <button type="button" className={styles.secondary} aria-pressed={quoteOnly}
-              onClick={() => { setQuoteOnly(!quoteOnly); setShipmentLimit(PAGE_SIZE); }}>Needs a rate</button></div>
-          <SearchField id="allocation-shipment-search" label="Search shipments for rates" value={shipmentSearch}
-            onChange={value => { setShipmentSearch(value); setShipmentLimit(PAGE_SIZE); }} />
-          <div className={styles.results}>
-            {filteredShipments.slice(0, shipmentLimit).map(shipment => {
-              const id = shipment.location.pickupLocationId;
-              const quote = quotes.matchingQuote(requestByLocation.get(id)!);
-              return <div key={id} className={styles.rateRow} data-testid={`allocation-quote-${id}`}>
-                <div><strong>{pickupName(shipment.location)}</strong><small>{shipment.boxes.length} packages · {shipment.totalWeightKgs} kg</small></div>
-                {quote?.status === "quoted" ? <>
-                  <div><strong>{quote.selected.courierName}</strong><small>{quote.selected.estimatedDeliveryDays}</small></div>
-                  <strong>{money(quote.selected.rate, currency)}</strong>
-                  <button type="button" className={styles.secondary} onClick={() => openCompare(id, quote.selected)}>Compare services</button>
-                </> : <Badge tone={quote?.status === "failed" ? "amber" : undefined}>
-                  {quote?.status === "failed" ? quote.message : quote?.status === "loading" ? "Getting rates…" : "Needs a rate"}
-                </Badge>}
-              </div>;
-            })}
-            {!filteredShipments.length && <p className={styles.empty}>No shipments match this filter.</p>}
-          </div>
-          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun="shipments" increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
-        </div>}
-        <div className={styles.summary}><div><strong>{money(quoteCounts.cost, currency)} selected shipping total</strong>
-          <p>Across {quoteCounts.quoted} quoted shipments.</p></div></div>
+        <FulfillmentShipmentCard
+          shipments={fulfillmentShipments}
+          currency={currency}
+          labels={fulfillmentShipmentLabels}
+          selectedCouriers={selectedCouriers}
+          onSelectCourier={(courier, shipmentIndex) => {
+            const target = fulfillmentShipments[shipmentIndex];
+            if (target?.pickupLocation) {
+              const req = requestByLocation.get(target.pickupLocation.pickupLocationId);
+              if (req) {
+                quotes.select(req, courier);
+                onSelectCourier?.(courier, req.request);
+              }
+            }
+          }}
+          defaultExpanded={true}
+          loading={quotes.running}
+        />
       </section>}
 
       <div className={styles.bottom}>
         <div data-testid="allocation-status" role="status">
-          <strong>{draft.boxes.length} packages across {shipments.length} shipments</strong>
-          <p>{message || (openLines.length ? `${openLines.length} lines still need review.` : "All order lines are placed.")}</p>
+          <strong>{interpolate(labels.packageShipmentSummaryTemplate, {
+            packages: draft.boxes.length,
+            shipments: shipments.length,
+            package: packageNoun(draft.boxes.length),
+            shipment: shipments.length === 1 ? labels.shipmentSingular : labels.shipmentPlural,
+          })}</strong>
+          <p>{message || (openLines.length
+            ? interpolate(labels.linesNeedReviewTemplate, { count: openLines.length })
+            : labels.allLinesPlaced)}</p>
         </div>
-        {undo && <button type="button" className={styles.secondary} onClick={undoPlacement}>Undo</button>}
-        {canQuote && <button type="button" className={styles.primary} disabled={!shipments.length || quotes.running}
-          onClick={startQuotes}><LocalShippingOutlined aria-hidden="true" />Get courier rates for all</button>}
+        {undo && <OpsPressable type="button" className={styles.secondary} onClick={undoPlacement}>{labels.undoAll}</OpsPressable>}
+        {view === "edit" && <OpsPressable type="button" className={styles.primary}
+          onClick={() => {
+            setView("draft"); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
+          }} data-testid="allocation-view-shipments"><Inventory2Outlined aria-hidden="true" />{labels.viewShipments}</OpsPressable>}
+        {view === "draft" && canQuote && <OpsPressable type="button" className={styles.primary} disabled={!shipments.length || quotes.running}
+          onClick={startQuotes}><LocalShippingOutlined aria-hidden="true" />{labels.getCourierRatesForAll}</OpsPressable>}
       </div>
     </section>
   );

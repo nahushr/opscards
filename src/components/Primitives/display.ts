@@ -1,6 +1,6 @@
 export type { TypographyProps } from "@mui/material/Typography";
-export { default as AppChip } from "@mui/material/Chip";
-export type { ChipProps } from "@mui/material/Chip";
+export { AppChip } from "@simplishelf/polyform/mui";
+export type { ChipProps } from "@simplishelf/polyform/mui";
 export { default as AppBadge } from "@mui/material/Badge";
 export type { BadgeProps } from "@mui/material/Badge";
 export { default as AppAvatar } from "@mui/material/Avatar";
@@ -13,4 +13,4 @@ export { default as AppTableBody } from "@mui/material/TableBody";
 export { default as AppTableRow } from "@mui/material/TableRow";
 export { default as AppTableCell } from "@mui/material/TableCell";
 export { default as AppTableContainer } from "@mui/material/TableContainer";
-export { default as AppTablePagination } from "@mui/material/TablePagination";
+export { AppTablePagination } from "@simplishelf/polyform/mui";

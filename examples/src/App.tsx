@@ -4,9 +4,10 @@ import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
+import { OpsPressable, TextFieldInput } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "Customer", "User", "Metrics", "Charts", "Dialog", "toast", "Primitives"]);
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "Customer", "User", "Metrics", "Charts", "Integrations", "Dialog", "Chat", "Grid", "Tables", "toast", "Primitives"]);
 
 export default function App(): JSX.Element {
   const [selectedFeatureId, setSelectedFeatureId] = useState<string>(() => {
@@ -117,22 +118,23 @@ export default function App(): JSX.Element {
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input
+            <TextFieldInput
               type="text"
-              className="search-input"
+              className="search-input-field"
               placeholder="Search 65+ operational cards by name, tag, or props..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              inputProps={{ className: "search-input", "aria-label": "Search operational cards" }}
             />
             {searchQuery && (
-              <button
+              <OpsPressable
                 type="button"
                 className="search-clear-btn"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
               >
                 ✕
-              </button>
+              </OpsPressable>
             )}
           </div>
         </div>
@@ -166,7 +168,7 @@ export default function App(): JSX.Element {
         {/* Sidebar */}
         <aside className="app-sidebar">
           <nav className="sidebar-introduction-nav" aria-label="Getting started">
-            <button
+            <OpsPressable
               type="button"
               className={`feature-nav-item introduction-nav-item ${isIntroductionSelected ? "active" : ""}`}
               aria-current={isIntroductionSelected ? "page" : undefined}
@@ -186,7 +188,7 @@ export default function App(): JSX.Element {
                   </svg>
                 </span>
               )}
-            </button>
+            </OpsPressable>
           </nav>
           <div className="sidebar-header">
             <span className="sidebar-title">Feature Modules</span>
@@ -196,7 +198,7 @@ export default function App(): JSX.Element {
               const isActive = selectedFeatureId === group.id && !searchQuery;
               const isReviewed = REVIEWED_FEATURE_IDS.has(group.id);
               return (
-                <button
+                <OpsPressable
                   key={group.id}
                   type="button"
                   className={`feature-nav-item ${isActive ? "active" : ""}`}
@@ -232,7 +234,7 @@ export default function App(): JSX.Element {
                       </svg>
                     </span>
                   )}
-                </button>
+                </OpsPressable>
               );
             })}
           </nav>
@@ -287,13 +289,13 @@ export default function App(): JSX.Element {
                 <div className="no-search-results">
                   <h3>No matching cards found</h3>
                   <p>Try searching for words like &quot;product&quot;, &quot;shipping&quot;, &quot;order&quot;, or &quot;dialog&quot;.</p>
-                  <button
+                  <OpsPressable
                     type="button"
                     className="clear-search-action-btn"
                     onClick={() => setSearchQuery("")}
                   >
                     Reset Search
-                  </button>
+                  </OpsPressable>
                 </div>
               ) : (
                 <div className="cards-grid-list">

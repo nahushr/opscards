@@ -58,6 +58,8 @@
   ],
   "scripts": {
     "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json",
+    "check:polyform-controls": "node scripts/check-polyform-controls.mjs",
+    "audit:prop-driven-content": "node scripts/audit-prop-driven-content.mjs",
     "prepack": "npm run build",
     "dev:example": "npm run build && npm run dev --workspace opscards-example",
     "build:example": "npm run build && npm run build --workspace opscards-example",
@@ -71,7 +73,9 @@
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
+    "@mui/system": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
+    "@mui/x-data-grid": "^8.17.0",
     "@simplishelf/polyform": "^0.1.9",
     "react": ">=18",
     "react-dom": ">=18",
@@ -81,21 +85,26 @@
     "@types/dompurify": "^3.0.5",
     "dompurify": "^3.4.17",
     "libphonenumber-js": "^1.13.11",
-    "react-hook-form": "^7.91.0"
+    "react-hook-form": "^7.91.0",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
+    "@mui/system": "^5.15.0",
     "@mui/x-charts": "^8.29.3",
+    "@mui/x-data-grid": "^8.29.6",
     "@simplishelf/polyform": "file:../polyform",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.7.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sass": "^1.107.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.8.3",
     "vite": "^6.4.3"
   }

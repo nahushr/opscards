@@ -9,15 +9,15 @@ export interface SuperDataGridLoadingOverlayProps {
 
 export function SuperDataGridLoadingOverlay({
   className,
-  label = "Fetching details",
-  description = "Loading this page of records",
+  label,
+  description,
 }: Readonly<SuperDataGridLoadingOverlayProps>) {
   return (
     <div
       className={`${className ?? ""} ${styles.loadingOverlay}`.trim()}
       role="status"
       aria-live="polite"
-      aria-label={label}
+      aria-label={label || undefined}
     >
       <div className={styles.loaderCard}>
         <div className={styles.loaderMark} aria-hidden="true">
@@ -26,8 +26,8 @@ export function SuperDataGridLoadingOverlay({
           <span className={styles.loaderCore} />
           <span className={styles.orbitDot} />
         </div>
-        <div className={styles.message}>{label}</div>
-        <div className={styles.description}>{description}</div>
+        {label && <div className={styles.message}>{label}</div>}
+        {description && <div className={styles.description}>{description}</div>}
         <div className={styles.progressTrack} aria-hidden="true">
           <span className={styles.progressBar} />
         </div>

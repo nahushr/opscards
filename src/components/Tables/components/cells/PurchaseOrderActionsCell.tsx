@@ -1,0 +1,361 @@
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
+import CancelIcon from "@mui/icons-material/Cancel";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import {
+  AppBox,
+  AppTooltip,
+  GridChip,
+  OpsText,
+} from "../../internal";
+import { GridActionsCell, type GridActionDefinition } from "../GridActionsCell";
+import EmailCell from "./EmailCell";
+import { ShareActionsCell } from "./ShareActionsCell";
+import type { SuperDataGridLabels } from "../../types";
+import styles from "../../styles/resource-cells.module.css";
+
+export interface PurchaseOrderActionsDecisionUser {
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+}
+
+export interface PurchaseOrderActionsRowData {
+  purchaseOrderId?: number;
+  isDeleted?: boolean | null;
+  deleted?: boolean | null;
+  purchaseOrderStatus?: string | null;
+  approvedByUser?: PurchaseOrderActionsDecisionUser | null;
+  approvedDate?: string | Date | null;
+  rejectedByUser?: PurchaseOrderActionsDecisionUser | null;
+  rejectedDate?: string | Date | null;
+  vendorNumber?: string | null;
+  currency?: string | null;
+  orderSummary?: {
+    grandTotal?: number;
+    pendingAmount?: number;
+    currency?: string;
+  } | null;
+  lead?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  } | null;
+  purchaseOrder?: {
+    purchaseOrderId?: number;
+    deleted?: boolean | null;
+    approvedDate?: string | Date | null;
+    rejectedDate?: string | Date | null;
+    vendorNumber?: string | null;
+  } | null;
+}
+
+export interface PurchaseOrderApproveEvent {
+  purchaseOrderId: number;
+  vendorNumber?: string;
+  grandTotal: number;
+  pendingAmount: number;
+  currency?: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+}
+
+export interface PurchaseOrderActionsCellProps {
+  rowData: PurchaseOrderActionsRowData;
+  canView?: boolean;
+  canUpdate?: boolean;
+  canToggle?: boolean;
+  viewHref?: string | ((id: number) => string);
+  editHref?: string | ((id: number) => string);
+  onView?: (purchaseOrderId: number) => void;
+  onEdit?: (purchaseOrderId: number) => void;
+  onTogglePurchaseOrder?: (purchaseOrderId: number) => void;
+  onApprovePurchaseOrder?: (data: PurchaseOrderApproveEvent) => void;
+  onRejectPurchaseOrder?: (purchaseOrderId: number) => void;
+  onCreateLink?: (
+    resource: string,
+    resourceId?: number,
+  ) => Promise<string | { url: string }>;
+  onEmailLink?: (
+    resource: string,
+    resourceId: number | undefined,
+    recipientEmail: string,
+  ) => Promise<unknown>;
+  shareLink?: string | null;
+  formatDate?: (date: string | Date) => string;
+  approvedStatuses?: Set<string> | string[];
+  labels: SuperDataGridLabels["cells"];
+}
+
+const DEFAULT_APPROVED_STATUSES = new Set([
+  "APPROVED",
+  "IN_TRANSIT",
+  "DELIVERED",
+  "PARTIALLY_DELIVERED",
+  "RECEIVED",
+  "COMPLETED",
+]);
+
+function defaultFormatDate(date: string | Date): string {
+  try {
+    const d = typeof date === "string" ? new Date(date) : date;
+    return d.toLocaleString(undefined, {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return String(date);
+  }
+}
+
+/**
+ * Action and decision-badge cell for Purchase Orders, combining status badges,
+ * approval/rejection triggers, standard CRUD actions, and link sharing.
+ */
+export function PurchaseOrderActionsCell({
+  rowData,
+  canView = true,
+  canUpdate = true,
+  canToggle = true,
+  viewHref,
+  editHref,
+  onView,
+  onEdit,
+  onTogglePurchaseOrder,
+  onApprovePurchaseOrder,
+  onRejectPurchaseOrder,
+  onCreateLink,
+  onEmailLink,
+  shareLink,
+  formatDate = defaultFormatDate,
+  approvedStatuses = DEFAULT_APPROVED_STATUSES,
+  labels,
+}: Readonly<PurchaseOrderActionsCellProps>): JSX.Element {
+  const purchaseOrderId =
+    rowData.purchaseOrderId ?? rowData.purchaseOrder?.purchaseOrderId;
+  const isDeleted =
+    rowData.isDeleted ??
+    rowData.deleted ??
+    rowData.purchaseOrder?.deleted ??
+    false;
+  const purchaseOrderStatus = rowData.purchaseOrderStatus;
+  const approvedByUser = rowData.approvedByUser;
+  const rejectedByUser = rowData.rejectedByUser;
+
+  const isApproved =
+    (approvedStatuses instanceof Set
+      ? approvedStatuses.has(purchaseOrderStatus ?? "")
+      : Array.isArray(approvedStatuses) && approvedStatuses.includes(purchaseOrderStatus ?? "")) ||
+    approvedByUser != null;
+
+  const isRejected =
+    purchaseOrderStatus === "REJECTED" || rejectedByUser != null;
+  const canEdit = !isApproved && !isRejected;
+
+  if (purchaseOrderId == null) {
+    return (
+      <AppBox className={styles.cellCenter}>
+        <span>{labels.emptyValue}</span>
+      </AppBox>
+    );
+  }
+
+  const renderDecisionBadge = (): JSX.Element | null => {
+    if (isApproved) {
+      const approvedBy = rowData.approvedByUser;
+      const approvedDate =
+        rowData.approvedDate ?? rowData.purchaseOrder?.approvedDate;
+      const formattedDate = approvedDate ? formatDate(approvedDate) : labels.emptyValue;
+      const tooltipContent = (
+        <AppBox className={styles.poTooltipContent}>
+          {approvedBy?.firstName && (
+            <OpsText kind="body" component="span">{approvedBy.firstName}</OpsText>
+          )}
+          {approvedBy?.lastName && (
+            <OpsText kind="body" component="span">{approvedBy.lastName}</OpsText>
+          )}
+          {approvedBy?.email && <EmailCell value={approvedBy.email} wrap />}
+          <OpsText kind="body" component="span">{formattedDate}</OpsText>
+        </AppBox>
+      );
+
+      return (
+        <AppBox className="tw:flex tw:items-center tw:gap-1">
+          <AppTooltip title={tooltipContent} arrow placement="top">
+            <GridChip
+              leadingIcon={<CheckCircleIcon fontSize="small" />}
+              label={labels.actions.approved}
+              tone="success"
+              size="small"
+              className={styles.poStatusChip}
+            />
+          </AppTooltip>
+        </AppBox>
+      );
+    }
+
+    if (isRejected) {
+      const rejectedBy = rowData.rejectedByUser;
+      const rejectedDate =
+        rowData.rejectedDate ?? rowData.purchaseOrder?.rejectedDate;
+      const formattedDate = rejectedDate ? formatDate(rejectedDate) : labels.emptyValue;
+      const tooltipContent = (
+        <AppBox className={styles.poTooltipContent}>
+          {rejectedBy?.firstName && (
+            <OpsText kind="body" component="span">{rejectedBy.firstName}</OpsText>
+          )}
+          {rejectedBy?.lastName && (
+            <OpsText kind="body" component="span">{rejectedBy.lastName}</OpsText>
+          )}
+          {rejectedBy?.email && <EmailCell value={rejectedBy.email} wrap />}
+          <OpsText kind="body" component="span">{formattedDate}</OpsText>
+        </AppBox>
+      );
+
+      return (
+        <AppBox className="tw:flex tw:items-center tw:gap-1">
+          <AppTooltip title={tooltipContent} arrow placement="top">
+            <GridChip
+              leadingIcon={<CancelIcon fontSize="small" />}
+              label={labels.actions.rejected}
+              tone="error"
+              size="small"
+              className={styles.poStatusChip}
+            />
+          </AppTooltip>
+        </AppBox>
+      );
+    }
+
+    return null;
+  };
+
+  const actions: GridActionDefinition[] = [];
+
+  if (isDeleted) {
+    if (canToggle) {
+      actions.push({
+        key: "activate",
+        label: labels.actions.activate,
+        icon: <CheckCircleOutlineIcon fontSize="small" />,
+        color: "success",
+        dataTestId: `purchase-order-action-activate-${purchaseOrderId}`,
+        href: "#",
+        onClick: () => onTogglePurchaseOrder?.(purchaseOrderId),
+      });
+    }
+
+    return (
+      <AppBox className="tw:flex tw:flex-col tw:items-stretch tw:justify-center tw:gap-1.5 tw:w-full">
+        {renderDecisionBadge()}
+        <GridActionsCell actions={actions} emptyText={labels.emptyValue} />
+      </AppBox>
+    );
+  }
+
+  if (!isApproved && !isRejected) {
+    actions.push(
+      {
+        key: "approve",
+        label: labels.actions.approve,
+        icon: <CheckCircleOutlineIcon fontSize="small" />,
+        color: "success",
+        dataTestId: `purchase-order-approve-${purchaseOrderId}`,
+        onClick: onApprovePurchaseOrder
+          ? () => {
+              const grandTotal = rowData.orderSummary?.grandTotal ?? 0;
+              onApprovePurchaseOrder({
+                purchaseOrderId,
+                vendorNumber:
+                  rowData.vendorNumber ??
+                  rowData.purchaseOrder?.vendorNumber ??
+                  "",
+                grandTotal,
+                pendingAmount:
+                  rowData.orderSummary?.pendingAmount ?? grandTotal,
+                currency:
+                  rowData.orderSummary?.currency ?? rowData.currency ?? undefined,
+                customerName: [rowData.lead?.firstName, rowData.lead?.lastName]
+                  .filter(Boolean)
+                  .join(" "),
+                customerEmail: rowData.lead?.email ?? undefined,
+                customerPhone: rowData.lead?.phone ?? undefined,
+              });
+            }
+          : undefined,
+      },
+      {
+        key: "reject",
+        label: labels.actions.reject,
+        icon: <CancelIcon fontSize="small" />,
+        color: "error",
+        dataTestId: `purchase-order-reject-${purchaseOrderId}`,
+        onClick: onRejectPurchaseOrder
+          ? () => onRejectPurchaseOrder(purchaseOrderId)
+          : undefined,
+      },
+    );
+  }
+
+  if (canView) {
+    const href = typeof viewHref === "function" ? viewHref(purchaseOrderId) : viewHref;
+    actions.push({
+      key: "view",
+      label: labels.actions.view,
+      icon: <VisibilityOutlinedIcon fontSize="small" />,
+      dataTestId: `purchase-order-action-view-${purchaseOrderId}`,
+      href,
+      onClick: onView ? () => onView(purchaseOrderId) : undefined,
+    });
+  }
+
+  if (canUpdate && canEdit) {
+    const href = typeof editHref === "function" ? editHref(purchaseOrderId) : editHref;
+    actions.push({
+      key: "edit",
+      label: labels.actions.edit,
+      icon: <EditOutlinedIcon fontSize="small" />,
+      dataTestId: `purchase-order-action-edit-${purchaseOrderId}`,
+      href,
+      onClick: onEdit ? () => onEdit(purchaseOrderId) : undefined,
+    });
+  }
+
+  if (canToggle) {
+    actions.push({
+      key: "deactivate",
+      label: labels.actions.deactivate,
+      icon: <BlockOutlinedIcon fontSize="small" />,
+      color: "error",
+      dataTestId: `purchase-order-action-deactivate-${purchaseOrderId}`,
+      href: "#",
+      onClick: () => onTogglePurchaseOrder?.(purchaseOrderId),
+    });
+  }
+
+  return (
+    <AppBox className="tw:flex tw:flex-col tw:items-stretch tw:justify-center tw:gap-1.5 tw:w-full">
+      {renderDecisionBadge()}
+      <ShareActionsCell
+        actions={actions}
+        resource="purchase-order"
+        resourceLabel={labels.shareActions.purchaseOrderResource}
+        resourceId={purchaseOrderId}
+        layout="grid"
+        onCreateLink={onCreateLink}
+        onEmailLink={onEmailLink}
+        shareLink={shareLink}
+        labels={labels.shareActions}
+      />
+    </AppBox>
+  );
+}
+
+export default PurchaseOrderActionsCell;

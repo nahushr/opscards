@@ -10,27 +10,121 @@ import {
   GridNoRowsOverlay,
   SuperDataGridLoadingOverlay,
   TableAsJson,
-  SheetIngestIdCard,
+  GridIdentifierListCell,
+  GridIdentifierListCard,
+  type GridIdentifierListCellProps,
+  type GridCompanyDetailsCellProps,
+  type GridResourceChipsCellProps,
+  type GridNoRowsOverlayProps,
+  type SuperDataGridLoadingOverlayProps,
+  type GridAssignedCreatedByCellProps,
 } from "@simplishelf/opscards";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import LinkOutlinedIcon from "@mui/icons-material/LinkOutlined";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import TaskAltOutlinedIcon from "@mui/icons-material/TaskAltOutlined";
 import { OpsText } from "@simplishelf/opscards";
-import { sampleGridAddresses, sampleGridAssignedCreated, sampleGridAudit, sampleGridCompany, sampleGridIngestIds, sampleGridPurchaseOrder, sampleGridResources, sampleGridShippingAddress, sampleGridUser, sampleJsonData } from "./data";
+import { sampleGridAddresses, sampleGridAssignedCreated, sampleGridAudit, sampleGridChipAddressLabels, sampleGridCompany, sampleGridIds, sampleGridIdentifierListContext, sampleGridIdentifierListLabels, sampleGridPurchaseOrder, sampleGridResources, sampleGridShippingAddress, sampleGridUser, sampleJsonData, sampleTableAsJsonLabels, sampleTableAsJsonTitle } from "./data";
+
+const gridIdentifierListProps: GridIdentifierListCellProps = {
+  label: "PO row IDs",
+  title: "Imported row identifiers",
+  subtitle: "Identifiers linked to this purchase order row",
+  values: sampleGridIds,
+  labels: sampleGridIdentifierListLabels,
+};
+
+const gridCompanyDetailsProps: GridCompanyDetailsCellProps = {
+  data: sampleGridCompany,
+  labels: { employeeLabel: "employees", revenueLabel: "Annual revenue" },
+  currency: "USD",
+  locale: "en-US",
+  emptyText: "—",
+};
+
+const gridCompanyDetailsSurface = {
+  width: "min(100%, 480px)",
+  padding: 18,
+  border: "1px solid #e2ebe4",
+  borderRadius: 16,
+  background: "#fff",
+  boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+};
+
+const gridResourceChipsProps: GridResourceChipsCellProps = {
+  resources: sampleGridResources,
+  chipsPerRow: 3,
+};
+
+const gridResourceChipsSurface = {
+  width: "min(100%, 820px)",
+  padding: 18,
+  border: "1px solid #e2ebe4",
+  borderRadius: 16,
+  background: "#fff",
+  boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+};
+
+const gridNoRowsProps: GridNoRowsOverlayProps = {
+  hasFilters: true,
+  title: "No purchase orders match your filters",
+  description: "Try adjusting your status or date range criteria.",
+  labels: { eyebrow: "PURCHASE ORDER STATUS" },
+};
+
+const gridNoRowsSurface = {
+  height: 260,
+  width: "fit-content",
+  maxWidth: "100%",
+  position: "relative" as const,
+};
+
+const gridLoadingProps: SuperDataGridLoadingOverlayProps = {
+  label: "Fetching 1,420 product records...",
+  description: "Loading this page of records",
+};
+
+const gridLoadingSurface = {
+  height: 200,
+  width: "fit-content",
+  maxWidth: "100%",
+  position: "relative" as const,
+};
+
+const gridAssignedCreatedProps: GridAssignedCreatedByCellProps = {
+  data: sampleGridAssignedCreated,
+  labels: {
+    assignedTitle: "Assigned to",
+    createdTitle: "Created by",
+    emptyName: "Not assigned",
+    emptyEmail: "No email provided",
+  },
+};
+
+const gridAssignedCreatedSurface = {
+  width: "min(100%, 720px)",
+  padding: 18,
+  border: "1px solid #e2ebe4",
+  borderRadius: 16,
+  background: "#fff",
+  boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+};
 
 const gridChipExamples = [
   { title: "Standard chip", chip: <GridChip label="Ready to ship" color="#17815a" /> },
-  { title: "Counter chip", chip: <GridChip kind="count" value={128} countLabel="Products" color="#2563eb" /> },
+  { title: "Counter chip", chip: <GridChip kind="count" value={128} countLabel="Products" color="#2563eb" leadingIcon={<Inventory2OutlinedIcon />} /> },
   { title: "Dual chip", chip: <GridChip kind="dual" segments={[{ label: "On hand", value: 128, color: "#7c3aed" }, { label: "Reserved", value: 16, color: "#d97706" }]} /> },
   { title: "Outlined chip", chip: <GridChip label="Needs review" color="#be123c" variant="outlined" /> },
   { title: "Inventory icon", chip: <GridChip label="In stock" color="#0f766e" leadingIcon={<Inventory2OutlinedIcon />} /> },
   { title: "Courier icon", chip: <GridChip label="Priority freight" color="#075985" variant="solid" leadingIcon={<LocalShippingOutlinedIcon />} /> },
-  { title: "Distribution centers", chip: <GridChip kind="addresses" value={sampleGridAddresses} /> },
+  { title: "Distribution centers", chip: <GridChip kind="addresses" value={sampleGridAddresses} addressLabels={sampleGridChipAddressLabels} /> },
 ];
 
 const gridDataExamples = [
@@ -44,17 +138,34 @@ const gridDataExamples = [
 const gridActionExamples = [
   { key: "view", label: "View details", icon: <VisibilityOutlinedIcon fontSize="small" />, onClick: () => console.log("View details") },
   { key: "edit", label: "Edit order", icon: <EditOutlinedIcon fontSize="small" />, onClick: () => console.log("Edit order") },
-  { key: "duplicate", label: "Duplicate", icon: <ContentCopyOutlinedIcon fontSize="small" />, onClick: () => console.log("Duplicate order") },
+  { key: "share", label: "Share", icon: <ShareOutlinedIcon fontSize="small" />, textColor: "#2563eb", onClick: () => console.log("Share order") },
   { key: "delete", label: "Delete", icon: <DeleteOutlineOutlinedIcon fontSize="small" />, color: "error" as const, onClick: () => console.log("Delete order") },
 ];
 
+const extendedGridActionExamples = [
+  { key: "view", label: "View details", icon: <VisibilityOutlinedIcon fontSize="small" />, textColor: "#21613d", onClick: () => console.log("View details") },
+  { key: "edit", label: "Edit order", icon: <EditOutlinedIcon fontSize="small" />, textColor: "#43564a", onClick: () => console.log("Edit order") },
+  { key: "share", label: "Share", icon: <ShareOutlinedIcon fontSize="small" />, textColor: "#2563eb", onClick: () => console.log("Share order") },
+  { key: "link", label: "Copy link", icon: <LinkOutlinedIcon fontSize="small" />, textColor: "#7c3aed", onClick: () => console.log("Copy order link") },
+  { key: "assign", label: "Assign", icon: <PersonAddAlt1OutlinedIcon fontSize="small" />, textColor: "#0f766e", onClick: () => console.log("Assign order") },
+  { key: "archive", label: "Archive", icon: <ArchiveOutlinedIcon fontSize="small" />, textColor: "#a16207", onClick: () => console.log("Archive order") },
+];
+
 const gridActionsExampleCardStyle = {
-  width: "min(100%, 380px)",
+  width: "100%",
   padding: 18,
   border: "1px solid #e2ebe4",
   borderRadius: 16,
   background: "#fff",
   boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+};
+
+const gridActionsExamplesStyle = {
+  width: "min(100%, 820px)",
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+  alignItems: "start",
+  gap: 14,
 };
 
 const gridMetricExamples = [
@@ -78,7 +189,12 @@ export const gridComponents: ComponentDoc[] = [
       { name: "color", type: "string", required: false, description: "Any CSS color, including hex, rgb, hsl, or named colors." },
       { name: "segments", type: "GridChipSegment[]", required: false, description: "Label, value, icon, and optional color for each half of a dual chip." },
       { name: "countLabel", type: "string", required: false, description: "Counter chip label, displayed beside the numeric counter." },
+      { name: "zeroLabel", type: "string", required: false, description: "Optional label for zero counts. Without it, the numeric zero is displayed." },
+      { name: "accountStatusLabels", type: "GridChipAccountStatusLabels", required: false, description: "Caller supplied account-state labels and last-login prefix/title template for account-status mode." },
+      { name: "addressLabels", type: "GridChipAddressLabels", required: false, description: "Caller supplied address trigger and popover labels for addresses mode." },
       { name: "items", type: "GridChipItem[]", required: false, description: "Optional tag items for list chips; value can be used instead." },
+      { name: "moreItemsTitleTemplate", type: "string", required: false, description: "Optional overflow tooltip template. Supports {count}; omitted titles stay empty." },
+      { name: "emptyText", type: "string", required: false, description: "Optional caller supplied fallback for empty status, list, or address data." },
       { name: "variant", type: "'soft' | 'outlined' | 'solid'", required: false, default: "'soft'", description: "Chip surface treatment." },
       { name: "leadingIcon", type: "ReactNode", required: false, description: "Optional icon before the label." },
       { name: "onClick", type: "MouseEventHandler<HTMLButtonElement>", required: false, description: "Makes the chip interactive." },
@@ -91,17 +207,19 @@ import { OpsText } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 const exampleCardStyle = { display: "grid", alignContent: "start", gap: 12, minWidth: 0, padding: 16, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" };
+const addressLabels = ${JSON.stringify(sampleGridChipAddressLabels, null, 2)};
+const addresses = ${JSON.stringify(sampleGridAddresses, null, 2)};
 
 export default function GridChipExample() {
   return (
     <div style={{ width: "min(100%, 980px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 14, padding: 20, border: "1px solid #e2ebe4", borderRadius: 18, background: "#f8fbf8" }}>
       <div style={exampleCardStyle}><OpsText kind="body" component="span">Standard chip</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip label="Ready to ship" color="#17815a" /></div></div>
-      <div style={exampleCardStyle}><OpsText kind="body" component="span">Counter chip</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip kind="count" value={128} countLabel="Products" color="#2563eb" /></div></div>
+      <div style={exampleCardStyle}><OpsText kind="body" component="span">Counter chip</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip kind="count" value={128} countLabel="Products" color="#2563eb" leadingIcon={<Inventory2OutlinedIcon />} /></div></div>
       <div style={exampleCardStyle}><OpsText kind="body" component="span">Dual chip</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip kind="dual" segments={[{ label: "On hand", value: 128, color: "#7c3aed" }, { label: "Reserved", value: 16, color: "#d97706" }]} /></div></div>
       <div style={exampleCardStyle}><OpsText kind="body" component="span">Outlined chip</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip label="Needs review" color="#be123c" variant="outlined" /></div></div>
       <div style={exampleCardStyle}><OpsText kind="body" component="span">Inventory icon</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip label="In stock" color="#0f766e" leadingIcon={<Inventory2OutlinedIcon />} /></div></div>
       <div style={exampleCardStyle}><OpsText kind="body" component="span">Courier icon</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip label="Priority freight" color="#075985" variant="solid" leadingIcon={<LocalShippingOutlinedIcon />} /></div></div>
-      <div style={exampleCardStyle}><OpsText kind="body" component="span">Distribution centers</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip kind="addresses" value={${JSON.stringify(sampleGridAddresses, null, 2)}} /></div></div>
+      <div style={exampleCardStyle}><OpsText kind="body" component="span">Distribution centers</OpsText><div style={{ display: "flex", minHeight: 36, alignItems: "center" }}><GridChip kind="addresses" value={addresses} addressLabels={addressLabels} /></div></div>
     </div>
   );
 }`,
@@ -118,31 +236,52 @@ export default function GridChipExample() {
     description: "Table empty state overlay featuring illustration, guidance explanation, and action button.",
     tags: ["Empty State", "Table Overlay", "Zero State"],
     props: [
-      { name: "title", type: "string", required: false, default: "'No records found'", description: "Headline." },
-      { name: "description", type: "string", required: false, description: "Guidance message." },
+      { name: "hasFilters", type: "boolean", required: false, default: "false", description: "Chooses the filtered empty-state variation and filter illustration." },
+      { name: "selectedViewName", type: "string", required: false, description: "Optional selected view name; it is also used as the eyebrow." },
+      { name: "labels", type: "GridNoRowsOverlayLabels", required: false, description: "Optional eyebrow, empty/filtered copy, and view-name templates. Omitted strings are not generated." },
+      { name: "title / description", type: "string", required: false, description: "Direct text overrides for the current empty state." },
     ],
+    dataSchema: {
+      name: "GridNoRowsOverlayProps",
+      description: "All empty-state copy is supplied by the consuming grid. View templates accept {viewName}; omitted fields stay out of the layout.",
+      typescriptInterface: `export interface GridNoRowsOverlayLabels {
+  eyebrow?: string;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  filteredTitle?: string;
+  filteredDescription?: string;
+  viewTitleTemplate?: string; // supports {viewName}
+  viewDescriptionTemplate?: string; // supports {viewName}
+}
+
+export interface GridNoRowsOverlayProps {
+  hasFilters?: boolean;
+  selectedViewName?: string;
+  labels?: GridNoRowsOverlayLabels;
+  title?: string;
+  description?: string;
+}`,
+      fields: [
+        { name: "hasFilters", type: "boolean", required: false, description: "Selects the filter-related icon and filtered message set." },
+        { name: "selectedViewName", type: "string", required: false, description: "Current view name, shown as the eyebrow and substituted into view templates." },
+        { name: "labels.eyebrow", type: "string", required: false, description: "Eyebrow for the no-view empty state." },
+        { name: "labels.emptyTitle / emptyDescription", type: "string", required: false, description: "Text for the standard no-data state." },
+        { name: "labels.filteredTitle / filteredDescription", type: "string", required: false, description: "Text for the filtered no-results state." },
+        { name: "labels.viewTitleTemplate / viewDescriptionTemplate", type: "string", required: false, description: "Optional selected-view text templates with the {viewName} placeholder." },
+        { name: "title / description", type: "string", required: false, description: "Direct overrides for the title and description in this render." },
+      ],
+    },
     code: `import React from "react";
-import { GridNoRowsOverlay } from "@simplishelf/opscards";
+import { GridNoRowsOverlay, type GridNoRowsOverlayProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
+const props: GridNoRowsOverlayProps = ${JSON.stringify(gridNoRowsProps, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridNoRowsSurface, null, 2)};
+
 export default function GridNoRowsOverlayExample() {
-  return (
-    <div style={{ height: 260, width: "fit-content", maxWidth: "100%", position: "relative" }}>
-      <GridNoRowsOverlay
-        title="No purchase orders match your filters"
-        description="Try adjusting your status or date range criteria."
-      />
-    </div>
-  );
+  return <div style={surfaceStyle}><GridNoRowsOverlay {...props} /></div>;
 }`,
-    render: () => (
-      <div style={{ height: 260, width: "fit-content", maxWidth: "100%", position: "relative" }}>
-        <GridNoRowsOverlay
-          title="No purchase orders match your filters"
-          description="Try adjusting your status or date range criteria."
-        />
-      </div>
-    ),
+    render: () => <div style={gridNoRowsSurface}><GridNoRowsOverlay {...gridNoRowsProps} /></div>,
   },
   {
     id: "super-data-grid-loading-overlay",
@@ -151,24 +290,34 @@ export default function GridNoRowsOverlayExample() {
     description: "Grid progress overlay displaying pulsing indeterminate shimmer bar and loading message.",
     tags: ["Loading", "Progress", "Shimmer"],
     props: [
-      { name: "label", type: "string", required: false, default: "'Fetching details'", description: "Loading label." },
+      { name: "label", type: "string", required: false, description: "Caller-supplied accessible status and loading label. Omit to show only the progress indicator." },
+      { name: "description", type: "string", required: false, description: "Optional caller-supplied supporting status text." },
     ],
+    dataSchema: {
+      name: "SuperDataGridLoadingOverlayProps",
+      description: "Loading copy comes from the caller. When label and description are omitted, only the visual progress indicator is rendered.",
+      typescriptInterface: `export interface SuperDataGridLoadingOverlayProps {
+  className?: string;
+  label?: string;
+  description?: string;
+}`,
+      fields: [
+        { name: "label", type: "string", required: false, description: "Visible message and accessible status name." },
+        { name: "description", type: "string", required: false, description: "Optional visible supporting message." },
+        { name: "className", type: "string", required: false, description: "Optional CSS class on the overlay root." },
+      ],
+    },
     code: `import React from "react";
-import { SuperDataGridLoadingOverlay } from "@simplishelf/opscards";
+import { SuperDataGridLoadingOverlay, type SuperDataGridLoadingOverlayProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
+const props: SuperDataGridLoadingOverlayProps = ${JSON.stringify(gridLoadingProps, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridLoadingSurface, null, 2)};
+
 export default function LoadingOverlayExample() {
-  return (
-    <div style={{ height: 200, width: "fit-content", maxWidth: "100%", position: "relative" }}>
-      <SuperDataGridLoadingOverlay label="Fetching 1,420 product records..." />
-    </div>
-  );
+  return <div style={surfaceStyle}><SuperDataGridLoadingOverlay {...props} /></div>;
 }`,
-    render: () => (
-      <div style={{ height: 200, width: "fit-content", maxWidth: "100%", position: "relative" }}>
-        <SuperDataGridLoadingOverlay label="Fetching 1,420 product records..." />
-      </div>
-    ),
+    render: () => <div style={gridLoadingSurface}><SuperDataGridLoadingOverlay {...gridLoadingProps} /></div>,
   },
   {
     id: "table-as-json",
@@ -178,50 +327,77 @@ export default function LoadingOverlayExample() {
     tags: ["JSON", "Raw Data", "Inspector"],
     props: [
       { name: "data", type: "any", required: true, description: "JSON data payload." },
+      { name: "title", type: "string", required: true, description: "Visible heading and section accessible name." },
+      { name: "labels", type: "TableAsJsonLabels", required: true, description: "All structural type names, empty state, action labels, and accessible button names." },
+      { name: "showCopyButton", type: "boolean", required: false, default: "true", description: "Whether the copy JSON action is shown." },
     ],
     code: `import React from "react";
 import { TableAsJson } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 const data = ${JSON.stringify(sampleJsonData, null, 2)};
+const title = ${JSON.stringify(sampleTableAsJsonTitle)};
+const labels = ${JSON.stringify(sampleTableAsJsonLabels, null, 2)};
 
 export default function TableAsJsonExample() {
   return (
     <div style={{ width: "min(100%, 1120px)", maxWidth: "100%" }}>
-      <TableAsJson title="Purchase order payload" data={data} />
+      <TableAsJson title={title} data={data} labels={labels} />
     </div>
   );
 }`,
     render: () => (
       <div style={{ width: "min(100%, 1120px)", maxWidth: "100%" }}>
-        <TableAsJson title="Purchase order payload" data={sampleJsonData} />
+        <TableAsJson title={sampleTableAsJsonTitle} data={sampleJsonData} labels={sampleTableAsJsonLabels} />
       </div>
     ),
   },
   {
-    id: "sheet-ingest-id-card",
-    name: "SheetIngestIdCard",
+    id: "grid-identifier-list-cell",
+    name: "GridIdentifierListCell",
     category: "Grid",
-    description: "The standalone identifier card displayed inside SheetIngestIdPopover, with a total and readable ID list.",
-    tags: ["UUID", "Identifier Card", "Popover Content"],
+    description: "A grid-friendly identifier count that opens a scrollable ID list, with a matching standalone card for denser layouts.",
+    tags: ["Identifiers", "UUID", "Popover", "Data Grid"],
     props: [
-      { name: "values", type: "readonly (string | number)[]", required: false, description: "IDs displayed in the popover." },
+      { name: "label", type: "string", required: true, description: "Identifier category shown in the cell trigger." },
+      { name: "labels", type: "GridIdentifierListLabels", required: true, description: "Required display-copy and accessibility templates used for card title, supporting text, total count, trigger, and empty state." },
+      { name: "values", type: "readonly (string | number)[]", required: false, description: "IDs displayed in the popover or card." },
       { name: "id", type: "string | number", required: false, description: "Single ID shorthand." },
-      { name: "label", type: "string", required: true, description: "Heading for the IDs." },
-      { name: "title", type: "string", required: false, description: "Custom card title. Defaults to the label followed by IDs." },
-      { name: "subtitle", type: "string", required: false, description: "Optional supporting text below the title." },
-      { name: "className", type: "string", required: false, description: "Additional root class." },
+      { name: "title", type: "string", required: false, description: "Custom card title override. When omitted, labels.titleTemplate receives {label}." },
+      { name: "subtitle", type: "string", required: false, description: "Supporting text override below the title. When omitted, labels.defaultSubtitle is used." },
+      { name: "defaultOpen", type: "boolean", required: false, default: "false", description: "Opens the popover on mount for showcase layouts." },
+      { name: "ariaLabel", type: "string", required: false, description: "Accessible label for the count trigger." },
+      { name: "emptyText", type: "string", required: false, description: "Empty state override. When omitted, labels.emptyText is used." },
     ],
     code: `import React from "react";
-import { SheetIngestIdCard } from "@simplishelf/opscards";
+import { GridIdentifierListCell, OpsText, type GridIdentifierListCellProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const ids = ${JSON.stringify(sampleGridIngestIds, null, 2)};
+const props: GridIdentifierListCellProps = ${JSON.stringify(gridIdentifierListProps, null, 2)};
+const purchaseOrderContext = ${JSON.stringify(sampleGridIdentifierListContext, null, 2)};
 
-export default function SheetIngestIdCardExample() {
-  return <SheetIngestIdCard label="PO UUID" title="Purchase order identifiers" subtitle="IDs associated with this procurement batch" values={ids} />;
+export default function GridIdentifierListCellExample() {
+  return <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #dce8de", borderRadius: 14, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <div style={{ display: "grid", gap: 4 }}>
+        <OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#315c43" }}>{purchaseOrderContext.recordId}</OpsText>
+        <OpsText kind="caption" component="span" sx={{ color: "#647a6d" }}>{purchaseOrderContext.description}</OpsText>
+      </div>
+      <GridIdentifierListCell {...props} />
+    </div>
+  </div>;
 }`,
-    render: () => <SheetIngestIdCard label="PO UUID" title="Purchase order identifiers" subtitle="IDs associated with this procurement batch" values={sampleGridIngestIds} />,
+    render: () => (
+      <div style={{ width: "min(100%, 620px)", padding: 18, border: "1px solid #dce8de", borderRadius: 14, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "grid", gap: 4 }}>
+            <OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#315c43" }}>{sampleGridIdentifierListContext.recordId}</OpsText>
+            <OpsText kind="caption" component="span" sx={{ color: "#647a6d" }}>{sampleGridIdentifierListContext.description}</OpsText>
+          </div>
+          <GridIdentifierListCell {...gridIdentifierListProps} />
+        </div>
+      </div>
+    ),
   },
 ];
 
@@ -230,31 +406,42 @@ const additionalGridComponents: ComponentDoc[] = [
     id: "grid-actions-cell",
     name: "GridActionsCell",
     category: "Grid",
-    description: "Reusable row actions with PolyForm buttons, two per row by default, optional icons, tooltips, and click handlers.",
+    description: "Reusable row actions with two buttons per row in list order. Labels, icons, text colors, tooltips, and click handlers are supplied per action.",
     tags: ["Actions", "Buttons", "Rows", "PolyForm"],
     props: [
-      { name: "actions", type: "GridActionDefinition[]", required: true, description: "Actions to render. Each action has a key, label, and optional icon, handler, href, and status." },
+      { name: "actions", type: "GridActionDefinition[]", required: true, description: "Actions to render in array order, two buttons per row. Each action accepts its own label, icon, textColor, handler, href, and status." },
+      { name: "actions[].textColor", type: "string", required: false, description: "Per-action CSS color for that button's label and icon." },
       { name: "layout", type: "'grid' | 'inline' | 'compact'", required: false, default: "'grid'", description: "Grid displays two actions per row; inline and compact keep the actions on one line." },
       { name: "iconOnly", type: "boolean", required: false, default: "false", description: "Shows icon buttons with accessible labels and tooltips." },
-      { name: "emptyText", type: "string", required: false, default: "'—'", description: "Text shown when the actions array is empty." },
+      { name: "emptyText", type: "string", required: false, description: "Optional caller supplied text shown when the actions array is empty. When omitted, the empty cell stays blank." },
     ],
     code: `import React from "react";
 import { GridActionsCell, type GridActionDefinition } from "@simplishelf/opscards";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import LinkOutlinedIcon from "@mui/icons-material/LinkOutlined";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import "@simplishelf/opscards/style.css";
 
-const actions: GridActionDefinition[] = [
+const standardActions: GridActionDefinition[] = [
   { key: "view", label: "View details", icon: <VisibilityOutlinedIcon />, onClick: () => console.log("View") },
   { key: "edit", label: "Edit order", icon: <EditOutlinedIcon />, onClick: () => console.log("Edit") },
-  { key: "duplicate", label: "Duplicate", icon: <ContentCopyOutlinedIcon />, onClick: () => console.log("Duplicate") },
+  { key: "share", label: "Share", icon: <ShareOutlinedIcon />, textColor: "#2563eb", onClick: () => console.log("Share") },
   { key: "delete", label: "Delete", icon: <DeleteOutlineOutlinedIcon />, color: "error", onClick: () => console.log("Delete") },
 ];
 
+const extendedActions: GridActionDefinition[] = [
+  ...standardActions.slice(0, 3),
+  { key: "link", label: "Copy link", icon: <LinkOutlinedIcon />, textColor: "#7c3aed", onClick: () => console.log("Copy link") },
+  { key: "assign", label: "Assign", icon: <PersonAddAlt1OutlinedIcon />, textColor: "#0f766e", onClick: () => console.log("Assign") },
+  { key: "archive", label: "Archive", icon: <ArchiveOutlinedIcon />, textColor: "#a16207", onClick: () => console.log("Archive") },
+];
+
 const exampleCardStyle = {
-  width: "min(100%, 380px)",
+  width: "100%",
   padding: 18,
   border: "1px solid #e2ebe4",
   borderRadius: 16,
@@ -263,9 +450,15 @@ const exampleCardStyle = {
 };
 
 export default function GridActionsCellExample() {
-  return <div style={exampleCardStyle}><GridActionsCell actions={actions} /></div>;
+  return <div style={{ width: "min(100%, 820px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 14 }}>
+    <div style={exampleCardStyle}><strong>Standard actions</strong><GridActionsCell actions={standardActions} /></div>
+    <div style={exampleCardStyle}><strong>Extended actions</strong><GridActionsCell actions={extendedActions} /></div>
+  </div>;
 }`,
-    render: () => <div style={gridActionsExampleCardStyle}><GridActionsCell actions={gridActionExamples} /></div>,
+    render: () => <div style={gridActionsExamplesStyle}>
+      <div style={gridActionsExampleCardStyle}><OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#52675b" }}>Standard actions</OpsText><GridActionsCell actions={gridActionExamples} /></div>
+      <div style={gridActionsExampleCardStyle}><OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#52675b" }}>Extended actions · array order</OpsText><GridActionsCell actions={extendedGridActionExamples} /></div>
+    </div>,
   },
   {
     id: "grid-data-cell",
@@ -278,8 +471,10 @@ export default function GridActionsCellExample() {
       { name: "value", type: "unknown", required: true, description: "Value or typed record to format." },
       { name: "row", type: "unknown", required: false, description: "Current row, used with options.currencyField." },
       { name: "options", type: "GridDataCellOptions", required: false, description: "Locale, time zone, currency, phone format, flags, and icon settings." },
+      { name: "emptyText", type: "string", required: false, description: "Optional caller supplied fallback for missing or invalid values. When omitted, the cell stays blank." },
       { name: "countryCode", type: "string", required: false, description: "Country used to format national phone values." },
       { name: "showFlag", type: "boolean", required: false, description: "Shows the detected phone country flag." },
+      { name: "title / ariaLabel", type: "string", required: false, description: "Caller supplied link tooltip and accessible label for email and phone values." },
     ],
     code: `import React from "react";
 import { GridDataCell, OpsText } from "@simplishelf/opscards";
@@ -345,26 +540,66 @@ export default function MetricListExample() {
     description: "Two-person assignment and audit cell with configurable titles, linked email, and creation date.",
     tags: ["Assignment", "Audit", "People", "Grid Cells"],
     props: [
-      { name: "data / value", type: "GridAssignedCreatedByCellData | unknown", required: true, description: "Assigned and created-by person records, including optional email and createdAt values." },
-      { name: "assignedTitle / createdTitle", type: "string", required: false, default: "Assigned to / Created by", description: "Control the two section titles independently." },
+      { name: "data / value", type: "GridAssignedCreatedByCellData | unknown", required: false, description: "Assigned and created-by person records, including optional email and createdAt values." },
+      { name: "labels", type: "GridAssignedCreatedByCellLabels", required: false, description: "Caller-supplied section titles and optional placeholder strings for missing names or email addresses." },
+      { name: "assignedTitle / createdTitle", type: "string", required: false, description: "Direct title overrides for the two sections." },
       { name: "showEmptyFields", type: "boolean", required: false, default: "true", description: "Show placeholders for missing people and email values." },
     ],
+    dataSchema: {
+      name: "GridAssignedCreatedByCellProps",
+      description: "Person records and all section/empty-state text are caller supplied. Omitted labels leave empty fields visually blank.",
+      typescriptInterface: `export interface GridAuditPersonData {
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  loginName?: string | null;
+  createdAt?: string | Date | null;
+}
+
+export interface GridAssignedCreatedByCellData {
+  assignedTo?: GridAuditPersonData | string | null;
+  createdBy?: GridAuditPersonData | string | null;
+}
+
+export interface GridAssignedCreatedByCellLabels {
+  assignedTitle?: string;
+  createdTitle?: string;
+  emptyName?: string;
+  emptyEmail?: string;
+}
+
+export interface GridAssignedCreatedByCellProps {
+  data?: GridAssignedCreatedByCellData | null;
+  value?: unknown;
+  labels?: GridAssignedCreatedByCellLabels;
+  assignedTitle?: string;
+  createdTitle?: string;
+  showEmptyFields?: boolean;
+  className?: string;
+  testId?: string;
+}`,
+      fields: [
+        { name: "data.assignedTo / data.createdBy", type: "GridAuditPersonData | string | null", required: false, description: "Person identity. String values are treated as names." },
+        { name: "person.name / firstName / lastName", type: "string", required: false, description: "Person name fields; a display name is composed from firstName and lastName when needed." },
+        { name: "person.email / loginName", type: "string", required: false, description: "Email or login address, rendered as a mail link." },
+        { name: "data.createdBy.createdAt", type: "string | Date", required: false, description: "Creation timestamp formatted by GridDataCell's datetime formatter." },
+        { name: "labels.assignedTitle / labels.createdTitle", type: "string", required: false, description: "Section headings for assigned and created-by records." },
+        { name: "labels.emptyName / labels.emptyEmail", type: "string", required: false, description: "Caller-owned placeholder text for missing identity fields; omitted values leave the field blank." },
+        { name: "showEmptyFields", type: "boolean", required: false, default: "true", description: "Whether to retain empty person sections." },
+      ],
+    },
     code: `import React from "react";
-import { GridAssignedCreatedByCell, OpsText } from "@simplishelf/opscards";
+import { GridAssignedCreatedByCell, type GridAssignedCreatedByCellProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const assignmentAndAudit = {
-  assignedTo: { firstName: "Marketing Test Director", lastName: "9405", email: "avery.chen@example.com" },
-  createdBy: { firstName: "Maya", lastName: "Chen", email: "maya.chen@example.com", createdAt: "2026-10-29T14:16:00Z" },
-};
+const props: GridAssignedCreatedByCellProps = ${JSON.stringify(gridAssignedCreatedProps, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridAssignedCreatedSurface, null, 2)};
 
 export default function GridAssignedCreatedByCellExample() {
-  return <div style={{ padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" }}>
-    <OpsText kind="overline" component="div">Assignment & audit · card supplied by the example</OpsText>
-    <GridAssignedCreatedByCell value={assignmentAndAudit} assignedTitle="Assigned to" createdTitle="Created by" />
-  </div>;
+  return <div style={surfaceStyle}><GridAssignedCreatedByCell {...props} /></div>;
 }`,
-    render: () => <div style={{ width: "min(100%, 720px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}><OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Assignment & audit · card supplied by the example</OpsText><GridAssignedCreatedByCell value={sampleGridAssignedCreated} /></div>,
+    render: () => <div style={gridAssignedCreatedSurface}><GridAssignedCreatedByCell {...gridAssignedCreatedProps} /></div>,
   },
   {
     id: "grid-resource-chips-cell",
@@ -375,25 +610,57 @@ export default function GridAssignedCreatedByCellExample() {
     props: [
       { name: "resources", type: "GridResourceChipData[]", required: true, description: "Each resource defines its label, optional count, color, icon, title, disabled state, and click handler." },
       { name: "chipsPerRow", type: "number", required: false, default: "3", description: "Maximum number of resource chips in each row." },
+      { name: "emptyText", type: "string", required: false, description: "Optional caller supplied fallback for an empty resources array. When omitted, the cell stays blank." },
     ],
+    dataSchema: {
+      name: "GridResourceChipsCellProps",
+      description: "Resource display records are JSON-friendly; optional icon and click handler values can be supplied by the consuming application.",
+      typescriptInterface: `export type GridResourceKind = "products" | "shipments" | "financials" | "payments" | "pdf" | "attachments";
+
+export interface GridResourceChipData {
+  key: string;
+  label: string;
+  kind?: GridResourceKind;
+  count?: number;
+  color?: string;
+  icon?: React.ReactNode;
+  variant?: "soft" | "outlined" | "solid";
+  title?: string;
+  disabled?: boolean;
+  onClick?: () => void;
+}
+
+export interface GridResourceChipsCellProps {
+  resources: readonly GridResourceChipData[];
+  chipsPerRow?: number;
+  emptyText?: string;
+  className?: string;
+  testId?: string;
+}`,
+      fields: [
+        { name: "resources", type: "GridResourceChipData[]", required: true, description: "Resource chips in displayed order. This example passes six records." },
+        { name: "resources[].key", type: "string", required: true, description: "Stable key and test-id suffix." },
+        { name: "resources[].label", type: "string", required: true, description: "Visible resource name and base accessible label." },
+        { name: "resources[].kind", type: "GridResourceKind", required: false, description: "Selects the conventional icon and default color for a resource category. Explicit icon and color props override those appearance defaults." },
+        { name: "resources[].count", type: "number", required: false, description: "Optional count rendered with locale number formatting." },
+        { name: "resources[].color / variant / icon", type: "string / GridChipVariant / ReactNode", required: false, description: "Optional visual overrides for color, surface style, or icon." },
+        { name: "resources[].title", type: "string", required: false, description: "Tooltip text. When omitted, the supplied resource label is used." },
+        { name: "resources[].disabled / onClick", type: "boolean / () => void", required: false, description: "Disables the item or handles its click. Omit onClick to render it as a non-interactive chip." },
+        { name: "chipsPerRow", type: "number", required: false, default: "3", description: "Layout-only maximum column count; clamped to the supported grid range." },
+        { name: "emptyText", type: "string", required: false, description: "Optional caller-provided text when resources is empty. Omit to leave the cell blank." },
+      ],
+    },
     code: `import React from "react";
-import { GridResourceChipsCell, OpsText, type GridResourceChipData } from "@simplishelf/opscards";
+import { GridResourceChipsCell, type GridResourceChipsCellProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const resources: GridResourceChipData[] = [
-  { key: "products", kind: "products", label: "Products", count: 3, color: "#2563eb", title: "View products" },
-  { key: "shipments", kind: "shipments", label: "Shipment plans", count: 1, color: "#0f766e" },
-  { key: "financials", kind: "financials", label: "Financials", color: "#15803d" },
-  { key: "payments", kind: "payments", label: "Payments", count: 0, color: "#7c3aed" },
-];
+const props: GridResourceChipsCellProps = ${JSON.stringify(gridResourceChipsProps, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridResourceChipsSurface, null, 2)};
 
 export default function GridResourceChipsCellExample() {
-  return <div style={{ padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" }}>
-    <OpsText kind="overline" component="div">Resources · card supplied by the example</OpsText>
-    <GridResourceChipsCell resources={resources} chipsPerRow={2} />
-  </div>;
+  return <div style={surfaceStyle}><GridResourceChipsCell {...props} /></div>;
 }`,
-    render: () => <div style={{ width: "min(100%, 820px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}><OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Resources · card supplied by the example</OpsText><GridResourceChipsCell resources={sampleGridResources} chipsPerRow={3} /></div>,
+    render: () => <div style={gridResourceChipsSurface}><GridResourceChipsCell {...gridResourceChipsProps} /></div>,
   },
   {
     id: "grid-company-details-cell",
@@ -403,22 +670,76 @@ export default function GridResourceChipsCellExample() {
     tags: ["Company", "CRM", "Metrics", "Grid Cells"],
     props: [
       { name: "data / value", type: "GridCompanyDetailsData | string", required: true, description: "Company name, optional logo, role, employee count, and revenue." },
-      { name: "employeeLabel / revenueLabel / currency / locale", type: "string", required: false, description: "Customize metric labels and locale-aware revenue formatting." },
+      { name: "labels", type: "GridCompanyDetailsCellLabels", required: false, description: "Optional metric captions. Omitted captions are not generated; direct employeeLabel or revenueLabel props override these values." },
+      { name: "employeeLabel / revenueLabel", type: "string", required: false, description: "Optional direct caption overrides for the employee and revenue metrics." },
+      { name: "currency", type: "string", required: false, description: "ISO 4217 code for currency formatting. Without a currency, revenue is rendered as a compact number." },
+      { name: "locale", type: "string", required: false, description: "BCP 47 locale for numeric formatting." },
+      { name: "emptyText", type: "string", required: false, description: "Optional caller-supplied text when the company record contains no displayable values. Omit it to render an empty cell." },
       { name: "showLogo", type: "boolean", required: false, default: "true", description: "Show the company logo or a business icon fallback." },
     ],
+    dataSchema: {
+      name: "GridCompanyDetailsCellProps",
+      description: "Company identity and metrics are supplied as business data; captions and numeric formatting options are supplied independently.",
+      typescriptInterface: `export interface GridCompanyDetailsData {
+  company?: string | null;
+  companyName?: string | null;
+  name?: string | null;
+  title?: string | null;
+  jobTitle?: string | null;
+  role?: string | null;
+  companySize?: number | string | null;
+  employeeCount?: number | string | null;
+  employees?: number | string | null;
+  annualRevenue?: number | string | null;
+  revenue?: number | string | null;
+  logoUrl?: string | null;
+  website?: string | null;
+}
+
+export interface GridCompanyDetailsCellLabels {
+  employeeLabel?: string;
+  revenueLabel?: string;
+}
+
+export interface GridCompanyDetailsCellProps {
+  data?: GridCompanyDetailsData | string | null;
+  value?: unknown;
+  labels?: GridCompanyDetailsCellLabels;
+  employeeLabel?: string;
+  revenueLabel?: string;
+  emptyText?: string;
+  currency?: string;
+  locale?: string;
+  companyColor?: string;
+  metricsColor?: string;
+  showLogo?: boolean;
+  className?: string;
+  testId?: string;
+}`,
+      fields: [
+        { name: "data / value", type: "GridCompanyDetailsData | string", required: false, description: "Provide either data or value. The renderer supports common alternate company-name, role, size, and revenue property names." },
+        { name: "data.company / companyName / name", type: "string | null", required: false, description: "Company display name. The first non-empty supplied value is used." },
+        { name: "data.title / jobTitle / role", type: "string | null", required: false, description: "Optional role or job title shown with the company identity." },
+        { name: "data.companySize / employeeCount / employees", type: "number | string | null", required: false, description: "Optional employee count. The first non-empty value is displayed." },
+        { name: "data.annualRevenue / revenue", type: "number | string | null", required: false, description: "Optional annual revenue; numeric values use the supplied currency and locale." },
+        { name: "data.logoUrl", type: "string | null", required: false, description: "Optional company logo URL. A static business icon is used when no logo exists." },
+        { name: "labels.employeeLabel / labels.revenueLabel", type: "string", required: false, description: "Captions for employee count and annual revenue. No captions are generated when omitted." },
+        { name: "emptyText", type: "string", required: false, description: "Caller-owned empty record text. Omit to show no text when all company data is empty." },
+        { name: "currency / locale", type: "string", required: false, description: "Numeric display formatting options. Currency is optional; locale defaults to the runtime formatter locale." },
+        { name: "showLogo", type: "boolean", required: false, default: "true", description: "Shows the company logo or the static icon fallback." },
+      ],
+    },
     code: `import React from "react";
-import { GridCompanyDetailsCell, OpsText } from "@simplishelf/opscards";
+import { GridCompanyDetailsCell, type GridCompanyDetailsCellProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const company = { company: "Juniper Works", title: "Product Manager", companySize: 42, annualRevenue: 1450000, logoUrl: "/clients/northstar.svg" };
+const props: GridCompanyDetailsCellProps = ${JSON.stringify(gridCompanyDetailsProps, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridCompanyDetailsSurface, null, 2)};
 
 export default function GridCompanyDetailsCellExample() {
-  return <div style={{ padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff" }}>
-    <OpsText kind="overline" component="div">Company details · card supplied by the example</OpsText>
-    <GridCompanyDetailsCell data={company} currency="USD" />
-  </div>;
+  return <div style={surfaceStyle}><GridCompanyDetailsCell {...props} /></div>;
 }`,
-    render: () => <div style={{ width: "min(100%, 480px)", padding: 18, border: "1px solid #e2ebe4", borderRadius: 16, background: "#fff", boxShadow: "0 8px 24px rgb(28 56 38 / 7%)" }}><OpsText kind="overline" component="div" sx={{ mb: 1, color: "#607367" }}>Company details · card supplied by the example</OpsText><GridCompanyDetailsCell data={sampleGridCompany} /></div>,
+    render: () => <div style={gridCompanyDetailsSurface}><GridCompanyDetailsCell {...gridCompanyDetailsProps} /></div>,
   },
 ];
 

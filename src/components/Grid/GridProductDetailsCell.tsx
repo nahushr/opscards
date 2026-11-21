@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource } from "../Product/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "./GridChip";
 import styles from "../../styles/grid.module.scss";
@@ -21,6 +21,9 @@ export interface GridProductDetailsData {
 
 export interface GridProductDetailsCellProps {
   data: GridProductDetailsData;
+  imageGalleryLabels: ProductImageGalleryLabels;
+  /** Optional caller-owned labels and accessibility copy. Missing labels are omitted. */
+  labels?: GridProductDetailsCellLabels;
   imageSize?: number;
   price?: ReactNode;
   compareAtPrice?: ReactNode;
@@ -46,6 +49,20 @@ export interface GridProductDetailsCellProps {
   testId?: string;
 }
 
+export interface GridProductDetailsCellLabels {
+  productFallbackTitle?: string;
+  productFallbackInitial?: string;
+  /** Supports {sku}. When omitted, the SKU value is shown without a prefix. */
+  skuTemplate?: string;
+  priceAriaLabel?: string;
+  /** Supports {discountLabel}. */
+  discountAriaLabelTemplate?: string;
+}
+
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
+
 function normalizeCategories(data: GridProductDetailsData): string[] {
   const supplied = data.categories?.length ? data.categories : data.category ? [data.category] : [];
   return supplied.flatMap((value) => value.split(/\s*(?:›|>)\s*/).map((part) => part.trim()).filter(Boolean));
@@ -54,6 +71,8 @@ function normalizeCategories(data: GridProductDetailsData): string[] {
 /** Product identity and buying summary used by catalog grids and product cards. */
 export function GridProductDetailsCell({
   data,
+  imageGalleryLabels,
+  labels,
   imageSize,
   price,
   compareAtPrice,
@@ -93,15 +112,16 @@ export function GridProductDetailsCell({
     >
       {showImage && (
         <ProductImageGallery
+          labels={imageGalleryLabels}
           images={data.images}
           imageVariants={data.imageVariants}
           productId={data.productId}
-          title={title || "Product"}
+          title={title || labels?.productFallbackTitle}
           displayMode="thumbnail"
           size={resolvedImageSize}
           showImageLabels={false}
           interactive={imageInteractive}
-          fallbackLabel={title.slice(0, 1) || "P"}
+          fallbackLabel={title.slice(0, 1) || labels?.productFallbackInitial}
           className={styles.gridProductDetailsGallery}
           testId={`${testId}-gallery`}
         />
@@ -155,12 +175,12 @@ export function GridProductDetailsCell({
           </span>
         )}
         {showSku && sku && (
-          <OpsText kind="secondary" component="span" className={styles.gridProductDetailsSku} title={`SKU: ${sku}`}>
-            SKU {sku}
+          <OpsText kind="secondary" component="span" className={styles.gridProductDetailsSku} title={labels?.skuTemplate ? interpolate(labels.skuTemplate, { sku }) : undefined}>
+            {labels?.skuTemplate ? interpolate(labels.skuTemplate, { sku }) : sku}
           </OpsText>
         )}
         {hasPrice && (
-          <div className={styles.gridProductDetailsPurchase} aria-label="Product price">
+          <div className={styles.gridProductDetailsPurchase} aria-label={labels?.priceAriaLabel}>
             <div className={styles.gridProductDetailsPurchaseInfo}>
               <div className={styles.gridProductDetailsPriceRow}>
                 {price != null && (
@@ -183,7 +203,7 @@ export function GridProductDetailsCell({
                     className={styles.gridProductDetailsDiscount}
                     testId={`${testId}-discount`}
                     title={discountLabel}
-                    aria-label={`Discount: ${discountLabel}`}
+                    aria-label={labels?.discountAriaLabelTemplate ? interpolate(labels.discountAriaLabelTemplate, { discountLabel }) : discountLabel}
                   />
                 )}
               </div>

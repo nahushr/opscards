@@ -1,6 +1,13 @@
 import type { EventDetailsCardData } from "@simplishelf/opscards";
 
 export const sampleEvent: EventDetailsCardData = {
+  labels: {
+    calendarStatusFallback: "ON THE CALENDAR",
+    priorityTemplate: "{priority} priority",
+    organizerRoleFallback: "Organizer",
+    attendeesAriaTemplate: "{count} attendees",
+    attendeeCountTemplate: "{count} attending",
+  },
   id: "evt-procure-review",
   title: "Q4 High-Velocity Assortment Review",
   startAt: "2026-10-18T14:00:00-04:00",
@@ -16,16 +23,8 @@ export const sampleEvent: EventDetailsCardData = {
   description: "Final review of thermal outerwear safety stock, freight allocations, and MOQ commits.",
 };
 
-export const sampleTokens = [
-  { label: "Client Code", value: "NS-2048" },
-  { label: "Warehouse ID", value: "WH-CHI-04" },
-  { label: "Rate Agreement", value: "TIER-1-ENTERPRISE" },
-  { label: "Currency", value: "USD ($)" },
-];
-
 export const sampleStorefrontBranding = {
   clientName: "Northstar Outfitters",
-  logoUrl: "https://via.placeholder.com/180x48?text=Northstar",
   homePageHtml: "<h1>Welcome to Northstar Outfitters</h1>",
   storefrontFeatures: ["VIEW_ORDERS", "ADDRESS_BOOK", "PAYMENT_BOOK", "HOME_PAGE"],
 };

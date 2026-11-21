@@ -51,7 +51,7 @@ export function CardFrame<TData>({
     <article
       className={cardClassName}
       style={style}
-      aria-label={onClick && allowNestedInteractions && ariaLabel ? `${ariaLabel}. Press Enter or Space to open.` : ariaLabel}
+      aria-label={ariaLabel}
       tabIndex={onClick && allowNestedInteractions ? 0 : undefined}
       aria-keyshortcuts={onClick && allowNestedInteractions ? "Enter Space" : undefined}
       onClick={onClick ? () => onClick(data) : undefined}

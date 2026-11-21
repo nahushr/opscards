@@ -20,8 +20,8 @@ export function OpsGaugeChartCard({ data, ...props }: OpsGaugeChartCardProps): J
       : "var(--app-error, #b56359)");
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
-      {value == null ? <OpsChartEmptyState /> : (
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
+      {value == null ? <OpsChartEmptyState labels={data.labels} /> : (
         <div className="ops-chart-card__gauge">
           <Gauge
             title={data.title}

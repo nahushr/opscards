@@ -1,22 +1,6 @@
 import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
-export interface OpsCollectionPageProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode;
-}
-
-/** Page-level layout surface for searchable or manageable collections. */
-export function OpsCollectionPage({ children, className, ...props }: OpsCollectionPageProps) {
-  return (
-    <div
-      {...props}
-      className={["ops-collection-page", className].filter(Boolean).join(" ")}
-    >
-      {children}
-    </div>
-  );
-}
-
 export interface OpsCollectionPageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   eyebrow?: ReactNode;
   title: ReactNode;

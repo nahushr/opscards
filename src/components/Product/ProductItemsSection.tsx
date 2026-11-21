@@ -15,12 +15,15 @@ import {
   OpsText,
 } from "../Primitives";
 import { GrandTotalSummary } from "../Order/GrandTotalSummary";
+import type { GrandTotalSummaryLabels } from "../Order/GrandTotalSummary";
 import {
   ProductItemCard,
   getPurchaseOrderLineAmounts,
   roundPurchaseOrderAmount,
   type PurchaseOrderLineItemData,
+  type ProductItemCardLabels,
 } from "./ProductItemCard";
+import type { ProductSubDetailsComponentLabels } from "./ProductSubDetailsComponent";
 import { toast } from "../Toast";
 import { ProductActionsSection } from "./ProductActionsSection";
 
@@ -132,7 +135,10 @@ export interface SelectedShippingResult {
 }
 
 export interface ProductItemsSectionProps {
+  labels: ProductItemsSectionLabels;
+  grandTotalLabels: GrandTotalSummaryLabels;
   productItems: any[];
+  productDetailsLabels: ProductSubDetailsComponentLabels;
   onProductItemsChange?: (items: any[]) => void;
   embedded?: boolean;
   isView?: boolean;
@@ -190,6 +196,23 @@ export interface ProductItemsSectionProps {
   getStateCode?: (state: string, country?: string) => string | undefined;
 }
 
+export interface ProductItemsSectionLabels {
+  sectionTitle: string;
+  addProductLabel: string;
+  unknownProductLabel: string;
+  emptyStateTitle: string;
+  emptyStateDescription: string;
+  deliveryAddressChangedNotice: string;
+  productsChangedNotice: string;
+  shippingCalculationError: string;
+  noShipmentsError: string;
+  zipCodeRequiredTaxMessage: string;
+  unsupportedDestinationTaxMessage: string;
+  taxEstimateUnavailableMessage: string;
+  fallbackTaxCategory: string;
+  productItemLabels: ProductItemCardLabels;
+}
+
 const useLatestGuard = () => {
   const idRef = useRef(0);
   const begin = useCallback(() => {
@@ -206,7 +229,10 @@ const useLatestGuard = () => {
 
 export const ProductItemsSection = memo(
   ({
+    labels,
+    grandTotalLabels,
     productItems = [],
+    productDetailsLabels,
     onProductItemsChange,
     embedded = false,
     isView = false,
@@ -311,7 +337,7 @@ export const ProductItemsSection = memo(
           0,
           Math.round(item.quantity * item.pricePerUnit * 100) / 100,
         ),
-        category: item.product?.taxCategory?.trim() || "general",
+        category: item.product?.taxCategory?.trim() || labels.fallbackTaxCategory,
       }));
     }, [formProductItems]);
 
@@ -334,7 +360,7 @@ export const ProductItemsSection = memo(
       () =>
         formProductItems.map((item) => ({
           id: `purchase-order-${item.productId}-${item.productVariantId ?? "legacy"}`,
-          category: item.product?.taxCategory?.trim() || "general",
+          category: item.product?.taxCategory?.trim() || labels.fallbackTaxCategory,
         })),
       [formProductItems],
     );
@@ -488,7 +514,7 @@ export const ProductItemsSection = memo(
           prevCountryRef.current !== currentCountry);
 
       if (addressActuallyChanged) {
-        resetShippingAllocations("Delivery address changed — please recalculate shipping");
+        resetShippingAllocations(labels.deliveryAddressChangedNotice);
       }
 
       prevPostalCodeRef.current = currentPostalCode;
@@ -501,6 +527,7 @@ export const ProductItemsSection = memo(
       deliveryAddress?.postalCode,
       deliveryAddress?.state,
       isView,
+      labels,
       normalizeAddressValue,
       resetShippingAllocations,
     ]);
@@ -517,12 +544,12 @@ export const ProductItemsSection = memo(
         prevProductIdsRef.current !== currentIds;
 
       if (productListActuallyChanged) {
-        resetShippingAllocations("Products changed — please recalculate shipping");
+        resetShippingAllocations(labels.productsChangedNotice);
       }
 
       prevProductCountRef.current = formProductItems.length;
       prevProductIdsRef.current = currentIds;
-    }, [formProductItems, isView, resetShippingAllocations]);
+    }, [formProductItems, isView, labels, resetShippingAllocations]);
 
     const handleOpenPicker = useCallback(() => {
       if (onAddProduct) {
@@ -607,7 +634,7 @@ export const ProductItemsSection = memo(
         setShippingModalOpen(true);
       } catch {
         if (shippingRequest.isLatest(requestId)) {
-          toast.error("Failed to calculate shipping options.");
+          toast.error(labels.shippingCalculationError);
         }
       } finally {
         if (shippingRequest.isLatest(requestId)) setShippingLoading(false);
@@ -617,13 +644,14 @@ export const ProductItemsSection = memo(
       canCalculateShipping,
       deliveryAddress,
       formProductItems,
+      labels,
       shippingRequest,
     ]);
 
     const handleShippingConfirm = useCallback(
       (result: SelectedShippingResult) => {
         if (!result.optimizationResult.shipments) {
-          toast.error("No shipments found in optimization result");
+          toast.error(labels.noShipmentsError);
           return;
         }
 
@@ -683,7 +711,7 @@ export const ProductItemsSection = memo(
         setShippingModalOpen(false);
         setOptimizationResult(null);
       },
-      [formProductItems, onProductItemsChange, onShippingChange],
+      [formProductItems, labels, onProductItemsChange, onShippingChange],
     );
 
     const grandTotals: GrandTotals = useMemo(() => {
@@ -725,7 +753,7 @@ export const ProductItemsSection = memo(
           <>
             <OpsText
               kind="subheader"
-              label="Products"
+              label={labels.sectionTitle}
               className="product-items-section__section-title"
             />
             <AppDivider className="product-items-section__divider" />
@@ -742,6 +770,7 @@ export const ProductItemsSection = memo(
             <ProductActionsSection
               disabled={disabled}
               onAddProduct={handleOpenPicker}
+              label={labels.addProductLabel}
             />
           ))}
 
@@ -770,7 +799,7 @@ export const ProductItemsSection = memo(
             productId: item.productId,
             productVariantId: item.productVariantId,
             variantLabel: item.variant?.sizeLabel,
-            title: item.productTitle ?? "Unknown product",
+            title: item.productTitle ?? labels.unknownProductLabel,
             quantity: item.quantity,
             unitWeightKgs: item.variant?.weightKgs ?? item.product?.weightKgs ?? 0,
             currency: item.currency,
@@ -786,10 +815,10 @@ export const ProductItemsSection = memo(
           {formProductItems.length === 0 ? (
             <AppBox className="product-items-section__empty-state">
               <ProductIcon className="product-items-section__empty-icon" />
-              <OpsText kind="body">No products added yet</OpsText>
+              <OpsText kind="body">{labels.emptyStateTitle}</OpsText>
               {!isView && (
                 <OpsText kind="secondary">
-                  Search and add products using the button above
+                  {labels.emptyStateDescription}
                 </OpsText>
               )}
             </AppBox>
@@ -803,6 +832,8 @@ export const ProductItemsSection = memo(
                   <ProductItemCard
                     key={lineKey}
                     item={item}
+                    labels={labels.productItemLabels}
+                    productDetailsLabels={productDetailsLabels}
                     isExpanded={isExpanded}
                     isView={isView}
                     disabled={disabled}
@@ -826,11 +857,11 @@ export const ProductItemsSection = memo(
                     taxPending={currentSalesTax.status === "pending"}
                     taxMessage={
                       currentSalesTax.status === "needs-address"
-                        ? "Enter a valid U.S. ZIP code"
+                        ? labels.zipCodeRequiredTaxMessage
                         : currentSalesTax.status === "unsupported"
-                          ? "Tax calculation is unavailable for this destination"
+                          ? labels.unsupportedDestinationTaxMessage
                           : currentSalesTax.status === "error"
-                            ? "Tax estimate unavailable"
+                            ? labels.taxEstimateUnavailableMessage
                             : undefined
                     }
                   />
@@ -838,6 +869,7 @@ export const ProductItemsSection = memo(
               })}
 
               <GrandTotalSummary
+                labels={grandTotalLabels}
                 grandTotals={grandTotals}
                 itemCount={formProductItems.length}
                 taxAmount={currentSalesTax.amount}

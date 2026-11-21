@@ -13,8 +13,32 @@ export interface ProductStockLocation {
   packageQuantity?: number | null;
 }
 
+/** User-facing terms and accessibility templates for the inventory list. */
+export interface ProductStockLocationListLabels {
+  title: string;
+  locationSingular: string;
+  locationPlural: string;
+  productSingular: string;
+  productPlural: string;
+  packageSingular: string;
+  packagePlural: string;
+  productsLabel: string;
+  packagesLabel: string;
+  unavailableProductSummary: string;
+  incompletePackageSummary: string;
+  unknownCount: string;
+  emptyText: string;
+  summarySeparator: string;
+  inventoryAriaLabel: string;
+  dualCountAtLocationAriaLabel: string;
+  productCountAtLocationAriaLabel: string;
+  unavailableProductCountAtLocationAriaLabel: string;
+  packageCountAtLocationAriaLabel: string;
+}
+
 export interface ProductStockLocationListProps {
   locations: readonly ProductStockLocation[];
+  labels: ProductStockLocationListLabels;
   /** Optional heading displayed beside the inventory totals. */
   title?: string;
   /** Maximum visible list height in pixels. The list scrolls when it exceeds this height. */
@@ -23,7 +47,6 @@ export interface ProductStockLocationListProps {
   showSummary?: boolean;
   /** Show a product-count chip, or a product/package dual chip when packageQuantity is supplied. */
   showQuantity?: boolean;
-  emptyText?: string;
   testId?: string;
   className?: string;
 }
@@ -66,11 +89,11 @@ const nativeStyles = StyleSheet.create({
 /** Cardless, scrollable inventory location rows shared by product grid and variant details. */
 export function ProductStockLocationList({
   locations,
-  title,
+  labels,
+  title = labels.title,
   maxHeight = 116,
   showSummary = true,
   showQuantity = true,
-  emptyText = "No locations assigned",
   testId = "product-stock-location-list",
   className,
 }: Readonly<ProductStockLocationListProps>): JSX.Element {
@@ -81,12 +104,12 @@ export function ProductStockLocationList({
     (location) => typeof location.quantity === "number" && Number.isFinite(location.quantity),
   );
   const totalQuantity = locations.reduce((total, location) => total + (location.quantity ?? 0), 0);
-  const locationCount = `${locations.length} ${locations.length === 1 ? "location" : "locations"}`;
+  const locationCount = `${locations.length} ${locations.length === 1 ? labels.locationSingular : labels.locationPlural}`;
   const productCount = !hasProductQuantities
     ? undefined
     : hasCompleteQuantities
-      ? `${totalQuantity.toLocaleString()} products`
-      : "product count unavailable";
+      ? `${totalQuantity.toLocaleString()} ${labels.productPlural}`
+      : labels.unavailableProductSummary;
 
   const hasPackageQuantities = locations.some(
     (location) => typeof location.packageQuantity === "number" && Number.isFinite(location.packageQuantity),
@@ -98,10 +121,12 @@ export function ProductStockLocationList({
   const packageCount = !hasPackageQuantities
     ? undefined
     : hasCompletePackageQuantities
-      ? `${totalPackages.toLocaleString()} packages`
-      : "package count incomplete";
+      ? `${totalPackages.toLocaleString()} ${labels.packagePlural}`
+      : labels.incompletePackageSummary;
 
-  const summaryText = [locationCount, productCount, packageCount].filter(Boolean).join(" · ");
+  const summaryText = [locationCount, productCount, packageCount].filter(Boolean).join(labels.summarySeparator);
+  const ariaText = (template: string, values: Record<string, string | number>) =>
+    template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
   if (Platform.OS === "web") {
     return (
@@ -126,7 +151,7 @@ export function ProductStockLocationList({
           style={{ maxHeight }}
           data-test-id={testId}
           role="list"
-          aria-label="Inventory"
+          aria-label={labels.inventoryAriaLabel}
         >
           {locations.length ? locations.map((location, index) => {
             const id = location.id ?? `${location.name}-${index}`;
@@ -148,42 +173,44 @@ export function ProductStockLocationList({
                     <GridChip
                       kind="dual"
                       segments={[
-                        { label: "Products", value: location.quantity ?? "—", color: "#18815b", icon: <Inventory2OutlinedIcon /> },
-                        { label: "Packages", value: location.packageQuantity!, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
+                        { label: labels.productsLabel, value: location.quantity ?? labels.unknownCount, color: "#18815b", icon: <Inventory2OutlinedIcon /> },
+                        { label: labels.packagesLabel, value: location.packageQuantity!, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
                       ]}
                       className={styles.gridProductItemLocationDualCount}
                       testId={`${testId}-counts-${id}`}
-                      aria-label={`${location.quantity ?? "Unknown"} products and ${location.packageQuantity} packages at ${location.name}`}
+                      aria-label={ariaText(labels.dualCountAtLocationAriaLabel, { products: location.quantity ?? labels.unknownCount, packages: location.packageQuantity!, location: location.name })}
                     />
                   ) : location.packageQuantity != null ? (
                     <GridChip
                       kind="count"
                       value={location.packageQuantity}
-                      countLabel="package"
-                      zeroLabel="0 packages"
+                      countLabel={labels.packageSingular}
+                      zeroLabel={`0 ${labels.packagePlural}`}
                       color="#7c3aed"
                       size="small"
                       className={styles.gridProductItemLocationCount}
                       testId={`${testId}-quantity-${id}`}
-                      aria-label={`${location.packageQuantity} packages at ${location.name}`}
+                      aria-label={ariaText(labels.packageCountAtLocationAriaLabel, { count: location.packageQuantity, location: location.name })}
                     />
                   ) : (
                     <GridChip
                       kind="count"
                       value={location.quantity ?? 0}
-                      countLabel="product"
-                      zeroLabel={location.quantity == null ? "—" : "0 products"}
+                      countLabel={labels.productSingular}
+                      zeroLabel={location.quantity == null ? labels.unknownCount : `0 ${labels.productPlural}`}
                       color="#18815b"
                       size="small"
                       className={styles.gridProductItemLocationCount}
                       testId={`${testId}-quantity-${id}`}
-                      aria-label={location.quantity == null ? "Product count unavailable" : `${location.quantity} products at ${location.name}`}
+                      aria-label={location.quantity == null
+                        ? ariaText(labels.unavailableProductCountAtLocationAriaLabel, { location: location.name })
+                        : ariaText(labels.productCountAtLocationAriaLabel, { count: location.quantity, location: location.name })}
                     />
                   )
                 )}
               </div>
             );
-          }) : <OpsText kind="caption" component="span">{emptyText}</OpsText>}
+          }) : <OpsText kind="caption" component="span">{labels.emptyText}</OpsText>}
         </div>
       </div>
     );
@@ -203,7 +230,7 @@ export function ProductStockLocationList({
         nestedScrollEnabled
         showsVerticalScrollIndicator
         testID={testId}
-        accessibilityLabel="Inventory"
+        accessibilityLabel={labels.inventoryAriaLabel}
       >
         {locations.length ? locations.map((location, index) => {
           const hasBoth = location.packageQuantity != null && location.quantity != null;
@@ -215,31 +242,33 @@ export function ProductStockLocationList({
               </View>
               {showQuantity && (
                 hasBoth ? (
-                  <View style={nativeStyles.dualStockChip} accessibilityLabel={`${location.quantity} products and ${location.packageQuantity} packages at ${location.name}`}>
-                    <View style={[nativeStyles.dualStockSegment, nativeStyles.productSegment]}>
-                      <Text style={nativeStyles.dualStockLabel}>Products</Text>
-                      <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
+                  <View style={nativeStyles.dualStockChip} accessibilityLabel={ariaText(labels.dualCountAtLocationAriaLabel, { products: location.quantity ?? labels.unknownCount, packages: location.packageQuantity!, location: location.name })}>
+                  <View style={[nativeStyles.dualStockSegment, nativeStyles.productSegment]}>
+                      <Text style={nativeStyles.dualStockLabel}>{labels.productsLabel}</Text>
+                      <Text style={nativeStyles.quantity}>{location.quantity ?? labels.unknownCount}</Text>
                     </View>
                     <View style={[nativeStyles.dualStockSegment, nativeStyles.packageSegment]}>
-                      <Text style={nativeStyles.dualStockLabel}>Packages</Text>
+                      <Text style={nativeStyles.dualStockLabel}>{labels.packagesLabel}</Text>
                       <Text style={nativeStyles.packageQuantity}>{location.packageQuantity}</Text>
                     </View>
                   </View>
                 ) : location.packageQuantity != null ? (
-                  <View style={[nativeStyles.stock, nativeStyles.stockChip]}>
+                  <View style={[nativeStyles.stock, nativeStyles.stockChip]} accessibilityLabel={ariaText(labels.packageCountAtLocationAriaLabel, { count: location.packageQuantity, location: location.name })}>
                     <Text style={nativeStyles.packageQuantity}>{location.packageQuantity}</Text>
-                    <Text style={nativeStyles.units}>{location.packageQuantity === 1 ? "package" : "packages"}</Text>
+                    <Text style={nativeStyles.units}>{location.packageQuantity === 1 ? labels.packageSingular : labels.packagePlural}</Text>
                   </View>
                 ) : (
-                  <View style={[nativeStyles.stock, nativeStyles.stockChip]}>
-                    <Text style={nativeStyles.quantity}>{location.quantity ?? "—"}</Text>
-                    <Text style={nativeStyles.units}>{location.quantity === 1 ? "product" : "products"}</Text>
+                  <View style={[nativeStyles.stock, nativeStyles.stockChip]} accessibilityLabel={location.quantity == null
+                    ? ariaText(labels.unavailableProductCountAtLocationAriaLabel, { location: location.name })
+                    : ariaText(labels.productCountAtLocationAriaLabel, { count: location.quantity, location: location.name })}>
+                    <Text style={nativeStyles.quantity}>{location.quantity ?? labels.unknownCount}</Text>
+                    <Text style={nativeStyles.units}>{location.quantity === 1 ? labels.productSingular : labels.productPlural}</Text>
                   </View>
                 )
               )}
             </View>
           );
-        }) : <Text style={nativeStyles.empty}>{emptyText}</Text>}
+        }) : <Text style={nativeStyles.empty}>{labels.emptyText}</Text>}
       </ScrollView>
     </View>
   );

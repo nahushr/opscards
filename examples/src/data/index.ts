@@ -8,6 +8,8 @@ import { chartsCategory } from "../components/Charts";
 import { contentCategory } from "../components/Content";
 import { dialogCategory } from "../components/Dialog";
 import { gridCategory } from "../components/Grid";
+import { tablesCategory } from "../components/Tables";
+import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
 import { primitivesCategory } from "../components/Primitives";
@@ -23,6 +25,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   contentCategory,
   dialogCategory,
   gridCategory,
+  tablesCategory,
+  miscellaneousCategory,
   integrationsCategory,
   chatCategory,
   primitivesCategory,
@@ -46,6 +50,8 @@ export {
   contentCategory,
   dialogCategory,
   gridCategory,
+  tablesCategory,
+  miscellaneousCategory,
   integrationsCategory,
   chatCategory,
   primitivesCategory,

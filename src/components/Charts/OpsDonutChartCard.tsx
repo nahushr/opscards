@@ -5,13 +5,16 @@ import { OpsChartEmptyState, OpsChartFrame } from "./OpsChartFrame";
 import { formatOpsChartValue, OPS_CHART_PALETTE } from "./utils";
 import type { OpsDonutChartData } from "./types";
 
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
 export type OpsDonutChartCardProps = OpsCardProps<OpsDonutChartData>;
 
 export function OpsDonutChartCard({ data, ...props }: OpsDonutChartCardProps): JSX.Element {
   const segments = data.segments.filter((segment) => Number.isFinite(segment.value) && segment.value > 0);
 
   return (
-    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} {...props}>
+    <OpsChartFrame data={data} title={data.title} subtitle={data.subtitle} labels={data.labels} {...props}>
       {segments.length > 0 ? (
         <>
           <div className="ops-chart-card__donut">
@@ -41,7 +44,7 @@ export function OpsDonutChartCard({ data, ...props }: OpsDonutChartCardProps): J
               </div>
             )}
           </div>
-          <ul className="ops-chart-card__legend" aria-label={`${data.title} breakdown`}>
+          <ul className="ops-chart-card__legend" aria-label={interpolate(data.labels.breakdownAriaTemplate, { title: data.title })}>
             {segments.map((segment, index) => (
               <li key={segment.id ?? segment.label}>
                 <span
@@ -55,7 +58,7 @@ export function OpsDonutChartCard({ data, ...props }: OpsDonutChartCardProps): J
             ))}
           </ul>
         </>
-      ) : <OpsChartEmptyState />}
+      ) : <OpsChartEmptyState labels={data.labels} />}
     </OpsChartFrame>
   );
 }

@@ -4,7 +4,7 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import { OpsText } from "../Primitives/typography";
-import { formatOpsCurrency, formatOpsDateTime, formatOpsPhoneDisplay } from "../../utils/formatters";
+import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsPhoneDisplay } from "../../utils/formatters";
 import type { GridChipTone } from "./GridChip";
 import styles from "../../styles/grid.module.scss";
 
@@ -27,6 +27,8 @@ export interface GridDataCellOptions {
   customFormatter?: (value: string) => string;
   iconClassName?: string;
   textClassName?: string;
+  title?: string;
+  ariaLabel?: string;
 }
 
 export interface GridDataCellProps {
@@ -45,6 +47,8 @@ export interface GridDataCellProps {
   customFormatter?: (value: string) => string;
   iconClassName?: string;
   textClassName?: string;
+  title?: string;
+  ariaLabel?: string;
   className?: string;
   testId?: string;
 }
@@ -108,7 +112,7 @@ export function GridDataCell({
   value,
   row,
   options = {},
-  emptyText = "—",
+  emptyText,
   clickable,
   wrap,
   showIcon,
@@ -118,23 +122,28 @@ export function GridDataCell({
   customFormatter,
   iconClassName,
   textClassName,
+  title,
+  ariaLabel,
   className,
   testId,
 }: Readonly<GridDataCellProps>): JSX.Element {
   const displayIcon = showIcon ?? options.showIcon !== false;
+  const renderEmpty = () => emptyText
+    ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+    : <span className={className} data-test-id={testId} />;
 
   if (type === "currency") {
     const amount = amountFrom(value);
-    if (amount == null) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
+    if (amount == null) return renderEmpty();
     const record = recordOf(value);
     const rowRecord = recordOf(row);
-    const currency = String(options.currency ?? record?.currency ?? record?.currencyCode ?? (options.currencyField ? rowRecord?.[options.currencyField] : "") ?? "USD");
-    const label = formatOpsCurrency(amount, {
-      currency,
-      locale: options.locale,
-      amountInMinorUnits: options.amountInMinorUnits ?? record?.amountInMinorUnits === true,
-      minorUnits: options.minorUnits ?? (typeof record?.minorUnits === "number" ? record.minorUnits : undefined),
-    });
+    const currencyValue = options.currency ?? record?.currency ?? record?.currencyCode ?? (options.currencyField ? rowRecord?.[options.currencyField] : undefined);
+    const currency = typeof currencyValue === "string" ? currencyValue.trim() : "";
+    const amountInMinorUnits = options.amountInMinorUnits ?? record?.amountInMinorUnits === true;
+    const minorUnits = options.minorUnits ?? (typeof record?.minorUnits === "number" ? record.minorUnits : 2);
+    const label = currency
+      ? formatOpsCurrency(amount, { currency, locale: options.locale, amountInMinorUnits, minorUnits })
+      : formatOpsNumber(amountInMinorUnits ? amount / 10 ** minorUnits : amount, options.locale);
     return (
       <span className={`${styles.gridFormattedValue} ${className ?? ""}`.trim()} data-test-id={testId ?? "grid-data-currency"}>
         {displayIcon && <PaymentsOutlinedIcon aria-hidden="true" className={styles.gridValueIcon} />}
@@ -147,7 +156,7 @@ export function GridDataCell({
     const record = recordOf(value);
     const rawDate = record?.date ?? record?.dateTime ?? record?.timestamp ?? record?.value ?? value;
     const date = rawDate instanceof Date ? rawDate : typeof rawDate === "string" || typeof rawDate === "number" ? new Date(rawDate) : null;
-    if (!date || Number.isNaN(date.getTime())) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
+    if (!date || Number.isNaN(date.getTime())) return renderEmpty();
     const formatOptions = options.formatOptions ?? (type === "datetime"
       ? { dateStyle: "medium", timeStyle: "short" } as Intl.DateTimeFormatOptions
       : { dateStyle: "medium" } as Intl.DateTimeFormatOptions);
@@ -166,11 +175,11 @@ export function GridDataCell({
   const email = readText(record, ["email", "emailAddress", "value"]);
   const phone = readText(record, ["phone", "phoneNumber", "mobile", "value"]);
   const raw = isEmail ? email || primitive : phone || primitive;
-  if (!raw) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>;
+  if (!raw) return renderEmpty();
 
   const displayLabel = readText(record, ["label", "displayName"]);
-  const resolvedCountryCode = countryCode ?? options.countryCode ?? (readText(record, ["countryCode", "country"]) || "US");
-  const phoneInfo = isEmail ? undefined : formatOpsPhoneDisplay(raw, resolvedCountryCode);
+  const resolvedCountryCode = countryCode ?? options.countryCode ?? readText(record, ["countryCode"]);
+  const phoneInfo = isEmail ? undefined : formatOpsPhoneDisplay(raw, resolvedCountryCode ?? "");
   const phoneFormat = format ?? options.format ?? "international";
   let displayed = isEmail ? raw : displayLabel || (phoneFormat === "original" ? raw : phoneInfo?.display ?? raw);
   if (!isEmail && phoneFormat === "national") {
@@ -185,19 +194,21 @@ export function GridDataCell({
   const shouldWrap = wrap ?? options.wrap ?? false;
   const canClick = clickable ?? options.clickable ?? true;
   const href = isEmail ? `mailto:${raw}` : `tel:${raw.replace(/[^+\d]/g, "")}`;
+  const resolvedTitle = title ?? options.title;
+  const resolvedAriaLabel = ariaLabel ?? options.ariaLabel;
   const content = (
     <>
       {displayIcon && (isEmail
         ? <EmailOutlinedIcon aria-hidden="true" className={`${styles.gridValueIcon} ${iconClassName ?? options.iconClassName ?? ""}`} />
         : <PhoneOutlinedIcon aria-hidden="true" className={`${styles.gridValueIcon} ${iconClassName ?? options.iconClassName ?? ""}`} />)}
-      {flag && !isEmail && countryFlag(flagCode) && <OpsText kind="inherit" component="span" role="img" aria-label={`${flagCode} flag`}>{countryFlag(flagCode)}</OpsText>}
+      {flag && !isEmail && countryFlag(flagCode) && <OpsText kind="inherit" component="span" aria-hidden="true">{countryFlag(flagCode)}</OpsText>}
       <OpsText kind="inherit" component="span" className={`${shouldWrap ? styles.gridContactWrap : styles.gridContactNoWrap} ${textClassName ?? options.textClassName ?? ""}`.trim()}>{displayed}</OpsText>
     </>
   );
   const linkClass = `${styles.gridFormattedValue} ${canClick ? styles.gridContactLink : ""} ${className ?? ""}`.trim();
   const dataTestId = testId ?? `grid-data-${type}`;
   return canClick
-    ? <a className={linkClass} href={href} onClick={(event) => event.stopPropagation()} title={isEmail ? `Email ${raw}` : `Call ${displayed}`} data-test-id={dataTestId}>{content}</a>
+    ? <a className={linkClass} href={href} onClick={(event) => event.stopPropagation()} title={resolvedTitle} aria-label={resolvedAriaLabel} data-test-id={dataTestId}>{content}</a>
     : <span className={linkClass} data-test-id={dataTestId}>{content}</span>;
 }
 

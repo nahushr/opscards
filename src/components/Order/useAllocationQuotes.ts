@@ -10,7 +10,7 @@ export interface AllocationQuoteRequest {
 
 type Quote<C> =
   | { signature: string; status: "loading" }
-  | { signature: string; status: "failed"; message: string }
+  | { signature: string; status: "failed" }
   | { signature: string; status: "quoted"; rates: C[]; selected: C };
 
 const CONCURRENT_QUOTES = 6;
@@ -68,9 +68,9 @@ export function useAllocationQuotes<C extends FulfillmentCourier>(
             .sort((a, b) => a.rate - b.rate);
           result = rates.length
             ? { signature, status: "quoted", rates, selected: rates[0] }
-            : { signature, status: "failed", message: "No valid courier rates were returned." };
+            : { signature, status: "failed" };
         } catch {
-          result = { signature, status: "failed", message: "Could not get rates for this shipment." };
+          result = { signature, status: "failed" };
         }
 
         if (!isCurrent(task)) continue;

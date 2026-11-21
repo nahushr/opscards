@@ -71,24 +71,16 @@ export const PolyFormContentCard = ({
       variant === "view" ? styles.cardView : undefined,
       className,
     ].filter(Boolean).join(" ")}
-    aria-label={typeof title === "string" ? `${title} permissions` : undefined}
+    aria-label={typeof title === "string" ? title : undefined}
     data-test-id={testId}
   >
     <header className={styles.cardHeader}>
       <div className={styles.cardHeading}>
-        <OpsText
-          kind="heading"
-          component="h3"
-          className={styles.cardTitle}
-        >
+        <OpsText kind="heading" component="h3" className={styles.cardTitle}>
           {title}
         </OpsText>
         {subtitle && (
-          <OpsText
-            kind="body"
-            component="p"
-            className={styles.cardSubtitle}
-          >
+          <OpsText kind="body" component="p" className={styles.cardSubtitle}>
             {subtitle}
           </OpsText>
         )}

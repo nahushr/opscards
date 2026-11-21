@@ -5,10 +5,92 @@ import {
   OpsConfirmDialog,
   OpsModalWithTabs,
   OpsProductVariantModal,
-  type OpsModalWithTabsTab,
-  type OpsProductVariantItem,
+  OpsPressable,
 } from "@simplishelf/opscards";
 import { sampleDialogConfig, sampleProductVariantTabs, sampleLargeProductVariants } from "./data";
+import { sampleProductImageGalleryLabels } from "../Product/data";
+
+const opsModalWithTabsCode = `import React, { useState } from "react";
+import { OpsModalWithTabs, OpsPressable, type OpsModalWithTabsTab, type ProductImageGalleryLabels } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const tabs: OpsModalWithTabsTab[] = ${JSON.stringify(sampleProductVariantTabs, null, 2)};
+const labels: ProductImageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels, null, 2)};
+
+export default function OpsModalWithTabsExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ padding: "16px" }}>
+      <OpsPressable
+        type="button"
+        className="sandbox-btn"
+        style={{ padding: "8px 16px", cursor: "pointer" }}
+        onClick={() => setOpen(true)}
+      >
+        Launch OpsModalWithTabs
+      </OpsPressable>
+      <OpsModalWithTabs
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Product photos"
+        subtitle="Quilted Arctic Parka · 4 Variants"
+        labels={labels}
+        tabs={tabs}
+      />
+    </div>
+  );
+}`;
+
+const opsProductVariantModalCode = `import React, { useState } from "react";
+import { OpsProductVariantModal, OpsPressable, type OpsProductVariantItem, type ProductImageGalleryLabels } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const variants: OpsProductVariantItem[] = ${JSON.stringify(sampleLargeProductVariants)};
+const labels: ProductImageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels)};
+
+export default function OpsProductVariantModalExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ padding: "16px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "8px" }}>
+        <OpsPressable
+          type="button"
+          className="sandbox-btn"
+          style={{
+            padding: "9px 18px",
+            cursor: "pointer",
+            backgroundColor: "#087d70",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "8px",
+            fontWeight: 600,
+            fontSize: "14px",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            boxShadow: "0 2px 4px rgba(8, 125, 112, 0.2)",
+          }}
+          onClick={() => setOpen(true)}
+          data-test-id="launch-product-variant-modal-btn"
+        >
+          <span>Launch Variant & Packaging Inspector</span>
+          <span style={{ backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 7px", borderRadius: "10px", fontSize: "12px" }}>
+            144 SKUs
+          </span>
+        </OpsPressable>
+      </div>
+      <OpsProductVariantModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Thermal Shell Heavyweight Parka"
+        subtitle="Variant & Packaging Photo Inspector · 144 Combinations"
+        labels={labels}
+        variants={variants}
+        initialVariantId="var-olv-m-1"
+      />
+    </div>
+  );
+}`;
 
 export const dialogComponents: ComponentDoc[] = [
   {
@@ -21,34 +103,41 @@ export const dialogComponents: ComponentDoc[] = [
       { name: "open", type: "boolean", required: true, description: "Visibility state." },
       { name: "title", type: "string", required: true, description: "Dialog title headline." },
       { name: "message", type: "string | ReactNode", required: true, description: "Confirmation explanation message." },
-      { name: "confirmLabel", type: "string", required: false, default: "'Yes'", description: "Custom text for the affirmative button." },
-      { name: "cancelLabel", type: "string", required: false, default: "'No'", description: "Custom text for the negative button." },
+      { name: "confirmLabel", type: "string", required: true, description: "Caller-supplied text for the affirmative button." },
+      { name: "cancelLabel", type: "string", required: true, description: "Caller-supplied text for the negative button." },
+      { name: "closeButtonLabel", type: "string", required: true, description: "Accessible label for the modal close control." },
+      { name: "processingLabel", type: "string", required: true, description: "Caller-supplied button text while the confirmation is pending." },
       { name: "onConfirm", type: "() => void", required: true, description: "Confirm click callback." },
       { name: "onClose", type: "() => void", required: true, description: "Cancel/close callback." },
     ],
     code: `import React, { useState } from "react";
-import { OpsConfirmDialog } from "@simplishelf/opscards";
+import { OpsConfirmDialog, OpsPressable } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 export default function OpsConfirmDialogExample() {
+  const config = ${JSON.stringify(sampleDialogConfig, null, 2)};
   const [open, setOpen] = useState(false);
 
   return (
     <div>
-      <button
+      <OpsPressable
+        type="button"
         style={{ padding: "10px 18px", borderRadius: "8px", backgroundColor: "#dc2626", color: "#fff", border: "none", cursor: "pointer" }}
         onClick={() => setOpen(true)}
       >
-        Delete Consignment
-      </button>
+        {config.triggerLabel}
+      </OpsPressable>
 
       <OpsConfirmDialog
         open={open}
-        title="Cancel Freight Dispatch?"
-        message="This will void tracking #FX-9918230912 and notify the carrier. This cannot be undone."
-        confirmLabel="Yes, Void Consignment"
+        title={config.title}
+        message={config.content}
+        confirmLabel={config.confirmLabel}
+        cancelLabel={config.cancelLabel}
+        closeButtonLabel={config.closeButtonLabel}
+        processingLabel={config.processingLabel}
         onConfirm={() => {
-          alert("Consignment voided!");
+          alert(config.confirmationAlert);
           setOpen(false);
         }}
         onClose={() => setOpen(false)}
@@ -60,22 +149,24 @@ export default function OpsConfirmDialogExample() {
       const [open, setOpen] = useState(false);
       return (
         <div style={{ padding: "16px" }}>
-          <button
+          <OpsPressable
             type="button"
             className="sandbox-btn"
             style={{ padding: "8px 16px", cursor: "pointer", borderColor: "#fca5a5", color: "#b91c1c" }}
             onClick={() => setOpen(true)}
           >
-            Launch Confirmation Dialog
-          </button>
+            {sampleDialogConfig.triggerLabel}
+          </OpsPressable>
           <OpsConfirmDialog
             open={open}
             title={sampleDialogConfig.title}
             message={sampleDialogConfig.content}
             confirmLabel={sampleDialogConfig.confirmLabel}
             cancelLabel={sampleDialogConfig.cancelLabel}
+            closeButtonLabel={sampleDialogConfig.closeButtonLabel}
+            processingLabel={sampleDialogConfig.processingLabel}
             onConfirm={() => {
-              alert("Action confirmed!");
+              alert(sampleDialogConfig.confirmationAlert);
               setOpen(false);
             }}
             onClose={() => setOpen(false)}
@@ -100,7 +191,7 @@ export default function OpsConfirmDialogExample() {
       { name: "wrapContent", type: "boolean", required: false, default: "false", description: "Wrap modal children in the standard scrollable content area." },
     ],
     code: `import React, { useState } from "react";
-import { OpsModal } from "@simplishelf/opscards";
+import { OpsModal, OpsPressable } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 export default function OpsModalExample() {
@@ -108,7 +199,7 @@ export default function OpsModalExample() {
 
   return (
     <div>
-      <button onClick={() => setOpen(true)}>Open Modal</button>
+      <OpsPressable type="button" onClick={() => setOpen(true)}>Open Modal</OpsPressable>
       <OpsModal
         open={open}
         onClose={() => setOpen(false)}
@@ -125,14 +216,14 @@ export default function OpsModalExample() {
       const [open, setOpen] = useState(false);
       return (
         <div style={{ padding: "16px" }}>
-          <button
+          <OpsPressable
             type="button"
             className="sandbox-btn"
             style={{ padding: "8px 16px", cursor: "pointer" }}
             onClick={() => setOpen(true)}
           >
             Launch Base OpsModal
-          </button>
+          </OpsPressable>
           <OpsModal
             open={open}
             onClose={() => setOpen(false)}
@@ -157,74 +248,32 @@ export default function OpsModalExample() {
     props: [
       { name: "open", type: "boolean", required: true, description: "Whether modal is visible." },
       { name: "onClose", type: "() => void", required: true, description: "Dismiss callback for backdrop, escape, or close button." },
-      { name: "title / subtitle", type: "ReactNode", required: false, default: "'Product photos'", description: "Modal title headline and optional subtitle." },
+      { name: "labels", type: "OpsModalWithTabsLabels", required: true, description: "All visible image labels, modal controls, alt text, image counts, and accessible names." },
+      { name: "title / subtitle", type: "ReactNode", required: false, description: "Optional modal heading. If title is omitted, labels.galleryTitle is used." },
       { name: "tabs", type: "OpsModalWithTabsTab[]", required: true, description: "List of tabs with title (size), subtitle (color), color dot, preview thumbnail, images, or custom content." },
       { name: "activeTabId / onTabChange", type: "string | number / (id) => void", required: false, description: "Controlled selected tab identifier and change handler." },
       { name: "activeImageIndex / onImageIndexChange", type: "number / (index) => void", required: false, description: "Controlled active image index within the selected variant and change handler." },
       { name: "maxWidth / fullWidth", type: "OpsModalMaxWidth / boolean", required: false, default: "'lg' / true", description: "Modal container dimensions and responsiveness." },
     ],
-    code: `import React, { useState } from "react";
-import { OpsModalWithTabs, type OpsModalWithTabsTab } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const sampleTabs: OpsModalWithTabsTab[] = [
-  {
-    id: "var-s-blk",
-    title: "Small",
-    subtitle: "Black",
-    colorHex: "#17191b",
-    previewUrl: "/products/quilted-jacket.jpg",
-    images: [
-      { key: "main", label: "Main", url: "/products/quilted-jacket.jpg" },
-      { key: "front", label: "Front", url: "/products/outerwear-rack.jpg" },
-    ],
-  },
-  {
-    id: "var-m-grn",
-    title: "Medium",
-    subtitle: "Forest Green",
-    colorHex: "#1f5d42",
-    previewUrl: "/products/outerwear-rack.jpg",
-    images: [
-      { key: "main", label: "Main", url: "/products/outerwear-rack.jpg" },
-      { key: "front", label: "Front", url: "/products/quilted-jacket.jpg" },
-    ],
-  },
-];
-
-export default function OpsModalWithTabsExample() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div>
-      <button onClick={() => setOpen(true)}>Open Variant Photos</button>
-      <OpsModalWithTabs
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Product photos"
-        subtitle="Quilted Arctic Parka · 4 Variants"
-        tabs={sampleTabs}
-      />
-    </div>
-  );
-}`,
+    code: opsModalWithTabsCode,
     render: function RenderOpsModalWithTabs() {
       const [open, setOpen] = useState(false);
       return (
         <div style={{ padding: "16px" }}>
-          <button
+          <OpsPressable
             type="button"
             className="sandbox-btn"
             style={{ padding: "8px 16px", cursor: "pointer" }}
             onClick={() => setOpen(true)}
           >
             Launch OpsModalWithTabs
-          </button>
+          </OpsPressable>
           <OpsModalWithTabs
             open={open}
             onClose={() => setOpen(false)}
             title="Product photos"
             subtitle="Quilted Arctic Parka · 4 Variants"
+            labels={sampleProductImageGalleryLabels}
             tabs={sampleProductVariantTabs}
           />
         </div>
@@ -241,47 +290,64 @@ export default function OpsModalWithTabsExample() {
       { name: "open", type: "boolean", required: true, description: "Whether modal is visible." },
       { name: "onClose", type: "() => void", required: true, description: "Dismiss callback for backdrop, escape, or close button." },
       { name: "variants", type: "OpsProductVariantItem[]", required: true, description: "Full list of variants (supports 100+ items) with size, color, packageType, sku, price, stock, and photos." },
-      { name: "title / subtitle", type: "ReactNode", required: false, default: "'Product Variant & Packaging Inspector'", description: "Modal title headline and optional subtitle." },
+      { name: "labels", type: "OpsProductVariantModalLabels", required: true, description: "Caller-owned copy and formatting: selector names, empty states, image labels and controls, quantity wording, search prompts, and fallback labels." },
+      { name: "title / subtitle", type: "ReactNode", required: false, description: "Optional heading content. If omitted, title and subtitle use labels.variantInspectorTitle and labels.variantInspectorSubtitleTemplate." },
       { name: "selectedVariantId / onVariantChange", type: "string | number / (variant) => void", required: false, description: "Controlled active variant ID and change handler." },
       { name: "initialVariantId", type: "string | number", required: false, description: "Pre-fills color, size, and packaging to match this variant on open." },
       { name: "maxWidth / fullWidth", type: "OpsModalMaxWidth / boolean", required: false, default: "'lg' / true", description: "Modal container dimensions and responsiveness." },
     ],
-    code: `import React, { useState } from "react";
-import { OpsProductVariantModal, type OpsProductVariantItem } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function OpsProductVariantModalExample() {
-  const [open, setOpen] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<OpsProductVariantItem | undefined>();
-
-  return (
-    <div>
-      <button onClick={() => setOpen(true)}>
-        Open Variant & Packaging Inspector (144 Combinations)
-      </button>
-
-      <OpsProductVariantModal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Thermal Shell Heavyweight Parka"
-        variants={sampleLargeProductVariants}
-        initialVariantId="var-olv-m-1"
-        onVariantChange={(variant) => {
-          setSelectedVariant(variant);
-          console.log("Selected variant:", variant.sku);
-        }}
-      />
-    </div>
-  );
+    dataSchema: {
+      name: "OpsProductVariantModalLabels",
+      description: "Required caller-supplied copy used by the variant and package selector, quick search, image browser, empty states, and accessible controls.",
+      typescriptInterface: `export interface OpsProductVariantModalLabels extends OpsModalWithTabsLabels {
+  variantInspectorTitle: string;
+  variantInspectorSubtitleTemplate: string; // {count}
+  emptyVariantsMessage: string;
+  unprovidedAttributeLabel: string;
+  singleUnitPackageLabel: string;
+  packageQuantityTemplate: string; // {quantity}
+  colorSelectorLabel: string;
+  sizeSelectorLabel: string;
+  packagingSelectorLabel: string;
+  selectPlaceholder: string;
+  noSearchResultsTemplate: string; // {query}
+  optionCountTemplate: string; // {count}
+  availableLabel: string;
+  noMatchLabel: string;
+  packageUnitBadgeTemplate: string; // {count}
+  packageSearchTemplate: string; // {count}
+  colorSearchTemplate: string; // {count}
+  sizeSearchTemplate: string; // {count}
+  skuSearchPlaceholder: string;
+  clearSkuSearchAriaLabel: string;
+  noPhotographyTemplate: string; // {variantLabel}
 }`,
+      fields: [
+        { name: "variantInspectorTitle", type: "string", required: true, description: "Fallback dialog title when title is omitted." },
+        { name: "variantInspectorSubtitleTemplate", type: "string", required: true, description: "Fallback subtitle; supports {count} for the number of variant combinations." },
+        { name: "emptyVariantsMessage", type: "string", required: true, description: "Shown when variants is an empty array; no synthetic variant is generated." },
+        { name: "unprovidedAttributeLabel", type: "string", required: true, description: "Fallback value for missing color or size values in supplied variant records." },
+        { name: "singleUnitPackageLabel / packageQuantityTemplate", type: "string", required: true, description: "Package display fallback. Quantity template supports {quantity}." },
+        { name: "colorSelectorLabel / sizeSelectorLabel / packagingSelectorLabel", type: "string", required: true, description: "Visible names for the three attribute selectors." },
+        { name: "selectPlaceholder", type: "string", required: true, description: "Selector prompt shown when there is no selected option." },
+        { name: "noSearchResultsTemplate", type: "string", required: true, description: "Empty search result message; supports {query}." },
+        { name: "optionCountTemplate", type: "string", required: true, description: "Option count badge; supports {count}." },
+        { name: "availableLabel / noMatchLabel", type: "string", required: true, description: "Selector status badges for available and unmatched combinations." },
+        { name: "packageUnitBadgeTemplate", type: "string", required: true, description: "Package quantity badge; supports {count}." },
+        { name: "packageSearchTemplate / colorSearchTemplate / sizeSearchTemplate", type: "string", required: true, description: "Search placeholders for each selector; support {count}." },
+        { name: "skuSearchPlaceholder / clearSkuSearchAriaLabel", type: "string", required: true, description: "Quick SKU/UPC input prompt and its clear control's accessible name." },
+        { name: "noPhotographyTemplate", type: "string", required: true, description: "Missing-image message; supports {variantLabel}." },
+        { name: "OpsModalWithTabsLabels fields", type: "OpsModalWithTabsLabels", required: true, description: "The inherited gallery title, modal controls, image descriptions, counters, and image-type labels." },
+      ],
+    },
+    code: opsProductVariantModalCode,
     render: function RenderOpsProductVariantModal() {
       const [open, setOpen] = useState(false);
-      const [activeVariant, setActiveVariant] = useState<OpsProductVariantItem | undefined>();
 
       return (
         <div style={{ padding: "16px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
-            <button
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "8px" }}>
+            <OpsPressable
               type="button"
               className="sandbox-btn"
               style={{
@@ -305,24 +371,16 @@ export default function OpsProductVariantModalExample() {
               <span style={{ backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 7px", borderRadius: "10px", fontSize: "12px" }}>
                 144 SKUs
               </span>
-            </button>
-            {activeVariant && (
-              <span style={{ fontSize: "13px", color: "#475569" }}>
-                Active selection: <strong>{activeVariant.sku}</strong> ({activeVariant.colorLabel} · {activeVariant.sizeLabel} · {activeVariant.packageType})
-              </span>
-            )}
+            </OpsPressable>
           </div>
-          <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#64748b" }}>
-            Accommodates 50–100+ sizes, colors, and package quantities with searchable dropdowns, color swatches, quick SKU search, and high-res photo gallery without horizontal tab clutter.
-          </p>
           <OpsProductVariantModal
             open={open}
             onClose={() => setOpen(false)}
             title="Thermal Shell Heavyweight Parka"
             subtitle="Variant & Packaging Photo Inspector · 144 Combinations"
+            labels={sampleProductImageGalleryLabels}
             variants={sampleLargeProductVariants}
             initialVariantId="var-olv-m-1"
-            onVariantChange={(variant) => setActiveVariant(variant)}
           />
         </div>
       );

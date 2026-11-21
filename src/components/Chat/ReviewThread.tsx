@@ -1,256 +1,725 @@
-import { OpsText } from "../Primitives/typography";
-import { AppButton } from "@simplishelf/polyform/mui";
-import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
-import React, { useState } from "react";
-import CommentThread from "./CommentThread";
-import DiscussionHeader from "./DiscussionHeader";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { JSX } from "react";
 import type {
   ThreadCraftComment,
-  ThreadCraftData,
+  ThreadCraftDiscussionProps,
+  ThreadCraftId,
+  ThreadCraftReplyAuthorType,
   ThreadCraftSubmitPayload,
   ThreadCraftVariant,
+  ThreadCraftLabels,
+  ThreadCraftVariantLabels,
 } from "./types";
-import styles from "../../styles/discussions.module.scss";
+import {
+  appendReplyToTree,
+  appendUniqueRootComments,
+  buildCommentTree,
+  prependUniqueRootComments,
+} from "./threadUtils";
+import { normalizeReactions } from "./threadReactions";
+import ChatTypingIndicator from "./ChatTypingIndicator";
+import CommentThread from "./CommentThread";
+import type { CommentThreadProps } from "./CommentThread";
+import DiscussionHeader from "./DiscussionHeader";
+import {
+  ChatProviderControls,
+  CommentComposer,
+} from "@simplishelf/polyform";
+import { OpsPressable } from "../Primitives/inputs";
+import styles from "../../styles/reviewThread.module.scss";
 
-export interface ReviewThreadProps {
-  data: ThreadCraftData;
-  currentUser?: string;
-  showHeader?: boolean;
-  initialRootLimit?: number;
-  loadMoreCount?: number;
-  allowReplies?: boolean;
-  allowNewComments?: boolean;
-  allowAttachments?: boolean;
-  allowReactions?: boolean;
-  showRating?: boolean;
-  allowRatingInput?: boolean;
-  replyAuthorTypes?: string[];
-  newCommentAuthorType?: string;
-  newCommentPosition?: "start" | "end";
-  identityFields?: Record<string, any>;
-  onLoadMore?: (request: { offset: number; limit: number }) => Promise<any> | void;
-  onSubmitComment?: (payload: ThreadCraftSubmitPayload) => Promise<any> | void;
-  variant?: ThreadCraftVariant;
-  className?: string;
+let fallbackCommentIdSequence = 0;
+
+const createCommentId = (): string => {
+  if (typeof crypto !== "undefined") {
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    if (typeof crypto.getRandomValues === "function") {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      const suffix = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      return `comment-${suffix}`;
+    }
+  }
+  fallbackCommentIdSequence += 1;
+  return `comment-${Date.now()}-${fallbackCommentIdSequence}`;
+};
+
+const countComments = (comments: ThreadCraftComment[]): number =>
+  comments.reduce((total, comment) => total + 1 + countComments(comment.replies || []), 0);
+
+const getParentId = (comment: ThreadCraftComment | null): ThreadCraftId | undefined =>
+  comment?.id;
+
+const getDiscussionVariant = (
+  requestedVariant: ThreadCraftDiscussionProps["variant"],
+  data: ThreadCraftDiscussionProps["data"],
+): NonNullable<ThreadCraftDiscussionProps["variant"]> => requestedVariant || data.kind || "issue";
+
+const getNewCommentAuthorType = (
+  override: ThreadCraftDiscussionProps["newCommentAuthorType"],
+  variant: NonNullable<ThreadCraftDiscussionProps["variant"]>,
+  labels: ThreadCraftLabels,
+): NonNullable<ThreadCraftDiscussionProps["newCommentAuthorType"]> => {
+  if (override) return override;
+  return labels.composer.newCommentRole[variant];
+};
+
+const getReplyAuthorTypes = (
+  options: ThreadCraftDiscussionProps["replyAuthorTypes"],
+  variant: NonNullable<ThreadCraftDiscussionProps["variant"]>,
+  labels: ThreadCraftLabels,
+): NonNullable<ThreadCraftDiscussionProps["replyAuthorTypes"]> => {
+  if (options?.length) return options;
+  return [...labels.composer.roleOptions[variant]];
+};
+
+interface DiscussionConversationProps {
+  data: ThreadCraftDiscussionProps["data"];
+  labels: ThreadCraftLabels;
+  variantLabels: ThreadCraftVariantLabels;
+  reactionEmojis: readonly string[];
+  variant: ThreadCraftVariant;
+  isChat: boolean;
+  showStreamHeading: boolean;
+  sectionTitle: string;
+  commentCount: number;
+  olderMessagesPlacement: "start" | "end";
+  streamRef: { current: HTMLDivElement | null };
+  canLoadMore: boolean;
+  loadingMore: boolean;
+  moreButtonLabel: string;
+  onShowMore: () => void;
+  visibleComments: ThreadCraftComment[];
+  emptyMessage: string | undefined;
+  loadError: string;
+  typingIndicator: boolean;
+  typingIndicatorLabel: string;
+  showRating: boolean;
+  allowReplies: boolean;
+  allowReactions: boolean;
+  renderCommentBody: ThreadCraftDiscussionProps["renderCommentBody"];
+  reactionCounts: Record<string, Record<string, number>>;
+  selectedReactions: Record<string, string[]>;
+  onReply: (comment: ThreadCraftComment) => void;
+  onReact: (comment: ThreadCraftComment, emoji: string) => void;
+  allowNewComments: boolean;
+  allowAttachments: boolean;
+  allowEmoji: boolean;
+  allowRatingInput: boolean;
+  replyAuthorTypes: ThreadCraftReplyAuthorType[];
+  newCommentAuthorType: ThreadCraftReplyAuthorType;
+  identityFields: ThreadCraftDiscussionProps["identityFields"];
+  inputPlaceholder: string | undefined;
+  composerLabel: string | undefined;
+  submitButtonLabel: string | undefined;
+  submittingLabel: string | undefined;
+  isSubmitting: boolean;
+  replyingTo: ThreadCraftComment | null;
+  onCancelReply: () => void;
+  onSubmit: (payload: ThreadCraftSubmitPayload) => Promise<void>;
 }
 
-export function ReviewThread({
-  data,
-  currentUser = "User",
-  showHeader = true,
-  initialRootLimit: _initialRootLimit = 10,
-  loadMoreCount = 10,
-  allowReplies = true,
-  allowNewComments = true,
-  allowReactions = true,
-  showRating = true,
-  allowRatingInput = false,
-  replyAuthorTypes: _replyAuthorTypes = ["customer", "business"],
-  newCommentAuthorType = "customer",
-  newCommentPosition = "start",
-  identityFields,
-  onLoadMore,
-  onSubmitComment,
-  variant = "review",
-  className,
-}: Readonly<ReviewThreadProps>): JSX.Element {
-  const [commentText, setCommentText] = useState("");
-  const [rating, setRating] = useState(5);
-  const [authorName, setAuthorName] = useState(identityFields?.authorName?.value ?? "");
-  const [authorEmail, setAuthorEmail] = useState(identityFields?.authorEmail?.value ?? "");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [replyingTo, setReplyingTo] = useState<ThreadCraftComment | null>(null);
+interface ChatModelSettingsProps {
+  id: string;
+  titleId: string;
+  panelRef: { current: HTMLDialogElement | null };
+  triggerRef: { current: HTMLButtonElement | null };
+  open: boolean;
+  providerLabel: string;
+  modelLabel: string;
+  controls: JSX.Element | null;
+  labels: ThreadCraftLabels["chatSettings"];
+  onOpen: () => void;
+  onClose: () => void;
+}
 
-  const comments = data.comments ?? [];
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!commentText.trim() || isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      await onSubmitComment?.({
-        text: commentText.trim(),
-        authorName: authorName || currentUser,
-        parentId: replyingTo?.id,
-        attachments: [],
-        rating: showRating ? rating : undefined,
-        authorType: (replyingTo ? "business" : newCommentAuthorType) as any,
-        authorEmail: authorEmail || undefined,
-      });
-      setCommentText("");
-      setReplyingTo(null);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const composer = allowNewComments && (
-    <form
-      onSubmit={handleSubmit}
-      style={{
-        padding: "16px",
-        backgroundColor: "#f8fafc",
-        borderRadius: "8px",
-        border: "1px solid #e2e8f0",
-        marginBottom: newCommentPosition === "start" ? "16px" : 0,
-        marginTop: newCommentPosition === "end" ? "16px" : 0,
-      }}
-    >
-      {replyingTo && (
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", fontSize: "12px", color: "#64748b" }}>
-          <OpsText kind="inherit" component="span">Replying to <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{replyingTo.author}</OpsText></OpsText>
-          <OpsPressable
-            type="button"
-            onClick={() => setReplyingTo(null)}
-            style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "12px" }}
-          >
-            Cancel
-          </OpsPressable>
-        </div>
-      )}
-
-      {identityFields?.authorName && (
-        <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
-          <TextFieldInput
-            type="text"
-            fullWidth={false}
-            placeholder={identityFields.authorName.placeholder || "Your name"}
-            value={authorName}
-            required={identityFields.authorName.required}
-            onChange={(e) => setAuthorName(e.target.value)}
-            sx={{ flex: 1 }}
-            inputProps={{ style: { padding: "6px 10px", fontSize: "13px" } }}
-          />
-          {identityFields.authorEmail && (
-            <TextFieldInput
-              type="email"
-              fullWidth={false}
-              placeholder={identityFields.authorEmail.placeholder || "Your email"}
-              value={authorEmail}
-              onChange={(e) => setAuthorEmail(e.target.value)}
-              sx={{ flex: 1 }}
-              inputProps={{ style: { padding: "6px 10px", fontSize: "13px" } }}
-            />
-          )}
-        </div>
-      )}
-
-      {showRating && allowRatingInput && (
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px", fontSize: "13px" }}>
-          <OpsText kind="inherit" component="span" style={{ color: "#475569" }}>Rating:</OpsText>
-          {[1, 2, 3, 4, 5].map((star) => (
-            <OpsPressable
-              key={star}
-              type="button"
-              onClick={() => setRating(star)}
-              style={{
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                fontSize: "18px",
-                color: star <= rating ? "#f59e0b" : "#cbd5e1",
-                padding: 0,
-              }}
-            >
-              ★
-            </OpsPressable>
-          ))}
-        </div>
-      )}
-
-      <TextFieldInput
-        multiline
-        rows={3}
-        placeholder={replyingTo ? "Write a reply…" : "Write a review…"}
-        value={commentText}
-        onChange={(e) => setCommentText(e.target.value)}
-        sx={{
-          width: "100%",
-          "& .MuiInputBase-input": { padding: "8px 12px", fontSize: "13px" },
-          "& .MuiOutlinedInput-notchedOutline": { borderColor: "#cbd5e1" },
-          "& .MuiOutlinedInput-root": { borderRadius: "4px" },
-        }}
+const ChatModelSettings = ({
+  id,
+  titleId,
+  panelRef,
+  triggerRef,
+  open,
+  providerLabel,
+  modelLabel,
+  controls,
+  labels,
+  onOpen,
+  onClose,
+}: ChatModelSettingsProps): JSX.Element => (
+  <>
+    {open && (
+      <OpsPressable
+        aria-label={labels.closeButton}
+        className={styles.chatSettingsScrim}
+        type="button"
+        onClick={onClose}
       />
-
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
-        <AppButton
-          type="submit"
-          disabled={!commentText.trim() || isSubmitting}
-          style={{
-            padding: "6px 16px",
-            backgroundColor: "#2563eb",
-            color: "#ffffff",
-            border: "none",
-            borderRadius: "4px",
-            fontSize: "13px",
-            fontWeight: 500,
-            cursor: !commentText.trim() || isSubmitting ? "not-allowed" : "pointer",
-            opacity: !commentText.trim() || isSubmitting ? 0.6 : 1,
-          }}
-        >
-          {isSubmitting ? "Posting…" : replyingTo ? "Post Reply" : "Post Review"}
-        </AppButton>
+    )}
+    <dialog
+      aria-labelledby={titleId}
+      aria-modal={open ? "true" : undefined}
+      className={[styles.chatSettingsPanel, open ? styles.chatSettingsPanelOpen : ""].filter(Boolean).join(" ")}
+      id={id}
+      open
+      ref={panelRef}
+      tabIndex={-1}
+    >
+      <div className={styles.chatSettingsHeading}>
+        <div>
+          <span className={styles.chatSettingsEyebrow}>{labels.eyebrow}</span>
+          <h2 id={titleId}>{labels.title}</h2>
+          <p>{labels.description}</p>
+        </div>
+        <OpsPressable aria-label={labels.closeButton} className={styles.chatSettingsClose} type="button" onClick={onClose}>
+          <span aria-hidden="true">×</span>
+        </OpsPressable>
       </div>
-    </form>
-  );
+      {controls}
+    </dialog>
+    <OpsPressable
+      aria-controls={id}
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      aria-label={labels.changeAriaTemplate.replace("{provider}", providerLabel).replace("{model}", modelLabel)}
+      className={styles.chatSettingsTrigger}
+      ref={triggerRef}
+      type="button"
+      onClick={onOpen}
+    >
+      <span className={styles.chatSettingsTriggerCopy}>
+        <span className={styles.chatSettingsTriggerLabel}>{labels.triggerLabel}</span>
+        <strong>{providerLabel}</strong>
+        {modelLabel && <span className={styles.chatSettingsTriggerModel}>{modelLabel}</span>}
+      </span>
+      <span className={styles.chatSettingsTriggerAction}>{labels.change}</span>
+    </OpsPressable>
+  </>
+);
+
+const DiscussionConversation = ({
+  data,
+  labels,
+  variantLabels,
+  reactionEmojis,
+  variant,
+  isChat,
+  showStreamHeading,
+  sectionTitle,
+  commentCount,
+  olderMessagesPlacement,
+  streamRef,
+  canLoadMore,
+  loadingMore,
+  moreButtonLabel,
+  onShowMore,
+  visibleComments,
+  emptyMessage,
+  loadError,
+  typingIndicator,
+  typingIndicatorLabel,
+  showRating,
+  allowReplies,
+  allowReactions,
+  renderCommentBody,
+  reactionCounts,
+  selectedReactions,
+  onReply,
+  onReact,
+  allowNewComments,
+  allowAttachments,
+  allowEmoji,
+  allowRatingInput,
+  replyAuthorTypes,
+  newCommentAuthorType,
+  identityFields,
+  inputPlaceholder,
+  composerLabel,
+  submitButtonLabel,
+  submittingLabel,
+  isSubmitting,
+  replyingTo,
+  onCancelReply,
+  onSubmit,
+}: DiscussionConversationProps): JSX.Element => {
+  const moreButton = canLoadMore ? (
+    <OpsPressable
+      className={`${styles.moreButton} ${olderMessagesPlacement === "start" ? styles.chatMoreButtonStart : ""}`}
+      disabled={loadingMore}
+      type="button"
+      onClick={onShowMore}
+    >
+      {moreButtonLabel}
+    </OpsPressable>
+  ) : null;
 
   return (
-    <div className={`${styles.comment ?? ""} ${className ?? ""}`.trim()}>
-      {showHeader && (
-        <DiscussionHeader
-          data={data}
-          variant={variant}
-        />
+    <>
+      {showStreamHeading && (
+        <div className={styles.streamHeading}>
+          <strong>{sectionTitle}</strong>
+          <span>{data.totalRootComments ?? commentCount} {variantLabels.commentNoun}</span>
+        </div>
       )}
-
-      {newCommentPosition === "start" && composer}
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        {comments.map((comment) => (
+      <section
+        aria-label={variantLabels.sectionAriaLabel}
+        className={[styles.stream, isChat ? styles.chatStream : ""].filter(Boolean).join(" ")}
+        ref={streamRef}
+      >
+        {olderMessagesPlacement === "start" && moreButton}
+        {visibleComments.length === 0 ? (
+          <p className={styles.empty}>{emptyMessage ?? variantLabels.emptyMessage}</p>
+        ) : visibleComments.map((comment) => (
           <CommentThread
             key={comment.id}
             comment={comment}
             authorTypeStyles={data.authorTypeStyles}
+            depth={0}
             showRating={showRating}
             allowReplies={allowReplies}
             allowReactions={allowReactions}
             variant={variant}
-            onReply={allowReplies ? (c) => setReplyingTo(c) : undefined}
+            labels={labels}
+            reactionEmojis={reactionEmojis}
+            renderCommentBody={renderCommentBody as CommentThreadProps["renderCommentBody"]}
+            onReply={onReply}
+            reactionCounts={reactionCounts}
+            selectedReactions={selectedReactions}
+            onReact={onReact}
           />
         ))}
-
-        {comments.length === 0 && (
-          <div style={{ textAlign: "center", padding: "24px", color: "#94a3b8", fontSize: "14px" }}>
-            No reviews yet. Be the first to leave a review!
-          </div>
-        )}
-      </div>
-
-      {newCommentPosition === "end" && composer}
-
-      {data.hasMore && onLoadMore && (
-        <div style={{ textAlign: "center", marginTop: "16px" }}>
-          <OpsPressable
-            type="button"
-            onClick={() => onLoadMore({ offset: comments.length, limit: loadMoreCount })}
-            style={{
-              padding: "6px 14px",
-              backgroundColor: "#f1f5f9",
-              color: "#334155",
-              border: "1px solid #cbd5e1",
-              borderRadius: "4px",
-              fontSize: "13px",
-              cursor: "pointer",
-            }}
-          >
-            Load More Reviews
-          </OpsPressable>
-        </div>
+        {olderMessagesPlacement === "end" && moreButton}
+        {isChat && typingIndicator && <ChatTypingIndicator label={typingIndicatorLabel} />}
+        {loadError && <p className={styles.error} role="alert">{loadError}</p>}
+      </section>
+      {(allowNewComments || (allowReplies && replyingTo != null)) && (
+        <CommentComposer
+          variant={variant}
+          showRating={showRating}
+          allowRatingInput={allowRatingInput}
+          allowAttachments={allowAttachments}
+          allowEmoji={allowEmoji}
+          replyAuthorTypes={replyAuthorTypes}
+          newCommentAuthorType={newCommentAuthorType}
+          identityFields={identityFields}
+          inputPlaceholder={inputPlaceholder}
+          composerLabel={composerLabel}
+          submitButtonLabel={submitButtonLabel}
+          submittingLabel={submittingLabel}
+          isSubmitting={isSubmitting}
+          replyingTo={replyingTo}
+          onCancelReply={onCancelReply}
+          onSubmit={onSubmit}
+        />
       )}
-    </div>
+    </>
   );
-}
+};
+
+const isOlderHistory = (
+  current: ThreadCraftComment[],
+  next: ThreadCraftComment[],
+): boolean => Boolean(
+  current.length > 0 &&
+  next.length > current.length &&
+  String(next[0]?.id) !== String(current[0]?.id) &&
+  next.some((comment) => String(comment.id) === String(current[0]?.id)) &&
+  String(next.at(-1)?.id) === String(current.at(-1)?.id),
+);
+
+const Discussion = ({
+  data,
+  variant: requestedVariant,
+  currentUser,
+  showHeader = true,
+  initialRootLimit = 50,
+  loadMoreCount,
+  allowReplies = true,
+  allowNewComments = true,
+  allowAttachments = true,
+  allowReactions: allowReactionsProp,
+  showRating: showRatingProp,
+  allowRatingInput: allowRatingInputProp,
+  replyAuthorTypes,
+  newCommentAuthorType,
+  newCommentPosition = "end",
+  identityFields,
+  showStreamHeading = true,
+  loadMorePlacement,
+  loadMoreLabel,
+  loadingMoreLabel,
+  loadMoreErrorText,
+  emptyMessage,
+  inputPlaceholder,
+  composerLabel,
+  submitButtonLabel,
+  submittingLabel,
+  allowEmoji: allowEmojiProp,
+  typingIndicator = false,
+  typingIndicatorLabel,
+  isSubmitting = false,
+  controlledComments = false,
+  showChatProviderControls = false,
+  chatProviders = [],
+  showChatApiKeyInput = true,
+  selectedChatProvider,
+  selectedChatModel,
+  onChatProviderChange,
+  onChatModelChange,
+  onChatApiKeyChange,
+  onLoadChatModels,
+  renderCommentBody,
+  onLoadMore,
+  onSubmitComment,
+  onReact,
+  labels,
+  reactionEmojis,
+}: ThreadCraftDiscussionProps): JSX.Element => {
+  const variant = getDiscussionVariant(requestedVariant, data);
+  const variantLabels = labels.variants[variant];
+  const isChat = variant === "chat";
+  const allowReactions = allowReactionsProp ?? !isChat;
+  const allowEmoji = allowEmojiProp ?? !isChat;
+  const olderMessagesPlacement = loadMorePlacement ?? (isChat ? "start" : "end");
+  const pageSize = Math.max(1, loadMoreCount || initialRootLimit || 50);
+  const initialLimit = Math.max(1, initialRootLimit || 50);
+  const normalizedComments = useMemo(
+    () => buildCommentTree(data.comments || []),
+    [data.comments],
+  );
+  const dataKey = `${variant}:${String(data.id ?? data.title)}`;
+  const [comments, setComments] = useState(normalizedComments);
+  const [visibleRootCount, setVisibleRootCount] = useState(
+    isChat ? Math.max(initialLimit, normalizedComments.length) : initialLimit,
+  );
+  const [hasMore, setHasMore] = useState(
+    data.hasMore ?? normalizedComments.length > initialLimit,
+  );
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<ThreadCraftComment | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [reactionCounts, setReactionCounts] = useState<Record<string, Record<string, number>>>({});
+  const [selectedReactions, setSelectedReactions] = useState<Record<string, string[]>>({});
+  const [localChatProvider, setLocalChatProvider] = useState(selectedChatProvider ?? chatProviders[0]?.id ?? "");
+  const [localChatModel, setLocalChatModel] = useState(selectedChatModel ?? "");
+  const [chatSettingsOpen, setChatSettingsOpen] = useState(false);
+  const chatSettingsId = useId();
+  const chatSettingsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const chatSettingsPanelRef = useRef<HTMLDialogElement | null>(null);
+  const lastDataKey = useRef(dataKey);
+  const lastSyncedData = useRef({ dataKey, comments: data.comments, hasMore: data.hasMore });
+  const streamRef = useRef<HTMLDivElement | null>(null);
+  const scrollIntent = useRef<{ kind: "bottom" } | { kind: "preserve"; top: number; height: number }>({ kind: "bottom" });
+  const showRating = showRatingProp ?? (variant === "review" && data.showRating === true);
+  const allowRatingInput = allowRatingInputProp ?? showRating;
+  const resolvedNewCommentAuthorType = getNewCommentAuthorType(newCommentAuthorType, variant, labels);
+  const resolvedReplyAuthorTypes = getReplyAuthorTypes(replyAuthorTypes, variant, labels);
+  const resolvedChatProvider = chatProviders.some(({ id }) => id === (selectedChatProvider ?? localChatProvider))
+    ? selectedChatProvider ?? localChatProvider
+    : chatProviders[0]?.id ?? "";
+  const resolvedChatModel = selectedChatModel ?? localChatModel;
+  const hasChatProviderControls = isChat && showChatProviderControls && chatProviders.length > 0;
+
+  useEffect(() => {
+    if (controlledComments) {
+      const previous = lastSyncedData.current;
+      const keyChanged = previous.dataKey !== dataKey;
+      if (!keyChanged && previous.comments === data.comments && previous.hasMore === data.hasMore) return;
+      if (isChat && !keyChanged && isOlderHistory(previous.comments || [], data.comments || [])) {
+        const stream = streamRef.current;
+        scrollIntent.current = { kind: "preserve", top: stream?.scrollTop || 0, height: stream?.scrollHeight || 0 };
+      } else if (isChat) {
+        scrollIntent.current = { kind: "bottom" };
+      }
+      lastSyncedData.current = { dataKey, comments: data.comments, hasMore: data.hasMore };
+      setComments(normalizedComments);
+      setVisibleRootCount(isChat ? Math.max(initialLimit, normalizedComments.length) : initialLimit);
+      setHasMore(data.hasMore ?? normalizedComments.length > initialLimit);
+      if (keyChanged) {
+        setReplyingTo(null);
+        setLoadError("");
+        setReactionCounts({});
+        setSelectedReactions({});
+      }
+      lastDataKey.current = dataKey;
+      return;
+    }
+    if (lastDataKey.current === dataKey) return;
+    lastDataKey.current = dataKey;
+    setComments(normalizedComments);
+    setVisibleRootCount(initialLimit);
+    setHasMore(data.hasMore ?? normalizedComments.length > initialLimit);
+    setReplyingTo(null);
+    setLoadError("");
+    setReactionCounts({});
+    setSelectedReactions({});
+  }, [controlledComments, data.comments, data.hasMore, dataKey, initialLimit, isChat, normalizedComments]);
+
+  useLayoutEffect(() => {
+    if (!isChat) return;
+    const stream = streamRef.current;
+    if (!stream) return;
+    if (scrollIntent.current.kind === "preserve") {
+      const previous = scrollIntent.current;
+      stream.scrollTop = previous.top + Math.max(0, stream.scrollHeight - previous.height);
+    } else {
+      stream.scrollTop = stream.scrollHeight;
+    }
+    scrollIntent.current = { kind: "bottom" };
+  }, [comments, isChat, typingIndicator]);
+
+  useEffect(() => {
+    if (!hasChatProviderControls || !chatSettingsOpen) return;
+
+    const panel = chatSettingsPanelRef.current;
+    if (!panel) return;
+    const initialFocus = panel.querySelector<HTMLElement>("select, input, button");
+    initialFocus?.focus();
+
+    const handleDialogKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setChatSettingsOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]',
+      ));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (!last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDialogKeyDown);
+      chatSettingsTriggerRef.current?.focus();
+    };
+  }, [chatSettingsOpen, hasChatProviderControls]);
+
+  const visibleComments = comments.slice(0, visibleRootCount);
+  const canLoadMore = comments.length > visibleRootCount || (hasMore && Boolean(onLoadMore));
+  const commentCount = countComments(comments);
+  const sectionTitle = variantLabels.sectionTitle;
+
+  const handleReply = (comment: ThreadCraftComment): void => {
+    setReplyingTo(comment);
+  };
+
+  const handleReact = (comment: ThreadCraftComment, emoji: string): void => {
+    const commentKey = String(comment.id);
+    const wasSelected = selectedReactions[commentKey]?.includes(emoji) || false;
+    const initialCount = normalizeReactions(comment.reactions)[emoji] || 0;
+
+    setSelectedReactions((current) => {
+      const selected = new Set(current[commentKey] || []);
+      if (selected.has(emoji)) selected.delete(emoji);
+      else selected.add(emoji);
+      return { ...current, [commentKey]: [...selected] };
+    });
+    setReactionCounts((current) => {
+      const currentCount = current[commentKey]?.[emoji] ?? initialCount;
+      return {
+      ...current,
+      [commentKey]: {
+          ...current[commentKey],
+          [emoji]: Math.max(0, currentCount + (wasSelected ? -1 : 1)),
+        },
+      };
+    });
+    onReact?.(comment, emoji);
+  };
+
+  const handleShowMore = async (): Promise<void> => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setLoadError("");
+    try {
+      if (comments.length > visibleRootCount) {
+        const nextVisibleCount = Math.min(comments.length, visibleRootCount + pageSize);
+        setVisibleRootCount(nextVisibleCount);
+        if (nextVisibleCount >= comments.length && !onLoadMore) setHasMore(false);
+        return;
+      }
+
+      if (!onLoadMore) return;
+      const result = await onLoadMore({ offset: comments.length, limit: pageSize });
+      const nextComments = result.comments || [];
+      setHasMore(result.hasMore ?? nextComments.length >= pageSize);
+      if (controlledComments) return;
+      if (isChat && olderMessagesPlacement === "start") {
+        const stream = streamRef.current;
+        scrollIntent.current = { kind: "preserve", top: stream?.scrollTop || 0, height: stream?.scrollHeight || 0 };
+        setComments((current) => prependUniqueRootComments(current, nextComments));
+      } else {
+        scrollIntent.current = { kind: "bottom" };
+        setComments((current) => appendUniqueRootComments(current, nextComments));
+      }
+      setVisibleRootCount((current) => current + nextComments.length);
+    } catch {
+      setLoadError(loadMoreErrorText ?? labels.variants[variant].loadError);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const handleSubmit = async (payload: ThreadCraftSubmitPayload): Promise<void> => {
+    const submitPayload = hasChatProviderControls
+      ? { ...payload, chatProvider: resolvedChatProvider, chatModel: resolvedChatModel || undefined }
+      : payload;
+    const saved = await onSubmitComment?.(submitPayload);
+    if (isChat && controlledComments) {
+      setReplyingTo(null);
+      return;
+    }
+    const comment: ThreadCraftComment = saved
+      ? { ...saved, authorType: saved.authorType ?? payload.authorType }
+      : {
+        id: createCommentId(),
+        author: payload.authorName || currentUser || labels.currentUserFallback,
+        text: payload.text,
+        createdAt: new Date().toISOString(),
+        authorType: payload.authorType ?? resolvedNewCommentAuthorType,
+        attachments: payload.attachments,
+        reactions: {},
+        rating: payload.rating,
+      };
+    const parentId = getParentId(replyingTo);
+
+    if (parentId != null) {
+      setComments((current) => appendReplyToTree(current, parentId, comment));
+    } else {
+      scrollIntent.current = { kind: "bottom" };
+      setComments((current) => newCommentPosition === "start"
+        ? [comment, ...current]
+        : [...current, comment]);
+      setVisibleRootCount((current) => Math.max(current, comments.length + 1));
+    }
+    setReplyingTo(null);
+  };
+
+  const moreButtonLabel = loadingMore
+    ? loadingMoreLabel ?? variantLabels.loadingMore
+    : loadMoreLabel ?? variantLabels.loadMore;
+  const resolvedTypingIndicatorLabel = typingIndicatorLabel ?? labels.chatSettings.typingIndicator;
+
+  const selectedProviderOption = chatProviders.find(({ id }) => id === resolvedChatProvider);
+  const selectedModelLabel = selectedProviderOption?.models?.find(
+    ({ id }) => id === resolvedChatModel,
+  )?.label ?? resolvedChatModel;
+  const conversationContent = (
+    <DiscussionConversation
+      data={data}
+      labels={labels}
+      variantLabels={variantLabels}
+      reactionEmojis={reactionEmojis}
+      variant={variant}
+      isChat={isChat}
+      showStreamHeading={showStreamHeading}
+      sectionTitle={sectionTitle}
+      commentCount={commentCount}
+      olderMessagesPlacement={olderMessagesPlacement}
+      streamRef={streamRef}
+      canLoadMore={canLoadMore}
+      loadingMore={loadingMore}
+      moreButtonLabel={moreButtonLabel}
+      onShowMore={() => void handleShowMore()}
+      visibleComments={visibleComments}
+      emptyMessage={emptyMessage}
+      loadError={loadError}
+      typingIndicator={typingIndicator}
+      typingIndicatorLabel={resolvedTypingIndicatorLabel}
+      showRating={showRating}
+      allowReplies={allowReplies}
+      allowReactions={allowReactions}
+      renderCommentBody={renderCommentBody}
+      reactionCounts={reactionCounts}
+      selectedReactions={selectedReactions}
+      onReply={handleReply}
+      onReact={handleReact}
+      allowNewComments={allowNewComments}
+      allowAttachments={allowAttachments}
+      allowEmoji={allowEmoji}
+      allowRatingInput={allowRatingInput}
+      replyAuthorTypes={[...resolvedReplyAuthorTypes]}
+      newCommentAuthorType={resolvedNewCommentAuthorType}
+      identityFields={identityFields}
+      inputPlaceholder={inputPlaceholder ?? labels.composer.inputPlaceholder}
+      composerLabel={composerLabel ?? labels.composer.label}
+      submitButtonLabel={submitButtonLabel ?? labels.composer.submitButton}
+      submittingLabel={submittingLabel ?? labels.composer.submitting}
+      isSubmitting={isSubmitting}
+      replyingTo={replyingTo}
+      onCancelReply={() => setReplyingTo(null)}
+      onSubmit={handleSubmit}
+    />
+  );
+
+  const chatProviderControls = hasChatProviderControls ? (
+    <ChatProviderControls
+      providers={chatProviders}
+      showApiKeyInput={showChatApiKeyInput}
+      selectedProvider={resolvedChatProvider}
+      selectedModel={resolvedChatModel}
+      onProviderChange={(provider) => {
+        setLocalChatProvider(provider);
+        onChatProviderChange?.(provider);
+      }}
+      onModelChange={(model) => {
+        setLocalChatModel(model);
+        onChatModelChange?.(model);
+      }}
+      onApiKeyChange={onChatApiKeyChange}
+      onLoadModels={onLoadChatModels}
+    />
+  ) : null;
+
+  return (
+    <section
+      aria-label={variantLabels.sectionAriaLabel}
+      className={[styles.root, isChat ? styles.chatRoot : ""].filter(Boolean).join(" ")}
+    >
+      {showHeader && <DiscussionHeader data={data} variant={variant} labels={variantLabels} />}
+
+      {isChat ? (
+        <div className={`${styles.chatWorkspace} ${hasChatProviderControls ? styles.chatWorkspaceWithSettings : ""}`}>
+          {hasChatProviderControls && (
+            <ChatModelSettings
+              id={`${chatSettingsId}-panel`}
+              titleId={`${chatSettingsId}-title`}
+              panelRef={chatSettingsPanelRef}
+              triggerRef={chatSettingsTriggerRef}
+              open={chatSettingsOpen}
+              providerLabel={selectedProviderOption?.label ?? labels.chatSettings.chooseProvider}
+              modelLabel={selectedModelLabel ?? ""}
+              controls={chatProviderControls}
+              labels={labels.chatSettings}
+              onOpen={() => setChatSettingsOpen(true)}
+              onClose={() => setChatSettingsOpen(false)}
+            />
+          )}
+          <div className={styles.chatConversation}>{conversationContent}</div>
+        </div>
+      ) : conversationContent}
+    </section>
+  );
+};
+
+export type ReviewThreadProps = ThreadCraftDiscussionProps;
+
+export const ReviewThread = (props: ReviewThreadProps): JSX.Element => (
+  <Discussion {...props} variant={props.variant ?? props.data.kind ?? "review"} />
+);
 
 export default ReviewThread;
-

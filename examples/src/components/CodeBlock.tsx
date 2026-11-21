@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { renderHighlightedCode } from "../utils/syntaxHighlighter";
+import { OpsPressable } from "@simplishelf/opscards";
 
 export interface CodeBlockProps {
   code?: string;
@@ -32,7 +33,7 @@ export function CodeBlock({ code = "", language = "tsx" }: CodeBlockProps): JSX.
     <div className="code-block-container">
       <div className="code-block-header">
         <span className="code-language-tag">{language}</span>
-        <button
+        <OpsPressable
           type="button"
           className={`copy-code-btn ${copied ? "copied" : ""}`}
           onClick={handleCopy}
@@ -54,7 +55,7 @@ export function CodeBlock({ code = "", language = "tsx" }: CodeBlockProps): JSX.
               <span>Copy React Code</span>
             </>
           )}
-        </button>
+        </OpsPressable>
       </div>
       <pre className="code-block-pre">
         <code>{renderHighlightedCode(safeCode)}</code>

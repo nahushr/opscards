@@ -10,7 +10,6 @@ export function getInitials(name?: string): string {
   if (!name) return "?";
   return name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
 }
-export const REACTION_EMOJIS = ["👍", "❤️", "🔥", "🎉", "👀"];
 export function normalizeReactions(reactions: any): Record<string, number> {
   return reactions ?? {};
 }

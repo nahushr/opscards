@@ -12,6 +12,17 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({ name, size = 18, class
   const sw = 1.75;
 
   switch (name.toLowerCase()) {
+    case "checklist":
+    case "task":
+      return (
+        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" className={className}>
+          <path d="m4 7 1.5 1.5L8 6" />
+          <path d="M11 7h9" />
+          <path d="m4 14 1.5 1.5L8 13" />
+          <path d="M11 14h9" />
+          <path d="M4 20h16" />
+        </svg>
+      );
     case "book-open":
     case "introduction":
       return (

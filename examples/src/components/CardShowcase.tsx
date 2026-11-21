@@ -4,6 +4,7 @@ import { CodeBlock } from "./CodeBlock";
 import { PropsTable } from "./PropsTable";
 import { DeviceFrame, type ViewportMode } from "./DeviceFrame";
 import { openInSandbox } from "../utils/sandbox";
+import { OpsPressable } from "@simplishelf/opscards";
 
 export interface CardShowcaseProps {
   component: ComponentDoc;
@@ -73,7 +74,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
             <span className="status-pill ready">Plug & Play</span>
           </div>
           <div className="card-actions-quick">
-            <button
+            <OpsPressable
               type="button"
               className="sandbox-btn"
               onClick={() => openInSandbox(component.name, component.code)}
@@ -85,7 +86,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                 <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
               <span>Open in Sandbox</span>
-            </button>
+            </OpsPressable>
           </div>
         </div>
         <p className="card-description">{component.description}</p>
@@ -93,7 +94,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
         {/* Tab & Viewport Toolbar */}
         <div className="card-toolbar">
           <div className="card-tabs" role="tablist">
-            <button
+            <OpsPressable
               type="button"
               role="tab"
               aria-selected={activeTab === "preview"}
@@ -105,8 +106,8 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                 <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
               </svg>
               <span>Live Preview</span>
-            </button>
-            <button
+            </OpsPressable>
+            <OpsPressable
               type="button"
               role="tab"
               aria-selected={activeTab === "code"}
@@ -117,8 +118,8 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                 <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
               <span>React Code</span>
-            </button>
-            <button
+            </OpsPressable>
+            <OpsPressable
               type="button"
               role="tab"
               aria-selected={activeTab === "props"}
@@ -129,13 +130,13 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                 <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
               </svg>
               <span>API</span>
-            </button>
+            </OpsPressable>
           </div>
 
           {activeTab === "preview" && (
             <div className="viewport-controls">
               <span className="viewport-label">Device:</span>
-              <button
+              <OpsPressable
                 type="button"
                 className={`viewport-btn ${viewport === "desktop" ? "active" : ""}`}
                 onClick={() => setViewport("desktop")}
@@ -147,8 +148,8 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                   <line x1="12" y1="17" x2="12" y2="21" />
                 </svg>
                 <span>Desktop</span>
-              </button>
-              <button
+              </OpsPressable>
+              <OpsPressable
                 type="button"
                 className={`viewport-btn ${viewport === "tablet" ? "active" : ""}`}
                 onClick={() => setViewport("tablet")}
@@ -159,8 +160,8 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                   <line x1="12" y1="18" x2="12.01" y2="18" />
                 </svg>
                 <span>Tablet</span>
-              </button>
-              <button
+              </OpsPressable>
+              <OpsPressable
                 type="button"
                 className={`viewport-btn ${viewport === "mobile" ? "active" : ""}`}
                 onClick={() => setViewport("mobile")}
@@ -171,7 +172,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                   <line x1="12" y1="18" x2="12.01" y2="18" />
                 </svg>
                 <span>Mobile</span>
-              </button>
+              </OpsPressable>
             </div>
           )}
         </div>

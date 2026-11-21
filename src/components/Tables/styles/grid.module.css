@@ -1,0 +1,676 @@
+.gridWorkspace {
+  font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --super-data-grid-min-height: 800px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  height: var(--super-data-grid-height, min(76vh, 760px));
+  min-height: var(--super-data-grid-min-height);
+  box-sizing: border-box;
+  padding: 16px 0;
+  background-color: #f8fafc;
+}
+
+.gridWorkspaceNoVerticalPadding {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.gridWorkspaceEmbedded {
+  --super-data-grid-min-height: 0px;
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.gridWorkspaceEmbeddedFixedHeight {
+  height: var(--super-data-grid-height);
+  min-height: var(--super-data-grid-min-height, 0px);
+}
+
+/* Detail rows are hosted inside the first, narrow expander cell. This opt-in
+   bleed lets a nested grid start at the main table edge instead of after that
+   reserved expander column. */
+.gridWorkspaceEmbeddedBleedLeft {
+  width: calc(100% + 52px);
+  flex-shrink: 0;
+  margin-left: -52px;
+  position: relative;
+}
+
+.gridWorkspaceViewsClosed {
+  gap: 0;
+}
+
+.viewsBackdrop {
+  display: none;
+}
+
+.viewsSidebarRegion {
+  position: relative;
+  display: flex;
+  flex: 0 0 264px;
+  width: 264px;
+  min-width: 0;
+  min-height: 0;
+  z-index: 2;
+  overflow: hidden;
+  contain: layout style;
+  transition:
+    flex-basis 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: flex-basis, width, height;
+}
+
+.viewsSidebarRegionClosed {
+  flex-basis: 0;
+  width: 0;
+}
+
+.viewsSidebarViewport {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex: 0 0 264px;
+  width: 264px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.viewsSidebarSlot {
+  display: flex;
+  flex: 0 0 264px;
+  width: 264px;
+  min-width: 264px;
+  min-height: 0;
+  height: 100%;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  z-index: 1;
+  transform-origin: left center;
+  transition:
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+  visibility: visible;
+  will-change: transform, opacity;
+}
+
+.viewsSidebarSlotClosed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(calc(-100% - 12px), 0, 0) scale(0.985);
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 320ms;
+}
+
+.gridFrame {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.gridFrameEmbedded {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.gridFrameEmbeddedFixedHeight {
+  height: 100%;
+  min-height: 0;
+}
+
+.gridFrameEmbeddedUnframed {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.gridFrameWithCardHeaderActions {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.gridCardHeaderActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 36px;
+  margin-bottom: 8px;
+  overflow: visible;
+}
+
+.gridRoot {
+  font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif) !important;
+  height: 100%;
+  border: none !important;
+  outline: none !important;
+  color: var(--app-text, #0f172a);
+  background-color: #ffffff;
+  --DataGrid-containerBackground: #ffffff;
+  --DataGrid-pinnedBackground: #ffffff;
+  --DataGrid-rowBorderColor: rgb(226 232 240 / 80%);
+}
+
+.gridRootEmbedded {
+  width: 100%;
+  min-width: 0;
+  height: auto !important;
+  min-height: var(--super-data-grid-min-height, 0px) !important;
+  border-radius: 11px;
+}
+
+.gridRootEmbeddedFixedHeight {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.gridRootEmbeddedUnframed {
+  border-radius: 0;
+}
+
+.gridRowSelectionHidden :global(.MuiDataGrid-cellCheckbox) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gridRootWithCardHeaderActions {
+  height: calc(100% - 44px);
+  min-height: 0;
+}
+
+.gridRoot :global(.MuiDataGrid-main),
+.gridRoot :global(.MuiDataGrid-virtualScroller) {
+  border: none !important;
+}
+
+.gridRoot :global(.MuiDataGrid-topContainer) {
+  overflow: visible !important;
+}
+
+.gridRoot :global(.MuiDataGrid-toolbarContainer) {
+  position: relative;
+  z-index: 4;
+  overflow: visible !important;
+}
+
+.gridRoot :global(.MuiDataGrid-main) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.gridRoot :global(.MuiDataGrid-virtualScroller) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaders),
+.gridRoot :global(.MuiDataGrid-columnHeader) {
+  background-color: #0e7490 !important;
+  color: #ffffff !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaders) {
+  border-bottom: 1px solid #155e75 !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader) {
+  border-bottom: 0 !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader) {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  box-sizing: border-box;
+  padding: 14px 16px !important;
+}
+
+.gridRootEmbedded :global(.MuiDataGrid-columnHeader) {
+  padding: 4px 12px !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderCheckbox),
+.gridRoot :global(.MuiDataGrid-cellCheckbox) {
+  justify-content: center !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderTitle) {
+  color: #ffffff !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortIcon),
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-menuIconButton .MuiSvgIcon-root),
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortButton .MuiSvgIcon-root) {
+  width: 16px;
+  height: 16px;
+  color: #a5f3fc !important;
+  transition: color 140ms ease;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortIcon:hover),
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-menuIconButton:hover .MuiSvgIcon-root),
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortButton:hover .MuiSvgIcon-root) {
+  color: #ffffff !important;
+}
+
+.gridRoot
+  :global(.MuiDataGrid-columnHeader:not(.MuiDataGrid-columnHeaderCheckbox) .MuiDataGrid-iconButtonContainer) {
+  visibility: visible !important;
+  width: auto !important;
+}
+
+.gridRoot
+  :global(.MuiDataGrid-columnHeader:not(.MuiDataGrid-columnHeader--sorted) .MuiDataGrid-sortButton) {
+  opacity: 0.82 !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortButton) {
+  background-color: transparent !important;
+  color: #a5f3fc !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortButton:hover) {
+  background-color: rgb(255 255 255 / 14%) !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderTitleContainer),
+.gridRoot :global(.MuiDataGrid-columnHeaderTitleContainerContent) {
+  overflow: visible !important;
+  white-space: normal !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderTitleContainerContent) {
+  width: 100%;
+  min-width: 0;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderTitle) {
+  display: block;
+  overflow: visible !important;
+  overflow-wrap: break-word;
+  text-align: left !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  color: #ffffff !important;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.gridRoot :global(.MuiDataGrid-cell).monospaceCell {
+  color: var(--app-text-secondary, #475569) !important;
+  font-family: var(--ops-font-mono, ui-monospace, monospace) !important;
+  font-size: 0.75rem;
+}
+
+.gridRoot:global(.MuiDataGrid-autosizing)
+  :global(.MuiDataGrid-columnHeaderTitleContainer),
+.gridRoot:global(.MuiDataGrid-autosizing)
+  :global(.MuiDataGrid-columnHeaderTitleContainerContent),
+.gridRoot:global(.MuiDataGrid-autosizing)
+  :global(.MuiDataGrid-columnHeaderTitle) {
+  width: max-content !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+  overflow-wrap: normal !important;
+  white-space: nowrap !important;
+}
+
+.gridRoot :global(.MuiDataGrid-cell) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+  padding: 6px 12px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  color: var(--app-text, #0f172a) !important;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+
+.gridRoot :global(.MuiDataGrid-cell > *) {
+  align-self: center;
+  margin-block: auto;
+}
+
+/* MUI appends an empty flex cell after the final column. Let it collapse to
+   zero when content columns overflow so it does not create a false horizontal
+   scroll range; it can still expand normally when columns leave spare room. */
+.gridRoot :global(.MuiDataGrid-cellEmpty) {
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+/* MUI's empty row filler keeps flex-grow: 1 when the columns overflow. That
+   adds a phantom scrollbar range after the last real column (most visible
+   after Actions). Collapse it only while horizontal scrolling is active so
+   grids whose columns fit can still use the filler to span the viewport. */
+.gridRoot
+  :global(.MuiDataGrid-virtualScroller--hasScrollX)
+  :global(.MuiDataGrid-cellEmpty) {
+  flex: 0 0 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  border-right: 0 !important;
+}
+
+.gridRoot:global(.MuiDataGrid-autosizing)
+  :global(.MuiDataGrid-cell *:not(svg):not(img)) {
+  overflow: visible !important;
+  overflow-wrap: normal !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+}
+
+.gridRoot :global(.MuiDataGrid-cellContent) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 100%;
+  overflow: visible !important;
+  overflow-wrap: break-word;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.cellText {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 52px;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.cellTextValue {
+  display: block;
+  width: 100%;
+  overflow-wrap: break-word;
+  white-space: normal;
+  text-align: left;
+}
+
+.compact .cellText {
+  min-height: 36px;
+}
+
+.comfortable .cellText {
+  min-height: 68px;
+}
+
+.gridRoot :global(.MuiDataGrid-row) {
+  box-sizing: border-box;
+  border-left: 4px solid transparent;
+  border-bottom: 1px solid #e2e8f0 !important;
+  transition: background-color 150ms ease;
+}
+
+.gridRoot :global(.MuiDataGrid-row).gridRowEnter {
+  transform-origin: top;
+  will-change: transform, opacity;
+  animation: grid-row-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gridRoot :global(.MuiDataGrid-row).gridRowExit {
+  transform-origin: top;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: grid-row-exit 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes grid-row-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scaleY(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes grid-row-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scaleY(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gridRoot :global(.MuiDataGrid-row).gridRowEnter {
+    animation: none;
+    will-change: auto;
+  }
+
+  .gridRoot :global(.MuiDataGrid-row).gridRowExit {
+    animation: none;
+  }
+}
+
+.gridRoot :global(.MuiDataGrid-row.even) {
+  background-color: #ffffff !important;
+}
+
+.gridRoot :global(.MuiDataGrid-row.odd) {
+  background-color: #f1f5f9 !important;
+}
+
+.gridRoot :global(.MuiDataGrid-row:hover) {
+  background-color: #e0f2fe !important;
+}
+
+.gridRoot :global(.MuiDataGrid-row.Mui-selected),
+.gridRoot :global(.MuiDataGrid-row.Mui-selected:hover) {
+  border-left-color: #06b6d4;
+  background-color: #cffafe !important;
+  color: var(--app-text, #0f172a) !important;
+}
+
+.gridRoot :global(.MuiDataGrid-row.deleted) {
+  background-color: var(--app-grid-row-deleted, rgb(100 116 139 / 9%)) !important;
+}
+
+.gridRoot :global(.MuiDataGrid-footerContainer) {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 64px !important;
+  box-sizing: border-box;
+  overflow: visible;
+  border-top: none !important;
+  color: var(--app-text, #0f172a);
+  background-color: var(--app-surface, #ffffff);
+}
+
+.gridRoot :global(.MuiTablePagination-root),
+.gridRoot :global(.MuiTablePagination-selectLabel),
+.gridRoot :global(.MuiTablePagination-displayedRows) {
+  color: var(--app-text-secondary, #475569);
+}
+
+.gridRoot :global(.MuiTablePagination-selectIcon) {
+  color: var(--app-text-muted, #64748b);
+}
+
+.gridRoot :global(.MuiTablePagination-actions) {
+  color: var(--app-text, #0f172a);
+}
+
+.gridRoot :global(.MuiDataGrid-overlay) {
+  color: var(--app-text, #0f172a);
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeader:focus),
+.gridRoot :global(.MuiDataGrid-cell:focus),
+.gridRoot :global(.MuiDataGrid-columnHeader:focus-within),
+.gridRoot :global(.MuiDataGrid-cell:focus-within) {
+  outline: none !important;
+}
+
+@media (max-width: 1535px) {
+  .gridWorkspace {
+    position: relative;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .viewsSidebarRegion {
+    position: absolute !important;
+    z-index: 4;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    flex: 0 0 min(264px, calc(100vw - 32px));
+    width: min(264px, calc(100vw - 32px));
+    height: auto;
+    filter: drop-shadow(0 18px 32px rgb(15 23 42 / 18%));
+  }
+
+  .viewsSidebarRegionClosed {
+    flex-basis: 0;
+    width: 0;
+  }
+
+  .viewsSidebarViewport {
+    inset: 0;
+    width: min(264px, calc(100vw - 32px));
+    height: 100%;
+  }
+
+  .viewsSidebarSlot {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    transform-origin: left center;
+  }
+
+  .viewsSidebarSlotClosed {
+    transform: translate3d(calc(-100% - 12px), 0, 0) scale(0.985);
+  }
+
+  .viewsBackdrop {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: rgb(15 23 42 / 34%);
+    cursor: default;
+    animation: viewsBackdropEnter 220ms ease both;
+    backdrop-filter: blur(1px);
+  }
+
+  .gridFrame {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@keyframes viewsBackdropEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .gridWorkspace {
+    flex-direction: row;
+    height: auto;
+    min-height: 0;
+  }
+
+  .gridFrame {
+    flex: 0 0 100%;
+    width: 100%;
+    height: var(--super-data-grid-min-height);
+    min-height: var(--super-data-grid-min-height);
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .gridRoot :global(.MuiDataGrid-cell),
+  .gridRoot :global(.MuiDataGrid-cellContent) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .gridRoot :global(.MuiDataGrid-cellContent) {
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewsBackdrop {
+    animation: none;
+  }
+
+  .viewsSidebarRegion,
+  .viewsSidebarRegionClosed,
+  .viewsSidebarSlot,
+  .viewsSidebarSlotClosed {
+    transition: none;
+    will-change: auto;
+  }
+}

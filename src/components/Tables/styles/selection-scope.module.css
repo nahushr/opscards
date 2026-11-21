@@ -1,0 +1,40 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.description {
+  color: #475569;
+  font-size: 1rem !important;
+  line-height: 1.55 !important;
+}
+
+.helperText {
+  margin: 0 !important;
+  color: #64748b;
+  font-size: 0.85rem !important;
+}
+
+.actions {
+  gap: 8px;
+}
+
+.actionButton {
+  min-height: 42px;
+  padding: 6px 16px !important;
+  border-radius: 10px !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+@media (max-width: 560px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actionButton {
+    flex: 1 1 auto;
+  }
+}

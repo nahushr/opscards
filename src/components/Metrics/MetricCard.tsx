@@ -33,7 +33,7 @@ function formatMetricValue(data: MetricCardData): string {
     });
   }
   if (data.format === "percent") {
-    return `${prefix}${formatOpsNumber(data.value, data.locale, { maximumFractionDigits: 1 })}%${suffix}`;
+    return `${prefix}${formatOpsNumber(data.value, data.locale, { maximumFractionDigits: 1 })}${suffix}`;
   }
   return `${prefix}${formatOpsCompactNumber(data.value, data.locale)}${suffix}`;
 }
@@ -41,10 +41,12 @@ function formatMetricValue(data: MetricCardData): string {
 export function MetricCard({ data, ...props }: MetricCardProps) {
   const iconName = data.iconName === "orders" ? "box" : data.iconName === "inventory" ? "cube" : data.iconName === "customers" ? "user" : "trend";
   const hasTrend = data.trend && data.trend.length > 1;
-  const trend = data.trend ?? [24, 29, 26, 38, 34, 43, 50, 45, 61];
+  const trend = data.trend ?? [];
   const min = Math.min(...trend);
   const max = Math.max(...trend);
-  const points = trend.map((value, index) => `${(index / (trend.length - 1)) * 100},${35 - ((value - min) / Math.max(max - min, 1)) * 29}`).join(" ");
+  const points = hasTrend
+    ? trend.map((value, index) => `${(index / (trend.length - 1)) * 100},${35 - ((value - min) / Math.max(max - min, 1)) * 29}`).join(" ")
+    : "";
   const positive = (data.change ?? 0) >= 0;
 
   return (
@@ -55,8 +57,8 @@ export function MetricCard({ data, ...props }: MetricCardProps) {
       </div>
       <div className="ops-metric-card__bottom">
         <div className="ops-metric-card__change-wrap">
-          {data.change != null && <OpsText kind="inherit" component="span" className={`ops-metric-card__change ${positive ? "is-positive" : "is-negative"}`}><Icon name="trend" size={13} />{positive ? "+" : ""}{formatOpsNumber(data.change, data.locale, { maximumFractionDigits: 1 })}%</OpsText>}
-          <OpsText kind="inherit" component="span" className="ops-metric-card__comparison">{data.comparisonLabel ?? "vs. last month"}</OpsText>
+          {data.change != null && <OpsText kind="inherit" component="span" className={`ops-metric-card__change ${positive ? "is-positive" : "is-negative"}`}><Icon name="trend" size={13} />{positive ? "+" : ""}{formatOpsNumber(data.change, data.locale, { maximumFractionDigits: 1 })}{data.changeSuffix ?? ""}</OpsText>}
+          {data.comparisonLabel && <OpsText kind="inherit" component="span" className="ops-metric-card__comparison">{data.comparisonLabel}</OpsText>}
         </div>
         {hasTrend && <svg className="ops-metric-card__sparkline" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><polyline points={points} /></svg>}
       </div>

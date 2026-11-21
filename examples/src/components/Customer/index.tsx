@@ -15,12 +15,29 @@ import {
   StorefrontTemplateCard,
   type StorefrontTemplateCardData,
   type GridActionDefinition,
+  type ProspectFinderSearchPanelProps,
 } from "@simplishelf/opscards";
 import {
   sampleClients,
+  sampleClientCardLabels,
   sampleTickets,
+  sampleSupportTicketCardLabels,
+  sampleProspectFinderFieldOptions,
+  sampleProspectFinderInitialValues,
+  sampleProspectFinderLabels,
+  sampleProspectFinderPlaceRange,
   sampleStorefrontTemplates,
 } from "./data";
+
+const prospectFinderProps = {
+  labels: sampleProspectFinderLabels,
+  fieldOptions: sampleProspectFinderFieldOptions,
+  initialValues: sampleProspectFinderInitialValues,
+  placeRange: sampleProspectFinderPlaceRange,
+} satisfies Pick<ProspectFinderSearchPanelProps, "labels" | "fieldOptions" | "initialValues" | "placeRange">;
+
+const searchProspects = (criteria: { searchString: string; maxPlaces: number; fields: string[] }) =>
+  console.log("Search criteria:", criteria);
 
 const supportTicketIcons = [
   <SupportAgentOutlined />,
@@ -103,29 +120,28 @@ export default function StorefrontTemplateCardExample() {
     tags: ["CRM", "Client Account", "B2B Accounts"],
     props: [
       { name: "data", type: "ClientCardData | ClientCardData[]", required: true, description: "One client record or a list of client records. Each record can provide a logoUrl." },
+      { name: "labels", type: "ClientCardLabels", required: true, description: "Caller-provided workspace action text and selected-state accessibility templates." },
       { name: "onClick", type: "(data: ClientCardData) => void", required: false, description: "Card click handler." },
       { name: "selectedClientId", type: "string", required: false, description: "Client ID to highlight when data is an array." },
     ],
     code: `import React from "react";
-import { ClientCard, type ClientCardData } from "@simplishelf/opscards";
+import { ClientCard, type ClientCardData, type ClientCardLabels } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const clients: ClientCardData[] = [
-  { id: "northstar-retail", name: "Northstar Retail Group", logoUrl: "/clients/northstar.svg", location: "Austin, TX · 14 Outlets", industry: "Apparel & Retail Logistics", plan: "Enterprise Plus", metrics: [{ label: "Annual GMV", value: "$12.4M" }, { label: "Monthly Orders", value: "32.4K" }, { label: "Fulfillment SLA", value: "99.8%" }] },
-  { id: "alpine-outfitters", name: "Alpine Outfitters", logoUrl: "/clients/alpine.svg", location: "Denver, CO · 8 Stores", industry: "Outdoor Retail", plan: "Growth", metrics: [{ label: "Annual GMV", value: "$4.8M" }, { label: "Monthly Orders", value: "11.2K" }, { label: "Fulfillment SLA", value: "98.6%" }] },
-  { id: "harbor-home", name: "Harbor Home & Living", logoUrl: "/clients/harbor.svg", location: "Portland, ME · 6 Stores", industry: "Home & Lifestyle", plan: "Enterprise", metrics: [{ label: "Annual GMV", value: "$7.1M" }, { label: "Monthly Orders", value: "18.6K" }, { label: "Fulfillment SLA", value: "97.9%" }] },
-];
+const clients: ClientCardData[] = ${JSON.stringify(sampleClients, null, 2)};
+const labels: ClientCardLabels = ${JSON.stringify(sampleClientCardLabels, null, 2)};
 
 export default function ClientCardExample() {
   return (
     <ClientCard
       data={clients}
+      labels={labels}
       selectedClientId="northstar-retail"
       onClick={(client) => alert(\`Client: \${client.name}\`)}
     />
   );
 }`,
-    render: () => <ClientCard data={sampleClients} selectedClientId="northstar-retail" onClick={(client) => console.log("Selected client:", client.name)} />,
+    render: () => <ClientCard data={sampleClients} labels={sampleClientCardLabels} selectedClientId="northstar-retail" onClick={(client) => console.log("Selected client:", client.name)} />,
   },
   {
     id: "support-ticket-card",
@@ -135,6 +151,7 @@ export default function ClientCardExample() {
     tags: ["Support", "Tickets", "Customer Service"],
     props: [
       { name: "data", type: "SupportTicketCardData", required: true, description: "Ticket record with priority, contact info, and status." },
+      { name: "labels", type: "SupportTicketCardLabels", required: true, description: "Visible and accessible copy for ticket context, priorities, requester fallbacks, contact links, and assignment state." },
       { name: "icon", type: "ReactNode", required: false, description: "Any custom icon element for the support request header. Defaults to a headset icon." },
       { name: "onClick", type: "(data: SupportTicketCardData) => void", required: false, description: "Selection click handler." },
     ],
@@ -143,62 +160,11 @@ import SupportAgentOutlined from "@mui/icons-material/SupportAgentOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import AssignmentReturnOutlined from "@mui/icons-material/AssignmentReturnOutlined";
-import { SupportTicketCard, type SupportTicketCardData } from "@simplishelf/opscards";
+import { SupportTicketCard, type SupportTicketCardData, type SupportTicketCardLabels } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const tickets: SupportTicketCardData[] = [
-  {
-    id: "TKT-4819",
-    ticketNumber: "#4819",
-    summary: "Urgent: Expedited freight reroute requested for Purchase Order #PO-8819.",
-    status: "In Progress",
-    priority: "High",
-    createdAt: "2026-10-14T08:30:00-04:00",
-    locale: "en-US",
-    timeZone: "America/New_York",
-    requester: { name: "Sofia Bennett", email: "sofia.bennett@example.com", phone: "+1 512 555 0194", phoneCountryCode: "US", avatarUrl: "/avatars/sofia-bennett.svg" },
-    assignee: "Marcus Vance",
-    category: "Carrier Exception",
-  },
-  {
-    id: "TKT-4826",
-    ticketNumber: "#4826",
-    summary: "Payment authorization failed for the replacement shipment.",
-    status: "open",
-    priority: "urgent",
-    createdAt: "2026-11-10T09:15:00+00:00",
-    locale: "en-GB",
-    timeZone: "Europe/London",
-    requester: { name: "Oliver Grant", email: "oliver.grant@example.co.uk", phone: "+44 20 7946 0958", phoneCountryCode: "GB" },
-    category: "Payment issue",
-  },
-  {
-    id: "TKT-4831",
-    ticketNumber: "#4831",
-    summary: "Please confirm when the backordered jacket sizes will be available.",
-    status: "waiting",
-    priority: "normal",
-    createdAt: "2026-11-09T14:40:00-08:00",
-    locale: "en-CA",
-    timeZone: "America/Vancouver",
-    requester: { name: "Maya Chen", email: "maya.chen@example.ca", phone: "+1 604 555 0142", phoneCountryCode: "CA" },
-    assignee: "Priya Shah",
-    category: "Inventory availability",
-  },
-  {
-    id: "TKT-4838",
-    ticketNumber: "#4838",
-    summary: "Return label received; customer confirmed the exchange is complete.",
-    status: "resolved",
-    priority: "low",
-    createdAt: "2026-11-07T16:05:00+01:00",
-    locale: "de-DE",
-    timeZone: "Europe/Berlin",
-    requester: { name: "Lena Fischer", email: "lena.fischer@example.de", phone: "+49 30 901820", phoneCountryCode: "DE" },
-    assignee: "Jonas Weber",
-    category: "Returns & exchanges",
-  },
-];
+const tickets: SupportTicketCardData[] = ${JSON.stringify(sampleTickets, null, 2)};
+const labels: SupportTicketCardLabels = ${JSON.stringify(sampleSupportTicketCardLabels, null, 2)};
 
 const ticketIcons = [
   <SupportAgentOutlined />,
@@ -214,6 +180,7 @@ export default function SupportTicketCardExample() {
         <SupportTicketCard
           key={ticket.id}
           data={ticket}
+          labels={labels}
           icon={ticketIcons[index % ticketIcons.length]}
           onClick={(t) => alert(\`Ticket \${t.ticketNumber}: \${t.summary}\`)}
         />
@@ -227,6 +194,7 @@ export default function SupportTicketCardExample() {
           <SupportTicketCard
             key={ticket.id}
             data={ticket}
+            labels={sampleSupportTicketCardLabels}
             icon={supportTicketIcons[index % supportTicketIcons.length]}
             onClick={(t) => console.log("Selected ticket:", t.ticketNumber)}
           />
@@ -241,17 +209,24 @@ export default function SupportTicketCardExample() {
     description: "B2B prospect discovery filter panel with industry checkboxes, company revenue filters, and location selectors.",
     tags: ["Prospecting", "B2B Lead Finder", "Filters"],
     props: [
-      { name: "onSearch", type: "(criteria: any) => void", required: true, description: "Search submit callback." },
-      { name: "loading", type: "boolean", required: false, default: "false", description: "Search progress indicator." },
+      { name: "onSearch", type: "(values: ProspectFinderSearchValues) => void | Promise<void>", required: true, description: "Submit callback receiving the search query, maximum results, and selected fields." },
+      { name: "labels", type: "ProspectFinderSearchPanelLabels", required: true, description: "All headings, field captions, button labels, placeholders, and validation messages." },
+      { name: "fieldOptions", type: "{ value: string; label: string }[]", required: true, description: "Search result fields and caller-provided display names. No default field list is generated by the panel." },
+      { name: "initialValues", type: "ProspectFinderSearchValues", required: true, description: "Initial search text, maximum result count, and selected field keys." },
+      { name: "placeRange", type: "{ minimum: number; maximum: number }", required: true, description: "Caller-provided bounds for the maximum result count input." },
+      { name: "disabled / isSubmitting", type: "boolean", required: false, default: "false", description: "Disable the form or show its submitting state." },
     ],
     code: `import React from "react";
-import { ProspectFinderSearchPanel } from "@simplishelf/opscards";
+import { ProspectFinderSearchPanel, type ProspectFinderSearchPanelProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
+
+const props: Pick<ProspectFinderSearchPanelProps, "labels" | "fieldOptions" | "initialValues" | "placeRange"> = ${JSON.stringify(prospectFinderProps, null, 2)};
 
 export default function ProspectFinderSearchPanelExample() {
   return (
     <div style={{ width: "100%" }}>
       <ProspectFinderSearchPanel
+        {...props}
         onSearch={(criteria) => console.log("Search criteria:", criteria)}
       />
     </div>
@@ -260,7 +235,8 @@ export default function ProspectFinderSearchPanelExample() {
     render: () => (
       <div style={{ width: "100%" }}>
         <ProspectFinderSearchPanel
-          onSearch={(criteria) => console.log("Search criteria:", criteria)}
+          {...prospectFinderProps}
+          onSearch={searchProspects}
         />
       </div>
     ),

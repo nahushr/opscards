@@ -76,7 +76,28 @@ export interface AllocationDraft {
   nextBoxNumber: number;
 }
 
-export type AllocationPackageTarget = { boxId: string } | { packageKey: string };
+export interface LocationPackageAllocation {
+  box: AllocationBox;
+  packageQuantity: 1;
+  totalUnits: number;
+  products: Array<{ lineId: string; quantity: number }>;
+}
+
+export interface LocationAllocation {
+  locationId: number;
+  packageQuantity: number;
+  totalUnits: number;
+  packages: LocationPackageAllocation[];
+}
+
+export type LocationAllocationMap = Record<number, LocationAllocation>;
+
+export type AllocationPackageTarget = { boxId: string } | {
+  packageKey: string;
+  /** Distinguishes multiple not-yet-committed boxes of the same package type in the editor. */
+  instanceId?: string;
+  instanceNumber?: number;
+};
 
 export interface LocationChoice {
   location: RankedAllocationLocation;
@@ -89,10 +110,39 @@ export interface PackageChoice {
   target: AllocationPackageTarget;
   option: CustomAllocationPackageOption;
   maxQuantity: number;
+  /** Number of new boxes of this type still available at the selected location. */
+  availablePackageCount?: number;
   fitVerified: boolean;
   box?: AllocationBox;
   recommended: boolean;
+  canFit: boolean;
+  wontFitReason?: PackageFitReason;
+  isPartiallyFilled?: boolean;
+  otherItems?: Array<{ lineId: string; title: string; quantity: number }>;
 }
+
+export type PackageFitReason =
+  | { code: "productWeightExceedsPackage"; productWeight: number; maxWeight: number }
+  | { code: "packageWeightLimitReached"; currentWeight: number; maxWeight: number }
+  | { code: "packageAtMaximumCapacity"; maxUnits: number }
+  | {
+      code: "dimensionsExceedPackage";
+      productLength: number; productBreadth: number; productHeight: number;
+      packageLength: number; packageBreadth: number; packageHeight: number;
+    }
+  | { code: "packageCapacityReached" }
+  | { code: "noRemainingSpaceInBox" }
+  | { code: "geometryPreventsFit" }
+  | { code: "packageOutOfStockAtLocation" };
+
+export type AllocationPlacementErrorCode =
+  | "quantityMustBeWholePositive"
+  | "productOrPickupUnavailable"
+  | "quantityExceedsRemaining"
+  | "pickupLocationInsufficientStock"
+  | "packageUnavailableAtLocation"
+  | "packageOutOfStockAtLocation"
+  | "quantityDoesNotFitPackage";
 
 export interface AllocationShipment {
   location: RankedAllocationLocation;
@@ -253,6 +303,28 @@ export function getAllocationProgress(model: AllocationModel, draft: AllocationD
   const requested = model.lineById.get(lineId)?.quantity ?? 0;
   const placed = indexDraft(draft).lineQuantities.get(lineId) ?? 0;
   return { requested, placed, remaining: Math.max(0, requested - placed) };
+}
+
+/** Build a location-keyed view of the current packages and their product quantities. */
+export function getLocationAllocationMap(draft: AllocationDraft): LocationAllocationMap {
+  const allocations: LocationAllocationMap = {};
+  for (const box of draft.boxes) {
+    if (box.quantity <= 0) continue;
+    const location = allocations[box.locationId] ?? {
+      locationId: box.locationId,
+      packageQuantity: 0,
+      totalUnits: 0,
+      packages: [],
+    };
+    const products = Object.entries(box.items)
+      .filter(([, quantity]) => quantity > 0)
+      .map(([lineId, quantity]) => ({ lineId, quantity }));
+    location.packageQuantity += 1;
+    location.totalUnits += box.quantity;
+    location.packages.push({ box, packageQuantity: 1, totalUnits: box.quantity, products });
+    allocations[box.locationId] = location;
+  }
+  return allocations;
 }
 
 function stockAtLocation(line: AllocationLine, locationId: number, index: DraftIndex): number {
@@ -432,7 +504,7 @@ function availablePackings(
   return choices.sort(comparePackings);
 }
 
-function previewPacking(
+export function previewPacking(
   model: AllocationModel,
   draft: AllocationDraft,
   line: AllocationLine,
@@ -464,7 +536,7 @@ function previewPacking(
   return { quantity: quantity - left, boxes: [...added.values()], nextBoxNumber };
 }
 
-function commitBoxes(draft: AllocationDraft, changed: readonly AllocationBox[], nextBoxNumber: number): AllocationDraft {
+export function commitBoxes(draft: AllocationDraft, changed: readonly AllocationBox[], nextBoxNumber: number): AllocationDraft {
   const byId = new Map(draft.boxes.map(box => [box.id, box]));
   for (const box of changed) byId.set(box.id, box);
   return { boxes: [...byId.values()], nextBoxNumber };
@@ -489,8 +561,11 @@ export function getLocationChoices(
   query = "",
 ): LocationChoice[] {
   const line = model.lineById.get(lineId);
-  const remaining = getAllocationProgress(model, draft, lineId).remaining;
-  if (!line || remaining <= 0) return [];
+  if (!line) return [];
+  const lineProgress = getAllocationProgress(model, draft, lineId);
+  const remaining = lineProgress.remaining;
+  const targetQuantity = remaining > 0 ? remaining : line.quantity;
+
   const index = indexDraft(draft);
   const search = query.trim().toLocaleLowerCase();
   const locations = preferredLocationId == null ? model.locations : orderedLocations(model, [preferredLocationId]);
@@ -502,21 +577,164 @@ export function getLocationChoices(
       address?.nameOnAddress, address?.emailOnAddress, address?.phoneOnAddress, id,
     ].filter(part => part != null).join(" ").toLocaleLowerCase();
     if (search && !search.split(/\s+/).every(word => searchable.includes(word))) return [];
-    const stock = stockAtLocation(line, id, index);
-    if (!stock) return [];
-    const plan = previewPacking(model, draft, line, id, Math.min(stock, remaining));
-    if (!plan.quantity) return [];
+
+    const draftUnitsAtLoc = draft.boxes.filter(b => b.locationId === id).reduce((sum, b) => sum + (b.items[line.id] ?? 0), 0);
+    const unallocatedStock = stockAtLocation(line, id, index);
+    const effectiveStock = unallocatedStock + draftUnitsAtLoc;
+    if (effectiveStock <= 0) return [];
+
+    const plan = previewPacking(model, draft, line, id, Math.min(effectiveStock, targetQuantity));
+    const packable = plan.quantity > 0 ? plan.quantity : draftUnitsAtLoc > 0 ? draftUnitsAtLoc : Math.min(effectiveStock, targetQuantity);
+    if (packable <= 0) return [];
+
     return [{
-      location, stock, packable: plan.quantity, recommended: false,
+      location,
+      stock: effectiveStock,
+      packable,
+      recommended: false,
       verified: plan.boxes.every(box => box.fitVerified),
     }];
   });
-  const pick = choices.find(choice => choice.verified && choice.packable >= remaining) ??
-    choices.find(choice => choice.verified) ?? choices.find(choice => choice.packable >= remaining) ?? choices[0];
+
+  const pick = (preferredLocationId != null ? choices.find(c => c.location.pickupLocationId === preferredLocationId) : undefined) ??
+    choices.find(choice => choice.verified && choice.packable >= targetQuantity) ??
+    choices.find(choice => choice.verified) ??
+    choices.find(choice => choice.packable >= targetQuantity) ??
+    choices[0];
   if (!pick) return [];
   return [{ ...pick, recommended: true }, ...choices.filter(choice => choice !== pick)].map(
     ({ location, stock, packable, recommended }) => ({ location, stock, packable, recommended }),
   );
+}
+
+export interface PackageFitEvaluation {
+  canFit: boolean;
+  maxQuantity: number;
+  wontFitReason?: PackageFitReason;
+  packing?: Packing;
+}
+
+export function evaluatePackageFit(
+  line: AllocationLine,
+  record: PackageRecord,
+  maximum: number,
+  box?: AllocationBox,
+): PackageFitEvaluation {
+  const unitWeight = line.product.unitWeightKgs;
+  const tareWeight = record.option.tareWeightKgs;
+
+  // 1. Weight limits
+  if (isNonNegativeNumber(unitWeight) && record.maxWeight > 0) {
+    if (unitWeight > record.maxWeight) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: { code: "productWeightExceedsPackage", productWeight: unitWeight, maxWeight: record.maxWeight },
+      };
+    }
+    const currentItemsWeight = box?.itemsWeightKgs ?? 0;
+    if (currentItemsWeight + unitWeight > record.maxWeight + EPSILON) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: {
+          code: "packageWeightLimitReached",
+          currentWeight: Number((currentItemsWeight + tareWeight).toFixed(1)),
+          maxWeight: record.maxWeight,
+        },
+      };
+    }
+  }
+
+  // 2. Max units limit
+  if (Number.isFinite(record.maxUnits)) {
+    const currentUnits = box?.quantity ?? 0;
+    if (currentUnits >= record.maxUnits) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: { code: "packageAtMaximumCapacity", maxUnits: record.maxUnits },
+      };
+    }
+  }
+
+  // 3. 3D Dimensions check
+  if (line.dimensions && record.dimensions) {
+    const [pL, pB, pH] = line.dimensions;
+    const [bL, bB, bH] = record.dimensions;
+
+    // Check if product can fit in empty package dimensions in any allowed rotation
+    const pDimsSorted = [pL, pB, pH].slice().sort((a, b) => a - b);
+    const bDimsSorted = [bL, bB, bH].slice().sort((a, b) => a - b);
+
+    const emptyBoxFits = line.allowRotation
+      ? pDimsSorted[0] <= bDimsSorted[0] + EPSILON &&
+        pDimsSorted[1] <= bDimsSorted[1] + EPSILON &&
+        pDimsSorted[2] <= bDimsSorted[2] + EPSILON
+      : pL <= bL + EPSILON && pB <= bB + EPSILON && pH <= bH + EPSILON;
+
+    if (!emptyBoxFits) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: {
+          code: "dimensionsExceedPackage",
+          productLength: pL, productBreadth: pB, productHeight: pH,
+          packageLength: bL, packageBreadth: bB, packageHeight: bH,
+        },
+      };
+    }
+
+    // Product fits empty box. Now test free spaces in box
+    const freeSpaces = box?.freeSpaces ?? [{ origin: [0, 0, 0] as const, dimensions: record.dimensions }];
+    const weightAllowed = isNonNegativeNumber(unitWeight) ? availableBoxWeight(box, record, unitWeight) : Infinity;
+    const unitsAllowed = Math.min(maximum, record.maxUnits - (box?.quantity ?? 0), weightAllowed);
+
+    if (unitsAllowed <= 0) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: { code: "packageCapacityReached" },
+      };
+    }
+
+    const result = packGeometry(freeSpaces, line.dimensions, line.allowRotation, unitsAllowed);
+    if (!result.packed) {
+      return {
+        canFit: false,
+        maxQuantity: 0,
+        wontFitReason: box ? { code: "noRemainingSpaceInBox" } : { code: "geometryPreventsFit" },
+      };
+    }
+
+    return {
+      canFit: true,
+      maxQuantity: result.packed,
+      packing: { ...result, estimated: false, fitVerified: box?.fitVerified ?? true },
+    };
+  }
+
+  // Fallback for options without 3D dimensions
+  const max = Math.min(maximum, record.maxUnits - (box?.quantity ?? 0));
+  if (max <= 0) {
+    return {
+      canFit: false,
+      maxQuantity: 0,
+      wontFitReason: { code: "packageAtMaximumCapacity", maxUnits: record.maxUnits },
+    };
+  }
+
+  return {
+    canFit: true,
+    maxQuantity: max,
+    packing: {
+      slots: [],
+      spaces: box?.freeSpaces ?? (record.dimensions ? [{ origin: [0, 0, 0] as const, dimensions: record.dimensions }] : []),
+      packed: max,
+      estimated: true,
+      fitVerified: false,
+    },
+  };
 }
 
 export function getPackageChoices(
@@ -528,52 +746,168 @@ export function getPackageChoices(
   const line = model.lineById.get(lineId);
   if (!line) return [];
   const index = indexDraft(draft);
-  const maximum = Math.min(getAllocationProgress(model, draft, lineId).remaining, stockAtLocation(line, locationId, index));
-  if (maximum <= 0) return [];
-  return availablePackings(model.packagesByLocation.get(locationId) ?? [], index.byLocation.get(locationId) ?? [],
-    index.packageUsage, line, maximum).map(({ record, packing, box }, position) => ({
-    target: box ? { boxId: box.id } : { packageKey: record.key },
-    option: record.option,
-    maxQuantity: packing.packed,
-    fitVerified: packing.fitVerified,
-    box,
-    recommended: position === 0,
-  }));
+  const remaining = getAllocationProgress(model, draft, lineId).remaining;
+  const stock = stockAtLocation(line, locationId, index);
+  const maximum = Math.min(remaining > 0 ? remaining : line.quantity, stock > 0 ? stock : line.quantity);
+  const effectiveMax = maximum > 0 ? maximum : line.quantity;
+
+  const records = model.packagesByLocation.get(locationId) ?? [];
+  const recordsByKey = new Map(records.map(record => [record.key, record]));
+  const existingBoxes = index.byLocation.get(locationId) ?? [];
+
+  const choices: PackageChoice[] = [];
+
+  function getOtherItems(box: AllocationBox) {
+    const items: Array<{ lineId: string; title: string; quantity: number }> = [];
+    for (const [id, count] of Object.entries(box.items)) {
+      if (count > 0) {
+        const itemLine = model.lineById.get(id);
+        const title = itemLine?.product.product.title ?? id;
+        const variantDesc = itemLine?.product.variant
+          ? [itemLine.product.variant.sizeLabel, itemLine.product.variant.colorLabel].filter(Boolean).join(" · ")
+          : "";
+        items.push({
+          lineId: id,
+          title: variantDesc ? `${title} (${variantDesc})` : title,
+          quantity: count,
+        });
+      }
+    }
+    return items;
+  }
+
+  // 1. Existing draft boxes at this location
+  for (const box of existingBoxes) {
+    const record = recordsByKey.get(box.packageKey);
+    if (!record) continue;
+    const evalResult = evaluatePackageFit(line, record, effectiveMax, box);
+    choices.push({
+      target: { boxId: box.id },
+      option: record.option,
+      maxQuantity: evalResult.maxQuantity,
+      fitVerified: evalResult.packing?.fitVerified ?? false,
+      box,
+      recommended: false,
+      canFit: evalResult.canFit,
+      wontFitReason: evalResult.wontFitReason,
+      isPartiallyFilled: box.quantity > 0,
+      otherItems: getOtherItems(box),
+    });
+  }
+
+  // 2. Available empty package types at this location
+  for (const record of records) {
+    const usage = index.packageUsage.get(record.key) ?? 0;
+    const outOfStock = usage >= record.stock;
+    const evalResult: PackageFitEvaluation = outOfStock
+      ? { canFit: false, maxQuantity: 0, wontFitReason: { code: "packageOutOfStockAtLocation" } }
+      : evaluatePackageFit(line, record, effectiveMax);
+
+    choices.push({
+      target: { packageKey: record.key },
+      option: record.option,
+      maxQuantity: evalResult.maxQuantity,
+      availablePackageCount: Math.max(0, record.stock - usage),
+      fitVerified: evalResult.packing?.fitVerified ?? false,
+      recommended: false,
+      canFit: evalResult.canFit,
+      wontFitReason: evalResult.wontFitReason,
+      isPartiallyFilled: false,
+      otherItems: [],
+    });
+  }
+
+  // Sort choices:
+  // 1. Fitting choices before non-fitting
+  // 2. Open partially-filled boxes first (consolidation)
+  // 3. Higher capacity
+  // 4. Smaller package volume
+  choices.sort((a, b) => {
+    if (a.canFit !== b.canFit) return a.canFit ? -1 : 1;
+    if (Boolean(a.box) !== Boolean(b.box)) return a.box ? -1 : 1;
+    if (a.maxQuantity !== b.maxQuantity) return b.maxQuantity - a.maxQuantity;
+    const volA = volume(dimensionsOf(a.option.packageInfo.length, a.option.packageInfo.breadth, a.option.packageInfo.height));
+    const volB = volume(dimensionsOf(b.option.packageInfo.length, b.option.packageInfo.breadth, b.option.packageInfo.height));
+    return volA - volB;
+  });
+
+  // Mark first fitting choice as recommended
+  const firstFitting = choices.find(c => c.canFit);
+  if (firstFitting) {
+    firstFitting.recommended = true;
+  }
+
+  return choices;
 }
 
 export function placeAllocation(
   model: AllocationModel,
   draft: AllocationDraft,
   placement: { lineId: string; locationId: number; target: AllocationPackageTarget; quantity: number },
-): { draft: AllocationDraft; error?: string } {
+): { draft: AllocationDraft; error?: AllocationPlacementErrorCode } {
   const { lineId, locationId, target, quantity } = placement;
-  if (!Number.isSafeInteger(quantity) || quantity <= 0) return { draft, error: "Enter a whole quantity greater than zero." };
+  if (!Number.isSafeInteger(quantity) || quantity <= 0) return { draft, error: "quantityMustBeWholePositive" };
   const line = model.lineById.get(lineId);
-  if (!line || !model.locationById.has(locationId)) return { draft, error: "This product or pickup location is no longer available." };
+  if (!line || !model.locationById.has(locationId)) return { draft, error: "productOrPickupUnavailable" };
   const index = indexDraft(draft);
-  if (quantity > getAllocationProgress(model, draft, lineId).remaining) return { draft, error: "Quantity exceeds the units left to allocate." };
-  if (quantity > stockAtLocation(line, locationId, index)) return { draft, error: "Pickup location does not have enough stock." };
+  if (quantity > getAllocationProgress(model, draft, lineId).remaining) return { draft, error: "quantityExceedsRemaining" };
+  if (quantity > stockAtLocation(line, locationId, index)) return { draft, error: "pickupLocationInsufficientStock" };
   const box = "boxId" in target ? index.byLocation.get(locationId)?.find(candidate => candidate.id === target.boxId) : undefined;
   const packageKey = "packageKey" in target ? target.packageKey : box?.packageKey;
   const record = model.packagesByLocation.get(locationId)?.find(candidate => candidate.key === packageKey);
-  if (!record) return { draft, error: "This package is unavailable at the selected pickup location." };
+  if (!record) return { draft, error: "packageUnavailableAtLocation" };
   if (!box && (index.packageUsage.get(record.key) ?? 0) >= record.stock) {
-    return { draft, error: "This carton is out of stock at the selected pickup location." };
+    return { draft, error: "packageOutOfStockAtLocation" };
   }
   const packing = tryPack(line, record, quantity, box);
-  if (!packing || packing.packed < quantity) return { draft, error: "That quantity does not fit in the selected package." };
+  if (!packing || packing.packed < quantity) return { draft, error: "quantityDoesNotFitPackage" };
   return {
     draft: commitBoxes(draft, [packedBox(line, record, locationId, draft.nextBoxNumber, packing, box)],
       draft.nextBoxNumber + Number(!box)),
   };
 }
 
-export function removeLineAllocation(draft: AllocationDraft, lineId: string): AllocationDraft {
+/** Project package quantity edits without enforcing the order-wide requested total. */
+export function previewAllocationPlacements(
+  model: AllocationModel,
+  draft: AllocationDraft,
+  placements: ReadonlyArray<{
+    lineId: string;
+    locationId: number;
+    target: AllocationPackageTarget;
+    quantity: number;
+  }>,
+): AllocationDraft {
+  let projected = draft;
+  for (const placement of placements) {
+    const { lineId, locationId, target, quantity } = placement;
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) continue;
+    const line = model.lineById.get(lineId);
+    if (!line) continue;
+    const index = indexDraft(projected);
+    const box = "boxId" in target
+      ? index.byLocation.get(locationId)?.find(candidate => candidate.id === target.boxId)
+      : undefined;
+    const packageKey = "packageKey" in target ? target.packageKey : box?.packageKey;
+    const record = model.packagesByLocation.get(locationId)?.find(candidate => candidate.key === packageKey);
+    if (!record) continue;
+    const packing = tryPack(line, record, quantity, box);
+    if (!packing || packing.packed < quantity) continue;
+    const nextNumber = projected.nextBoxNumber;
+    projected = commitBoxes(
+      projected,
+      [packedBox(line, record, locationId, nextNumber, packing, box)],
+      nextNumber + Number(!box),
+    );
+  }
+  return projected;
+}
+
+export function removeLineAllocation(draft: AllocationDraft, lineId: string, preserveEmptyBoxes = false): AllocationDraft {
   if (!indexDraft(draft).lineQuantities.has(lineId)) return draft;
   const boxes = draft.boxes.flatMap(box => {
     const removed = ownQuantity(box.items, lineId);
     if (!removed) return [box];
-    if (removed === box.quantity) return [];
     const items = { ...box.items };
     const lineWeights = { ...box.lineWeights };
     const lineInventoryKeys = { ...box.lineInventoryKeys };
@@ -584,6 +918,7 @@ export function removeLineAllocation(draft: AllocationDraft, lineId: string): Al
     const itemsWeightKgs = Math.max(0, box.itemsWeightKgs - removed * box.lineWeights[lineId]);
     const estimatedLineIds = box.estimatedLineIds.filter(id => id !== lineId);
     const packedSpaces = box.packedSpaces.filter(packing => packing.lineId !== lineId);
+    if (quantity === 0 && !preserveEmptyBoxes) return [];
     const freeSpaces = joinSpaces([...box.freeSpaces,
       ...box.packedSpaces.filter(packing => packing.lineId === lineId).map(packing => packing.space)]);
     return [{
@@ -593,6 +928,50 @@ export function removeLineAllocation(draft: AllocationDraft, lineId: string): Al
     }];
   });
   return { ...draft, boxes };
+}
+
+/**
+ * Prepare an edit baseline by removing the selected line and repacking the remaining
+ * products in each affected carton. Repacking prevents released product slots from
+ * being lost when the user redistributes quantities between existing boxes.
+ */
+export function createAllocationEditBaseline(
+  model: AllocationModel,
+  draft: AllocationDraft,
+  lineId: string,
+): AllocationDraft {
+  const baseline = removeLineAllocation(draft, lineId, true);
+  const boxes = baseline.boxes.map(box => {
+    const original = draft.boxes.find(candidate => candidate.id === box.id);
+    if (!original || !ownQuantity(original.items, lineId)) return box;
+    const record = model.packagesByLocation.get(original.locationId)?.find(candidate => candidate.key === original.packageKey);
+    if (!record) return box;
+
+    let repacked: AllocationBox = {
+      ...original,
+      items: {},
+      quantity: 0,
+      itemsWeightKgs: 0,
+      totalWeightKgs: original.tareWeightKgs,
+      fitVerified: true,
+      freeSpaces: record.dimensions ? [{ origin: [0, 0, 0], dimensions: record.dimensions }] : [],
+      packedSpaces: [],
+      estimatedLineIds: [],
+      lineWeights: {},
+      lineInventoryKeys: {},
+    };
+
+    for (const [otherLineId, quantity] of Object.entries(original.items)) {
+      if (otherLineId === lineId || quantity <= 0) continue;
+      const otherLine = model.lineById.get(otherLineId);
+      const packing = otherLine && tryPack(otherLine, record, quantity, repacked);
+      if (!otherLine || !packing || packing.packed < quantity) return box;
+      repacked = packedBox(otherLine, record, original.locationId, original.packageNumber, packing, repacked);
+    }
+
+    return repacked;
+  });
+  return { ...baseline, boxes };
 }
 
 export function removeLocationAllocation(draft: AllocationDraft, locationId: number): AllocationDraft {

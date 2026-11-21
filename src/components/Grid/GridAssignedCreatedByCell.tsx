@@ -18,9 +18,17 @@ export interface GridAssignedCreatedByCellData {
   createdBy?: GridAuditPersonData | string | null;
 }
 
+export interface GridAssignedCreatedByCellLabels {
+  assignedTitle?: string;
+  createdTitle?: string;
+  emptyName?: string;
+  emptyEmail?: string;
+}
+
 export interface GridAssignedCreatedByCellProps {
   data?: GridAssignedCreatedByCellData | null;
   value?: unknown;
+  labels?: GridAssignedCreatedByCellLabels;
   assignedTitle?: string;
   createdTitle?: string;
   showEmptyFields?: boolean;
@@ -52,12 +60,17 @@ const personName = (person: unknown): string => {
 export function GridAssignedCreatedByCell({
   data,
   value,
-  assignedTitle = "Assigned to",
-  createdTitle = "Created by",
+  labels,
+  assignedTitle,
+  createdTitle,
   showEmptyFields = true,
   className,
   testId = "grid-assigned-created-by-cell",
 }: Readonly<GridAssignedCreatedByCellProps>): JSX.Element {
+  const resolvedAssignedTitle = assignedTitle ?? labels?.assignedTitle;
+  const resolvedCreatedTitle = createdTitle ?? labels?.createdTitle;
+  const emptyName = labels?.emptyName ?? "";
+  const emptyEmail = labels?.emptyEmail ?? "";
   const pair = data ?? asRecord(value) as GridAssignedCreatedByCellData | undefined;
   const assigned = asRecord(pair?.assignedTo);
   const created = asRecord(pair?.createdBy);
@@ -69,22 +82,22 @@ export function GridAssignedCreatedByCell({
   const hasAssigned = Boolean(assignedName || assignedEmail || showEmptyFields);
   const hasCreated = Boolean(createdName || createdEmail || createdAt || showEmptyFields);
 
-  if (!hasAssigned && !hasCreated) return <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>—</OpsText>;
+  if (!hasAssigned && !hasCreated) return <span className={className} data-test-id={testId} />;
 
   return (
     <div className={`${styles.gridAssignedCreatedByCell} ${className ?? ""}`.trim()} data-test-id={testId}>
       {hasAssigned && (
         <section className={styles.gridAssignedCreatedByPerson}>
-          <OpsText kind="overline" component="span">{assignedTitle}</OpsText>
-          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{assignedName || "—"}</OpsText></span>
-          {assignedEmail ? <GridDataCell type="email" value={assignedEmail} wrap testId={`${testId}-assigned-email`} /> : showEmptyFields ? <OpsText kind="secondary" component="span">—</OpsText> : null}
+          {resolvedAssignedTitle && <OpsText kind="overline" component="span">{resolvedAssignedTitle}</OpsText>}
+          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{assignedName || emptyName}</OpsText></span>
+          {assignedEmail ? <GridDataCell type="email" value={assignedEmail} wrap testId={`${testId}-assigned-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
         </section>
       )}
       {hasCreated && (
         <section className={`${styles.gridAssignedCreatedByPerson} ${styles.gridAssignedCreatedByCreated}`}>
-          <OpsText kind="overline" component="span">{createdTitle}</OpsText>
-          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{createdName || "—"}</OpsText></span>
-          {createdEmail ? <GridDataCell type="email" value={createdEmail} wrap testId={`${testId}-created-email`} /> : showEmptyFields ? <OpsText kind="secondary" component="span">—</OpsText> : null}
+          {resolvedCreatedTitle && <OpsText kind="overline" component="span">{resolvedCreatedTitle}</OpsText>}
+          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{createdName || emptyName}</OpsText></span>
+          {createdEmail ? <GridDataCell type="email" value={createdEmail} wrap testId={`${testId}-created-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
           {Boolean(createdAt) ? <span className={styles.gridAssignedCreatedByTimestamp}><CalendarMonthOutlinedIcon aria-hidden="true" /><GridDataCell type="datetime" value={createdAt} testId={`${testId}-created-at`} /></span> : null}
         </section>
       )}

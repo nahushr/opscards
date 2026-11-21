@@ -11,6 +11,8 @@ const positions: Array<{ position: ToastPosition; label: string }> = [
   { position: "bottom-left", label: "Bottom left" },
 ];
 
+const toastCloseButtonAriaLabel = "Close notification";
+
 const toastExamples = {
   success: "Purchase order #PO-9402 was approved.",
   error: "Carrier rate lookup failed: API timeout.",
@@ -62,7 +64,7 @@ const ToastPositionDemo = (): React.JSX.Element => (
       </div>
     </div>
     {positions.map(({ position }) => (
-      <ToastContainer key={position} position={position} autoClose={4500} limit={4} newestOnTop />
+      <ToastContainer key={position} position={position} closeButtonAriaLabel={toastCloseButtonAriaLabel} autoClose={4500} limit={4} newestOnTop />
     ))}
   </>
 );
@@ -75,6 +77,7 @@ export const toastComponents: ComponentDoc[] = [
     description: "Global floating notification host for success, error, warning, and info alerts with configurable screen-corner placement.",
     tags: ["Notification", "Alert", "Portal"],
     props: [
+      { name: "closeButtonAriaLabel", type: "string", required: true, description: "Accessible name for each toast close control." },
       { name: "position", type: "'top-right' | 'top-left' | 'top-center' | 'bottom-right' | 'bottom-left' | 'bottom-center'", required: false, default: "'top-right'", description: "Screen anchor position." },
       { name: "autoClose", type: "number | false", required: false, default: "5000", description: "Auto dismiss duration in milliseconds." },
       { name: "theme", type: "'colored' | 'light' | 'dark'", required: false, default: "'colored'", description: "Visual appearance theme." },
@@ -93,6 +96,7 @@ const positions: Array<{ position: ToastPosition; label: string }> = [
   { position: "bottom-left", label: "Bottom left" },
 ];
 
+const toastCloseButtonAriaLabel = "Close notification";
 const toastExamples = ${JSON.stringify(toastExamples, null, 2)};
 type ToastDemoType = keyof typeof toastExamples;
 const toastTypes: Array<{ type: ToastDemoType; label: string }> = [
@@ -138,7 +142,7 @@ export default function ToastContainerExample() {
         </div>
       </div>
       {positions.map(({ position }) => (
-        <ToastContainer key={position} position={position} autoClose={4500} limit={4} newestOnTop />
+        <ToastContainer key={position} position={position} closeButtonAriaLabel={toastCloseButtonAriaLabel} autoClose={4500} limit={4} newestOnTop />
       ))}
     </>
   );

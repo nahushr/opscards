@@ -14,7 +14,7 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   /** Optional brand promise or supporting copy displayed under the logo. */
   tagline?: ReactNode;
   /** Main form heading. */
-  title?: ReactNode;
+  title: ReactNode;
   /** Supporting line under the heading. */
   subtitle?: ReactNode;
   /** Current email value. Omit to let the card manage its own field state. */
@@ -37,14 +37,14 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   onForgotPassword?: () => void;
   emailError?: string;
   passwordError?: string;
-  emailLabel?: string;
-  passwordLabel?: string;
-  emailPlaceholder?: string;
-  passwordPlaceholder?: string;
-  rememberMeLabel?: string;
-  forgotPasswordLabel?: string;
-  submitLabel?: string;
-  submittingLabel?: string;
+  emailLabel: string;
+  passwordLabel: string;
+  emailPlaceholder: string;
+  passwordPlaceholder: string;
+  rememberMeLabel: string;
+  forgotPasswordLabel: string;
+  submitLabel: string;
+  submittingLabel: string;
   isSubmitting?: boolean;
   /** Optional content shown after the primary action, for example a security check. */
   formFooter?: ReactNode;
@@ -59,8 +59,8 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
 export function LoginOpsCard({
   logo,
   tagline,
-  title = "Sign in",
-  subtitle = "Sign in to your account",
+  title,
+  subtitle,
   email: controlledEmail,
   defaultEmail = "",
   password: controlledPassword,
@@ -74,14 +74,14 @@ export function LoginOpsCard({
   onForgotPassword,
   emailError,
   passwordError,
-  emailLabel = "Email Address",
-  passwordLabel = "Password",
-  emailPlaceholder = "Enter your email",
-  passwordPlaceholder = "Enter your password",
-  rememberMeLabel = "Remember me",
-  forgotPasswordLabel = "Forgot Password?",
-  submitLabel = "Sign In",
-  submittingLabel = "Signing In...",
+  emailLabel,
+  passwordLabel,
+  emailPlaceholder,
+  passwordPlaceholder,
+  rememberMeLabel,
+  forgotPasswordLabel,
+  submitLabel,
+  submittingLabel,
   isSubmitting = false,
   formFooter,
   emailInputTestId = "opscards-login-email-input",

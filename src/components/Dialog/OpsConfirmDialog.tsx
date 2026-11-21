@@ -21,8 +21,10 @@ export interface OpsConfirmDialogProps {
   onClose: () => void;
   title: string;
   message: string | ReactNode;
-  confirmLabel?: string;
-  cancelLabel?: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  closeButtonLabel: string;
+  processingLabel: string;
   confirmColor?: OpsConfirmDialogColor;
   cancelColor?: OpsConfirmDialogColor;
   confirmVariant?: OpsConfirmDialogVariant;
@@ -50,8 +52,10 @@ export function OpsConfirmDialog({
   onClose,
   title,
   message,
-  confirmLabel = "Yes",
-  cancelLabel = "No",
+  confirmLabel,
+  cancelLabel,
+  closeButtonLabel,
+  processingLabel,
   confirmColor = "inherit",
   cancelColor = "inherit",
   confirmVariant = "contained",
@@ -79,6 +83,7 @@ export function OpsConfirmDialog({
       role="alertdialog"
       title={title}
       aria-describedby={descriptionId}
+      closeButtonLabel={closeButtonLabel}
     >
       <OpsModalContent>
         {typeof message === "string" ? (
@@ -108,7 +113,7 @@ export function OpsConfirmDialog({
           disabled={loading}
           autoFocus={autoFocusConfirm || !showCancel}
         >
-          {loading ? "Processing..." : confirmLabel}
+          {loading ? processingLabel : confirmLabel}
         </AppButton>
       </OpsModalActions>
     </OpsModal>

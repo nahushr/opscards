@@ -11,6 +11,13 @@ import type {
   CustomAllocationPickupLocation,
   FulfillmentCourier,
   FulfillmentShipment,
+  AvailableCouriersCardProps,
+  FulfillmentShipmentCardProps,
+  AvailableCouriersCardLabels,
+  FulfillmentShipmentCardLabels,
+  FulfillmentCenterDetailsCardLabels,
+  CustomShipmentAllocationCardProps,
+  CustomShipmentAllocationRequest,
   StorefrontSavedPaymentMethodBillingAddress,
   StorefrontSavedPaymentMethodCardData,
 } from "@simplishelf/opscards";
@@ -22,9 +29,7 @@ import {
   passesLuhn,
   FulfillmentShipmentCard,
   CustomShipmentAllocationCard,
-  ShipmentPickupLocationCard,
   AvailableCouriersCard,
-  ShipmentPackagesList,
   StorefrontOrderSummary,
   StorefrontPressable,
   responsiveMetrics,
@@ -36,12 +41,140 @@ import {
 } from "@simplishelf/opscards";
 import {
   sampleOrderLines,
+  sampleOrderSummaryLabels,
+  sampleStorefrontOrderSummaryLabels,
   sampleShipmentPlans,
   sampleSavedCards,
+  sampleSavedPaymentMethodLabels,
   sampleGridPurchaseOrder,
   sample500PickupLocations,
   sampleCustomAllocationProducts,
+  sampleAllocationPackageLabels,
+  sampleCustomShipmentAllocationLabels,
 } from "./data";
+import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels, sampleProductImageGalleryLabels } from "../Product/data";
+
+const sampleAvailableCourierLabels: AvailableCouriersCardLabels = {
+  title: "Available couriers",
+  sectionAriaLabel: "Available courier rates",
+  couriersAvailableTemplate: "{count} couriers available",
+  savedRatesLegend: "Saved courier rates",
+  chooseCarrierLegend: "Choose a shipping carrier option",
+  courierOptionAriaTemplate: "{name} {service}, {rate}",
+  lowestPrice: "Lowest price",
+  showFewerServices: "Show fewer services",
+  showAllServicesTemplate: "Show all {count} services",
+  loadingMessage: "Fetching rates from carriers…",
+  emptyMessage: "No courier options are available for this pickup location and destination.",
+  transitEstimate: "Transit estimate",
+  estimatedDelivery: "Estimated delivery",
+  notProvided: "Not provided",
+  carrierEstimateTemplate: "Carrier estimate: {estimate}",
+  deliveryEstimateUnavailable: "Delivery estimate unavailable",
+  daySingularTemplate: "{count} day",
+  dayPluralTemplate: "{count} days",
+  dayRangeTemplate: "{range} days",
+  detailsSummary: "Courier details & full metadata",
+  metadataTabsAriaLabel: "Courier details",
+  overviewTab: "Overview",
+  rawMetadataTab: "Raw metadata",
+  noMetadata: "No provider metadata was returned.",
+  missingValue: "—",
+  booleanTrue: "Yes",
+  booleanFalse: "No",
+  metadata: {
+    carrier: "Carrier",
+    service: "Service",
+    rate: "Rate",
+    providerRateId: "Provider rate ID",
+    transitEstimate: "Transit estimate",
+    estimatedDelivery: "Estimated delivery",
+    chargeableWeight: "Chargeable weight",
+    weightUnit: "kg",
+    serviceMode: "Service mode",
+    surface: "Surface",
+    air: "Air",
+    zone: "Zone",
+    rating: "Rating",
+    deliveryPerformance: "Delivery performance",
+    pickupPerformance: "Pickup performance",
+    tracking: "Tracking",
+    proofOfDelivery: "Proof of delivery",
+  },
+};
+
+const sampleFulfillmentShipmentLabels: FulfillmentShipmentCardLabels = {
+  combinedShipmentTotalAriaLabel: "Combined shipment total",
+  shipmentOverview: "Shipment overview",
+  shipmentSummaryTemplate: "{shipmentCount} {shipmentLabel} · {packageCount} {packageLabel} · {unitCount} {unitLabel}",
+  shipmentSingular: "shipment",
+  shipmentPlural: "shipments",
+  packageSingular: "package",
+  packagePlural: "packages",
+  unitSingular: "unit",
+  unitPlural: "units",
+  allShipmentsTotal: "All shipments total",
+  pendingCourierSelection: "Pending courier selection",
+  packagingRateSummaryTemplate: "{amount} packaging · {selectedCount} of {shipmentCount} shipping rates selected",
+  noShipments: "No shipments are available.",
+  shipmentTitleTemplate: "Shipment {number}",
+  pickupLocationFallback: "Pickup location",
+  reviewPackagesAndChooseCourier: "Review packages and choose a courier",
+  arrivesTemplate: "Arrives {date}",
+  summarySeparator: " · ",
+  weightUnit: "kg",
+  dimensionUnit: "cm",
+  shipmentOriginAriaLabel: "Shipment origin",
+  shipsFrom: "Ships from",
+  contactDetails: "Contact details",
+  phoneFlagTemplate: "{countryCode} flag",
+  packagesAndContentsAriaLabel: "Packages and contents",
+  packagesAndContents: "Packages & contents",
+  noPackageAllocation: "No package allocation was returned for this shipment.",
+  boxSingular: "box",
+  boxPlural: "boxes",
+  dimensions: "Dimensions",
+  weightLimit: "Weight limit",
+  packedWeight: "Packed weight",
+  packaging: "Packaging",
+  productHeader: "Product",
+  variantHeader: "Variant",
+  quantityHeader: "Qty",
+  productIdTemplate: "Product {id}",
+  defaultVariant: "Default",
+  packageContentsUnavailable: "Package contents are unavailable.",
+  allocationSummaryTemplate: "{unitCount} {unitLabel} allocated across {packageCount} {packageLabel}",
+  shipping: "Shipping",
+  selectCarrier: "Select carrier",
+  shipmentTotal: "Shipment total",
+  pendingShipmentTotal: "Pending",
+  costNote: "Shipment total includes packaging and shipping. Product prices and tax are shown in the order summary.",
+  pickupAddressUnavailable: "Pickup address unavailable",
+  courierLabels: sampleAvailableCourierLabels,
+};
+
+const sampleAvailableCouriersProps: Omit<AvailableCouriersCardProps<FulfillmentCourier>, "selectedCourier" | "onSelectCourier"> = {
+  card: true,
+  couriers: sampleShipmentPlans[0].availableCouriers,
+  defaultSelectedCourier: sampleShipmentPlans[0].availableCouriers[0],
+  currency: "USD",
+  labels: sampleAvailableCourierLabels,
+};
+
+const sampleFulfillmentShipmentProps: Omit<FulfillmentShipmentCardProps<FulfillmentCourier>, "selectedCourier" | "selectedCouriers" | "onSelectCourier"> = {
+  shipments: sampleShipmentPlans as FulfillmentShipment[],
+  currency: "USD",
+  labels: sampleFulfillmentShipmentLabels,
+};
+
+const sampleFulfillmentSelectedCouriers: Array<FulfillmentCourier | undefined> = sampleShipmentPlans.map((shipment, index) =>
+  shipment.availableCouriers[index === 1 ? 1 : 0],
+);
+
+const sampleFulfillmentShipmentExampleProps: Omit<FulfillmentShipmentCardProps<FulfillmentCourier>, "onSelectCourier"> = {
+  ...sampleFulfillmentShipmentProps,
+  selectedCouriers: sampleFulfillmentSelectedCouriers,
+};
 
 function OrderSummaryCardPreview(): JSX.Element {
   const [shippingCalculated, setShippingCalculated] = useState(false);
@@ -53,6 +186,7 @@ function OrderSummaryCardPreview(): JSX.Element {
   return (
     <div style={{ width: "100%" }}>
       <OrderSummaryCard
+        labels={sampleOrderSummaryLabels}
         title="Purchase Order Summary"
         description="PO-2026-8819 · SimpliShelf Distribution"
         itemCount={3}
@@ -173,6 +307,14 @@ const allocationPreviewLocations: CustomAllocationPickupLocation[] = Array.from(
   };
 });
 
+const allocationPreviewRegionSeeds = sample500PickupLocations.slice(0, 20).map(location => ({
+  city: location.address?.city ?? "",
+  state: location.address?.state ?? "",
+  country: location.address?.country ?? "US",
+  zipPrefix: location.address?.postalCode?.slice(0, 3) ?? "000",
+  prefix: location.addressNickName?.replace(/ #\d+$/, "") ?? "Regional Logistics Hub",
+}));
+
 const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length: 300 }, (_, index) => {
   const base = sampleCustomAllocationProducts[index % sampleCustomAllocationProducts.length];
   const sku = `${base.variant?.sku ?? base.product.sku ?? "SKU"}-${index + 1}`;
@@ -181,7 +323,11 @@ const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length
   const quantity = 2 + index % 7;
   const primary = 701 + index % 6;
   return {
-    ...base, lineId: `line-${index + 1}`, lengthCm: 16 + index % 8, breadthCm: 12 + index % 4, heightCm: 4 + index % 3,
+    ...base,
+    lineId: `line-${index + 1}`,
+    lengthCm: base.lengthCm ?? (16 + index % 8),
+    breadthCm: base.breadthCm ?? (12 + index % 4),
+    heightCm: base.heightCm ?? (4 + index % 3),
     allocatedQuantity: quantity, productVariantId: id,
     product: { ...base.product, productId: id, sku },
     variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
@@ -197,139 +343,60 @@ const allocationPreviewPackages = allocationPreviewLocations.slice(0, 6).flatMap
   })),
 );
 
+const allocationPreviewProps: Omit<CustomShipmentAllocationCardProps, "onGetCarriers" | "onSelectCourier"> = {
+  shipmentId: "SO-701",
+  pickupLocations: allocationPreviewLocations,
+  products: allocationPreviewProducts,
+  packageOptions: allocationPreviewPackages,
+  labels: sampleCustomShipmentAllocationLabels,
+  productQueueLabels: sampleProductAllocationQueueLabels,
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  packageAllocationLabels: sampleAllocationPackageLabels,
+  fulfillmentCenterLabels: sampleFulfillmentCenterDetailsCardLabels,
+  fulfillmentShipmentLabels: sampleFulfillmentShipmentLabels,
+  deliveryAddress: { city: "Chicago", state: "IL", postalCode: "60605", country: "US", latitude: 41.87, longitude: -87.62 },
+  currency: "USD",
+};
+
+const getAllocationPreviewCarriers = async (
+  request: CustomShipmentAllocationRequest,
+): Promise<FulfillmentCourier[]> => {
+  const weight = request.totalWeightKgs;
+  return [
+    {
+      courierCompanyId: 1, providerRateId: "fedex-freight", courierName: "FedEx Freight Priority",
+      courierType: "Freight", providerImage: "/carriers/fedex.svg",
+      rate: Number((180 + weight * 2.5).toFixed(2)), estimatedDeliveryDays: "2–3",
+      edd: "2026-11-14T12:00:00", rating: 4.9, deliveryPerformance: 98.4,
+      cutoffTime: "17:00 EST", podAvailable: "Digital signature on delivery",
+      realtimeTracking: "Live GPS updates enabled",
+    },
+    {
+      courierCompanyId: 2, providerRateId: "ups-ground-freight", courierName: "UPS Ground Freight",
+      courierType: "Ground", providerImage: "/carriers/ups.svg",
+      rate: Number((195 + weight * 2.8).toFixed(2)), estimatedDeliveryDays: "3–4",
+      edd: "2026-11-15T12:00:00", rating: 4.8, deliveryPerformance: 97.2,
+      cutoffTime: "16:30 EST", podAvailable: "Photo proof on delivery",
+      realtimeTracking: "Milestone & checkpoint tracking",
+    },
+    {
+      courierCompanyId: 3, providerRateId: "dhl-express-freight", courierName: "DHL Express Freight",
+      courierType: "Express", providerImage: "/carriers/dhl.svg",
+      rate: Number((220 + weight * 3.1).toFixed(2)), estimatedDeliveryDays: "1–2",
+      edd: "2026-11-13T12:00:00", rating: 4.95, deliveryPerformance: 99.1,
+      cutoffTime: "18:00 EST", podAvailable: "Direct courier handover",
+      realtimeTracking: "Realtime telematics & temperature monitoring",
+    },
+  ];
+};
+
 function CustomShipmentAllocationCardPreview(): JSX.Element {
 
   return (
     <div style={{ width: "100%" }}>
       <CustomShipmentAllocationCard
-        shipmentId="SO-701"
-        pickupLocations={allocationPreviewLocations}
-        products={allocationPreviewProducts}
-        packageOptions={allocationPreviewPackages}
-        deliveryAddress={{ city: "Chicago", state: "IL", postalCode: "60605", country: "US", latitude: 41.87, longitude: -87.62 }}
-        currency="USD"
-        onGetCarriers={async request => {
-          const weight = request.totalWeightKgs;
-          return [
-            {
-              courierCompanyId: 1,
-              providerRateId: "fedex-freight",
-              courierName: "FedEx Freight Priority",
-              courierType: "Freight",
-              providerImage: "/carriers/fedex.svg",
-              rate: Number((180 + weight * 2.5).toFixed(2)),
-              estimatedDeliveryDays: "2–3",
-              edd: "2026-11-14T12:00:00",
-              rating: 4.9,
-              deliveryPerformance: 98.4,
-              cutoffTime: "17:00 EST",
-              podAvailable: "Digital signature on delivery",
-              realtimeTracking: "Live GPS updates enabled",
-            },
-            {
-              courierCompanyId: 2,
-              providerRateId: "ups-ground-freight",
-              courierName: "UPS Ground Freight",
-              courierType: "Ground",
-              providerImage: "/carriers/ups.svg",
-              rate: Number((195 + weight * 2.8).toFixed(2)),
-              estimatedDeliveryDays: "3–4",
-              edd: "2026-11-15T12:00:00",
-              rating: 4.8,
-              deliveryPerformance: 97.2,
-              cutoffTime: "16:30 EST",
-              podAvailable: "Photo proof on delivery",
-              realtimeTracking: "Milestone & checkpoint tracking",
-            },
-            {
-              courierCompanyId: 3,
-              providerRateId: "dhl-express-freight",
-              courierName: "DHL Express Freight",
-              courierType: "Express",
-              providerImage: "/carriers/dhl.svg",
-              rate: Number((220 + weight * 3.1).toFixed(2)),
-              estimatedDeliveryDays: "1–2",
-              edd: "2026-11-13T12:00:00",
-              rating: 4.95,
-              deliveryPerformance: 99.1,
-              cutoffTime: "18:00 EST",
-              podAvailable: "Direct courier handover",
-              realtimeTracking: "Realtime telematics & temperature monitoring",
-            },
-          ];
-        }}
-        onSelectCourier={() => undefined}
-      />
-    </div>
-  );
-}
-
-const DEFAULT_ALLOCATED_PRODUCT_IDS = [101, 102];
-const DEFAULT_INITIAL_PRODUCT_QUANTITIES = { 101: 15, 102: 10 };
-
-function ShipmentPickupLocationCardPreview(): JSX.Element {
-  const location = sample500PickupLocations[0];
-  const products = sampleCustomAllocationProducts;
-  const [isRemoved, setIsRemoved] = useState<boolean>(false);
-
-  if (isRemoved) {
-    return (
-      <div style={{ width: "100%", padding: "28px", textAlign: "center", background: "#fbfdfb", border: "1.5px dashed #d5e5db", borderRadius: "12px" }}>
-        <p style={{ margin: "0 0 12px", color: "#193442", fontWeight: 600 }}>Shipment was removed.</p>
-        <AppButton variant="outlined" size="small" onClick={() => setIsRemoved(false)}>
-          Restore shipment preview
-        </AppButton>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ width: "100%" }}>
-      <ShipmentPickupLocationCard
-        shipmentNumber={1}
-        totalShipments={1}
-        location={location}
-        products={products}
-        allocatedProductIds={DEFAULT_ALLOCATED_PRODUCT_IDS}
-        initialProductQuantities={DEFAULT_INITIAL_PRODUCT_QUANTITIES}
-        packageOptions={sampleCustomPackageOptions}
-        currency="USD"
-        onRemove={() => setIsRemoved(true)}
-        onGetCarriers={async request => {
-          const weight = request.totalWeightKgs;
-          return [
-            {
-              courierCompanyId: 1,
-              providerRateId: "fedex-freight",
-              courierName: "FedEx Freight Priority",
-              courierType: "Freight",
-              providerImage: "/carriers/fedex.svg",
-              rate: Number((180 + weight * 2.5).toFixed(2)),
-              estimatedDeliveryDays: "2–3",
-              edd: "2026-11-14T12:00:00",
-              rating: 4.9,
-              deliveryPerformance: 98.4,
-              cutoffTime: "17:00 EST",
-              podAvailable: "Digital signature on delivery",
-              realtimeTracking: "Live GPS updates enabled",
-            },
-            {
-              courierCompanyId: 2,
-              providerRateId: "ups-ground-freight",
-              courierName: "UPS Ground Freight",
-              courierType: "Ground",
-              providerImage: "/carriers/ups.svg",
-              rate: Number((195 + weight * 2.8).toFixed(2)),
-              estimatedDeliveryDays: "3–4",
-              edd: "2026-11-15T12:00:00",
-              rating: 4.8,
-              deliveryPerformance: 97.2,
-              cutoffTime: "16:30 EST",
-              podAvailable: "Photo proof on delivery",
-              realtimeTracking: "Milestone & checkpoint tracking",
-            },
-          ];
-        }}
+        {...allocationPreviewProps}
+        onGetCarriers={getAllocationPreviewCarriers}
         onSelectCourier={() => undefined}
       />
     </div>
@@ -337,19 +404,9 @@ function ShipmentPickupLocationCardPreview(): JSX.Element {
 }
 
 function AvailableCouriersCardPreview(): JSX.Element {
-  const couriers = sampleShipmentPlans[0].availableCouriers ?? [];
-  const [selectedCourier, setSelectedCourier] = useState<FulfillmentCourier | undefined>(couriers[0]);
-
   return (
     <div style={{ width: "100%", maxWidth: 640 }}>
-      <AvailableCouriersCard
-        card
-        couriers={couriers}
-        selectedCourier={selectedCourier}
-        onSelectCourier={setSelectedCourier}
-        currency="USD"
-        title="Available couriers"
-      />
+      <AvailableCouriersCard {...sampleAvailableCouriersProps} />
     </div>
   );
 }
@@ -362,38 +419,45 @@ export const orderComponents: ComponentDoc[] = [
     description: "Financial summary card computing item lines, discounts, estimated tax, carrier rates, and final balance.",
     tags: ["Checkout", "Totals", "Orders"],
     props: [
+      { name: "labels", type: "OrderSummaryCardLabels", required: true, description: "Caller-owned labels for the cost breakdown heading, count nouns, and savings prefix." },
       { name: "lines", type: "OrderSummaryLine[]", required: true, description: "Array of financial line items (label, value, isDiscount, hint)." },
       { name: "total", type: "ReactNode", required: true, description: "Formatted grand total amount." },
-      { name: "totalLabel", type: "ReactNode", required: false, default: "'Grand Total'", description: "Label for the final amount." },
+      { name: "title / description / totalLabel", type: "ReactNode", required: false, description: "Optional heading, description, and total label supplied by the host." },
+      { name: "ariaLabel", type: "string", required: false, description: "Accessible name override; defaults to the string title when one is provided." },
       { name: "itemCount", type: "number", required: false, description: "Total quantity count displayed in header." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
+      { name: "currency", type: "string", required: false, description: "Currency symbol or code displayed next to the supplied total." },
       { name: "savings", type: "ReactNode", required: false, description: "Highlighted savings callout pill." },
       { name: "action", type: "ReactNode", required: false, description: "Host-owned action below the total, such as a Calculate shipping button." },
     ],
     code: `import React from "react";
-import { OrderSummaryCard, PolyFormActionButton } from "@simplishelf/opscards";
+import { useState } from "react";
+import { OrderSummaryCard, PolyFormActionButton, type OrderSummaryCardLabels } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const lines = [
-  { id: "subtotal", label: "🛍️ Products", value: "$378.00" },
-  { id: "discount", label: "🏷️ Discounts", value: "−$20.00", tone: "discount" },
-  { id: "packaging", label: "📦 Packaging", value: "$4.50" },
-  { id: "shipping", label: "🚚 Shipping", value: "$15.00" },
-  { id: "insurance", label: "🛡️ Insurance", value: "$0.00" },
-  { id: "tax", label: "🧾 Sales tax", value: "$30.24" },
-];
+const labels: OrderSummaryCardLabels = ${JSON.stringify(sampleOrderSummaryLabels, null, 2)};
+const initialLines = ${JSON.stringify(sampleOrderLines, null, 2)};
 
-export default function OrderSummaryCardExample({ onCalculateShipping }) {
+export default function OrderSummaryCardExample({ onCalculateShipping = () => undefined }) {
+  const [shippingCalculated, setShippingCalculated] = useState(false);
+  const lines = initialLines.map((line) => line.id === "packaging" || line.id === "shipping"
+    ? { ...line, value: shippingCalculated ? line.value : "Pending", pending: !shippingCalculated }
+    : line);
   return (
     <div style={{ width: "100%" }}>
       <OrderSummaryCard
+        labels={labels}
         title="Purchase Order Summary"
         description="PO-2026-8819 · SimpliShelf Distribution"
+        itemCount={3}
         lines={lines}
         totalLabel="💳 Order total"
-        total="$407.74"
+        total={shippingCalculated ? "$407.74" : "$388.24"}
+        totalDetail={shippingCalculated
+          ? "Includes $81.78 tax, packaging and shipping."
+          : "Includes $81.78 tax. Packaging and shipping are not included yet."}
         savings="$20.00"
-        action={<PolyFormActionButton appearance="teal" fullWidth onClick={onCalculateShipping}>Calculate shipping →</PolyFormActionButton>}
+        action={<PolyFormActionButton appearance="teal" fullWidth disabled={shippingCalculated} onClick={() => { setShippingCalculated(true); onCalculateShipping(); }}>{shippingCalculated ? "Shipping calculated" : "Calculate shipping"}<span aria-hidden="true">&nbsp; →</span></PolyFormActionButton>}
+        actionDetail={shippingCalculated ? "Packaging and shipping rates are included." : "Add delivery details to finalize your total."}
       />
     </div>
   );
@@ -407,66 +471,47 @@ export default function OrderSummaryCardExample({ onCalculateShipping }) {
     description: "Compare courier rates across multiple shipments and see the combined packaging and shipping total.",
     tags: ["Fulfillment", "Rates", "Shipping Quotes"],
     props: [
-      { name: "shipments", type: "FulfillmentShipment[]", required: true, description: "Shipment packages and pickup locations to render together. The existing shipment prop still accepts a single shipment." },
+      { name: "shipment", type: "FulfillmentShipment | FulfillmentShipment[]", required: false, description: "Single or multiple shipment records. Supply exactly one of shipment or shipments." },
+      { name: "shipments", type: "FulfillmentShipment[]", required: false, description: "Shipment packages and pickup locations to render together. Supply exactly one of shipment or shipments." },
+      { name: "labels", type: "FulfillmentShipmentCardLabels", required: true, description: "All visible, accessible, and summary copy for shipment headings, packages, product columns, measurements, contact details, missing data, cost totals, and nested courier-rate controls." },
+      { name: "selectedCourier", type: "FulfillmentCourier", required: false, description: "Selected courier for the single-shipment form." },
       { name: "selectedCouriers", type: "Array<FulfillmentCourier | undefined>", required: false, description: "Selected courier for each shipment, in the same order as shipments." },
-      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, shipmentIndex: number) => void", required: true, description: "Courier selection callback with the shipment's zero-based array index." },
+      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, shipmentIndex: number) => void", required: true, description: "Required selection handler with the shipment's zero-based array index. For read-only rendering, provide a no-op callback and set readOnly." },
       { name: "currency", type: "string", required: true, description: "Currency used for each shipment and the combined total." },
+      { name: "loading", type: "boolean", required: false, default: "false", description: "Shows the nested courier-rate loading state." },
+      { name: "readOnly", type: "boolean", required: false, default: "false", description: "Disables changing courier selections." },
+      { name: "defaultExpanded", type: "boolean", required: false, description: "Controls which shipment disclosures start open; the first shipment is open by default." },
+      { name: "index", type: "number", required: false, default: "0", description: "Shipment number offset for the single-shipment form." },
     ],
-    code: `import React, { useState } from "react";
-import { FulfillmentShipmentCard, type FulfillmentCourier, type FulfillmentShipment } from "@simplishelf/opscards";
+    code: (() => {
+      const props = JSON.stringify(sampleFulfillmentShipmentExampleProps, null, 2);
+      return `import { useState } from "react";
+import { FulfillmentShipmentCard, type FulfillmentCourier, type FulfillmentShipmentCardProps } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-export default function FulfillmentShipmentCardExample() {
-  const shipments: FulfillmentShipment[] = [
-    {
-      pickupLocation: { pickupLocationId: 701, addressNickName: "Chicago Fulfillment Hub #4", address: { streetAddress: "1400 Logistics Way", city: "Joliet", state: "IL", postalCode: "60431", country: "US" } },
-      totalWeightKgs: 14.8,
-      totalQuantity: 24,
-      products: [{ product: { productId: 101, title: "Thermal Shell Heavyweight Parka" }, allocatedQuantity: 24 }],
-      packagesUsed: [{ packageInfo: { packageId: 34, packageName: "Insulated shipping carton", packageType: "Fragile" }, quantityUsed: 3, totalCost: 18.5, productDetails: [{ productId: 101, quantity: 24 }] }],
-      packagingCost: 18.5,
-      availableCouriers: [
-        { courierCompanyId: 1, courierName: "FedEx Freight Priority", courierType: "Freight", rate: 260, estimatedDeliveryDays: "2–3" },
-        { courierCompanyId: 2, courierName: "UPS Ground Freight", courierType: "Ground", rate: 284.5, estimatedDeliveryDays: "3–4" },
-      ],
-    },
-    {
-      pickupLocation: { pickupLocationId: 702, addressNickName: "Toronto Crossdock #2", address: { streetAddress: "66 Carrier Loop", city: "Mississauga", state: "ON", postalCode: "L5B 1M5", country: "Canada" } },
-      totalWeightKgs: 8.6,
-      totalQuantity: 12,
-      products: [{ product: { productId: 102, title: "Insulated alpine gloves" }, allocatedQuantity: 12 }],
-      packagesUsed: [{ packageInfo: { packageId: 41, packageName: "Regional dispatch carton", packageType: "Double-wall carton" }, quantityUsed: 1, totalCost: 12.25, productDetails: [{ productId: 102, quantity: 12 }] }],
-      packagingCost: 12.25,
-      availableCouriers: [
-        { courierCompanyId: 4, courierName: "DHL Express", courierType: "Cross-border", rate: 112, estimatedDeliveryDays: "2–3" },
-        { courierCompanyId: 5, courierName: "UPS Standard", courierType: "International", rate: 96.75, estimatedDeliveryDays: "3–5" },
-      ],
-    },
-  ];
-  const [selectedCouriers, setSelectedCouriers] = useState<Array<FulfillmentCourier | undefined>>([
-    shipments[0].availableCouriers[0],
-    shipments[1].availableCouriers[1],
-  ]);
+const props: Omit<FulfillmentShipmentCardProps<FulfillmentCourier>, "onSelectCourier"> = ${props};
 
-  return <FulfillmentShipmentCard
-    shipments={shipments}
-    currency="USD"
-    selectedCouriers={selectedCouriers}
-    onSelectCourier={(courier, shipmentIndex) => setSelectedCouriers((current) =>
-      current.map((selected, index) => index === shipmentIndex ? courier : selected)
-    )}
-  />;
-}`,
+export default function FulfillmentShipmentCardExample() {
+  const [selectedCouriers, setSelectedCouriers] = useState(props.selectedCouriers ?? []);
+  return (
+    <div style={{ width: "100%" }}>
+      <FulfillmentShipmentCard
+        {...props}
+        selectedCouriers={selectedCouriers}
+        onSelectCourier={(courier, shipmentIndex) => setSelectedCouriers((current) =>
+          (current ?? []).map((selected, index) => index === shipmentIndex ? courier : selected)
+        )}
+      />
+    </div>
+  );
+}`;
+    })(),
     render: function RenderFulfillmentShipmentCard() {
-      const [selectedCouriers, setSelectedCouriers] = useState<Array<FulfillmentCourier | undefined>>([
-        sampleShipmentPlans[0].availableCouriers[0],
-        sampleShipmentPlans[1].availableCouriers[1],
-      ]);
+      const [selectedCouriers, setSelectedCouriers] = useState(sampleFulfillmentShipmentExampleProps.selectedCouriers ?? []);
       return (
         <div style={{ width: "100%" }}>
           <FulfillmentShipmentCard
-            shipments={sampleShipmentPlans as FulfillmentShipment[]}
-            currency="USD"
+            {...sampleFulfillmentShipmentExampleProps}
             selectedCouriers={selectedCouriers}
             onSelectCourier={(courier, shipmentIndex) => setSelectedCouriers((current) =>
               current.map((selected, index) => index === shipmentIndex ? courier : selected)
@@ -484,66 +529,46 @@ export default function FulfillmentShipmentCardExample() {
     tags: ["Carrier Rates", "Shipping Quotes", "Couriers", "Fulfillment"],
     props: [
       { name: "couriers", type: "FulfillmentCourier[]", required: true, description: "List of shipping carrier rate quotes to display." },
+      { name: "availableCouriers", type: "FulfillmentCourier[]", required: false, description: "Alias for couriers. Supply one of these arrays." },
+      { name: "labels", type: "AvailableCouriersCardLabels", required: true, description: "All visible, accessible, metadata, empty/loading, transit, and rate labels. No UI wording is supplied by the component." },
       { name: "selectedCourier", type: "FulfillmentCourier", required: false, description: "Currently chosen carrier option." },
+      { name: "defaultSelectedCourier", type: "FulfillmentCourier", required: false, description: "Initial selection when the component manages selection internally." },
       { name: "onSelectCourier", type: "(courier: FulfillmentCourier) => void", required: false, description: "Callback fired when a user selects a carrier." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
+      { name: "name", type: "string", required: false, description: "Radio group name. When omitted, a stable unique form name is generated." },
+      { name: "currency", type: "string", required: false, description: "ISO 4217 currency code. When omitted, rates are localized as plain numbers." },
       { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps in an OpsCard surface with borders, padding, and subtle elevation." },
-      { name: "title", type: "ReactNode", required: false, default: "'Available couriers'", description: "Section heading title or false to hide." },
+      { name: "title", type: "ReactNode", required: false, description: "Optional heading override; defaults to labels.title. Set to null or false to hide." },
+      { name: "subtitle", type: "ReactNode", required: false, description: "Optional caller-supplied context beneath the heading." },
+      { name: "footer", type: "ReactNode", required: false, description: "Optional caller-supplied footer actions." },
+      { name: "titleComponent", type: "h1 | h2 | h3 | h4 | h5 | h6 | p", required: false, default: "h4", description: "Semantic heading element used for the title." },
+      { name: "showCount", type: "boolean", required: false, default: "true", description: "Displays the available courier count beside the title." },
       { name: "showDeliveryEstimate", type: "boolean", required: false, default: "true", description: "Whether to display the transit time and estimated delivery summary card." },
       { name: "showMetadata", type: "boolean", required: false, default: "true", description: "Whether to display the expandable details and raw JSON metadata accordion." },
       { name: "readOnly", type: "boolean", required: false, default: "false", description: "Disables radio selections." },
       { name: "loading", type: "boolean", required: false, default: "false", description: "Shows loading text while rates are being fetched." },
+      { name: "loadingMessage", type: "ReactNode", required: false, description: "Loading copy override. Defaults to labels.loadingMessage." },
       { name: "error", type: "ReactNode", required: false, description: "Displays an error message if carrier rate retrieval failed." },
+      { name: "emptyMessage", type: "ReactNode", required: false, description: "Empty-state copy override. Defaults to labels.emptyMessage." },
+      { name: "initialVisibleCount", type: "number | null", required: false, default: "3", description: "Number of rates initially shown; use zero or null to show every rate." },
+      { name: "sortByRate", type: "boolean", required: false, default: "true", description: "Sorts valid rates from lowest to highest before rendering." },
+      { name: "expectedDelivery", type: "string", required: false, description: "Optional formatted delivery date override." },
+      { name: "variant", type: "embedded | card", required: false, default: "embedded", description: "Surface style; card is equivalent to enabling the card prop." },
+      { name: "className", type: "string", required: false, description: "Additional root CSS class." },
+      { name: "style", type: "CSSProperties", required: false, description: "Inline root style overrides." },
+      { name: "dataTestId", type: "string", required: false, description: "Root test identifier." },
     ],
-    code: `import React, { useState } from "react";
-import { AvailableCouriersCard, type FulfillmentCourier } from "@simplishelf/opscards";
+    code: (() => {
+      const props = JSON.stringify(sampleAvailableCouriersProps, null, 2);
+      return `import React from "react";
+import { AvailableCouriersCard, type AvailableCouriersCardProps, type FulfillmentCourier } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const couriers: FulfillmentCourier[] = [
-  {
-    courierCompanyId: 1,
-    courierName: "FedEx Freight Priority",
-    courierType: "Freight",
-    providerImage: "/carriers/fedex.svg",
-    rate: 260.00,
-    estimatedDeliveryDays: "2–3",
-    edd: "2026-11-14T12:00:00",
-  },
-  {
-    courierCompanyId: 2,
-    courierName: "UPS Ground Freight",
-    courierType: "Ground",
-    providerImage: "/carriers/ups.svg",
-    rate: 284.50,
-    estimatedDeliveryDays: "3–4",
-    edd: "2026-11-15T12:00:00",
-  },
-  {
-    courierCompanyId: 3,
-    courierName: "DHL Express Freight",
-    courierType: "Express",
-    providerImage: "/carriers/dhl.svg",
-    rate: 312.00,
-    estimatedDeliveryDays: "1–2",
-    edd: "2026-11-13T12:00:00",
-  },
-];
+const props: Omit<AvailableCouriersCardProps<FulfillmentCourier>, "onSelectCourier"> = ${props};
 
 export default function AvailableCouriersExample() {
-  const [selectedCourier, setSelectedCourier] = useState<FulfillmentCourier | undefined>(couriers[0]);
-
-  return (
-    <div style={{ width: "100%", maxWidth: 640 }}>
-      <AvailableCouriersCard
-        card
-        couriers={couriers}
-        selectedCourier={selectedCourier}
-        onSelectCourier={setSelectedCourier}
-        currency="USD"
-      />
-    </div>
-  );
-}`,
+  return <div style={{ width: "100%", maxWidth: 640 }}><AvailableCouriersCard {...props} /></div>;
+}`;
+    })(),
     render: () => <AvailableCouriersCardPreview />,
   },
   {
@@ -557,93 +582,119 @@ export default function AvailableCouriersExample() {
       { name: "pickupLocations", type: "CustomAllocationPickupLocation[]", required: true, description: "Fulfillment origins with location labels, addresses, and optional contact details and coordinates." },
       { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Order lines with identifiers, per-location stock, quantity, weight, and packable dimensions." },
       { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Carton dimensions, weight and unit limits, tare, and optional origin-specific inventory." },
+      { name: "labels", type: "CustomShipmentAllocationLabels", required: true, description: "Required caller-owned copy for every allocator action, status, accessibility label, fit reason, placement error, summary, and announcement. Supplies fitReasonTemplates keyed by PackageFitReason.code and placementErrorMessages keyed by AllocationPlacementErrorCode; interpolation tokens are the fields on each reason code plus weightUnit and dimensionUnit." },
+      { name: "productQueueLabels", type: "ProductAllocationQueueLabels", required: true, description: "All visible and accessible display copy used by the product queue." },
+      { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Complete image fallback, thumbnail, modal, and accessible copy used by product rows." },
+      { name: "packageAllocationLabels", type: "ProductPackageAllocationLabels", required: true, description: "Required visible and accessible copy passed to the allocated package contents list." },
+      { name: "fulfillmentCenterLabels", type: "FulfillmentCenterDetailsCardLabels", required: true, description: "Caller-provided labels, fallback text, distance wording, and phone-formatting region for pickup location details." },
+      { name: "fulfillmentShipmentLabels", type: "FulfillmentShipmentCardLabels", required: true, description: "Complete visible and accessible copy for the shipment and courier review shown after rates are quoted." },
       { name: "deliveryAddress", type: "AddressPoint | string", required: false, description: "Destination used for proximity ranking. Supply coordinates when available." },
-      { name: "autoSuggest", type: "boolean", required: false, default: "true", description: "Prepare a shipment draft automatically, or start from an empty plan." },
+      { name: "autoSuggest", type: "boolean", required: false, default: "false", description: "Prepare a shipment draft automatically, or start from an empty plan." },
       { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Gets rates for the actual boxes, contents, and weights of one shipment. The card calls this in a batch across origins." },
       { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Receives each default lowest valid rate and subsequent manual changes." },
       { name: "onAllocationChange", type: "(shipments: readonly CustomShipmentAllocationRequest[]) => void", required: false, description: "Receives the packed draft when a placement changes." },
     ],
-    code: `import { CustomShipmentAllocationCard } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function CustomAllocationExample() {
-  return (
-    <CustomShipmentAllocationCard
-      shipmentId="SO-701"
-      deliveryAddress={{ city: "Chicago", state: "IL", postalCode: "60605", country: "US" }}
-      pickupLocations={[{
-        pickupLocationId: 701,
-        addressNickName: "Chicago Fulfillment Hub",
-        address: { streetAddress: "180 Logistics Way", city: "Chicago", state: "IL",
-          postalCode: "60605", country: "US", nameOnAddress: "Receiving desk",
-          phoneOnAddress: "+1 312 555 0140", emailOnAddress: "receiving@example.com" },
-      }]}
-      products={[{
-        lineId: "po-701-1", product: { productId: 101, title: "Thermal Shell Parka",
-          brand: "ARC-OPS", sku: "ARC-TS-089", mainImageUrl: "/products/quilted-jacket.jpg" },
-        allocatedQuantity: 8, unitWeightKgs: 0.62,
-        lengthCm: 20, breadthCm: 14, heightCm: 5,
-        pickupLocationQuantities: { 701: 14 },
-      }]}
-      packageOptions={[{
-        pickupLocationId: 701,
-        packageInfo: { packageId: 35, packageName: "Reinforced carton", packageType: "Carton",
-          length: 50, breadth: 40, height: 32, maxWeight: 20 },
-        tareWeightKgs: 0.32, availableQuantity: 10, maxUnitsPerBox: 12,
-      }]}
-      onGetCarriers={async request => [{
-        courierCompanyId: 1, courierName: "Example Ground", courierType: "Ground",
-        estimatedDeliveryDays: "2–3", rate: 15 + request.totalWeightKgs * 2,
-      }]}
-    />
-  );
-}`,
-    render: () => <CustomShipmentAllocationCardPreview />,
-  },
-  {
-    id: "shipment-pickup-location-card",
-    name: "ShipmentPickupLocationCard",
-    category: "Order",
-    description: "Standalone fulfillment shipment card for a pickup origin with multi-product allocation, packaging box selection with 1/5 photo galleries, per-package item breakdowns, and real-time total package weights.",
-    tags: ["Fulfillment", "Pickup Location", "Packaging", "Weight Breakdown"],
-    props: [
-      { name: "location", type: "CustomAllocationPickupLocation", required: true, description: "Fulfillment origin with location ID, address, and available inventory." },
-      { name: "products", type: "CustomAllocationProduct[]", required: true, description: "Catalog products that can be packed and shipped from this origin." },
-      { name: "packageOptions", type: "CustomAllocationPackageOption[]", required: true, description: "Packaging boxes available with tare weights, dimensions, and image galleries." },
-      { name: "allocatedProductIds", type: "number[]", required: false, description: "Product IDs initially allocated to this shipment." },
-      { name: "initialProductQuantities", type: "Record<number, number>", required: false, description: "Map of productId to initial allocated quantity." },
-      { name: "currency", type: "string", required: false, default: "'USD'", description: "Currency symbol or code." },
-      { name: "onGetCarriers", type: "(request: CustomShipmentAllocationRequest) => Promise<FulfillmentCourier[]>", required: false, description: "Calculates carrier rates based on exact package gross weights." },
-      { name: "onSelectCourier", type: "(courier: FulfillmentCourier, request: CustomShipmentAllocationRequest) => void", required: false, description: "Triggered when a carrier is selected." },
-      { name: "onRemove", type: "() => void", required: false, description: "Optional callback invoked when user clicks Remove to delete this shipment." },
-    ],
-    code: `import React, { useState } from "react";
-import {
-  ShipmentPickupLocationCard,
+    code: (() => {
+      const locationSeeds = JSON.stringify(sample500PickupLocations, null, 2);
+      const productSeeds = JSON.stringify(sampleCustomAllocationProducts, null, 2);
+      const packageSeeds = JSON.stringify(sampleCustomPackageOptions, null, 2);
+      const labels = JSON.stringify(sampleCustomShipmentAllocationLabels, null, 2);
+      const productQueueLabels = JSON.stringify(sampleProductAllocationQueueLabels, null, 2);
+      const imageGalleryLabels = JSON.stringify(sampleProductImageGalleryLabels, null, 2);
+      const packageAllocationLabels = JSON.stringify(sampleAllocationPackageLabels, null, 2);
+      const fulfillmentCenterLabels = JSON.stringify(sampleFulfillmentCenterDetailsCardLabels, null, 2);
+      const fulfillmentShipmentLabels = JSON.stringify(sampleFulfillmentShipmentLabels, null, 2);
+      return `import {
+  CustomShipmentAllocationCard,
+  type CustomShipmentAllocationRequest,
   type CustomAllocationPickupLocation,
   type CustomAllocationProduct,
   type CustomAllocationPackageOption,
+  type FulfillmentCourier,
+  type FulfillmentShipmentCardLabels,
+  type FulfillmentCenterDetailsCardLabels,
+  type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-export default function ShipmentPickupLocationExample() {
-  return (
-    <ShipmentPickupLocationCard
-      shipmentNumber={1}
-      totalShipments={1}
-      location={location}
-      products={products}
-      allocatedProductIds={[101, 102]} // Multi-product shipment: Parka + Gloves
-      initialProductQuantities={{ 101: 15, 102: 10 }} // 15 Parkas, 10 Gloves
-      packageOptions={packageOptions}
-      currency="USD"
-      onGetCarriers={async request => {
-        return await shippingApi.calculateRates(request);
-      }}
-    />
-  );
-}`,
-    render: () => <ShipmentPickupLocationCardPreview />,
+// These seed records and expansion rules are shared with the live preview.
+const locationSeeds: CustomAllocationPickupLocation[] = ${locationSeeds};
+const pickupLocations: CustomAllocationPickupLocation[] = Array.from({ length: 1000 }, (_, index) => {
+  const base = locationSeeds[index % locationSeeds.length]!;
+  if (index >= 7) return {
+    ...base,
+    pickupLocationId: index + 701,
+    addressNickName: index < 500 ? base.addressNickName : (base.address?.city ?? "Regional") + " Logistics Hub " + (index + 1),
+  };
+  const origins = [
+    ["Chicago Fulfillment Hub", "Chicago", "IL", "60605", 41.86, -87.63],
+    ["Rockford Regional Hub", "Rockford", "IL", "61101", 42.27, -89.09],
+    ["Milwaukee Distribution", "Milwaukee", "WI", "53202", 43.04, -87.91],
+    ["South Bend Depot", "South Bend", "IN", "46601", 41.67, -86.25],
+    ["Indianapolis Fulfillment", "Indianapolis", "IN", "46201", 39.77, -86.16],
+    ["Grand Rapids Distribution", "Grand Rapids", "MI", "49503", 42.96, -85.67],
+    ["Aurora Reserve", "Aurora", "IL", "60505", 41.76, -88.32],
+  ] as const;
+  const [name, city, state, postalCode, latitude, longitude] = origins[index]!;
+  return {
+    pickupLocationId: index + 701,
+    addressNickName: name,
+    address: {
+      streetAddress: (180 + index * 27) + " Logistics Way", streetAddress2: "Receiving bay " + (index + 1),
+      city, state, postalCode, country: "US", latitude, longitude,
+      nameOnAddress: "Receiving desk", phoneOnAddress: "+1 312 555 0140",
+      emailOnAddress: "receiving+" + postalCode + "@example.com",
+    },
+  };
+});
+const productSeeds: CustomAllocationProduct[] = ${productSeeds};
+const products: CustomAllocationProduct[] = Array.from({ length: 300 }, (_, index) => {
+  const base = productSeeds[index % productSeeds.length]!;
+  const sku = (base.variant?.sku ?? base.product.sku ?? "SKU") + "-" + (index + 1);
+  const [size, color] = base.variant?.sizeLabel?.split(" / ") ?? [];
+  const id = 10000 + index;
+  const quantity = 2 + index % 7;
+  const primary = 701 + index % 6;
+  return {
+    ...base, lineId: "line-" + (index + 1),
+    lengthCm: base.lengthCm ?? (16 + index % 8), breadthCm: base.breadthCm ?? (12 + index % 4),
+    heightCm: base.heightCm ?? (4 + index % 3), allocatedQuantity: quantity, productVariantId: id,
+    product: { ...base.product, productId: id, sku },
+    variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
+    pickupLocationQuantities: index >= 292 ? {} : index >= 288 ? { 707: quantity } : { [primary]: quantity + 5, [701 + (index + 1) % 6]: quantity + 2 },
+  };
+});
+const packageSeeds: CustomAllocationPackageOption[] = ${packageSeeds};
+const packageOptions: CustomAllocationPackageOption[] = pickupLocations.slice(0, 6).flatMap(location =>
+  packageSeeds.map(option => ({ ...option, pickupLocationId: location.pickupLocationId, availableQuantity: 70,
+    maxUnitsPerBox: option.packageInfo.packageId === 36 ? 5 : 18 })),
+);
+const props = {
+  shipmentId: "SO-701", pickupLocations, products, packageOptions,
+  labels: ${labels},
+  productQueueLabels: ${productQueueLabels},
+  imageGalleryLabels: ${imageGalleryLabels} satisfies ProductImageGalleryLabels,
+  packageAllocationLabels: ${packageAllocationLabels},
+  fulfillmentCenterLabels: ${fulfillmentCenterLabels} satisfies FulfillmentCenterDetailsCardLabels,
+  fulfillmentShipmentLabels: ${fulfillmentShipmentLabels} satisfies FulfillmentShipmentCardLabels,
+  deliveryAddress: { city: "Chicago", state: "IL", postalCode: "60605", country: "US", latitude: 41.87, longitude: -87.62 },
+  currency: "USD",
+};
+
+async function getCarriers(request: CustomShipmentAllocationRequest): Promise<FulfillmentCourier[]> {
+  const weight = request.totalWeightKgs;
+  return [
+    { courierCompanyId: 1, providerRateId: "fedex-freight", courierName: "FedEx Freight Priority", courierType: "Freight", providerImage: "/carriers/fedex.svg", rate: Number((180 + weight * 2.5).toFixed(2)), estimatedDeliveryDays: "2–3", edd: "2026-11-14T12:00:00", rating: 4.9, deliveryPerformance: 98.4, cutoffTime: "17:00 EST", podAvailable: "Digital signature on delivery", realtimeTracking: "Live GPS updates enabled" },
+    { courierCompanyId: 2, providerRateId: "ups-ground-freight", courierName: "UPS Ground Freight", courierType: "Ground", providerImage: "/carriers/ups.svg", rate: Number((195 + weight * 2.8).toFixed(2)), estimatedDeliveryDays: "3–4", edd: "2026-11-15T12:00:00", rating: 4.8, deliveryPerformance: 97.2, cutoffTime: "16:30 EST", podAvailable: "Photo proof on delivery", realtimeTracking: "Milestone & checkpoint tracking" },
+    { courierCompanyId: 3, providerRateId: "dhl-express-freight", courierName: "DHL Express Freight", courierType: "Express", providerImage: "/carriers/dhl.svg", rate: Number((220 + weight * 3.1).toFixed(2)), estimatedDeliveryDays: "1–2", edd: "2026-11-13T12:00:00", rating: 4.95, deliveryPerformance: 99.1, cutoffTime: "18:00 EST", podAvailable: "Direct courier handover", realtimeTracking: "Realtime telematics & temperature monitoring" },
+  ];
+}
+
+export default function CustomAllocationExample() {
+  return <div style={{ width: "100%" }}><CustomShipmentAllocationCard {...props} onGetCarriers={getCarriers} onSelectCourier={() => undefined} /></div>;
+}`;
+    })(),
+    render: () => <CustomShipmentAllocationCardPreview />,
   },
   {
     id: "storefront-order-summary",
@@ -652,7 +703,8 @@ export default function ShipmentPickupLocationExample() {
     description: "Storefront checkout order summary displaying lines, promo discounts, subtotal, taxes, shipping, and checkout CTA.",
     tags: ["Checkout", "Summary", "Storefront"],
     props: [
-      { name: "metrics", type: "Metrics", required: true, description: "Responsive storefront metrics kept for compatibility with storefront callers." },
+      { name: "labels", type: "StorefrontOrderSummaryLabels", required: true, description: "All visible summary, row, eyebrow, and total labels." },
+      { name: "metrics", type: "Metrics", required: false, description: "Optional responsive layout context kept for storefront integrations." },
       { name: "products", type: "ReactNode", required: true, description: "Products line amount or custom value." },
       { name: "discounts", type: "ReactNode", required: true, description: "Discount line amount or custom value." },
       { name: "packaging", type: "ReactNode", required: true, description: "Packaging line amount or custom value." },
@@ -666,10 +718,13 @@ export default function ShipmentPickupLocationExample() {
 import { responsiveMetrics, StorefrontOrderSummary, StorefrontPressable } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
+const labels = ${JSON.stringify(sampleStorefrontOrderSummaryLabels, null, 2)};
+
 export default function StorefrontOrderSummaryExample() {
   return (
     <div style={{ width: "100%", maxWidth: 520 }}>
       <StorefrontOrderSummary
+        labels={labels}
         metrics={responsiveMetrics(false, false, 520)}
         products="$378.00"
         discounts="−$20.00"
@@ -690,6 +745,7 @@ export default function StorefrontOrderSummaryExample() {
     render: () => (
       <div style={{ width: "100%", maxWidth: 520 }}>
         <StorefrontOrderSummary
+          labels={sampleStorefrontOrderSummaryLabels}
           metrics={responsiveMetrics(false, false, 520)}
           products="$378.00"
           discounts="−$20.00"
@@ -734,51 +790,6 @@ export default function GridPurchaseOrderCellExample() {
     render: () => (
       <div style={{ width: "min(100%, 480px)" }}>
         <GridPurchaseOrderCell data={sampleGridPurchaseOrder} card />
-      </div>
-    ),
-  },
-  {
-    id: "shipment-packages-list",
-    name: "ShipmentPackagesList",
-    category: "Order",
-    description: "Expanded package parcel list displaying box numbers, individual weight tags, and assigned items.",
-    tags: ["Parcels", "Packing List", "Logistics", "Fulfillment"],
-    props: [
-      { name: "shipment", type: "any", required: true, description: "Shipment with nested package cartons and items." },
-      { name: "formatCost", type: "(val: number) => string", required: false, description: "Custom currency formatter." },
-    ],
-    code: `import React from "react";
-import { ShipmentPackagesList } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const shipment = {
-  id: "SHIP-01",
-  currency: "USD",
-  packages: [
-    { id: 1, packageNumber: "BOX 1 / 2", weight: "18.5 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
-    { id: 2, packageNumber: "BOX 2 / 2", weight: "16.8 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
-  ],
-};
-
-export default function ShipmentPackagesListExample() {
-  return (
-    <div style={{ maxWidth: 540 }}>
-      <ShipmentPackagesList shipment={shipment as any} />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 540 }}>
-        <ShipmentPackagesList
-          shipment={{
-            id: "SHIP-01",
-            currency: "USD",
-            packages: [
-              { id: 1, packageNumber: "BOX 1 / 2", weight: "18.5 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
-              { id: 2, packageNumber: "BOX 2 / 2", weight: "16.8 kg", dimensions: "40 x 30 x 25 cm", itemsCount: 12 },
-            ],
-          } as any}
-        />
       </div>
     ),
   },
@@ -887,6 +898,7 @@ function SavedPaymentMethodsDemo(): JSX.Element {
   return (
     <>
       <StorefrontSavedPaymentMethodCard
+        labels={sampleSavedPaymentMethodLabels}
         methods={methods}
         onEdit={(method) => {
           const selectedMethod = methods.find((saved) => (
@@ -1087,6 +1099,7 @@ export const paymentMethodComponents: ComponentDoc[] = [
     description: "Saved payment wallet card with revealable demo card numbers, editable payment details, and international billing information.",
     tags: ["Wallet", "Saved Cards", "Billing Address", "Storefront"],
     props: [
+      { name: "labels", type: "StorefrontSavedPaymentMethodCardLabels", required: true, description: "All visible card, address, action, and accessible labels, including caller supplied card network names." },
       { name: "methods", type: "StorefrontSavedPaymentMethodCardData[]", required: false, description: "Array of saved methods; renders a responsive card for each entry." },
       { name: "method", type: "StorefrontSavedPaymentMethodCardData", required: false, description: "Saved card data, including cardholder, brand, expiry, optional demo number, and billing address." },
       { name: "card", type: "StorefrontSavedPaymentMethodCardData", required: false, description: "Alias for method; provide one saved payment method object." },
@@ -1100,16 +1113,19 @@ export const paymentMethodComponents: ComponentDoc[] = [
 import {
   StorefrontSavedPaymentMethodCard,
   type StorefrontSavedPaymentMethodCardData,
+  type StorefrontSavedPaymentMethodCardLabels,
 } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
 const initialMethods: StorefrontSavedPaymentMethodCardData[] = ${JSON.stringify(sampleSavedCards, null, 2)};
+const labels: StorefrontSavedPaymentMethodCardLabels = ${JSON.stringify(sampleSavedPaymentMethodLabels, null, 2)};
 
 export function PaymentWallet({ openBillingEditor }) {
   const [methods, setMethods] = useState(initialMethods);
 
   return (
     <StorefrontSavedPaymentMethodCard
+      labels={labels}
       methods={methods}
       onEdit={openBillingEditor}
       onMakeDefault={(selected) => setMethods((current) => current.map((method) => ({
