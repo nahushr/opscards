@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OpsModal } from "../internal";
 import { AppButton, TextFieldInput } from "../../Primitives/inputs";
 import { Controller, useForm } from "react-hook-form";
 import type { SuperDataGridFilterModel, SuperDataGridLabels, SuperDataGridView } from "../types";
 import type { SuperDataGridFilterField } from "../utils/filterFields";
 import SuperDataGridViewFilterBuilder from "./SuperDataGridViewFilterBuilder";
+import type { SuperDataGridPolyFilterFormHandle } from "./SuperDataGridPolyFilterForm";
 import styles from "../styles/add-view.module.css";
 
 interface SuperDataGridAddViewDialogProps {
@@ -40,6 +41,7 @@ export default function SuperDataGridAddViewDialog({
   const [filterModel, setFilterModel] = useState<SuperDataGridFilterModel>(
     EMPTY_FILTER_MODEL,
   );
+  const filterFormRef = useRef<SuperDataGridPolyFilterFormHandle>(null);
   const { control, handleSubmit, reset, watch } = useForm<ViewFormValues>({
     defaultValues: createDefaultViewFormValues(),
   });
@@ -57,7 +59,7 @@ export default function SuperDataGridAddViewDialog({
   const saveView = handleSubmit((values) => {
     const trimmedName = values.name.trim();
     if (!trimmedName) return;
-    onSave(trimmedName, values.notes.trim(), filterModel);
+    onSave(trimmedName, values.notes.trim(), filterFormRef.current?.getModel() ?? filterModel);
   });
 
   const isEditing = initialView != null;
@@ -74,14 +76,6 @@ export default function SuperDataGridAddViewDialog({
       classNames={{ content: styles.dialogContent, actions: styles.actions }}
       actions={(
         <>
-          <AppButton
-            data-test-id="cancel-saved-view"
-            onClick={onClose}
-            variant="outlined"
-            color="inherit"
-          >
-            {labels.cancel}
-          </AppButton>
           <AppButton
             data-test-id="save-saved-view"
             type="submit"
@@ -138,6 +132,7 @@ export default function SuperDataGridAddViewDialog({
             </div>
             {open && (
               <SuperDataGridViewFilterBuilder
+                ref={filterFormRef}
                 columns={columns}
                 labels={builderLabels}
                 title={labels.filterTitle}

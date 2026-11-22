@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { productGridDoc, packageGridDoc } from "../Tables";
+import { packageDetailsDoc, photoGalleryDoc } from "../DetailViews";
 import {
   ProductCard,
   ProductItemCard,
@@ -15,6 +17,9 @@ import {
   ProductStockLocationList,
   ProductImageGallery,
   ProductVariantGridDetails,
+  ViewProductDetails,
+  type ViewProductDetailsData,
+  type ViewProductDetailsLabels,
   StorefrontFavouriteProductCard,
   type StorefrontFavouriteProductCardProps,
   StorefrontPressable,
@@ -73,6 +78,63 @@ const sampleProductPackageAllocationProductLineCount = sampleProductPackageAlloc
   0,
 );
 
+const sampleViewProductDetailsData: ViewProductDetailsData = {
+  productId: 101,
+  title: "Thermal Shell Heavyweight Parka",
+  brand: "ARC-OPS APPAREL",
+  taxCategory: "Standard",
+  categoryFullPath: "Apparel / Outerwear / Insulated jackets",
+  isFragile: false,
+  requiresShipping: true,
+  isHazardous: false,
+  isAlcohol: false,
+  minOrderQuantity: 1,
+  maxOrderQuantity: 50,
+  returnWindowDays: 30,
+  warrantyInformation: "<h4>One-year limited warranty</h4><p>Coverage for <strong>manufacturing defects</strong>.</p><ul><li>Keep proof of purchase.</li><li>Normal wear is excluded.</li></ul>",
+  returnPolicy: "<h4>30-day returns</h4><p>Return <strong>unworn items</strong> in their original packaging.</p><ul><li>Include proof of purchase.</li><li>Refunds return to the original payment method.</li></ul>",
+  notes: "Store in a cool, dry place and protect from prolonged direct sunlight.",
+  createdBy: { name: "Sofia Bennett", email: "catalog@example.com" },
+  createdAt: "2026-09-01T14:00:00.000Z",
+  modifiedBy: { name: "Maya Chen", email: "maya.chen@example.com" },
+  modifiedAt: "2026-10-12T16:30:00.000Z",
+  variants: (sampleProductVariantGridProps.variants ?? []).slice(0, 3).map((variant, index) => ({
+    ...variant,
+    countryOfManufactureFlag: "🇨🇦",
+    images: Object.fromEntries(["main", "top", "bottom", "front", "back", "right", "left", "details", "defect", "additional1", "additional2", "additional3"].map((key, imageIndex) => [key, imageIndex % 2 ? "/products/outerwear-rack.jpg" : "/products/quilted-jacket.jpg"])),
+    hsCode: "6201.40.90",
+    dateOfManufacture: "2026-09-14",
+    itemModified: index === 1,
+    modificationHtml: index === 1 ? "<p>Zipper pull replaced after inspection.</p>" : "",
+    descriptionHtml: "<p><strong>Weather-resistant shell</strong> made for demanding conditions.</p><ul><li>Reinforced panels</li><li>Adjustable cuffs</li></ul>",
+    notes: "Inspect before packing.",
+    pickupLocations: variant.pickupLocations?.slice(0, 3),
+  })),
+};
+
+const sampleViewProductDetailsLabels: ViewProductDetailsLabels = {
+  productTitle: "Product details", productSubtitle: "Basic information, requirements, and policies",
+  variantsTitle: "Product variants", variantsSubtitle: "Variant specifications, pricing, availability, and inventory", variantDetailsTitle: "Variant details",
+  notesTitle: "Product notes", notesSubtitle: "Additional information for this product",
+  audit: { title: "Record activity", createdBy: "Created by", modifiedBy: "Modified by", emptyValue: "—", locale: "en-US", timeZone: "UTC" },
+  pricingTitle: "Pricing & dimensions", availabilityTitle: "Availability", imagesTitle: "Images",
+  warrantyTitle: "Warranty information", returnPolicyTitle: "Return policy", descriptionTitle: "Description",
+  modificationTitle: "Modification details", variantNotesTitle: "Variant notes",
+  variantTemplate: "Variant {index} · {size} · {color}", expandVariantTemplate: "Expand {variant}",
+  collapseVariantTemplate: "Collapse {variant}", locationTemplate: "Location {id}",
+  emptyVariants: "No variants available", emptyValue: "—", yes: "Yes", no: "No",
+  fields: {
+    title: "Title", brand: "Brand", taxCategory: "Tax category", category: "Category",
+    isFragile: "Fragile", requiresShipping: "Requires shipping", isHazardous: "Hazardous", isAlcohol: "Alcohol",
+    minOrderQuantity: "Minimum order quantity", maxOrderQuantity: "Maximum order quantity", returnWindowDays: "Return window (days)",
+    sizeLabel: "Size", sku: "SKU", color: "Color value", colorLabel: "Color", certificate: "Certificate", hsCode: "HS code",
+    expiryDate: "Expiry date", dateOfManufacture: "Manufacture date", condition: "Condition", countryOfManufacture: "Country of manufacture",
+    model: "Model", upc: "UPC", itemModified: "Modified", currency: "Currency", price: "Price", discount: "Discount",
+    isDiscountPercent: "Discount is percent", length: "Length (cm)", breadth: "Width (cm)", height: "Height (cm)",
+    weightKgs: "Weight (kg)", availableQuantity: "Available quantity", itemAvailableFrom: "Available from", itemAvailableFromTimezone: "Time zone",
+  },
+};
+
 const sampleProductPackageAllocationProps: ProductPackageAllocationListProps = {
   packages: sampleProductPackageAllocations,
   labels: sampleProductPackageAllocationLabels,
@@ -115,6 +177,8 @@ const samplePickupLocations = Array.from({ length: 200 }, (_, index) => ({
 }));
 
 function ProductAllocationQueueExamples(): JSX.Element {
+  const [localSelectedProductId, setLocalSelectedProductId] = useState<string | number>("alloc-103");
+  const [serverSelectedProductId, setServerSelectedProductId] = useState<string | number>("alloc-103");
   const [serverSearch, setServerSearch] = useState("");
   const [serverItems, setServerItems] = useState(sampleProductAllocationQueue);
   const [serverLoading, setServerLoading] = useState(false);
@@ -166,8 +230,8 @@ function ProductAllocationQueueExamples(): JSX.Element {
           items={sampleProductAllocationQueue}
           labels={sampleProductAllocationQueueLabels}
           imageGalleryLabels={sampleProductImageGalleryLabels}
-          selectedProductId="alloc-103"
-          onSelectProduct={() => undefined}
+          selectedProductId={localSelectedProductId}
+          onSelectProduct={item => setLocalSelectedProductId(item.id)}
           maxListHeight={360}
           testId="product-allocation-queue-local-example"
         />
@@ -185,8 +249,8 @@ function ProductAllocationQueueExamples(): JSX.Element {
           searchValue={serverSearch}
           onSearchChange={setServerSearch}
           loading={serverLoading}
-          selectedProductId="alloc-103"
-          onSelectProduct={() => undefined}
+          selectedProductId={serverSelectedProductId}
+          onSelectProduct={item => setServerSelectedProductId(item.id)}
           maxListHeight={360}
           testId="product-allocation-queue-server-example"
         />
@@ -502,14 +566,14 @@ export default function ProductPickerCardExample() {
     tags: ["Fulfillment", "Product Search", "Allocation", "Placement Progress"],
     props: [
       { name: "items", type: "ProductAllocationQueueItem[]", required: true, description: "Product lines with identity, requested quantity, placed quantity, and package count." },
-      { name: "onSelectProduct", type: "(item: ProductAllocationQueueItem) => void", required: true, description: "Called when a product row is selected or Enter chooses the first search result." },
+      { name: "onSelectProduct", type: "(item: ProductAllocationQueueItem) => void", required: true, description: "Called with the complete product item on every card click, including the selected card, or when Enter chooses the first search result." },
       { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Complete image fallback, thumbnail, modal, and accessible copy used by each product row." },
       { name: "selectedProductId", type: "string | number", required: false, description: "ID of the currently selected product line." },
       { name: "filterMode", type: '"local" | "server"', required: false, default: "local", description: "Local filters items in the browser. Server displays the result items supplied by the caller without filtering them again." },
       { name: "searchValue / onSearchChange", type: "string / (value: string) => void", required: false, description: "Controlled query and change callback. In server mode, use the callback to fetch results and pass the updated items." },
       { name: "loading", type: "boolean", required: false, default: "false", description: "Shows a progress indicator inside the product list while the caller loads server results." },
       { name: "labels", type: "ProductAllocationQueueLabels", required: true, description: "All visible and accessible queue copy. Templates support {placed}, {quantity}, {packageSummary}, {status}, {count}, and {total}." },
-      { name: "maxListHeight", type: "number | string", required: false, default: "520", description: "Maximum height of the independently scrollable product list." },
+      { name: "maxListHeight", type: "number | string", required: false, default: "520", description: "Maximum height of the independently scrollable product list. Server filtering keeps this height while results change." },
     ],
     dataSchema: {
       name: "ProductAllocationQueueProps",
@@ -549,12 +613,12 @@ export interface ProductAllocationQueueItem {
         { name: "items", type: "ProductAllocationQueueItem[]", required: true, description: "Product lines with product identity and requested/placed quantities." },
         { name: "labels", type: "ProductAllocationQueueLabels", required: true, description: "Caller-provided copy for every visible and accessible label, status, and empty state." },
         { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Complete image fallback, thumbnail, modal, and accessible copy used by each product row." },
-        { name: "onSelectProduct", type: "(item: ProductAllocationQueueItem) => void", required: true, description: "Called when a product is selected or Enter selects the first result." },
+        { name: "onSelectProduct", type: "(item: ProductAllocationQueueItem) => void", required: true, description: "Called with the complete product item on every card click, including the selected card, or when Enter chooses the first search result." },
         { name: "filterMode", type: '"local" | "server"', required: false, default: "local", description: "Local filters in the browser. Server displays only results supplied by the caller." },
         { name: "searchValue / onSearchChange", type: "string / (value: string) => void", required: false, description: "Controlled search state and update callback." },
         { name: "loading", type: "boolean", required: false, default: "false", description: "Displays a loading state in the product list." },
         { name: "selectedProductId", type: "string | number", required: false, description: "Currently selected product line ID." },
-        { name: "maxListHeight", type: "number | string", required: false, default: "520", description: "Maximum height of the independently scrollable product list." },
+        { name: "maxListHeight", type: "number | string", required: false, default: "520", description: "Maximum height of the independently scrollable product list. Server filtering keeps this height while results change." },
         { name: "rootRef / testId", type: "Ref<HTMLElement> / string", required: false, description: "Optional root ref and test identifier." },
       ],
     },
@@ -570,6 +634,8 @@ const labels: ProductAllocationQueueLabels = ${labels};
 const imageGalleryLabels: ProductImageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels, null, 2)};
 
 export default function ProductAllocationQueueExamples() {
+  const [localSelectedProductId, setLocalSelectedProductId] = React.useState<string | number>("alloc-103");
+  const [serverSelectedProductId, setServerSelectedProductId] = React.useState<string | number>("alloc-103");
   const [serverSearch, setServerSearch] = React.useState("");
   const [serverItems, setServerItems] = React.useState(orderLines);
   const [serverLoading, setServerLoading] = React.useState(false);
@@ -591,14 +657,14 @@ export default function ProductAllocationQueueExamples() {
     <div style={{ display: "grid", width: "100%", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: 16, alignItems: "start" }}>
       <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
         <strong>Local filtering</strong><span>Search filters the products already passed to the component.</span>
-        <ProductAllocationQueue items={orderLines} labels={labels} imageGalleryLabels={imageGalleryLabels} selectedProductId="alloc-103"
-          onSelectProduct={() => undefined} maxListHeight={360} testId="product-allocation-queue-local-example" />
+        <ProductAllocationQueue items={orderLines} labels={labels} imageGalleryLabels={imageGalleryLabels} selectedProductId={localSelectedProductId}
+          onSelectProduct={item => setLocalSelectedProductId(item.id)} maxListHeight={360} testId="product-allocation-queue-local-example" />
       </div>
       <div style={{ display: "grid", gap: 8, minWidth: 0 }}>
         <strong>Server-side filtering</strong><span>The parent fetches matches and passes the results and loading state.</span>
         <ProductAllocationQueue items={serverItems} labels={labels} imageGalleryLabels={imageGalleryLabels} filterMode="server" searchValue={serverSearch}
-          onSearchChange={setServerSearch} loading={serverLoading} selectedProductId="alloc-103"
-          onSelectProduct={() => undefined} maxListHeight={360} testId="product-allocation-queue-server-example" />
+          onSearchChange={setServerSearch} loading={serverLoading} selectedProductId={serverSelectedProductId}
+          onSelectProduct={item => setServerSelectedProductId(item.id)} maxListHeight={360} testId="product-allocation-queue-server-example" />
       </div>
     </div>
   );
@@ -942,6 +1008,9 @@ export default function FavouriteProductCardExample() {
       { name: "variantId", type: "number", required: false, description: "Variant identifier used to associate the gallery with its record." },
       { name: "variantLabel", type: "string", required: false, description: "Optional variant name shown in the gallery dialog." },
       { name: "displayMode", type: "'details' | 'thumbnail' | 'carousel' | 'grid'", required: false, default: "'thumbnail'", description: "Layout for a product detail view, compact thumbnail, carousel, or grid cell." },
+      { name: "showOpenGalleryButton", type: "boolean", required: false, default: "true", description: "Shows the separate gallery button in details mode." },
+      { name: "allowGalleryModal", type: "boolean", required: false, default: "true", description: "Allows the featured details image and gallery button to open the modal." },
+      { name: "showViewFullGalleryLabel", type: "boolean", required: false, default: "true", description: "Shows the featured-image caption hint for opening the gallery." },
       { name: "size", type: "number", required: false, description: "Optional square thumbnail size in pixels." },
       { name: "fallbackLabel", type: "string", required: false, description: "Caller-supplied one-character image fallback; defaults to labels.productFallbackInitial." },
       { name: "className", type: "string", required: false, description: "Optional class for embedding layout adjustments." },
@@ -1408,7 +1477,7 @@ export default function InventoryLocationCardExample() {
     id: "package-card",
     name: "PackageCard",
     category: "Product",
-    description: "Packaging container card specifying exact box dimensions, tare weight, capacity constraints, location address, manager contact, and inventory totals.",
+    description: "Packaging container card specifying box dimensions, tare weight, unit capacity, pickup locations, address, and inventory totals.",
     tags: ["Cartons", "Dimensions", "Packaging", "Shipper Box", "Warehouse", "Inventory"],
     props: [
       { name: "data", type: "PackageCardData", required: true, description: "Box specifications (dimensions, weight, item capacity, ECT rating), warehouse location, address, and inventory counts." },
@@ -1516,13 +1585,47 @@ export default function Example() {
       </div>
     ),
   },
+  productGridDoc,
+  packageGridDoc,
+  photoGalleryDoc,
+  {
+    id: "view-product-details",
+    name: "ViewProductDetails",
+    category: "Product",
+    description: "Read-only product, variant, policy, inventory, image, notes, and created/modified user audit details arranged in the same sections as the product editor.",
+    tags: ["Product", "Details", "Variants", "Read-only"],
+    props: [
+      { name: "data", type: "ViewProductDetailsData", required: true, description: "Product information and variants, including prices, dimensions, availability, inventory, photos, policies, notes, creator/modifier identities, and timestamps." },
+      { name: "labels", type: "ViewProductDetailsLabels", required: true, description: "All section titles, field labels, audit copy, empty values, and accessible variant controls, including the expanded variant details section." },
+      { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Copy for the reusable product image gallery." },
+      { name: "locationLabels", type: "ProductStockLocationListLabels", required: true, description: "Copy for inventory by pickup location." },
+      { name: "expandedVariantIds / onExpandedVariantIdsChange", type: "readonly (string | number)[] / callback", required: false, description: "Optionally control which variants are expanded." },
+      { name: "className", type: "string", required: false, description: "Additional class on the component root." },
+    ],
+    code: `import { ViewProductDetails, type ViewProductDetailsData, type ViewProductDetailsLabels } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const data: ViewProductDetailsData = ${JSON.stringify(sampleViewProductDetailsData, null, 2)};
+const labels: ViewProductDetailsLabels = ${JSON.stringify(sampleViewProductDetailsLabels, null, 2)};
+const imageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels, null, 2)};
+const locationLabels = ${JSON.stringify(sampleProductStockLocationLabels, null, 2)};
+
+export default function Example() {
+  return <ViewProductDetails data={data} labels={labels} imageGalleryLabels={imageGalleryLabels} locationLabels={locationLabels} />;
+}`,
+    render: () => <ViewProductDetails data={sampleViewProductDetailsData} labels={sampleViewProductDetailsLabels} imageGalleryLabels={sampleProductImageGalleryLabels} locationLabels={sampleProductStockLocationLabels} />,
+  },
+  packageDetailsDoc,
 ];
+
+export const packagingIds = new Set(["product-package-allocation-list", "grid-package-details-cell", "package-card", "package-grid", "view-package-details"]);
+export const fulfillmentIds = new Set(["product-inventory-by-location", "inventory-location-card", "fulfillment-center-details-card"]);
 
 export const productCategory: FeatureGroup = {
   id: "Product",
-  name: "Product & Packaging",
+  name: "Products",
   icon: "tag",
-  badge: `${productComponents.length} Cards`,
-  description: "Comprehensive product cards, line item calculators, packaging carton specs, visual image galleries, and variant managers.",
-  components: productComponents,
+  badge: `${productComponents.filter(component => !packagingIds.has(component.id) && !fulfillmentIds.has(component.id)).length} Cards`,
+  description: "Product cards, pricing, visual galleries, variants, and catalog grids.",
+  components: productComponents.filter(component => !packagingIds.has(component.id) && !fulfillmentIds.has(component.id)),
 };

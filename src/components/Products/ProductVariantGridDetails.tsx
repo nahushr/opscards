@@ -1,7 +1,8 @@
 import { memo, useMemo, useState } from "react";
+import styles from "./ProductVariantGridDetails.module.scss";
 import { GridProductItemCell, type GridProductItemCellLabels, type GridProductItemData, type ProductBadgeColor } from "../Grid";
 import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
-import type { ProductStockLocationListLabels } from "./ProductStockLocationList";
+import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 
 export type { ProductBadgeColor } from "../Grid/GridProductItemCell";
 export type SuperDataGridBadgeColor = ProductBadgeColor;
@@ -139,7 +140,7 @@ export const ProductVariantGridDetails = memo(({
         boxSizing: "border-box",
       }}
     >
-      <div className="ops-product-variant-grid-details__rows">
+      <div className={`${styles.rows} ops-product-variant-grid-details__rows`}>
         {variants.map((variant, index) => {
           const variantId = variant.productVariantId ?? index + 1;
           const currentQuantity = localQuantities[variantId]
@@ -149,7 +150,7 @@ export const ProductVariantGridDetails = memo(({
               : undefined);
 
           return (
-            <div className="ops-product-variant-grid-details__row" key={variantId}>
+            <div className={`${styles.row} ops-product-variant-grid-details__row`} key={variantId}>
               <GridProductItemCell
                 data={{ ...variant, productId }}
                 labels={productItemLabels}

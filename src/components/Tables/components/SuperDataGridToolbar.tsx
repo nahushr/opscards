@@ -35,13 +35,13 @@ import styles from "../styles/toolbar.module.css";
 const toolbarButtonClasses =
   "tw:min-h-9 tw:rounded-xl tw:px-3 tw:py-1.5 tw:text-sm tw:font-medium tw:normal-case tw:tracking-normal tw:shadow-sm tw:transition-all tw:duration-200 tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-[#cffafe] tw:disabled:cursor-not-allowed tw:disabled:opacity-50";
 const viewsToolbarButtonClasses =
-  "tw:border-[#a5f3fc] tw:bg-[#ecfeff] tw:text-[#0e7490] tw:[&_.MuiButton-startIcon]:text-[#0891b2] tw:hover:-translate-y-px tw:hover:border-[#0e7490] tw:hover:bg-[#cffafe] tw:hover:text-[#0e7490] tw:hover:shadow-md";
+  "tw:border-[#c4b5fd] tw:bg-[#f5f3ff] tw:text-[#6d28d9] tw:[&_.MuiButton-startIcon]:text-[#7c3aed] tw:hover:-translate-y-px tw:hover:border-[#8b5cf6] tw:hover:bg-[#ede9fe] tw:hover:text-[#5b21b6] tw:hover:shadow-md";
 const utilityToolbarButtonClasses =
   "tw:border-slate-200 tw:bg-white tw:text-slate-700 tw:[&_.MuiButton-startIcon]:text-[#0e7490] tw:hover:-translate-y-px tw:hover:border-[#a5f3fc] tw:hover:bg-[#f0fdfa] tw:hover:text-[#0e7490] tw:hover:shadow-md";
 const activeFilterToolbarButtonClasses =
   "tw:border-[#67e8f9] tw:bg-[#cffafe] tw:text-[#0e7490] tw:[&_.MuiButton-startIcon]:text-[#0e7490] tw:hover:border-[#67e8f9] tw:hover:bg-[#cffafe] tw:hover:text-[#0e7490]";
 const clearSelectionToolbarButtonClasses =
-  "tw:border-[#fecdd3] tw:bg-[#fff1f2] tw:text-[#be123c] tw:[&_.MuiButton-startIcon]:text-[#e11d48] tw:hover:border-[#fda4af] tw:hover:bg-[#ffe4e6] tw:hover:text-[#be123c]";
+  "tw:border-[#edc95b] tw:bg-[#fff8d7] tw:text-[#815100] tw:[&_.MuiButton-startIcon]:text-[#a66a00] tw:hover:border-[#dfb332] tw:hover:bg-[#fff1ad] tw:hover:text-[#714600]";
 const resetToolbarButtonClasses =
   "tw:border-amber-300 tw:bg-amber-50 tw:text-amber-900 tw:[&_.MuiButton-startIcon]:text-amber-600 tw:hover:border-amber-300 tw:hover:bg-amber-100 tw:hover:text-amber-900";
 const DENSITY_OPTIONS: Array<{ value: GridDensity }> = [
@@ -307,11 +307,9 @@ export default function SuperDataGridToolbar() {
             {gridState.toolbarActions}
           </div>
         )}
-        <div
-          className={`${styles.toolbarRow} tw:w-full tw:flex-wrap tw:items-center tw:justify-between tw:gap-3`}
-        >
+        <div className={`${styles.toolbarRow} ${styles.primaryToolbarRow}`} data-toolbar-row="primary">
           <div
-            className={`${styles.actions} tw:flex tw:min-w-0 tw:flex-1 tw:flex-wrap tw:items-center tw:gap-2`}
+            className={`${styles.actions} tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:gap-2`}
           >
             {showFeature("views") && !gridState.hideViews && (
               <Tooltip title={labels.toolbar.viewsTooltip}>
@@ -320,27 +318,11 @@ export default function SuperDataGridToolbar() {
                   variant="outlined"
                   startIcon={<ViewSidebarIcon />}
                   className={`${styles.toolbarButton} ${toolbarButtonClasses} ${viewsToolbarButtonClasses}`}
+                  data-grid-action="views"
                   aria-pressed={gridState.viewsOpen}
-                  onClick={gridState.onToggleViews}
+                  onClick={() => { gridState.onToolbarActionClick?.("views"); gridState.onToggleViews(); }}
                 >
                   {labels.toolbar.views}
-                </AppButton>
-              </Tooltip>
-            )}
-            {gridState.checkboxSelection && gridState.selectionCount > 0 && (
-              <Tooltip title={formatLabel(labels.toolbar.clearSelectionTemplate, { count: gridState.selectionCount })}>
-                <AppButton
-                  size="small"
-                  variant="outlined"
-                  startIcon={<ClearAllIcon />}
-                  className={`${styles.toolbarButton} ${styles.clearSelectionButton} ${toolbarButtonClasses} ${clearSelectionToolbarButtonClasses}`}
-                  onClick={gridState.onClearSelection}
-                  aria-label={formatLabel(labels.toolbar.clearSelectionTemplate, { count: gridState.selectionCount })}
-                >
-                  {labels.toolbar.clearSelection}
-                  <span className="tw:ml-1.5 tw:inline-flex tw:min-w-5 tw:items-center tw:justify-center tw:rounded-full tw:border tw:border-[#fecdd3] tw:bg-[#fecdd3] tw:px-1.5 tw:py-0.5 tw:text-[11px] tw:font-semibold tw:leading-none tw:text-[#9f1239]">
-                    {gridState.selectionCount}
-                  </span>
                 </AppButton>
               </Tooltip>
             )}
@@ -355,7 +337,7 @@ export default function SuperDataGridToolbar() {
                   variant="outlined"
                   startIcon={<FilterListIcon />}
                   className={`${styles.toolbarButton} ${toolbarButtonClasses} ${activeFilterCount > 0 ? activeFilterToolbarButtonClasses : utilityToolbarButtonClasses}`}
-                  onClick={gridState.onFilterClick}
+                  onClick={() => { gridState.onToolbarActionClick?.("filter"); gridState.onFilterClick(); }}
                 >
                   {labels.toolbar.filter}
                 </AppButton>
@@ -372,17 +354,9 @@ export default function SuperDataGridToolbar() {
                   aria-label={formatLabel(labels.toolbar.columnsAriaTemplate, { count: selectedColumnCount })}
                   aria-haspopup="true"
                   aria-expanded={columnsAnchor ? "true" : undefined}
-                  onClick={(event) => setColumnsAnchor(event.currentTarget)}
+                  onClick={(event) => { gridState.onToolbarActionClick?.("columns"); setColumnsAnchor(event.currentTarget); }}
                 >
-                  <span className="tw:inline-flex tw:items-center tw:gap-2">
-                    <span>{labels.toolbar.columns}</span>
-                    <span
-                      aria-hidden="true"
-                      className="tw:inline-flex tw:min-w-5 tw:items-center tw:justify-center tw:rounded-full tw:border tw:border-[#a5f3fc] tw:bg-[#cffafe] tw:px-1.5 tw:py-0.5 tw:text-[11px] tw:font-bold tw:leading-none tw:text-[#0e7490]"
-                    >
-                      {selectedColumnCount}
-                    </span>
-                  </span>
+                  {labels.toolbar.columns}
                 </AppButton>
               </Tooltip>
             )}
@@ -441,7 +415,7 @@ export default function SuperDataGridToolbar() {
                     className={`${styles.toolbarButton} ${toolbarButtonClasses} ${utilityToolbarButtonClasses}`}
                     aria-haspopup="true"
                     aria-expanded={densityAnchor ? "true" : undefined}
-                    onClick={(event) => setDensityAnchor(event.currentTarget)}
+                    onClick={(event) => { gridState.onToolbarActionClick?.("density"); setDensityAnchor(event.currentTarget); }}
                   >
                     {labels.toolbar.density}
                   </AppButton>
@@ -491,7 +465,7 @@ export default function SuperDataGridToolbar() {
                       aria-haspopup="menu"
                       aria-expanded={exportAnchor ? "true" : undefined}
                       disabled={isExporting}
-                      onClick={(event) => setExportAnchor(event.currentTarget)}
+                      onClick={(event) => { gridState.onToolbarActionClick?.("export"); setExportAnchor(event.currentTarget); }}
                     >
                       {isExporting ? labels.toolbar.exporting : labels.toolbar.export}
                     </AppButton>
@@ -531,7 +505,38 @@ export default function SuperDataGridToolbar() {
           <div
             className={`${styles.trailingActions} tw:flex tw:flex-wrap tw:items-center tw:justify-end tw:gap-2`}
           >
-            {gridState.canBulkDelete && (
+            {gridState.toolbarActionsPlacement !== "above" && gridState.toolbarActions}
+          </div>
+        </div>
+        {(gridState.checkboxSelection && gridState.selectionCount > 0 ||
+          gridState.canBulkDelete && gridState.selectionCount > 0 ||
+          gridState.showIncludeDeleted) && (
+          <div className={`${styles.toolbarRow} ${styles.secondaryToolbarRow}`} data-toolbar-row="selection">
+            <div className={styles.secondaryActions}>
+              <div className={styles.selectionActions}>
+                {gridState.checkboxSelection && gridState.selectionCount > 0 && (
+                  <Tooltip title={formatLabel(labels.toolbar.clearSelectionTemplate, { count: gridState.selectionCount })}>
+                    <span className={styles.clearSelectionAction}>
+                      <AppButton
+                        size="small"
+                        variant="outlined"
+                        startIcon={<ClearAllIcon />}
+                        className={`${styles.toolbarButton} ${styles.clearSelectionButton} ${toolbarButtonClasses} ${clearSelectionToolbarButtonClasses}`}
+                        data-grid-action="clear-selection"
+                        onClick={gridState.onClearSelection}
+                        aria-label={formatLabel(labels.toolbar.clearSelectionTemplate, { count: gridState.selectionCount })}
+                      >
+                        {labels.toolbar.clearSelection}
+                      </AppButton>
+                      <span className={styles.selectionCountBadge} aria-hidden="true">
+                        {gridState.selectionCount}
+                      </span>
+                    </span>
+                  </Tooltip>
+                )}
+              </div>
+              <div className={styles.secondaryTrailingActions}>
+                {gridState.canBulkDelete && gridState.selectionCount > 0 && (
               <Tooltip
                 title={
                   gridState.selectionCount > 0
@@ -558,6 +563,7 @@ export default function SuperDataGridToolbar() {
                     }
                     className={`${styles.toolbarButton} ${styles.bulkDeleteButton} ${toolbarButtonClasses}`}
                     disabled={gridState.selectionCount === 0 || isDeleting}
+                    data-grid-action="bulk-delete"
                     onClick={() => void deleteSelectedRows()}
                   >
                     {isDeleting ? labels.toolbar.bulkDeleteWorking : gridState.bulkDeleteLabel}
@@ -565,8 +571,8 @@ export default function SuperDataGridToolbar() {
                   </AppButton>
                 </span>
               </Tooltip>
-            )}
-            {gridState.showIncludeDeleted && (
+                )}
+                {gridState.showIncludeDeleted && (
               <AppFormControlLabel
                 className={`${styles.includeDeletedLabel} tw:m-0 tw:rounded-xl tw:px-2 tw:py-1 tw:text-sm tw:font-medium tw:text-slate-600 tw:transition-colors tw:hover:bg-slate-100`}
                 control={
@@ -581,10 +587,11 @@ export default function SuperDataGridToolbar() {
                 }
                 label={labels.toolbar.includeDeleted}
               />
-            )}
-            {gridState.toolbarActionsPlacement !== "above" && gridState.toolbarActions}
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
         {gridState.beforeTable != null && (
           <div className={styles.beforeTableContent}>
             {gridState.beforeTable}

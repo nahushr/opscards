@@ -7,6 +7,7 @@ export * from "./GridResourceChipsCell";
 export * from "./GridCompanyDetailsCell";
 export * from "./GridCells";
 export * from "./GridAuditCell";
+export * from "./AuditTrailCard";
 export * from "./GridPackageDetailsCell";
 export * from "./GridProductDetailsCell";
 export * from "./GridProductItemCell";

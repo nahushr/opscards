@@ -5,11 +5,13 @@ import { useSuperDataGridLabels } from "../../context/SuperDataGridContext";
 interface PackageWeightCellProps {
   row: SuperDataGridRow;
   field: string;
+  className?: string;
 }
 
 export default function PackageWeightCell({
   row,
   field,
+  className,
 }: Readonly<PackageWeightCellProps>) {
   const labels = useSuperDataGridLabels().cells;
   const record = row as Record<string, unknown>;
@@ -25,9 +27,9 @@ export default function PackageWeightCell({
   }
 
   return (
-    <span className={styles.packageWeight}>
+    <span className={`${styles.packageWeight} ${className ?? ""}`.trim()}>
       <span className={styles.packageWeightValue}>{new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(numeric)}</span>
-      <span className={styles.packageWeightUnit}>{labels.packageWeightUnit}</span>
+      <span className={styles.packageWeightUnit}>{String(record[`${field}Unit`] ?? packageRecord[`${field}Unit`] ?? record.weightUnit ?? packageRecord.weightUnit ?? labels.packageWeightUnit)}</span>
     </span>
   );
 }

@@ -54,6 +54,7 @@ import PackageDetailsCell from "./components/cells/PackageDetailsCell";
 import ProductDetailsCell from "./components/cells/ProductDetailsCell";
 import PackageOverviewCell from "./components/cells/PackageOverviewCell";
 import PackageMetricsCell from "./components/cells/PackageMetricsCell";
+import PackagePickupLocationsCell from "./components/cells/PackagePickupLocationsCell";
 import PackageImageGalleryCell from "./components/cells/PackageImageGalleryCell";
 import PackageWeightCell from "./components/cells/PackageWeightCell";
 import PackagePriceCell from "./components/cells/PackagePriceCell";
@@ -99,7 +100,7 @@ import type {
 } from "./types";
 import styles from "./styles/grid.module.css";
 import { muiControlUtilities } from "./styles/tailwindClasses";
-import type { ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import {
   AppAutocomplete,
   AppButton,
@@ -331,7 +332,8 @@ const DEFAULT_COLUMN_SIZING: Partial<Record<SuperDataGridColumnType, DefaultColu
   packageDetails: { flex: 1.8, minWidth: 270 },
   productDetails: { flex: 2.6, minWidth: 370 },
   packageOverview: { flex: 2.4, minWidth: 370 },
-  packageMetrics: { flex: 1.15, minWidth: 230 },
+  packageMetrics: { flex: 1.45, minWidth: 460 },
+  packageLocations: { flex: 1.7, minWidth: 440 },
   packagePrice: { flex: 0.8, minWidth: 145 },
   packageWeight: { flex: 0.65, minWidth: 125 },
   packageImageGallery: { flex: 0.9, minWidth: 150 },
@@ -400,6 +402,7 @@ function getGridValueGetter(
       columnType === "purchaseOrderResources" ||
       columnType === "packageOverview" ||
       columnType === "packageMetrics" ||
+      columnType === "packageLocations" ||
       columnType === "currency" ||
       columnType === "editableNumber"
     )) {
@@ -496,7 +499,7 @@ function renderGridCell<Row extends SuperDataGridRow>(
         />
       );
     case "audit":
-      return <AuditCell value={rawValue} row={row} field={field} />;
+      return <AuditCell value={rawValue} row={row} field={field} showAvatar={options?.audit?.showAvatar} />;
     case "badge":
       return <StatusBadgeCell value={resolvedValue} options={options?.badge} />;
     case "currency":
@@ -655,6 +658,8 @@ function renderGridCell<Row extends SuperDataGridRow>(
       return <PackageOverviewCell row={row} imageGalleryLabels={imageGalleryLabels} options={options?.packageDetails} />;
     case "packageMetrics":
       return <PackageMetricsCell row={row} labels={options?.packageDetails?.labels} />;
+    case "packageLocations":
+      return <PackagePickupLocationsCell value={rawValue} options={options?.packageLocations} />;
     case "packagePrice":
       return <PackagePriceCell row={row} field={field} />;
     case "packageWeight":
@@ -1134,10 +1139,12 @@ export function SuperDataGrid<
   hideFooterSelectedRowCount = true,
   hideToolbar = false,
   toolbarFeatures,
+  onToolbarActionClick,
   additionalColumnVisibilityOptions,
   dataGridSlots,
   cardHeaderActions,
   beforeTable,
+  autoSizeColumns,
   toolbarActions,
   toolbarActionsPlacement = "trailing",
   onResetToDefault,
@@ -1163,6 +1170,8 @@ export function SuperDataGrid<
   onAction,
   views: viewsProp,
   hideViews = false,
+  showAllView = true,
+  defaultViewsOpen,
   canAddViews = true,
   canEditViews = true,
   canDeleteViews = true,
@@ -1234,12 +1243,12 @@ export function SuperDataGrid<
   const knownFilterFieldsRef = React.useRef<SuperDataGridFilterField[]>([]);
   const [addViewOpen, setAddViewOpen] = useState(false);
   const [editingView, setEditingView] = useState<SuperDataGridView | null>(null);
-  const [viewsOpen, setViewsOpen] = useState(isWideDesktopViewport);
+  const [viewsOpen, setViewsOpen] = useState(() => defaultViewsOpen ?? isWideDesktopViewport());
   const wideDesktopViewportRef = React.useRef(isWideDesktopViewport());
   const [sizeColumnsToContent, setSizeColumnsToContent] = useState(
-    shouldSizeColumnsToContent,
+    () => autoSizeColumns ?? shouldSizeColumnsToContent(),
   );
-  const sizeColumnsToContentRef = React.useRef(shouldSizeColumnsToContent());
+  const sizeColumnsToContentRef = React.useRef(autoSizeColumns ?? shouldSizeColumnsToContent());
   const [internalViews, setInternalViews] = useState<SuperDataGridView[]>([]);
   const [internalSelectedViewId, setInternalSelectedViewId] = useState<
     string | null
@@ -1369,9 +1378,9 @@ export function SuperDataGrid<
           field.parentField != null && validParentFields.has(field.parentField),
       );
       const combined = [
+        ...(suppliedFilterFields ?? []),
         ...discovered,
         ...preservedNestedFields,
-        ...(suppliedFilterFields ?? []),
       ].filter(
         (field, index, fields) =>
           fields.findIndex((candidate) => candidate.field === field.field) === index,
@@ -1475,7 +1484,7 @@ export function SuperDataGrid<
             row,
             indexRelativeToCurrentPage: params.indexRelativeToCurrentPage,
           })
-        : getDefaultRowClassName(params);
+        : "";
       const shouldAnimateRow = animateRowEnter?.({
         row,
         indexRelativeToCurrentPage: params.indexRelativeToCurrentPage,
@@ -1490,8 +1499,14 @@ export function SuperDataGrid<
         isRowSelectable != null &&
         !isRowSelectable({ row });
 
+      const rowData = row as Record<string, unknown>;
+      const parentProduct = rowData.parentProduct as Record<string, unknown> | undefined;
+      const isDeleted = rowData.isDeleted === true || parentProduct?.isDeleted === true;
+
       return [
+        getDefaultRowClassName(params),
         hostClassName,
+        isDeleted ? "deleted" : "",
         shouldAnimateRow ? styles.gridRowEnter : "",
         shouldAnimateRowExit ? styles.gridRowExit : "",
         shouldHideCheckbox ? styles.gridRowSelectionHidden : "",
@@ -1692,19 +1707,20 @@ export function SuperDataGrid<
       const isWideDesktop = window.innerWidth >= 1536;
       if (isWideDesktop !== wideDesktopViewportRef.current) {
         wideDesktopViewportRef.current = isWideDesktop;
-        setViewsOpen(isWideDesktop);
+        if (defaultViewsOpen == null) setViewsOpen(isWideDesktop);
       }
 
-      const shouldSizeToContent = shouldSizeColumnsToContent();
+      const shouldSizeToContent = autoSizeColumns ?? shouldSizeColumnsToContent();
       if (shouldSizeToContent !== sizeColumnsToContentRef.current) {
         sizeColumnsToContentRef.current = shouldSizeToContent;
         setSizeColumnsToContent(shouldSizeToContent);
       }
     };
 
+    synchronizeViewsBreakpoint();
     window.addEventListener("resize", synchronizeViewsBreakpoint);
     return () => window.removeEventListener("resize", synchronizeViewsBreakpoint);
-  }, []);
+  }, [autoSizeColumns, defaultViewsOpen]);
 
   const handleFilterModelChange = useCallback(
     (model: GridFilterModel) => {
@@ -2123,12 +2139,23 @@ export function SuperDataGrid<
     );
   }, [selectedViewFilterSignature, selectedViewIdProp, separateViewFilters]);
 
+  const showCardHeaderActionsAboveGrid = hideToolbar && cardHeaderActions != null;
+  const resolvedToolbarActions = useMemo(() => {
+    if (hideToolbar || cardHeaderActions == null) return toolbarActions;
+    return <>
+      <div className={styles.gridToolbarCardHeaderActions} data-grid-card-header-actions>
+        {cardHeaderActions}
+      </div>
+      {toolbarActions}
+    </>;
+  }, [cardHeaderActions, hideToolbar, toolbarActions]);
+
   const contextValue = useMemo(
     () => ({
       labels,
       columns: gridColumns,
       beforeTable,
-      toolbarActions,
+      toolbarActions: resolvedToolbarActions,
       toolbarActionsPlacement,
       onResetToDefault,
       rows,
@@ -2147,6 +2174,7 @@ export function SuperDataGrid<
       embedded,
       hideViews,
       toolbarFeatures,
+      onToolbarActionClick,
       additionalColumnVisibilityOptions,
       checkboxSelection,
       includeDeleted,
@@ -2168,7 +2196,7 @@ export function SuperDataGrid<
     }),
     [
       beforeTable,
-      toolbarActions,
+      resolvedToolbarActions,
       toolbarActionsPlacement,
       onResetToDefault,
       columnVisibilityModel,
@@ -2192,6 +2220,7 @@ export function SuperDataGrid<
       selectedViewId,
       hideViews,
       toolbarFeatures,
+      onToolbarActionClick,
       additionalColumnVisibilityOptions,
       checkboxSelection,
       selectionCount,
@@ -2254,7 +2283,7 @@ export function SuperDataGrid<
         workspacePadding === "none" ? styles.gridWorkspaceNoVerticalPadding : ""
       } ${densityClass} ${muiControlUtilities} tw:font-sans tw:relative ${
         embedded ? "" : "tw:flex tw:w-full tw:items-stretch tw:gap-3.5"
-      } tw:[&_.MuiPaginationItem-root]:rounded-lg tw:[&_.MuiPaginationItem-root]:font-semibold tw:[&_.MuiPaginationItem-root.Mui-selected]:border-blue-600 tw:[&_.MuiPaginationItem-root.Mui-selected]:bg-blue-600 tw:[&_.MuiPaginationItem-root.Mui-selected]:text-white tw:hover:[&_.MuiPaginationItem-root.Mui-selected]:bg-blue-700 ${className ?? ""} ${
+      } tw:[&_.MuiPaginationItem-root]:rounded-lg tw:[&_.MuiPaginationItem-root]:font-semibold tw:[&_.MuiPaginationItem-root.Mui-selected]:border-[#087d70] tw:[&_.MuiPaginationItem-root.Mui-selected]:bg-[#087d70] tw:[&_.MuiPaginationItem-root.Mui-selected]:text-white tw:hover:[&_.MuiPaginationItem-root.Mui-selected]:bg-[#066a60] ${className ?? ""} ${
         !hideViews && !viewsOpen ? styles.gridWorkspaceViewsClosed : ""
       }`}
       style={workspaceStyle}
@@ -2302,6 +2331,7 @@ export function SuperDataGrid<
                 canEdit={canEditViews}
                 canDelete={canDeleteViews}
                 labels={labels.savedViews}
+                showAllView={showAllView}
               />
             </div>
           </div>
@@ -2313,10 +2343,10 @@ export function SuperDataGrid<
         } ${
           embedded && !embeddedFrame ? styles.gridFrameEmbeddedUnframed : ""
         } ${
-          cardHeaderActions != null ? styles.gridFrameWithCardHeaderActions : ""
+          showCardHeaderActionsAboveGrid ? styles.gridFrameWithCardHeaderActions : ""
         }`}
       >
-        {cardHeaderActions != null && (
+        {showCardHeaderActionsAboveGrid && (
           <div className={styles.gridCardHeaderActions}>{cardHeaderActions}</div>
         )}
         <SuperDataGridContext.Provider value={contextValue}>
@@ -2327,8 +2357,8 @@ export function SuperDataGrid<
             } ${
               embedded && !embeddedFrame ? styles.gridRootEmbeddedUnframed : ""
             } ${
-              cardHeaderActions != null ? styles.gridRootWithCardHeaderActions : ""
-            } tw:font-sans tw:bg-white tw:text-slate-900 tw:[&_.MuiDataGrid-columnHeaders]:border-b tw:[&_.MuiDataGrid-columnHeaders]:border-[#155e75] tw:[&_.MuiDataGrid-columnHeaders]:bg-[#0e7490] tw:[&_.MuiDataGrid-columnHeaders]:text-white tw:[&_.MuiDataGrid-columnHeader]:bg-[#0e7490] tw:[&_.MuiDataGrid-columnHeader]:text-white tw:[&_.MuiDataGrid-columnSeparator]:text-[#155e75] tw:[&_.MuiDataGrid-columnHeaderTitle]:text-sm tw:[&_.MuiDataGrid-columnHeaderTitle]:font-bold tw:[&_.MuiDataGrid-columnHeaderTitle]:uppercase tw:[&_.MuiDataGrid-columnHeaderTitle]:tracking-wider tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:text-cyan-200 tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:h-4 tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:w-4 ${gridClassName ?? ""}`}
+              showCardHeaderActionsAboveGrid ? styles.gridRootWithCardHeaderActions : ""
+            } tw:font-sans tw:bg-white tw:text-slate-900 tw:[&_.MuiDataGrid-columnHeaders]:border-b tw:[&_.MuiDataGrid-columnHeaders]:border-[#066a60] tw:[&_.MuiDataGrid-columnHeaders]:bg-[#087d70] tw:[&_.MuiDataGrid-columnHeaders]:text-white tw:[&_.MuiDataGrid-columnHeader]:bg-[#087d70] tw:[&_.MuiDataGrid-columnHeader]:text-white tw:[&_.MuiDataGrid-columnSeparator]:text-[#d3f1e4] tw:[&_.MuiDataGrid-columnHeaderTitle]:text-sm tw:[&_.MuiDataGrid-columnHeaderTitle]:font-bold tw:[&_.MuiDataGrid-columnHeaderTitle]:uppercase tw:[&_.MuiDataGrid-columnHeaderTitle]:tracking-wider tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:text-cyan-200 tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:h-4 tw:[&_.MuiDataGrid-columnHeader_.MuiDataGrid-sortIcon]:w-4 ${gridClassName ?? ""}`}
             classes={{
               ...(cellClassName ? { cell: cellClassName } : {}),
               ...(columnHeaderClassName ? { columnHeader: columnHeaderClassName } : {}),

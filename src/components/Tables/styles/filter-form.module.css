@@ -18,8 +18,8 @@
 
 .nestedGroup {
   margin-left: 18px;
-  border-color: #a5f3fc;
-  background: #ecfeff;
+  border-color: #b8d9c9;
+  background: #eef8f3;
 }
 
 .groupHeader {
@@ -56,9 +56,9 @@
 }
 
 .groupLogic :global(.MuiToggleButton-root.Mui-selected) {
-  border-color: #67e8f9;
-  background: #cffafe;
-  color: #0e7490;
+  border-color: #9bcbb4;
+  background: #e4f4ea;
+  color: #087d70;
 }
 
 .builderHeader {
@@ -69,11 +69,11 @@
   gap: 12px;
   flex-wrap: wrap;
   padding-bottom: 8px;
-  border-bottom: 1px solid #cffafe;
+  border-bottom: 1px solid #dcebe1;
 }
 
 .builderTitle {
-  color: #0e7490;
+  color: #087d70;
   font-size: 0.75rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em;
@@ -97,9 +97,9 @@
 }
 
 .matchRow :global(.MuiToggleButton-root.Mui-selected) {
-  border-color: #67e8f9;
-  background: #ecfeff;
-  color: #0e7490;
+  border-color: #9bcbb4;
+  background: #e4f4ea;
+  color: #087d70;
 }
 
 .conditionList {
@@ -175,7 +175,7 @@
 }
 
 .conditionFields :global(.MuiInputLabel-root.Mui-focused) {
-  color: #0e7490;
+  color: #087d70;
 }
 
 .conditionFields :global(.MuiInputBase-root) {
@@ -196,12 +196,12 @@
 
 .conditionFields :global(.MuiInputBase-root.Mui-focused) {
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgb(6 182 212 / 0.16);
+  box-shadow: 0 0 0 3px rgb(8 125 112 / 0.13);
 }
 
 .conditionFields :global(.MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
   border-width: 1px;
-  border-color: #0e7490;
+  border-color: #087d70;
 }
 
 .conditionFields :global(.MuiInputBase-input) {
@@ -247,7 +247,7 @@
   min-width: 0;
   padding: 6px 10px !important;
   border-radius: 8px !important;
-  color: #0e7490 !important;
+  color: #087d70 !important;
   font-size: 0.8125rem !important;
   font-weight: 600 !important;
   text-transform: none !important;
@@ -256,9 +256,9 @@
 .addConditionButton:hover,
 .addFilterButton:hover,
 .addGroupButton:hover {
-  border-color: #0891b2;
-  background: #ecfeff !important;
-  color: #083344 !important;
+  border-color: #087d70;
+  background: #eef8f3 !important;
+  color: #065e54 !important;
 }
 
 .addGroupButton {

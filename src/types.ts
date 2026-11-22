@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { ProductStockLocation } from "./components/Product/ProductStockLocationList";
+import type { ProductStockLocation } from "./components/FulfillmentCenters/ProductStockLocationList";
 
 /** Shared optional behavior for every OpsCards component. */
 export interface OpsCardProps<TData> {
@@ -185,7 +185,6 @@ export interface PackageLocationAddress {
   type?: string;
   nickname?: string;
   primary?: boolean;
-  recipient?: string;
   streetAddress?: string;
   streetAddress2?: string;
   streetAddress3?: string;
@@ -193,9 +192,6 @@ export interface PackageLocationAddress {
   state?: string;
   postalCode?: string;
   country?: string;
-  email?: string;
-  phone?: string;
-  phoneCountryCode?: string;
 }
 
 export interface PackageCardData extends RegionFormat {
@@ -233,14 +229,6 @@ export interface PackageCardData extends RegionFormat {
   state?: string;
   postalCode?: string;
   country?: string;
-  recipient?: string;
-  contactName?: string;
-  contactPhone?: string;
-  phone?: string;
-  contactPhoneHref?: string;
-  contactCountryCode?: string;
-  contactEmail?: string;
-  email?: string;
 
   // Inventory totals at this location
   totalProducts?: number;

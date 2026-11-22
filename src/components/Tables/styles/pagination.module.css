@@ -63,13 +63,13 @@
 }
 
 .pages :global(.MuiPaginationItem-root.Mui-selected) {
-  border-color: #267e81;
+  border-color: #087d70;
   color: #ffffff;
-  background-color: #267e81;
+  background-color: #087d70;
 }
 
 .pages :global(.MuiPaginationItem-root.Mui-selected:hover) {
-  background-color: #1e6b6e;
+  background-color: #066a60;
 }
 
 @media (max-width: 700px) {

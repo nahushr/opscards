@@ -2,7 +2,9 @@ import "./styles/index.scss";
 import "@simplishelf/polyform/style.css";
 
 // Functional Feature Modules
-export * from "./components/Product";
+export * from "./components/Products";
+export * from "./components/Packaging";
+export * from "./components/FulfillmentCenters";
 export * from "./components/Order";
 export * from "./components/Customer";
 export * from "./components/User";
@@ -21,6 +23,7 @@ export * from "./components/Tables";
 export * from "./components/Miscellaneous";
 export * from "./components/Integrations";
 export * from "./components/Chat";
+export * from "./components/Navigation";
 export * from "./components/Primitives";
 export * from "./components/Toast";
 

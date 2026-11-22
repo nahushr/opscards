@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Box } from "@mui/material";
 import { OpsModal } from "../internal";
 import { AppButton } from "../../Primitives/inputs";
@@ -7,7 +7,7 @@ import {
 } from "@mui/x-data-grid";
 import type { SuperDataGridFilterModel, SuperDataGridLabels } from "../types";
 import type { SuperDataGridFilterField } from "../utils/filterFields";
-import SuperDataGridPolyFilterForm from "./SuperDataGridPolyFilterForm";
+import SuperDataGridPolyFilterForm, { type SuperDataGridPolyFilterFormHandle } from "./SuperDataGridPolyFilterForm";
 import styles from "../styles/filter-panel.module.css";
 
 interface FilterPanelProps {
@@ -37,6 +37,7 @@ export default function SuperDataGridFilterPanel({
   const [draftModel, setDraftModel] = useState<SuperDataGridFilterModel>(filterModel);
   const [resetModel, setResetModel] = useState<SuperDataGridFilterModel>(filterModel);
   const [resetKey, setResetKey] = useState(0);
+  const formRef = useRef<SuperDataGridPolyFilterFormHandle>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +58,7 @@ export default function SuperDataGridFilterPanel({
   };
 
   const applyFilters = () => {
-    onApply(draftModel);
+    onApply(formRef.current?.getModel() ?? draftModel);
     onClose();
   };
 
@@ -103,6 +104,7 @@ export default function SuperDataGridFilterPanel({
     >
       <div>
         <SuperDataGridPolyFilterForm
+          ref={formRef}
           columns={columns}
           labels={builderLabels}
           initialModel={resetModel}

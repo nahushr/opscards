@@ -4,7 +4,7 @@ import type React from "react";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { GridChip } from "../Grid/GridChip";
-import { ProductStockLocationList, type ProductStockLocationListLabels } from "./ProductStockLocationList";
+import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { OpsModal } from "../Dialog/OpsModal";
 import { Icon, type IconName } from "../Content/shared";

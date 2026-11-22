@@ -1,4 +1,5 @@
 import { Tooltip, Typography } from "@mui/material";
+import type { CSSProperties } from "react";
 import { AppButton, AppIconButton } from "../../Primitives/inputs";
 import { GridChip } from "../internal";
 import AddIcon from "@mui/icons-material/Add";
@@ -7,7 +8,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import type { SuperDataGridLabels, SuperDataGridView } from "../types";
 import styles from "../styles/views.module.css";
 
-interface SuperDataGridViewsSidebarProps {
+export interface GridViewsPanelProps {
   labels: SuperDataGridLabels["savedViews"];
   views: readonly SuperDataGridView[];
   selectedViewId: string | null;
@@ -18,9 +19,13 @@ interface SuperDataGridViewsSidebarProps {
   canAdd?: boolean;
   canEdit?: boolean;
   canDelete?: boolean;
+  /** Show the built-in entry that selects all rows. */
+  showAllView?: boolean;
+  /** Override the panel's accent color. */
+  accentColor?: string;
 }
 
-export default function SuperDataGridViewsSidebar({
+export function GridViewsPanel({
   labels,
   views,
   selectedViewId,
@@ -31,11 +36,14 @@ export default function SuperDataGridViewsSidebar({
   canAdd = true,
   canEdit = true,
   canDelete = true,
-}: Readonly<SuperDataGridViewsSidebarProps>) {
+  showAllView = true,
+  accentColor = "#087d70",
+}: Readonly<GridViewsPanelProps>) {
   return (
     <aside
       className={`${styles.viewsSidebar} tw:flex tw:h-full tw:w-full tw:flex-col tw:overflow-hidden tw:p-3`}
       aria-label={labels.accessibleName}
+      style={{ "--app-primary": accentColor } as CSSProperties}
     >
       <div
         className={`${styles.sidebarHeader} tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-slate-200/80 tw:px-1 tw:pb-3 tw:pt-1`}
@@ -64,7 +72,7 @@ export default function SuperDataGridViewsSidebar({
       </div>
 
       <div className={`${styles.viewList} tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-2.5 tw:overflow-y-auto tw:pr-1`}>
-        <div
+        {showAllView && <div
           className={`${styles.viewCard} tw:relative tw:flex tw:min-h-[60px] tw:w-full tw:items-stretch tw:justify-between tw:p-2.5 ${selectedViewId === null ? styles.selectedView : ""}`}
         >
           <AppButton
@@ -80,11 +88,11 @@ export default function SuperDataGridViewsSidebar({
                   className={styles.viewCount}
                   size="small"
                   label={labels.allRows}
-                  tone={selectedViewId === null ? "cyan" : "slate"}
+                  tone={selectedViewId === null ? "teal" : "slate"}
                 />
             </span>
           </AppButton>
-        </div>
+        </div>}
 
         {views.map((view) => {
           return (
@@ -142,3 +150,5 @@ export default function SuperDataGridViewsSidebar({
     </aside>
   );
 }
+
+export default GridViewsPanel;

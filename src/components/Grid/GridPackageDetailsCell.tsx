@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip, type GridChipTone, type GridChipVariant } from "./GridChip";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
@@ -67,6 +67,7 @@ export interface GridPackageDetailsCellLabels {
   price?: string;
   totalWeight?: string;
   capacity?: string;
+  capacityUnit?: string;
   maxWeight?: string;
   pricePerUnit?: string;
 }

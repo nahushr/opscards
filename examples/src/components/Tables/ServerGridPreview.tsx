@@ -1,8 +1,10 @@
 import { useEffect, useState, type ComponentType } from "react";
+import AddIcon from "@mui/icons-material/Add";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import { GridLogicOperator, type GridPaginationModel, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
-import { GridActionButton, OpsText, toast, type EntityGridProps, type SuperDataGridFilterGroup, type SuperDataGridFilterModel, type SuperDataGridFilterRule } from "@simplishelf/opscards";
+import { AppButton, GridActionButton, toast, filterGridRows, sortGridRows, type SuperDataGridBulkDeleteRequest, type EntityGridProps, type ProductGridVariantOptions, type SuperDataGridFilterModel, type SuperDataGridView } from "@simplishelf/opscards";
 import { tableGridLabels, tableGridPreviewLabels } from "./data";
-import { sampleProductImageGalleryLabels } from "../Product/data";
+import { sampleProductImageGalleryLabels, sampleProductStockLocationLabels } from "../Products/data";
 
 interface ServerGridPreviewProps {
   gridName: string;
@@ -13,103 +15,26 @@ interface ServerGridPreviewProps {
   copy: typeof tableGridPreviewLabels;
   responseDelayMs: number;
   selectors?: boolean;
+  productVariantDetails?: ProductGridVariantOptions;
 }
 
 function interpolate(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
-function readPath(row: GridValidRowModel, field: string): unknown {
-  return field.split(".").reduce<unknown>((value, segment) => {
-    if (typeof value !== "object" || value === null) return undefined;
-    return (value as Record<string, unknown>)[segment];
-  }, row);
-}
-
-function asText(value: unknown): string {
-  if (Array.isArray(value)) return value.map(asText).join(" ");
-  if (typeof value === "object" && value !== null) return Object.values(value as Record<string, unknown>).map(asText).join(" ");
-  return value == null ? "" : String(value);
-}
-
-function compareValue(actual: unknown, operator: string, expected: unknown): boolean {
-  const op = operator.toLowerCase();
-  const actualText = asText(actual).toLowerCase();
-  const expectedText = asText(expected).toLowerCase();
-  if (op === "isempty") return actual == null || actualText.trim() === "";
-  if (op === "isnotempty") return actual != null && actualText.trim() !== "";
-  if (expected == null || expectedText === "") return true;
-
-  const numericActual = Number(actual);
-  const numericExpected = Number(expected);
-  if (!Number.isNaN(numericActual) && !Number.isNaN(numericExpected) && /^(=|!=|>|>=|<|<=)$/.test(operator)) {
-    if (operator === "=") return numericActual === numericExpected;
-    if (operator === "!=") return numericActual !== numericExpected;
-    if (operator === ">") return numericActual > numericExpected;
-    if (operator === ">=") return numericActual >= numericExpected;
-    if (operator === "<") return numericActual < numericExpected;
-    return numericActual <= numericExpected;
-  }
-  if (["isanyof", "isoneof", "isnotoneof", "containsoneof"].includes(op)) {
-    const candidates = (Array.isArray(expected) ? expected : expectedText.split(";")).map((item) => asText(item).trim().toLowerCase()).filter(Boolean);
-    const found = candidates.some((item) => actualText.includes(item));
-    return op === "isnotoneof" ? !found : found;
-  }
-  if (op === "equals" || op === "is" || op === "=") return actualText === expectedText;
-  if (op === "not" || op === "!=") return actualText !== expectedText;
-  if (op === "startswith") return actualText.startsWith(expectedText);
-  if (op === "endswith") return actualText.endsWith(expectedText);
-  if (op === "after" || op === "onorafter" || op === "before" || op === "onorbefore") {
-    const left = new Date(asText(actual)).getTime();
-    const right = new Date(asText(expected)).getTime();
-    if (Number.isNaN(left) || Number.isNaN(right)) return false;
-    if (op === "after") return left > right;
-    if (op === "onorafter") return left >= right;
-    if (op === "before") return left < right;
-    return left <= right;
-  }
-  return actualText.includes(expectedText);
-}
-
-function matchesRule(row: GridValidRowModel, rule: SuperDataGridFilterRule): boolean {
-  return compareValue(readPath(row, rule.field), rule.operator, rule.value);
-}
-
-function matchesGroup(row: GridValidRowModel, group: SuperDataGridFilterGroup): boolean {
-  if (group.rules.length === 0) return true;
-  const matches = group.rules.map((rule) => "rules" in rule ? matchesGroup(row, rule) : matchesRule(row, rule));
-  return group.combinator === "or" ? matches.some(Boolean) : matches.every(Boolean);
-}
-
-function applyFilters(rows: GridValidRowModel[], model: SuperDataGridFilterModel): GridValidRowModel[] {
-  if (model.filterQuery) return rows.filter((row) => matchesGroup(row, model.filterQuery!));
-  const active = model.items.filter((item) => item.field && item.operator);
-  if (active.length === 0) return rows;
-  return rows.filter((row) => {
-    const checks = active.map((item) => compareValue(readPath(row, item.field), item.operator, item.value));
-    return model.logicOperator === GridLogicOperator.Or ? checks.some(Boolean) : checks.every(Boolean);
-  });
-}
-
-function sortRows(rows: GridValidRowModel[], model: GridSortModel): GridValidRowModel[] {
-  if (model.length === 0) return rows;
-  const [{ field, sort }] = model;
-  if (!sort) return rows;
-  return [...rows].sort((left, right) => {
-    const a = readPath(left, field);
-    const b = readPath(right, field);
-    const aNumber = Number(a);
-    const bNumber = Number(b);
-    const order = a != null && b != null && !Number.isNaN(aNumber) && !Number.isNaN(bNumber)
-      ? aNumber - bNumber
-      : asText(a).localeCompare(asText(b), undefined, { numeric: true, sensitivity: "base" });
-    return sort === "asc" ? order : -order;
-  });
-}
-
 /** Demonstrates the same controlled request/response loop used by an API-backed table. */
-export function ServerGridPreview({ gridName, Grid, rows: sourceRows, labels, imageGalleryLabels, copy, responseDelayMs, selectors = false }: ServerGridPreviewProps) {
+export function ServerGridPreview({ gridName, Grid, rows: sourceRows, labels, imageGalleryLabels, copy, responseDelayMs, selectors = false, productVariantDetails }: ServerGridPreviewProps) {
+  const isPackage = gridName === "Package";
+  const isCatalog = Boolean(productVariantDetails) || isPackage;
   const [page, setPage] = useState<GridPaginationModel>({ page: 0, pageSize: 5 });
+  const [workingRows, setWorkingRows] = useState(sourceRows);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [views, setViews] = useState<SuperDataGridView[]>(isPackage ? [
+    { id: "fragile", name: "Fragile", filterModel: { items: [{ id: "fragile-type", field: "packageType", operator: "equals", value: "FRAGILE" }], logicOperator: GridLogicOperator.And } },
+  ] : [
+    { id: "outerwear", name: "Outerwear", filterModel: { items: [{ id: "outerwear-category", field: "category", operator: "contains", value: "Outerwear" }], logicOperator: GridLogicOperator.And } },
+    { id: "standard-tax", name: "Standard tax", filterModel: { items: [{ id: "tax", field: "taxCategory", operator: "equals", value: "Standard" }], logicOperator: GridLogicOperator.And } },
+  ]);
   const [filterModel, setFilterModel] = useState<SuperDataGridFilterModel>({ items: [], logicOperator: GridLogicOperator.And });
   const [sortModel, setSortModel] = useState<GridSortModel>([]);
   const [pageRows, setPageRows] = useState<GridValidRowModel[]>([]);
@@ -119,34 +44,59 @@ export function ServerGridPreview({ gridName, Grid, rows: sourceRows, labels, im
   useEffect(() => {
     setLoading(true);
     const timer = window.setTimeout(() => {
-      const filtered = applyFilters(sourceRows, filterModel);
-      const sorted = sortRows(filtered, sortModel);
+      const available = isCatalog ? workingRows.filter(row => includeDeleted || !row.isDeleted) : sourceRows;
+      const filtered = filterGridRows(available, filterModel);
+      const sorted = sortGridRows(filtered, sortModel);
+      if (page.page > 0 && page.page * page.pageSize >= sorted.length) {
+        setPage(current => ({ ...current, page: Math.max(0, Math.ceil(sorted.length / current.pageSize) - 1) }));
+        return;
+      }
       setRowCount(sorted.length);
       setPageRows(sorted.slice(page.page * page.pageSize, (page.page + 1) * page.pageSize));
       setLoading(false);
     }, responseDelayMs);
     return () => window.clearTimeout(timer);
-  }, [filterModel, page, sortModel, sourceRows, responseDelayMs]);
+  }, [filterModel, page, sortModel, sourceRows, responseDelayMs, workingRows, includeDeleted, isCatalog]);
 
   const entityName = gridName.toLowerCase();
   const actionLabels = {
     entity: gridName,
   };
 
+  const productActionStyle = { color: "#087d70", borderColor: "#087d70", borderRadius: 2, boxShadow: "none", textTransform: "none", "&:hover": { backgroundColor: "#eef8f3", borderColor: "#066a60", boxShadow: "none" } } as const;
+  const filledProductActionStyle = { ...productActionStyle, color: "#fff", backgroundColor: "#087d70", "&:hover": { backgroundColor: "#066a60", boxShadow: "none" } } as const;
   const actions = (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      <GridActionButton appearance="primary" size="small" onClick={() => toast.info(interpolate(copy.addToastTemplate, actionLabels))}>{interpolate(copy.addActionTemplate, actionLabels)}</GridActionButton>
-      <GridActionButton appearance="secondary" size="small" onClick={() => toast.info(interpolate(copy.importToastTemplate, actionLabels))}>{copy.importAction}</GridActionButton>
+      {(productVariantDetails || gridName === "Package") ? <>
+        <AppButton variant="contained" size="small" sx={filledProductActionStyle} startIcon={<AddIcon />} onClick={() => toast.info(interpolate(copy.addToastTemplate, actionLabels))}>{interpolate(copy.addActionTemplate, actionLabels)}</AppButton>
+        <AppButton variant="outlined" size="small" sx={productActionStyle} startIcon={<FileUploadOutlinedIcon />} onClick={() => toast.info(interpolate(copy.importToastTemplate, actionLabels))}>{isPackage ? copy.importPackagesAction : copy.importProductsAction}</AppButton>
+      </> : <>
+        <GridActionButton appearance="primary" size="small" onClick={() => toast.info(interpolate(copy.addToastTemplate, actionLabels))}>{interpolate(copy.addActionTemplate, actionLabels)}</GridActionButton>
+        <GridActionButton appearance="secondary" size="small" onClick={() => toast.info(interpolate(copy.importToastTemplate, actionLabels))}>{copy.importAction}</GridActionButton>
+      </>}
     </div>
   );
 
   return (
     <div style={{ width: "100%", minWidth: 0 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
-        <OpsText kind="secondary">{interpolate(copy.requestDescriptionTemplate, { records: String(sourceRows.length), delay: String(responseDelayMs) })}</OpsText>
-        <OpsText kind="secondary">{selectors ? copy.selectorsEnabled : copy.selectorsDisabled}</OpsText>
-      </div>
       <Grid
+        {...(gridName === "Package" ? { getRowHeight: () => "auto" as const, getEstimatedRowHeight: () => 140, height: 800 } : {})}
+        {...(productVariantDetails ? { variantDetails: productVariantDetails } : {})}
+        {...(gridName === "Package" ? { columnOptions: { packageDetails: { packageDetails: { labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" }, dimensionUnit: "cm" } }, packageMetrics: { packageDetails: { labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit", capacity: "Total units", capacityUnit: "units" } } }, pickupLocations: { packageLocations: { labels: sampleProductStockLocationLabels, maxHeight: 176, chipColor: "#7c3aed" } }, createdByUserInfo: { audit: { showAvatar: true } } } } : {})}
+        {...(isCatalog ? {
+          onBulkDelete: ({ rowSelectionModel, filterModel: selectedFilter, includeDeleted: include }: SuperDataGridBulkDeleteRequest<GridValidRowModel>) => {
+            setWorkingRows(current => {
+              const matchingIds = new Set(filterGridRows(current.filter(row => include || !row.isDeleted), selectedFilter).map(row => row.id));
+              return current.map(item => matchingIds.has(item.id) && (rowSelectionModel.type === "include" ? rowSelectionModel.ids.has(item.id) : !rowSelectionModel.ids.has(item.id)) && !item.isDeleted
+                ? { ...item, isDeleted: true, tags: [...(Array.isArray(item.tags) ? item.tags : []), { label: copy.deletedTag, color: "#be123c" }], actions: (Array.isArray(item.actions) ? item.actions : []).filter((value: string) => value !== "delete") } : item);
+            });
+          },
+          views, onViewsChange: setViews, showAllView: true, defaultViewsOpen: true,
+          filterFields: [isPackage ? { field: "packageType", headerName: "Package type", type: "string" as const } : { field: "category", headerName: "Category", type: "string" as const }],
+          includeDeleted, onIncludeDeletedChange: (checked: boolean) => { setIncludeDeleted(checked); setPage(current => ({ ...current, page: 0 })); },
+          getAllData: async ({ filterModel: requested, includeDeleted: include }: { filterModel: SuperDataGridFilterModel; includeDeleted: boolean }) => filterGridRows(workingRows.filter(row => include || !row.isDeleted), requested),
+          getAllRows: async ({ filterModel: requested, includeDeleted: include }: { filterModel: SuperDataGridFilterModel; includeDeleted: boolean }) => filterGridRows(workingRows.filter(row => include || !row.isDeleted), requested),
+        } : {})}
         rows={pageRows}
         labels={labels}
         imageGalleryLabels={imageGalleryLabels}
@@ -173,8 +123,14 @@ export function ServerGridPreview({ gridName, Grid, rows: sourceRows, labels, im
         gridPreferenceDefaultPageSize={5}
         cardHeaderActions={actions}
         minHeight={440}
-        height={500}
-        onAction={() => toast.info(interpolate(copy.rowActionToastTemplate, actionLabels))}
+        height={productVariantDetails ? 900 : gridName === "Package" ? 800 : 500}
+        onAction={({ action, row }) => {
+          if (isCatalog && action === "delete") {
+            setWorkingRows(current => current.map(item => item.id === row.id ? { ...item, isDeleted: true, tags: [...(Array.isArray(item.tags) ? item.tags : []), { label: copy.deletedTag, color: "#be123c" }], actions: (Array.isArray(item.actions) ? item.actions : []).filter((value: string) => value !== "delete") } : item));
+            return;
+          }
+          toast.info(interpolate(copy.rowActionToastTemplate, actionLabels));
+        }}
       />
     </div>
   );

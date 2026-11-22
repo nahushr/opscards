@@ -16,6 +16,7 @@ export interface ProductGridHtmlChipProps {
   testId: string;
   appearance?: "chip" | "link";
   labels: ProductGridHtmlChipLabels;
+  tone?: "green" | "amber";
 }
 
 /**
@@ -30,6 +31,7 @@ export function ProductGridHtmlChip({
   testId,
   appearance = "chip",
   labels,
+  tone = "green",
 }: Readonly<ProductGridHtmlChipProps>): JSX.Element {
   const [open, setOpen] = useState(false);
   const content = html?.trim() ?? "";
@@ -76,13 +78,42 @@ export function ProductGridHtmlChip({
         </BlueButton>
       ) : (
         <GridChip
-          label={hasContent ? label : `${label} · ${labels.emptyValue}`}
-          size="small"
-          tone="teal"
-          variant={hasContent ? "outlined" : "solid"}
+          kind="label"
+          label={(
+            <span className={styles.policyChipContent}>
+              <span>{hasContent ? label : `${label} · ${labels.emptyValue}`}</span>
+              <span className={styles.policyOpenIcon} aria-hidden="true">↗</span>
+            </span>
+          )}
+          size="medium"
+          tone={tone}
+          variant={hasContent ? "soft" : "solid"}
+          leadingIcon={(
+            <span
+              className={styles.policyIcon}
+              style={{
+                color: tone === "amber" ? "#9a681c" : "#28734e",
+                background: tone === "amber" ? "#fbf0d9" : "#e8f3e9",
+              }}
+            >
+              {tone === "amber" ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              )}
+            </span>
+          )}
           disabled={!hasContent}
           onClick={hasContent ? openContent : undefined}
           className={styles.htmlChip}
+          style={{
+            minHeight: 44,
+            padding: "8px 16px",
+            borderRadius: 12,
+            borderColor: tone === "amber" ? "#ead7a9" : "#b9d8c0",
+            backgroundColor: tone === "amber" ? "#fff8e9" : "#f0f8f1",
+            color: tone === "amber" ? "#84540d" : "#17613f",
+          }}
           testId={testId}
           aria-label={hasContent ? labels.openTemplate.replace("{title}", title) : labels.unavailableTemplate.replace("{title}", title)}
         />

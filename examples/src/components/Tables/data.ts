@@ -1,4 +1,5 @@
 import type { SuperDataGridLabels } from "@simplishelf/opscards";
+import { sampleProductVariantGridProps } from "../Products/data";
 
 const firstNames = ["Sofia", "Jordan", "Avery", "Maya", "Luca", "Noah", "Priya", "Elliot"];
 const lastNames = ["Bennett", "Rivera", "Chen", "Patel", "Martin", "Brooks", "Kim", "Shah"];
@@ -11,19 +12,28 @@ const actions = ["view", "edit", "share"];
 
 export const tableGridLabels: SuperDataGridLabels = {
   columns: {
+    "packages.packageDetails": "Package details", "packages.packageMetrics": "Weight, price & capacity", "packages.pickupLocations": "Pickup locations", "packages.createdByUserInfo": "Created by", "packages.actions": "Actions",
+    "support.number": "Ticket", "support.title": "Issue", "support.state": "Status", "support.createdAt": "Opened", "support.updatedAt": "Updated", "support.comments": "Comments", "support.actions": "Actions",
+    "permissions.permissionId": "ID", "permissions.permissionName": "Permission name", "permissions.permissionCode": "Code", "permissions.category": "Category",
+    "user-logs.logId": "Log ID", "user-logs.logDetails": "Activity", "user-logs.ipAddress": "IP address", "user-logs.userAgent": "User agent", "user-logs.sessionId": "Session ID", "user-logs.createdAt": "Created",
     "users.actions": "Actions", "users.userDetails": "User", "users.email": "Email",
     "users.role": "Role", "users.status": "Status", "users.lastLogin": "Last login",
+    "users.userId": "User ID", "users.userGroups": "Groups", "users.accountStatus": "Account status", "users.createdAt": "Created",
     "leads.actions": "Actions", "leads.companyDetails": "Company", "leads.contact": "Lead contact",
     "leads.source": "Source", "leads.stage": "Stage", "leads.assignedTo": "Owner", "leads.createdAt": "Added",
-    "products.actions": "Actions", "products.productDetails": "Product", "products.sku": "SKU",
+    "products.actions": "Actions", "products.productDetails": "Product Details", "products.sku": "SKU",
     "products.category": "Category", "products.price": "Price", "products.status": "Status",
+    "products.taxCategory": "Tax Category", "products.tags": "Tags", "products.orderWarrantyReturns": "Product Terms", "products.createdByUserInfo": "Created By",
     "promos.actions": "Actions", "promos.name": "Promotion", "promos.promoCode": "Code",
     "promos.discountValue": "Discount", "promos.status": "Status", "promos.startDate": "Starts", "promos.expiryDate": "Expires",
     "user-groups.actions": "Actions", "user-groups.name": "Group", "user-groups.description": "Description",
     "user-groups.memberCount": "Members", "user-groups.permissions": "Permissions", "user-groups.updatedAt": "Updated",
-    "pickup-locations.actions": "Actions", "pickup-locations.name": "Pickup location", "pickup-locations.address": "Address",
-    "pickup-locations.contact": "Location contact", "pickup-locations.inventory": "Inventory", "pickup-locations.status": "Status",
+    "user-groups.id": "ID", "user-groups.groupDetails": "Group details", "user-groups.members": "Members", "user-groups.createdAt": "Created",
+    "pickup-locations.actions": "Actions", "pickup-locations.pickupLocationId": "ID", "pickup-locations.locationName": "Location Details",
+    "pickup-locations.externalIds": "External IDs", "pickup-locations.inventory": "Inventory", "pickup-locations.createdAt": "Created",
+    "pickup-locations.name": "Pickup location", "pickup-locations.address": "Address", "pickup-locations.contact": "Location contact", "pickup-locations.status": "Status",
     "prospect-finder.actions": "Actions", "prospect-finder.companyDetails": "Prospect", "prospect-finder.industry": "Industry",
+    "prospect-finder.title": "Business & rating", "prospect-finder.address": "Location & contact", "prospect-finder.contacted": "Contacted", "prospect-finder.socialProfiles": "Social", "prospect-finder.createdAt": "Created",
     "prospect-finder.region": "Region", "prospect-finder.email": "Email", "prospect-finder.score": "Fit score", "prospect-finder.status": "Status",
     "messages.actions": "Actions", "messages.subject": "Message", "messages.recipient": "Recipient",
     "messages.channel": "Channel", "messages.status": "Status", "messages.sentAt": "Sent",
@@ -362,14 +372,20 @@ export const tableGridLabels: SuperDataGridLabels = {
 };
 
 export const tableGridPreviewLabels = {
-  requestDescriptionTemplate: "Server request simulation · {records} records · {delay} ms response",
-  selectorsEnabled: "Selectors enabled",
   selectorsDisabled: "Selectors disabled",
   addActionTemplate: "Add {entity}",
   importAction: "Import",
+  importProductsAction: "Import Products",
+  importPackagesAction: "Import Packages",
   addToastTemplate: "Add {entity} from the host application",
   importToastTemplate: "Import {entity} from the host application",
   rowActionToastTemplate: "{entity} row action selected",
+  deletedTag: "Deleted",
+};
+
+export const productGridLabels: SuperDataGridLabels = {
+  ...tableGridLabels,
+  cells: { ...tableGridLabels.cells, actions: { ...tableGridLabels.cells.actions, delete: "Delete" } },
 };
 
 export const tableSamples = {
@@ -378,6 +394,7 @@ export const tableSamples = {
     const lastName = lastNames[index % lastNames.length];
     return {
       id: `usr-${1001 + index}`,
+      userId: 1001 + index, userGroups: ["Store managers"], accountStatus: index % 5 === 0 ? "Inactive" : "Active", createdAt: dateFor(index),
       userDetails: { firstName, lastName, email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`, phone: `+1 (512) 555-${String(1000 + index).slice(-4)}`, avatarUrl: "/avatars/sofia-bennett.svg" },
       email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
       role: ["Administrator", "Operations", "Sales", "Warehouse"][index % 4],
@@ -401,13 +418,31 @@ export const tableSamples = {
   }),
   products: Array.from({ length: 20 }, (_, index) => {
     const title = productNames[index % productNames.length];
+    const productId = 7200 + index;
+    const brand = brands[index % brands.length];
+    const category = ["Packs", "Base layers", "Outerwear", "Accessories"][index % 4];
+    const variants = (sampleProductVariantGridProps.variants ?? []).slice(0, 3).map((variant, variantIndex) => ({
+      ...variant,
+      productId,
+      productVariantId: productId * 10 + variantIndex,
+      sku: `OPS-${String(240 + index).padStart(4, "0")}-${["S", "M", "L"][variantIndex]}`,
+      pickupLocations: variant.pickupLocations?.slice(0, 3),
+    }));
     return {
-      id: `prd-${7200 + index}`,
-      productDetails: { title, brand: brands[index % brands.length], images: [{ url: "/products/outerwear-rack.jpg", alt: title }] },
-      sku: `OPS-${String(240 + index).padStart(4, "0")}`,
-      category: ["Packs", "Base layers", "Outerwear", "Accessories"][index % 4],
-      price: 68 + index * 11.5,
-      status: index % 6 === 0 ? "Low stock" : "In stock", actions,
+      id: `prd-${productId}`, productId, title, brand, category,
+      productDetails: { title, images: [{ url: "/products/outerwear-rack.jpg", alt: title }], badges: ["Apparel", category] },
+      taxCategory: index % 4 === 0 ? "Reduced rate" : "Standard",
+      isDeleted: index >= 18,
+      tags: [{ label: "Requires shipping", color: "#087d70" }, ...(index % 3 === 0 ? [{ label: "Fragile", color: "#b7791f" }] : []), ...(index >= 18 ? [{ label: "Deleted", color: "#be123c" }] : [])],
+      orderWarrantyReturns: {
+        chips: [{ label: `Min · ${1 + index % 3}`, tone: "slate" as const }, { label: `Max · ${24 + index}`, tone: "slate" as const }],
+        policies: [
+          { label: "Warranty", title: "Warranty information", tone: "green" as const, html: "<p>One year of coverage for manufacturing defects.</p>" },
+          { label: "Return policy · 30 days", title: "Return policy", tone: "amber" as const, html: "<p>Returns are accepted within 30 days.</p>" },
+        ],
+      },
+      createdByUserInfo: { firstName: firstNames[index % firstNames.length], lastName: lastNames[index % lastNames.length], email: "catalog@example.com" },
+      createdAt: dateFor(index), variants, actions: index >= 18 ? actions : [...actions, "delete"],
     };
   }),
   promos: Array.from({ length: 20 }, (_, index) => ({
@@ -420,26 +455,83 @@ export const tableSamples = {
   })),
   userGroups: Array.from({ length: 20 }, (_, index) => ({
     id: `grp-${160 + index}`,
+    groupDetails: ["Store managers", "Warehouse team", "Sales operations", "Support leads"][index % 4], members: 8 + index * 3, createdAt: dateFor(index),
     name: ["Store managers", "Warehouse team", "Sales operations", "Support leads"][index % 4] + (index > 3 ? ` ${Math.floor(index / 4) + 1}` : ""),
     description: ["Regional store access", "Inventory and fulfillment tasks", "Customer and pipeline access", "Service queue management"][index % 4],
     memberCount: 8 + index * 3,
     permissions: [["Products", "Inventory"], ["Orders", "Shipments"], ["Leads", "Reports"], ["Messages", "Customers"]][index % 4],
     updatedAt: dateFor(index), actions,
   })),
-  pickupLocations: Array.from({ length: 20 }, (_, index) => ({
-    id: `loc-${81 + index}`,
-    name: ["Austin Distribution Center", "Toronto North Warehouse", "Denver Fulfillment Hub", "Chicago Returns Depot"][index % 4] + (index > 3 ? ` ${Math.floor(index / 4) + 1}` : ""),
-    address: { street1: `${1400 + index * 17} Logistics Way`, street2: index % 3 === 0 ? `Receiving bay ${index + 1}` : "", city: ["Austin", "Toronto", "Denver", "Chicago"][index % 4], state: ["TX", "ON", "CO", "IL"][index % 4], postalCode: ["78701", "M4B 1B3", "80202", "60601"][index % 4], country: index % 4 === 1 ? "Canada" : "United States" },
-    contact: { firstName: "Receiving", lastName: "Desk", email: `receiving${index + 1}@example.com`, phone: "+1 (512) 555-0140" },
-    inventory: { products: 120 + index * 35, packages: 7 + (index % 8), available: 95 + index * 20 },
-    status: index % 7 === 0 ? "Review" : "Open", actions,
-  })),
+  pickupLocations: Array.from({ length: 24 }, (_, index) => {
+    const locName = ["Austin Distribution Center", "Toronto North Warehouse", "Denver Fulfillment Hub", "Chicago Regional Logistics Depot", "Seattle Port Terminal", "Atlanta Crossroads Hub", "Phoenix Valley Depot", "Boston Maritime Facility", "Portland River Center", "Miami Gateway Hub"][index % 10] + (index >= 10 ? ` · ${String(index + 1).padStart(2, "0")}` : "");
+    const isCanada = index % 4 === 1;
+    const isIndia = index % 7 === 5;
+    const country = isCanada ? "Canada" : isIndia ? "India" : "United States";
+    const countryCode = isCanada ? "CA" : isIndia ? "IN" : "US";
+    const addr = {
+      addressId: 100 + index,
+      nickname: ["Primary Logistics Facility", "Air Freight Terminal", "Rail Intermodal Hub", "Regional Port Facility"][index % 4],
+      addressNickName: ["Primary Logistics Facility", "Air Freight Terminal", "Rail Intermodal Hub", "Regional Port Facility"][index % 4],
+      streetAddress: `${1400 + index * 42} Logistics Parkway`,
+      street1: `${1400 + index * 42} Logistics Parkway`,
+      city: ["Austin", "Toronto", "Denver", "Chicago", "Seattle", "Atlanta", "Phoenix", "Boston", "Portland", "Miami"][index % 10],
+      state: ["TX", "ON", "CO", "IL", "WA", "GA", "AZ", "MA", "OR", "FL"][index % 10],
+      postalCode: ["78701", "M4B 1B3", "80202", "60601", "98101", "30301", "85001", "02108", "97201", "33101"][index % 10],
+      country,
+      countryCode,
+    };
+    const shipRocketId = `SR-${78700 + index}`;
+    const shippoId = `SHP-2026-${String(index + 1).padStart(3, "0")}`;
+    const externalIds = [
+      ...(!isCanada ? [{
+        label: `ShipRocket ID: ${shipRocketId}`,
+        description: "Click to copy ShipRocket ID",
+        id: shipRocketId,
+        color: "warning",
+      }] : []),
+      {
+        label: `Shippo ID: ${shippoId}`,
+        description: "Click to copy Shippo ID",
+        id: shippoId,
+        color: "info",
+      },
+    ];
+    const isDel = index >= 20;
+    return {
+      id: 81 + index,
+      pickupLocationId: 81 + index,
+      locationName: locName,
+      name: locName,
+      address: addr,
+      addresses: [addr],
+      externalIds,
+      shipRocketPickupLocationId: !isCanada ? shipRocketId : undefined,
+      shippoAddressId: shippoId,
+      productCount: 120 + index * 35,
+      packageCount: 7 + (index % 8),
+      inventory: { products: 120 + index * 35, packages: 7 + (index % 8) },
+      contact: { firstName: firstNames[index % firstNames.length], lastName: lastNames[index % lastNames.length], email: `receiving${index + 1}@simplishelf.com`, phone: "+1 (512) 555-0140" },
+      status: index % 7 === 0 ? "Review" : "Open",
+      country,
+      isDeleted: isDel,
+      tags: isDel ? [{ label: "Deleted", color: "#be123c" }] : [],
+      createdByUserInfo: {
+        firstName: firstNames[index % firstNames.length],
+        lastName: lastNames[index % lastNames.length],
+        email: `${firstNames[index % firstNames.length].toLowerCase()}.${lastNames[index % lastNames.length].toLowerCase()}@simplishelf.com`,
+        avatarUrl: "/avatars/sofia-bennett.svg",
+      },
+      createdAt: new Date(Date.UTC(2026, 8, 1 + (index % 28), 11, 15)).toISOString(),
+      actions: isDel ? ["activate"] : ["view", "edit", "share", "delete"],
+    };
+  }),
   prospects: Array.from({ length: 20 }, (_, index) => {
     const company = companies[(index + 1) % companies.length];
     const firstName = firstNames[(index + 3) % firstNames.length];
     const lastName = lastNames[(index + 2) % lastNames.length];
     return {
       id: `prospect-${900 + index}`,
+      title: company, description: "Retail operations", address: { streetAddress: "180 Logistics Way", city: regions[index % regions.length], country: "US" }, contacted: index % 2 ? "Yes" : "No", socialProfiles: "Website · LinkedIn", createdAt: dateFor(index),
       companyDetails: { company, title: "Retail operations", companySize: 25 + index * 17, annualRevenue: 880000 + index * 51000 },
       industry: ["Retail", "Outdoor goods", "Wholesale", "Consumer products"][index % 4],
       region: regions[index % regions.length],
@@ -458,5 +550,4 @@ export const tableSamples = {
     sentAt: dateFor(index), actions,
   })),
 };
-import type { SuperDataGridLabels } from "@simplishelf/opscards";
 

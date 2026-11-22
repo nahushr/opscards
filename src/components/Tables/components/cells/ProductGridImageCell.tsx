@@ -1,6 +1,6 @@
 import ImagePreviewCell from "./ImagePreviewCell";
 import type { SuperDataGridImageVariant } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 import styles from "../../styles/resource-cells.module.css";
 
 export interface ProductGridImage {

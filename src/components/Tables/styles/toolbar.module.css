@@ -30,15 +30,37 @@
   overflow: visible;
 }
 
+.primaryToolbarRow {
+  flex-wrap: nowrap;
+}
+
+.secondaryToolbarRow {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
 .actions {
   display: flex;
-  flex: 1 1 500px;
+  flex: 1 1 auto;
   align-items: center;
+  box-sizing: border-box;
   min-width: 0;
   width: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.5rem;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 0.5rem 0.75rem;
+  scrollbar-width: none;
+}
+
+.actions::-webkit-scrollbar {
+  display: none;
+}
+
+.actions > *,
+.trailingActions > * {
+  flex: 0 0 auto;
 }
 
 .trailingActions {
@@ -50,6 +72,28 @@
   max-width: 100%;
   margin-left: auto;
   gap: 0.5rem;
+}
+
+.secondaryActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  width: 100%;
+}
+
+.selectionActions,
+.secondaryTrailingActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.secondaryTrailingActions {
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
 .beforeTableContent {
@@ -94,6 +138,37 @@
   white-space: nowrap;
 }
 
+.clearSelectionAction {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: visible;
+  margin: 0.125rem 0.25rem 0 0;
+}
+
+.selectionCountBadge {
+  position: absolute;
+  z-index: 1;
+  top: -0.45rem;
+  right: -0.35rem;
+  display: inline-flex;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 0.25rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #facc15;
+  box-shadow: 0 1px 3px rgb(120 80 0 / 22%);
+  color: #713f12;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .bulkDeleteTooltipTarget {
   display: inline-flex;
 }
@@ -130,14 +205,32 @@
     align-items: stretch;
   }
 
+  .primaryToolbarRow,
+  .secondaryToolbarRow {
+    flex-wrap: wrap;
+  }
+
   .actions,
   .trailingActions {
     flex-basis: 100%;
     width: 100%;
   }
 
+  .actions {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
   .trailingActions {
     margin-left: 0;
     justify-content: flex-end;
+  }
+
+  .secondaryActions {
+    justify-content: space-between;
+  }
+
+  .secondaryTrailingActions {
+    margin-left: auto;
   }
 }

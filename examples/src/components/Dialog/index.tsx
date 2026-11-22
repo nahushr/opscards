@@ -8,7 +8,7 @@ import {
   OpsPressable,
 } from "@simplishelf/opscards";
 import { sampleDialogConfig, sampleProductVariantTabs, sampleLargeProductVariants } from "./data";
-import { sampleProductImageGalleryLabels } from "../Product/data";
+import { sampleProductImageGalleryLabels } from "../Products/data";
 
 const opsModalWithTabsCode = `import React, { useState } from "react";
 import { OpsModalWithTabs, OpsPressable, type OpsModalWithTabsTab, type ProductImageGalleryLabels } from "@simplishelf/opscards";

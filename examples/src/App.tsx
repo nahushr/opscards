@@ -7,9 +7,47 @@ import type { ComponentDoc } from "./types";
 import { OpsPressable, TextFieldInput } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Order", "Customer", "User", "Metrics", "Charts", "Integrations", "Dialog", "Chat", "Grid", "Tables", "toast", "Primitives"]);
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging"]);
 
 export default function App(): JSX.Element {
+  const [zoom, setZoom] = useState<number>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("opscards_zoom");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.4 && parsed <= 1.5) return parsed;
+      }
+    }
+    return 0.75;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("opscards_zoom", zoom.toString());
+      document.body.style.zoom = zoom.toString();
+    }
+  }, [zoom]);
+
+  // Global keyboard shortcuts for zoom (Cmd - / Cmd + / Cmd 0)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey) {
+        if (e.key === "-" || e.key === "_") {
+          e.preventDefault();
+          setZoom((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10));
+        } else if (e.key === "=" || e.key === "+") {
+          e.preventDefault();
+          setZoom((z) => Math.min(1.5, Math.round((z + 0.1) * 10) / 10));
+        } else if (e.key === "0") {
+          e.preventDefault();
+          setZoom(1);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const [selectedFeatureId, setSelectedFeatureId] = useState<string>(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const cardId = window.location.hash.replace("#card-", "").replace("#", "");
@@ -139,8 +177,39 @@ export default function App(): JSX.Element {
           </div>
         </div>
 
-        {/* Global Statistics */}
+        {/* Global Statistics & Zoom */}
         <div className="navbar-stats-section">
+          <div className="navbar-zoom-controls">
+            <OpsPressable
+              type="button"
+              className="zoom-btn"
+              title="Zoom out (⌘-)"
+              onClick={() => setZoom((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10))}
+            >
+              −
+            </OpsPressable>
+            <span className="zoom-level-text" title="Current zoom level">
+              {Math.round(zoom * 100)}%
+            </span>
+            <OpsPressable
+              type="button"
+              className="zoom-btn"
+              title="Zoom in (⌘+)"
+              onClick={() => setZoom((z) => Math.min(1.5, Math.round((z + 0.1) * 10) / 10))}
+            >
+              +
+            </OpsPressable>
+            {zoom !== 1 && (
+              <OpsPressable
+                type="button"
+                className="zoom-reset-btn"
+                title="Reset zoom to 100% (⌘0)"
+                onClick={() => setZoom(1)}
+              >
+                100%
+              </OpsPressable>
+            )}
+          </div>
           <div className="stat-pill">
             <span className="stat-number">{TOTAL_CARDS_COUNT}</span>
             <span className="stat-label">Cards</span>

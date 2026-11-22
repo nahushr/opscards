@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useState } from "react";
 import { Typography } from "@mui/material";
 import {
   AppButton,
@@ -30,6 +30,10 @@ import type {
 } from "../types";
 import styles from "../styles/filter-form.module.css";
 import { createUniqueId } from "../utils/uniqueId";
+
+// The filter form sits inside OpsModal (z-index 1400); its select menus are
+// portaled to the document body and must appear above that dialog.
+const filterSelectMenuProps = { sx: { zIndex: 1500 }, transitionDuration: 0 } as const;
 
 type FilterGroupCombinator = "and" | "or";
 
@@ -82,6 +86,10 @@ interface SuperDataGridPolyFilterFormProps {
   addButtonLabel: string;
   emptyMessage?: string;
   startWithBlankCondition?: boolean;
+}
+
+export interface SuperDataGridPolyFilterFormHandle {
+  getModel: () => SuperDataGridFilterModel;
 }
 
 const TEXT_OPERATOR_VALUES = ["contains", "equals", "startsWith", "endsWith", "isEmpty", "isNotEmpty", "isAnyOf"];
@@ -375,7 +383,7 @@ function conditionCount(group: FilterGroupNode): number {
   return collectConditionIds(group).length;
 }
 
-export default function SuperDataGridPolyFilterForm({
+const SuperDataGridPolyFilterForm = React.forwardRef<SuperDataGridPolyFilterFormHandle, SuperDataGridPolyFilterFormProps>(function SuperDataGridPolyFilterForm({
   labels,
   columns,
   initialModel,
@@ -385,12 +393,12 @@ export default function SuperDataGridPolyFilterForm({
   addButtonLabel,
   emptyMessage,
   startWithBlankCondition = false,
-}: Readonly<SuperDataGridPolyFilterFormProps>) {
+}: Readonly<SuperDataGridPolyFilterFormProps>, ref) {
   const initialDefaults = useMemo(
     () => modelToDefaults(initialModel, columns, startWithBlankCondition, labels.dateTimeZone),
     [columns, initialModel, labels.dateTimeZone, startWithBlankCondition],
   );
-  const { control, reset, setValue } = useForm<FilterFormValues>({
+  const { control, getValues, reset, setValue } = useForm<FilterFormValues>({
     defaultValues: initialDefaults.values,
   });
   const { append, fields, remove } = useFieldArray({
@@ -411,6 +419,18 @@ export default function SuperDataGridPolyFilterForm({
     () => new Map(currentConditions.map((condition) => [condition.id, condition])),
     [currentConditions],
   );
+
+  useImperativeHandle(ref, () => ({
+    getModel: () => {
+      const current = new Map(getValues("conditions").map(condition => [condition.id, condition]));
+      const filterQuery = compileGroup(rootGroup, current, columns);
+      return {
+        items: flattenQuery(filterQuery),
+        logicOperator: rootGroup.combinator === "or" ? GridLogicOperator.Or : GridLogicOperator.And,
+        ...(filterQuery.rules.length > 0 ? { filterQuery } : {}),
+      };
+    },
+  }), [columns, getValues, rootGroup]);
 
   useEffect(() => {
     const filterQuery = compileGroup(rootGroup, conditionsById, columns);
@@ -602,12 +622,13 @@ export default function SuperDataGridPolyFilterForm({
                         name={fieldPath}
                         render={({ field: controlField }) => (
                           <AppFormControl size="small" fullWidth>
-                            <AppInputLabel id={`filter-column-${conditionId}`}>{labels.column}</AppInputLabel>
+                            <AppInputLabel id={`filter-column-${conditionId}`} shrink>{labels.column}</AppInputLabel>
                             <AppSelect
                               {...controlField}
                               labelId={`filter-column-${conditionId}`}
                               label={labels.column}
                               displayEmpty
+                              MenuProps={filterSelectMenuProps}
                               value={controlField.value ?? ""}
                               onChange={(event) => {
                                 controlField.onChange(event);
@@ -632,6 +653,7 @@ export default function SuperDataGridPolyFilterForm({
                               {...controlField}
                               labelId={`filter-operator-${conditionId}`}
                               label={labels.operator}
+                              MenuProps={filterSelectMenuProps}
                               disabled={!condition.field}
                               value={controlField.value ?? ""}
                               onChange={(event) => {
@@ -656,6 +678,7 @@ export default function SuperDataGridPolyFilterForm({
                                 {...controlField}
                                 labelId={`filter-value-${conditionId}`}
                                 label={labels.value}
+                                MenuProps={filterSelectMenuProps}
                                 disabled={!condition.field || !condition.operator}
                                 value={controlField.value ?? ""}
                               >
@@ -724,4 +747,6 @@ export default function SuperDataGridPolyFilterForm({
       {renderGroup(rootGroup, 0)}
     </section>
   );
-}
+});
+
+export default SuperDataGridPolyFilterForm;

@@ -4,11 +4,13 @@ import type { SuperDataGridRow } from "../../types";
 interface PackagePriceCellProps {
   row: SuperDataGridRow;
   field: string;
+  className?: string;
 }
 
 export default function PackagePriceCell({
   row,
   field,
+  className,
 }: Readonly<PackagePriceCellProps>) {
   const record = row as Record<string, unknown>;
   const nested = record._package;
@@ -23,6 +25,7 @@ export default function PackagePriceCell({
       options={{ showIcon: false }}
       row={row}
       value={{ amount, currency }}
+      className={className}
     />
   );
 }

@@ -2520,41 +2520,66 @@
 .packageMetrics {
   display: grid;
   width: 100%;
-  min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 440px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 12px;
+  gap: 9px;
 }
 
 .packageMetric {
   display: flex;
-  min-width: 0;
+  min-width: 100px;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 3px 0;
+  gap: 8px;
+  padding: 10px 11px;
+  border: 1px solid #d8e9df;
+  border-radius: 10px;
+  background: #f4faf6;
 }
 
 .packageMetric + .packageMetric {
-  border-left: 1px solid #e2e8f0;
-  padding-left: 12px;
+  border-left: 1px solid #d8e9df;
 }
 
 .packageMetricLabel {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #64748b;
-  font-size: 11px;
+  color: #567064;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.25;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .packageMetricLabel svg {
   width: 14px;
   height: 14px;
-  color: #0e7490;
+  color: #16815b;
+}
+
+.packageMetricValue,
+.packageMetricCurrency {
+  color: #075f45 !important;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.packageMetricCurrency {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.packageCapacityValue {
+  color: #075f45;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .packageDetailsNameRow {
@@ -2639,15 +2664,22 @@
 }
 
 .packageWeightValue {
-  font-size: 14px;
-  font-weight: 650;
+  color: #075f45;
+  font-size: 20px;
+  font-weight: 800;
   line-height: 1.3;
 }
 
 .packageWeightUnit {
   color: #64748b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
+}
+
+.packageLocationsCell {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
 }
 
 .editableNumberField {

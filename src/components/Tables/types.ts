@@ -16,9 +16,10 @@ import type {
   GridPaginationModel,
 } from "@mui/x-data-grid";
 import type { GridPackageDetailsCellLabels } from "../Grid/GridPackageDetailsCell";
-import type { ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { GridChipAddressLabels } from "../Grid/GridChip";
 import type { GridShippingAddressCellLabels } from "../Grid/GridShippingAddressCell";
+import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 
 /** A row passed to SuperDataGrid. */
 export type SuperDataGridRow = object;
@@ -108,6 +109,7 @@ export type SuperDataGridColumnType =
   | "packageDetails"
   | "packageOverview"
   | "packageMetrics"
+  | "packageLocations"
   | "packagePrice"
   | "packageWeight"
   | "packageImageGallery"
@@ -495,6 +497,13 @@ export interface SuperDataGridPackageDetailsOptions {
   typeColors?: Readonly<Record<string, string>>;
 }
 
+/** Caller-owned labels and scroll sizing for the package-only pickup location list. */
+export interface SuperDataGridPackageLocationsOptions {
+  labels: ProductStockLocationListLabels;
+  maxHeight?: number;
+  chipColor?: string;
+}
+
 export interface SuperDataGridProductDetailsOptions {
   imageSize?: number;
   showImage?: boolean;
@@ -651,6 +660,7 @@ export interface SuperDataGridPriceBreakdownOptions
 
 /** Per-column settings for predefined cell renderers. */
 export interface SuperDataGridColumnOptions {
+  audit?: { showAvatar?: boolean };
   badge?: SuperDataGridBadgeOptions;
   currency?: SuperDataGridCurrencyOptions;
   date?: SuperDataGridDateOptions;
@@ -675,6 +685,7 @@ export interface SuperDataGridColumnOptions {
   purchaseOrderDetails?: SuperDataGridPurchaseOrderCellOptions;
   purchaseOrderResources?: SuperDataGridPurchaseOrderResourcesOptions;
   packageDetails?: SuperDataGridPackageDetailsOptions;
+  packageLocations?: SuperDataGridPackageLocationsOptions;
   productDetails?: SuperDataGridProductDetailsOptions;
   editableNumber?: SuperDataGridEditableNumberOptions;
   /** Optional row-aware display value resolver for predefined cell renderers. */
@@ -729,6 +740,7 @@ export const SUPER_DATA_GRID_ACTIONS = {
   VIEW: "view",
   EDIT: "edit",
   DEACTIVATE: "deactivate",
+  DELETE: "delete",
   SHARE: "share",
 } as const;
 
@@ -932,6 +944,8 @@ export interface SuperDataGridLabels {
       view: string;
       edit: string;
       deactivate: string;
+      /** Copy for the delete action; defaults to the caller's deactivate label if omitted. */
+      delete?: string;
       share: string;
       approve: string;
       reject: string;
@@ -1139,6 +1153,8 @@ export interface SuperDataGridProps<
   onRowsApiReady?: (api: SuperDataGridRowsApi<Row> | null) => void;
   /** Minimum height for the grid workspace. Numbers are pixels; defaults to 800px. */
   minHeight?: number | string;
+  /** Override automatic content measurement; false keeps configured column widths stable. */
+  autoSizeColumns?: boolean;
   /** Workspace height. Numbers are pixels; omit to use the responsive default. */
   height?: number | string;
   /** Vertical spacing around the grid workspace. Use none for grids embedded in cards. */
@@ -1177,11 +1193,13 @@ export interface SuperDataGridProps<
   hideToolbar?: boolean;
   /** Limit a visible toolbar to selected controls; omitted means the standard toolbar. */
   toolbarFeatures?: readonly SuperDataGridToolbarFeature[];
+  /** Observe clicks on built-in toolbar controls. Host-supplied actions retain their own handlers. */
+  onToolbarActionClick?: (feature: SuperDataGridToolbarFeature) => void;
   /** Additional related-column toggles shown in this grid's existing Columns menu. */
   additionalColumnVisibilityOptions?: readonly SuperDataGridColumnMenuOption[];
   /** Optional host-provided empty and loading overlays. */
   dataGridSlots?: Partial<Pick<GridSlotsComponent, "noRowsOverlay" | "loadingOverlay">>;
-  /** Optional host actions rendered in a dedicated row inside the grid card. */
+  /** Optional host actions rendered beside Views, Filter, Columns, Density, and Export when the toolbar is visible. */
   cardHeaderActions?: ReactNode;
   /** Optional content rendered after the toolbar and before the table. */
   beforeTable?: ReactNode;
@@ -1242,6 +1260,10 @@ export interface SuperDataGridProps<
   views?: readonly SuperDataGridView[];
   /** Hide the saved-views sidebar and its toolbar button for embedded grids. */
   hideViews?: boolean;
+  /** Show the all-rows entry in the saved views panel. Defaults to true. */
+  showAllView?: boolean;
+  /** Initial open state of the views panel. Defaults to the desktop breakpoint. */
+  defaultViewsOpen?: boolean;
   /** Whether the host user can create saved views. Defaults to true. */
   canAddViews?: boolean;
   /** Whether the host user can edit saved views. Defaults to true. */

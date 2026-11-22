@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { forwardRef, useMemo } from "react";
 import type { SuperDataGridFilterModel, SuperDataGridLabels } from "../types";
 import type { SuperDataGridFilterField } from "../utils/filterFields";
-import SuperDataGridPolyFilterForm from "./SuperDataGridPolyFilterForm";
+import SuperDataGridPolyFilterForm, { type SuperDataGridPolyFilterFormHandle } from "./SuperDataGridPolyFilterForm";
 
 interface SuperDataGridViewFilterBuilderProps {
   labels: SuperDataGridLabels["filterBuilder"];
@@ -13,7 +13,7 @@ interface SuperDataGridViewFilterBuilderProps {
   onChange: (model: SuperDataGridFilterModel) => void;
 }
 
-export default function SuperDataGridViewFilterBuilder({
+const SuperDataGridViewFilterBuilder = forwardRef<SuperDataGridPolyFilterFormHandle, SuperDataGridViewFilterBuilderProps>(function SuperDataGridViewFilterBuilder({
   labels,
   title,
   addConditionLabel,
@@ -21,7 +21,7 @@ export default function SuperDataGridViewFilterBuilder({
   columns,
   initialModel,
   onChange,
-}: Readonly<SuperDataGridViewFilterBuilderProps>) {
+}: Readonly<SuperDataGridViewFilterBuilderProps>, ref) {
   const filterableColumns = useMemo(
     () => columns.filter((column) => column.filterable !== false),
     [columns],
@@ -29,6 +29,7 @@ export default function SuperDataGridViewFilterBuilder({
 
   return (
     <SuperDataGridPolyFilterForm
+      ref={ref}
       columns={filterableColumns}
       labels={labels}
       initialModel={initialModel}
@@ -38,4 +39,6 @@ export default function SuperDataGridViewFilterBuilder({
       emptyMessage={emptyConditionsLabel}
     />
   );
-}
+});
+
+export default SuperDataGridViewFilterBuilder;

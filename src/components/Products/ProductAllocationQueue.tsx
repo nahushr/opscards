@@ -1,6 +1,6 @@
-import { useMemo, useState, type CSSProperties, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
-import { OpsPressable, SearchInput } from "../Primitives/inputs";
+import { SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell, type GridProductDetailsData } from "../Grid/GridProductDetailsCell";
 import type { ProductImageGalleryLabels } from "./ProductImageGallery";
@@ -46,6 +46,7 @@ export interface ProductAllocationQueueLabels {
 
 export interface ProductAllocationQueueProps {
   items: readonly ProductAllocationQueueItem[];
+  /** Called with the complete item on every card click, or when Enter selects the first search result. */
   onSelectProduct: (item: ProductAllocationQueueItem) => void;
   imageGalleryLabels: ProductImageGalleryLabels;
   rootRef?: Ref<HTMLElement>;
@@ -57,6 +58,7 @@ export interface ProductAllocationQueueProps {
   /** Shows an in-list progress state while the caller is loading results. */
   loading?: boolean;
   labels: ProductAllocationQueueLabels;
+  /** Maximum list height; server filtering keeps this height while results change. */
   maxListHeight?: number | string;
   testId?: string;
 }
@@ -121,15 +123,24 @@ export function ProductAllocationQueue({
   testId = "product-allocation-queue",
 }: Readonly<ProductAllocationQueueProps>): JSX.Element {
   const [internalSearch, setInternalSearch] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
   const query = searchValue ?? internalSearch;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredItems = useMemo(() => {
     if (filterMode === "server" || !normalizedQuery) return [...items];
     return items.filter(item => productSearchText(item).includes(normalizedQuery));
   }, [filterMode, items, normalizedQuery]);
+  const listHeight = typeof maxListHeight === "number" ? `${maxListHeight}px` : maxListHeight;
   const listStyle: CSSProperties = {
-    maxHeight: typeof maxListHeight === "number" ? `${maxListHeight}px` : maxListHeight,
+    maxHeight: listHeight,
+    ...(filterMode === "server" ? { height: listHeight } : {}),
   };
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
+  }, []);
 
   function updateSearch(value: string) {
     if (searchValue == null) setInternalSearch(value);
@@ -156,7 +167,7 @@ export function ProductAllocationQueue({
         minCharacters={0}
         className={styles.searchField}
       />
-      <div className={styles.list} style={listStyle} data-testid={`${testId}-items`} aria-busy={loading}>
+      <div ref={listRef} className={styles.list} style={listStyle} data-testid={`${testId}-items`} aria-busy={loading}>
         {loading ? (
           <div className={styles.loading} role="status" aria-live="polite">
             <AppCircularProgress size={20} thickness={4} aria-label={labels.loadingAriaLabel} />
@@ -169,7 +180,7 @@ export function ProductAllocationQueue({
               const selected = selectedProductId != null && String(selectedProductId) === String(item.id);
               const itemId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, "-");
               return (
-                <OpsPressable
+                <button
                   type="button"
                   key={String(item.id)}
                   className={styles.product}
@@ -193,7 +204,7 @@ export function ProductAllocationQueue({
                     {placement.fullyPlaced && <CheckCircleOutline aria-hidden="true" />}
                     {placement.text}
                   </small>
-                </OpsPressable>
+                </button>
               );
             })}
             {filteredItems.length === 0 && (

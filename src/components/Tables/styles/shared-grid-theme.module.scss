@@ -1,0 +1,68 @@
+.sharedGrid.sharedGrid :global(.MuiDataGrid-columnHeaders),
+.sharedGrid.sharedGrid :global(.MuiDataGrid-columnHeader) {
+  background: #087d70 !important;
+  color: #fff !important;
+  border-color: #066a60 !important;
+}
+.sharedGrid :global(.MuiDataGrid-columnSeparator),
+.sharedGrid :global(.MuiDataGrid-columnHeader .MuiSvgIcon-root) { color: #d3f1e4 !important; }
+.sharedGrid :global(.MuiDataGrid-row:hover) { background-color: #f0f9f3 !important; }
+.sharedGrid :global(.MuiDataGrid-row.Mui-selected),
+.sharedGrid :global(.MuiDataGrid-row.Mui-selected:hover) { background-color: #e4f5e9 !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] .MuiButton-root) {
+  border-color: #b8d9c9 !important;
+  color: #087d70 !important;
+  background: #fff !important;
+}
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-card-header-actions] .MuiButton-contained) {
+  border-color: #087d70 !important;
+  color: #fff !important;
+  background: #087d70 !important;
+}
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-card-header-actions] .MuiButton-contained:hover) {
+  border-color: #066a60 !important;
+  background: #066a60 !important;
+}
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-card-header-actions] .MuiButton-contained .MuiButton-startIcon) {
+  color: #fff !important;
+}
+.sharedGrid.sharedGrid :global([role="toolbar"] .MuiButton-root:hover) {
+  border-color: #087d70 !important;
+  background: #eef8f3 !important;
+}
+.sharedGrid.sharedGrid :global([role="toolbar"] .MuiButton-startIcon),
+.sharedGrid :global(.MuiCheckbox-root.Mui-checked) { color: #087d70 !important; }
+.sharedGrid :global(.MuiPaginationItem-root.Mui-selected) {
+  border-color: #087d70 !important;
+  background: #087d70 !important;
+  color: #fff !important;
+}
+
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="views"]) { background: #f2edff !important; border-color: #c4b5fd !important; color: #6d28d9 !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="views"] .MuiButton-startIcon) { color: #7c3aed !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="clear-selection"]) { background: #fff8d7 !important; border-color: #edc95b !important; color: #815100 !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="clear-selection"] .MuiButton-startIcon) { color: #a66a00 !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="bulk-delete"]) { background: #b42336 !important; border-color: #b42336 !important; color: white !important; }
+.sharedGrid.sharedGrid :global([role="toolbar"] [data-grid-action="bulk-delete"] .MuiButton-startIcon) { color: white !important; }
+
+/* Views sidebar must never overlay: it stays in-flow on the side and shrinks the grid frame */
+.sharedGrid :global([class*="viewsBackdrop"]) { display: none !important; }
+.sharedGrid :global([class*="viewsSidebarRegion"]) {
+  position: relative !important;
+  inset: auto !important;
+  height: 100% !important;
+  flex: 0 0 264px !important;
+  width: 264px !important;
+  filter: none !important;
+}
+.sharedGrid :global([class*="viewsSidebarRegionClosed"]) {
+  flex-basis: 0 !important;
+  width: 0 !important;
+}
+.sharedGrid :global([class*="viewsSidebarViewport"]) {
+  width: 264px !important;
+}
+.sharedGrid :global([class*="gridFrame"]) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}

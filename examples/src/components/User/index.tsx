@@ -290,6 +290,8 @@ function StorefrontAddressBookDemo(): JSX.Element {
 }
 
 export const userComponents: ComponentDoc[] = [
+  ...identityGridDocs,
+  ...identityDetailsDocs,
   {
     id: "login-ops-card",
     name: "LoginOpsCard",
@@ -785,3 +787,5 @@ export const userCategory: FeatureGroup = {
   description: "User profiles, security roles, permission matrices, storefront address books, and authentication forms.",
   components: userComponents,
 };
+import { identityGridDocs } from "../Tables";
+import { identityDetailsDocs } from "../DetailViews";

@@ -139,16 +139,16 @@
 }
 
 .selectedView {
-  border-left: 4px solid #0e7490 !important;
+  border-left: 4px solid var(--app-primary, #087d70) !important;
   padding-left: 8px;
-  background: rgb(236 254 255 / 70%) !important;
-  box-shadow: 0 2px 8px rgb(14 116 144 / 6%);
+  background: #eef8f3 !important;
+  box-shadow: 0 2px 8px rgb(8 125 112 / 6%);
 }
 
 .viewCard.selectedView,
 .viewCard.selectedView:hover {
-  border-left: 4px solid #0e7490 !important;
-  background: rgb(236 254 255 / 70%) !important;
+  border-left: 4px solid var(--app-primary, #087d70) !important;
+  background: #eef8f3 !important;
 }
 
 .selectedView::before {

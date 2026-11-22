@@ -175,6 +175,14 @@
   overflow: visible;
 }
 
+.gridToolbarCardHeaderActions {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .gridRoot {
   font-family: var(--ops-font-sans, ui-sans-serif, system-ui, sans-serif) !important;
   height: 100%;
@@ -241,12 +249,17 @@
 
 .gridRoot :global(.MuiDataGrid-columnHeaders),
 .gridRoot :global(.MuiDataGrid-columnHeader) {
-  background-color: #0e7490 !important;
+  background-color: #087d70 !important;
   color: #ffffff !important;
 }
 
 .gridRoot :global(.MuiDataGrid-columnHeaders) {
-  border-bottom: 1px solid #155e75 !important;
+  border-bottom: 1px solid #066a60 !important;
+}
+
+.gridRoot :global(.MuiDataGrid-columnHeaderCheckbox .MuiDataGrid-columnSeparator),
+.gridRoot :global(.MuiDataGrid-columnHeader[data-field="variantDetails"] .MuiDataGrid-columnSeparator) {
+  display: none !important;
 }
 
 .gridRoot :global(.MuiDataGrid-columnHeader) {
@@ -508,7 +521,7 @@
 }
 
 .gridRoot :global(.MuiDataGrid-row.odd) {
-  background-color: #f1f5f9 !important;
+  background-color: #edf4f0 !important;
 }
 
 .gridRoot :global(.MuiDataGrid-row:hover) {
@@ -522,8 +535,16 @@
   color: var(--app-text, #0f172a) !important;
 }
 
-.gridRoot :global(.MuiDataGrid-row.deleted) {
-  background-color: var(--app-grid-row-deleted, rgb(100 116 139 / 9%)) !important;
+.gridRoot :global(.MuiDataGrid-row.deleted),
+.gridRoot :global(.MuiDataGrid-row.deleted:hover),
+.gridRoot :global(.MuiDataGrid-row.deleted.Mui-selected),
+.gridRoot :global(.MuiDataGrid-row.deleted.Mui-selected:hover) {
+  background-color: var(--app-grid-row-deleted, #e4e7e5) !important;
+}
+
+.gridRoot :global(.MuiDataGrid-row.deleted .MuiDataGrid-cell) {
+  filter: grayscale(0.85);
+  opacity: 0.65;
 }
 
 .gridRoot :global(.MuiDataGrid-footerContainer) {
@@ -566,19 +587,20 @@
   .gridWorkspace {
     position: relative;
     flex-direction: row;
-    gap: 0;
+    gap: 16px;
   }
 
   .viewsSidebarRegion {
-    position: absolute !important;
-    z-index: 4;
-    top: 16px;
-    bottom: 16px;
-    left: 0;
-    flex: 0 0 min(264px, calc(100vw - 32px));
-    width: min(264px, calc(100vw - 32px));
-    height: auto;
-    filter: drop-shadow(0 18px 32px rgb(15 23 42 / 18%));
+    position: relative !important;
+    inset: auto !important;
+    z-index: 2;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    flex: 0 0 264px;
+    width: 264px;
+    height: 100%;
+    filter: none;
   }
 
   .viewsSidebarRegionClosed {
@@ -587,15 +609,15 @@
   }
 
   .viewsSidebarViewport {
-    inset: 0;
-    width: min(264px, calc(100vw - 32px));
+    inset: 0 auto 0 0;
+    width: 264px;
     height: 100%;
   }
 
   .viewsSidebarSlot {
-    flex: 0 0 100%;
-    width: 100%;
-    min-width: 0;
+    flex: 0 0 264px;
+    width: 264px;
+    min-width: 264px;
     height: 100%;
     transform-origin: left center;
   }
@@ -605,21 +627,12 @@
   }
 
   .viewsBackdrop {
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    display: block;
-    border: 0;
-    padding: 0;
-    background: rgb(15 23 42 / 34%);
-    cursor: default;
-    animation: viewsBackdropEnter 220ms ease both;
-    backdrop-filter: blur(1px);
+    display: none !important;
   }
 
   .gridFrame {
-    flex: 1 1 auto;
-    width: 100%;
+    flex: 1 1 0;
+    width: 0;
     min-width: 0;
   }
 }

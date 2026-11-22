@@ -481,10 +481,18 @@ export function getCommonCellSearchText(
       const record = toRecord(row);
       const packageRecord = toRecord(record?._package) ?? record;
       if (!packageRecord) return toSafeText(value);
-      return [packageRecord.maxWeight, packageRecord.pricePerUnit, packageRecord.currency]
+      return [packageRecord.maxWeight, packageRecord.pricePerUnit, packageRecord.capacity, packageRecord.currency]
         .map(toSafeText)
         .filter(Boolean)
         .join(" | ");
+    }
+    case "packageLocations": {
+      const locations = Array.isArray(value) ? value : toRecord(value)?.locations;
+      if (!Array.isArray(locations)) return "";
+      return locations.flatMap((location) => {
+        const record = toRecord(location);
+        return record ? [record.name, record.packageQuantity ?? record.packages ?? record.quantity].map(toSafeText) : [];
+      }).filter(Boolean).join(" | ");
     }
     case "address":
       return Object.values(getAddressParts(value)).filter(Boolean).join(" | ");

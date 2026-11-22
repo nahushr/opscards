@@ -1,13 +1,14 @@
 .queue {
   --queue-ink: #193442;
   --queue-muted: #526a61;
-  --queue-border: #dce6df;
+  --queue-border: #d0ded6;
   --queue-teal: #087d70;
   --queue-mint: #eef8f3;
 
   container: product-allocation-queue / inline-size;
   box-sizing: border-box;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   width: 100%;
   min-width: 0;
@@ -19,6 +20,7 @@
   font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
   font-size: 13px;
   line-height: 1.45;
+  text-align: left;
 
   &, * { box-sizing: border-box; }
   h3, p { margin: 0; }
@@ -64,7 +66,10 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  overflow: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 3px;
   margin: -3px;
   scrollbar-width: thin;
@@ -72,41 +77,62 @@
 }
 
 .product {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  width: 100%;
-  min-width: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--queue-border);
-  border-radius: 9px;
-  background: #fff;
-  color: var(--queue-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 8px 10px !important;
+  border: 1px solid var(--queue-border) !important;
+  border-radius: 9px !important;
+  background: #fff !important;
+  color: var(--queue-ink) !important;
+  box-shadow: 0 1px 3px rgba(25, 52, 66, 0.06) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  font: inherit !important;
+  transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease !important;
 
-  &:hover { background: #f7faf8; }
-  &:focus-visible { outline: 2px solid var(--queue-teal); outline-offset: 2px; }
-  &[aria-pressed="true"] { border-color: var(--queue-teal); background: var(--queue-mint); }
+  &:hover {
+    background: #f7faf8 !important;
+    border-color: #91a89c !important;
+    box-shadow: 0 2px 5px rgba(25, 52, 66, 0.08) !important;
+  }
+  &:focus-visible,
+  &:global(.Mui-focusVisible) { outline: 2px solid var(--queue-teal) !important; outline-offset: 2px !important; }
+  &[aria-pressed="true"] {
+    border-color: var(--queue-teal) !important;
+    background: var(--queue-mint) !important;
+    box-shadow: 0 0 0 1px var(--queue-teal), 0 2px 5px rgba(8, 125, 112, 0.12) !important;
+  }
   &[data-fully-placed="true"] {
-    border-color: #2e9f75;
-    background: #f4fbf7;
-    box-shadow: inset 3px 0 0 #188c64;
-    &:hover { background: #ebf7f0; }
-    &[aria-pressed="true"] { border-color: #08776a; background: var(--queue-mint); }
+    border-color: #2e9f75 !important;
+    background: #f4fbf7 !important;
+    box-shadow: inset 3px 0 0 #188c64, 0 1px 3px rgba(24, 140, 100, 0.06) !important;
+    &:hover { background: #ebf7f0 !important; }
+    &[aria-pressed="true"] {
+      border-color: #08776a !important;
+      background: var(--queue-mint) !important;
+      box-shadow: inset 3px 0 0 #08776a, 0 0 0 1px #08776a !important;
+    }
   }
 
   > small {
-    display: block;
-    margin-top: 2px;
-    padding-inline-start: 52px;
-    color: var(--queue-muted);
-    font-size: 11.5px;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    display: block !important;
+    width: 100% !important;
+    margin-top: 2px !important;
+    padding-inline-start: 52px !important;
+    color: var(--queue-muted) !important;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
   }
 }
 
@@ -121,6 +147,11 @@
 }
 
 .empty {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
   padding: 12px 8px;
   color: var(--queue-muted);
   text-align: center;
@@ -128,6 +159,7 @@
 
 .loading {
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -152,6 +184,5 @@
 }
 
 @container product-allocation-queue (max-width: 380px) {
-  .list { max-height: 300px !important; }
   .product { padding: 7px 8px; }
 }

@@ -6,9 +6,8 @@ import ViewInArOutlinedIcon from "@mui/icons-material/ViewInArOutlined";
 import NorthEastOutlinedIcon from "@mui/icons-material/NorthEastOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { OpsText } from "../Primitives/typography";
-import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
-import { ProductStockLocationList, type ProductStockLocation, type ProductStockLocationListLabels } from "./ProductStockLocationList";
-import { ProductImageGallery, type ProductImageGalleryLabels } from "./ProductImageGallery";
+import { ProductStockLocationList, type ProductStockLocation, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import { ProductImageGallery, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { OpsCardProps, PackageCardData } from "../../types";
 import {
   formatOpsCurrency,
@@ -53,7 +52,18 @@ export interface PackageCardLabels {
 }
 
 export type PackageCardProps =
-  | (OpsCardProps<PackageCardData> & { mapping?: never; labels: PackageCardLabels; stockLocationLabels: ProductStockLocationListLabels; testId?: string })
+  | (OpsCardProps<PackageCardData> & {
+      mapping?: never;
+      labels: PackageCardLabels;
+      stockLocationLabels: ProductStockLocationListLabels;
+      testId?: string;
+      /** Whether to show the inner "Inventory" title header inside the stock location list. Defaults to false. */
+      showInventoryTitle?: boolean;
+      /** Color of the stock location count chips. Defaults to "#7c3aed" (purple). */
+      inventoryChipColor?: string;
+      /** Maximum height for the stock location list in pixels. Defaults to 180. */
+      stockLocationMaxHeight?: number;
+    })
   | {
       mapping: PackageMappingItem;
       labels: PackageCardLabels;
@@ -62,6 +72,12 @@ export type PackageCardProps =
       className?: string;
       style?: React.CSSProperties;
       testId?: string;
+      /** Whether to show the inner "Inventory" title header inside the stock location list. Defaults to false. */
+      showInventoryTitle?: boolean;
+      /** Color of the stock location count chips. Defaults to "#7c3aed" (purple). */
+      inventoryChipColor?: string;
+      /** Maximum height for the stock location list in pixels. Defaults to 180. */
+      stockLocationMaxHeight?: number;
     };
 
 const formatPackageType = (type?: string): string => {
@@ -173,30 +189,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
   const locality = [city, state, postalCode].filter(Boolean).join(", ");
   const addressLines = [streetAddress, streetAddress2, streetAddress3].filter(Boolean) as string[];
 
-  const contactName = (
-    cardData.contactName ??
-    cardData.recipient ??
-    (addressObj?.recipient as string | undefined) ??
-    (addressObj?.contactName as string | undefined)
-  )?.trim();
-
-  const contactPhone = (
-    cardData.contactPhone ??
-    cardData.phone ??
-    (addressObj?.phone as string | undefined)
-  )?.trim();
-
-  const contactCountryCode = (
-    cardData.contactCountryCode ??
-    (addressObj?.phoneCountryCode as string | undefined)
-  )?.trim();
-
-  const contactEmail = (
-    cardData.contactEmail ??
-    cardData.email ??
-    (addressObj?.email as string | undefined)
-  )?.trim();
-
   const rawLocations = cardData.locations;
   const stockLocations: readonly ProductStockLocation[] = (rawLocations && rawLocations.length > 0)
     ? rawLocations
@@ -225,9 +217,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
     addressLines.length > 0 ||
     locality ||
     country ||
-    contactName ||
-    contactPhone ||
-    contactEmail ||
     cardData.totalProducts != null ||
     cardData.totalPackages != null
   );
@@ -380,15 +369,17 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
               <ProductStockLocationList
                 labels={props.stockLocationLabels}
                 locations={packageStockLocations}
+                showTitle={props.showInventoryTitle ?? false}
+                chipColor={props.inventoryChipColor ?? "#7c3aed"}
                 showSummary={false}
                 showQuantity={true}
-                maxHeight={140}
+                maxHeight={props.stockLocationMaxHeight ?? 180}
                 testId={`${testId}-stock-locations`}
               />
             </div>
           )}
 
-          {/* Address Details & Contact Recipient */}
+          {/* Address details */}
           {(!rawLocations || rawLocations.length <= 1) && (addressLines.length > 0 || locality || country) && (
             <div className="ops-package-card__address-body">
               {addressLines.map((line, idx) => (
@@ -422,21 +413,6 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             </div>
           )}
 
-          {/* Contact Information matching InventoryLocationCard exactly */}
-          {(contactName || contactPhone || contactEmail) && (
-            <div className="ops-package-card__contact" data-test-id={`${testId}-contact`}>
-              <GridUserDetailsCell
-                user={{
-                  name: contactName,
-                  phone: contactPhone,
-                  email: contactEmail,
-                  countryCode: contactCountryCode,
-                }}
-                showAddress={false}
-                testId={`${testId}-contact`}
-              />
-            </div>
-          )}
         </div>
       )}
     </article>

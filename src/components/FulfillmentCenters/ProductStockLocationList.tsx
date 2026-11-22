@@ -41,6 +41,10 @@ export interface ProductStockLocationListProps {
   labels: ProductStockLocationListLabels;
   /** Optional heading displayed beside the inventory totals. */
   title?: string;
+  /** Whether to show the header title and icon. Defaults to true. */
+  showTitle?: boolean;
+  /** Override color for count chips. Defaults to #18815b for products and #7c3aed for packages. */
+  chipColor?: string;
   /** Maximum visible list height in pixels. The list scrolls when it exceeds this height. */
   maxHeight?: number;
   /** Show the total number of locations and their combined product quantity. */
@@ -91,6 +95,8 @@ export function ProductStockLocationList({
   locations,
   labels,
   title = labels.title,
+  showTitle = true,
+  chipColor,
   maxHeight = 116,
   showSummary = true,
   showQuantity = true,
@@ -127,13 +133,14 @@ export function ProductStockLocationList({
   const summaryText = [locationCount, productCount, packageCount].filter(Boolean).join(labels.summarySeparator);
   const ariaText = (template: string, values: Record<string, string | number>) =>
     template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+  const hasTitle = showTitle && Boolean(title);
 
   if (Platform.OS === "web") {
     return (
       <div className={styles.gridProductItemLocationList}>
-        {(title || showSummary) && (
+        {(hasTitle || showSummary) && (
           <div className={styles.gridProductItemLocationHeader}>
-            {title && (
+            {hasTitle && (
               <OpsText kind="subtitle" component="h4" className={styles.gridProductItemLocationTitle}>
                 <PlaceOutlinedIcon aria-hidden="true" />
                 <span>{title}</span>
@@ -173,8 +180,8 @@ export function ProductStockLocationList({
                     <GridChip
                       kind="dual"
                       segments={[
-                        { label: labels.productsLabel, value: location.quantity ?? labels.unknownCount, color: "#18815b", icon: <Inventory2OutlinedIcon /> },
-                        { label: labels.packagesLabel, value: location.packageQuantity!, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
+                        { label: labels.productsLabel, value: location.quantity ?? labels.unknownCount, color: chipColor ?? "#18815b", icon: <Inventory2OutlinedIcon /> },
+                        { label: labels.packagesLabel, value: location.packageQuantity!, color: chipColor ?? "#7c3aed", icon: <AllInboxOutlinedIcon /> },
                       ]}
                       className={styles.gridProductItemLocationDualCount}
                       testId={`${testId}-counts-${id}`}
@@ -186,7 +193,8 @@ export function ProductStockLocationList({
                       value={location.packageQuantity}
                       countLabel={labels.packageSingular}
                       zeroLabel={`0 ${labels.packagePlural}`}
-                      color="#7c3aed"
+                      color={chipColor ?? "#7c3aed"}
+                      leadingIcon={<AllInboxOutlinedIcon />}
                       size="small"
                       className={styles.gridProductItemLocationCount}
                       testId={`${testId}-quantity-${id}`}
@@ -198,7 +206,7 @@ export function ProductStockLocationList({
                       value={location.quantity ?? 0}
                       countLabel={labels.productSingular}
                       zeroLabel={location.quantity == null ? labels.unknownCount : `0 ${labels.productPlural}`}
-                      color="#18815b"
+                      color={chipColor ?? "#18815b"}
                       size="small"
                       className={styles.gridProductItemLocationCount}
                       testId={`${testId}-quantity-${id}`}
@@ -218,9 +226,9 @@ export function ProductStockLocationList({
 
   return (
     <View style={{ width: "100%" }}>
-      {(title || showSummary) && (
+      {(hasTitle || showSummary) && (
         <View style={nativeStyles.header}>
-          {title && <Text style={nativeStyles.headerTitle} numberOfLines={1}><Text style={nativeStyles.pin}>⌖</Text>{title}</Text>}
+          {hasTitle && <Text style={nativeStyles.headerTitle} numberOfLines={1}><Text style={nativeStyles.pin}>⌖</Text>{title}</Text>}
           {showSummary && <Text style={nativeStyles.summary} numberOfLines={1}>{summaryText}</Text>}
         </View>
       )}

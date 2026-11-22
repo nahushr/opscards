@@ -39,6 +39,7 @@ export interface SuperDataGridContextValue {
   embedded: boolean;
   hideViews: boolean;
   toolbarFeatures?: readonly SuperDataGridToolbarFeature[];
+  onToolbarActionClick?: (feature: SuperDataGridToolbarFeature) => void;
   additionalColumnVisibilityOptions?: readonly SuperDataGridColumnMenuOption[];
   checkboxSelection: boolean;
   includeDeleted: boolean;

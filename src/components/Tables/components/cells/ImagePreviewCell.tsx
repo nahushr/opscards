@@ -8,7 +8,7 @@ import type {
   SuperDataGridImageVariant,
   SuperDataGridRow,
 } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 import { getProductImages } from "../../utils/predefinedCellData";
 import ProductImageCarousel from "./ProductImageCarousel";
 import styles from "../../styles/predefined-cells.module.css";

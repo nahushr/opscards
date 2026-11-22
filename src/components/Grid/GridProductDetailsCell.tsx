@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "./GridChip";
 import styles from "../../styles/grid.module.scss";

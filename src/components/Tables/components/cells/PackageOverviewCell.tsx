@@ -3,7 +3,7 @@ import type {
   SuperDataGridRow,
 } from "../../types";
 import PackageDetailsCell from "./PackageDetailsCell";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 
 interface PackageOverviewCellProps {
   row: SuperDataGridRow;

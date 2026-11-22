@@ -1,6 +1,6 @@
 import { GridPackageDetailsCell, type GridPackageDetailsCellProps } from "../../internal";
 import type { SuperDataGridPackageDetailsOptions } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 
 interface PackageDetailsCellProps {
   row: Readonly<Record<string, unknown>>;

@@ -1617,13 +1617,13 @@
   font-size: 12px;
 }
 
-.ops-product-variant-grid-details {
+:global(.ops-product-variant-grid-details) {
   container: product-variant-grid / inline-size;
   min-width: 0;
   max-width: 100%;
 }
 
-.ops-product-variant-grid-details__rows {
+:global(.ops-product-variant-grid-details__rows) {
   display: flex;
   min-width: 0;
   max-width: 100%;
@@ -1631,35 +1631,20 @@
   gap: 12px;
 }
 
-.ops-product-variant-grid-details__row {
+:global(.ops-product-variant-grid-details__row) {
+  width: 100%;
   height: auto;
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
+  overflow-anchor: none;
   padding: 14px 16px;
   border: 1px solid #e2ebe4;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 3px rgba(28, 56, 38, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  scrollbar-width: thin;
-  scrollbar-color: #cbdad0 transparent;
-
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #cbdad0;
-    border-radius: 999px;
-  }
-
   &:hover {
     border-color: #cbdad0;
     box-shadow: 0 2px 8px rgba(28, 56, 38, 0.07);
@@ -1667,14 +1652,14 @@
 }
 
 @container product-variant-grid (max-width: 680px) {
-  .ops-product-variant-grid-details__row {
+  :global(.ops-product-variant-grid-details__row) {
     height: auto;
     padding: 10px 12px;
   }
 }
 
 @container product-variant-grid (max-width: 300px) {
-  .ops-product-variant-grid-details__row {
+  :global(.ops-product-variant-grid-details__row) {
     height: auto;
     padding: 8px 10px;
   }
@@ -2743,10 +2728,14 @@
     gap: 10px;
     margin-top: 14px;
     padding: 14px 16px;
-    background: linear-gradient(145deg, #ffffff 0%, #f8fbf9 100%);
+    background: #ffffff !important;
     border: 1px solid #dce8df;
     border-radius: 14px;
     box-shadow: 0 2px 8px rgb(28 56 38 / 4%);
+
+    :global([class*="gridProductItemLocationRow"]) {
+      background: #ffffff;
+    }
   }
 
   &__location-header {

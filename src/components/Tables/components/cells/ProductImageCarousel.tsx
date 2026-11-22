@@ -3,7 +3,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { OpsPressable } from "../../../Primitives/inputs";
 import type { SuperDataGridProductImage } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 import styles from "../../styles/predefined-cells.module.css";
 
 export interface ProductImageCarouselProps {

@@ -52,7 +52,7 @@ import {
   sampleAllocationPackageLabels,
   sampleCustomShipmentAllocationLabels,
 } from "./data";
-import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels, sampleProductImageGalleryLabels } from "../Product/data";
+import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels, sampleProductImageGalleryLabels } from "../Products/data";
 
 const sampleAvailableCourierLabels: AvailableCouriersCardLabels = {
   title: "Available couriers",
@@ -220,14 +220,14 @@ const sampleCustomPackageOptions: CustomAllocationPackageOption[] = [
       packageName: "Insulated shipping carton",
       packageType: "Fragile",
       pricePerUnit: 9.25,
-      length: 60,
-      breadth: 40,
-      height: 35,
-      maxWeight: 25,
+      length: 72,
+      breadth: 48,
+      height: 40,
+      maxWeight: 35,
       images: [
         { url: "/products/packing-kit.svg", label: "Insulated shipping carton - Exterior & seal" },
         { url: "/products/quilted-jacket.jpg", label: "Insulated shipping carton - Foam insulation layer" },
-        { url: "/products/field-jacket.svg", label: "Insulated shipping carton - 60×40×35 cm specs" },
+        { url: "/products/field-jacket.svg", label: "Insulated shipping carton - 72×48×40 cm specs" },
         { url: "/products/outerwear-rack.jpg", label: "Insulated shipping carton - Pallet storage layout" },
         { url: "/products/packing-kit.svg", label: "Insulated shipping carton - Fragile & orientation labels" },
       ],
@@ -315,13 +315,15 @@ const allocationPreviewRegionSeeds = sample500PickupLocations.slice(0, 20).map(l
   prefix: location.addressNickName?.replace(/ #\d+$/, "") ?? "Regional Logistics Hub",
 }));
 
-const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length: 300 }, (_, index) => {
+const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length: 20 }, (_, index) => {
   const base = sampleCustomAllocationProducts[index % sampleCustomAllocationProducts.length];
   const sku = `${base.variant?.sku ?? base.product.sku ?? "SKU"}-${index + 1}`;
   const [size, color] = base.variant?.sizeLabel?.split(" / ") ?? [];
   const id = 10000 + index;
   const quantity = 2 + index % 7;
-  const primary = 701 + index % 6;
+  const primary = 701 + index % 7;
+  const secondary = 701 + (index + 1) % 7;
+  const tertiary = 701 + (index + 2) % 7;
   return {
     ...base,
     lineId: `line-${index + 1}`,
@@ -331,17 +333,29 @@ const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({ length
     allocatedQuantity: quantity, productVariantId: id,
     product: { ...base.product, productId: id, sku },
     variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
-    pickupLocationQuantities: index >= 292
-      ? {} : index >= 288 ? { 707: quantity } : { [primary]: quantity + 5, [701 + (index + 1) % 6]: quantity + 2 },
+    pickupLocationQuantities: {
+      [primary]: quantity + 25,
+      [secondary]: quantity + 20,
+      [tertiary]: quantity + 15,
+    },
   };
 });
 
-const allocationPreviewPackages = allocationPreviewLocations.slice(0, 6).flatMap(location =>
-  sampleCustomPackageOptions.map(option => ({
-    ...option, pickupLocationId: location.pickupLocationId, availableQuantity: 70,
-    maxUnitsPerBox: option.packageInfo.packageId === 36 ? 5 : 18,
+const allocationPreviewPackages: CustomAllocationPackageOption[] = [
+  ...sampleCustomPackageOptions.map(option => ({
+    ...option,
+    availableQuantity: 500,
+    maxUnitsPerBox: option.packageInfo.packageId === 36 ? 8 : 24,
   })),
-);
+  ...allocationPreviewLocations.slice(0, 20).flatMap(location =>
+    sampleCustomPackageOptions.map(option => ({
+      ...option,
+      pickupLocationId: location.pickupLocationId,
+      availableQuantity: 200,
+      maxUnitsPerBox: option.packageInfo.packageId === 36 ? 8 : 24,
+    })),
+  ),
+];
 
 const allocationPreviewProps: Omit<CustomShipmentAllocationCardProps, "onGetCarriers" | "onSelectCourier"> = {
   shipmentId: "SO-701",
@@ -356,6 +370,7 @@ const allocationPreviewProps: Omit<CustomShipmentAllocationCardProps, "onGetCarr
   fulfillmentShipmentLabels: sampleFulfillmentShipmentLabels,
   deliveryAddress: { city: "Chicago", state: "IL", postalCode: "60605", country: "US", latitude: 41.87, longitude: -87.62 },
   currency: "USD",
+  initialSelectedProductId: 101,
 };
 
 const getAllocationPreviewCarriers = async (
@@ -648,27 +663,32 @@ const pickupLocations: CustomAllocationPickupLocation[] = Array.from({ length: 1
   };
 });
 const productSeeds: CustomAllocationProduct[] = ${productSeeds};
-const products: CustomAllocationProduct[] = Array.from({ length: 300 }, (_, index) => {
+const products: CustomAllocationProduct[] = Array.from({ length: 20 }, (_, index) => {
   const base = productSeeds[index % productSeeds.length]!;
   const sku = (base.variant?.sku ?? base.product.sku ?? "SKU") + "-" + (index + 1);
   const [size, color] = base.variant?.sizeLabel?.split(" / ") ?? [];
   const id = 10000 + index;
   const quantity = 2 + index % 7;
-  const primary = 701 + index % 6;
+  const primary = 701 + index % 7;
+  const secondary = 701 + (index + 1) % 7;
+  const tertiary = 701 + (index + 2) % 7;
   return {
     ...base, lineId: "line-" + (index + 1),
     lengthCm: base.lengthCm ?? (16 + index % 8), breadthCm: base.breadthCm ?? (12 + index % 4),
     heightCm: base.heightCm ?? (4 + index % 3), allocatedQuantity: quantity, productVariantId: id,
     product: { ...base.product, productId: id, sku },
     variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
-    pickupLocationQuantities: index >= 292 ? {} : index >= 288 ? { 707: quantity } : { [primary]: quantity + 5, [701 + (index + 1) % 6]: quantity + 2 },
+    pickupLocationQuantities: { [primary]: quantity + 25, [secondary]: quantity + 20, [tertiary]: quantity + 15 },
   };
 });
 const packageSeeds: CustomAllocationPackageOption[] = ${packageSeeds};
-const packageOptions: CustomAllocationPackageOption[] = pickupLocations.slice(0, 6).flatMap(location =>
-  packageSeeds.map(option => ({ ...option, pickupLocationId: location.pickupLocationId, availableQuantity: 70,
-    maxUnitsPerBox: option.packageInfo.packageId === 36 ? 5 : 18 })),
-);
+const packageOptions: CustomAllocationPackageOption[] = [
+  ...packageSeeds.map(option => ({ ...option, availableQuantity: 500, maxUnitsPerBox: option.packageInfo.packageId === 36 ? 8 : 24 })),
+  ...pickupLocations.slice(0, 20).flatMap(location =>
+    packageSeeds.map(option => ({ ...option, pickupLocationId: location.pickupLocationId, availableQuantity: 200,
+      maxUnitsPerBox: option.packageInfo.packageId === 36 ? 8 : 24 })),
+  ),
+];
 const props = {
   shipmentId: "SO-701", pickupLocations, products, packageOptions,
   labels: ${labels},

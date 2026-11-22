@@ -92,6 +92,40 @@
   cursor: pointer;
 }
 
+.policyChipContent {
+  display: inline-flex;
+  min-width: max-content;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.policyIcon {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border-radius: 7px;
+}
+
+.policyIcon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.policyOpenIcon {
+  margin-left: 2px;
+  color: #75847b;
+  font-size: 12px;
+  line-height: 1;
+}
+
 .htmlContent {
   padding: 8px 0;
   line-height: 1.5;

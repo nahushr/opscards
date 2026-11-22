@@ -72,6 +72,7 @@ function StorefrontTemplateDemo(): JSX.Element {
 }
 
 export const customerComponents: ComponentDoc[] = [
+  ...customerGridDocs,
   {
     id: "storefront-template-card",
     name: "StorefrontTemplateCard",
@@ -251,3 +252,4 @@ export const customerCategory: FeatureGroup = {
   description: "Storefront templates, account profiles, support tickets, and prospect filters.",
   components: customerComponents,
 };
+import { customerGridDocs } from "../Tables";

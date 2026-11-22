@@ -1,4 +1,5 @@
 import React from "react";
+import sharedGridTheme from "./styles/shared-grid-theme.module.scss";
 import SuperDataGrid, {
   type SuperDataGridActionRequest,
   type SuperDataGridAllDataRequest,
@@ -39,8 +40,9 @@ import type {
   SuperDataGridLabels,
   SuperDataGridLegacyFilterCondition,
   SuperDataGridLegacyFilterGroup,
+  SuperDataGridToolbarFeature,
 } from "./types";
-import type { ProductImageGalleryLabels } from "../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { SimpleToolbarProps } from "./SimpleToolbar";
 import SuperDataGridHostActions from "./components/SuperDataGridHostActions";
 
@@ -115,6 +117,7 @@ export interface StyledDataGridProps extends Omit<
   gridKey?: string;
   gridPreferenceDefaultPageSize?: number;
   minHeight?: number | string;
+  autoSizeColumns?: boolean;
   height?: number | string;
   workspacePadding?: "default" | "none";
   /** Let the package grid size itself to its contents inside a host card. */
@@ -141,7 +144,11 @@ export interface StyledDataGridProps extends Omit<
   canEditViews?: boolean;
   canDeleteViews?: boolean;
   hideViews?: boolean;
+  /** Show the all-rows entry in the saved views panel. */
+  showAllView?: boolean;
   defaultViewsOpen?: boolean;
+  toolbarFeatures?: readonly SuperDataGridToolbarFeature[];
+  onToolbarActionClick?: (feature: SuperDataGridToolbarFeature) => void;
   selectedViewId?: string | null;
   separateViewFilters?: boolean;
   onSelectedViewChange?: (viewId: string | null) => void;
@@ -154,6 +161,10 @@ export interface StyledDataGridProps extends Omit<
   onFilterPanelOpenChange?: (open: boolean) => void;
   selectionLabel?: string;
   hideCheckboxForUnselectableRows?: boolean;
+  /** Controlled inclusion of soft-deleted rows in server requests. */
+  includeDeleted?: boolean;
+  onIncludeDeletedChange?: (includeDeleted: boolean) => void;
+  hideIncludeDeleted?: boolean;
   getAllRows?: (request: SuperDataGridAllRowsRequest) => Promise<readonly GridValidRowModel[]>;
   getAllData?: (request: SuperDataGridAllDataRequest) => Promise<readonly GridValidRowModel[]>;
   getRowClassName?: (
@@ -301,6 +312,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       gridKey,
       gridPreferenceDefaultPageSize,
       minHeight,
+      autoSizeColumns,
       height,
       workspacePadding,
       embedded,
@@ -323,6 +335,9 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       canDeleteViews = true,
       hideViews,
       defaultViewsOpen,
+      toolbarFeatures,
+      onToolbarActionClick,
+      showAllView,
       selectedViewId,
       separateViewFilters,
       onSelectedViewChange,
@@ -334,6 +349,9 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       onAddViewOpenChange,
       onFilterPanelOpenChange,
       selectionLabel,
+      includeDeleted: suppliedIncludeDeleted,
+      onIncludeDeletedChange: suppliedIncludeDeletedChange,
+      hideIncludeDeleted: suppliedHideIncludeDeleted,
       getAllRows,
       getAllData,
       onExport,
@@ -352,6 +370,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       getRowId,
       columnVisibilityModel,
       density: suppliedDensity,
+      onDensityChange: suppliedDensityChange,
       sortModel: suppliedSortModel,
       getRowHeight,
       getEstimatedRowHeight,
@@ -374,27 +393,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
     void _legacyGridProps;
 
     const containerRef = React.useRef<HTMLDivElement>(null);
-    const defaultViewsOpenApplied = React.useRef(false);
     React.useImperativeHandle(ref, () => containerRef.current as HTMLDivElement, []);
-
-    React.useEffect(() => {
-      if (
-        defaultViewsOpen !== false ||
-        defaultViewsOpenApplied.current ||
-        hideViews ||
-        views == null
-      ) {
-        return;
-      }
-
-      const closeButton = Array.from(
-        containerRef.current?.querySelectorAll<HTMLButtonElement>("button[aria-label]") ?? [],
-      ).find((button) => button.getAttribute("aria-label") === labels.savedViews.closePanel);
-      if (closeButton) {
-        defaultViewsOpenApplied.current = true;
-        closeButton.click();
-      }
-    }, [defaultViewsOpen, hideViews, labels.savedViews.closePanel, views]);
 
     const resolvedPageSizeOptions = React.useMemo(
       () =>
@@ -448,6 +447,8 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       page: 0,
       pageSize: defaultPageSize,
     });
+    const [internalDensity, setInternalDensity] = React.useState<GridDensityType>(GridDensity.STANDARD);
+    const [internalVisibility, setInternalVisibility] = React.useState<GridColumnVisibilityModel>({});
 
     const preferenceEnabled =
       hasInternalPreferenceStore && preference.isHydrated;
@@ -456,13 +457,13 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       (preferenceEnabled ? preference.activeFilterModel : undefined);
     const effectiveDensity = (
       toolbar?.density ??
-      (preferenceEnabled ? preference.density : suppliedDensity ?? GridDensity.STANDARD)
+      (preferenceEnabled ? preference.density : suppliedDensity ?? internalDensity)
     ) as MuiGridDensity;
     const effectiveColumnVisibilityModel =
       toolbar?.columnVisibilityModel ??
       (preferenceEnabled
         ? preference.columnVisibilityModel
-        : columnVisibilityModel ?? {});
+        : columnVisibilityModel ?? internalVisibility);
     const effectiveSortModel =
       suppliedSortModel ?? (preferenceEnabled ? preference.sortModel : undefined);
     const legacyPaginationModel = paginationModelState
@@ -486,7 +487,9 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
     const handleDensityChange = (nextDensity: MuiGridDensity): void => {
       const appDensity = nextDensity as GridDensityType;
       toolbar?.onDensityChange?.(appDensity);
+      suppliedDensityChange?.(nextDensity);
       if (hasInternalPreferenceStore) preference.setDensity(appDensity);
+      else if (toolbar?.density == null && suppliedDensity == null) setInternalDensity(appDensity);
     };
 
     const handleFilterModelChange = (model: SuperDataGridFilterModel): void => {
@@ -540,11 +543,14 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
         originalVisibilityChange?.(model, {} as GridCallbackDetails);
       }
       if (hasInternalPreferenceStore) preference.setColumnVisibilityModel(model);
+      else if (toolbar?.columnVisibilityModel == null && columnVisibilityModel == null) setInternalVisibility(model);
     };
 
     const handleIncludeDeletedChange = (checked: boolean): void => {
       if (toolbar?.onIncludeDeletedChange) {
         toolbar.onIncludeDeletedChange(checked);
+      } else if (suppliedIncludeDeletedChange) {
+        suppliedIncludeDeletedChange(checked);
       } else if (hasInternalPreferenceStore) {
         preference.setIncludeDeleted(checked);
         preference.persist({ includeDeleted: checked });
@@ -683,7 +689,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
     return (
       <Box
         ref={containerRef}
-        className={className}
+        className={[sharedGridTheme.sharedGrid, className].filter(Boolean).join(" ")}
         data-test-id={dataTestId}
       >
         <SuperDataGrid
@@ -705,6 +711,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           data={rows}
           onRowsApiReady={onRowsApiReady}
           minHeight={resolvedMinHeight}
+          autoSizeColumns={autoSizeColumns}
           height={height}
           workspacePadding={workspacePadding}
           embedded={embedded}
@@ -737,6 +744,8 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           pageSizeOptions={resolvedPageSizeOptions}
           dataGridSlots={packageSlots}
           hideToolbar={!showToolbar}
+          toolbarFeatures={toolbarFeatures}
+          onToolbarActionClick={onToolbarActionClick}
           rowHeight={rowHeight}
           uniformRowHeight={uniformRowHeight}
           getRowHeight={getRowHeight}
@@ -753,6 +762,8 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           hideFooterSelectedRowCount={hideFooterSelectedRowCount}
           views={views}
           hideViews={hideViews ?? views == null}
+          showAllView={showAllView}
+          defaultViewsOpen={defaultViewsOpen}
           canAddViews={canAddViews}
           canEditViews={canEditViews}
           canDeleteViews={canDeleteViews}
@@ -786,13 +797,13 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           selectionLabel={selectionLabel}
           getAllRows={getAllRows}
           getAllData={getAllData}
-          includeDeleted={toolbar?.includeDeleted ?? preference.includeDeleted}
+          includeDeleted={toolbar?.includeDeleted ?? suppliedIncludeDeleted ?? preference.includeDeleted}
           onIncludeDeletedChange={
-            toolbar?.onIncludeDeletedChange || hasInternalPreferenceStore
+            toolbar?.onIncludeDeletedChange || suppliedIncludeDeletedChange || hasInternalPreferenceStore
               ? handleIncludeDeletedChange
               : undefined
           }
-          hideIncludeDeleted={toolbar?.hideIncludeDeleted ?? !toolbar?.onIncludeDeletedChange}
+          hideIncludeDeleted={toolbar?.hideIncludeDeleted ?? suppliedHideIncludeDeleted ?? !(toolbar?.onIncludeDeletedChange || suppliedIncludeDeletedChange)}
           onExport={onExport}
           onAction={onAction}
           onBulkDelete={onBulkDelete}

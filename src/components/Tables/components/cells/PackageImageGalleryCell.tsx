@@ -1,6 +1,6 @@
 import { GridPackageDetailsCell } from "../../internal";
 import type { SuperDataGridRow } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 
 interface PackageImageGalleryCellProps {
   row: SuperDataGridRow;

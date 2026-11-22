@@ -6,7 +6,7 @@ import type {
 } from "../../types";
 import { asRecord } from "../../utils/predefinedCellData";
 import styles from "../../styles/predefined-cells.module.css";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
 
 interface ImageDetailsCellProps {
   value: unknown;

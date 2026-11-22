@@ -561,6 +561,77 @@
   }
 }
 
+.auditTrailCard {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #dce9df;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(28, 56, 38, 0.05);
+}
+
+.auditTrailHeader {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e4ece6;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #263b30;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  svg {
+    color: #087d70;
+    font-size: 20px;
+  }
+}
+
+.auditTrailEntries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.auditTrailEntry {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e2ebe4;
+  border-radius: 12px;
+  background: #f8fbf8;
+
+  h4 {
+    display: block;
+    margin: 0 0 12px;
+    color: #687d70;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+
+  .gridAuditCell {
+    gap: 8px;
+  }
+
+  .gridAuditTimestamp {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 600px) {
+  .auditTrailCard { padding: 16px; }
+  .auditTrailEntries { grid-template-columns: 1fr; }
+}
+
 .gridPackageDetailsCell {
   display: flex;
   width: 100%;
@@ -925,7 +996,8 @@
 }
 
 :global(.ops-product-variant-grid-details__row) .gridProductItemCell {
-  height: 100%;
+  height: auto;
+  min-height: 0;
   box-sizing: border-box;
 }
 
@@ -973,33 +1045,31 @@
 
 .gridProductItemImageBadgeWrap {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   flex: 0 0 auto;
   align-self: flex-start;
 }
 
 .gridProductItemImageBadge {
-  position: absolute;
-  z-index: 2;
-  top: -5px;
-  right: -7px;
   display: inline-flex;
   width: max-content;
-  max-width: none;
-  white-space: nowrap;
+  max-width: 100%;
   pointer-events: none;
 }
 
 .gridProductItemImageBadgeChip {
-  max-width: none !important;
+  max-width: 100% !important;
   min-height: 21px !important;
   padding: 2px 7px !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   box-shadow: 0 2px 6px rgb(15 23 42 / 16%);
   font-size: 10px !important;
   line-height: 1.1 !important;
-  text-overflow: clip;
-  white-space: nowrap;
+  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .gridProductItemIdentityText {

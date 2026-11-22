@@ -7,7 +7,7 @@ import "../../../src/styles/index.scss";
 import { engineScenarios } from "./engineScenarios";
 import { fixtureNames, makeFixture, type FixtureName } from "./fixtures";
 import { sampleAllocationPackageLabels, sampleCustomShipmentAllocationLabels } from "../components/Order/data";
-import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels } from "../components/Product/data";
+import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels } from "../components/Products/data";
 
 type QuoteEvent = {
   type: "request" | "response" | "selection";

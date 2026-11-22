@@ -98,6 +98,12 @@ export interface ProductImageGalleryProps {
   fallbackLabel?: string;
   /** Whether to show image names/labels in the modal. Defaults to true. */
   showImageLabels?: boolean;
+  /** Show the separate gallery button in details mode. */
+  showOpenGalleryButton?: boolean;
+  /** Allow the featured details image to open its gallery modal. Defaults to true. */
+  allowGalleryModal?: boolean;
+  /** Show the featured-image caption hint for opening the gallery. Defaults to true. */
+  showViewFullGalleryLabel?: boolean;
   /** Render a read-only thumbnail for use inside another interactive control. */
   interactive?: boolean;
   className?: string;
@@ -193,6 +199,9 @@ export const ProductImageGallery = ({
   size,
   fallbackLabel,
   showImageLabels = true,
+  showOpenGalleryButton = true,
+  allowGalleryModal = true,
+  showViewFullGalleryLabel = true,
   interactive = true,
   className = "",
   testId,
@@ -442,18 +451,18 @@ export const ProductImageGallery = ({
             <AppBox className="product-details-gallery__title">{labels.galleryTitle}</AppBox>
             <AppChip label={labels.imageCollectionCountTemplate.replace("{count}", String(galleryImages.length))} size="small" />
           </AppBox>
-          <AppButton
+          {showOpenGalleryButton && allowGalleryModal && <AppButton
             variant="outlined"
             size="small"
             data-test-id={`product-view-open-gallery-${galleryId}`}
             onClick={() => openGallery()}
           >
             {labels.openGalleryLabel}
-          </AppButton>
+          </AppButton>}
         </AppBox>
 
         <AppBox className="product-details-gallery__content">
-          <OpsPressable
+          {allowGalleryModal ? <OpsPressable
             type="button"
             className="product-details-gallery__featured"
             data-test-id={`product-view-featured-image-${galleryId}`}
@@ -470,9 +479,26 @@ export const ProductImageGallery = ({
             </AppAvatar>
             <AppBox className="product-details-gallery__caption">
               <OpsText kind="inherit" component="span">{selectedImage.label}</OpsText>
-              <OpsText kind="inherit" component="span">{labels.viewFullGalleryLabel}</OpsText>
+              {showViewFullGalleryLabel && <OpsText kind="inherit" component="span">{labels.viewFullGalleryLabel}</OpsText>}
             </AppBox>
-          </OpsPressable>
+          </OpsPressable> : <AppBox
+            className="product-details-gallery__featured"
+            data-test-id={`product-view-featured-image-${galleryId}`}
+            role="img"
+            aria-label={labels.imageAltTemplate.replace("{productLabel}", productLabel).replace("{imageLabel}", selectedImage.label)}
+          >
+            <AppAvatar
+              variant="square"
+              src={selectedImage.url}
+              alt={labels.imageAltTemplate.replace("{productLabel}", productLabel).replace("{imageLabel}", selectedImage.label)}
+              className="product-details-gallery__featured-image"
+            >
+              {selectedImage.label.slice(0, 1)}
+            </AppAvatar>
+            <AppBox className="product-details-gallery__caption">
+              <OpsText kind="inherit" component="span">{selectedImage.label}</OpsText>
+            </AppBox>
+          </AppBox>}
 
           <AppBox className="product-details-gallery__thumbnails" role="group" aria-label={labels.thumbnailsAriaLabel}>
             {galleryImages.map((image, index) => (
@@ -499,7 +525,7 @@ export const ProductImageGallery = ({
           </AppBox>
         </AppBox>
       </AppBox>
-      {modal}
+        {allowGalleryModal && modal}
     </>
   );
 };

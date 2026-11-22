@@ -1,0 +1,57 @@
+.productGrid {
+  container-type: inline-size;
+  gap: 24px;
+}
+.productGrid:global([class*="gridWorkspaceViewsClosed"]) { gap: 0; }
+.productGrid :global(.MuiDataGrid-virtualScroller) { container-type: inline-size; }
+
+.productGrid .expander {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d8e8de;
+  border-radius: 7px;
+  background: #f4faf6;
+  color: #087d70 !important;
+  cursor: pointer;
+
+  &:hover { background: #e6f5ec; }
+  &:focus-visible { outline: 2px solid #087d70; outline-offset: 2px; }
+  &:disabled { opacity: .4; cursor: default; }
+}
+
+.terms { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
+.policies { display: flex; flex-wrap: nowrap; gap: 6px; }
+.policies > * { flex: 0 0 auto; }
+.detailContent {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  background: #f1f3f2;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+.detailContentWithSelection,
+.detailContentWithoutSelection {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+}
+.productGrid .detailRow { background: #f1f3f2; }
+.detailRow :global(.MuiDataGrid-cell) {
+  align-items: stretch !important;
+  min-height: 0;
+  overflow: visible !important;
+  overflow-anchor: none;
+}
+.productGrid :global([class*="viewsBackdrop"]) { display: none !important; }
+.productGrid :global([class*="viewsSidebarRegion"]) { position: relative !important; inset: auto !important; height: auto !important; flex: 0 0 264px; width: 264px; filter: none; }
+.productGrid :global([class*="viewsSidebarRegionClosed"]) { flex-basis: 0; width: 0; }
+.productGrid :global([class*="viewsSidebarViewport"]) { width: 264px; }
+.productGrid :global([class*="gridFrame"]) { flex: 1 1 0; min-width: 0; }

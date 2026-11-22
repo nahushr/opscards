@@ -37,6 +37,8 @@ export interface GridAuditActor {
   loginName?: string | null;
   avatarUrl?: string | null;
   profilePicture?: string | null;
+  profilePictureUrl?: string | null;
+  photoUrl?: string | null;
   imageUrl?: string | null;
 }
 
@@ -55,7 +57,7 @@ function normalizeActor(actor?: GridAuditCellProps["actor"]): Record<string, unk
     email: actor.email,
     emailAddress: actor.emailAddress,
     loginName: actor.loginName,
-    avatarUrl: actorRecord.avatarUrl ?? actorRecord.profilePicture ?? actorRecord.imageUrl,
+    avatarUrl: actorRecord.avatarUrl ?? actorRecord.profilePicture ?? actorRecord.profilePictureUrl ?? actorRecord.photoUrl ?? actorRecord.imageUrl,
     profilePicture: actorRecord.profilePicture,
   };
 }

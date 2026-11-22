@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
 import { StyledDataGrid, type StyledDataGridProps } from "../StyledDataGrid";
-import type { SuperDataGridColumnType } from "../types";
+import type { SuperDataGridColumnOptions, SuperDataGridColumnType } from "../types";
 
 export interface EntityGridProps extends Omit<StyledDataGridProps, "rows" | "columns"> {
   /** Data is supplied by the host; every grid supports controlled server data. */
@@ -42,6 +42,7 @@ export function createEntityGrid(
   gridName: string,
   defaultColumns: GridColDef[],
   defaultColumnTypes: Partial<Record<string, SuperDataGridColumnType>> = {},
+  defaultColumnOptions: SuperDataGridColumnOptions = {},
 ) {
   const EntityGrid = forwardRef<HTMLDivElement, EntityGridProps>(function EntityGrid(
     {
@@ -52,6 +53,7 @@ export function createEntityGrid(
       minHeight = 470,
       height,
       columnTypes,
+      columnOptions,
       filterFieldsMode = "merge",
       showToolbar = true,
       showActionsColumn = true,
@@ -65,15 +67,16 @@ export function createEntityGrid(
         {...props}
         ref={ref}
         rows={rows}
-      columns={(columns ?? defaultColumns).map((column) => ({
-        ...column,
-        headerName: column.headerName ?? props.labels.columns[`${gridName}.${String(column.field)}`],
-      }))}
+        columns={(columns ?? defaultColumns).map((column) => ({
+          ...column,
+          headerName: column.headerName ?? props.labels.columns[`${gridName}.${String(column.field)}`],
+        }))}
         checkboxSelection={checkboxSelection}
         gridKey={gridKey ?? `opscards-tables-${gridName}`}
         minHeight={minHeight}
         height={height}
         columnTypes={{ ...filterFieldTypes, ...defaultColumnTypes, ...columnTypes }}
+        columnOptions={{ ...defaultColumnOptions, ...columnOptions }}
         filterFieldsMode={filterFieldsMode}
         showToolbar={showToolbar}
         showActionsColumn={showActionsColumn}
@@ -94,14 +97,32 @@ const commonActionColumn: GridColDef = {
   filterable: false,
 };
 
+export const SupportGrid = createEntityGrid("support", [
+  { field: "number", minWidth: 120 }, { field: "title", flex: 1, minWidth: 240 },
+  { field: "state", minWidth: 130 }, { field: "createdAt", type: "dateTime", minWidth: 170 },
+  { field: "updatedAt", type: "dateTime", minWidth: 170 }, { field: "comments", type: "number", minWidth: 120 }, commonActionColumn,
+]);
+
+export const PermissionsGrid = createEntityGrid("permissions", [
+  { field: "permissionId", minWidth: 100 }, { field: "permissionName", flex: 1, minWidth: 210 },
+  { field: "permissionCode", minWidth: 180 }, { field: "category", minWidth: 170 },
+]);
+
+export const UserLogsGrid = createEntityGrid("user-logs", [
+  { field: "logId", minWidth: 100 }, { field: "logDetails", flex: 1, minWidth: 240 },
+  { field: "ipAddress", minWidth: 150 }, { field: "userAgent", minWidth: 200 },
+  { field: "sessionId", minWidth: 160 }, { field: "createdAt", type: "dateTime", minWidth: 170 },
+]);
+
 export const UsersGrid = createEntityGrid("users", [
+  { field: "userId", minWidth: 100 },
   { field: "userDetails", flex: 1.3, minWidth: 240 },
-  { field: "email", type: "string", flex: 1, minWidth: 220 },
   { field: "role", type: "string", minWidth: 140 },
-  { field: "status", type: "string", minWidth: 126 },
-  { field: "lastLogin", type: "dateTime", minWidth: 180 },
+  { field: "userGroups", minWidth: 180 },
+  { field: "accountStatus", type: "string", minWidth: 150 },
+  { field: "createdAt", type: "dateTime", minWidth: 180 },
   commonActionColumn,
-], { userDetails: "user", status: "badge", lastLogin: "dateTime", actions: "actions" });
+], { userDetails: "user", userGroups: "badgeList", accountStatus: "badge", createdAt: "dateTime", actions: "actions" });
 
 export const LeadsGrid = createEntityGrid("leads", [
   { field: "companyDetails", flex: 1.2, minWidth: 210 },
@@ -112,15 +133,6 @@ export const LeadsGrid = createEntityGrid("leads", [
   { field: "createdAt", type: "dateTime", minWidth: 170 },
   commonActionColumn,
 ], { companyDetails: "companyDetails", contact: "user", source: "badge", stage: "badge", assignedTo: "user", createdAt: "dateTime", actions: "actions" });
-
-export const ProductGrid = createEntityGrid("products", [
-  { field: "productDetails", flex: 1.35, minWidth: 255 },
-  { field: "sku", minWidth: 160 },
-  { field: "category", minWidth: 150 },
-  { field: "price", type: "number", minWidth: 125 },
-  { field: "status", minWidth: 130 },
-  commonActionColumn,
-], { productDetails: "productDetails", price: "currency", status: "badge", actions: "actions" });
 
 export const PromoGrid = createEntityGrid("promos", [
   { field: "name", flex: 1.1, minWidth: 220 },
@@ -133,32 +145,21 @@ export const PromoGrid = createEntityGrid("promos", [
 ], { discountValue: "currency", status: "badge", startDate: "date", expiryDate: "date", actions: "actions" });
 
 export const UserGroupGrid = createEntityGrid("user-groups", [
-  { field: "name", flex: 1, minWidth: 190 },
-  { field: "description", flex: 1.2, minWidth: 220 },
-  { field: "memberCount", type: "number", minWidth: 115 },
-  { field: "permissions", minWidth: 220 },
-  { field: "updatedAt", type: "dateTime", minWidth: 170 },
+  { field: "id", minWidth: 110 },
+  { field: "groupDetails", flex: 1.2, minWidth: 240 },
+  { field: "members", type: "number", minWidth: 130 },
+  { field: "createdAt", type: "dateTime", minWidth: 170 },
   commonActionColumn,
-], { memberCount: "countChip", permissions: "badgeList", updatedAt: "dateTime", actions: "actions" });
-
-export const PickupLocationGrid = createEntityGrid("pickup-locations", [
-  { field: "name", flex: 1, minWidth: 200 },
-  { field: "address", flex: 1.2, minWidth: 250 },
-  { field: "contact", minWidth: 215 },
-  { field: "inventory", minWidth: 180 },
-  { field: "status", minWidth: 120 },
-  commonActionColumn,
-], { address: "address", contact: "user", inventory: "inventoryCounts", status: "badge", actions: "actions" });
+], { groupDetails: "titleDescription", members: "countChip", createdAt: "dateTime", actions: "actions" });
 
 export const ProspectFinderGrid = createEntityGrid("prospect-finder", [
-  { field: "companyDetails", flex: 1.2, minWidth: 240 },
-  { field: "industry", minWidth: 150 },
-  { field: "region", minWidth: 140 },
-  { field: "email", flex: 1, minWidth: 210 },
-  { field: "score", type: "number", minWidth: 120 },
-  { field: "status", minWidth: 135 },
+  { field: "title", flex: 1.2, minWidth: 240 },
+  { field: "address", flex: 1.2, minWidth: 250 },
+  { field: "contacted", minWidth: 130 },
+  { field: "socialProfiles", minWidth: 200 },
+  { field: "createdAt", type: "dateTime", minWidth: 170 },
   commonActionColumn,
-], { companyDetails: "companyDetails", email: "email", score: "countChip", status: "badge", actions: "actions" });
+], { title: "titleDescription", address: "address", contacted: "badge", createdAt: "dateTime", actions: "actions" });
 
 export const MessagesGrid = createEntityGrid("messages", [
   { field: "subject", flex: 1.25, minWidth: 250 },

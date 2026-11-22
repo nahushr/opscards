@@ -1,5 +1,7 @@
 import type { FeatureGroup } from "../types";
-import { productCategory } from "../components/Product";
+import { productCategory } from "../components/Products";
+import { packagingCategory } from "../components/Packaging";
+import { fulfillmentCentersCategory } from "../components/FulfillmentCenters";
 import { orderCategory } from "../components/Order";
 import { customerCategory } from "../components/Customer";
 import { userCategory } from "../components/User";
@@ -12,11 +14,14 @@ import { tablesCategory } from "../components/Tables";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
+import { navigationCategory } from "../components/Navigation";
 import { primitivesCategory } from "../components/Primitives";
 import { toastCategory } from "../components/Toast";
 
 export const FEATURE_GROUPS: FeatureGroup[] = [
   productCategory,
+  packagingCategory,
+  fulfillmentCentersCategory,
   orderCategory,
   customerCategory,
   userCategory,
@@ -29,6 +34,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
+  navigationCategory,
   primitivesCategory,
   toastCategory,
 ];
@@ -42,6 +48,8 @@ export const TOTAL_CARDS_COUNT = TOTAL_COMPONENTS_COUNT;
 
 export {
   productCategory,
+  packagingCategory,
+  fulfillmentCentersCategory,
   orderCategory,
   customerCategory,
   userCategory,
@@ -54,6 +62,7 @@ export {
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
+  navigationCategory,
   primitivesCategory,
   toastCategory,
 };

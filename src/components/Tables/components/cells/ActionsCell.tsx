@@ -1,4 +1,5 @@
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -25,6 +26,10 @@ const ACTION_DEFINITIONS: Record<SuperDataGridActionType, ActionDefinition> = {
     icon: <BlockOutlinedIcon fontSize="small" />,
     destructive: true,
   },
+  [SUPER_DATA_GRID_ACTIONS.DELETE]: {
+    icon: <DeleteOutlineIcon fontSize="small" />,
+    destructive: true,
+  },
   [SUPER_DATA_GRID_ACTIONS.SHARE]: {
     icon: <ShareOutlinedIcon fontSize="small" />,
   },
@@ -48,7 +53,7 @@ export default function ActionsCell({ value, onAction }: Readonly<ActionsCellPro
     const definition = ACTION_DEFINITIONS[action];
     return {
       key: `${action}-${index}`,
-      label: labels.actions[action],
+      label: labels.actions[action] ?? labels.actions.deactivate,
       icon: definition.icon,
       color: definition.destructive ? "error" : "inherit",
       onClick: () => onAction?.(action),

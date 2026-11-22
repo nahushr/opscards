@@ -4,7 +4,8 @@ import type {
   SuperDataGridProductDetailsOptions,
   SuperDataGridRow,
 } from "../../types";
-import type { ProductImageGalleryLabels } from "../../../Product/ProductImageGallery";
+import type { ProductImageGalleryLabels } from "../../../Products/ProductImageGallery";
+import type { ProductGalleryVariantSource, ProductGalleryImageSource } from "../../../Products/ProductImageGallery";
 
 interface ProductDetailsCellProps {
   value: unknown;
@@ -50,18 +51,22 @@ export default function ProductDetailsCell({
   const record = asRecord(value) as SuperDataGridImageDetailsValue | undefined;
   const rowRecord = row as Record<string, unknown>;
   const productId = Number(rowRecord.productId ?? asRecord(rowRecord.product)?.productId) || undefined;
-  const imageVariants = record?.imageVariants?.map((variant) => ({
+  const imageVariants = record?.imageVariants?.length ? record.imageVariants.map((variant) => ({
     id: variant.id,
     label: variant.label,
     fallbackLabel: variant.fallbackLetter,
     images: variant.images.map((image) => ({ src: image.url, alt: image.alt ?? image.label, label: image.label })),
-  }));
+  })) : (Array.isArray(rowRecord.variants) ? rowRecord.variants.map((item: Record<string, unknown>, index: number): ProductGalleryVariantSource => ({
+    id: String(item.productVariantId ?? index),
+    label: [item.sizeLabel, item.colorLabel].filter(Boolean).join(" · "),
+    images: item.images as ProductGalleryImageSource,
+  })) : undefined);
   const data: GridProductDetailsData = {
     productId,
     title: record?.title ?? getText(rowRecord.title ?? asRecord(rowRecord.product)?.title),
     brand: record ? getBrand(record, rowRecord) : getText(rowRecord.brand ?? asRecord(rowRecord.product)?.brand),
     categories: record ? getCategories(record, rowRecord) : getCategories({}, rowRecord),
-    images: record?.images?.map((image) => ({ src: image.url, alt: image.alt ?? image.label, label: image.label })),
+    images: imageVariants?.[0]?.images ?? record?.images?.map((image) => ({ src: image.url, alt: image.alt ?? image.label, label: image.label })),
     imageVariants,
   };
 

@@ -2,8 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import { TextFieldInput } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Product/ProductImageGallery";
-import { ProductStockLocationList, type ProductStockLocationListLabels } from "../Product/ProductStockLocationList";
+import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import { GridChip, type GridChipTone } from "./GridChip";
 import styles from "../../styles/grid.module.scss";
 
@@ -305,6 +305,7 @@ export function GridProductItemCell({
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemIdentity}`}>
           <div className={styles.gridProductItemIdentityHeader}>
             <span className={styles.gridProductItemImageBadgeWrap}>
+              {conditionBadge && <span className={styles.gridProductItemImageBadge}>{conditionBadge}</span>}
               <ProductImageGallery
                 labels={imageGalleryLabels}
                 images={data.images}
@@ -320,7 +321,6 @@ export function GridProductItemCell({
                 fallbackLabel={(data.colorLabel ?? data.sizeLabel ?? labels.imageFallbackInitial).slice(0, 1)}
                 testId={`${testId}-variant-${variantId}-gallery`}
               />
-              {conditionBadge && <span className={styles.gridProductItemImageBadge}>{conditionBadge}</span>}
             </span>
             <div className={styles.gridProductItemIdentityText}>
               {skuPlacement === "identity" && (
