@@ -63,10 +63,10 @@ import PriceBreakdownCell from "./components/cells/PriceBreakdownCell";
 import UserDetailsCell from "./components/cells/UserDetailsCell";
 import PhoneCell from "./components/cells/PhoneCell";
 import StatusBadgeCell from "./components/cells/StatusBadgeCell";
+import PurchaseOrderDetailsCell from "./components/cells/PurchaseOrderDetailsCell";
 import {
   GridAssignedCreatedByCell as OpsGridAssignedCreatedByCell,
   GridCompanyDetailsCell as OpsGridCompanyDetailsCell,
-  GridPurchaseOrderCell as OpsGridPurchaseOrderCell,
   GridResourceChipsCell as OpsGridResourceChipsCell,
   GridShippingAddressCell as OpsGridShippingAddressCell,
   type GridResourceChipData,
@@ -240,7 +240,12 @@ export type {
   SuperDataGridRow,
   SuperDataGridRowClassNameParams,
   SuperDataGridRowsApi,
+  SuperDataGridSaveViewPayload,
   SuperDataGridView,
+  SuperDataGridViewEndpoints,
+  SuperDataGridDataRequest,
+  SuperDataGridDataResponse,
+  SuperDataGridEndpoints,
 } from "./types";
 export type { GridActionAppearance, GridActionButtonProps } from "./components/GridActionButton";
 export type { GridActionBarProps } from "./components/GridActionBar";
@@ -339,7 +344,7 @@ const DEFAULT_COLUMN_SIZING: Partial<Record<SuperDataGridColumnType, DefaultColu
   packageImageGallery: { flex: 0.9, minWidth: 150 },
   companyDetails: { flex: 1.7, minWidth: 270 },
   peopleAuditPair: { flex: 2.6, minWidth: 600 },
-  purchaseOrderDetails: { flex: 2, minWidth: 340 },
+  purchaseOrderDetails: { flex: 2, minWidth: 460 },
   purchaseOrderResources: { flex: 1.8, minWidth: 680 },
 };
 
@@ -482,16 +487,17 @@ function renderGridCell<Row extends SuperDataGridRow>(
     case "peopleAuditPair":
       return (
         <OpsGridAssignedCreatedByCell
-          value={resolvedValue}
+          value={options?.valueGetter ? resolvedValue : rawValue}
           assignedTitle={options?.peopleAuditPair?.assignedTitle}
           createdTitle={options?.peopleAuditPair?.createdTitle}
           showEmptyFields={options?.peopleAuditPair?.showEmptyFields}
+          showAvatar={options?.peopleAuditPair?.showAvatar ?? true}
         />
       );
     case "address":
       return (
         <OpsGridShippingAddressCell
-          value={resolvedValue}
+          value={options?.valueGetter ? resolvedValue : rawValue}
           showContactInfo={options?.address?.showContactInfo}
           showEmptyContactFields={options?.address?.showEmptyContactFields}
           emptyText={options?.address?.emptyText}
@@ -529,7 +535,7 @@ function renderGridCell<Row extends SuperDataGridRow>(
     case "countChip":
       return <CountChipCell value={resolvedValue} row={row as Record<string, unknown>} options={options?.countChip} />;
     case "inventoryCounts":
-      return <InventoryCountsCell value={resolvedValue} row={row} options={options?.inventoryCounts} />;
+      return <InventoryCountsCell value={options?.valueGetter ? resolvedValue : rawValue} row={row} options={options?.inventoryCounts} />;
     case "audience":
       return <AudienceCell value={resolvedValue} row={row} options={options?.audience} />;
     case "titleDescription":
@@ -546,14 +552,15 @@ function renderGridCell<Row extends SuperDataGridRow>(
       return <ProductDetailsCell value={options?.valueGetter ? resolvedValue : rawValue} row={row} imageGalleryLabels={imageGalleryLabels} options={options?.productDetails} />;
     case "purchaseOrderDetails":
       return (
-        <OpsGridPurchaseOrderCell
-          value={resolvedValue}
-          labels={options?.purchaseOrderDetails}
+        <PurchaseOrderDetailsCell
+          value={options?.valueGetter ? resolvedValue : rawValue}
+          row={row}
         />
       );
     case "purchaseOrderResources": {
-      const valueRecord = resolvedValue && typeof resolvedValue === "object"
-        ? resolvedValue as Record<string, unknown>
+      const sourceValue = options?.valueGetter ? resolvedValue : rawValue;
+      const valueRecord = sourceValue && typeof sourceValue === "object"
+        ? sourceValue as Record<string, unknown>
         : {};
       const resourceOptions = options?.purchaseOrderResources;
       const overrides = resourceOptions?.items ?? {};
@@ -622,18 +629,6 @@ function renderGridCell<Row extends SuperDataGridRow>(
           onClick: () => (valueRecord.onOpen as ((tab: string) => void) | undefined)?.("payments"),
         },
         {
-          key: "pdf",
-          kind: "pdf",
-          label: overrides.pdf?.label ?? (valueRecord.pdfAvailable === true ? resourceLabels.pdf : resourceLabels.pdfUnavailable),
-          ariaLabel: overrides.pdf?.label ?? (valueRecord.pdfAvailable === true ? resourceLabels.pdf : resourceLabels.pdfUnavailable),
-          title: overrides.pdf?.title ?? (valueRecord.isDeleted === true ? resourceLabels.deletedPdfTitle : valueRecord.pdfAvailable === true ? resourceLabels.pdfTitle : resourceLabels.pendingPdfTitle),
-          color: overrides.pdf?.color,
-          icon: overrides.pdf?.icon,
-          variant: overrides.pdf?.variant,
-          disabled: valueRecord.pdfAvailable !== true || typeof valueRecord.onDownloadPdf !== "function",
-          onClick: () => (valueRecord.onDownloadPdf as (() => void) | undefined)?.(),
-        },
-        {
           key: "attachments",
           kind: "attachments",
           label: overrides.attachments?.label ?? resourceLabels.attachments,
@@ -643,8 +638,15 @@ function renderGridCell<Row extends SuperDataGridRow>(
           icon: overrides.attachments?.icon,
           variant: overrides.attachments?.variant,
           count: count("attachments", valueRecord.attachmentCount),
-          disabled: valueRecord.attachmentsAvailable !== true || typeof valueRecord.onDownloadAttachments !== "function",
-          onClick: () => (valueRecord.onDownloadAttachments as (() => void) | undefined)?.(),
+          disabled: valueRecord.attachmentsAvailable !== true ||
+            (typeof valueRecord.onOpen !== "function" && typeof valueRecord.onDownloadAttachments !== "function"),
+          onClick: () => {
+            if (typeof valueRecord.onOpen === "function") {
+              (valueRecord.onOpen as (tab: string) => void)("attachments");
+            } else {
+              (valueRecord.onDownloadAttachments as (() => void) | undefined)?.();
+            }
+          },
         },
       ];
       return (
@@ -1117,7 +1119,12 @@ export function SuperDataGrid<
   labels,
   filterFields: suppliedFilterFields,
   filterFieldsMode = "merge",
-  data,
+  data: suppliedData = [],
+  fetchData,
+  getViews,
+  addEditView,
+  deleteView,
+  endpoints,
   onRowsApiReady,
   minHeight,
   height,
@@ -1205,6 +1212,21 @@ export function SuperDataGrid<
   bulkDeleteLabel: bulkDeleteLabelProp,
   hideBulkDelete = false,
 }: Readonly<SuperDataGridProps<Row>>) {
+  const resolvedGetViews = getViews ?? endpoints?.getViews;
+  const resolvedAddEditView = addEditView ?? endpoints?.addEditView;
+  const resolvedDeleteView = deleteView ?? endpoints?.deleteView;
+  const resolvedFetchData = fetchData ?? endpoints?.fetchData;
+  const effectiveFilterMode = resolvedFetchData ? "server" : filterMode;
+  const effectivePaginationMode = resolvedFetchData ? "server" : paginationMode;
+  const effectiveSortingMode = resolvedFetchData ? "server" : sortingMode;
+
+  const [remoteRows, setRemoteRows] = useState<readonly Row[]>([]);
+  const [remoteRowCount, setRemoteRowCount] = useState<number>(0);
+  const [remoteLoading, setRemoteLoading] = useState<boolean>(false);
+  const data = resolvedFetchData ? remoteRows : suppliedData;
+  const resolvedRowCountProp = resolvedFetchData ? remoteRowCount : rowCount;
+  const effectiveLoading = loading || remoteLoading;
+
   const selectionLabel = selectionLabelProp ?? labels.selectionDialog.itemLabel;
   const bulkDeleteLabel = bulkDeleteLabelProp ?? labels.toolbar.bulkDelete;
   // Normalize column arrays by value instead of creating a fresh filtered
@@ -1632,7 +1654,7 @@ export function SuperDataGrid<
     rowSelectionModelProp ?? internalRowSelectionModel;
   const rowSelectionModelRef = React.useRef(rowSelectionModel);
   rowSelectionModelRef.current = rowSelectionModel;
-  const totalRowCount = rowCount ?? data.length;
+  const totalRowCount = resolvedRowCountProp ?? data.length;
   const selectionCount =
     rowSelectionModel.type === "exclude"
       ? Math.max(totalRowCount - rowSelectionModel.ids.size, 0)
@@ -2034,20 +2056,28 @@ export function SuperDataGrid<
   );
 
   const handleAddView = useCallback(
-    (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
+    async (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
       if (!canAddViews) return;
-      const view: SuperDataGridView = {
+      const clonedFilterModel: SuperDataGridFilterModel = {
+        ...viewFilterModel,
+        items: viewFilterModel.items.map((item) => ({ ...item })),
+      };
+      const draftView: SuperDataGridView = {
         id: createUniqueId("view"),
         name,
         ...(notes ? { notes } : {}),
-        filterModel: {
-          ...viewFilterModel,
-          items: viewFilterModel.items.map((item) => ({ ...item })),
-        },
+        filterModel: clonedFilterModel,
       };
-      handleViewsChange([...views, view]);
-      onViewAdded?.(view);
-      selectView(view);
+      const savedView = resolvedAddEditView
+        ? await resolvedAddEditView({
+            name,
+            ...(notes ? { notes } : {}),
+            filterModel: clonedFilterModel,
+          })
+        : draftView;
+      handleViewsChange([...views, savedView]);
+      onViewAdded?.(savedView);
+      selectView(savedView);
       setEditingView(null);
       handleAddViewOpenChange(false);
     },
@@ -2056,23 +2086,33 @@ export function SuperDataGrid<
       canAddViews,
       handleViewsChange,
       onViewAdded,
+      resolvedAddEditView,
       selectView,
       views,
     ],
   );
 
   const handleUpdateView = useCallback(
-    (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
+    async (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
       if (!editingView || !canEditViews) return;
-      const updatedView: SuperDataGridView = {
+      const clonedFilterModel: SuperDataGridFilterModel = {
+        ...viewFilterModel,
+        items: viewFilterModel.items.map((item) => ({ ...item })),
+      };
+      const nextDraft: SuperDataGridView = {
         ...editingView,
         name,
         ...(notes ? { notes } : { notes: undefined }),
-        filterModel: {
-          ...viewFilterModel,
-          items: viewFilterModel.items.map((item) => ({ ...item })),
-        },
+        filterModel: clonedFilterModel,
       };
+      const updatedView = resolvedAddEditView
+        ? await resolvedAddEditView({
+            viewId: editingView.id,
+            name,
+            ...(notes ? { notes } : {}),
+            filterModel: clonedFilterModel,
+          })
+        : nextDraft;
       handleViewsChange(
         views.map((view) => (view.id === updatedView.id ? updatedView : view)),
       );
@@ -2087,6 +2127,7 @@ export function SuperDataGrid<
       handleAddViewOpenChange,
       handleViewsChange,
       onViewUpdated,
+      resolvedAddEditView,
       selectView,
       selectedViewId,
       views,
@@ -2096,23 +2137,72 @@ export function SuperDataGrid<
   const handleSaveView = useCallback(
     (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
       if (editingView) {
-        handleUpdateView(name, notes, viewFilterModel);
+        void handleUpdateView(name, notes, viewFilterModel);
       } else {
-        handleAddView(name, notes, viewFilterModel);
+        void handleAddView(name, notes, viewFilterModel);
       }
     },
     [editingView, handleAddView, handleUpdateView],
   );
 
   const handleDeleteView = useCallback(
-    (view: SuperDataGridView) => {
+    async (view: SuperDataGridView) => {
       if (!canDeleteViews) return;
+      if (resolvedDeleteView) {
+        await resolvedDeleteView(view.id);
+      }
       handleViewsChange(views.filter((item) => item.id !== view.id));
       onViewDeleted?.(view);
       if (selectedViewId === view.id) selectView(null);
     },
-    [canDeleteViews, handleViewsChange, onViewDeleted, selectView, selectedViewId, views],
+    [canDeleteViews, handleViewsChange, onViewDeleted, resolvedDeleteView, selectView, selectedViewId, views],
   );
+
+  useEffect(() => {
+    if (!resolvedGetViews) return undefined;
+    let active = true;
+    void resolvedGetViews().then((fetchedViews) => {
+      if (!active) return;
+      const nextViews = [...fetchedViews];
+      if (viewsProp === undefined) setInternalViews(nextViews);
+      onViewsChange?.(nextViews);
+    });
+    return () => { active = false; };
+  }, [resolvedGetViews]);
+
+  useEffect(() => {
+    if (!resolvedFetchData) return undefined;
+    let active = true;
+    setRemoteLoading(true);
+    void resolvedFetchData({
+      page: resolvedPaginationModel.page,
+      pageSize: resolvedPaginationModel.pageSize,
+      viewId: selectedViewId ?? null,
+      // Strict contract: when viewId is active, ad-hoc filterModel is ignored so backend filters strictly through the view while honoring pagination.
+      filterModel: selectedViewId ? null : filterModel,
+      sortModel,
+      includeDeleted,
+    })
+      .then((response) => {
+        if (!active) return;
+        setRemoteRows(response.rows as readonly Row[]);
+        setRemoteRowCount(response.rowCount);
+        setRemoteLoading(false);
+      })
+      .catch(() => {
+        if (active) setRemoteLoading(false);
+      });
+    return () => { active = false; };
+  }, [
+    resolvedFetchData,
+    resolvedPaginationModel.page,
+    resolvedPaginationModel.pageSize,
+    selectedViewId,
+    selectedViewId ? null : filterModel,
+    sortModel,
+    includeDeleted,
+    views,
+  ]);
 
   const selectedViewForFilter =
     selectedViewIdProp == null
@@ -2162,8 +2252,8 @@ export function SuperDataGrid<
       density,
       onDensityChange: handleDensityChange,
       filterModel,
-      filterMode,
-      paginationMode,
+      filterMode: effectiveFilterMode,
+      paginationMode: effectivePaginationMode,
       paginationModel: resolvedPaginationModel,
       pageSizeOptions,
       getAllData,
@@ -2205,7 +2295,7 @@ export function SuperDataGrid<
       handleFilterPanelOpenChange,
       handleViewsOpenChange,
       density,
-      filterMode,
+      effectiveFilterMode,
       filterModel,
       getAllData,
       onExport,
@@ -2213,7 +2303,7 @@ export function SuperDataGrid<
       clearSelection,
       confirmBulkDelete,
       gridColumns,
-      paginationMode,
+      effectivePaginationMode,
       resolvedPaginationModel,
       pageSizeOptions,
       rows,
@@ -2379,17 +2469,17 @@ export function SuperDataGrid<
             }
             rowHeight={shouldMeasureUniformRowHeight ? undefined : rowHeight}
             density={density}
-            sortingMode={sortingMode}
+            sortingMode={effectiveSortingMode}
             sortModel={sortModel}
             onSortModelChange={handleSortModelChange}
-            filterMode={filterMode}
-            paginationMode={paginationMode}
+            filterMode={effectiveFilterMode}
+            paginationMode={effectivePaginationMode}
             paginationModel={resolvedPaginationModel}
             onPaginationModelChange={handlePaginationModelChange}
             rowCount={
-              paginationMode === "server" ? rowCount ?? data.length : undefined
+              effectivePaginationMode === "server" ? resolvedRowCountProp ?? data.length : undefined
             }
-            loading={loading}
+            loading={effectiveLoading}
             getRowHeight={
               shouldMeasureUniformRowHeight
                 ? currentUniformHeight === undefined

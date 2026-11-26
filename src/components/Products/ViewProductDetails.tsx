@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import DOMPurify from "dompurify";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -20,7 +20,10 @@ import { OpsPressable } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
 import { type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { ProductDetailsPhotoGallery } from "./ProductDetailsPhotoGallery";
+import { OpsViewSchemaRenderer, type OpsChipConfig, type OpsViewCardConfig } from "../Content/OpsViewSchemaRenderer";
+import { ProductDetailsCard } from "./ProductDetailsCard";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import { resolveOpsIcon } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
 
 export interface ViewProductVariant extends GridProductItemData {
@@ -91,12 +94,20 @@ export interface ViewProductDetailsLabels {
 }
 
 export interface ViewProductDetailsProps {
-  data: ViewProductDetailsData;
-  labels: ViewProductDetailsLabels;
+  /** Optional schema-driven cards configuration (centralized OpsViewSchemaRenderer). */
+  cards?: readonly OpsViewCardConfig[];
+  data: ViewProductDetailsData | Record<string, unknown>;
+  /** Optional per-card icon overrides keyed by card id (`product-details`, `product-variants`, `product-notes`, `product-audit`). */
+  icons?: Partial<Record<string, ReactNode | string>>;
+  labels?: ViewProductDetailsLabels;
   imageGalleryLabels: ProductImageGalleryLabels;
   locationLabels: ProductStockLocationListLabels;
+  auditLabels?: AuditTrailCardLabels;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  onChipClick?: (chip: OpsChipConfig, fieldName: string) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   className?: string;
 }
 
@@ -111,7 +122,69 @@ function RichValue({ title, html, emptyValue, icon }: { title: string; html?: st
 }
 
 /** Read-only product details, variants, policies, images, and inventory. */
-export function ViewProductDetails({ data, labels, imageGalleryLabels, locationLabels, expandedVariantIds, onExpandedVariantIdsChange, className }: Readonly<ViewProductDetailsProps>): JSX.Element {
+export function ViewProductDetails({
+  cards,
+  data,
+  icons,
+  labels,
+  imageGalleryLabels,
+  locationLabels,
+  auditLabels,
+  expandedVariantIds,
+  onExpandedVariantIdsChange,
+  onImageClick,
+  onChipClick,
+  onCustomConsoleLog,
+  className,
+}: Readonly<ViewProductDetailsProps>): JSX.Element {
+  if (cards) {
+    return (
+      <OpsViewSchemaRenderer
+        cards={cards}
+        data={data as Record<string, unknown>}
+        icons={icons}
+        emptyValue={labels?.emptyValue}
+        yesLabel={labels?.yes}
+        noLabel={labels?.no}
+        imageGalleryLabels={imageGalleryLabels}
+        locationLabels={locationLabels}
+        auditLabels={auditLabels ?? labels?.audit}
+        expandedIds={expandedVariantIds}
+        onExpandedIdsChange={onExpandedVariantIdsChange}
+        onImageClick={onImageClick}
+        onChipClick={onChipClick}
+        onCustomConsoleLog={onCustomConsoleLog}
+        className={className}
+        testId="view-product-details"
+      />
+    );
+  }
+  const typedData = data as ViewProductDetailsData;
+  const resolvedLabels = labels!;
+  return (
+    <LegacyViewProductDetails
+      data={typedData}
+      icons={icons}
+      labels={resolvedLabels}
+      imageGalleryLabels={imageGalleryLabels}
+      locationLabels={locationLabels}
+      expandedVariantIds={expandedVariantIds}
+      onExpandedVariantIdsChange={onExpandedVariantIdsChange}
+      className={className}
+    />
+  );
+}
+
+function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, locationLabels, expandedVariantIds, onExpandedVariantIdsChange, className }: Readonly<{
+  data: ViewProductDetailsData;
+  icons?: Partial<Record<string, ReactNode | string>>;
+  labels: ViewProductDetailsLabels;
+  imageGalleryLabels: ProductImageGalleryLabels;
+  locationLabels: ProductStockLocationListLabels;
+  expandedVariantIds?: readonly (string | number)[];
+  onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
+  className?: string;
+}>): JSX.Element {
   const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(() => data.variants.length ? [data.variants[0].productVariantId ?? 0] : []);
   const expanded = (expandedVariantIds ?? internalExpanded).slice(0, 1);
   const format = (value: unknown): string => value == null || value === "" ? labels.emptyValue : typeof value === "boolean" ? (value ? labels.yes : labels.no) : String(value);
@@ -126,17 +199,15 @@ export function ViewProductDetails({ data, labels, imageGalleryLabels, locationL
   const f = labels.fields;
 
   return <div className={`${styles.root} ${className ?? ""}`.trim()} data-test-id="view-product-details">
-    <section className={styles.card}>
-      <header className={styles.header}><OpsText kind="heading" component="h3"><Inventory2OutlinedIcon /> {labels.productTitle}</OpsText><OpsText kind="secondary" component="p">{labels.productSubtitle}</OpsText></header>
+    <ProductDetailsCard title={labels.productTitle} subtitle={labels.productSubtitle} icon={resolveOpsIcon(icons?.["product-details"] ?? icons?.details, <Inventory2OutlinedIcon />)}>
       {fields([[f.title, data.title], [f.brand, data.brand], [f.taxCategory, data.taxCategory], [f.category, data.categoryFullPath], [f.minOrderQuantity, data.minOrderQuantity], [f.maxOrderQuantity, data.maxOrderQuantity], [f.returnWindowDays, data.returnWindowDays]])}
       <div className={styles.flags}>
         {([[f.isFragile, data.isFragile], [f.requiresShipping, data.requiresShipping], [f.isHazardous, data.isHazardous], [f.isAlcohol, data.isAlcohol]] as const).map(([label, value]) => <GridChip key={label} label={`${label}: ${format(value)}`} tone={value ? "green" : "slate"} size="small" />)}
       </div>
       <div className={styles.richGrid}><RichValue icon={<VerifiedUserOutlinedIcon aria-hidden="true" />} title={labels.warrantyTitle} html={data.warrantyInformation} emptyValue={labels.emptyValue} /><RichValue icon={<AssignmentReturnOutlinedIcon aria-hidden="true" />} title={labels.returnPolicyTitle} html={data.returnPolicy} emptyValue={labels.emptyValue} /></div>
-    </section>
+    </ProductDetailsCard>
 
-    <section className={styles.card}>
-      <header className={styles.header}><OpsText kind="heading" component="h3"><SellOutlinedIcon /> {labels.variantsTitle}</OpsText><OpsText kind="secondary" component="p">{labels.variantsSubtitle}</OpsText></header>
+    <ProductDetailsCard title={labels.variantsTitle} subtitle={labels.variantsSubtitle} icon={resolveOpsIcon(icons?.["product-variants"] ?? icons?.variants, <SellOutlinedIcon />)}>
       {data.variants.length === 0 && <p className={styles.empty}>{labels.emptyVariants}</p>}
       {data.variants.map((variant, index) => {
         const id = variant.productVariantId ?? index;
@@ -179,15 +250,16 @@ export function ViewProductDetails({ data, labels, imageGalleryLabels, locationL
           </div>}
         </section>;
       })}
-    </section>
+    </ProductDetailsCard>
 
-    <section className={styles.card}><header className={styles.header}><OpsText kind="heading" component="h3"><NotesOutlinedIcon /> {labels.notesTitle}</OpsText><OpsText kind="secondary" component="p">{labels.notesSubtitle}</OpsText></header><p className={styles.notes}>{format(data.notes)}</p></section>
+    <ProductDetailsCard title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}><p className={styles.notes}>{format(data.notes)}</p></ProductDetailsCard>
     <AuditTrailCard
       createdBy={data.createdBy}
       createdAt={data.createdAt}
       modifiedBy={data.modifiedBy}
       modifiedAt={data.modifiedAt}
       labels={labels.audit}
+      icon={resolveOpsIcon(icons?.["product-audit"] ?? icons?.audit)}
       testId="view-product-audit"
     />
   </div>;

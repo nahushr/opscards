@@ -1,0 +1,90 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.pageHeader {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.title {
+  color: #173c31;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 0.95rem;
+  margin: 0.35rem 0 0;
+}
+
+.entityBadge {
+  background: #eaf6f0;
+  border: 1px solid #bfdfcf;
+  border-radius: 999px;
+  color: #08764e;
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+}
+
+.formActions {
+  border-top: 1px solid #e2e8f0;
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.packageForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.packageFormActions {
+  border-top: 0;
+  margin: 0;
+  padding-top: 0;
+}
+
+.emptyState {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.75rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+  padding: 1rem;
+}
+
+.emptyState code {
+  color: #08764e;
+  font-size: 0.9em;
+  font-weight: 650;
+}
+
+.packageLocationGrid :global(.MuiDataGrid-columnHeader) {
+  padding: 14px 16px !important;
+}
+
+.packageLocationGrid :global([role="toolbar"]) {
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 600px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+

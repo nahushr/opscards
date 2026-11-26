@@ -1,4 +1,4 @@
-import type { GridChipAddressLabels, GridIdentifierListLabels, TableAsJsonLabels } from "@simplishelf/opscards";
+import type { GridChipAddressLabels, GridExternalIdentifiersCellOptions, GridIdentifierListLabels, TableAsJsonLabels } from "@simplishelf/opscards";
 
 export const sampleGridChipAddressLabels: GridChipAddressLabels = {
   addressTitleTemplate: "Address {index}",
@@ -25,6 +25,41 @@ export const sampleGridIdentifierListContext = {
   recordId: "PO-8819",
   description: "Purchase order row · import identifiers",
 };
+
+export const sampleGridExternalIdentifierOptions: GridExternalIdentifiersCellOptions = {
+  triggerLabel: "External IDs",
+  title: "External location identifiers",
+  subtitle: "Carrier and address platform identifiers",
+  emptyText: "No external identifiers are assigned",
+  listLabels: {
+    titleTemplate: "{label}",
+    defaultSubtitle: "Identifiers connected to this pickup location",
+    emptyText: "No identifiers are available",
+    totalTemplate: "{count} identifiers",
+    identifiersAriaTemplate: "{count} {label}",
+    triggerAriaTemplate: "Show {count} {label}",
+  },
+  field: "externalIds",
+  sources: [
+    { field: "shipRocketPickupLocationId", label: "ShipRocket" },
+    { field: "shippoAddressId", label: "Shippo" },
+  ],
+};
+
+export const sampleGridExternalIdentifierRows = [
+  {
+    locationName: "Austin Distribution Center",
+    externalIds: [
+      { provider: "ShipRocket", id: "sr_loc_8f43a90d2e6b4c7a" },
+      { provider: "Shippo", externalId: "adr_01JX8K6M4V2N9Q7T5W3Y1Z0ABC" },
+    ],
+  },
+  {
+    locationName: "Toronto North Warehouse",
+    shipRocketPickupLocationId: "SR-TOR-009873421650987234",
+    shippoAddressId: "shippo_address_6d219a84-e603-4c62-a081-9ef0d51278c4",
+  },
+];
 
 export const sampleTableAsJsonTitle = "Purchase order payload";
 
@@ -337,11 +372,15 @@ export const sampleGridProductItem = {
 };
 
 export const sampleGridPurchaseOrder = {
-  purchaseOrderNumber: "210001",
-  vendor: "Northstar Retail Supply",
-  status: "Pending approval",
+  purchaseOrderNumber: "PO-10291",
+  vendor: "Nike Global Supply Chain",
+  vendorNumber: "VEND-8842",
+  status: "APPROVED",
   priority: "High",
-  expectedDelivery: "31 Oct 2026, 3:28 AM",
+  expectedDelivery: "2026-11-28T12:00:00",
+  currency: "USD",
+  grandTotal: 13440,
+  pendingAmount: 0,
 };
 
 export const sampleGridShippingAddress = {
@@ -359,14 +398,15 @@ export const sampleGridShippingAddress = {
 
 export const sampleGridAssignedCreated = {
   assignedTo: {
-    firstName: "Marketing Test Director",
-    lastName: "9405",
-    email: "nahushrai+lead_test1787693099405@gmail.com",
+    firstName: "Sofia",
+    lastName: "Bennett",
+    email: "sofia.bennett@simplishelf.com",
+    avatarUrl: "/avatars/sofia-bennett.svg",
   },
   createdBy: {
-    firstName: "TestUser01",
-    lastName: "LastName01",
-    email: "nahushrai+testuser01@gmail.com",
+    firstName: "Jordan",
+    lastName: "Rivera",
+    email: "jordan.rivera@simplishelf.com",
     createdAt: "2026-10-29T14:16:00Z",
   },
 };
@@ -376,7 +416,6 @@ export const sampleGridResources = [
   { key: "shipments", kind: "shipments" as const, label: "Shipment plans", ariaLabel: "Shipment plans: 1 shipment", count: 1, color: "#0f766e", title: "View shipment plans" },
   { key: "financials", kind: "financials" as const, label: "Financials", ariaLabel: "Open financials", color: "#15803d", title: "View financials" },
   { key: "payments", kind: "payments" as const, label: "Payments", ariaLabel: "Payments: 0 payments", count: 0, color: "#7c3aed", title: "View payments" },
-  { key: "pdf", kind: "pdf" as const, label: "PDF unavailable", ariaLabel: "PDF unavailable", color: "#64748b", title: "PDF is available after approval", disabled: true },
   { key: "attachments", kind: "attachments" as const, label: "Attachments", ariaLabel: "Attachments: 2 files", count: 2, color: "#475569", title: "Download purchase order attachments" },
 ];
 

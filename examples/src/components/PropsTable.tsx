@@ -1,8 +1,24 @@
 import React, { useState } from "react";
 import type { PropDoc, DataSchemaDoc } from "../types";
-import { getSchemaForComponent } from "../data/schemas";
 import { renderHighlightedCode } from "../utils/syntaxHighlighter";
 import { OpsPressable } from "@simplishelf/opscards";
+
+function buildFallbackSchema(componentName: string, props: PropDoc[]): DataSchemaDoc {
+  const dataProp = props.find((p) => p && (p.name === "data" || p.name === "item" || p.name?.endsWith("Data")));
+  const schemaName = dataProp ? dataProp.type : `${componentName}Props`;
+  return {
+    name: schemaName,
+    description: `Props and data contract for ${componentName}.`,
+    typescriptInterface: `export interface ${schemaName.replace(/[^A-Za-z0-9_]/g, "")} {\n${props.map((p) => `  ${p.name}${p.required ? "" : "?"}: ${p.type};`).join("\n")}\n}`,
+    fields: props.map((p) => ({
+      name: p.name,
+      type: p.type,
+      required: p.required,
+      default: p.default,
+      description: p.description,
+    })),
+  };
+}
 
 export interface PropsTableProps {
   componentName?: string;
@@ -17,14 +33,7 @@ export function PropsTable({
 }: PropsTableProps): JSX.Element {
   const [copiedTs, setCopiedTs] = useState(false);
   const safeProps = Array.isArray(props) ? props : [];
-  let schema = dataSchema;
-  if (!schema) {
-    try {
-      schema = getSchemaForComponent(componentName, safeProps);
-    } catch (err) {
-      console.warn("Could not load schema for " + componentName, err);
-    }
-  }
+  const schema = dataSchema ?? buildFallbackSchema(componentName, safeProps);
 
   const handleCopyTs = (code: string) => {
     if (!code) return;

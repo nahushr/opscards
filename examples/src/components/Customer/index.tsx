@@ -13,10 +13,13 @@ import {
   SupportTicketCard,
   ProspectFinderSearchPanel,
   StorefrontTemplateCard,
+  AddEditLead,
   type StorefrontTemplateCardData,
   type GridActionDefinition,
   type ProspectFinderSearchPanelProps,
+  leadFormTestData,
 } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../utils/showcaseLogger";
 import {
   sampleClients,
   sampleClientCardLabels,
@@ -28,6 +31,8 @@ import {
   sampleProspectFinderPlaceRange,
   sampleStorefrontTemplates,
 } from "./data";
+import { customerGridDocs } from "../Tables";
+import { leadDetailsDoc } from "../DetailViews";
 
 const prospectFinderProps = {
   labels: sampleProspectFinderLabels,
@@ -73,6 +78,23 @@ function StorefrontTemplateDemo(): JSX.Element {
 
 export const customerComponents: ComponentDoc[] = [
   ...customerGridDocs,
+  leadDetailsDoc,
+  {
+    id: "add-edit-lead",
+    name: "AddEditLead",
+    category: "Customer & CRM",
+    description: "Create or edit CRM leads using OpsCards card shells and PolyForm sections for contact, company, ownership, address, and notes.",
+    tags: ["Leads", "CRM", "PolyForm", "Create", "Edit"],
+    props: [
+      { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditLeadValues>', required: false, description: "Select create or edit mode and optionally preload a lead." },
+      { name: "onSubmit", type: "(values: AddEditLeadValues) => void | Promise<void>", required: false, description: "Receives validated lead contact, company, ownership, address, labels, and notes." },
+      { name: "testData", type: "Partial<AddEditLeadValues>", required: false, description: "Payload used by Fill test data." },
+      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
+      { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
+    ],
+    code: `import { AddEditLead, leadFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function LeadEditor() {\n  return <AddEditLead testData={leadFormTestData} />;\n}`,
+    render: () => <AddEditLead testData={leadFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+  },
   {
     id: "storefront-template-card",
     name: "StorefrontTemplateCard",
@@ -252,4 +274,3 @@ export const customerCategory: FeatureGroup = {
   description: "Storefront templates, account profiles, support tickets, and prospect filters.",
   components: customerComponents,
 };
-import { customerGridDocs } from "../Tables";

@@ -1134,12 +1134,19 @@ body button.external-project-btn {
 
 .card-toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
   padding-top: 14px;
   border-top: 1px solid #f1f5f9;
+}
+
+.card-toolbar-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 .card-tabs {
@@ -1227,6 +1234,112 @@ body button.viewport-btn.active {
 
 .card-showcase-body {
   background-color: #ffffff;
+}
+
+.showcase-data-preview {
+  background-color: #ffffff;
+  border-top: 1px solid #f1f5f9;
+  border-radius: 0 0 12px 12px;
+  color: #1e293b;
+  padding: 20px 24px 24px;
+}
+
+.showcase-data-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.showcase-data-header strong {
+  color: #163029;
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.showcase-data-header span {
+  color: #475569;
+  font-size: 0.8125rem;
+}
+
+.showcase-data-preview .devtools-console-body {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.showcase-data-preview .devtools-tree-header:hover {
+  background-color: #e2e8f0;
+}
+
+.showcase-data-preview .devtools-tree-arrow {
+  color: #475569;
+}
+
+.showcase-data-preview .devtools-tree-key {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.showcase-data-preview .devtools-tree-summary {
+  color: #475569;
+}
+
+.showcase-data-preview .devtools-val-string {
+  color: #065f46;
+}
+
+.showcase-data-preview .devtools-val-number,
+.showcase-data-preview .devtools-val-boolean {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.showcase-data-preview .devtools-val-enum {
+  color: #6d28d9;
+  font-weight: 650;
+}
+
+.showcase-data-preview .devtools-val-element {
+  color: #0f766e;
+  font-weight: 650;
+}
+
+.showcase-data-preview .devtools-val-function {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.showcase-data-preview .devtools-val-null,
+.showcase-data-preview .devtools-val-undefined {
+  color: #64748b;
+}
+
+.showcase-data-preview > header {
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #dbe4ee;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  position: sticky;
+  top: 0;
+}
+
+.showcase-data-preview > header span {
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.showcase-data-preview pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin: 0;
+  overflow: auto;
+  padding: 1rem;
+  white-space: pre;
 }
 
 .preview-container {
@@ -1589,10 +1702,40 @@ body button.viewport-btn.active {
   opacity: 0.55;
 }
 
-.code-view-container,
+.code-view-container {
+  background-color: #0f172a;
+  border-top: 1px solid #1e293b;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+
 .props-view-container {
   background-color: #ffffff;
   border-top: 1px solid #f1f5f9;
+  border-radius: 0 0 12px 12px;
+  max-height: 600px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.props-view-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.props-view-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.props-view-container::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 4px;
+}
+
+.props-view-container::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 /* ==========================================================================
@@ -1602,6 +1745,9 @@ body button.viewport-btn.active {
 .code-block-container {
   background-color: #0f172a;
   color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  max-height: 600px;
   overflow: hidden;
   border-radius: 0 0 12px 12px;
 }
@@ -1613,6 +1759,10 @@ body button.viewport-btn.active {
   padding: 10px 20px;
   background-color: #1e293b;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .code-language-tag {
@@ -1657,10 +1807,32 @@ body button.viewport-btn.active {
   margin: 0;
   padding: 18px 24px;
   overflow-x: auto;
+  overflow-y: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 12.5px;
   line-height: 1.65;
   background-color: #0f172a;
+  flex: 1 1 auto;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.code-block-pre::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.code-block-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block-pre::-webkit-scrollbar-thumb {
+  background-color: #334155;
+  border-radius: 4px;
+}
+
+.code-block-pre::-webkit-scrollbar-thumb:hover {
+  background-color: #475569;
 }
 
 .code-line {
@@ -2176,4 +2348,428 @@ body button.viewport-btn.active {
 .saved-payment-method-empty span {
   color: #64748b;
   font-size: 14px;
+}
+
+.viewport-divider {
+  width: 1px;
+  height: 18px;
+  background-color: var(--border-light);
+  margin: 0 3px;
+}
+
+body button.viewport-btn--console {
+  gap: 6px;
+  font-weight: 600 !important;
+  color: #475569 !important;
+}
+
+body button.viewport-btn--console:hover {
+  color: #0f172a !important;
+  background-color: #f1f5f9 !important;
+}
+
+body button.viewport-btn--console.active {
+  background-color: #0f172a !important;
+  color: #38bdf8 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2) !important;
+}
+
+.viewport-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background-color: #10b981;
+  color: #ffffff;
+  line-height: 1;
+}
+
+body button.viewport-btn--console.active .viewport-badge {
+  background-color: #38bdf8;
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   Browser DevTools Console Component
+   ========================================================================== */
+
+.devtools-console {
+  display: flex;
+  flex-direction: column;
+  background-color: #202124;
+  color: #e8eaed;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  min-height: 380px;
+  max-height: 600px;
+  border-top: 1px solid #3c4043;
+}
+
+.devtools-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  background-color: #292a2d;
+  border-bottom: 1px solid #3c4043;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: #bdc1c6;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.devtools-toolbar-btn {
+  background: none;
+  border: none;
+  color: #9aa0a6;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.devtools-toolbar-btn:hover {
+  background-color: #3c4043;
+  color: #e8eaed;
+}
+
+.devtools-clear-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.devtools-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  background-color: #3c4043;
+  margin: 0 2px;
+}
+
+.devtools-filter-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.devtools-filter-input {
+  background-color: #202124;
+  border: 1px solid #3c4043;
+  border-radius: 4px;
+  color: #e8eaed;
+  font-size: 11.5px;
+  font-family: var(--font-sans);
+  padding: 2px 20px 2px 8px;
+  height: 22px;
+  outline: none;
+  width: 130px;
+  transition: width 0.15s ease, border-color 0.15s ease;
+}
+
+.devtools-filter-input:focus {
+  border-color: #8ab4f8;
+  width: 180px;
+}
+
+.devtools-filter-clear {
+  position: absolute;
+  right: 4px;
+  background: none;
+  border: none;
+  color: #9aa0a6;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.devtools-level-filters {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.devtools-level-btn {
+  background: none;
+  border: none;
+  color: #9aa0a6;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.devtools-level-btn:hover {
+  background-color: #3c4043;
+  color: #e8eaed;
+}
+
+.devtools-level-btn.active {
+  background-color: #3c4043;
+  color: #8ab4f8;
+  font-weight: 600;
+}
+
+.devtools-back-btn {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #3c4043;
+  color: #9aa0a6;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.devtools-back-btn:hover {
+  background-color: #3c4043;
+  color: #e8eaed;
+}
+
+/* Console Body & Rows */
+
+.devtools-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.devtools-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  color: #9aa0a6;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.devtools-empty-prompt {
+  color: #5f6368;
+  font-style: normal;
+  font-weight: bold;
+}
+
+.devtools-console-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 12px;
+  border-bottom: 1px solid #292a2d;
+  min-height: 24px;
+}
+
+.devtools-console-row:hover {
+  background-color: #282a2d;
+}
+
+.devtools-console-row--warn {
+  background-color: #2d2618;
+  border-bottom-color: #3b3220;
+}
+
+.devtools-console-row--warn:hover {
+  background-color: #362e1e;
+}
+
+.devtools-console-row--error {
+  background-color: #291a1c;
+  border-bottom-color: #3a2225;
+}
+
+.devtools-console-row--error:hover {
+  background-color: #331f22;
+}
+
+.devtools-row-gutter {
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.devtools-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.devtools-icon--log {
+  color: #5f6368;
+  font-weight: bold;
+}
+
+.devtools-icon--info {
+  color: #8ab4f8;
+}
+
+.devtools-icon--warn {
+  color: #fdd663;
+}
+
+.devtools-icon--error {
+  color: #f28b82;
+}
+
+.devtools-row-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.devtools-row-line {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.devtools-row-time {
+  font-size: 10.5px;
+  color: #5f6368;
+  flex-shrink: 0;
+  user-select: none;
+  padding-left: 12px;
+  margin-left: auto;
+  line-height: 1.5;
+}
+
+.devtools-copy-json {
+  flex-shrink: 0;
+  border: 1px solid #3c4043;
+  border-radius: 4px;
+  padding: 2px 7px;
+  background: transparent;
+  color: #8ab4f8;
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.devtools-copy-json:hover {
+  background: #303134;
+  border-color: #5f6368;
+}
+
+.devtools-copy-json:focus-visible {
+  outline: 2px solid #8ab4f8;
+  outline-offset: 2px;
+}
+
+/* Syntax / Value Colors */
+
+.devtools-raw-string {
+  color: #e8eaed;
+}
+
+.devtools-val-string {
+  color: #f28b82;
+}
+
+.devtools-val-number,
+.devtools-val-boolean {
+  color: #8ab4f8;
+}
+
+.devtools-val-null,
+.devtools-val-undefined {
+  color: #9aa0a6;
+  font-style: italic;
+}
+
+.devtools-val-function {
+  color: #81c995;
+  font-style: italic;
+}
+
+.devtools-val-other {
+  color: #e8eaed;
+}
+
+/* DevTools Object Tree (▶ and ▼) */
+
+.devtools-tree-node {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.devtools-tree-node.expanded {
+  display: block;
+  width: 100%;
+}
+
+.devtools-tree-leaf {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.5;
+  padding: 1px 0;
+}
+
+.devtools-tree-header {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.5;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.devtools-tree-header:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.devtools-tree-arrow {
+  display: inline-block;
+  font-size: 9px;
+  color: #9aa0a6;
+  width: 12px;
+  text-align: center;
+  user-select: none;
+}
+
+.devtools-tree-key {
+  color: #c58af9;
+}
+
+.devtools-tree-summary {
+  color: #9aa0a6;
+}
+
+.devtools-tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  margin-left: 5px;
+}
+
+.devtools-tree-empty {
+  color: #5f6368;
+  font-style: italic;
 }

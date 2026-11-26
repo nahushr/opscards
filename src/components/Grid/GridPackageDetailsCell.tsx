@@ -146,8 +146,8 @@ export function GridPackageDetailsCell({
   const hasPackageMetrics = price != null || weight != null || capacity != null;
   const hasContent = Boolean((showTitle && titleText) || hasType || (showDimensions && formattedDimensions) || hasPackageMetrics);
   const hasImages = (imageVariants && imageVariants.length > 0) || (Array.isArray(images)
-    ? images.some((image) => Boolean(image.src?.trim() || image.url?.trim()))
-    : Boolean(images && Object.values(images).some((image) => Boolean(image?.trim()))));
+    ? images.some((image) => typeof image === "string" ? Boolean(image.trim()) : Boolean(image.src?.trim() || image.url?.trim()))
+    : Boolean(images && Object.values(images).some((image) => typeof image === "string" && Boolean(image.trim()))));
 
   if (!hasContent && !(showImage && hasImages)) {
     return emptyText

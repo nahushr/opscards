@@ -1,5 +1,11 @@
+import React, { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
+  AttachmentCard,
+  AttachmentCards,
+  type AttachmentCardProps,
+  type AttachmentCardsProps,
+  type AttachmentItem,
   GridChip,
   GridActionsCell,
   GridDataCell,
@@ -12,7 +18,9 @@ import {
   TableAsJson,
   GridIdentifierListCell,
   GridIdentifierListCard,
+  GridExternalIdentifiersCell,
   type GridIdentifierListCellProps,
+  type GridExternalIdentifiersCellOptions,
   type GridCompanyDetailsCellProps,
   type GridResourceChipsCellProps,
   type GridNoRowsOverlayProps,
@@ -31,7 +39,7 @@ import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import TaskAltOutlinedIcon from "@mui/icons-material/TaskAltOutlined";
 import { OpsText } from "@simplishelf/opscards";
-import { sampleGridAddresses, sampleGridAssignedCreated, sampleGridAudit, sampleGridChipAddressLabels, sampleGridCompany, sampleGridIds, sampleGridIdentifierListContext, sampleGridIdentifierListLabels, sampleGridPurchaseOrder, sampleGridResources, sampleGridShippingAddress, sampleGridUser, sampleJsonData, sampleTableAsJsonLabels, sampleTableAsJsonTitle } from "./data";
+import { sampleGridAddresses, sampleGridAssignedCreated, sampleGridAudit, sampleGridChipAddressLabels, sampleGridCompany, sampleGridExternalIdentifierOptions, sampleGridExternalIdentifierRows, sampleGridIds, sampleGridIdentifierListContext, sampleGridIdentifierListLabels, sampleGridPurchaseOrder, sampleGridResources, sampleGridShippingAddress, sampleGridUser, sampleJsonData, sampleTableAsJsonLabels, sampleTableAsJsonTitle } from "./data";
 
 const gridIdentifierListProps: GridIdentifierListCellProps = {
   label: "PO row IDs",
@@ -39,6 +47,17 @@ const gridIdentifierListProps: GridIdentifierListCellProps = {
   subtitle: "Identifiers linked to this purchase order row",
   values: sampleGridIds,
   labels: sampleGridIdentifierListLabels,
+};
+
+const gridExternalIdentifiersSurface = {
+  width: "min(100%, 820px)",
+  display: "grid",
+  gap: 12,
+  padding: 18,
+  border: "1px solid #e2ebe4",
+  borderRadius: 16,
+  background: "#fff",
+  boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
 };
 
 const gridCompanyDetailsProps: GridCompanyDetailsCellProps = {
@@ -403,6 +422,82 @@ export default function GridIdentifierListCellExample() {
 
 const additionalGridComponents: ComponentDoc[] = [
   {
+    id: "grid-external-identifiers-cell",
+    name: "GridExternalIdentifiersCell",
+    category: "Grid",
+    description: "Provider-aware external ID count for data grids. The trigger opens a scrollable popup that formats provider and identifier values and can fall back to legacy ID fields.",
+    tags: ["External IDs", "Identifiers", "Providers", "Popover", "Data Grid"],
+    props: [
+      { name: "triggerLabel", type: "string", required: true, description: "Compact label shown next to the external-ID count in the grid cell." },
+      { name: "listLabels", type: "GridIdentifierListLabels", required: true, description: "Required caller-supplied title, subtitle, empty-state, total-count, and accessibility templates for the popup." },
+      { name: "row", type: "GridValidRowModel", required: false, description: "Source record. The component reads the configured identifier field and provider fallback fields from this row." },
+      { name: "field", type: "string", required: false, default: "'externalIds'", description: "Row property containing the preferred identifier array or scalar." },
+      { name: "values / value", type: "readonly unknown[] / unknown", required: false, description: "Direct identifier data override. Supports strings, numbers, and objects with id, externalId, identifier, or value plus an optional provider, service, system, or label." },
+      { name: "sources", type: "readonly GridExternalIdentifierSource[]", required: false, description: "Legacy row fields used when the preferred identifier field has no readable values. Each source defines a field and provider label." },
+      { name: "title / subtitle / emptyText", type: "string", required: false, description: "Optional popup copy overrides. When omitted, the required listLabels values provide the copy." },
+      { name: "defaultOpen / ariaLabel / className", type: "boolean / string / string", required: false, description: "Optional showcase initial state, accessible trigger name, and CSS class." },
+    ],
+    dataSchema: {
+      name: "GridExternalIdentifiersCellProps",
+      description: "Use this component directly inside a grid cell renderer or in a standalone preview. Structured identifier records are displayed as `provider: id`; scalar values are shown as provided. If the selected field is empty, configured source fields are used.",
+      typescriptInterface: `export interface GridExternalIdentifierSource {
+  field: string;
+  label: string;
+}
+
+export interface GridExternalIdentifiersCellOptions {
+  triggerLabel: string;
+  listLabels: GridIdentifierListLabels;
+  title?: string;
+  subtitle?: string;
+  emptyText?: string;
+  field?: string; // defaults to "externalIds"
+  sources?: readonly GridExternalIdentifierSource[];
+}
+
+export interface GridExternalIdentifiersCellProps extends GridExternalIdentifiersCellOptions {
+  row?: GridValidRowModel;
+  values?: readonly unknown[];
+  value?: unknown;
+  defaultOpen?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}`,
+      fields: [
+        { name: "row[field]", type: "readonly unknown[] | string | number", required: false, description: "Preferred IDs. Object entries can use id, externalId, identifier, or value and any provider/service/system/label field." },
+        { name: "sources[]", type: "{ field: string; label: string }", required: false, description: "Provider fallback mapping for records that store identifiers in separate legacy columns." },
+        { name: "listLabels", type: "GridIdentifierListLabels", required: true, description: "All visible and accessible copy for the popup list and its count trigger." },
+      ],
+    },
+    code: `import React from "react";
+import { GridExternalIdentifiersCell, OpsText, type GridExternalIdentifiersCellOptions } from "@simplishelf/opscards";
+import type { GridValidRowModel } from "@mui/x-data-grid";
+import "@simplishelf/opscards/style.css";
+
+const options: GridExternalIdentifiersCellOptions = ${JSON.stringify(sampleGridExternalIdentifierOptions, null, 2)};
+const rows: GridValidRowModel[] = ${JSON.stringify(sampleGridExternalIdentifierRows, null, 2)};
+const surfaceStyle: React.CSSProperties = ${JSON.stringify(gridExternalIdentifiersSurface, null, 2)};
+
+export default function GridExternalIdentifiersCellExample() {
+  return <div style={surfaceStyle}>
+    {rows.map((row, index) => <div key={String(row.locationName)} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12, border: "1px solid #e8eee9", borderRadius: 12 }}>
+      <OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#315c43" }}>{String(row.locationName)}</OpsText>
+      <GridExternalIdentifiersCell {...options} row={row} ariaLabel={"Show external IDs for location " + (index + 1)} />
+    </div>)}
+  </div>;
+}`,
+    render: () => (
+      <div style={gridExternalIdentifiersSurface}>
+        {sampleGridExternalIdentifierRows.map((row, index) => (
+          <div key={String(row.locationName)} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 12, border: "1px solid #e8eee9", borderRadius: 12 }}>
+            <OpsText kind="body" component="span" sx={{ fontWeight: 700, color: "#315c43" }}>{String(row.locationName)}</OpsText>
+            <GridExternalIdentifiersCell {...sampleGridExternalIdentifierOptions} row={row} ariaLabel={`Show external IDs for location ${index + 1}`} />
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
     id: "grid-actions-cell",
     name: "GridActionsCell",
     category: "Grid",
@@ -741,7 +836,321 @@ export default function GridCompanyDetailsCellExample() {
 }`,
     render: () => <div style={gridCompanyDetailsSurface}><GridCompanyDetailsCell {...gridCompanyDetailsProps} /></div>,
   },
+  {
+    id: "attachment-card",
+    name: "AttachmentCard",
+    category: "Grid",
+    description: "Operational card for displaying an attached document, image, spreadsheet, or archive with automatic file-type detection, badge, formatted size, and download/preview actions.",
+    tags: ["Attachment", "Files", "Documents", "PDF", "Download", "Grid"],
+    props: [
+      { name: "attachment", type: "AttachmentItem | string | unknown", required: false, description: "Attachment record or URL string." },
+      { name: "name / fileName", type: "string", required: false, description: "Explicit filename override shown as the card title." },
+      { name: "fileType / mimeType", type: "string", required: false, description: "File format or MIME type used for automatic icon and badge resolution." },
+      { name: "fileSize / size", type: "number | string", required: false, description: "File size in bytes (formatted automatically) or preformatted string." },
+      { name: "url / downloadUrl", type: "string", required: false, description: "Direct download URL for the file link." },
+      { name: "uploadedAt", type: "string | number | Date", required: false, description: "Optional timestamp of file upload rendered in metadata." },
+      { name: "uploadedBy", type: "string", required: false, description: "Optional uploader name shown in the metadata line." },
+      { name: "variant", type: "'card' | 'compact' | 'row'", required: false, default: "'card'", description: "Visual presentation layout style." },
+      { name: "icon", type: "ReactNode", required: false, description: "Optional custom icon overriding the automatic file-type icon." },
+      { name: "labels", type: "AttachmentCardLabels", required: false, description: "Optional custom action and fallback text strings." },
+      { name: "locale", type: "string", required: false, default: "'en-US'", description: "Locale for numeric and date formatting." },
+      { name: "onDownload", type: "(item: AttachmentItem) => void", required: false, description: "Callback invoked when download button is clicked." },
+      { name: "onPreview", type: "(item: AttachmentItem) => void", required: false, description: "Optional callback showing preview button." },
+      { name: "onRemove", type: "(item: AttachmentItem) => void", required: false, description: "Optional callback showing delete button." },
+      { name: "disabled", type: "boolean", required: false, default: "false", description: "Disables action buttons." },
+    ],
+    dataSchema: {
+      name: "AttachmentCardProps",
+      description: "Attachment item data structure with auto-detected file categories (PDF, Image, Spreadsheet, ZIP, DOC, CODE) and flexible metadata.",
+      typescriptInterface: `export interface AttachmentItem {
+  id?: string | number;
+  fileName?: string;
+  name?: string;
+  title?: string;
+  url?: string;
+  downloadUrl?: string;
+  fileType?: string;
+  mimeType?: string;
+  fileSize?: number | string;
+  uploadedAt?: string | number | Date;
+  uploadedBy?: string;
+  previewUrl?: string;
+  thumbnailUrl?: string;
+  [key: string]: unknown;
+}
+
+export interface AttachmentCardLabels {
+  fallbackName?: string;
+  download?: string;
+  preview?: string;
+  remove?: string;
+  emptyText?: string;
+}`,
+      fields: [
+        { name: "attachment", type: "AttachmentItem | string | unknown", required: false, description: "Primary attachment record or URL string." },
+        { name: "variant", type: "'card' | 'compact' | 'row'", required: false, default: "'card'", description: "Card presentation variant." },
+        { name: "onDownload", type: "(item: AttachmentItem) => void", required: false, description: "Download action handler." },
+        { name: "onPreview", type: "(item: AttachmentItem) => void", required: false, description: "Preview action handler." },
+        { name: "onRemove", type: "(item: AttachmentItem) => void", required: false, description: "Delete action handler." },
+      ],
+    },
+    code: `import React, { useState } from "react";
+import { AttachmentCard, type AttachmentItem } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const sampleFile: AttachmentItem = {
+  fileName: "commercial_invoice_PO-1001.pdf",
+  fileType: "application/pdf",
+  fileSize: 245760,
+  url: "https://example.com/files/invoice_PO-1001.pdf",
+  uploadedAt: "2026-11-18T09:30:00Z",
+  uploadedBy: "Alex Vance",
+};
+
+export default function AttachmentCardExample() {
+  const [downloading, setDownloading] = useState(false);
+
+  return (
+    <div style={{ maxWidth: 380 }}>
+      <AttachmentCard
+        attachment={sampleFile}
+        onDownload={(file) => {
+          setDownloading(true);
+          setTimeout(() => setDownloading(false), 2000);
+        }}
+        onPreview={(file) => alert(\`Previewing \${file.fileName}\`)}
+      />
+      {downloading && <p style={{ fontSize: "0.8rem", color: "#087d58" }}>Downloading file...</p>}
+    </div>
+  );
+}`,
+    render: () => <AttachmentCardInteractiveShowcase />,
+  },
+  {
+    id: "attachment-cards",
+    name: "AttachmentCards",
+    category: "Grid",
+    description: "Responsive collection of AttachmentCards supporting grid, list, or flex layouts with built-in empty states and event delegation.",
+    tags: ["Attachments", "File List", "Collection", "Documents", "Grid"],
+    props: [
+      { name: "attachments", type: "readonly unknown[]", required: true, description: "List of attachment records or file URL strings." },
+      { name: "layout", type: "'grid' | 'list' | 'flex'", required: false, default: "'grid'", description: "Responsive grid, vertical list, or flex container layout." },
+      { name: "variant", type: "'card' | 'compact' | 'row'", required: false, default: "'card'", description: "Layout variant applied to each item card." },
+      { name: "labels", type: "AttachmentCardLabels", required: false, description: "Shared labels for download, preview, and empty state." },
+      { name: "locale", type: "string", required: false, default: "'en-US'", description: "Locale for number and date formatting." },
+      { name: "emptyContent", type: "ReactNode", required: false, description: "Custom React node shown when attachments list is empty." },
+      { name: "onDownload", type: "(item: AttachmentItem, index: number) => void", required: false, description: "Download callback receiving item and index." },
+      { name: "onPreview", type: "(item: AttachmentItem, index: number) => void", required: false, description: "Preview callback receiving item and index." },
+      { name: "onRemove", type: "(item: AttachmentItem, index: number) => void", required: false, description: "Remove callback receiving item and index." },
+    ],
+    code: `import React, { useState } from "react";
+import { AttachmentCards, type AttachmentItem } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const attachments: AttachmentItem[] = [
+  { fileName: "commercial_invoice_PO-1001.pdf", fileSize: 245760, url: "#" },
+  { fileName: "freight_bol_manifest.xlsx", fileSize: 1258291, url: "#" },
+  { fileName: "dock_cargo_inspection_proof.png", fileSize: 3984588, url: "#" },
+  { fileName: "customs_export_bundle.zip", fileSize: 8808038, url: "#" },
 ];
+
+export default function AttachmentCardsExample() {
+  const [items, setItems] = useState(attachments);
+
+  return (
+    <AttachmentCards
+      attachments={items}
+      layout="grid"
+      onDownload={(file) => alert(\`Downloading \${file.fileName}\`)}
+      onRemove={(_, index) => setItems((prev) => prev.filter((_, i) => i !== index))}
+    />
+  );
+}`,
+    render: () => <AttachmentCardsGridInteractiveShowcase />,
+  },
+];
+
+const sampleAttachmentsShowcase: AttachmentItem[] = [
+  {
+    id: "att-1",
+    fileName: "commercial_invoice_PO-1001.pdf",
+    fileType: "application/pdf",
+    fileSize: 245760,
+    url: "https://example.com/files/commercial_invoice_PO-1001.pdf",
+    uploadedAt: "2026-11-18T09:30:00Z",
+    uploadedBy: "Alex Vance",
+  },
+  {
+    id: "att-2",
+    fileName: "freight_bol_manifest.xlsx",
+    fileType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    fileSize: 1258291,
+    url: "https://example.com/files/freight_bol_manifest.xlsx",
+    uploadedAt: "2026-11-19T14:15:00Z",
+    uploadedBy: "Logistics Desk",
+  },
+  {
+    id: "att-3",
+    fileName: "dock_cargo_inspection_proof.png",
+    fileType: "image/png",
+    fileSize: 3984588,
+    url: "https://example.com/files/dock_cargo_inspection_proof.png",
+    uploadedAt: "2026-11-20T11:05:00Z",
+    uploadedBy: "Marcus Reed",
+  },
+  {
+    id: "att-4",
+    fileName: "customs_export_bundle.zip",
+    fileType: "application/zip",
+    fileSize: 8808038,
+    url: "https://example.com/files/customs_export_bundle.zip",
+    uploadedAt: "2026-11-21T16:45:00Z",
+    uploadedBy: "Customs Broker",
+  },
+  {
+    id: "att-5",
+    fileName: "vendor_sla_terms_2026.docx",
+    fileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    fileSize: 524288,
+    url: "https://example.com/files/vendor_sla_terms_2026.docx",
+    uploadedAt: "2026-11-22T08:20:00Z",
+    uploadedBy: "Procurement Desk",
+  },
+  {
+    id: "att-6",
+    fileName: "dispatch_webhook_audit.json",
+    fileType: "application/json",
+    fileSize: 43008,
+    url: "https://example.com/files/dispatch_webhook_audit.json",
+    uploadedAt: "2026-11-22T12:00:00Z",
+    uploadedBy: "API Gateway",
+  },
+];
+
+function AttachmentCardInteractiveShowcase(): JSX.Element {
+  const [lastAction, setLastAction] = useState<string | null>(null);
+
+  return (
+    <div style={{ width: "min(100%, 980px)", display: "grid", gap: 20 }}>
+      {lastAction && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", borderRadius: 10, background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#065f43", fontSize: "0.85rem", fontWeight: 600 }}>
+          <span>{lastAction}</span>
+          <button type="button" onClick={() => setLastAction(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#065f43", fontWeight: 700 }}>✕</button>
+        </div>
+      )}
+
+      <div>
+        <div style={{ marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <OpsText kind="heading" component="h4" sx={{ color: "#164e3f", fontSize: "1.05rem" }}>
+            Single AttachmentCard Examples
+          </OpsText>
+          <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Supported variants: Card, Compact, and Row</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 14 }}>
+          <AttachmentCard
+            attachment={sampleAttachmentsShowcase[0]}
+            onDownload={(item) => setLastAction(`Downloading ${item.fileName}...`)}
+            onPreview={(item) => setLastAction(`Previewing ${item.fileName}...`)}
+          />
+          <AttachmentCard
+            attachment={sampleAttachmentsShowcase[2]}
+            onDownload={(item) => setLastAction(`Downloading ${item.fileName}...`)}
+            onPreview={(item) => setLastAction(`Previewing ${item.fileName}...`)}
+          />
+          <AttachmentCard
+            attachment={sampleAttachmentsShowcase[3]}
+            onDownload={(item) => setLastAction(`Downloading ${item.fileName}...`)}
+            onPreview={(item) => setLastAction(`Previewing ${item.fileName}...`)}
+          />
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 460px), 1fr))", gap: 16 }}>
+        <div>
+          <OpsText kind="heading" component="h4" sx={{ color: "#164e3f", fontSize: "0.95rem", marginBottom: 10 }}>
+            Compact Variant (Sidebar / Dense Lists)
+          </OpsText>
+          <AttachmentCard
+            variant="compact"
+            attachment={sampleAttachmentsShowcase[1]}
+            onDownload={(item) => setLastAction(`Downloading ${item.fileName}...`)}
+            onPreview={(item) => setLastAction(`Previewing ${item.fileName}...`)}
+          />
+        </div>
+
+        <div>
+          <OpsText kind="heading" component="h4" sx={{ color: "#164e3f", fontSize: "0.95rem", marginBottom: 10 }}>
+            Row Variant (Horizontal Data Rows)
+          </OpsText>
+          <AttachmentCard
+            variant="row"
+            attachment={sampleAttachmentsShowcase[4]}
+            onDownload={(item) => setLastAction(`Downloading ${item.fileName}...`)}
+            onPreview={(item) => setLastAction(`Previewing ${item.fileName}...`)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AttachmentCardsGridInteractiveShowcase(): JSX.Element {
+  const [items, setItems] = useState<AttachmentItem[]>(sampleAttachmentsShowcase);
+  const [notification, setNotification] = useState<string | null>(null);
+
+  const handleRemove = (_item: AttachmentItem, index: number) => {
+    setItems((prev) => prev.filter((_, i) => i !== index));
+    setNotification(`Removed ${_item.fileName}`);
+  };
+
+  const handleReset = () => {
+    setItems(sampleAttachmentsShowcase);
+    setNotification("Reset sample attachments.");
+  };
+
+  return (
+    <div style={{ width: "min(100%, 980px)", display: "grid", gap: 16 }}>
+      {notification && (
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", borderRadius: 10, background: "#f0f9ff", border: "1px solid #bae6fd", color: "#0369a1", fontSize: "0.85rem", fontWeight: 600 }}>
+          <span>{notification}</span>
+          <button type="button" onClick={() => setNotification(null)} style={{ background: "none", border: "none", cursor: "pointer", color: "#0369a1", fontWeight: 700 }}>✕</button>
+        </div>
+      )}
+
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span style={{ fontSize: "0.85rem", color: "#52675b", fontWeight: 600 }}>
+          {items.length} {items.length === 1 ? "file" : "files"} attached
+        </span>
+        {items.length < sampleAttachmentsShowcase.length && (
+          <button
+            type="button"
+            onClick={handleReset}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 8,
+              border: "1px solid #cfe8d5",
+              background: "#edf8f0",
+              color: "#087d58",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Reset All
+          </button>
+        )}
+      </div>
+
+      <AttachmentCards
+        attachments={items}
+        layout="grid"
+        onDownload={(item) => setNotification(`Downloading ${item.fileName}...`)}
+        onPreview={(item) => setNotification(`Opening preview for ${item.fileName}...`)}
+        onRemove={handleRemove}
+      />
+    </div>
+  );
+}
 
 gridComponents.push(...additionalGridComponents);
 
@@ -750,6 +1159,6 @@ export const gridCategory: FeatureGroup = {
   name: "Data Grid & Tables",
   icon: "table",
   badge: `${gridComponents.length} Components`,
-  description: "Reusable identity, contact, assignment, address, resource, metric, status, date, currency, overlay, and JSON components for operational data grids.",
+  description: "Reusable identity, contact, external-ID, assignment, address, resource, metric, status, date, currency, overlay, and JSON components for operational data grids.",
   components: gridComponents,
 };

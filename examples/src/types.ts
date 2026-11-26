@@ -32,6 +32,8 @@ export interface ComponentDoc {
   code: string;
   props: PropDoc[];
   dataSchema?: DataSchemaDoc;
+  /** Optional JSON payload/schema shown next to the showcase console. */
+  dataPreview?: unknown;
   render: () => ReactNode;
 }
 

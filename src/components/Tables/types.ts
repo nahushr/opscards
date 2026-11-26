@@ -403,6 +403,7 @@ export interface SuperDataGridAuditPerson {
   lastName?: string | null;
   email?: string | null;
   loginName?: string | null;
+  avatarUrl?: string | null;
   createdAt?: string | Date | null;
 }
 
@@ -417,6 +418,7 @@ export interface SuperDataGridPeopleAuditPairOptions {
   assignedTitle?: string;
   createdTitle?: string;
   showEmptyFields?: boolean;
+  showAvatar?: boolean;
 }
 
 /** Labels for OpsCards' purchase-order summary cell. */
@@ -440,7 +442,6 @@ export type SuperDataGridPurchaseOrderResourceKind =
   | "shipments"
   | "financials"
   | "payments"
-  | "pdf"
   | "attachments";
 
 /** Customize the reusable resource chips without replacing the cell renderer. */
@@ -527,7 +528,8 @@ export type SuperDataGridPurchaseOrderResourceTab =
   | "products"
   | "shipments"
   | "financials"
-  | "payments";
+  | "payments"
+  | "attachments";
 
 /** Actions and counts shown by the reusable purchase-order resources cell. */
 export interface SuperDataGridPurchaseOrderResourcesValue {
@@ -536,8 +538,6 @@ export interface SuperDataGridPurchaseOrderResourcesValue {
   shipmentLabel?: string;
   hasFinancials: boolean;
   paymentCount: number;
-  pdfAvailable?: boolean;
-  onDownloadPdf?: () => void | Promise<void>;
   attachmentCount?: number;
   attachmentsAvailable?: boolean;
   onDownloadAttachments?: () => void | Promise<void>;
@@ -1050,11 +1050,6 @@ export interface SuperDataGridLabels {
       paymentTitle: string;
       paymentSingular: string;
       paymentPlural: string;
-      pdf: string;
-      pdfUnavailable: string;
-      pdfTitle: string;
-      deletedPdfTitle: string;
-      pendingPdfTitle: string;
       attachments: string;
       deletedAttachmentsTitle: string;
       attachmentsTitle: string;
@@ -1115,6 +1110,39 @@ export interface SuperDataGridColumnMenuOption {
 }
 
 /** The minimal input for a SuperDataGrid: field names and object rows. */
+export interface SuperDataGridDataRequest {
+  page: number;
+  pageSize: number;
+  viewId?: string | null;
+  /** Ad-hoc filters. Ignored when `viewId` is non-null (filters strictly through the saved view). */
+  filterModel?: SuperDataGridFilterModel | null;
+  sortModel?: GridSortModel;
+  includeDeleted?: boolean;
+}
+
+export interface SuperDataGridDataResponse<Row extends GridValidRowModel = GridValidRowModel> {
+  rows: readonly Row[];
+  rowCount: number;
+}
+
+export interface SuperDataGridSaveViewPayload {
+  /** Provided when editing an existing view; omitted when adding a new view. */
+  viewId?: string;
+  name: string;
+  notes?: string;
+  filterModel: SuperDataGridFilterModel;
+}
+
+export interface SuperDataGridViewEndpoints {
+  getViews?: () => Promise<readonly SuperDataGridView[]>;
+  addEditView?: (payload: SuperDataGridSaveViewPayload) => Promise<SuperDataGridView>;
+  deleteView?: (viewId: string) => Promise<void>;
+}
+
+export interface SuperDataGridEndpoints<Row extends GridValidRowModel = GridValidRowModel> extends SuperDataGridViewEndpoints {
+  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse<Row>>;
+}
+
 export interface SuperDataGridProps<
   Row extends SuperDataGridRow = GridValidRowModel,
 > {
@@ -1144,8 +1172,18 @@ export interface SuperDataGridProps<
   filterFields?: readonly SuperDataGridFilterField[];
   /** Use the supplied filter list exactly, preserving its order and excluding discovered fields. */
   filterFieldsMode?: "merge" | "replace";
-  /** Row objects whose keys match the names in `columns`. */
-  data: readonly Row[];
+  /** Row objects whose keys match the names in `columns` (optional when `fetchData` or `endpoints.fetchData` is supplied). */
+  data?: readonly Row[];
+  /** Main grid data endpoint. If `viewId` is passed, ignores external `filterModel` and filters through the view while respecting pagination. */
+  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse<Row>>;
+  /** Fetch saved views for this grid (GET /views). */
+  getViews?: () => Promise<readonly SuperDataGridView[]>;
+  /** Create or edit a saved view; when `viewId` is passed it edits that view, otherwise creates a new one. */
+  addEditView?: (payload: SuperDataGridSaveViewPayload) => Promise<SuperDataGridView>;
+  /** Delete a saved view by `viewId` (DELETE /views/:viewId). */
+  deleteView?: (viewId: string) => Promise<void>;
+  /** Grouped server endpoints (`fetchData`, `getViews`, `addEditView`, `deleteView`) for main data grids. */
+  endpoints?: SuperDataGridEndpoints<Row>;
   /**
    * Expose the grid's internal row store for transient presentation rows.
    * Data changes supplied through `data` remain controlled by the host.

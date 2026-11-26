@@ -191,7 +191,9 @@ function getAuditActorFallback(
   row: Record<string, unknown>,
   namePrefix: "created" | "updated",
 ): PeopleDetailsParts {
-  const actorFallback = namePrefix === "created" ? row.createdUser : undefined;
+  const actorFallback = namePrefix === "created"
+    ? row.createdUser
+    : row.updatedUser ?? row.modifiedUser;
   const actorText =
     typeof actorFallback === "string" ? actorFallback.trim() : "";
   const actorIsEmail = actorText.includes("@");
@@ -459,9 +461,6 @@ export function getCommonCellSearchText(
           ? `${resourceLabels.financials} ${String(Boolean(record.hasFinancials))}`
           : "",
         resourceLabels?.payments ? `${resourceLabels.payments} ${toSafeText(record.paymentCount)}` : "",
-        resourceLabels && record.pdfAvailable != null
-          ? (record.pdfAvailable ? resourceLabels.pdf : resourceLabels.pdfUnavailable)
-          : "",
         resourceLabels?.attachments ? `${resourceLabels.attachments} ${toSafeText(record.attachmentCount)}` : "",
       ].filter(Boolean).join(" | ");
     }

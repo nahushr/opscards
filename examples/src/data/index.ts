@@ -2,7 +2,9 @@ import type { FeatureGroup } from "../types";
 import { productCategory } from "../components/Products";
 import { packagingCategory } from "../components/Packaging";
 import { fulfillmentCentersCategory } from "../components/FulfillmentCenters";
-import { orderCategory } from "../components/Order";
+import { orderCategory } from "../components/OrderAndShipments";
+import { paymentsCategory } from "../components/Payments";
+import { promotionsCategory } from "../components/Promotions";
 import { customerCategory } from "../components/Customer";
 import { userCategory } from "../components/User";
 import { metricsCategory } from "../components/Metrics";
@@ -10,7 +12,6 @@ import { chartsCategory } from "../components/Charts";
 import { contentCategory } from "../components/Content";
 import { dialogCategory } from "../components/Dialog";
 import { gridCategory } from "../components/Grid";
-import { tablesCategory } from "../components/Tables";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
@@ -23,6 +24,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   packagingCategory,
   fulfillmentCentersCategory,
   orderCategory,
+  paymentsCategory,
+  promotionsCategory,
   customerCategory,
   userCategory,
   metricsCategory,
@@ -30,7 +33,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   contentCategory,
   dialogCategory,
   gridCategory,
-  tablesCategory,
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
@@ -51,6 +53,8 @@ export {
   packagingCategory,
   fulfillmentCentersCategory,
   orderCategory,
+  paymentsCategory,
+  promotionsCategory,
   customerCategory,
   userCategory,
   metricsCategory,
@@ -58,7 +62,6 @@ export {
   contentCategory,
   dialogCategory,
   gridCategory,
-  tablesCategory,
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,

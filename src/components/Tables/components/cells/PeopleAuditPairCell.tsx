@@ -30,6 +30,7 @@ function readPerson(value: unknown): SuperDataGridAuditPerson {
     lastName: readText(record, "lastName"),
     email: readText(record, "email") ?? readText(record, "loginName"),
     loginName: readText(record, "loginName"),
+    avatarUrl: readText(record, "avatarUrl") ?? readText(record, "profilePicture") ?? readText(record, "photoUrl") ?? readText(record, "image"),
     createdAt:
       typeof createdAt === "string" || createdAt instanceof Date
         ? createdAt
@@ -52,6 +53,8 @@ export default function PeopleAuditPairCell({ value }: Readonly<PeopleAuditPairC
           firstName={assignedTo.firstName}
           lastName={assignedTo.lastName}
           email={assignedTo.email}
+          avatarUrl={assignedTo.avatarUrl}
+          showAvatar
           label={labels.assignedTo}
           labelTone="primary"
           emptyText={cellLabels.emptyValue}
@@ -66,6 +69,8 @@ export default function PeopleAuditPairCell({ value }: Readonly<PeopleAuditPairC
           firstName={createdBy.firstName}
           lastName={createdBy.lastName}
           email={createdBy.email}
+          avatarUrl={createdBy.avatarUrl}
+          showAvatar
           label={labels.createdBy}
           labelTone="secondary"
           created={createdBy.createdAt}

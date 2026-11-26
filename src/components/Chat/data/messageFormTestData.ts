@@ -1,0 +1,15 @@
+export const messageFormTestData = {
+  messageId: "MSG-2026-2048",
+  discussionId: "DISC-PO-1048",
+  variant: "discussion" as const,
+  senderName: "Avery Chen",
+  senderEmail: "avery.chen@opscards.example",
+  recipientName: "Jordan Rivera",
+  recipientEmail: "jordan.rivera@northstar.example",
+  title: "Confirm delivery appointment for PO-2026-1048",
+  body: "<p>The shipment is scheduled for December 5. Please confirm the receiving appointment and dock assignment.</p>",
+  channel: "In-app",
+  priority: "High",
+  status: "Draft",
+  scheduledAt: "",
+};

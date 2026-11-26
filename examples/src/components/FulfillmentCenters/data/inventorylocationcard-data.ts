@@ -1,0 +1,86 @@
+import type { InventoryLocationCardData, InventoryLocationCardLabels, InventoryLocationCardProps } from "@simplishelf/opscards";
+export const sampleInventoryHub: InventoryLocationCardData = {
+  id: "loc-toronto-west",
+  name: "Toronto West Logistics Hub",
+  address: "88 Sterling Road, Building B",
+  city: "Toronto",
+  country: "Canada",
+  onHand: 412,
+  reorderPoint: 150,
+  criticalStockLevel: 38,
+  maxStockLevel: 800,
+  restockDate: "2026-10-18T09:00:00-04:00",
+  inventoryValue: 58940.0,
+  currency: "USD",
+  locale: "en-CA",
+  contactName: "Elena Rostova",
+  contactPhone: "+1 (416) 555-0184",
+  contactCountryCode: "CA",
+  contactEmail: "elena.rostova@simplishelf.com",
+
+  // Packaging units on-hand & packaging inventory value
+  packageOnHand: 185,
+  packageReorderPoint: 80,
+  packageCriticalStockLevel: 20,
+  packageMaxStockLevel: 300,
+  packageInventoryValue: 4320.0,
+
+  // Unique products and packaging types held
+  uniqueProductsCount: 142,
+  uniquePackagesCount: 38,
+
+  // Operational throughput: orders pending pickup, in transit, returns in transit
+  ordersPendingPickup: 24,
+  ordersInTransit: 68,
+  returnsInTransit: 12,
+};
+
+export const sampleInventoryLocationCardLabels: InventoryLocationCardLabels = {
+  rootAriaLabelTemplate: "{name} inventory{interactiveHint}",
+  interactiveHint: ". Press Enter to open.",
+  criticalStock: "Critical stock",
+  reorderSoon: "Reorder soon",
+  healthyStock: "Healthy stock",
+  missingValue: "—",
+  uniqueProductsTitleTemplate: "{count} unique product lines stocked",
+  uniquePackagesTitleTemplate: "{count} unique packaging types held",
+  uniqueProductLabelTemplate: "unique {label}",
+  uniquePackageLabelTemplate: "unique {label}",
+  uniqueProductSingular: "product",
+  uniqueProductsPlural: "products",
+  uniquePackageSingular: "package",
+  uniquePackagesPlural: "packages",
+  productsOnHand: "Products on hand",
+  productsInStock: "products in stock",
+  productStockValue: "Product stock value",
+  packagesOnHand: "Packages on hand",
+  packagesInStock: "packages in stock",
+  packageStockValue: "Package stock value",
+  storageCapacity: "Storage capacity",
+  maximumSuffix: "max",
+  capacityValueTemplate: "{percent}% ({current} / {maximum} {maximumSuffix})",
+  productCapacityAriaLabelTemplate: "{percent} percent of product stock capacity",
+  packageCapacityAriaLabelTemplate: "{percent} percent of packaging stock capacity",
+  reorderThreshold: "Reorder",
+  maximumThreshold: "Max",
+  productUnitSingular: "product",
+  productUnitPlural: "products",
+  packageUnitSingular: "package",
+  packageUnitPlural: "packages",
+  thresholdTitleTemplate: "{label}: {value}",
+  lastRestockedTitleTemplate: "Last restocked: {date}",
+  restockedTemplate: "Restocked {date}",
+  ordersAndLogistics: "Orders & Logistics",
+  pendingPickup: "Pending pickup",
+  pendingPickupTitleTemplate: "{count} orders packed and pending carrier pickup",
+  inTransit: "In transit",
+  inTransitTitleTemplate: "{count} outbound orders in transit to customers",
+  returnsInTransit: "Returns in transit",
+  returnsInTransitTitleTemplate: "{count} customer returns in transit back to this location",
+};
+
+export const sampleInventoryLocationCardProps: InventoryLocationCardProps = {
+  data: sampleInventoryHub,
+  labels: sampleInventoryLocationCardLabels,
+};
+

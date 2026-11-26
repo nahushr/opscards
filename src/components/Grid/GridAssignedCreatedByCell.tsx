@@ -2,6 +2,7 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
+import { AppAvatar } from "../Primitives";
 import styles from "../../styles/grid.module.scss";
 
 export interface GridAuditPersonData {
@@ -10,6 +11,14 @@ export interface GridAuditPersonData {
   lastName?: string | null;
   email?: string | null;
   loginName?: string | null;
+  avatarUrl?: string | null;
+  profilePicture?: string | null;
+  profilePictureUrl?: string | null;
+  photoUrl?: string | null;
+  imageUrl?: string | null;
+  avatar?: string | null;
+  image?: string | null;
+  avatarAlt?: string | null;
   createdAt?: string | Date | null;
 }
 
@@ -32,6 +41,8 @@ export interface GridAssignedCreatedByCellProps {
   assignedTitle?: string;
   createdTitle?: string;
   showEmptyFields?: boolean;
+  showAvatar?: boolean;
+  avatarSize?: number;
   className?: string;
   testId?: string;
 }
@@ -56,7 +67,57 @@ const personName = (person: unknown): string => {
     [readText(record, ["firstName"]), readText(record, ["lastName"])].filter(Boolean).join(" ");
 };
 
-/** Assigned-person and audit details for a grid cell, without a card wrapper. */
+const personAvatar = (person: unknown): string | undefined => {
+  const record = asRecord(person);
+  return readText(record, [
+    "avatarUrl",
+    "avatarURL",
+    "profilePicture",
+    "profilePictureUrl",
+    "photoUrl",
+    "photoURL",
+    "imageUrl",
+    "imageURL",
+    "avatar",
+    "image",
+  ]) || undefined;
+};
+
+const initials = (name?: string): string => {
+  if (!name) return "";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+};
+
+const AVATAR_PALETTES = [
+  { bg: "#e8f5f1", color: "#087d70", border: "#a7f3d0" }, // OpsCards Emerald
+  { bg: "#e0f2fe", color: "#0369a1", border: "#bae6fd" }, // Sky
+  { bg: "#ede9fe", color: "#6d28d9", border: "#ddd6fe" }, // Violet
+  { bg: "#ffedd5", color: "#c2410c", border: "#fed7aa" }, // Orange
+  { bg: "#fce7f3", color: "#be185d", border: "#fbcfe8" }, // Pink
+  { bg: "#dcfce7", color: "#15803d", border: "#bbf7d0" }, // Green
+  { bg: "#e0e7ff", color: "#4338ca", border: "#c7d2fe" }, // Indigo
+  { bg: "#fef3c7", color: "#b45309", border: "#fde68a" }, // Amber
+  { bg: "#ccfbf1", color: "#0f766e", border: "#99f6e4" }, // Teal
+  { bg: "#f1f5f9", color: "#334155", border: "#cbd5e1" }, // Slate
+];
+
+const getAvatarPalette = (text?: string) => {
+  if (!text) return AVATAR_PALETTES[0];
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (hash << 5) - hash + text.charCodeAt(i);
+    hash |= 0;
+  }
+  return AVATAR_PALETTES[Math.abs(hash) % AVATAR_PALETTES.length];
+};
+
+/** Assigned-person and audit details for a grid cell, with avatar beside the name. */
 export function GridAssignedCreatedByCell({
   data,
   value,
@@ -64,6 +125,8 @@ export function GridAssignedCreatedByCell({
   assignedTitle,
   createdTitle,
   showEmptyFields = true,
+  showAvatar = true,
+  avatarSize = 22,
   className,
   testId = "grid-assigned-created-by-cell",
 }: Readonly<GridAssignedCreatedByCellProps>): JSX.Element {
@@ -76,28 +139,88 @@ export function GridAssignedCreatedByCell({
   const created = asRecord(pair?.createdBy);
   const assignedName = personName(pair?.assignedTo);
   const assignedEmail = readText(assigned, ["email", "emailAddress", "loginName"]);
+  const assignedAvatarUrl = personAvatar(pair?.assignedTo);
   const createdName = personName(pair?.createdBy);
   const createdEmail = readText(created, ["email", "emailAddress", "loginName"]);
+  const createdAvatarUrl = personAvatar(pair?.createdBy);
   const createdAt = created?.createdAt;
-  const hasAssigned = Boolean(assignedName || assignedEmail || showEmptyFields);
-  const hasCreated = Boolean(createdName || createdEmail || createdAt || showEmptyFields);
+  const hasAssigned = Boolean(assignedName || assignedEmail || (showEmptyFields && pair && "assignedTo" in pair && pair.assignedTo !== undefined));
+  const hasCreated = Boolean(createdName || createdEmail || createdAt || (showEmptyFields && pair && "createdBy" in pair && pair.createdBy !== undefined));
 
   if (!hasAssigned && !hasCreated) return <span className={className} data-test-id={testId} />;
 
+  const isSingle = !hasAssigned || !hasCreated;
+
+  const assignedPalette = getAvatarPalette(assignedName || assignedEmail);
+  const createdPalette = getAvatarPalette(createdName || createdEmail);
+
   return (
-    <div className={`${styles.gridAssignedCreatedByCell} ${className ?? ""}`.trim()} data-test-id={testId}>
+    <div
+      className={`${styles.gridAssignedCreatedByCell} ${isSingle ? styles.gridAssignedCreatedBySingle : ""} ${className ?? ""}`.trim()}
+      data-test-id={testId}
+    >
       {hasAssigned && (
         <section className={styles.gridAssignedCreatedByPerson}>
           {resolvedAssignedTitle && <OpsText kind="overline" component="span">{resolvedAssignedTitle}</OpsText>}
-          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{assignedName || emptyName}</OpsText></span>
-          {assignedEmail ? <GridDataCell type="email" value={assignedEmail} wrap testId={`${testId}-assigned-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
+          <span className={styles.gridAssignedCreatedByName}>
+            {showAvatar ? (
+              <AppAvatar
+                src={assignedAvatarUrl || undefined}
+                alt={assignedName || emptyName}
+                className={styles.gridAssignedCreatedByAvatar}
+                aria-hidden="true"
+                sx={{
+                  width: avatarSize,
+                  height: avatarSize,
+                  minWidth: avatarSize,
+                  fontSize: avatarSize <= 22 ? "0.68rem" : "0.75rem",
+                  fontWeight: 700,
+                  bgcolor: assignedAvatarUrl ? undefined : assignedPalette.bg,
+                  color: assignedAvatarUrl ? undefined : assignedPalette.color,
+                  border: `1px solid ${assignedPalette.border}`,
+                  flexShrink: 0,
+                }}
+              >
+                {initials(assignedName) || <PersonOutlineOutlinedIcon sx={{ fontSize: avatarSize - 8 }} aria-hidden="true" />}
+              </AppAvatar>
+            ) : (
+              <PersonOutlineOutlinedIcon aria-hidden="true" />
+            )}
+            <OpsText kind="subheader" component="span">{assignedName || emptyName}</OpsText>
+          </span>
+          {assignedEmail ? <GridDataCell type="email" value={assignedEmail} wrap={false} testId={`${testId}-assigned-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
         </section>
       )}
       {hasCreated && (
-        <section className={`${styles.gridAssignedCreatedByPerson} ${styles.gridAssignedCreatedByCreated}`}>
+        <section className={`${styles.gridAssignedCreatedByPerson} ${hasAssigned ? styles.gridAssignedCreatedByCreated : ""}`}>
           {resolvedCreatedTitle && <OpsText kind="overline" component="span">{resolvedCreatedTitle}</OpsText>}
-          <span className={styles.gridAssignedCreatedByName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{createdName || emptyName}</OpsText></span>
-          {createdEmail ? <GridDataCell type="email" value={createdEmail} wrap testId={`${testId}-created-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
+          <span className={styles.gridAssignedCreatedByName}>
+            {showAvatar ? (
+              <AppAvatar
+                src={createdAvatarUrl || undefined}
+                alt={createdName || emptyName}
+                className={styles.gridAssignedCreatedByAvatar}
+                aria-hidden="true"
+                sx={{
+                  width: avatarSize,
+                  height: avatarSize,
+                  minWidth: avatarSize,
+                  fontSize: avatarSize <= 22 ? "0.68rem" : "0.75rem",
+                  fontWeight: 700,
+                  bgcolor: createdAvatarUrl ? undefined : createdPalette.bg,
+                  color: createdAvatarUrl ? undefined : createdPalette.color,
+                  border: `1px solid ${createdPalette.border}`,
+                  flexShrink: 0,
+                }}
+              >
+                {initials(createdName) || <PersonOutlineOutlinedIcon sx={{ fontSize: avatarSize - 8 }} aria-hidden="true" />}
+              </AppAvatar>
+            ) : (
+              <PersonOutlineOutlinedIcon aria-hidden="true" />
+            )}
+            <OpsText kind="subheader" component="span">{createdName || emptyName}</OpsText>
+          </span>
+          {createdEmail ? <GridDataCell type="email" value={createdEmail} wrap={false} testId={`${testId}-created-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
           {Boolean(createdAt) ? <span className={styles.gridAssignedCreatedByTimestamp}><CalendarMonthOutlinedIcon aria-hidden="true" /><GridDataCell type="datetime" value={createdAt} testId={`${testId}-created-at`} /></span> : null}
         </section>
       )}

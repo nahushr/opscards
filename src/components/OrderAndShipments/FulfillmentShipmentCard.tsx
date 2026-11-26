@@ -1,0 +1,444 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { OpsText } from "../Primitives/typography";
+import { AppLink } from "../Primitives/inputs";
+import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
+import { AvailableCouriersCard, money, dateLabel, transitLabel } from "./AvailableCouriersCard";
+import type { AvailableCouriersCardLabels } from "./AvailableCouriersCard";
+import { Icon } from "../Content/shared";
+import { formatOpsPhoneDisplay } from "../../utils/formatters";
+import { PackageAccordionList } from "../Packaging/PackageAccordionList";
+import { ShippingCarrierSetup, type ShippingCarrierConfiguration } from "./ShippingCarrierSetup";
+
+interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> {
+  currency: string;
+  labels: FulfillmentShipmentCardLabels;
+  selectedCourier?: C;
+  selectedCouriers?: Array<C | undefined>;
+  onSelectCourier: (courier: C, shipmentIndex: number) => void;
+  /** Shows saved rates without implying that the saved shipment can be changed. */
+  readOnly?: boolean;
+  /** Shows only the selected carrier as read-only details, without rate choices or radio controls. */
+  selectedCourierOnly?: boolean;
+  /** Controls the initial open state for a single shipment or all shipments. */
+  defaultExpanded?: boolean;
+  /** Starting index for a single shipment card. Shipment arrays use their zero-based array index. */
+  index?: number;
+  /** Loading state while fetching courier rates. */
+  loading?: boolean;
+  /** Current Shippo token value; kept controlled by the host application. */
+  carrierConfiguration?: ShippingCarrierConfiguration;
+  onCarrierConfigurationChange?: (configuration: ShippingCarrierConfiguration) => void;
+  /** Defaults to false so saved shipment views do not expose credential fields. */
+  showCarrierConfiguration?: boolean;
+  /** Fetches current rates through the host application's server-side Shippo integration. */
+  onGetCarriers?: (
+    shipment: FulfillmentShipment<C>,
+    configuration?: ShippingCarrierConfiguration,
+  ) => Promise<readonly C[]>;
+  /** Fetches fresh rates automatically when shipment or Shippo configuration changes. */
+  autoFetchCarriers?: boolean;
+}
+
+export type FulfillmentShipmentCardProps<C extends FulfillmentCourier> =
+  FulfillmentShipmentCardBaseProps<C> & (
+    | { shipment: FulfillmentShipment<C> | readonly FulfillmentShipment<C>[]; shipments?: never }
+    | { shipments: readonly FulfillmentShipment<C>[]; shipment?: never }
+  );
+
+interface FulfillmentShipmentCardItemProps<C extends FulfillmentCourier> {
+  shipment: FulfillmentShipment<C>;
+  index: number;
+  currency: string;
+  labels: FulfillmentShipmentCardLabels;
+  selectedCourier?: C;
+  onSelectCourier: (courier: C) => void;
+  readOnly?: boolean;
+  selectedCourierOnly?: boolean;
+  defaultExpanded?: boolean;
+  loading?: boolean;
+}
+
+export interface FulfillmentShipmentCardLabels {
+  combinedShipmentTotalAriaLabel: string;
+  shipmentOverview: string;
+  shipmentSummaryTemplate: string;
+  shipmentSingular: string;
+  shipmentPlural: string;
+  packageSingular: string;
+  packagePlural: string;
+  unitSingular: string;
+  unitPlural: string;
+  allShipmentsTotal: string;
+  pendingCourierSelection: string;
+  packagingRateSummaryTemplate: string;
+  noShipments: string;
+  shipmentTitleTemplate: string;
+  pickupLocationFallback: string;
+  reviewPackagesAndChooseCourier: string;
+  arrivesTemplate: string;
+  summarySeparator: string;
+  weightUnit: string;
+  dimensionUnit: string;
+  shipmentOriginAriaLabel: string;
+  shipsFrom: string;
+  contactDetails: string;
+  phoneFlagTemplate: string;
+  packagesAndContentsAriaLabel: string;
+  packagesAndContents: string;
+  noPackageAllocation: string;
+  boxSingular: string;
+  boxPlural: string;
+  dimensions: string;
+  weightLimit: string;
+  packedWeight: string;
+  packaging: string;
+  productHeader: string;
+  variantHeader: string;
+  quantityHeader: string;
+  productIdTemplate: string;
+  defaultVariant: string;
+  packageContentsUnavailable: string;
+  allocationSummaryTemplate: string;
+  shipping: string;
+  selectCarrier: string;
+  shipmentTotal: string;
+  pendingShipmentTotal: string;
+  costNote: string;
+  pickupAddressUnavailable: string;
+  courierLabels: AvailableCouriersCardLabels;
+  selectedCarrier?: string;
+  noSelectedCarrier?: string;
+}
+
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+const shipmentPackageCount = (shipment: FulfillmentShipment<FulfillmentCourier>): number =>
+  shipment.packagesUsed.reduce((total, pack) => total + Math.max(0, Math.floor(pack.quantityUsed || 0)), 0);
+
+const addressText = (address?: FulfillmentShipment<FulfillmentCourier>["pickupLocation"] extends infer L
+  ? L extends { address?: infer A } ? A : never : never): string => {
+  if (!address) return "";
+  return [address.streetAddress, address.streetAddress2, address.streetAddress3,
+    [address.city, address.state, address.postalCode].filter(Boolean).join(", "), address.country]
+    .filter(Boolean).join(" · ");
+};
+
+const phoneCountryHint = (country?: string): string => {
+  const normalized = country?.trim().toLowerCase() ?? "";
+  const aliases: Record<string, string> = {
+    us: "US",
+    usa: "US",
+    "united states": "US",
+    "united states of america": "US",
+    india: "IN",
+    in: "IN",
+    canada: "CA",
+    ca: "CA",
+    "united kingdom": "GB",
+    uk: "GB",
+    gb: "GB",
+    australia: "AU",
+    au: "AU",
+    "new zealand": "NZ",
+    nz: "NZ",
+  };
+  return aliases[normalized] ?? (/^[a-z]{2}$/u.test(normalized) ? normalized.toUpperCase() : "");
+};
+
+export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
+  shipment: shipmentInput,
+  shipments: shipmentsInput,
+  index = 0,
+  currency,
+  labels,
+  selectedCourier,
+  selectedCouriers,
+  onSelectCourier,
+  readOnly = false,
+  selectedCourierOnly = false,
+  defaultExpanded,
+  loading = false,
+  carrierConfiguration,
+  onCarrierConfigurationChange,
+  showCarrierConfiguration = false,
+  onGetCarriers,
+  autoFetchCarriers = true,
+}: FulfillmentShipmentCardProps<C>): JSX.Element {
+  const isShipmentCollection = shipmentsInput !== undefined || Array.isArray(shipmentInput);
+  const shipments = useMemo(() => shipmentsInput ?? (Array.isArray(shipmentInput)
+    ? shipmentInput as readonly FulfillmentShipment<C>[]
+    : shipmentInput ? [shipmentInput as FulfillmentShipment<C>] : []), [shipmentInput, shipmentsInput]);
+  const [fetchedRates, setFetchedRates] = useState<readonly C[][]>();
+  const [fetchingRates, setFetchingRates] = useState(false);
+  const lastAutoFetchSignature = useRef<string>();
+  const couriers = selectedCouriers ?? shipments.map((_, shipmentIndex) =>
+    shipmentIndex === 0 ? selectedCourier : undefined,
+  );
+  const refreshRates = async (): Promise<void> => {
+    if (!onGetCarriers || shipments.length === 0) return;
+    setFetchingRates(true);
+    try {
+      const rates = await Promise.all(shipments.map(async shipment => {
+        try {
+          return [...await onGetCarriers(shipment, carrierConfiguration)];
+        } catch {
+          return [];
+        }
+      }));
+      setFetchedRates(rates);
+      rates.forEach((shipmentRates, shipmentIndex) => {
+        if (!shipmentRates.length) return;
+        const previousRateId = couriers[shipmentIndex]?.providerRateId;
+        const selected = shipmentRates.find(rate => rate.providerRateId === previousRateId) ?? shipmentRates[0];
+        onSelectCourier(selected, shipmentIndex);
+      });
+    } finally {
+      setFetchingRates(false);
+    }
+  };
+
+  const autoFetchSignature = JSON.stringify([
+    shipments.map(shipment => [
+      shipment.pickupLocation?.pickupLocationId,
+      shipment.totalQuantity,
+      shipment.totalWeightKgs,
+      shipment.packagesUsed.map(pack => [pack.packageInfo.packageId, pack.quantityUsed]),
+    ]),
+    carrierConfiguration?.shippoApiToken ?? "",
+  ]);
+  useEffect(() => {
+    if (!autoFetchCarriers || readOnly || !onGetCarriers || shipments.length === 0) return;
+    if (lastAutoFetchSignature.current === autoFetchSignature) return;
+    lastAutoFetchSignature.current = autoFetchSignature;
+    setFetchedRates(undefined);
+    void refreshRates();
+  }, [autoFetchCarriers, readOnly, onGetCarriers, autoFetchSignature, shipments]);
+
+  const displayedShipments = fetchedRates
+    ? shipments.map((item, shipmentIndex) => ({ ...item, availableCouriers: fetchedRates[shipmentIndex] ?? [] }))
+    : shipments;
+  const setup = showCarrierConfiguration && carrierConfiguration && onCarrierConfigurationChange
+    ? <ShippingCarrierSetup
+      configuration={carrierConfiguration}
+      onChange={(configuration) => {
+        setFetchedRates(undefined);
+        onCarrierConfigurationChange(configuration);
+      }}
+      onRefreshRates={onGetCarriers ? refreshRates : undefined}
+      refreshing={fetchingRates}
+    />
+    : null;
+
+  if (isShipmentCollection) {
+    const totalPackages = shipments.reduce((total, item) => total + shipmentPackageCount(item), 0);
+    const totalUnits = shipments.reduce((total, item) => total + item.totalQuantity, 0);
+    const packagingTotal = shipments.reduce((total, item) => total + item.packagingCost, 0);
+    const selectedShippingTotal = shipments.reduce((total, _item, shipmentIndex) =>
+      total + (couriers[shipmentIndex]?.rate ?? 0), 0,
+    );
+    const selectedCount = shipments.reduce((total, _item, shipmentIndex) =>
+      total + (couriers[shipmentIndex] ? 1 : 0), 0,
+    );
+    const allCouriersSelected = shipments.length > 0 && selectedCount === shipments.length;
+
+    return (
+      <div className="ops-shipment-list" data-test-id="fulfillment-shipments">
+        {setup}
+        <section className="ops-shipment-list__summary" aria-label={labels.combinedShipmentTotalAriaLabel}>
+          <div className="ops-shipment-list__summary-meta">
+            <OpsText kind="inherit" component="span">{labels.shipmentOverview}</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{interpolate(labels.shipmentSummaryTemplate, {
+              shipmentCount: shipments.length.toLocaleString(),
+              shipmentLabel: shipments.length === 1 ? labels.shipmentSingular : labels.shipmentPlural,
+              packageCount: totalPackages.toLocaleString(),
+              packageLabel: totalPackages === 1 ? labels.packageSingular : labels.packagePlural,
+              unitCount: totalUnits.toLocaleString(),
+              unitLabel: totalUnits === 1 ? labels.unitSingular : labels.unitPlural,
+            })}</OpsText>
+          </div>
+          <div className="ops-shipment-list__summary-total">
+            <OpsText kind="inherit" component="span">{labels.allShipmentsTotal}</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{allCouriersSelected ? money(packagingTotal + selectedShippingTotal, currency) : labels.pendingCourierSelection}</OpsText>
+            {!allCouriersSelected && shipments.length > 0 && (
+              <OpsText kind="caption" component="small">{interpolate(labels.packagingRateSummaryTemplate, {
+                amount: money(packagingTotal, currency),
+                selectedCount: selectedCount.toLocaleString(),
+                shipmentCount: shipments.length.toLocaleString(),
+              })}</OpsText>
+            )}
+          </div>
+        </section>
+        {displayedShipments.map((item, shipmentIndex) => (
+          <FulfillmentShipmentCardItem
+            key={`${item.pickupLocation?.pickupLocationId ?? "shipment"}-${shipmentIndex}`}
+            shipment={item}
+            index={shipmentIndex}
+            currency={currency}
+            labels={labels}
+            selectedCourier={couriers[shipmentIndex]}
+            onSelectCourier={(courier) => onSelectCourier(courier, shipmentIndex)}
+            readOnly={readOnly}
+            selectedCourierOnly={selectedCourierOnly}
+            defaultExpanded={defaultExpanded ?? false}
+            loading={loading || fetchingRates}
+          />
+        ))}
+        {shipments.length === 0 && <OpsText kind="body" component="p" className="ops-shipment-list__empty">{labels.noShipments}</OpsText>}
+      </div>
+    );
+  }
+
+  const shipment = displayedShipments[0];
+  if (!shipment) return <></>;
+  return (
+    <>
+      {setup}
+      <FulfillmentShipmentCardItem
+        shipment={shipment}
+        index={index}
+        currency={currency}
+        labels={labels}
+        selectedCourier={couriers[0]}
+        onSelectCourier={(courier) => onSelectCourier(courier, index)}
+        readOnly={readOnly}
+        selectedCourierOnly={selectedCourierOnly}
+        defaultExpanded={defaultExpanded ?? false}
+        loading={loading || fetchingRates}
+      />
+    </>
+  );
+}
+
+function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
+  shipment, index, currency, labels, selectedCourier, onSelectCourier, readOnly = false, selectedCourierOnly = false,
+  defaultExpanded = false, loading = false,
+}: FulfillmentShipmentCardItemProps<C>): JSX.Element {
+  const location = shipment.pickupLocation;
+  const address = location?.address;
+  const fullAddress = addressText(address) || labels.pickupAddressUnavailable;
+  const phone = address?.phoneOnAddress
+    ? formatOpsPhoneDisplay(address.phoneOnAddress, phoneCountryHint(address.country))
+    : undefined;
+  const phoneHref = address?.phoneOnAddress?.replace(/[^+\d]/gu, "");
+  const selectedExpectedDelivery = dateLabel(selectedCourier?.edd);
+  const shipmentCost = shipment.packagingCost + (selectedCourier?.rate ?? 0);
+
+  return (
+    <details className="ops-shipment-card" data-test-id={`fulfillment-shipment-${index}`} open={defaultExpanded}>
+      <summary className="ops-shipment-card__summary">
+        <span className="ops-shipment-card__summary-main">
+          <OpsText kind="inherit" component="span" className="ops-shipment-card__eyebrow">{interpolate(labels.shipmentTitleTemplate, { number: index + 1 })}</OpsText>
+          <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-shipment-card__location">{location?.addressNickName || labels.pickupLocationFallback}</OpsText>
+          <OpsText kind="inherit" component="span" className="ops-shipment-card__summary-subtitle">
+            {selectedCourier
+              ? `${selectedCourier.courierName}${labels.summarySeparator}${transitLabel(selectedCourier.estimatedDeliveryDays, labels.courierLabels)}${selectedExpectedDelivery ? `${labels.summarySeparator}${interpolate(labels.arrivesTemplate, { date: selectedExpectedDelivery })}` : ""}`
+              : labels.reviewPackagesAndChooseCourier}
+          </OpsText>
+        </span>
+        <span className="ops-shipment-card__summary-end">
+        <OpsText kind="inherit" component="span" className="ops-shipment-pill">{shipmentPackageCount(shipment).toLocaleString()} {shipmentPackageCount(shipment) === 1 ? labels.packageSingular : labels.packagePlural}</OpsText>
+          <OpsText kind="inherit" component="span" className="ops-shipment-pill">{shipment.totalQuantity.toLocaleString()} {shipment.totalQuantity === 1 ? labels.unitSingular : labels.unitPlural}</OpsText>
+          <OpsText kind="inherit" component="span" className="ops-shipment-pill ops-shipment-pill--weight">{shipment.totalWeightKgs.toLocaleString()} {labels.weightUnit}</OpsText>
+          {selectedCourier && <OpsText kind="inherit" component="span" className="ops-shipment-pill ops-shipment-pill--selected">{money(selectedCourier.rate, currency)}</OpsText>}
+          <svg className="ops-shipment-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+        </span>
+      </summary>
+
+      <div className="ops-shipment-card__content">
+        <section className="ops-shipment-origin" aria-label={labels.shipmentOriginAriaLabel}>
+          <span className="ops-shipment-origin__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+          </span>
+          <div className="ops-shipment-origin__address">
+            <OpsText kind="inherit" component="span">{labels.shipsFrom}</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{location?.addressNickName || labels.pickupLocationFallback}</OpsText>
+            <address>{fullAddress}</address>
+          </div>
+          {(address?.nameOnAddress || address?.phoneOnAddress || address?.emailOnAddress) && (
+            <details className="ops-shipment-contact">
+              <summary>{labels.contactDetails}</summary>
+              <div className="ops-shipment-contact__items">
+                {address.nameOnAddress && <span className="ops-shipment-contact__item"><Icon name="user" size={14} /><OpsText kind="inherit" component="span">{address.nameOnAddress}</OpsText></span>}
+                {address.phoneOnAddress && phone && <AppLink className="ops-shipment-contact__item" href={`tel:${phoneHref}`}>
+                  <Icon name="phone" size={14} />
+                  {phone.flag && <OpsText kind="inherit" component="span" className="ops-shipment-contact__flag" role="img" aria-label={interpolate(labels.phoneFlagTemplate, { countryCode: phone.countryCode ?? "" })}>{phone.flag}</OpsText>}
+                  <OpsText kind="inherit" component="span">{phone.display}</OpsText>
+                </AppLink>}
+                {address.emailOnAddress && <AppLink className="ops-shipment-contact__item" href={`mailto:${address.emailOnAddress}`}>
+                  <Icon name="mail" size={14} /><OpsText kind="inherit" component="span">{address.emailOnAddress}</OpsText>
+                </AppLink>}
+              </div>
+            </details>
+          )}
+        </section>
+
+        <div className="ops-shipment-card__grid">
+          <section className="ops-shipment-packages" aria-label={labels.packagesAndContentsAriaLabel}>
+            <div className="ops-shipment-section-heading">
+              <div><OpsText kind="subtitle" component="h4">{labels.packagesAndContents}</OpsText></div>
+              <OpsText kind="inherit" component="span" className="ops-shipment-count">{shipmentPackageCount(shipment)}</OpsText>
+            </div>
+            <PackageAccordionList
+              packages={shipment.packagesUsed}
+              productsLookup={shipment.products}
+              currency={currency}
+              labels={{
+                dimensions: labels.dimensions,
+                weightLimit: labels.weightLimit,
+                packedWeight: labels.packedWeight,
+                packaging: labels.packaging,
+                productHeader: labels.productHeader,
+                variantHeader: labels.variantHeader,
+                quantityHeader: labels.quantityHeader,
+                boxSingular: labels.boxSingular,
+                boxPlural: labels.boxPlural,
+                unitSingular: labels.unitSingular,
+                unitPlural: labels.unitPlural,
+                dimensionUnit: labels.dimensionUnit,
+                weightUnit: labels.weightUnit,
+                emptyState: labels.noPackageAllocation,
+                defaultVariant: labels.defaultVariant,
+                productIdTemplate: labels.productIdTemplate,
+                packageContentsUnavailable: labels.packageContentsUnavailable,
+              }}
+            />
+            <OpsText kind="body" component="p" className="ops-shipment-allocation-note">
+              {interpolate(labels.allocationSummaryTemplate, {
+                unitCount: shipment.totalQuantity.toLocaleString(),
+                unitLabel: shipment.totalQuantity === 1 ? labels.unitSingular : labels.unitPlural,
+                packageCount: shipmentPackageCount(shipment).toLocaleString(),
+                packageLabel: shipmentPackageCount(shipment) === 1 ? labels.packageSingular : labels.packagePlural,
+              })}
+            </OpsText>
+          </section>
+
+          <AvailableCouriersCard
+            couriers={shipment.availableCouriers}
+            selectedCourier={selectedCourier}
+            onSelectCourier={onSelectCourier}
+            currency={currency}
+            labels={labels.courierLabels}
+            title={selectedCourierOnly ? labels.selectedCarrier ?? "Selected carrier" : undefined}
+            ariaLabel={selectedCourierOnly ? labels.selectedCarrier ?? "Selected carrier" : undefined}
+            emptyMessage={selectedCourierOnly ? labels.noSelectedCarrier ?? "No carrier selected" : undefined}
+            name={`fulfillment-courier-${index}`}
+            showCount={!selectedCourierOnly}
+            readOnly={readOnly}
+            selectedOnly={selectedCourierOnly}
+            loading={loading}
+            dataTestId={`fulfillment-couriers-${index}`}
+          />
+        </div>
+
+        <footer className="ops-shipment-costs">
+          <OpsText kind="inherit" component="span">{labels.packaging} <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{money(shipment.packagingCost, currency)}</OpsText></OpsText>
+          <OpsText kind="inherit" component="span">{labels.shipping} <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedCourier ? money(selectedCourier.rate, currency) : labels.selectCarrier}</OpsText></OpsText>
+          <OpsText kind="inherit" component="span" className="ops-shipment-costs__total">{labels.shipmentTotal} <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{selectedCourier ? money(shipmentCost, currency) : labels.pendingShipmentTotal}</OpsText></OpsText>
+        </footer>
+        <OpsText kind="body" component="p" className="ops-shipment-costs__note">{labels.costNote}</OpsText>
+      </div>
+    </details>
+  );
+}
+

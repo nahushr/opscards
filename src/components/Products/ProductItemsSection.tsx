@@ -1,3 +1,6 @@
+import { createPortal } from "react-dom";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import {
   memo,
   useCallback,
@@ -14,8 +17,9 @@ import {
   Inventory2 as ProductIcon,
   OpsText,
 } from "../Primitives";
-import { GrandTotalSummary } from "../Order/GrandTotalSummary";
-import type { GrandTotalSummaryLabels } from "../Order/GrandTotalSummary";
+import { GrandTotalSummary } from "../OrderAndShipments/GrandTotalSummary";
+import type { GrandTotalSummaryLabels } from "../OrderAndShipments/GrandTotalSummary";
+import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
 import {
   ProductItemCard,
   getPurchaseOrderLineAmounts,
@@ -76,6 +80,57 @@ export interface ProductItemsDeliveryAddress {
   nameOnAddress?: string;
   emailOnAddress?: string;
   phoneOnAddress?: string;
+}
+
+/** Request contract shared with the host's tenant scoped shipping inventory endpoint. */
+export interface ProductItemsShippingInventoryRequest {
+  productQuantities: Record<number, number>;
+  productLines: Array<{
+    productId: number;
+    productVariantId?: number;
+    quantity: number;
+    unitWeightKgs?: number;
+    lengthCm?: number;
+    breadthCm?: number;
+    heightCm?: number;
+    packageWeightKgs?: number;
+    packageLength?: number;
+    packageBreadth?: number;
+    packageHeight?: number;
+  }>;
+  deliveryPostcode: string;
+  deliveryAddress?: ProductItemsDeliveryAddress;
+  isCod: boolean;
+}
+
+export interface ProductItemsShippingInventoryResponse {
+  variants: Array<{
+    productId: number;
+    productVariantId?: number;
+    locations: Array<{
+      pickupLocation: {
+        pickupLocationId: number;
+        addressNickName?: string;
+        address?: ProductItemsDeliveryAddress;
+      };
+      availableStock: number;
+      packableStock?: number;
+      packages: Array<{
+        packageInfo: {
+          packageId: number;
+          packageName: string;
+          packageType: string;
+          length?: number;
+          breadth?: number;
+          height?: number;
+          maxWeight?: number;
+          packingWeightLimit?: number;
+          pricePerUnit?: number;
+        };
+        availableQuantity: number;
+      }>;
+    }>;
+  }>;
 }
 
 export interface SelectedShippingResult {
@@ -141,6 +196,9 @@ export interface ProductItemsSectionProps {
   productDetailsLabels: ProductSubDetailsComponentLabels;
   onProductItemsChange?: (items: any[]) => void;
   embedded?: boolean;
+  currency?: string;
+  /** Optional host for rendering the summary in a separate financial section. */
+  summaryContainer?: HTMLElement | null;
   isView?: boolean;
   disabled?: boolean;
   deliveryAddress?: ProductItemsDeliveryAddress;
@@ -179,19 +237,48 @@ export interface ProductItemsSectionProps {
       productVariantId?: number;
       variantLabel?: string;
       title: string;
+      sku?: string;
+      brand?: string;
       quantity: number;
       unitWeightKgs: number;
+      lengthCm?: number;
+      breadthCm?: number;
+      heightCm?: number;
+      packageWeightKgs?: number;
+      packageLength?: number;
+      packageBreadth?: number;
+      packageHeight?: number;
       currency?: string;
       mainImageUrl?: string;
+      product?: PurchaseOrderLineItemData["product"];
+      variant?: PurchaseOrderLineItemData["variant"];
+      images?: PurchaseOrderLineItemData["images"];
     }>;
     deliveryPostcode: string;
     deliveryAddress?: ProductItemsDeliveryAddress;
     isCod: boolean;
-    onCalculateCustom?: (data: unknown) => Promise<unknown>;
+    onCalculateCustom?: (data: unknown, carrierConfiguration?: { shippoApiToken: string }) => Promise<unknown>;
+    /** Loads only the tenant's eligible stock/package options for the current order lines. */
+    getAllocationInventory?: (request: ProductItemsShippingInventoryRequest) => Promise<ProductItemsShippingInventoryResponse>;
+    /** Fetch shipment rates as soon as the allocation tab has a valid plan. */
+    autoFetchCarriers?: boolean;
     currency?: string;
+    serviceFee: number;
+    onServiceFeeChange?: (fee: number) => void;
+    orderTotals: {
+      productsSubtotal: number;
+      discount: number;
+      packaging: number;
+      shipping: number;
+      tax: number;
+      total: number;
+    };
   }) => ReactNode;
-  calculateShippingApi?: (data: any) => Promise<any>;
+  calculateShippingApi?: (data: any, carrierConfiguration?: { shippoApiToken: string }) => Promise<any>;
+  getAllocationInventoryApi?: (request: ProductItemsShippingInventoryRequest) => Promise<ProductItemsShippingInventoryResponse>;
   calculateTaxApi?: (data: any) => Promise<any>;
+  manualTaxAmount?: number;
+  onTaxChange?: (amount: number, status: "ready" | "pending" | "needs-address" | "unsupported" | "error") => void;
   getCurrencyForCountry?: (country?: string) => string | undefined;
   getStateCode?: (state: string, country?: string) => string | undefined;
 }
@@ -224,7 +311,7 @@ const useLatestGuard = () => {
     idRef.current += 1;
   }, []);
   useEffect(() => invalidate, [invalidate]);
-  return { begin, isLatest, invalidate };
+  return useMemo(() => ({ begin, isLatest, invalidate }), [begin, isLatest, invalidate]);
 };
 
 export const ProductItemsSection = memo(
@@ -235,6 +322,8 @@ export const ProductItemsSection = memo(
     productDetailsLabels,
     onProductItemsChange,
     embedded = false,
+    currency,
+    summaryContainer,
     isView = false,
     disabled = false,
     deliveryAddress,
@@ -249,7 +338,10 @@ export const ProductItemsSection = memo(
     renderProductPickerModal,
     renderShippingOptimizationModal,
     calculateShippingApi,
+    getAllocationInventoryApi,
     calculateTaxApi,
+    manualTaxAmount,
+    onTaxChange,
     getCurrencyForCountry,
     getStateCode,
   }: ProductItemsSectionProps): JSX.Element => {
@@ -259,9 +351,6 @@ export const ProductItemsSection = memo(
     }, []);
 
     const [pickerOpen, setPickerOpen] = useState(false);
-    const [expandedProductId, setExpandedProductId] = useState<string | null>(
-      null,
-    );
     const [shippingLoading, setShippingLoading] = useState(false);
     const [salesTax, setSalesTax] = useState<{
       rateByLine: Record<string, number>;
@@ -328,7 +417,7 @@ export const ProductItemsSection = memo(
 
     const orderCurrency =
       requiredCurrency ??
-      formProductItems.find((item) => item.currency)?.currency;
+      formProductItems.find((item) => item.currency)?.currency ?? currency;
 
     const taxLines = useMemo(() => {
       return formProductItems.map((item) => ({
@@ -375,19 +464,19 @@ export const ProductItemsSection = memo(
       taxCalculationRequest.invalidate();
 
       if (taxRateLineKey === "[]") {
-        setSalesTax({ rateByLine: {}, status: "needs-address" });
+        setSalesTax((prev) => (prev.status === "needs-address" && Object.keys(prev.rateByLine).length === 0 ? prev : { rateByLine: {}, status: "needs-address" }));
         return;
       }
 
       if (!calculateTaxApi) {
-        setSalesTax({ rateByLine: {}, status: "ready" });
+        setSalesTax((prev) => (prev.status === "unsupported" && Object.keys(prev.rateByLine).length === 0 ? prev : { rateByLine: {}, status: "unsupported" }));
         return;
       }
 
       const country = taxAddress.country?.trim().toUpperCase();
       const isUS = country === "US" || country === "USA" || country === "UNITED STATES";
       if (!isUS) {
-        setSalesTax({ rateByLine: {}, status: "unsupported" });
+        setSalesTax((prev) => (prev.status === "unsupported" && Object.keys(prev.rateByLine).length === 0 ? prev : { rateByLine: {}, status: "unsupported" }));
         return;
       }
 
@@ -395,12 +484,12 @@ export const ProductItemsSection = memo(
       const state = taxAddress.state?.trim();
       const city = taxAddress.city?.trim();
       if (!postalCode || !state || !city) {
-        setSalesTax({ rateByLine: {}, status: "needs-address" });
+        setSalesTax((prev) => (prev.status === "needs-address" && Object.keys(prev.rateByLine).length === 0 ? prev : { rateByLine: {}, status: "needs-address" }));
         return;
       }
 
       const requestId = taxCalculationRequest.begin();
-      setSalesTax({ rateByLine: {}, status: "pending" });
+      setSalesTax((prev) => (prev.status === "pending" ? prev : { rateByLine: {}, status: "pending" }));
       void calculateTaxApi({
         address: {
           postal_code: postalCode,
@@ -436,7 +525,10 @@ export const ProductItemsSection = memo(
     }, [
       calculateTaxApi,
       getStateCode,
-      taxAddress,
+      taxAddress.city,
+      taxAddress.country,
+      taxAddress.postalCode,
+      taxAddress.state,
       taxCalculationRequest,
       taxRateLineKey,
     ]);
@@ -446,6 +538,9 @@ export const ProductItemsSection = memo(
       byLine: Record<string, number>;
       status: typeof salesTax.status;
     }>(() => {
+      if (!calculateTaxApi && manualTaxAmount != null) {
+        return { amount: Math.max(0, manualTaxAmount), byLine: {}, status: "ready" };
+      }
       const rateAvailableForEveryLine = taxLines.every(
         (line) => salesTax.rateByLine[line.id] != null,
       );
@@ -467,7 +562,11 @@ export const ProductItemsSection = memo(
         total = roundPurchaseOrderAmount(total + lineTax);
       }
       return { amount: total, byLine, status: "ready" };
-    }, [salesTax, taxLines]);
+    }, [salesTax, taxLines, calculateTaxApi, manualTaxAmount]);
+
+    useEffect(() => {
+      onTaxChange?.(currentSalesTax.amount, currentSalesTax.status);
+    }, [currentSalesTax.amount, currentSalesTax.status, onTaxChange]);
 
     const resetShippingAllocations = useCallback(
       (reason: string) => {
@@ -604,8 +703,7 @@ export const ProductItemsSection = memo(
       [formProductItems, onProductItemsChange],
     );
 
-    const canCalculateShipping =
-      hasValidDeliveryAddress && formProductItems.length > 0;
+    const canCalculateShipping = hasValidDeliveryAddress && formProductItems.length > 0;
 
     const totalShippingCost = useMemo(() => {
       if (propTotalShippingCost !== undefined && propTotalShippingCost !== null) {
@@ -615,23 +713,60 @@ export const ProductItemsSection = memo(
     }, [propTotalShippingCost]);
 
     const handleCalculateShipping = useCallback(async () => {
-      if (!canCalculateShipping || !calculateShippingApi) return;
+      if (!canCalculateShipping) return;
       const requestId = shippingRequest.begin();
+      setOptimizationResult(null);
+      setShippingModalOpen(true);
+      if (!calculateShippingApi) return;
       setShippingLoading(true);
 
       try {
         const requestData = {
           destinationAddress: deliveryAddress,
+          deliveryPostcode: deliveryAddress?.postalCode || "",
+          isCod: false,
+          productQuantities: formProductItems.reduce<Record<number, number>>((quantities, item) => {
+            quantities[item.productId] = (quantities[item.productId] ?? 0) + item.quantity;
+            return quantities;
+          }, {}),
+          productLines: formProductItems.map((item) => ({
+            productId: item.productId,
+            productVariantId: item.productVariantId,
+            quantity: item.quantity,
+            unitWeightKgs: item.variant?.weightKgs ?? item.product?.weightKgs,
+            lengthCm: item.variant?.length ?? item.product?.length,
+            breadthCm: item.variant?.breadth ?? item.product?.breadth,
+            heightCm: item.variant?.height ?? item.product?.height,
+            packageWeightKgs: item.variant?.packageWeightKgs ?? item.product?.packageWeightKgs,
+            packageLength: item.variant?.packageLength ?? item.product?.packageLength,
+            packageBreadth: item.variant?.packageBreadth ?? item.product?.packageBreadth,
+            packageHeight: item.variant?.packageHeight ?? item.product?.packageHeight,
+          })),
           items: formProductItems.map((item) => ({
             productId: item.productId,
             productVariantId: item.productVariantId,
             quantity: item.quantity,
+            title: item.productTitle ?? item.title,
+            sku: item.sku,
+            brand: item.brand,
+            variantLabel: item.variant?.sizeLabel,
+            unitWeightKgs: item.variant?.weightKgs ?? item.product?.weightKgs ?? 0,
+            lengthCm: item.variant?.length ?? item.product?.length,
+            breadthCm: item.variant?.breadth ?? item.product?.breadth,
+            heightCm: item.variant?.height ?? item.product?.height,
+            packageWeightKgs: item.variant?.packageWeightKgs ?? item.product?.packageWeightKgs,
+            packageLength: item.variant?.packageLength ?? item.product?.packageLength,
+            packageBreadth: item.variant?.packageBreadth ?? item.product?.packageBreadth,
+            packageHeight: item.variant?.packageHeight ?? item.product?.packageHeight,
+            mainImageUrl: item.images?.[0]?.url,
+            product: item.product,
+            variant: item.variant,
+            images: item.images,
           })),
         };
         const result = (await calculateShippingApi(requestData)) as SelectedShippingResult["optimizationResult"];
         if (!shippingRequest.isLatest(requestId)) return;
         setOptimizationResult(result);
-        setShippingModalOpen(true);
       } catch {
         if (shippingRequest.isLatest(requestId)) {
           toast.error(labels.shippingCalculationError);
@@ -647,6 +782,12 @@ export const ProductItemsSection = memo(
       labels,
       shippingRequest,
     ]);
+
+    const closeShippingModal = useCallback(() => {
+      shippingRequest.invalidate();
+      setShippingModalOpen(false);
+      setOptimizationResult(null);
+    }, [shippingRequest]);
 
     const handleShippingConfirm = useCallback(
       (result: SelectedShippingResult) => {
@@ -745,6 +886,41 @@ export const ProductItemsSection = memo(
 
     const SectionWrapper: React.ElementType = embedded ? AppBox : AppPaper;
 
+    const summaryElement = (
+      <GrandTotalSummary
+                labels={grandTotalLabels}
+                grandTotals={grandTotals}
+                itemCount={formProductItems.length}
+                taxAmount={currentSalesTax.amount}
+                taxStatus={currentSalesTax.status}
+                onCalculateShipping={handleCalculateShipping}
+                canCalculateShipping={canCalculateShipping}
+                shippingLoading={shippingLoading}
+                totalPackagingCost={effectivePackagingCost}
+                totalShippingCost={totalShippingCost}
+                shippingCalculated={
+                  shippingCalculated ||
+                  packagingFee > 0 ||
+                  (propTotalShippingCost !== undefined &&
+                    propTotalShippingCost > 0) ||
+                  Boolean(shippingAllocations && shippingAllocations.length > 0)
+                }
+                hasShippingData={
+                  Boolean(
+                    shippingAllocations && shippingAllocations.length > 0,
+                  ) ||
+                  packagingFee > 0 ||
+                  (propTotalShippingCost !== undefined &&
+                    propTotalShippingCost > 0)
+                }
+                serviceFee={serviceFee}
+                onServiceFeeChange={onServiceFeeChange}
+                currency={orderCurrency}
+                isView={isView}
+                disabled={disabled}
+              />
+    );
+
     return (
       <SectionWrapper
         className={embedded ? undefined : "product-items-section"}
@@ -785,13 +961,9 @@ export const ProductItemsSection = memo(
           requiredCurrency,
         })}
 
-        {renderShippingOptimizationModal?.({
+        {renderShippingOptimizationModal ? renderShippingOptimizationModal({
           open: shippingModalOpen,
-          onClose: () => {
-            shippingRequest.invalidate();
-            setShippingModalOpen(false);
-            setOptimizationResult(null);
-          },
+          onClose: closeShippingModal,
           optimizationResult,
           onConfirm: handleShippingConfirm,
           isLoading: shippingLoading,
@@ -800,108 +972,140 @@ export const ProductItemsSection = memo(
             productVariantId: item.productVariantId,
             variantLabel: item.variant?.sizeLabel,
             title: item.productTitle ?? labels.unknownProductLabel,
+            sku: item.sku,
+            brand: item.brand,
             quantity: item.quantity,
             unitWeightKgs: item.variant?.weightKgs ?? item.product?.weightKgs ?? 0,
+            lengthCm: item.variant?.length ?? item.product?.length,
+            breadthCm: item.variant?.breadth ?? item.product?.breadth,
+            heightCm: item.variant?.height ?? item.product?.height,
+            packageWeightKgs: item.variant?.packageWeightKgs ?? item.product?.packageWeightKgs,
+            packageLength: item.variant?.packageLength ?? item.product?.packageLength,
+            packageBreadth: item.variant?.packageBreadth ?? item.product?.packageBreadth,
+            packageHeight: item.variant?.packageHeight ?? item.product?.packageHeight,
             currency: item.currency,
             mainImageUrl: item.images?.[0]?.url,
+            product: item.product,
+            variant: item.variant,
+            images: item.images,
           })),
           deliveryPostcode: deliveryAddress?.postalCode || "",
           deliveryAddress,
           isCod: false,
+          onCalculateCustom: calculateShippingApi
+            ? (data, carrierConfiguration) => calculateShippingApi(data, carrierConfiguration)
+            : undefined,
+          getAllocationInventory: getAllocationInventoryApi,
+          autoFetchCarriers: true,
           currency: orderCurrency,
-        })}
+          serviceFee,
+          onServiceFeeChange,
+          orderTotals: {
+            productsSubtotal: grandTotals.grossSubtotal,
+            discount: grandTotals.discount,
+            packaging: effectivePackagingCost,
+            shipping: totalShippingCost,
+            tax: currentSalesTax.amount,
+            total: grandTotals.subtotal + effectivePackagingCost + totalShippingCost + serviceFee + currentSalesTax.amount,
+          },
+        }) : (
+          <OpsModalWithTabs
+            open={shippingModalOpen}
+            onClose={closeShippingModal}
+            labels={{
+              ...labels.productItemLabels.imageGalleryLabels,
+              galleryTitle: "Shipping allocation",
+              modalTabsAriaLabel: "Shipping allocation methods",
+              closeModalLabel: "Close shipping allocation",
+            }}
+            title="Shipping allocation"
+            subtitle="Connect shipping and allocation data to review shipment options."
+            closeButtonLabel="Close shipping allocation"
+            maxWidth="xl"
+            tabs={[
+              {
+                id: "automated",
+                label: <span className="product-details-gallery__variant-label"><span className="product-details-gallery__variant-preview-fallback" aria-hidden="true"><LocalShippingOutlinedIcon fontSize="small" /></span><span className="product-details-gallery__variant-text"><span className="product-details-gallery__variant-size">Automated Allocation</span></span></span>,
+                content: <div style={{ padding: "20px 24px" }}><p role="status">{shippingLoading
+                  ? "Calculating automated allocation…"
+                  : optimizationResult?.shipments?.length
+                    ? `${optimizationResult.shipments.length} automated shipment options are ready.`
+                    : "Connect a shipping quote service to show automated fulfillment shipments."}</p></div>,
+              },
+              {
+                id: "custom",
+                label: <span className="product-details-gallery__variant-label"><span className="product-details-gallery__variant-preview-fallback" aria-hidden="true"><TuneOutlinedIcon fontSize="small" /></span><span className="product-details-gallery__variant-text"><span className="product-details-gallery__variant-size">Custom Allocation</span></span></span>,
+                content: <div style={{ padding: "20px 24px" }}><p>Provide pickup location and package data to enable custom shipment allocation.</p></div>,
+              },
+            ]}
+          />
+        )}
 
         <AppBox className="product-items-section__product-list-container">
           {formProductItems.length === 0 ? (
-            <AppBox className="product-items-section__empty-state">
-              <ProductIcon className="product-items-section__empty-icon" />
-              <OpsText kind="body">{labels.emptyStateTitle}</OpsText>
+            <AppBox
+              className="product-items-section__empty-state"
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                py: 4,
+                px: 2,
+                width: "100%",
+              }}
+            >
+              <ProductIcon
+                className="product-items-section__empty-icon"
+                sx={{ fontSize: 32, mb: 1, color: "#62756d" }}
+              />
+              <OpsText
+                kind="body"
+                align="center"
+                sx={{ textAlign: "center", fontWeight: 600, color: "#192b31", mb: 0.5 }}
+              >
+                {labels.emptyStateTitle}
+              </OpsText>
               {!isView && (
-                <OpsText kind="secondary">
+                <OpsText
+                  kind="secondary"
+                  align="center"
+                  sx={{ textAlign: "center", color: "#62756d", maxWidth: 460 }}
+                >
                   {labels.emptyStateDescription}
                 </OpsText>
               )}
             </AppBox>
           ) : (
             <AppBox className="product-items-section__product-list product-items-section__product-list--spaced">
-              {formProductItems.map((item) => {
-                const lineKey = `${item.productId}:${item.productVariantId ?? "legacy"}`;
-                const isExpanded = expandedProductId === lineKey;
-
-                return (
-                  <ProductItemCard
-                    key={lineKey}
-                    item={item}
-                    labels={labels.productItemLabels}
-                    productDetailsLabels={productDetailsLabels}
-                    isExpanded={isExpanded}
-                    isView={isView}
-                    disabled={disabled}
-                    onToggleExpand={() =>
-                      setExpandedProductId(isExpanded ? null : lineKey)
-                    }
-                    onRemove={() =>
-                      handleRemoveProduct(item.productId, item.productVariantId)
-                    }
-                    onUpdateProduct={handleUpdateProduct}
-                    taxAmount={
-                      currentSalesTax.byLine[
-                        `purchase-order-${item.productId}-${item.productVariantId ?? "legacy"}`
-                      ]
-                    }
-                    taxRatePercent={
-                      salesTax.rateByLine[
-                        `purchase-order-${item.productId}-${item.productVariantId ?? "legacy"}`
-                      ]
-                    }
-                    taxPending={currentSalesTax.status === "pending"}
-                    taxMessage={
-                      currentSalesTax.status === "needs-address"
-                        ? labels.zipCodeRequiredTaxMessage
-                        : currentSalesTax.status === "unsupported"
-                          ? labels.unsupportedDestinationTaxMessage
-                          : currentSalesTax.status === "error"
-                            ? labels.taxEstimateUnavailableMessage
-                            : undefined
-                    }
-                  />
-                );
-              })}
-
-              <GrandTotalSummary
-                labels={grandTotalLabels}
-                grandTotals={grandTotals}
-                itemCount={formProductItems.length}
-                taxAmount={currentSalesTax.amount}
-                taxStatus={currentSalesTax.status}
-                onCalculateShipping={handleCalculateShipping}
-                canCalculateShipping={canCalculateShipping}
-                shippingLoading={shippingLoading}
-                totalPackagingCost={effectivePackagingCost}
-                totalShippingCost={totalShippingCost}
-                shippingCalculated={
-                  shippingCalculated ||
-                  packagingFee > 0 ||
-                  (propTotalShippingCost !== undefined &&
-                    propTotalShippingCost > 0) ||
-                  Boolean(shippingAllocations && shippingAllocations.length > 0)
-                }
-                hasShippingData={
-                  Boolean(
-                    shippingAllocations && shippingAllocations.length > 0,
-                  ) ||
-                  packagingFee > 0 ||
-                  (propTotalShippingCost !== undefined &&
-                    propTotalShippingCost > 0)
-                }
-                serviceFee={serviceFee}
-                onServiceFeeChange={onServiceFeeChange}
-                currency={orderCurrency}
+              <ProductItemCard
+                items={formProductItems}
+                shippingAddress={deliveryAddress}
+                labels={labels.productItemLabels}
+                productDetailsLabels={productDetailsLabels}
                 isView={isView}
                 disabled={disabled}
+                onRemoveProduct={handleRemoveProduct}
+                onUpdateProduct={handleUpdateProduct}
+                onTaxChange={onTaxChange}
+                taxAmount={currentSalesTax.amount}
+                taxPending={currentSalesTax.status === "pending"}
+                taxMessage={
+                  currentSalesTax.status === "needs-address"
+                    ? labels.zipCodeRequiredTaxMessage
+                    : currentSalesTax.status === "unsupported"
+                      ? labels.unsupportedDestinationTaxMessage
+                      : currentSalesTax.status === "error"
+                        ? labels.taxEstimateUnavailableMessage
+                        : undefined
+                }
               />
             </AppBox>
           )}
+          {summaryContainer !== undefined
+            ? summaryContainer && createPortal(summaryElement, summaryContainer)
+            : formProductItems.length > 0 && summaryElement}
         </AppBox>
       </SectionWrapper>
     );

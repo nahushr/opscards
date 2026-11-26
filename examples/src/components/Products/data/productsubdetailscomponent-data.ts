@@ -1,0 +1,85 @@
+import type { ProductStockLocationListLabels, ProductSubDetailsComponentData, ProductSubDetailsComponentLabels } from "@simplishelf/opscards";
+
+const subDetailsLocationLabels: ProductStockLocationListLabels = {
+  title: "Inventory",
+  locationSingular: "location",
+  locationPlural: "locations",
+  productSingular: "product",
+  productPlural: "products",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productsLabel: "Products",
+  packagesLabel: "Packages",
+  unavailableProductSummary: "Product count unavailable",
+  incompletePackageSummary: "Package count incomplete",
+  unknownCount: "—",
+  emptyText: "No locations assigned",
+  summarySeparator: " · ",
+  inventoryAriaLabel: "Inventory",
+  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
+  productCountAtLocationAriaLabel: "{count} products at {location}",
+  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
+  packageCountAtLocationAriaLabel: "{count} packages at {location}",
+};
+
+
+export const sampleProductSubDetailsLabels: ProductSubDetailsComponentLabels = {
+  productInformationTitle: "Product information",
+  specificationsTitle: "Specifications",
+  inventoryTitle: "Inventory",
+  variantDescriptionTitle: "Variant description",
+  modificationDetailsTitle: "Modification details",
+  variantNotesTitle: "Variant notes",
+  policiesGroupLabel: "Product policies",
+  warrantyLabel: "Warranty",
+  warrantyTitle: "Warranty information",
+  warrantySubtitle: "Coverage, service, and exclusions",
+  returnPolicyLabel: "Return policy",
+  returnPolicyLabelWithDays: "Return policy · {days} days",
+  returnPolicyTitle: "Return policy",
+  returnPolicySubtitle: "Product return terms",
+  returnWindowSubtitle: "Return window · {days} days",
+  returnsUnavailableSubtitle: "Returns are not available",
+  openPolicyAriaLabel: "Open {title}",
+  closePolicyAriaLabel: "Close {title}",
+  fallbackPolicyTitle: "Product policy",
+  descriptionTitle: "Description",
+  variantDiscountAriaLabel: "Variant discount: {discount}",
+  discountPercentTemplate: "{discount}% off",
+  discountAmountTemplate: "{discount} off",
+  countryFlagAriaLabel: "{country} flag",
+  inventoryListLabels: subDetailsLocationLabels,
+};
+
+
+export const sampleProductSubDetailsData: ProductSubDetailsComponentData = {
+  productInformation: [
+    ["Variant", "Medium · Forest Green"],
+    ["SKU", "NSO-ML-204-M-FGR"],
+    ["HS Code", "6109.90.10"],
+    ["Country", "Canada", "country"],
+    ["Condition", "New"],
+  ],
+  specifications: [
+    ["Dimensions", "29 × 23 × 3 cm"],
+    ["Weight", "0.35 kg"],
+    ["Color value", "#315842", "color"],
+    ["Model / UPC", "NSO-204 · 019485720411"],
+  ],
+  colorValue: "#315842",
+  pricing: { listPrice: 89.5, discount: 10, isDiscountPercent: true, currency: "USD", locale: "en-US" },
+  flags: [
+    { label: "Requires shipping", value: true, tone: "green" },
+    { label: "Fragile", value: false, tone: "slate" },
+  ],
+  descriptionHtml: "<p>Breathable 250gsm merino wool base layer engineered for cold-weather endurance.</p>",
+  modificationHtml: "<p>Updated flatlock shoulder seams for pack-strap comfort.</p>",
+  notes: "Inspect stitch tension on cuffs before bagging.",
+  pickupLocations: [
+    { name: "Austin Distribution Center", quantity: 24, packageQuantity: 3 },
+    { name: "Denver Fulfillment Hub", quantity: 12, packageQuantity: 2 },
+  ],
+  warrantyInformation: "<p>One year coverage against manufacturing defects.</p>",
+  returnPolicy: "<p>Unused items may be returned in original packaging within 30 days.</p>",
+  returnWindowDays: 30,
+};

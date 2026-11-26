@@ -3078,7 +3078,7 @@
   gap: 10px;
 }
 
-.purchaseOrderResourcePill {
+.purchaseOrderResources .purchaseOrderResourcePill {
   display: inline-flex;
   min-width: max-content;
   min-height: 35px;
@@ -3098,19 +3098,19 @@
   transition: filter 140ms ease, background-color 140ms ease;
 }
 
-.purchaseOrderResourcePill:hover:not(:disabled) {
+.purchaseOrderResources .purchaseOrderResourcePill:hover:not(:disabled) {
   filter: saturate(1.15) brightness(0.98);
 }
 
-.purchaseOrderResourcePill:focus-visible {
+.purchaseOrderResources .purchaseOrderResourcePill:focus-visible {
   outline: 3px solid rgb(14 165 165 / 28%);
   outline-offset: 1px;
 }
 
-.purchaseOrderResourcePill:disabled {
+.purchaseOrderResources .purchaseOrderResourcePill:disabled {
   border-color: #d6dde3;
   background: #f1f4f6;
-  color: #7c8791;
+  color: #7c8791 !important;
   cursor: not-allowed;
 }
 
@@ -3161,12 +3161,12 @@
   height: 19px;
 }
 
-.poResourceProducts { border-color: #9fc2ff; background: #edf4ff; color: #2868bd; }
-.poResourceShipments { border-color: #8edce6; background: #ebfbfd; color: #137f91; }
-.poResourceFinancials { border-color: #b5dbb3; background: #f0f8ee; color: #41833e; }
-.poResourcePayments { border-color: #c2b8ff; background: #f3f0ff; color: #6455ae; }
-.poResourcePdf { border-color: #cdd6de; background: #f1f4f6; color: #7c8791; }
-.poResourceAttachments { border-color: #ffc078; background: #fff5e9; color: #c26112; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourceProducts { border-color: #9fc2ff; background: #edf4ff; color: #2868bd !important; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourceShipments { border-color: #8edce6; background: #ebfbfd; color: #137f91 !important; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourceFinancials { border-color: #b5dbb3; background: #f0f8ee; color: #41833e !important; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourcePayments { border-color: #c2b8ff; background: #f3f0ff; color: #6455ae !important; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourcePdf { border-color: #cdd6de; background: #f1f4f6; color: #7c8791 !important; }
+.purchaseOrderResources .purchaseOrderResourcePill.poResourceAttachments { border-color: #ffc078; background: #fff5e9; color: #c26112 !important; }
 
 .purchaseOrderMetaLabel {
   color: #8794a5;

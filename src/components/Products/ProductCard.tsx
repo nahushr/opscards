@@ -9,6 +9,7 @@ import type {
 } from "../../types";
 import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 
@@ -62,10 +63,25 @@ interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data
   onRemoveFromCart?: (data: ProductCardData) => void;
   /** Called when a shopper changes the selected option. */
   onVariantChange?: (variant: ProductCardVariantData, data: ProductCardData) => void;
+  /** Called when a shopper selects a size option. */
+  onSizeChange?: (size: string, variant: ProductCardVariantData, data: ProductCardData) => void;
+  /** Called when a shopper selects a color option. */
+  onColorChange?: (color: string, variant: ProductCardVariantData, data: ProductCardData) => void;
+  /** Called when a shopper selects a package quantity option. */
+  onPackageQuantityChange?: (packageQuantity: string | number, variant: ProductCardVariantData, data: ProductCardData) => void;
+  /** Called when a product image or gallery thumbnail is clicked. */
+  onProductImageClick?: (image: { key: string; label: string; url: string; index: number }, data: ProductCardData, variant?: ProductCardVariantData) => void;
   /** Shows the add-to-cart button and receives the selected variant when clicked. */
   onAddToCart?: (data: ProductCardData, variant?: ProductCardVariantData) => void;
   /** Receives quantity updates for the selected variant; zero removes it. */
   onQuantityChange?: (quantity: number, data: ProductCardData, variant?: ProductCardVariantData) => void;
+  /** Optional custom OpsCard chips (color + text) rendered via GridChip. */
+  chips?: readonly OpsChipConfig[];
+  /** Optional custom icon for the Add to Cart button (button color is not customizable). */
+  addToCartIcon?: ReactNode;
+  /** Optional custom text for the Add to Cart button. */
+  addToCartLabel?: string;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   /** Optional host-rendered image gallery for apps that need a custom trigger. */
   renderImageGallery?: (params: {
     data: ProductCardData;
@@ -99,8 +115,16 @@ interface ProductCardItemProps extends OpsCardProps<ProductCardData> {
   onFavoriteToggle?: ProductCardCallbacks["onFavoriteToggle"];
   onRemoveFromCart?: ProductCardCallbacks["onRemoveFromCart"];
   onVariantChange?: ProductCardCallbacks["onVariantChange"];
+  onSizeChange?: ProductCardCallbacks["onSizeChange"];
+  onColorChange?: ProductCardCallbacks["onColorChange"];
+  onPackageQuantityChange?: ProductCardCallbacks["onPackageQuantityChange"];
+  onProductImageClick?: ProductCardCallbacks["onProductImageClick"];
   onAddToCart?: ProductCardCallbacks["onAddToCart"];
   onQuantityChange?: ProductCardCallbacks["onQuantityChange"];
+  chips?: ProductCardCallbacks["chips"];
+  addToCartIcon?: ProductCardCallbacks["addToCartIcon"];
+  addToCartLabel?: ProductCardCallbacks["addToCartLabel"];
+  onCustomConsoleLog?: ProductCardCallbacks["onCustomConsoleLog"];
   renderImageGallery?: ProductCardCallbacks["renderImageGallery"];
 }
 
@@ -173,6 +197,7 @@ function ProductGallery({
   badge,
   isFavorite,
   onToggleFavorite,
+  onImageClick,
   renderImageGallery,
   testId,
 }: {
@@ -187,6 +212,7 @@ function ProductGallery({
   badge?: string;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
   renderImageGallery?: ReactNode;
   testId: string;
 }) {
@@ -203,6 +229,7 @@ function ProductGallery({
           title={title}
           variantLabel={variantLabel}
           displayMode="thumbnail"
+          onImageClick={onImageClick}
           testId={testId}
           className="ops-product-card__gallery-image"
         />
@@ -260,8 +287,16 @@ export function ProductCard(props: ProductCardProps) {
             onFavoriteToggle={props.onFavoriteToggle}
             onRemoveFromCart={props.onRemoveFromCart}
             onVariantChange={props.onVariantChange}
+            onSizeChange={props.onSizeChange}
+            onColorChange={props.onColorChange}
+            onPackageQuantityChange={props.onPackageQuantityChange}
+            onProductImageClick={props.onProductImageClick}
             onAddToCart={props.onAddToCart}
             onQuantityChange={props.onQuantityChange}
+            chips={props.chips}
+            addToCartIcon={props.addToCartIcon}
+            addToCartLabel={props.addToCartLabel}
+            onCustomConsoleLog={props.onCustomConsoleLog}
             renderImageGallery={props.renderImageGallery}
             className="ops-product-card-grid__item"
           />
@@ -280,8 +315,16 @@ export function ProductCard(props: ProductCardProps) {
       onFavoriteToggle={props.onFavoriteToggle}
       onRemoveFromCart={props.onRemoveFromCart}
       onVariantChange={props.onVariantChange}
+      onSizeChange={props.onSizeChange}
+      onColorChange={props.onColorChange}
+      onPackageQuantityChange={props.onPackageQuantityChange}
+      onProductImageClick={props.onProductImageClick}
       onAddToCart={props.onAddToCart}
       onQuantityChange={props.onQuantityChange}
+      chips={props.chips}
+      addToCartIcon={props.addToCartIcon}
+      addToCartLabel={props.addToCartLabel}
+      onCustomConsoleLog={props.onCustomConsoleLog}
       renderImageGallery={props.renderImageGallery}
       onClick={props.onClick}
       onHover={props.onHover}
@@ -298,8 +341,16 @@ function ProductCardItem({
   onFavoriteToggle,
   onRemoveFromCart,
   onVariantChange,
+  onSizeChange,
+  onColorChange,
+  onPackageQuantityChange,
+  onProductImageClick,
   onAddToCart,
   onQuantityChange,
+  chips,
+  addToCartIcon,
+  addToCartLabel,
+  onCustomConsoleLog,
   renderImageGallery,
   imageGalleryLabels,
   labels,
@@ -316,16 +367,35 @@ function ProductCardItem({
   const selectedCartKey = getCartVariantKey(data, selectedVariant, selectedVariantIndex);
   const cartQuantity = cartQuantities[selectedCartKey] ?? 0;
   const favorite = isFavorite ?? localFavorite;
+  const emitLog = (event: string, payload: unknown) => {
+    onCustomConsoleLog?.(event, payload);
+  };
   const toggleFavorite = () => {
     const nextFavorite = !favorite;
     if (isFavorite == null) setLocalFavorite(nextFavorite);
     onFavoriteToggle?.(nextFavorite, data);
+    emitLog("favoriteToggle", { productId: data.id, title: data.title, isFavorite: nextFavorite });
   };
-  const selectVariantIndex = (index: number) => {
+  const selectVariantIndex = (index: number, source: "variant" | "color" | "size" | "package" = "variant", rawSelection?: string) => {
     const nextVariant = variants[index];
     if (!nextVariant) return;
     setSelectedVariantIndex(index);
     onVariantChange?.(nextVariant, data);
+    if (source === "color") {
+      const color = nextVariant.colorLabel ?? nextVariant.color ?? rawSelection ?? "";
+      onColorChange?.(color, nextVariant, data);
+      emitLog("colorChange", { productId: data.id, color, variant: nextVariant });
+    } else if (source === "size") {
+      const size = nextVariant.sizeLabel ?? rawSelection ?? "";
+      onSizeChange?.(size, nextVariant, data);
+      emitLog("sizeChange", { productId: data.id, size, variant: nextVariant });
+    } else if (source === "package") {
+      const pkg = nextVariant.packLabel ?? nextVariant.pack ?? rawSelection ?? "";
+      onPackageQuantityChange?.(pkg, nextVariant, data);
+      emitLog("packageQuantityChange", { productId: data.id, packageQuantity: pkg, variant: nextVariant });
+    } else {
+      emitLog("variantChange", { productId: data.id, variant: nextVariant });
+    }
   };
   const selectedColorKey = getVariantColorKey(selectedVariant ?? {});
   const selectedSize = selectedVariant?.sizeLabel?.trim();
@@ -338,7 +408,7 @@ function ProductCardItem({
       (!selectedPack || getVariantPackKey(v) === selectedPack)
     );
     if (exact >= 0) {
-      selectVariantIndex(exact);
+      selectVariantIndex(exact, "color", colorKey);
       return;
     }
     const matchSize = variants.findIndex((v) =>
@@ -347,7 +417,7 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchSize >= 0) {
-      selectVariantIndex(matchSize);
+      selectVariantIndex(matchSize, "color", colorKey);
       return;
     }
     const matchPack = variants.findIndex((v) =>
@@ -356,18 +426,18 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchPack >= 0) {
-      selectVariantIndex(matchPack);
+      selectVariantIndex(matchPack, "color", colorKey);
       return;
     }
     const anyAvailable = variants.findIndex((v) =>
       getVariantColorKey(v) === colorKey && isVariantAvailable(v)
     );
     if (anyAvailable >= 0) {
-      selectVariantIndex(anyAvailable);
+      selectVariantIndex(anyAvailable, "color", colorKey);
       return;
     }
     const anyColor = variants.findIndex((v) => getVariantColorKey(v) === colorKey);
-    if (anyColor >= 0) selectVariantIndex(anyColor);
+    if (anyColor >= 0) selectVariantIndex(anyColor, "color", colorKey);
   };
 
   const chooseSize = (size: string) => {
@@ -377,7 +447,7 @@ function ProductCardItem({
       (!selectedPack || getVariantPackKey(v) === selectedPack)
     );
     if (exact >= 0) {
-      selectVariantIndex(exact);
+      selectVariantIndex(exact, "size", size);
       return;
     }
     const matchColor = variants.findIndex((v) =>
@@ -386,7 +456,7 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchColor >= 0) {
-      selectVariantIndex(matchColor);
+      selectVariantIndex(matchColor, "size", size);
       return;
     }
     const matchPack = variants.findIndex((v) =>
@@ -395,18 +465,18 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchPack >= 0) {
-      selectVariantIndex(matchPack);
+      selectVariantIndex(matchPack, "size", size);
       return;
     }
     const anyAvailable = variants.findIndex((v) =>
       v.sizeLabel?.trim() === size && isVariantAvailable(v)
     );
     if (anyAvailable >= 0) {
-      selectVariantIndex(anyAvailable);
+      selectVariantIndex(anyAvailable, "size", size);
       return;
     }
     const anySize = variants.findIndex((v) => v.sizeLabel?.trim() === size);
-    if (anySize >= 0) selectVariantIndex(anySize);
+    if (anySize >= 0) selectVariantIndex(anySize, "size", size);
   };
 
   const choosePack = (pack: string) => {
@@ -416,7 +486,7 @@ function ProductCardItem({
       getVariantPackKey(v) === pack
     );
     if (exact >= 0) {
-      selectVariantIndex(exact);
+      selectVariantIndex(exact, "package", pack);
       return;
     }
     const matchSize = variants.findIndex((v) =>
@@ -425,7 +495,7 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchSize >= 0) {
-      selectVariantIndex(matchSize);
+      selectVariantIndex(matchSize, "package", pack);
       return;
     }
     const matchColor = variants.findIndex((v) =>
@@ -434,18 +504,18 @@ function ProductCardItem({
       isVariantAvailable(v)
     );
     if (matchColor >= 0) {
-      selectVariantIndex(matchColor);
+      selectVariantIndex(matchColor, "package", pack);
       return;
     }
     const anyAvailable = variants.findIndex((v) =>
       getVariantPackKey(v) === pack && isVariantAvailable(v)
     );
     if (anyAvailable >= 0) {
-      selectVariantIndex(anyAvailable);
+      selectVariantIndex(anyAvailable, "package", pack);
       return;
     }
     const anyPack = variants.findIndex((v) => getVariantPackKey(v) === pack);
-    if (anyPack >= 0) selectVariantIndex(anyPack);
+    if (anyPack >= 0) selectVariantIndex(anyPack, "package", pack);
   };
 
   const updateCartQuantity = (nextQuantity: number) => {
@@ -454,6 +524,7 @@ function ProductCardItem({
     const quantity = Math.max(0, Math.min(requestedQuantity, itemsAvailable ?? Number.POSITIVE_INFINITY));
     setCartQuantities((current) => ({ ...current, [selectedCartKey]: quantity }));
     onQuantityChange?.(quantity, data, selectedVariant);
+    emitLog("quantityChange", { productId: data.id, quantity, variant: selectedVariant });
   };
   const images = selectedVariant?.images?.length
     ? selectedVariant.images
@@ -549,6 +620,10 @@ function ProductCardItem({
           badge={data.badge}
           isFavorite={favorite}
           onToggleFavorite={toggleFavorite}
+          onImageClick={(image) => {
+            onProductImageClick?.(image, data, selectedVariant);
+            emitLog("productImageClick", { productId: data.id, image, variant: selectedVariant });
+          }}
           renderImageGallery={renderImageGallery?.({ data, variant: selectedVariant, images })}
           testId={`product-card-${data.id ?? data.sku ?? data.title}`}
         />
@@ -569,13 +644,26 @@ function ProductCardItem({
             </div>
           )}
         </div>
-        {(data.description || isGridItem) && (
+          {(data.description || isGridItem) && (
           <OpsText kind="body" component="p"
             className="ops-card__description"
             aria-hidden={isGridItem && !data.description ? true : undefined}
           >
             {data.description}
           </OpsText>
+        )}
+        {chips && chips.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+            {chips.map((chip, chipIndex) => (
+              <GridChip
+                key={`${chip.label}-${chipIndex}`}
+                label={chip.label}
+                tone={chip.tone ?? "slate"}
+                color={chip.color}
+                size="small"
+              />
+            ))}
+          </div>
         )}
         {showVariantPicker && (
           <div className={`ops-product-card__variant-picker${(colorOptions.length > 0 ? 1 : 0) + (sizeOptions.length > 0 ? 1 : 0) + (packOptions.length > 0 ? 1 : 0) > 1 ? " ops-product-card__variant-picker--has-color-and-size" : ""}`}>
@@ -867,14 +955,17 @@ function ProductCardItem({
                   event.stopPropagation();
                   setCartQuantities((current) => ({ ...current, [selectedCartKey]: 1 }));
                   onAddToCart(data, selectedVariant);
+                  emitLog("addToCart", { productId: data.id, title: data.title, variant: selectedVariant, quantity: 1 });
                 }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6" />
-                  <circle cx="10" cy="20" r="1" />
-                  <circle cx="18" cy="20" r="1" />
-                </svg>
-                <OpsText kind="inherit" component="span">{selectedVariantAvailable ? (data.addActionLabel ?? labels.addActionLabel) : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? labels.unavailableLabel)}</OpsText>
+                {addToCartIcon ?? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6" />
+                    <circle cx="10" cy="20" r="1" />
+                    <circle cx="18" cy="20" r="1" />
+                  </svg>
+                )}
+                <OpsText kind="inherit" component="span">{selectedVariantAvailable ? (addToCartLabel ?? data.addActionLabel ?? labels.addActionLabel) : (selectedVariant?.unavailableLabel ?? data.unavailableLabel ?? labels.unavailableLabel)}</OpsText>
               </OpsPressable>
             )
           )}

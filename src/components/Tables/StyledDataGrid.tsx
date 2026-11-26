@@ -9,10 +9,15 @@ import SuperDataGrid, {
   type SuperDataGridBulkDeleteRequest,
   type SuperDataGridColumnType,
   type SuperDataGridColumnOptions,
+  type SuperDataGridDataRequest,
+  type SuperDataGridDataResponse,
+  type SuperDataGridEndpoints,
   type SuperDataGridExportRequest,
   type SuperDataGridFilterField,
   type SuperDataGridFilterModel,
+  type SuperDataGridSaveViewPayload,
   type SuperDataGridView,
+  type SuperDataGridViewEndpoints,
   type SuperDataGridRowClassNameParams,
   type SuperDataGridRowsApi,
 } from "./SuperDataGrid";
@@ -87,6 +92,14 @@ export interface ColumnGroup {
  * published SuperDataGrid package; these callbacks bridge existing API and
  * database-preference services while feature pages migrate their data code.
  */
+export type {
+  SuperDataGridDataRequest,
+  SuperDataGridDataResponse,
+  SuperDataGridEndpoints,
+  SuperDataGridSaveViewPayload,
+  SuperDataGridViewEndpoints,
+};
+
 export interface StyledDataGridProps extends Omit<
   DataGridProps<GridValidRowModel>,
   "columnGroupingModel" | "sx" | "filterModel" | "onFilterModelChange"
@@ -140,6 +153,16 @@ export interface StyledDataGridProps extends Omit<
   cardHeaderActions?: React.ReactNode;
   beforeTable?: React.ReactNode;
   views?: readonly SuperDataGridView[];
+  /** Endpoint to fetch saved views for main grids. */
+  getViews?: SuperDataGridViewEndpoints["getViews"];
+  /** Endpoint to add or edit a saved view (passing `viewId` updates that view). */
+  addEditView?: SuperDataGridViewEndpoints["addEditView"];
+  /** Endpoint to delete a saved view by `viewId`. */
+  deleteView?: SuperDataGridViewEndpoints["deleteView"];
+  /** Endpoint to fetch grid rows; when `viewId` is passed, ignores ad-hoc `filterModel` and filters by view while respecting pagination. */
+  fetchData?: SuperDataGridEndpoints<GridValidRowModel>["fetchData"];
+  /** Grouped endpoints object for main grids (`fetchData`, `getViews`, `addEditView`, `deleteView`). */
+  endpoints?: SuperDataGridEndpoints<GridValidRowModel>;
   canAddViews?: boolean;
   canEditViews?: boolean;
   canDeleteViews?: boolean;
@@ -761,7 +784,12 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           hideFooter={hideFooter}
           hideFooterSelectedRowCount={hideFooterSelectedRowCount}
           views={views}
-          hideViews={hideViews ?? views == null}
+          getViews={props.getViews}
+          addEditView={props.addEditView}
+          deleteView={props.deleteView}
+          fetchData={props.fetchData}
+          endpoints={props.endpoints}
+          hideViews={hideViews ?? (views == null && props.getViews == null && props.endpoints?.getViews == null)}
           showAllView={showAllView}
           defaultViewsOpen={defaultViewsOpen}
           canAddViews={canAddViews}
@@ -782,12 +810,12 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           showActionsColumn={showActionsColumn}
           actionColumnFields={actionColumnFields}
           rowSelectionModel={rowSelectionModel as GridRowSelectionModel | undefined}
-          onRowSelectionModelChange={(model) =>
+          onRowSelectionModelChange={(model: GridRowSelectionModel) =>
             onRowSelectionModelChange?.(model, {} as GridCallbackDetails)
           }
           isRowSelectable={
             isRowSelectable
-              ? ({ row }) =>
+              ? ({ row }: { row: GridValidRowModel }) =>
                   isRowSelectable({ row, id: row.id } as Parameters<NonNullable<typeof isRowSelectable>>[0])
               : undefined
           }

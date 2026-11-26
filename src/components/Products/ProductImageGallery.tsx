@@ -15,7 +15,9 @@ export interface ProductGalleryImageInput extends Partial<ProductImage> {
   key?: string;
 }
 
-export type ProductGalleryImageSource = Readonly<Record<string, string>> | readonly ProductGalleryImageInput[];
+export type ProductGalleryImageSource =
+  | Readonly<Record<string, string>>
+  | readonly (ProductGalleryImageInput | string)[];
 export type ProductGalleryDisplayMode = "details" | "thumbnail" | "carousel" | "grid";
 
 export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels {
@@ -106,6 +108,15 @@ export interface ProductImageGalleryProps {
   showViewFullGalleryLabel?: boolean;
   /** Render a read-only thumbnail for use inside another interactive control. */
   interactive?: boolean;
+  /** Called when an image thumbnail or dot is clicked. */
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  /** Called when the gallery modal opens. */
+  onGalleryOpen?: (variantId?: string | number) => void;
+  /** Called when the gallery modal closes. */
+  onGalleryClose?: () => void;
+  /** Called when the user switches variants inside the gallery modal. */
+  onVariantTabChange?: (variant: ProductGalleryVariantSource) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   className?: string;
   testId?: string;
 }
@@ -151,7 +162,14 @@ const getGalleryImages = (images: ProductGalleryImageSource | undefined, labels:
   if (!images) return [];
 
   if (Array.isArray(images)) {
-    return images.flatMap((image, index): GalleryImage[] => {
+    return images.flatMap((rawImage, index): GalleryImage[] => {
+      if (typeof rawImage === "string") {
+        const url = rawImage.trim();
+        if (!url) return [];
+        const key = index === 0 ? "main" : `additional${index}`;
+        return [{ key: `${key}-${index}`, label: formatImageLabel(key, labels), url }];
+      }
+      const image = rawImage as ProductGalleryImageInput;
       const url = image.src?.trim() || image.url?.trim();
       if (!url) return [];
       const providedLabel = image.alt?.trim() || image.label?.trim();
@@ -203,6 +221,11 @@ export const ProductImageGallery = ({
   allowGalleryModal = true,
   showViewFullGalleryLabel = true,
   interactive = true,
+  onImageClick,
+  onGalleryOpen,
+  onGalleryClose,
+  onVariantTabChange,
+  onCustomConsoleLog,
   className = "",
   testId,
 }: Readonly<ProductImageGalleryProps>): JSX.Element => {
@@ -263,21 +286,49 @@ export const ProductImageGallery = ({
   const galleryId = toGalleryId(testId ?? [productId, variantId ?? variantLabel ?? title].filter(Boolean).join("-"));
   const galleryStyle = size ? ({ "--ops-product-gallery-size": `${size}px` } as CSSProperties) : undefined;
 
+  const emitLog = (event: string, payload: unknown): void => {
+    onCustomConsoleLog?.(event, payload);
+  };
+
+  const selectImageIndex = (index: number): void => {
+    setActiveIndex(index);
+    const img = galleryImages[index];
+    if (img) {
+      const payload = { ...img, index };
+      onImageClick?.(payload);
+      emitLog("imageClick", payload);
+    }
+  };
+
   const openGallery = (index = selectedIndex): void => {
     if (galleryImages.length === 0 && modalTabs.length === 0) return;
     setModalIndex(index);
     setModalOpen(true);
+    onGalleryOpen?.(activeVariant?.id);
+    emitLog("galleryOpen", { variantId: activeVariant?.id, index });
+  };
+
+  const closeGallery = (): void => {
+    setModalOpen(false);
+    onGalleryClose?.();
+    emitLog("galleryClose", { variantId: activeVariant?.id });
   };
 
   const moveActiveImage = (direction: -1 | 1): void => {
     if (galleryImages.length < 2) return;
-    setActiveIndex((current) => (current + direction + galleryImages.length) % galleryImages.length);
+    const next = (selectedIndex + direction + galleryImages.length) % galleryImages.length;
+    selectImageIndex(next);
   };
 
   const selectVariant = (id: string): void => {
     setActiveVariantId(id);
     setActiveIndex(0);
     setModalIndex(0);
+    const matched = (imageVariants ?? []).find((v) => String(v.id) === id);
+    if (matched) {
+      onVariantTabChange?.(matched);
+      emitLog("variantChange", { variantId: matched.id, label: matched.label });
+    }
   };
 
   if (galleryImages.length === 0) {
@@ -324,7 +375,7 @@ export const ProductImageGallery = ({
     <OpsProductVariantModal
       labels={labels}
       open={modalOpen}
-      onClose={() => setModalOpen(false)}
+      onClose={closeGallery}
       maxWidth="lg"
       fullWidth
       dataTestId={`product-view-image-gallery-${galleryId}`}
@@ -338,7 +389,7 @@ export const ProductImageGallery = ({
   ) : (
     <OpsModalWithTabs
       open={modalOpen}
-      onClose={() => setModalOpen(false)}
+      onClose={closeGallery}
       maxWidth="lg"
       fullWidth
       dataTestId={`product-view-image-gallery-${galleryId}`}
@@ -349,7 +400,14 @@ export const ProductImageGallery = ({
       activeTabId={activeVariant?.id}
       onTabChange={(id) => selectVariant(String(id))}
       activeImageIndex={currentModalIndex}
-      onImageIndexChange={(index) => setModalIndex(index)}
+      onImageIndexChange={(index) => {
+        setModalIndex(index);
+        const img = galleryImages[index];
+        if (img) {
+          onImageClick?.({ ...img, index });
+          emitLog("modalImageClick", { ...img, index });
+        }
+      }}
       productLabel={productLabel}
       showImageLabels={showImageLabels}
     />
@@ -378,7 +436,7 @@ export const ProductImageGallery = ({
             }}
           >
             <img src={selectedImage.url} alt={labels.imageAltTemplate.replace("{productLabel}", productLabel).replace("{imageLabel}", selectedImage.label)} />
-            {galleryImages.length > 1 && !isCarousel && (
+            {galleryImages.length > 0 && !isCarousel && (
               <OpsText kind="inherit" component="span" className="ops-product-image-gallery__counter" aria-hidden="true">
                 {selectedIndex + 1}/{galleryImages.length}
               </OpsText>
@@ -412,7 +470,7 @@ export const ProductImageGallery = ({
                       className={`product-details-gallery__inline-thumbnail ${index === selectedIndex ? "product-details-gallery__inline-thumbnail--selected" : ""}`}
                       aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                       aria-pressed={index === selectedIndex}
-                      onClick={(event) => { event.stopPropagation(); setActiveIndex(index); }}
+                      onClick={(event) => { event.stopPropagation(); selectImageIndex(index); }}
                     >
                       <img src={image.url} alt="" />
                     </OpsPressable>
@@ -427,7 +485,7 @@ export const ProductImageGallery = ({
                       className={`ops-product-image-gallery__dot${index === selectedIndex ? " is-active" : ""}`}
                       aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                       aria-current={index === selectedIndex}
-                      onClick={(event) => { event.stopPropagation(); setActiveIndex(index); }}
+                      onClick={(event) => { event.stopPropagation(); selectImageIndex(index); }}
                     />
                   ))}
                 </AppBox>
@@ -509,7 +567,7 @@ export const ProductImageGallery = ({
                 data-test-id={`product-view-image-${galleryId}-${image.key}`}
                 aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                 aria-pressed={index === selectedIndex}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => selectImageIndex(index)}
               >
                 <AppAvatar
                   variant="square"

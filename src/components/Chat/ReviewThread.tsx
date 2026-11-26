@@ -26,7 +26,7 @@ import {
   CommentComposer,
 } from "@simplishelf/polyform";
 import { OpsPressable } from "../Primitives/inputs";
-import styles from "../../styles/reviewThread.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 let fallbackCommentIdSequence = 0;
 
@@ -688,7 +688,7 @@ const Discussion = ({
   return (
     <section
       aria-label={variantLabels.sectionAriaLabel}
-      className={[styles.root, isChat ? styles.chatRoot : ""].filter(Boolean).join(" ")}
+      className={[styles.reviewThreadRoot, isChat ? styles.chatRoot : ""].filter(Boolean).join(" ")}
     >
       {showHeader && <DiscussionHeader data={data} variant={variant} labels={variantLabels} />}
 

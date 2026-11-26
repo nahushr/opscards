@@ -4,7 +4,6 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import AttachFileOutlinedIcon from "@mui/icons-material/AttachFileOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
-import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import { OpsPressable } from "../../../Primitives/inputs";
 import type { SuperDataGridPurchaseOrderResourcesValue, SuperDataGridPurchaseOrderResourceTab } from "../../types";
 import styles from "../../styles/predefined-cells.module.css";
@@ -49,6 +48,7 @@ export default function PurchaseOrderResourcesCell({ value }: Readonly<PurchaseO
 
   const fileResources: Array<{
     key: string;
+    tab: SuperDataGridPurchaseOrderResourceTab;
     label: string;
     icon: JSX.Element;
     tone: string;
@@ -60,24 +60,17 @@ export default function PurchaseOrderResourcesCell({ value }: Readonly<PurchaseO
     trailingIcon?: JSX.Element;
   }> = [
     {
-      key: "pdf",
-      label: record.pdfAvailable ? labels.pdf : labels.pdfUnavailable,
-      icon: <PictureAsPdfOutlinedIcon />,
-      tone: styles.poResourcePdf,
-      disabled: !record.pdfAvailable || !record.onDownloadPdf,
-      title: record.pdfAvailable ? labels.pdfTitle : record.isDeleted ? labels.deletedPdfTitle : labels.pendingPdfTitle,
-      ariaLabel: record.pdfAvailable ? labels.pdfTitle : labels.pdfUnavailable,
-      onClick: () => record.onDownloadPdf?.(),
-    },
-    {
       key: "attachments",
+      tab: "attachments",
       label: labels.attachments,
       icon: <AttachFileOutlinedIcon />,
       tone: styles.poResourceAttachments,
-      disabled: !record.attachmentsAvailable || !record.onDownloadAttachments,
+      disabled: !record.attachmentsAvailable || (!record.onOpen && !record.onDownloadAttachments),
       title: record.isDeleted ? labels.deletedAttachmentsTitle : (record.attachmentCount ?? 0) > 0 ? labels.attachmentsTitle : labels.emptyAttachmentsTitle,
       ariaLabel: labels.downloadAttachmentsTemplate.replace("{count}", countLabel(record.attachmentCount ?? 0, labels.fileSingular, labels.filePlural)),
-      onClick: () => record.onDownloadAttachments?.(),
+      onClick: () => record.onOpen
+        ? record.onOpen("attachments")
+        : record.onDownloadAttachments?.(),
       count: record.attachmentCount ?? 0,
       trailingIcon: <DownloadOutlinedIcon />,
     },

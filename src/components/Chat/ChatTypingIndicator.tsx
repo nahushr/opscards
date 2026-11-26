@@ -1,6 +1,6 @@
 import { OpsText } from "../Primitives/typography";
 import type { JSX } from "react";
-import styles from "../../styles/discussions.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 interface ChatTypingIndicatorProps {
   label: string;

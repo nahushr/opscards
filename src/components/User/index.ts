@@ -8,3 +8,5 @@ export * from "../Grid/GridAuditCell";
 export * from "../Grid/GridShippingAddressCell";
 export * from "../Customer/StorefrontAddressBookCard";
 export * from "./ViewUserDetails";
+export * from "./AddEditUser";
+export * from "./AddEditUserGroup";

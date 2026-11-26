@@ -55,3 +55,8 @@
 .productGrid :global([class*="viewsSidebarRegionClosed"]) { flex-basis: 0; width: 0; }
 .productGrid :global([class*="viewsSidebarViewport"]) { width: 264px; }
 .productGrid :global([class*="gridFrame"]) { flex: 1 1 0; min-width: 0; }
+.productGrid:global([class*="gridWorkspaceEmbedded"]) :global([class*="gridFrame"]) {
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}

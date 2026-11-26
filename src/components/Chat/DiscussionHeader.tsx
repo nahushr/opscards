@@ -3,7 +3,7 @@ import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftData, ThreadCraftVariant, ThreadCraftVariantLabels } from "./types";
 import { formatDate } from "./utils";
-import styles from "../../styles/discussions.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 interface DiscussionHeaderProps {
   data: ThreadCraftData;

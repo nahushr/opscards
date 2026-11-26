@@ -2,7 +2,7 @@ import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { JSX } from "react";
 import type { ThreadCraftAttachmentInput } from "./types";
-import styles from "../../styles/discussions.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 const IMAGE_EXTENSIONS = new Set(["avif", "gif", "jpeg", "jpg", "png", "webp"]);
 

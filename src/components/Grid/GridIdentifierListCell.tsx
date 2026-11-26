@@ -44,8 +44,8 @@ function normalizeIds(values?: readonly (string | number)[], id?: string | numbe
   return (values ?? (id != null ? [id] : [])).map(String).map((value) => value.trim()).filter(Boolean);
 }
 
-const interpolate = (template: string, values: Record<string, string | number>): string =>
-  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+const interpolate = (template: string | undefined, values: Record<string, string | number>, fallback: string): string =>
+  (template ?? fallback).replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 /** A compact, searchable-grid-friendly identifier count that opens a scrollable ID list. */
 export function GridIdentifierListCard({
@@ -59,9 +59,9 @@ export function GridIdentifierListCard({
   className,
 }: Readonly<GridIdentifierListCardProps>): React.JSX.Element {
   const ids = normalizeIds(values, id);
-  const resolvedTitle = title ?? interpolate(labels.titleTemplate, { label });
-  const resolvedSubtitle = subtitle ?? labels.defaultSubtitle;
-  const resolvedEmptyText = emptyText ?? labels.emptyText;
+  const resolvedTitle = title ?? interpolate(labels.titleTemplate, { label }, "{label} IDs");
+  const resolvedSubtitle = subtitle ?? labels.defaultSubtitle ?? "";
+  const resolvedEmptyText = emptyText ?? labels.emptyText ?? "No identifiers provided.";
   return (
     <section aria-label={resolvedTitle} className={`${styles.identifierCard} ${className ?? ""}`.trim()}>
       <header className={styles.identifierHeader}>
@@ -69,10 +69,10 @@ export function GridIdentifierListCard({
           <OpsText kind="heading" component="h3">{resolvedTitle}</OpsText>
           {resolvedSubtitle && <OpsText kind="body" component="p">{resolvedSubtitle}</OpsText>}
         </div>
-        <OpsText kind="inherit" component="span" className={styles.identifierTotal}>{interpolate(labels.totalTemplate, { count: ids.length })}</OpsText>
+        <OpsText kind="inherit" component="span" className={styles.identifierTotal}>{interpolate(labels.totalTemplate, { count: ids.length }, "{count} total")}</OpsText>
       </header>
       {ids.length > 0 ? (
-        <div className={styles.identifierValues} aria-label={interpolate(labels.identifiersAriaTemplate, { count: ids.length, label })}>
+        <div className={styles.identifierValues} aria-label={interpolate(labels.identifiersAriaTemplate, { count: ids.length, label }, "{count} {label} identifiers")}>
           {ids.map((value, index) => (
             <OpsText kind="inherit" component="span" className={styles.identifierValue} key={`${value}-${index}`}>{value}</OpsText>
           ))}
@@ -110,7 +110,7 @@ export function GridIdentifierListCell({
     <>
       <span ref={anchorRef} className={`${styles.identifierTriggerAnchor} ${className ?? ""}`.trim()}>
         <OpsPressable
-          aria-label={ariaLabel ?? interpolate(labels.triggerAriaTemplate, { count: ids.length, label })}
+          aria-label={ariaLabel ?? interpolate(labels.triggerAriaTemplate, { count: ids.length, label }, "Show {count} {label} identifiers")}
           aria-expanded={open}
           aria-haspopup="dialog"
           className={styles.identifierTrigger}

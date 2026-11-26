@@ -8,7 +8,7 @@ import {
   getPackageChoices,
   placeAllocation,
   removeLineAllocation,
-} from "../../../src/components/Order/allocationEngine";
+} from "../../../src/components/OrderAndShipments/utils/allocationEngine";
 import { carton, fixture, largeFixture, location, makeFixture, product } from "./fixtures";
 
 function equal<T>(actual: T, expected: T): void {

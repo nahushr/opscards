@@ -1,5 +1,5 @@
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
-import styles from "../../styles/productPackageAllocation.module.scss";
+import styles from "../../styles/packaging.module.scss";
 
 export interface ProductPackageAllocationProduct {
   id: string | number;

@@ -5,7 +5,7 @@ import type { CSSProperties, JSX, ReactNode } from "react";
 import type { ThreadCraftAuthorTypeStyle, ThreadCraftComment, ThreadCraftLabels, ThreadCraftVariant } from "./types";
 import { formatDate, getInitials, isCustomerComment, normalizeReactions } from "./utils";
 import CommentAttachments from "./CommentAttachments";
-import styles from "../../styles/discussions.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 const styleFromVariables = (values: Record<string, string | undefined>): CSSProperties | undefined => {
   const entries = Object.entries(values).filter(([, value]) => value);

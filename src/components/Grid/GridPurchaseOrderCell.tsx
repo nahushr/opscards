@@ -1,7 +1,8 @@
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import ArrowUpwardRoundedIcon from "@mui/icons-material/ArrowUpwardRounded";
 import { GridChip } from "./GridChip";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
@@ -9,25 +10,38 @@ import styles from "../../styles/grid.module.scss";
 export interface GridPurchaseOrderCellData {
   purchaseOrderNumber?: string | number | null;
   vendor?: string | null;
+  vendorNumber?: string | number | null;
   status?: string | null;
   priority?: string | null;
   expectedDelivery?: string | Date | null;
+  currency?: string | null;
+  /** Total amount in major currency units, for example 13440 means $13,440. */
+  grandTotal?: number | string | null;
+  /** Amount still due in the same currency and units as grandTotal. */
+  pendingAmount?: number | string | null;
 }
 
 export interface GridPurchaseOrderCellLabels {
   heading?: string;
   vendor?: string;
+  vendorNumber?: string;
   expectedDelivery?: string;
   unscheduled?: string;
+  total?: string;
+  balanceDue?: string;
+  paidInFull?: string;
   emptyText?: string;
   purchaseOrderTemplate?: string;
   missingPurchaseOrder?: string;
   priorityTemplate?: string;
+  locale?: string;
+  timeZone?: string;
 }
 
 export interface GridPurchaseOrderCellProps {
   data?: GridPurchaseOrderCellData | null;
   value?: unknown;
+  row?: unknown;
   labels?: GridPurchaseOrderCellLabels;
   className?: string;
   testId?: string;
@@ -48,8 +62,63 @@ const recordOf = (value: unknown): Record<string, unknown> | undefined =>
 
 const textOf = (value: unknown): string => {
   if (typeof value === "string" || typeof value === "number") return String(value).trim();
-  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toLocaleDateString();
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
   return "";
+};
+
+const numberOf = (value: unknown): number | undefined => {
+  if (typeof value !== "number" && typeof value !== "string") return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
+const humanize = (value: string): string =>
+  value
+    .replace(/[_-]+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const formatDate = (
+  value: unknown,
+  locale = "en-US",
+  timeZone?: string,
+): string => {
+  const text = textOf(value);
+  if (!text) return "";
+
+  const isDateValue = value instanceof Date || /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(text);
+  if (!isDateValue) return text;
+
+  const date = value instanceof Date ? value : new Date(text);
+  if (Number.isNaN(date.getTime())) return text;
+  const includesTime = value instanceof Date || /T\d{2}:\d{2}/.test(text);
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    ...(includesTime ? { hour: "numeric", minute: "2-digit" } : {}),
+    ...(timeZone ? { timeZone } : {}),
+  }).format(date);
+};
+
+const formatAmount = (amount: number, currency: string, locale: string): string => {
+  if (!currency) {
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  }
+
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(amount)}`;
+  }
 };
 
 const interpolate = (template: string, values: Record<string, string>): string =>
@@ -59,8 +128,9 @@ const statusColor = (status: string): string => {
   const key = status.toLowerCase().replace(/[^a-z]/g, "");
   if (["approved", "received", "completed"].includes(key)) return "#15803d";
   if (["rejected", "cancelled"].includes(key)) return "#be123c";
-  if (["pendingapproval", "onhold", "partiallyreceived"].includes(key)) return "#b45309";
-  if (["shipped", "senttovendor", "acknowledged", "inproduction"].includes(key)) return "#0369a1";
+  if (["pendingapproval", "onhold", "approvedwithpartialpayment"].includes(key)) return "#b45309";
+  if (["shipped", "senttovendor", "acknowledged", "inproduction", "partiallyreceived", "partiallyfulfilled"].includes(key)) return "#0369a1";
+  if (["draft"].includes(key)) return "#64748b";
   return "#64748b";
 };
 
@@ -76,6 +146,7 @@ const priorityColor = (priority: string): string => {
 export function GridPurchaseOrderCell({
   data,
   value,
+  row,
   labels = {},
   className,
   testId = "grid-purchase-order-cell",
@@ -84,12 +155,85 @@ export function GridPurchaseOrderCell({
   asCard,
 }: Readonly<GridPurchaseOrderCellProps>): JSX.Element {
   const isCard = Boolean(card ?? withCard ?? asCard);
-  const source = data ?? recordOf(value) as GridPurchaseOrderCellData | undefined;
-  const orderNumber = textOf(source?.purchaseOrderNumber);
-  const vendor = textOf(source?.vendor);
-  const status = textOf(source?.status);
-  const priority = textOf(source?.priority);
-  const expectedDelivery = textOf(source?.expectedDelivery) || labels.unscheduled || "";
+  const rawRecord = (data ?? recordOf(value) ?? recordOf(row)) as Record<string, unknown> | undefined;
+  const poDetails = recordOf(rawRecord?.purchaseOrderDetails);
+  const orderSummary = recordOf(rawRecord?.orderSummary);
+  const paymentsList = Array.isArray(rawRecord?.payments)
+    ? (rawRecord.payments as Array<Record<string, unknown>>)
+    : undefined;
+
+  const rawOrderNumber = textOf(
+    rawRecord?.purchaseOrderNumber ??
+    poDetails?.purchaseOrderNumber ??
+    rawRecord?.purchaseOrderId ??
+    poDetails?.purchaseOrderId
+  );
+  const orderNumber = rawOrderNumber
+    ? rawOrderNumber.startsWith("PO-") || rawOrderNumber.startsWith("PO #")
+      ? rawOrderNumber
+      : `PO-${rawOrderNumber}`
+    : "";
+
+  const vendor = textOf(
+    rawRecord?.vendor ??
+    poDetails?.vendor ??
+    rawRecord?.vendorName ??
+    rawRecord?.vendorNumber
+  );
+  const vendorNumber = textOf(
+    rawRecord?.vendorNumber ??
+    poDetails?.vendorNumber
+  );
+  const rawStatus = textOf(
+    rawRecord?.status ??
+    poDetails?.status ??
+    rawRecord?.purchaseOrderStatus
+  );
+  const rawPriority = textOf(
+    rawRecord?.priority ??
+    poDetails?.priority ??
+    orderSummary?.priority
+  );
+  const status = humanize(rawStatus);
+  const priority = humanize(rawPriority);
+
+  const expectedDeliveryRaw =
+    rawRecord?.expectedDelivery ??
+    poDetails?.expectedDelivery ??
+    rawRecord?.expectedDeliveryDate ??
+    poDetails?.expectedDeliveryDate ??
+    orderSummary?.expectedDeliveryDate;
+  const expectedDelivery =
+    formatDate(expectedDeliveryRaw, labels.locale, labels.timeZone) ||
+    labels.unscheduled ||
+    "";
+
+  const currency = textOf(
+    rawRecord?.currency ??
+    poDetails?.currency ??
+    orderSummary?.currency ??
+    paymentsList?.[0]?.currency ??
+    "USD"
+  );
+  const grandTotal = numberOf(
+    rawRecord?.grandTotal ??
+    poDetails?.grandTotal ??
+    orderSummary?.grandTotal
+  );
+  const capturedPaid = paymentsList
+    ? paymentsList
+        .filter((p) => String(p?.paymentStatus).toUpperCase() === "CAPTURED")
+        .reduce((sum, p) => sum + (Number(p?.amountPaid) || 0), 0)
+    : undefined;
+  const pendingAmount = numberOf(
+    rawRecord?.pendingAmount ??
+    poDetails?.pendingAmount ??
+    orderSummary?.pendingAmount ??
+    (grandTotal !== undefined && capturedPaid !== undefined
+      ? Math.max(0, Math.round((grandTotal - capturedPaid) * 100) / 100)
+      : undefined)
+  );
+
   const purchaseOrderTitle = orderNumber
     ? labels.purchaseOrderTemplate
       ? interpolate(labels.purchaseOrderTemplate, { number: orderNumber })
@@ -101,7 +245,7 @@ export function GridPurchaseOrderCell({
       : priority
     : "";
 
-  if (!orderNumber && !vendor && !status && !priority && !source?.expectedDelivery) {
+  if (!orderNumber && !vendor && !vendorNumber && !status && !priority && !expectedDeliveryRaw && grandTotal === undefined && pendingAmount === undefined) {
     return isCard ? (
       <div className={`${styles.gridPurchaseOrderCell} ${styles.gridPurchaseOrderCellCard} ${className ?? ""}`.trim()} data-test-id={testId}>
         {labels.emptyText && <OpsText kind="secondary" component="span">{labels.emptyText}</OpsText>}
@@ -118,20 +262,22 @@ export function GridPurchaseOrderCell({
     >
       <div className={styles.gridPurchaseOrderHeader}>
         <span className={styles.gridPurchaseOrderIcon} aria-hidden="true"><DescriptionOutlinedIcon /></span>
-        {labels.heading && <OpsText kind="overline" component="span" className={styles.gridPurchaseOrderEyebrow}>{labels.heading}</OpsText>}
-        {status && <GridChip label={status} color={statusColor(status)} title={status} />}
+        <div className={styles.gridPurchaseOrderIdentity}>
+          {labels.heading && <OpsText kind="overline" component="span" className={styles.gridPurchaseOrderEyebrow}>{labels.heading}</OpsText>}
+          {purchaseOrderTitle && <OpsText kind="subheader" component="span" className={styles.gridPurchaseOrderNumber}>{purchaseOrderTitle}</OpsText>}
+        </div>
+        <div className={styles.gridPurchaseOrderBadges}>
+          {rawStatus && <GridChip label={status} color={statusColor(rawStatus)} variant="soft" title={status} />}
+          {priority && (
+            <GridChip
+              label={priorityTitle}
+              color={priorityColor(priority)}
+              variant="soft"
+              leadingIcon={<ArrowUpwardRoundedIcon />}
+            />
+          )}
+        </div>
       </div>
-      {(purchaseOrderTitle || priorityTitle) && <div className={styles.gridPurchaseOrderTitleRow}>
-        {purchaseOrderTitle && <OpsText kind="subheader" component="span" className={styles.gridPurchaseOrderNumber}>{purchaseOrderTitle}</OpsText>}
-        {priority && (
-          <GridChip
-            label={priorityTitle}
-            color={priorityColor(priority)}
-            variant="soft"
-            leadingIcon={<ArrowUpwardRoundedIcon />}
-          />
-        )}
-      </div>}
       <div className={styles.gridPurchaseOrderMeta}>
         {vendor && (
           <div className={styles.gridPurchaseOrderMetaItem}>
@@ -139,6 +285,7 @@ export function GridPurchaseOrderCell({
             <span className={styles.gridPurchaseOrderMetaContent}>
               {labels.vendor && <OpsText kind="caption" component="span">{labels.vendor}</OpsText>}
               <OpsText kind="body" component="span" className={styles.gridPurchaseOrderMetaValue} title={vendor}>{vendor}</OpsText>
+              {vendorNumber && <OpsText kind="caption" component="span" className={styles.gridPurchaseOrderVendorNumber} title={vendorNumber}>{labels.vendorNumber ?? "Vendor #"} {vendorNumber}</OpsText>}
             </span>
           </div>
         )}
@@ -150,6 +297,24 @@ export function GridPurchaseOrderCell({
           </span>
         </div>}
       </div>
+      {(grandTotal !== undefined || pendingAmount !== undefined) && (
+        <div className={styles.gridPurchaseOrderFinancials}>
+          {grandTotal !== undefined && (
+            <div className={styles.gridPurchaseOrderFinancialItem}>
+              <span className={styles.gridPurchaseOrderFinancialLabel}><AccountBalanceWalletOutlinedIcon aria-hidden="true" />{labels.total ?? "Order total"}</span>
+              <strong className={styles.gridPurchaseOrderTotalValue}>{formatAmount(grandTotal, currency, labels.locale ?? "en-US")}</strong>
+            </div>
+          )}
+          {pendingAmount !== undefined && (
+            <div className={`${styles.gridPurchaseOrderFinancialItem} ${pendingAmount > 0 ? styles.gridPurchaseOrderBalanceDue : styles.gridPurchaseOrderPaid}`}>
+              <span className={styles.gridPurchaseOrderFinancialLabel}>{pendingAmount > 0 ? labels.balanceDue ?? "Balance due" : "Payment status"}</span>
+              <strong className={styles.gridPurchaseOrderBalanceValue}>
+                {pendingAmount > 0 ? formatAmount(pendingAmount, currency, labels.locale ?? "en-US") : labels.paidInFull ?? "Paid in full"}
+              </strong>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

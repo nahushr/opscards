@@ -1,0 +1,511 @@
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { OpsText } from "../Primitives/typography";
+import { RadioInput, PolyFormButton } from "../Primitives";
+import type { FulfillmentCourier } from "./utils/FulfillmentTypes";
+
+const interpolateTemplate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+export interface AvailableCouriersCardProps<C extends FulfillmentCourier = FulfillmentCourier> {
+  /** List of couriers/rates available for this shipment. */
+  couriers?: readonly C[] | C[];
+  /** Alias for couriers */
+  availableCouriers?: readonly C[] | C[];
+  /** Controlled selection. Pass null to clear the selection. */
+  selectedCourier?: C | null;
+  /** Initial selected courier for uncontrolled usage. */
+  defaultSelectedCourier?: C;
+  /** Callback fired when a courier is selected. */
+  onSelectCourier?: (courier: C) => void;
+  /** Currency code used for rate formatting. Omit to show a plain localized number. */
+  currency?: string;
+  /** All visible and accessible copy in the courier selector. */
+  labels: AvailableCouriersCardLabels;
+  /** Form radio input name, e.g. "fulfillment-courier-0". Defaults to an auto-generated unique name. */
+  name?: string;
+  /** Optional direct heading override. Set to null or false to hide the heading. */
+  title?: ReactNode;
+  /** Optional shipment context shown beneath the heading. */
+  subtitle?: ReactNode;
+  /** Optional actions below the comparison, such as cancel and confirm. */
+  footer?: ReactNode;
+  /** Heading component level ("h4", "h5", etc.). Defaults to "h4". */
+  titleComponent?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p";
+  /** Whether to show the count badge next to the title. Defaults to true. */
+  showCount?: boolean;
+  /** Whether the selector is read-only / disabled. Defaults to false. */
+  readOnly?: boolean;
+  /** Renders only the current selection as a non-interactive carrier summary. */
+  selectedOnly?: boolean;
+  /** Accessible label override for the section. */
+  ariaLabel?: string;
+  /** Loading state while fetching rates. */
+  loading?: boolean;
+  /** Optional loading copy override. Defaults to labels.loadingMessage. */
+  loadingMessage?: ReactNode;
+  /** Error message if rates fetching failed. */
+  error?: ReactNode;
+  /** Optional empty state copy override. Defaults to labels.emptyMessage. */
+  emptyMessage?: ReactNode;
+  /** How many rates to show initially before the "Show all X services" toggle appears. Defaults to 3. Set to 0 or null to show all. */
+  initialVisibleCount?: number;
+  /** Whether to show the transit and estimated delivery date summary box when a courier is selected. Defaults to true. */
+  showDeliveryEstimate?: boolean;
+  /** Whether to show the expandable details & raw metadata accordion when a courier is selected. Defaults to true. */
+  showMetadata?: boolean;
+  /** Whether to automatically sort couriers by rate ascending. Defaults to true. */
+  sortByRate?: boolean;
+  /** Optional custom expected delivery label or override (e.g. "Nov 14, 2026"). */
+  expectedDelivery?: string;
+  /** Whether to wrap in an OpsCard surface with borders, padding, and subtle elevation. Defaults to false. */
+  card?: boolean;
+  /** Variant style: "embedded" (default) or "card" */
+  variant?: "embedded" | "card";
+  /** Optional extra CSS class */
+  className?: string;
+  /** Optional style */
+  style?: React.CSSProperties;
+  /** Test ID */
+  dataTestId?: string;
+}
+
+export interface AvailableCouriersCardLabels {
+  title: string;
+  sectionAriaLabel: string;
+  couriersAvailableTemplate: string;
+  savedRatesLegend: string;
+  chooseCarrierLegend: string;
+  courierOptionAriaTemplate: string;
+  lowestPrice: string;
+  showFewerServices: string;
+  showAllServicesTemplate: string;
+  loadingMessage: string;
+  emptyMessage: string;
+  transitEstimate: string;
+  estimatedDelivery: string;
+  notProvided: string;
+  carrierEstimateTemplate: string;
+  deliveryEstimateUnavailable: string;
+  daySingularTemplate: string;
+  dayPluralTemplate: string;
+  dayRangeTemplate: string;
+  detailsSummary: string;
+  metadataTabsAriaLabel: string;
+  overviewTab: string;
+  rawMetadataTab: string;
+  noMetadata: string;
+  missingValue: string;
+  booleanTrue: string;
+  booleanFalse: string;
+  metadata: {
+    carrier: string;
+    service: string;
+    rate: string;
+    providerRateId: string;
+    transitEstimate: string;
+    estimatedDelivery: string;
+    chargeableWeight: string;
+    weightUnit: string;
+    serviceMode: string;
+    surface: string;
+    air: string;
+    zone: string;
+    rating: string;
+    deliveryPerformance: string;
+    pickupPerformance: string;
+    tracking: string;
+    proofOfDelivery: string;
+  };
+}
+
+export const money = (amount: number, currency?: string, locale?: string): string => {
+  try {
+    return currency
+      ? new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount)
+      : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(amount);
+  } catch {
+    return amount.toFixed(2);
+  }
+};
+
+export const dateLabel = (value?: string): string | undefined => {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+};
+
+export const transitLabel = (value: string | undefined, labels: AvailableCouriersCardLabels): string => {
+  if (!value) return labels.deliveryEstimateUnavailable;
+  const normalized = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(normalized)) {
+    return interpolateTemplate(Number(normalized) === 1 ? labels.daySingularTemplate : labels.dayPluralTemplate, { count: normalized });
+  }
+  const range = normalized.match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
+  if (range) return interpolateTemplate(labels.dayRangeTemplate, { range: `${range[1]}–${range[2]}` });
+  return normalized;
+};
+
+export const carrierInitials = (name: string): string => name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map(part => part.charAt(0))
+  .join("")
+  .toUpperCase();
+
+export const providerMetadata = (courier: FulfillmentCourier): unknown => ({
+  ...courier,
+  ...(courier.courierOption ?? {}),
+});
+
+export const metadataValue = (value: unknown, labels: AvailableCouriersCardLabels): string => {
+  if (value === null || value === undefined || value === "") return labels.missingValue;
+  if (typeof value === "boolean") return value ? labels.booleanTrue : labels.booleanFalse;
+  return String(value);
+};
+
+function sameCourierService(first: FulfillmentCourier, second: FulfillmentCourier): boolean {
+  if (first.courierCompanyId !== second.courierCompanyId) return false;
+  if (first.providerRateId || second.providerRateId) return first.providerRateId === second.providerRateId;
+  return first.courierName === second.courierName &&
+    first.courierType === second.courierType &&
+    first.rate === second.rate &&
+    first.estimatedDeliveryDays === second.estimatedDeliveryDays;
+}
+
+export function AvailableCouriersCard<C extends FulfillmentCourier = FulfillmentCourier>({
+  couriers,
+  availableCouriers,
+  selectedCourier,
+  defaultSelectedCourier,
+  onSelectCourier,
+  currency,
+  labels,
+  name,
+  title,
+  subtitle,
+  footer,
+  titleComponent = "h4",
+  showCount = true,
+  readOnly = false,
+  selectedOnly = false,
+  loading = false,
+  loadingMessage,
+  error,
+  emptyMessage,
+  initialVisibleCount = 3,
+  showDeliveryEstimate = true,
+  showMetadata = true,
+  sortByRate = true,
+  expectedDelivery,
+  card = false,
+  variant = "embedded",
+  className,
+  style,
+  dataTestId,
+  ariaLabel,
+}: AvailableCouriersCardProps<C>): JSX.Element {
+  const generatedId = useId();
+  const radioGroupName = name || `available-couriers-${generatedId}`;
+  const sectionTitle = title === undefined ? labels.title : title;
+  const loadingCopy = loadingMessage ?? labels.loadingMessage;
+  const emptyCopy = emptyMessage ?? labels.emptyMessage;
+
+  const [internalSelected, setInternalSelected] = useState<C | undefined>(defaultSelectedCourier);
+  const [showAllRates, setShowAllRates] = useState(false);
+  const [metadataTab, setMetadataTab] = useState<"overview" | "raw">("overview");
+
+  const currentSelected = selectedCourier !== undefined ? selectedCourier : internalSelected;
+
+  const rawList = couriers ?? availableCouriers ?? [];
+  const activeCouriers = useMemo(() => {
+    const valid = [...rawList].filter(
+      (c): c is C => c != null && Number.isFinite(c.rate) && c.rate >= 0,
+    );
+    if (!sortByRate) return valid;
+    return valid.sort((a, b) => a.rate - b.rate);
+  }, [rawList, sortByRate]);
+
+  const lowestRate = useMemo(() => {
+    return activeCouriers.length ? activeCouriers.reduce((min, courier) => Math.min(min, courier.rate), Infinity) : null;
+  }, [activeCouriers]);
+
+  const selectedReferenceIndex = currentSelected ? activeCouriers.indexOf(currentSelected) : -1;
+  const selectedIndex = selectedReferenceIndex === -1 && currentSelected
+    ? activeCouriers.findIndex(option => sameCourierService(option, currentSelected))
+    : selectedReferenceIndex;
+
+  const visibleCouriers = useMemo(() => {
+    if (initialVisibleCount && initialVisibleCount > 0 && !showAllRates) {
+      return activeCouriers.slice(0, initialVisibleCount);
+    }
+    return activeCouriers;
+  }, [activeCouriers, initialVisibleCount, showAllRates]);
+
+  const handleSelect = (courier: C) => {
+    if (readOnly) return;
+    if (selectedCourier === undefined) {
+      setInternalSelected(courier);
+    }
+    onSelectCourier?.(courier);
+  };
+
+  const selectedExpectedDelivery = expectedDelivery || dateLabel(currentSelected?.edd);
+  const selectedMetadata = currentSelected ? providerMetadata(currentSelected) : {};
+
+  const metadataFields: Array<[string, unknown]> = useMemo(() => {
+    if (!currentSelected) return [];
+    const fields: Array<[string, unknown]> = [
+      [labels.metadata.carrier, currentSelected.courierName],
+      [labels.metadata.service, currentSelected.courierType],
+      [labels.metadata.rate, money(currentSelected.rate, currency)],
+      [labels.metadata.providerRateId, currentSelected.providerRateId],
+      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels)],
+      [labels.metadata.estimatedDelivery, selectedExpectedDelivery],
+      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`],
+      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air],
+      [labels.metadata.zone, currentSelected.zone],
+      [labels.metadata.rating, currentSelected.rating],
+      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance],
+      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance],
+      [labels.metadata.tracking, currentSelected.realtimeTracking],
+      [labels.metadata.proofOfDelivery, currentSelected.podAvailable],
+    ];
+    return fields.filter(([, val]) => val !== undefined && val !== "");
+  }, [currentSelected, currency, labels, selectedExpectedDelivery]);
+
+  const isCardSurface = card || variant === "card";
+  const containerClasses = [
+    "ops-shipment-rates",
+    "ops-available-couriers-card",
+    isCardSurface ? "ops-available-couriers-card--surface" : "",
+    className || "",
+  ].filter(Boolean).join(" ");
+
+  return (
+    <section
+      className={containerClasses}
+      style={style}
+      aria-label={ariaLabel ?? labels.sectionAriaLabel}
+      data-test-id={dataTestId}
+    >
+      {sectionTitle != null && sectionTitle !== false && (
+        <div className="ops-shipment-section-heading">
+          <div>
+            <OpsText kind="subtitle" component={titleComponent}>
+              {sectionTitle}
+            </OpsText>
+            {subtitle && <div className="ops-available-couriers-card__subtitle">{subtitle}</div>}
+          </div>
+          {showCount && !selectedOnly && (
+            <OpsText
+              kind="inherit"
+              component="span"
+              className="ops-shipment-count"
+              aria-label={interpolateTemplate(labels.couriersAvailableTemplate, { count: activeCouriers.length })}
+            >
+              {activeCouriers.length}
+            </OpsText>
+          )}
+        </div>
+      )}
+
+      {error && (
+        <OpsText kind="body" component="p" className="ops-shipment-card__error" role="alert">
+          {error}
+        </OpsText>
+      )}
+
+      {loading && (
+        <div className="ops-custom-allocation__empty" role="status">
+          {loadingCopy}
+        </div>
+      )}
+
+      {!loading && !error && (selectedOnly ? !currentSelected : activeCouriers.length === 0) && (
+        <div className="ops-custom-allocation__empty">
+          {emptyCopy}
+        </div>
+      )}
+
+      {!loading && !error && selectedOnly && currentSelected && (
+        <div className="ops-shipment-rate-list">
+          <div
+            className="ops-shipment-rate is-selected ops-shipment-rate--readonly"
+            aria-label={`${currentSelected.courierName} ${currentSelected.courierType}`}
+            data-test-id={`${dataTestId ?? "available-couriers"}-selected`}
+          >
+            {currentSelected.providerImage ? (
+              <img className="ops-shipment-carrier-logo" src={currentSelected.providerImage} alt="" loading="lazy" />
+            ) : (
+              <OpsText kind="inherit" component="span" className="ops-shipment-carrier-mark" aria-hidden="true">
+                {carrierInitials(currentSelected.courierName)}
+              </OpsText>
+            )}
+            <span className="ops-shipment-rate__main">
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{currentSelected.courierName}</OpsText>
+              <OpsText kind="caption" component="small">
+                {currentSelected.courierType}
+                {currentSelected.estimatedDeliveryDays ? ` · ${transitLabel(currentSelected.estimatedDeliveryDays, labels)}` : ""}
+              </OpsText>
+            </span>
+            <OpsText kind="inherit" component="span" className="ops-shipment-rate__price">
+              {money(currentSelected.rate, currency)}
+            </OpsText>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && !selectedOnly && activeCouriers.length > 0 && (
+        <fieldset className="ops-shipment-rate-list" disabled={readOnly}>
+          <legend className="ops-shipment-visually-hidden">
+            {readOnly ? labels.savedRatesLegend : labels.chooseCarrierLegend}
+          </legend>
+
+          {visibleCouriers.map((courier, courierIndex) => {
+            const isSelected = selectedIndex === courierIndex;
+            const isLowest = lowestRate !== null && courier.rate === lowestRate;
+
+            return (
+              <label
+                key={`${courier.courierCompanyId}-${courier.providerRateId ?? courierIndex}`}
+                className={`ops-shipment-rate${isSelected ? " is-selected" : ""}`}
+              >
+                <RadioInput
+                  checked={isSelected}
+                  disabled={readOnly}
+                  onChange={() => handleSelect(courier)}
+                  name={radioGroupName}
+                  inputProps={{
+                    "aria-label": interpolateTemplate(labels.courierOptionAriaTemplate, {
+                      name: courier.courierName,
+                      service: courier.courierType,
+                      rate: money(courier.rate, currency),
+                    }),
+                  }}
+                />
+                {courier.providerImage ? (
+                  <img
+                    className="ops-shipment-carrier-logo"
+                    src={courier.providerImage}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : (
+                  <OpsText
+                    kind="inherit"
+                    component="span"
+                    className="ops-shipment-carrier-mark"
+                    aria-hidden="true"
+                  >
+                    {carrierInitials(courier.courierName)}
+                  </OpsText>
+                )}
+                <span className="ops-shipment-rate__main">
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                    {courier.courierName}
+                  </OpsText>
+                  <OpsText kind="caption" component="small">
+                    {courier.courierType}
+                    {courier.estimatedDeliveryDays ? ` · ${transitLabel(courier.estimatedDeliveryDays, labels)}` : ""}
+                  </OpsText>
+                  {isLowest && <em>{labels.lowestPrice}</em>}
+                </span>
+                <OpsText kind="inherit" component="span" className="ops-shipment-rate__price">
+                  {money(courier.rate, currency)}
+                </OpsText>
+              </label>
+            );
+          })}
+
+          {initialVisibleCount > 0 && activeCouriers.length > initialVisibleCount && (
+            <PolyFormButton
+              variant="ghost"
+              size="small"
+              className="ops-shipment-more-rates"
+              aria-expanded={showAllRates}
+              onClick={() => setShowAllRates(value => !value)}
+            >
+              {showAllRates ? labels.showFewerServices : interpolateTemplate(labels.showAllServicesTemplate, { count: activeCouriers.length })}
+            </PolyFormButton>
+          )}
+        </fieldset>
+      )}
+
+      {currentSelected && showDeliveryEstimate && (
+        <div className="ops-shipment-delivery-estimate">
+          <div>
+            <OpsText kind="inherit" component="span">{labels.transitEstimate}</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+              {transitLabel(currentSelected.estimatedDeliveryDays, labels)}
+            </OpsText>
+          </div>
+          <div>
+            <OpsText kind="inherit" component="span">{labels.estimatedDelivery}</OpsText>
+            <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+              {selectedExpectedDelivery || labels.notProvided}
+            </OpsText>
+          </div>
+          {currentSelected.etd && (
+            <OpsText kind="body" component="p">
+              {interpolateTemplate(labels.carrierEstimateTemplate, { estimate: currentSelected.etd })}
+            </OpsText>
+          )}
+        </div>
+      )}
+
+      {currentSelected && showMetadata && (
+        <details className="ops-shipment-metadata">
+          <summary>
+            {labels.detailsSummary}{" "}
+            <svg className="ops-shipment-chevron" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 7.5 5 5 5-5" />
+            </svg>
+          </summary>
+          <div className="ops-shipment-metadata__content">
+            <div className="ops-shipment-metadata__tabs" role="tablist" aria-label={labels.metadataTabsAriaLabel}>
+              <PolyFormButton
+                variant={metadataTab === "overview" ? "outlined" : "ghost"}
+                size="small"
+                role="tab"
+                aria-selected={metadataTab === "overview"}
+                onClick={() => setMetadataTab("overview")}
+              >
+                {labels.overviewTab}
+              </PolyFormButton>
+              <PolyFormButton
+                variant={metadataTab === "raw" ? "outlined" : "ghost"}
+                size="small"
+                role="tab"
+                aria-selected={metadataTab === "raw"}
+                onClick={() => setMetadataTab("raw")}
+              >
+                {labels.rawMetadataTab}
+              </PolyFormButton>
+            </div>
+            {metadataTab === "overview" ? (
+              <dl className="ops-shipment-metadata__list">
+                {metadataFields.map(([label, value]) => (
+                  <div key={label}>
+                    <OpsText kind="overline" component="dt">{label}</OpsText>
+                    <OpsText kind="body" component="dd">{metadataValue(value, labels)}</OpsText>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <pre className="ops-shipment-metadata__raw">
+                {JSON.stringify(selectedMetadata, null, 2) ?? labels.noMetadata}
+              </pre>
+            )}
+          </div>
+        </details>
+      )}
+      {footer && <footer className="ops-available-couriers-card__footer">{footer}</footer>}
+    </section>
+  );
+}
+
+export const AvailableCouriersList = AvailableCouriersCard;
+export type AvailableCouriersListProps<C extends FulfillmentCourier = FulfillmentCourier> = AvailableCouriersCardProps<C>;

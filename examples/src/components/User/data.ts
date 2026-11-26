@@ -164,6 +164,7 @@ export const sampleGridAudit = {
 
 export const sampleGridShippingAddress = {
   nameOnAddress: "Avery Chen",
+  avatarUrl: "/avatars/avery-chen.svg",
   emailOnAddress: "avery.chen@example.com",
   phoneOnAddress: "+1 (415) 555-2671",
   phoneCountryCode: "US",

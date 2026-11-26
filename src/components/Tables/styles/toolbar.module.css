@@ -15,7 +15,11 @@
 }
 
 .toolbarEmbedded {
-  padding-top: 0.75rem;
+  padding: 0;
+}
+
+.toolbarEmbedded .actions {
+  padding: 0;
 }
 
 .toolbarRow {

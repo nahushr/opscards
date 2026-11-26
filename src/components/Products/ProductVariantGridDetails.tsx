@@ -1,6 +1,8 @@
 import { memo, useMemo, useState } from "react";
-import styles from "./ProductVariantGridDetails.module.scss";
+import styles from "../../styles/products.module.scss";
 import { GridProductItemCell, type GridProductItemCellLabels, type GridProductItemData, type ProductBadgeColor } from "../Grid";
+import { GridChip } from "../Grid/GridChip";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 
@@ -37,6 +39,8 @@ export interface ProductVariantGridDetailsProps {
   formatDate?: (value?: string, format?: string, timezone?: string) => string;
   getConditionColor?: (condition: string) => ProductBadgeColor;
   getConditionLabel?: (condition: string) => string;
+  chips?: readonly OpsChipConfig[];
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
 }
 
 const getVariants = (product: ProductData): ProductVariantGridInfo[] =>
@@ -115,6 +119,8 @@ export const ProductVariantGridDetails = memo(({
   formatDate,
   getConditionColor,
   getConditionLabel,
+  chips,
+  onCustomConsoleLog,
 }: ProductVariantGridDetailsProps): JSX.Element => {
   const [localQuantities, setLocalQuantities] = useState<Record<number, number>>({});
   const productId = product?.productId ?? product?.product?.productId ?? 0;
@@ -128,6 +134,7 @@ export const ProductVariantGridDetails = memo(({
   const handleQtyChange = (variantId: number, quantity: number): void => {
     setLocalQuantities((current) => ({ ...current, [variantId]: quantity }));
     onQuantityChange?.(productId, variantId, quantity);
+    onCustomConsoleLog?.("quantityChange", { productId, variantId, quantity });
   };
 
   return (
@@ -140,6 +147,13 @@ export const ProductVariantGridDetails = memo(({
         boxSizing: "border-box",
       }}
     >
+      {chips && chips.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+          {chips.map((chip, idx) => (
+            <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" />
+          ))}
+        </div>
+      )}
       <div className={`${styles.rows} ops-product-variant-grid-details__rows`}>
         {variants.map((variant, index) => {
           const variantId = variant.productVariantId ?? index + 1;

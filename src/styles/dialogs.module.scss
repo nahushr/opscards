@@ -113,7 +113,8 @@
 
 .ops-modal__heading { min-width: 0; }
 
-.ops-modal__close {
+.ops-modal__close,
+:global(.ops-modal__close) {
   display: inline-grid;
   width: 34px;
   height: 34px;
@@ -129,10 +130,13 @@
   font-size: 25px;
   line-height: 1;
   transition: background-color 140ms ease, color 140ms ease;
+  margin-left: auto !important;
 }
 
-.ops-modal__close:hover { color: var(--ops-modal-accent); background: var(--ops-modal-accent-soft); }
-.ops-modal__close:focus-visible { outline: 2px solid var(--ops-modal-accent); outline-offset: 2px; }
+.ops-modal__close:hover,
+:global(.ops-modal__close:hover) { color: var(--ops-modal-accent); background: var(--ops-modal-accent-soft); }
+.ops-modal__close:focus-visible,
+:global(.ops-modal__close:focus-visible) { outline: 2px solid var(--ops-modal-accent); outline-offset: 2px; }
 .ops-modal__header .MuiIconButton-root { color: var(--ops-modal-muted); border-radius: 8px; }
 .ops-modal__header .MuiIconButton-root:hover { color: var(--ops-modal-accent); background: var(--ops-modal-accent-soft); }
 
@@ -372,6 +376,732 @@
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   ConfirmationDialog - Industry-Standard Alert & Workflow Confirmation Modal
+   ========================================================================== */
+
+.confirmationDialogContent {
+  display: grid;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.confirmationDialogHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.confirmationDialogIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid transparent;
+
+  svg {
+    font-size: 1.55rem;
+  }
+
+  &[data-tone="danger"] {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  &[data-tone="warning"] {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #d97706;
+  }
+
+  &[data-tone="info"] {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #0284c7;
+  }
+
+  &[data-tone="success"] {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #059669;
+  }
+}
+
+.confirmationDialogHeaderCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.confirmationDialogTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.confirmationDialogMessage {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.88rem;
+  line-height: 1.5;
+
+  strong {
+    color: #1f2937;
+    font-weight: 600;
+  }
+}
+
+.confirmationDialogDetailsCard {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.confirmationDialogDetailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+.confirmationDialogDetailLabel {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.confirmationDialogDetailValue {
+  color: #1e293b;
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.confirmationDialogHeader {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  min-height: 44px !important;
+  padding: 10px 18px !important;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.confirmationDialogCloseBtn {
+  margin-left: auto !important;
+}
+
+.confirmationDialogFormGroup {
+  display: grid;
+  gap: 6px;
+
+  & + .confirmationDialogFormGroup {
+    margin-top: 14px;
+  }
+}
+
+.confirmationDialogLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+
+  .confirmationDialogRequired {
+    color: #dc2626;
+    margin-left: 4px;
+  }
+}
+
+.confirmationDialogSelect {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #1f2937;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus {
+    border-color: #087d70;
+    box-shadow: 0 0 0 3px rgba(8, 125, 112, 0.15);
+  }
+}
+
+.confirmationDialogTextarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #1f2937;
+  background: #ffffff;
+  resize: vertical;
+  min-height: 64px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus {
+    border-color: #087d70;
+    box-shadow: 0 0 0 3px rgba(8, 125, 112, 0.15);
+  }
+}
+
+.confirmationDialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.confirmationDialogCancelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #f3f4f6;
+    color: #111827;
+    border-color: #9ca3af;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.confirmationDialogConfirmBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &[data-tone="danger"] {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.25);
+
+    &:hover:not(:disabled) {
+      background: #b91c1c;
+      border-color: #991b1b;
+    }
+  }
+
+  &[data-tone="warning"] {
+    background: #d97706;
+    border-color: #b45309;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(217, 119, 6, 0.25);
+
+    &:hover:not(:disabled) {
+      background: #b45309;
+      border-color: #92400e;
+    }
+  }
+
+  &[data-tone="info"] {
+    background: #0284c7;
+    border-color: #0369a1;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: #0369a1;
+    }
+  }
+
+  &[data-tone="success"] {
+    background: #059669;
+    border-color: #047857;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: #047857;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ==========================================================================
+   PurchaseOrderApprovalModal - OpsCards approval and payment modal
+   ========================================================================== */
+
+.approvalModalContent {
+  padding: 24px;
+}
+
+.approvalContentSections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.approvalOnlineForm {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.approvalOrderCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(145deg, #ffffff 0%, #f7faf7 100%);
+  border: 1px solid #dbe7e1;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgb(28 56 38 / 4%);
+}
+
+.approvalOrderHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.approvalOrderTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #155e46;
+}
+
+.approvalOrderVendor {
+  font-size: 0.88rem;
+  color: #52675b;
+  font-weight: 600;
+}
+
+.approvalOrderAmounts {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid #e7eee9;
+}
+
+.approvalAmountItem {
+  display: grid;
+  gap: 2px;
+}
+
+.approvalAmountLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #718077;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.approvalAmountValue {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #173827;
+
+  &[data-pending="true"] {
+    color: #087d58;
+  }
+}
+
+.approvalSectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #1a3e2e;
+}
+
+.approvalPaymentTypeTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 4px;
+  background: #f1f6f2;
+  border-radius: 12px;
+  border: 1px solid #dce8df;
+}
+
+.approvalPaymentTypeTab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  font-family: inherit;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #374151;
+  }
+
+  span {
+    font-size: 0.76rem;
+    color: #6b7280;
+  }
+
+  &[data-active="true"] {
+    background: #ffffff;
+    border-color: #a7f3d0;
+    box-shadow: 0 2px 6px rgb(4 120 87 / 10%);
+
+    strong {
+      color: #047857;
+    }
+
+    span {
+      color: #065f43;
+      font-weight: 600;
+    }
+  }
+}
+
+.approvalPartialCard {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #dbe7e1;
+  border-radius: 12px;
+}
+
+.approvalPartialTypeToggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.approvalRadioLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+
+  input[type="radio"] {
+    accent-color: #087d70;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.approvalQuickChips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.approvalQuickChip {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 999px;
+  border: 1px solid #cfe8d5;
+  background: #edf8f0;
+  color: #087d58;
+  cursor: pointer;
+  transition: all 0.14s;
+
+  &:hover {
+    background: #ddf2e2;
+    border-color: #087d58;
+  }
+
+  &[data-active="true"] {
+    background: #087d58;
+    color: #ffffff;
+    border-color: #065f43;
+  }
+}
+
+.approvalCalculationSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+}
+
+.approvalCalcItem {
+  display: grid;
+  gap: 2px;
+}
+
+.approvalCalcLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #166534;
+  text-transform: uppercase;
+}
+
+.approvalCalcValue {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #14532d;
+}
+
+.approvalModeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .approvalModeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.approvalModeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #dbe7e1;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+  font-family: inherit;
+
+  &:hover {
+    border-color: #9ac2aa;
+    box-shadow: 0 2px 8px rgb(28 56 38 / 5%);
+  }
+
+  &[data-active="true"] {
+    border-color: #087d58;
+    background: #f6fbf8;
+    box-shadow: 0 0 0 2px rgba(8, 125, 88, 0.2);
+  }
+}
+
+.approvalModeIcon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: #e9f7f2;
+  color: #087d58;
+
+  svg {
+    font-size: 1.4rem;
+  }
+}
+
+.approvalModeInfo {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+
+  strong {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: #6b7280;
+    line-height: 1.35;
+  }
+}
+
+.approvalCashForm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #dbe7e1;
+  border-radius: 12px;
+}
+
+.approvalFieldGroup {
+  display: grid;
+  gap: 6px;
+}
+
+.approvalFieldLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.approvalInput {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #1f2937;
+  background: #ffffff;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:focus {
+    border-color: #087d70;
+    box-shadow: 0 0 0 3px rgba(8, 125, 112, 0.15);
+  }
+}
+
+.approvalFooter {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  padding: 16px 24px !important;
+  background: #f9fafb !important;
+  border-top: 1px solid #e5e7eb !important;
+  flex-wrap: wrap !important;
+}
+
+.approvalFooterExpressButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+
+  > div,
+  div[class*="walletGroup"],
+  :global(.polyform-wallet-group) {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    margin: 0 !important;
+
+    button,
+    div[class*="btn"],
+    div[class*="Button"] {
+      height: 40px !important;
+      min-height: 40px !important;
+      padding: 0 14px !important;
+      font-size: 0.85rem !important;
+      border-radius: 8px !important;
+    }
+  }
+}
+
+.approvalCancelBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.approvalSubmitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid #065f43;
+  background: #047857;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: all 0.15s;
+  box-shadow: 0 1px 3px rgba(4, 120, 87, 0.25);
+
+  &:hover:not(:disabled) {
+    background: #065f43;
+    border-color: #024731;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  svg {
+    font-size: 1.15rem;
   }
 }
 

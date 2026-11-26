@@ -12,5 +12,6 @@ export type {
   OpsResourceGridProps,
 } from "./OpsCollectionPage";
 export * from "./PolyFormCards";
+export * from "./OpsViewSchemaRenderer";
 export * from "./StorefrontFooter";
 export * from "./shared";

@@ -2,6 +2,7 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
@@ -55,9 +56,18 @@ export interface ViewPackageDetailsLabels {
   empty: string;
 }
 
+export interface ViewPackageDetailsIcons {
+  details?: OpsIconValue;
+  images?: OpsIconValue;
+  locations?: OpsIconValue;
+  notes?: OpsIconValue;
+  audit?: OpsIconValue;
+}
+
 export interface ViewPackageDetailsProps {
   data: ViewPackageDetailsData;
   labels: ViewPackageDetailsLabels;
+  icons?: ViewPackageDetailsIcons;
   imageGalleryLabels: ProductImageGalleryLabels;
   locationLabels: ProductStockLocationListLabels;
   className?: string;
@@ -67,6 +77,7 @@ export interface ViewPackageDetailsProps {
 export function ViewPackageDetails({
   data,
   labels,
+  icons,
   imageGalleryLabels,
   locationLabels,
   className,
@@ -102,7 +113,7 @@ export function ViewPackageDetails({
       <section className={styles.card}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
-            <Inventory2OutlinedIcon /> {labels.title}
+            {resolveOpsIcon(icons?.details, <Inventory2OutlinedIcon />)} {labels.title}
           </OpsText>
           {subtitle && (
             <OpsText kind="secondary" component="p">
@@ -147,7 +158,7 @@ export function ViewPackageDetails({
         <section className={styles.card}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
-              <PhotoLibraryOutlinedIcon /> {labels.images}
+              {resolveOpsIcon(icons?.images, <PhotoLibraryOutlinedIcon />)} {labels.images}
             </OpsText>
             {labels.imagesSubtitle && (
               <OpsText kind="secondary" component="p">
@@ -169,7 +180,7 @@ export function ViewPackageDetails({
         <section className={styles.card}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
-              <WarehouseOutlinedIcon /> {labels.locations}
+              {resolveOpsIcon(icons?.locations, <WarehouseOutlinedIcon />)} {labels.locations}
             </OpsText>
             {labels.locationsSubtitle && (
               <OpsText kind="secondary" component="p">
@@ -190,7 +201,7 @@ export function ViewPackageDetails({
       <section className={styles.card}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
-            <NotesOutlinedIcon /> {labels.notesTitle}
+            {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle}
           </OpsText>
           {labels.notesSubtitle && (
             <OpsText kind="secondary" component="p">
@@ -207,6 +218,7 @@ export function ViewPackageDetails({
         modifiedBy={data.modifiedBy}
         modifiedAt={data.modifiedAt}
         labels={labels.audit}
+        icon={resolveOpsIcon(icons?.audit)}
         testId="view-package-audit"
       />
     </div>

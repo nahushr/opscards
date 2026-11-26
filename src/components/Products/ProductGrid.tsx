@@ -35,6 +35,7 @@ export interface ProductGridVariantOptions extends Omit<ProductVariantGridDetail
 }
 
 export interface ProductGridProps extends EntityGridProps {
+  additionalColumns?: GridColDef[];
   /** Supplying these options enables variant expansion for rows with variants. */
   variantDetails?: ProductGridVariantOptions;
   /** Controlled IDs of expanded products; omit to let the grid manage expansion. */
@@ -58,6 +59,18 @@ interface DetailRow extends GridValidRowModel {
   parentProduct: GridValidRowModel;
 }
 
+export const defaultProductGridMinimumWidth = 1860;
+
+/** Minimum content width used by embedded product grids with horizontal overflow. */
+export function getProductGridMinimumWidth(columns?: readonly GridColDef[]): number {
+  if (!columns?.length) return defaultProductGridMinimumWidth;
+
+  const configuredColumnsWidth = columns
+    .reduce((width, column) => width + Math.max(column.width ?? 0, column.minWidth ?? 50), 0);
+
+  return Math.max(defaultProductGridMinimumWidth, configuredColumnsWidth);
+}
+
 const isDetailRow = (row: GridValidRowModel): row is DetailRow => row.__productGridDetail === true;
 const getVariants = (row: GridValidRowModel): ProductVariantGridInfo[] =>
   (row.variants ?? row.product?.variants ?? []) as ProductVariantGridInfo[];
@@ -68,8 +81,9 @@ const autoRowHeight = () => "auto" as const;
 /** Product catalog grid with content-sized rows and expandable OpsCards variant details. */
 export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function ProductGrid(
   {
-    rows,
+    rows = [],
     columns,
+    additionalColumns,
     labels,
     imageGalleryLabels,
     variantDetails,
@@ -102,13 +116,15 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   const [internalSelectedViewId, setInternalSelectedViewId] = useState<string | null>(null);
   const requestCallback = useRef(onServerRequest);
   requestCallback.current = onServerRequest;
+  const effectiveViewId = selectedViewId === undefined ? internalSelectedViewId : selectedViewId;
   const request = useMemo<ProductGridServerRequest>(() => ({
-    viewId: selectedViewId === undefined ? internalSelectedViewId : selectedViewId,
-    filterModel: props.filterModel ?? null,
+    viewId: effectiveViewId,
+    // When a viewId is selected, ignore ad-hoc filterModel and filter strictly by the view while keeping pagination.
+    filterModel: effectiveViewId ? null : props.filterModel ?? null,
     paginationModel: props.paginationModel ?? null,
     sortModel: props.sortModel ?? [],
     includeDeleted: props.includeDeleted ?? false,
-  }), [selectedViewId, internalSelectedViewId, props.filterModel, props.paginationModel, props.sortModel, props.includeDeleted]);
+  }), [effectiveViewId, props.filterModel, props.paginationModel, props.sortModel, props.includeDeleted]);
   useEffect(() => { requestCallback.current?.(request); }, [request]);
   const expanded = expandedProductIds ?? internalExpanded;
   const expandedSet = useMemo(() => new Set(expanded), [expanded]);
@@ -128,7 +144,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   }), [rows, resolveProductId, variantDetails, expandedSet]);
 
   const gridColumns = useMemo<GridColDef[]>(() => {
-    const base: GridColDef[] = columns ?? [
+    const standard: GridColDef[] = columns ?? [
       { field: "productDetails", flex: 2.6, minWidth: 370, sortable: false },
       { field: "taxCategory", flex: 1.2, minWidth: 160 },
       { field: "tags", flex: 1.2, minWidth: 210, sortable: false },
@@ -148,6 +164,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       { field: "createdByUserInfo", flex: 1.2, minWidth: 360 },
       { field: "actions", flex: 1.2, minWidth: 260, sortable: false, filterable: false },
     ];
+    const base = additionalColumns?.length ? [...standard.filter(column => column.field !== "actions"), ...additionalColumns, ...standard.filter(column => column.field === "actions")] : standard;
     if (!variantDetails) return base;
     const expander: GridColDef = {
       field: "variantDetails", headerName: "", width: 52, minWidth: 52, maxWidth: 52,
@@ -175,7 +192,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       },
     };
     return [expander, ...base];
-  }, [checkboxSelection, columns, expandedSet, imageGalleryLabels, labels.cells.productHtml, resolveProductId, toggle, variantDetails]);
+  }, [additionalColumns, checkboxSelection, columns, expandedSet, imageGalleryLabels, labels.cells.productHtml, resolveProductId, toggle, variantDetails]);
 
   return <StyledDataGrid
     {...props}

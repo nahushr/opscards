@@ -92,7 +92,7 @@ for (const file of sourceFiles) {
   visit(source);
 }
 
-const brandMarkFile = "src/components/Order/CardBrand.tsx";
+const brandMarkFile = "src/components/OrderAndShipments/CardBrand.tsx";
 const isDecorativeGlyph = (value) => !/[\p{L}\p{N}]/u.test(value)
   || /^&(?:#\d+|#x[\da-f]+|[a-z]+);$/iu.test(value);
 const decorativeGlyphs = findings.filter((finding) => isDecorativeGlyph(finding.value));

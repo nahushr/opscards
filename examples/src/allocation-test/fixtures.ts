@@ -2,8 +2,8 @@ import type {
   CustomAllocationPackageOption,
   CustomAllocationPickupLocation,
   CustomAllocationProduct,
-} from "../../../src/components/Order/CustomShipmentAllocationCard";
-import type { AddressPoint } from "../../../src/components/Order/shippingHelper";
+} from "../../../src/components/OrderAndShipments/CustomShipmentAllocationCard";
+import type { AddressPoint } from "../../../src/components/OrderAndShipments/utils/shippingHelper";
 
 export type AllocationFixture = {
   products: CustomAllocationProduct[];

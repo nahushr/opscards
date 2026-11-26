@@ -2,7 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { DeleteOutline } from "@simplishelf/polyform/icons";
-import type { Product } from "../../types/storefront";
+import type { Product } from "../Content/storefrontTypes";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { OpsPressable } from "../Primitives/inputs";
 import { Icon } from "../Content/shared";
@@ -15,6 +15,7 @@ import {
 } from "./ProductSubDetailsComponent";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 
 const formatProductDate = (value?: string, timeZone?: string, locale?: string): string | undefined => {
@@ -30,21 +31,45 @@ const formatProductDate = (value?: string, timeZone?: string, locale?: string): 
   return includesTime && timeZone ? `${formatted} · ${timeZone}` : formatted;
 };
 
-export type StorefrontFavouriteProductCardProps = {
+export interface StorefrontFavouriteProductItem {
   product: Product;
+  imageUrl?: string | null;
+  images?: ProductGalleryImageSource;
+  imageVariants?: readonly ProductGalleryVariantSource[];
+  priceLabel: string;
+  originalPriceLabel?: string | null;
+  stockState: "in-stock" | "low-stock" | "out-of-stock";
+  currentInCart: number;
+  maxQuantity: number;
+  chips?: readonly OpsChipConfig[];
+}
+
+export type StorefrontFavouriteProductCardProps = {
+  /** Single product or omit when passing `items` array for multiple cards. */
+  product?: Product;
+  /** Optional array of favourite items to render multiple cards. */
+  items?: readonly StorefrontFavouriteProductItem[];
   labels: StorefrontFavouriteProductCardLabels;
   productDetailsLabels: ProductSubDetailsComponentLabels;
   imageUrl?: string | null;
   images?: ProductGalleryImageSource;
   imageVariants?: readonly ProductGalleryVariantSource[];
   imageGalleryLabels: ProductImageGalleryLabels;
-  priceLabel: string;
+  priceLabel?: string;
   originalPriceLabel?: string | null;
-  stockState: "in-stock" | "low-stock" | "out-of-stock";
-  currentInCart: number;
-  maxQuantity: number;
-  onMoveToCart: () => void;
-  onRemove: () => void;
+  stockState?: "in-stock" | "low-stock" | "out-of-stock";
+  currentInCart?: number;
+  maxQuantity?: number;
+  chips?: readonly OpsChipConfig[];
+  moveToCartIcon?: React.ReactNode;
+  moveToCartLabel?: string;
+  onMoveToCart: (item?: StorefrontFavouriteProductItem) => void;
+  onRemove: (item?: StorefrontFavouriteProductItem) => void;
+  onQuantityChange?: (quantity: number, item?: StorefrontFavouriteProductItem) => void;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }, item?: StorefrontFavouriteProductItem) => void;
+  onWarrantyClick?: (warrantyInformation?: string | null, item?: StorefrontFavouriteProductItem) => void;
+  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number, item?: StorefrontFavouriteProductItem) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
 };
 
 /** Caller-supplied copy for the saved-product card and its product detail rows. */
@@ -227,8 +252,38 @@ const styles = StyleSheet.create({
   },
 });
 
-/** Compact customer-facing favourite card with optional expanded product details. */
-export const StorefrontFavouriteProductCard = ({
+/** Compact customer-facing favourite card with optional expanded product details. Supports single item or `items` array. */
+export const StorefrontFavouriteProductCard = (props: StorefrontFavouriteProductCardProps): React.JSX.Element => {
+  const { items, product } = props;
+  if (items && items.length > 0) {
+    return (
+      <View style={{ gap: 14, width: "100%" }}>
+        {items.map((item, idx) => (
+          <StorefrontFavouriteProductCardItem
+            key={`${item.product.productId}-${idx}`}
+            {...props}
+            item={item}
+            product={item.product}
+            imageUrl={item.imageUrl}
+            images={item.images}
+            imageVariants={item.imageVariants}
+            priceLabel={item.priceLabel}
+            originalPriceLabel={item.originalPriceLabel}
+            stockState={item.stockState}
+            currentInCart={item.currentInCart}
+            maxQuantity={item.maxQuantity}
+            chips={item.chips ?? props.chips}
+          />
+        ))}
+      </View>
+    );
+  }
+  if (!product) return <></>;
+  return <StorefrontFavouriteProductCardItem {...props} product={product} />;
+};
+
+const StorefrontFavouriteProductCardItem = ({
+  item,
   product,
   labels,
   productDetailsLabels,
@@ -236,14 +291,28 @@ export const StorefrontFavouriteProductCard = ({
   images: imagesProp,
   imageVariants: imageVariantsProp,
   imageGalleryLabels,
-  priceLabel,
+  priceLabel = "$0.00",
   originalPriceLabel,
-  stockState,
-  currentInCart,
-  maxQuantity,
+  stockState = "in-stock",
+  currentInCart = 0,
+  maxQuantity = 10,
+  chips,
+  moveToCartIcon,
+  moveToCartLabel,
   onMoveToCart,
   onRemove,
-}: StorefrontFavouriteProductCardProps): React.JSX.Element => {
+  onQuantityChange,
+  onImageClick,
+  onWarrantyClick,
+  onReturnPolicyClick,
+  onCustomConsoleLog,
+}: Omit<StorefrontFavouriteProductCardProps, "product" | "items"> & {
+  item?: StorefrontFavouriteProductItem;
+  product: Product;
+}): React.JSX.Element => {
+  const emitLog = (event: string, payload: unknown) => {
+    onCustomConsoleLog?.(event, payload);
+  };
   const isCompact = Platform.OS !== "web";
   const isOutOfStock = stockState === "out-of-stock";
   const isAtMaxQuantity = currentInCart >= maxQuantity;
@@ -310,9 +379,24 @@ export const StorefrontFavouriteProductCard = ({
     .reverse()
     .find((entry) => entry.returnPolicy?.trim());
   const returnWindowDays = product.returnWindowDays ?? returnPolicyEntry?.returnWindowDays;
+  const extendedProduct = product as Product & {
+    category?: string;
+    categoryFullPath?: string;
+    taxCategory?: string;
+    minOrderQuantity?: number;
+    maxOrderQuantity?: number;
+    packagingLabel?: string;
+    material?: string;
+    requiresShipping?: boolean;
+    isFragile?: boolean;
+  };
   const productInformation = [
+    ["Brand", product.brand],
+    ["Category", extendedProduct.categoryFullPath ?? extendedProduct.category],
+    ["Tax category", extendedProduct.taxCategory],
     [labels.variantInformationLabel, [product.sizeLabel, product.colorLabel].filter(Boolean).join(labels.variantValuesSeparator) || undefined],
     [labels.skuLabel, product.sku],
+    ["Packaging", extendedProduct.packagingLabel],
     [labels.certificateLabel, product.certificate],
     [labels.hsCodeLabel, product.hsCode],
     [labels.countryLabel, product.countryOfManufacture, "country"],
@@ -321,6 +405,9 @@ export const StorefrontFavouriteProductCard = ({
     [labels.expiryDateLabel, formatProductDate(product.expiryDate, undefined, labels.formatLocale)],
     [labels.availableFromLabel, formatProductDate(product.itemAvailableFrom, product.itemAvailableFromTimezone, labels.formatLocale)],
     [labels.availableQuantityLabel, product.availableQuantity == null ? undefined : String(product.availableQuantity)],
+    ["Min order quantity", extendedProduct.minOrderQuantity == null ? undefined : String(extendedProduct.minOrderQuantity)],
+    ["Max order quantity", extendedProduct.maxOrderQuantity == null ? undefined : String(extendedProduct.maxOrderQuantity)],
+    ["Return window", returnWindowDays == null ? undefined : `${returnWindowDays} days`],
   ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const dimensions = [product.length, product.breadth, product.height];
   const dimensionsLabel = dimensions.some((value) => value == null || value === "")
@@ -331,9 +418,12 @@ export const StorefrontFavouriteProductCard = ({
   const specifications = [
     [labels.dimensionsLabel, dimensionsLabel],
     [labels.weightLabel, product.weightKgs == null || product.weightKgs === "" ? undefined : `${product.weightKgs} ${labels.weightUnit}`],
+    ["Material", extendedProduct.material],
     [labels.colorValueLabel, colorValue, "color"],
     [labels.modelAndUpcLabel, modelAndUpc || undefined],
     [labels.modifiedLabel, product.itemModified == null ? undefined : product.itemModified ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    ["Fragile", extendedProduct.isFragile == null ? undefined : extendedProduct.isFragile ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    ["Requires shipping", extendedProduct.requiresShipping == null ? undefined : extendedProduct.requiresShipping ? labels.booleanTrueLabel : labels.booleanFalseLabel],
     [labels.alcoholLabel, product.isAlcohol == null ? undefined : product.isAlcohol ? labels.booleanTrueLabel : labels.booleanFalseLabel],
     [labels.hazardousMaterialLabel, product.isHazardous == null ? undefined : product.isHazardous ? labels.booleanTrueLabel : labels.booleanFalseLabel],
   ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
@@ -359,6 +449,19 @@ export const StorefrontFavouriteProductCard = ({
     productInformation,
     specifications,
     colorValue,
+    pricing: product.price != null ? {
+      listPrice: Number(product.price),
+      discount: product.discount != null ? Number(product.discount) : undefined,
+      isDiscountPercent: product.isDiscountPercent,
+      currency: product.currency ?? "USD",
+      locale: labels.formatLocale,
+    } : undefined,
+    flags: [
+      ...(extendedProduct.isFragile != null ? [{ label: "Fragile", value: extendedProduct.isFragile, tone: extendedProduct.isFragile ? "amber" as const : "slate" as const }] : []),
+      ...(extendedProduct.requiresShipping != null ? [{ label: "Requires shipping", value: extendedProduct.requiresShipping, tone: extendedProduct.requiresShipping ? "green" as const : "slate" as const }] : []),
+      ...(product.isHazardous != null ? [{ label: "Hazardous", value: product.isHazardous, tone: product.isHazardous ? "amber" as const : "slate" as const }] : []),
+      ...(product.isAlcohol != null ? [{ label: "Alcohol", value: product.isAlcohol, tone: product.isAlcohol ? "amber" as const : "slate" as const }] : []),
+    ],
     descriptionHtml: product.descriptionHtml,
     notes: product.notes,
     modificationHtml: product.modificationHtml,
@@ -369,6 +472,8 @@ export const StorefrontFavouriteProductCard = ({
   };
   const hasDetails = productInformation.length > 0 || specifications.length > 0 ||
     Boolean(
+      productSubDetails.pricing ||
+      productSubDetails.flags?.length ||
       productSubDetails.descriptionHtml?.trim() ||
       productSubDetails.notes?.trim() ||
       productSubDetails.modificationHtml?.trim() ||
@@ -382,7 +487,11 @@ export const StorefrontFavouriteProductCard = ({
         className="ops-storefront-favourite-product-card__move-button"
         style={[styles.moveButton, moveDisabled && styles.moveButtonDisabled]}
         disabled={moveDisabled}
-        onPress={onMoveToCart}
+        onPress={() => {
+          onMoveToCart(item);
+          onQuantityChange?.(currentInCart + 1, item);
+          emitLog("moveToCart", { productId: product.productId, title: product.title, quantity: currentInCart + 1 });
+        }}
         accessibilityLabel={
           isOutOfStock
             ? labels.outOfStockLabel
@@ -391,9 +500,9 @@ export const StorefrontFavouriteProductCard = ({
               : labels.moveToCartActionLabel
         }
       >
-        {!moveDisabled && <Text style={styles.plus}>＋</Text>}
+        {!moveDisabled && (moveToCartIcon ?? <Text style={styles.plus}>＋</Text>)}
         <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]}>
-          {isOutOfStock ? labels.outOfStockActionLabel : isAtMaxQuantity ? labels.maximumInCartActionLabel : labels.moveToCartActionLabel}
+          {isOutOfStock ? labels.outOfStockActionLabel : isAtMaxQuantity ? labels.maximumInCartActionLabel : (moveToCartLabel ?? labels.moveToCartActionLabel)}
         </Text>
       </Pressable>
     </View>
@@ -419,6 +528,10 @@ export const StorefrontFavouriteProductCard = ({
               title={product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
               variantLabel={product.colorLabel || product.sizeLabel}
               fallbackLabel={(product.brand || product.title || labels.fallbackImageInitial).trim().charAt(0).toUpperCase()}
+              onImageClick={(image) => {
+                onImageClick?.(image, item);
+                emitLog("imageClick", { productId: product.productId, ...image });
+              }}
               className="ops-storefront-favourite-product-card__gallery"
               testId={`favourite-product-${product.productId}`}
             />
@@ -515,7 +628,11 @@ export const StorefrontFavouriteProductCard = ({
             style={{ color: "#47675f" }}
             aria-expanded={detailsExpanded}
             aria-label={detailsExpanded ? labels.detailsExpandedAriaLabel : labels.detailsCollapsedAriaLabel}
-            onClick={() => setDetailsExpanded((expanded) => !expanded)}
+            onClick={() => {
+              const next = !detailsExpanded;
+              setDetailsExpanded(next);
+              emitLog("detailsToggle", { productId: product.productId, expanded: next });
+            }}
           >
             <Icon name="chevron-right" size={19} />
             {detailsExpanded ? labels.detailsExpandedLabel : labels.detailsCollapsedLabel}
@@ -524,6 +641,15 @@ export const StorefrontFavouriteProductCard = ({
             <ProductSubDetailsComponent
               data={productSubDetails}
               labels={productDetailsLabels}
+              chips={chips}
+              onWarrantyClick={(w) => {
+                onWarrantyClick?.(w, item);
+                emitLog("warrantyClick", { productId: product.productId, warrantyInformation: w });
+              }}
+              onReturnPolicyClick={(r, days) => {
+                onReturnPolicyClick?.(r, days, item);
+                emitLog("returnPolicyClick", { productId: product.productId, returnPolicy: r, returnWindowDays: days });
+              }}
               testId={`favourite-product-details-${product.productId}`}
               policyTestId={`favourite-product-policy-${product.productId}`}
             />
@@ -534,7 +660,10 @@ export const StorefrontFavouriteProductCard = ({
         className="ops-storefront-favourite-product-card__remove-button"
         iconButton
         style={styles.removeButton}
-        onPress={onRemove}
+        onPress={() => {
+          onRemove(item);
+          emitLog("removeFromFavourites", { productId: product.productId, title: product.title });
+        }}
         accessibilityLabel={labels.removeFromFavouritesAriaLabel}
       >
         <DeleteOutline aria-hidden="true" style={{ color: "#dc2626", fontSize: 19 }} />

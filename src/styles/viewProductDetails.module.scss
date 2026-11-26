@@ -1,6 +1,8 @@
 .root { display: grid; width: 100%; min-width: 0; gap: 16px; color: #243b31; font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif); }
 .root, .root * { box-sizing: border-box; }
 .card { min-width: 0; padding: 24px; border: 1px solid #dce9df; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgb(28 56 38 / 5%); }
+.gridCard { overflow: hidden; padding: 0; }
+.gridCard .header { padding: 24px 24px 16px; margin: 0; }
 .header { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #e4ece6; }
 .header h3, .header p { margin: 0; }
 .header h3 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
@@ -12,8 +14,25 @@
 .field dd { margin: 5px 0 0; color: #263b30; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .flags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
 .richGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 16px; }
-.richValue { min-width: 0; padding: 14px; border: 1px solid #e0ebe2; border-radius: 10px; background: #f8fbf8; }
-.richValue h4 { margin: 0 0 8px; font-size: 13px; }
+.richValue { min-width: 0; overflow-x: auto; padding: 18px; border: 1px solid #e0ebe2; border-radius: 10px; background: #f8fbf8; color: #455e4f; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.richValue > :first-child { margin-top: 0; }
+.richValue > :last-child { margin-bottom: 0; }
+.richValue h4, .richValue h5 { margin: 22px 0 8px; color: #263b30; line-height: 1.35; }
+.richValue h4 { font-size: 15px; }
+.richValue h5 { font-size: 13px; }
+.richValue p { margin: 8px 0 12px; }
+.richValue ol, .richValue ul { padding-left: 22px; margin: 8px 0 14px; }
+.richValue li + li { margin-top: 5px; }
+.richValue strong { color: #263b30; }
+.richValue a { color: #087d70; text-decoration: underline; text-underline-offset: 2px; }
+.richValue blockquote { margin: 14px 0; padding: 12px 16px; border-left: 3px solid #087d70; border-radius: 0 8px 8px 0; background: #edf6f0; }
+.richValue table { width: 100%; min-width: 560px; border-collapse: collapse; margin: 12px 0 18px; background: #fff; }
+.richValue th, .richValue td { padding: 10px 12px; border: 1px solid #dce9df; text-align: left; vertical-align: top; }
+.richValue th { background: #edf6f0; color: #315c43; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.richValue hr { height: 1px; border: 0; margin: 18px 0; background: #dce9df; }
+.richValue dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px 20px; margin: 12px 0; }
+.richValue dt { color: #6a7e71; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.richValue dd { margin: 3px 0 0; color: #263b30; font-weight: 600; }
 .richContent { color: #455e4f; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .richContent > :first-child { margin-top: 0; }
 .richContent > :last-child { margin-bottom: 0; }
@@ -23,7 +42,7 @@
 .variantExpanded .variantToggle { border-color: #c2d9c9; background: #f8fbf8; }
 .root .variantToggle:focus-visible { outline: 2px solid #087d70; outline-offset: 2px; }
 .variantContent { display: grid; min-width: 0; gap: 12px; padding-top: 14px; margin-top: 12px; border-top: 1px solid #d6e0d9; }
-.variantContent .richGrid { margin-top: 0; }
+.variantContent .richGrid { margin-top: 16px; }
 .variantSection { width: 100%; min-width: 0; padding: 14px; border: 1px solid #dfe7e1; border-radius: 10px; background: #fff; }
 .variantMetadata { background: #fff; }
 .embeddedPhotoGallery:global(.product-details-gallery) { overflow: visible; border: 0; border-radius: 0; background: transparent; }

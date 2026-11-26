@@ -40,6 +40,11 @@
       "import": "./dist/storefront.js",
       "require": "./dist/storefront.cjs"
     },
+    "./polyform-ui": {
+      "types": "./dist/types/polyform-ui.d.ts",
+      "import": "./dist/polyform-ui.js",
+      "require": "./dist/polyform-ui.cjs"
+    },
     "./mui": {
       "types": "./dist/types/components/Primitives/index.d.ts",
       "import": "./dist/index.js",
@@ -83,6 +88,7 @@
   },
   "dependencies": {
     "@types/dompurify": "^3.0.5",
+    "axios": "^1.21.1",
     "dompurify": "^3.4.17",
     "libphonenumber-js": "^1.13.11",
     "react-hook-form": "^7.91.0",

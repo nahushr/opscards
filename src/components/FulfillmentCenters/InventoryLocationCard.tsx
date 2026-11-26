@@ -63,6 +63,8 @@ export interface InventoryLocationCardLabels {
 
 export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData> & {
   labels: InventoryLocationCardLabels;
+  /** Controls the card composition. Horizontal places location identity beside its stock cards. */
+  layout?: "horizontal" | "vertical";
   testId?: string;
 };
 
@@ -77,6 +79,7 @@ export function InventoryLocationCard({
   style,
   onClick,
   onHover,
+  layout = "vertical",
   testId = "inventory-location-card",
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
   const packageOnHand = data.packageOnHand;
@@ -190,7 +193,7 @@ export function InventoryLocationCard({
 
   return (
     <article
-      className={`ops-inventory-location-card ops-card ops-card--inventory ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
+      className={`ops-inventory-location-card ops-inventory-location-card--${layout} ops-card ops-card--inventory ${hasLogisticsActivity ? "ops-inventory-location-card--has-logistics-activity" : ""} ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
       style={style}
       data-test-id={testId}
       aria-label={interpolate(labels.rootAriaLabelTemplate, { name: data.name, interactiveHint: isClickable ? labels.interactiveHint : "" })}

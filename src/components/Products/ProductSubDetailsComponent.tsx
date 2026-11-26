@@ -3,13 +3,13 @@ import DOMPurify from "dompurify";
 import type React from "react";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { GridChip } from "../Grid/GridChip";
+import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { OpsModal } from "../Dialog/OpsModal";
 import { Icon, type IconName } from "../Content/shared";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
-import { plainText } from "../../utils/storefront";
+import { plainText } from "../Content/utils/storefront";
 
 export type ProductSubDetailsRowKind = "catalogPrice" | "variantDiscount" | "finalPrice" | "color" | "country";
 export type ProductSubDetailsRow = [label: string, value: string, kind?: ProductSubDetailsRowKind, icon?: IconName];
@@ -39,6 +39,12 @@ export interface ProductSubDetailsPricing {
   finalPrice?: number | null;
 }
 
+export interface ProductSubDetailsFlag {
+  label: string;
+  value?: boolean | string;
+  tone?: GridChipTone;
+}
+
 export interface ProductSubDetailsComponentData {
   productInformation: ProductSubDetailsRow[];
   specifications: ProductSubDetailsRow[];
@@ -56,6 +62,8 @@ export interface ProductSubDetailsComponentData {
   warrantyInformation?: string | null;
   returnPolicy?: string | null;
   returnWindowDays?: number;
+  /** Operational flags/badges (e.g. Fragile, Requires Shipping, Hazardous, Alcohol) */
+  flags?: ProductSubDetailsFlag[];
 }
 
 /** All user-facing copy used by variant details and policy dialogs. */
@@ -85,11 +93,20 @@ export interface ProductSubDetailsComponentLabels {
   discountAmountTemplate: string;
   countryFlagAriaLabel: string;
   inventoryListLabels: ProductStockLocationListLabels;
+  booleanTrueLabel?: string;
+  booleanFalseLabel?: string;
 }
 
 export interface ProductSubDetailsComponentProps {
   data: ProductSubDetailsComponentData;
   labels: ProductSubDetailsComponentLabels;
+  chips?: readonly { label: string; tone?: GridChipTone; color?: string; icon?: React.ReactNode }[];
+  warrantyIcon?: React.ReactNode;
+  returnPolicyIcon?: React.ReactNode;
+  onWarrantyClick?: (warrantyInformation?: string | null) => void;
+  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number) => void;
+  onPolicyClose?: (policyId: "warranty" | "returns") => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   testId?: string;
   policyTestId?: string;
 }
@@ -125,6 +142,7 @@ const nativeStyles = StyleSheet.create({
   modalClose: { width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#f1f5f9" },
   modalCloseText: { color: "#475569", fontSize: 25 },
   modalContent: { padding: 20 },
+  flags: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "#e5e9e5" },
   additional: { gap: 18, paddingTop: 18, borderTopWidth: 1, borderTopColor: "#e5e9e5" },
   additionalSection: { minWidth: 0 },
   additionalTitle: { marginBottom: 8, color: "#78847d", fontSize: 10, fontWeight: "800", letterSpacing: 1.2 },
@@ -239,9 +257,19 @@ function CountryFlag({ country, ariaLabel }: { country: string; ariaLabel: strin
 export function ProductSubDetailsComponent({
   data,
   labels,
+  chips,
+  warrantyIcon,
+  returnPolicyIcon,
+  onWarrantyClick,
+  onReturnPolicyClick,
+  onPolicyClose,
+  onCustomConsoleLog,
   testId = "product-sub-details",
   policyTestId = `${testId}-policy`,
 }: ProductSubDetailsComponentProps): React.JSX.Element {
+  const emitLog = (event: string, payload: unknown): void => {
+    onCustomConsoleLog?.(event, payload);
+  };
   const [openPolicyId, setOpenPolicyId] = useState<"warranty" | "returns" | null>(null);
   const colorValue = data.colorValue;
   const warrantyHtml = DOMPurify.sanitize(data.warrantyInformation?.trim() ?? "");
@@ -339,6 +367,28 @@ export function ProductSubDetailsComponent({
   if (Platform.OS === "web") {
     return (
       <div className="product-details-expanded" data-test-id={testId}>
+        {(Boolean(data.flags?.length) || Boolean(chips?.length)) && (
+          <div className="product-details-expanded__flags">
+            {chips?.map((chip, chipIndex) => (
+              <GridChip
+                key={`custom-chip-${chip.label}-${chipIndex}`}
+                label={chip.label}
+                tone={chip.tone ?? "slate"}
+                color={chip.color}
+                variant="soft"
+                size="small"
+              />
+            ))}
+            {data.flags?.map((flag) => (
+              <GridChip
+                key={flag.label}
+                label={`${flag.label}: ${flag.value === true ? (labels.booleanTrueLabel ?? "Yes") : flag.value === false ? (labels.booleanFalseLabel ?? "No") : String(flag.value ?? "No")}`}
+                tone={flag.tone ?? (flag.value ? "green" : "slate")}
+                size="small"
+              />
+            ))}
+          </div>
+        )}
         <div className="product-details-expanded__spec-grid">
           {data.productInformation.length > 0 && (
             <section aria-label={labels.productInformationTitle}>
@@ -463,9 +513,9 @@ export function ProductSubDetailsComponent({
                     }}
                   >
                     {policy.id === "warranty" ? (
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+                      warrantyIcon ?? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
+                      returnPolicyIcon ?? <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
                     )}
                   </span>
                 )}
@@ -479,6 +529,13 @@ export function ProductSubDetailsComponent({
                 onClick={(event) => {
                   event.stopPropagation();
                   setOpenPolicyId(policy.id);
+                  if (policy.id === "warranty") {
+                    onWarrantyClick?.(data.warrantyInformation);
+                    emitLog("warrantyClick", { warrantyInformation: data.warrantyInformation });
+                  } else {
+                    onReturnPolicyClick?.(data.returnPolicy, data.returnWindowDays);
+                    emitLog("returnPolicyClick", { returnPolicy: data.returnPolicy, returnWindowDays: data.returnWindowDays });
+                  }
                 }}
               />
             ))}
@@ -486,7 +543,14 @@ export function ProductSubDetailsComponent({
         )}
         <OpsModal
           open={selectedPolicy != null}
-          onClose={() => setOpenPolicyId(null)}
+          onClose={() => {
+            const closingId = openPolicyId;
+            setOpenPolicyId(null);
+            if (closingId) {
+              onPolicyClose?.(closingId);
+              emitLog("policyClose", { policyId: closingId });
+            }
+          }}
           maxWidth="md"
           fullWidth
           wrapContent
@@ -508,6 +572,18 @@ export function ProductSubDetailsComponent({
 
   return (
     <View className="product-details-expanded" style={nativeStyles.root} testID={testId}>
+      {data.flags && data.flags.length > 0 && (
+        <View style={nativeStyles.flags}>
+          {data.flags.map((flag) => (
+            <GridChip
+              key={flag.label}
+              label={`${flag.label}: ${flag.value === true ? (labels.booleanTrueLabel ?? "Yes") : flag.value === false ? (labels.booleanFalseLabel ?? "No") : String(flag.value ?? "No")}`}
+              tone={flag.tone ?? (flag.value ? "green" : "slate")}
+              size="small"
+            />
+          ))}
+        </View>
+      )}
       <View className="product-details-expanded__spec-grid" style={nativeStyles.columns}>
         <NativeDetailGroup title={labels.productInformationTitle} items={data.productInformation} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} labels={labels} />
         <NativeDetailGroup title={labels.specificationsTitle} items={data.specifications} colorValue={colorValue} pricingDisplay={pricingDisplay} variantDiscountLabel={variantDiscountLabel} hasCatalogPrice={hasCatalogPrice} labels={labels} />

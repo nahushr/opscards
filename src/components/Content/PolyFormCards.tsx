@@ -1,13 +1,12 @@
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { OpsText } from "../Primitives/typography";
-import type { ReactNode } from "react";
-import { AppButton, type ButtonProps } from "@simplishelf/polyform/mui";
-
-import {
-  AppBox,
-  AppCheckbox,
-  AppFormControlLabel,
-  AppPaper,
-} from "../Primitives";
+import { useState, type ReactNode } from "react";
+import Button, { type ButtonProps } from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Paper from "@mui/material/Paper";
+import { AppCircularProgress } from "../Primitives/feedback";
 import styles from "../../styles/core.module.scss";
 
 export interface PolyFormCardGridProps {
@@ -25,7 +24,7 @@ export const PolyFormCardGrid = ({
   className,
   label,
 }: Readonly<PolyFormCardGridProps>): JSX.Element => (
-  <AppBox
+  <Box
     className={[
       styles.grid,
       styles[`grid${columns}`],
@@ -37,7 +36,7 @@ export const PolyFormCardGrid = ({
     aria-label={label}
   >
     {children}
-  </AppBox>
+  </Box>
 );
 
 export const OpsCardGrid = PolyFormCardGrid;
@@ -63,7 +62,7 @@ export const PolyFormContentCard = ({
   className,
   testId,
 }: Readonly<PolyFormContentCardProps>): JSX.Element => (
-  <AppPaper
+  <Paper
     component="section"
     elevation={0}
     className={[
@@ -93,7 +92,7 @@ export const PolyFormContentCard = ({
       )}
     </header>
     <div className={styles.cardBody}>{children}</div>
-  </AppPaper>
+  </Paper>
 );
 
 export const OpsFormCard = PolyFormContentCard;
@@ -116,11 +115,11 @@ export const PolyFormCheckboxOption = ({
   onChange,
   testId,
 }: Readonly<PolyFormCheckboxOptionProps>): JSX.Element => (
-  <AppFormControlLabel
+  <FormControlLabel
     className={styles.option}
     data-test-id={testId}
     control={
-      <AppCheckbox
+      <Checkbox
         checked={checked}
         disabled={disabled}
         size="small"
@@ -165,7 +164,7 @@ export const PolyFormActionButton = ({
   className,
   ...props
 }: Readonly<PolyFormActionButtonProps>): JSX.Element => (
-  <AppButton
+  <Button
     {...props}
     className={[
       styles.actionButton,
@@ -174,6 +173,59 @@ export const PolyFormActionButton = ({
     ].filter(Boolean).join(" ")}
   />
 );
+
+export interface PolyFormFillTestDataButtonProps extends Omit<PolyFormActionButtonProps, "appearance" | "children" | "onClick" | "startIcon" | "type"> {
+  onClick: () => void | Promise<void>;
+  onLoadingChange?: (loading: boolean) => void;
+  label?: ReactNode;
+  loadingLabel?: ReactNode;
+  loadingAriaLabel?: string;
+}
+
+/** Shared async fill-data action with a button-level progress indicator. */
+export const PolyFormFillTestDataButton = ({
+  onClick,
+  onLoadingChange,
+  label = "Fill test data",
+  loadingLabel = "Filling test data…",
+  loadingAriaLabel = "Filling test data",
+  disabled = false,
+  ...props
+}: Readonly<PolyFormFillTestDataButtonProps>): JSX.Element => {
+  const [loading, setLoading] = useState(false);
+
+  const handleClick = async (): Promise<void> => {
+    if (loading || disabled) return;
+
+    setLoading(true);
+    onLoadingChange?.(true);
+    try {
+      if (typeof window !== "undefined" && window.requestAnimationFrame) {
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      }
+      await onClick();
+      if (typeof window !== "undefined" && window.requestAnimationFrame) {
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      }
+    } finally {
+      setLoading(false);
+      onLoadingChange?.(false);
+    }
+  };
+
+  return (
+    <PolyFormActionButton
+      {...props}
+      type="button"
+      appearance="secondary"
+      startIcon={loading ? <AppCircularProgress size={16} color="inherit" aria-label={loadingAriaLabel} /> : <AutoAwesomeOutlinedIcon />}
+      onClick={() => void handleClick()}
+      disabled={disabled || loading}
+    >
+      {loading ? loadingLabel : label}
+    </PolyFormActionButton>
+  );
+};
 
 export interface PolyFormLayoutProps {
   children: ReactNode;

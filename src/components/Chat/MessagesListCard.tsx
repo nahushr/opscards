@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { OpsPressable } from "../Primitives/inputs";
 import { AppAvatar, AppCircularProgress } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
-import styles from "../../styles/messagesList.module.scss";
+import styles from "../../styles/chat.module.scss";
 
 export interface MessagesListItem {
   id: string | number;
@@ -58,7 +58,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 /** Prop-driven inbox list modeled on Ultimate Company's Recent messages view. */
 export function MessagesListCard({ messages, labels, totalCount = messages.length, loading = false, loadingMore = false, hasMore = false, onSelect, onDelete, onLoadMore, className }: MessagesListCardProps): JSX.Element {
   const unreadCount = useMemo(() => messages.filter(message => message.unread).length, [messages]);
-  const rootClassName = [styles.root, className].filter(Boolean).join(" ");
+  const rootClassName = [styles.messagesRoot, className].filter(Boolean).join(" ");
 
   if (loading) {
     return <section className={rootClassName} aria-busy="true" aria-label={labels.listAriaLabel}>
@@ -82,9 +82,9 @@ export function MessagesListCard({ messages, labels, totalCount = messages.lengt
   return (
     <section className={rootClassName} aria-label={labels.listAriaLabel}>
       <div className={styles.card}>
-        <header className={styles.header}>
+        <header className={styles.messagesHeader}>
           <div className={styles.headingGroup}>
-            <OpsText kind="subheader" className={styles.heading}>{labels.heading}</OpsText>
+            <OpsText kind="subheader" className={styles.messagesHeading}>{labels.heading}</OpsText>
             <OpsText kind="secondary" className={styles.description}>{labels.description}</OpsText>
           </div>
           <div className={styles.stats}>
@@ -102,7 +102,7 @@ export function MessagesListCard({ messages, labels, totalCount = messages.lengt
             >
               <span className={styles.avatarWrap}>
                 {message.unread && <span className={styles.unreadDot} aria-hidden="true" />}
-                <AppAvatar src={message.senderAvatarUrl} alt={message.senderName} className={styles.avatar}>{message.senderAvatarUrl ? null : initials(message.senderName)}</AppAvatar>
+                <AppAvatar src={message.senderAvatarUrl} alt={message.senderName} className={styles.messagesAvatar}>{message.senderAvatarUrl ? null : initials(message.senderName)}</AppAvatar>
               </span>
               <span className={styles.messageContent}>
                 <span className={styles.messageTopline}>

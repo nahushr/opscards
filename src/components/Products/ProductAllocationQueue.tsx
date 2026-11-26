@@ -3,8 +3,10 @@ import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import { SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell, type GridProductDetailsData } from "../Grid/GridProductDetailsCell";
+import { GridChip } from "../Grid/GridChip";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import type { ProductImageGalleryLabels } from "./ProductImageGallery";
-import styles from "../../styles/productAllocationQueue.module.scss";
+import styles from "../../styles/products.module.scss";
 
 export interface ProductAllocationQueueItem {
   id: string | number;
@@ -60,6 +62,9 @@ export interface ProductAllocationQueueProps {
   labels: ProductAllocationQueueLabels;
   /** Maximum list height; server filtering keeps this height while results change. */
   maxListHeight?: number | string;
+  /** Optional custom OpsCard chips rendered in the queue header. */
+  chips?: readonly OpsChipConfig[];
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   testId?: string;
 }
 
@@ -120,8 +125,13 @@ export function ProductAllocationQueue({
   loading = false,
   labels,
   maxListHeight = 520,
+  chips,
+  onCustomConsoleLog,
   testId = "product-allocation-queue",
 }: Readonly<ProductAllocationQueueProps>): JSX.Element {
+  const emitLog = (event: string, payload: unknown): void => {
+    onCustomConsoleLog?.(event, payload);
+  };
   const [internalSearch, setInternalSearch] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const query = searchValue ?? internalSearch;
@@ -145,16 +155,27 @@ export function ProductAllocationQueue({
   function updateSearch(value: string) {
     if (searchValue == null) setInternalSearch(value);
     onSearchChange?.(value);
+    emitLog("searchChange", { query: value, filterMode });
   }
 
   function selectFirstMatch() {
-    if (!loading && filteredItems[0]) onSelectProduct(filteredItems[0]);
+    if (!loading && filteredItems[0]) {
+      onSelectProduct(filteredItems[0]);
+      emitLog("selectProduct", { id: filteredItems[0].id, title: filteredItems[0].product.title });
+    }
   }
 
   return (
     <section ref={rootRef} className={styles.queue} aria-label={labels.queueAriaLabel} data-testid={testId}>
       <div className={styles.header}>
         <h3>{labels.title}</h3>
+        {chips && chips.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+            {chips.map((chip, idx) => (
+              <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" />
+            ))}
+          </div>
+        )}
       </div>
       <SearchInput
         value={query}
@@ -187,7 +208,10 @@ export function ProductAllocationQueue({
                   data-testid={`${testId}-product-${itemId}`}
                   data-fully-placed={placement.fullyPlaced}
                   aria-pressed={selected}
-                  onClick={() => onSelectProduct(item)}
+                  onClick={() => {
+                    onSelectProduct(item);
+                    emitLog("selectProduct", { id: item.id, title: item.product.title });
+                  }}
                 >
                   <GridProductDetailsCell
                     imageGalleryLabels={imageGalleryLabels}

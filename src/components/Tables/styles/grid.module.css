@@ -635,6 +635,11 @@
     width: 0;
     min-width: 0;
   }
+
+  .gridFrameEmbedded,
+  .gridFrameEmbeddedUnframed {
+    width: 100% !important;
+  }
 }
 
 @keyframes viewsBackdropEnter {

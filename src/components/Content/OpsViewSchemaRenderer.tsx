@@ -1,0 +1,451 @@
+import { useState, type ReactNode } from "react";
+import DOMPurify from "dompurify";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { get } from "react-hook-form";
+import { GridChip, type GridChipTone } from "../Grid/GridChip";
+import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
+import { OpsPressable } from "../Primitives/inputs";
+import { OpsText } from "../Primitives/typography";
+import { ProductDetailsCard } from "../Products/ProductDetailsCard";
+import { ProductDetailsPhotoGallery } from "../Products/ProductDetailsPhotoGallery";
+import type { ProductGalleryImageSource, ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import { formatOpsCurrency, formatOpsDateTime } from "../../utils/formatters";
+import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
+import styles from "../../styles/viewProductDetails.module.scss";
+
+export interface OpsChipConfig {
+  label: string;
+  tone?: GridChipTone;
+  color?: string;
+  icon?: ReactNode;
+}
+
+export enum OpsViewFieldType {
+  Text = "text",
+  Number = "number",
+  Currency = "currency",
+  Boolean = "boolean",
+  Date = "date",
+  DateTime = "datetime",
+  RichText = "richtext",
+  Chip = "chip",
+  Chips = "chips",
+  Color = "color",
+  ImageGallery = "imageGallery",
+  Locations = "locations",
+  AuditTrail = "auditTrail",
+  Custom = "custom",
+}
+
+export interface OpsViewFieldContext {
+  field: OpsViewFieldConfig;
+  value: unknown;
+  record: Record<string, unknown>;
+  rootData: Record<string, unknown>;
+  index?: number;
+}
+
+export interface OpsViewFieldConfig {
+  name: string;
+  label?: string;
+  type: OpsViewFieldType | `${OpsViewFieldType}`;
+  icon?: OpsIconValue;
+  fullRow?: boolean;
+  currencyFieldName?: string;
+  tone?: GridChipTone;
+  color?: string;
+  trueLabel?: string;
+  falseLabel?: string;
+  emptyValue?: string;
+  locationTemplate?: string;
+  render?: (context: OpsViewFieldContext) => ReactNode;
+}
+
+export interface OpsViewSectionConfig {
+  id?: string;
+  title?: ReactNode;
+  icon?: OpsIconValue;
+  layout?: "grid" | "chips" | "rich" | "stack";
+  fields: readonly OpsViewFieldConfig[];
+}
+
+export interface OpsViewCardConfig {
+  id: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  icon?: OpsIconValue;
+  sections: readonly OpsViewSectionConfig[];
+  repeatable?: {
+    path: string;
+    idField?: string;
+    itemTitleTemplate?: string;
+    expandAriaTemplate?: string;
+    collapseAriaTemplate?: string;
+    emptyMessage?: string;
+    itemIcon?: OpsIconValue;
+  };
+}
+
+export interface OpsViewSchemaRendererProps {
+  cards: readonly OpsViewCardConfig[];
+  data: Record<string, unknown>;
+  /** Optional per-card icon overrides keyed by `card.id` (accepts ReactNode or icon key). */
+  icons?: Partial<Record<string, OpsIconValue>>;
+  emptyValue?: string;
+  yesLabel?: string;
+  noLabel?: string;
+  imageGalleryLabels?: ProductImageGalleryLabels;
+  locationLabels?: ProductStockLocationListLabels;
+  auditLabels?: AuditTrailCardLabels;
+  expandedIds?: readonly (string | number)[];
+  onExpandedIdsChange?: (ids: readonly (string | number)[]) => void;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  onChipClick?: (chip: OpsChipConfig, fieldName: string) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
+  className?: string;
+  testId?: string;
+}
+
+const interpolate = (template: string, values: Record<string, string | number>): string =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+
+function resolveFieldPath(path: string, index?: number): string {
+  return index == null ? path : path.replace(/\{index\}/g, String(index));
+}
+
+function getValueByPath(root: Record<string, unknown>, record: Record<string, unknown>, path: string, index?: number): unknown {
+  if (!path) return undefined;
+  const resolved = resolveFieldPath(path, index);
+  const fromRoot = get(root, resolved);
+  if (fromRoot !== undefined) return fromRoot;
+  return get(record, path);
+}
+
+/** Centralized schema-driven read-only view renderer shared across View* components. */
+export function OpsViewSchemaRenderer({
+  cards,
+  data,
+  icons,
+  emptyValue = "—",
+  yesLabel = "Yes",
+  noLabel = "No",
+  imageGalleryLabels,
+  locationLabels,
+  auditLabels,
+  expandedIds,
+  onExpandedIdsChange,
+  onImageClick,
+  onChipClick,
+  onCustomConsoleLog,
+  className,
+  testId = "ops-view-schema-renderer",
+}: Readonly<OpsViewSchemaRendererProps>): JSX.Element {
+  const firstRepeatable = cards.find((card) => card.repeatable);
+  const firstItems = firstRepeatable?.repeatable
+    ? ((get(data, firstRepeatable.repeatable.path) as unknown[]) ?? [])
+    : [];
+  const firstItem = (firstItems[0] as Record<string, unknown> | undefined) ?? undefined;
+  const firstIdField = firstRepeatable?.repeatable?.idField ?? "productVariantId";
+  const initialExpanded = firstItem ? [(firstItem[firstIdField] as string | number | undefined) ?? 0] : [];
+
+  const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(initialExpanded);
+  const expanded = (expandedIds ?? internalExpanded).slice(0, 1);
+
+  const emitLog = (event: string, payload: unknown) => {
+    onCustomConsoleLog?.(event, payload);
+  };
+
+  const formatScalar = (value: unknown, field: OpsViewFieldConfig, record: Record<string, unknown>, index?: number): string => {
+    const fallback = field.emptyValue ?? emptyValue;
+    if (value == null || value === "") return fallback;
+    if (typeof value === "boolean") {
+      return value ? (field.trueLabel ?? yesLabel) : (field.falseLabel ?? noLabel);
+    }
+    if (field.type === OpsViewFieldType.Currency && typeof value === "number") {
+      const currency = field.currencyFieldName
+        ? String(getValueByPath(data, record, field.currencyFieldName, index) ?? "USD")
+        : "USD";
+      return formatOpsCurrency(value, { currency });
+    }
+    if (field.type === OpsViewFieldType.Date && (typeof value === "string" || typeof value === "number")) {
+      return formatOpsDateTime(typeof value === "number" ? new Date(value) : value, "en-US", "UTC", { dateStyle: "medium" });
+    }
+    if (field.type === OpsViewFieldType.DateTime && (typeof value === "string" || typeof value === "number")) {
+      return formatOpsDateTime(typeof value === "number" ? new Date(value) : value, "en-US", "UTC", { dateStyle: "medium", timeStyle: "short" });
+    }
+    return String(value);
+  };
+
+  const renderRichField = (field: OpsViewFieldConfig, value: unknown) => {
+    const html = typeof value === "string" ? value : "";
+    return (
+      <section className={styles.richValue} key={field.name}>
+        {field.label && (
+          <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+            {resolveOpsIcon(field.icon)}
+            <span>{field.label}</span>
+          </OpsText>
+        )}
+        {html.trim() ? (
+          <div className={styles.richContent} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
+        ) : (
+          <span className={styles.empty}>{field.emptyValue ?? emptyValue}</span>
+        )}
+      </section>
+    );
+  };
+
+  const renderSection = (section: OpsViewSectionConfig, record: Record<string, unknown>, index?: number) => {
+    const sectionKey = section.id ?? String(section.title ?? section.fields.map((f) => f.name).join("-"));
+
+    if (section.layout === "chips" || section.fields.every((f) => f.type === OpsViewFieldType.Chip || f.type === OpsViewFieldType.Chips)) {
+      return (
+        <div className={styles.flags} key={sectionKey}>
+          {section.fields.map((field) => {
+            const value = getValueByPath(data, record, field.name, index);
+            if (field.type === OpsViewFieldType.Chips && Array.isArray(value)) {
+              return (value as OpsChipConfig[]).map((chip, chipIndex) => (
+                <span
+                  key={`${field.name}-${chipIndex}`}
+                  onClick={() => {
+                    onChipClick?.(chip, field.name);
+                    emitLog("chipClick", { field: field.name, chip });
+                  }}
+                >
+                  <GridChip
+                    label={chip.label}
+                    tone={chip.tone ?? "slate"}
+                    color={chip.color}
+                    leadingIcon={chip.icon}
+                    size="small"
+                  />
+                </span>
+              ));
+            }
+            const boolVal = Boolean(value);
+            const labelText = field.label
+              ? `${field.label}: ${formatScalar(value, field, record, index)}`
+              : formatScalar(value, field, record, index);
+            const chipObj: OpsChipConfig = {
+              label: labelText,
+              tone: field.tone ?? (boolVal ? "green" : "slate"),
+              color: field.color,
+              icon: field.icon,
+            };
+            return (
+              <span
+                key={field.name}
+                onClick={() => {
+                  onChipClick?.(chipObj, field.name);
+                  emitLog("chipClick", { field: field.name, chip: chipObj });
+                }}
+              >
+                <GridChip
+                  label={chipObj.label}
+                  tone={chipObj.tone}
+                  color={chipObj.color}
+                  size="small"
+                />
+              </span>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (section.layout === "rich" || section.fields.every((f) => f.type === OpsViewFieldType.RichText)) {
+      return (
+        <div className={styles.richGrid} key={sectionKey}>
+          {section.fields.map((field) => renderRichField(field, getValueByPath(data, record, field.name, index)))}
+        </div>
+      );
+    }
+
+    const scalarFields = section.fields.filter(
+      (f) =>
+        f.type !== OpsViewFieldType.RichText &&
+        f.type !== OpsViewFieldType.ImageGallery &&
+        f.type !== OpsViewFieldType.Locations &&
+        f.type !== OpsViewFieldType.AuditTrail &&
+        f.type !== OpsViewFieldType.Custom &&
+        f.type !== OpsViewFieldType.Chips,
+    );
+    const blockFields = section.fields.filter(
+      (f) =>
+        f.type === OpsViewFieldType.RichText ||
+        f.type === OpsViewFieldType.ImageGallery ||
+        f.type === OpsViewFieldType.Locations ||
+        f.type === OpsViewFieldType.AuditTrail ||
+        f.type === OpsViewFieldType.Custom ||
+        f.type === OpsViewFieldType.Chips,
+    );
+
+    return (
+      <div key={sectionKey} className={styles.variantSection}>
+        {section.title && (
+          <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+            {resolveOpsIcon(section.icon)}
+            <span>{section.title}</span>
+          </OpsText>
+        )}
+        {scalarFields.length > 0 && (
+          <dl className={styles.fields}>
+            {scalarFields.map((field) => {
+              const rawValue = getValueByPath(data, record, field.name, index);
+              return (
+                <div className={styles.field} key={field.name}>
+                  <dt>{field.label ?? field.name}</dt>
+                  <dd>
+                    {field.type === OpsViewFieldType.Color && typeof rawValue === "string" && rawValue.trim() ? (
+                      <span className={styles.colorValue}>
+                        <span className={styles.swatch} style={{ backgroundColor: rawValue }} />
+                        <span>{rawValue}</span>
+                      </span>
+                    ) : (
+                      formatScalar(rawValue, field, record, index)
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        )}
+        {blockFields.map((field) => {
+          const rawValue = getValueByPath(data, record, field.name, index);
+          if (field.type === OpsViewFieldType.Custom && field.render) {
+            return (
+              <div key={field.name}>
+                {field.render({ field, value: rawValue, record, rootData: data, index })}
+              </div>
+            );
+          }
+          if (field.type === OpsViewFieldType.RichText) {
+            return renderRichField(field, rawValue);
+          }
+          if (field.type === OpsViewFieldType.ImageGallery && imageGalleryLabels) {
+            return (
+              <ProductDetailsPhotoGallery
+                key={field.name}
+                sectionTitle={field.label}
+                icon={field.icon}
+                images={rawValue as ProductGalleryImageSource}
+                labels={imageGalleryLabels}
+                onImageClick={(image) => {
+                  onImageClick?.(image);
+                  emitLog("imageClick", { field: field.name, ...image });
+                }}
+              />
+            );
+          }
+          if (field.type === OpsViewFieldType.Locations && locationLabels) {
+            const rawList = Array.isArray(rawValue) ? rawValue : [];
+            const mapped = rawList.map((loc: Record<string, unknown>, locIdx: number) => ({
+              id: (loc.pickupLocationId as string | number | undefined) ?? ((loc.pickupLocation as Record<string, unknown> | undefined)?.pickupLocationId as string | number | undefined) ?? locIdx,
+              name: String(
+                loc.locationName ??
+                  loc.addressNickName ??
+                  (loc.pickupLocation as Record<string, unknown> | undefined)?.addressNickName ??
+                  interpolate(field.locationTemplate ?? "Location {id}", { id: String(loc.pickupLocationId ?? locIdx + 1) }),
+              ),
+              quantity: (loc.availableStock as number | undefined) ?? (loc.quantity as number | undefined),
+              packageQuantity: loc.packageQuantity as number | null | undefined,
+            }));
+            return <ProductStockLocationList key={field.name} locations={mapped} labels={locationLabels} />;
+          }
+          if (field.type === OpsViewFieldType.AuditTrail && auditLabels) {
+            const auditRecord = (rawValue && typeof rawValue === "object" ? rawValue : record) as Record<string, unknown>;
+            return (
+              <AuditTrailCard
+                key={field.name}
+                embedded
+                createdBy={auditRecord.createdBy as string | null | undefined}
+                createdAt={auditRecord.createdAt as string | number | Date | null | undefined}
+                modifiedBy={auditRecord.modifiedBy as string | null | undefined}
+                modifiedAt={auditRecord.modifiedAt as string | number | Date | null | undefined}
+                labels={auditLabels}
+              />
+            );
+          }
+          return null;
+        })}
+      </div>
+    );
+  };
+
+  return (
+    <div className={`${styles.root} ${className ?? ""}`.trim()} data-test-id={testId}>
+      {cards.map((card) => {
+        const hasOnlyAuditTrail =
+          !card.repeatable &&
+          card.sections.length > 0 &&
+          card.sections.every((section) => section.fields.length > 0 && section.fields.every((f) => f.type === OpsViewFieldType.AuditTrail));
+        const cardIcon = resolveOpsIcon(
+          icons?.[card.id] ?? card.icon,
+          hasOnlyAuditTrail ? resolveOpsIcon("audit") : undefined,
+        );
+        if (card.repeatable) {
+          const rep = card.repeatable;
+          const items = (get(data, rep.path) as Array<Record<string, unknown>> | undefined) ?? [];
+          const idField = rep.idField ?? "productVariantId";
+
+          const toggle = (id: string | number) => {
+            const next = expanded.includes(id) ? [] : [id];
+            if (expandedIds == null) setInternalExpanded(next);
+            onExpandedIdsChange?.(next);
+            emitLog("variantToggle", { id, expanded: next.includes(id) });
+          };
+
+          return (
+            <ProductDetailsCard key={card.id} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
+              {items.length === 0 && <p className={styles.empty}>{rep.emptyMessage ?? "No items available"}</p>}
+              {items.map((item, idx) => {
+                const itemId = (item[idField] as string | number | undefined) ?? idx;
+                const isExpanded = expanded.includes(itemId);
+                const itemName = interpolate(rep.itemTitleTemplate ?? "Item {index}", {
+                  index: idx + 1,
+                  size: String(item.sizeLabel ?? ""),
+                  color: String(item.colorLabel ?? ""),
+                });
+                const ariaLabel = interpolate(
+                  isExpanded ? (rep.collapseAriaTemplate ?? "Collapse {variant}") : (rep.expandAriaTemplate ?? "Expand {variant}"),
+                  { variant: itemName, index: idx + 1 },
+                );
+
+                return (
+                  <section className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`} key={String(itemId)} data-test-id={`view-variant-${itemId}`}>
+                    <OpsPressable
+                      type="button"
+                      className={styles.variantToggle}
+                      onClick={() => toggle(itemId)}
+                      aria-expanded={isExpanded}
+                      aria-label={ariaLabel}
+                    >
+                      {isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                      {resolveOpsIcon(rep.itemIcon)}
+                      <span>{itemName}</span>
+                    </OpsPressable>
+                    {isExpanded && (
+                      <div className={styles.variantContent}>
+                        {card.sections.map((section) => renderSection(section, item, idx))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </ProductDetailsCard>
+          );
+        }
+
+        return (
+          <ProductDetailsCard key={card.id} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
+            {card.sections.map((section) => renderSection(section, data))}
+          </ProductDetailsCard>
+        );
+      })}
+    </div>
+  );
+}
+
+export default OpsViewSchemaRenderer;

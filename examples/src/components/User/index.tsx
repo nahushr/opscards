@@ -9,6 +9,8 @@ import { PhoneInput, SelectInput, TextFieldInput } from "@simplishelf/polyform";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   UserProfileCard,
+  AddEditUser,
+  AddEditUserGroup,
   UserGroupCard,
   PermissionCard,
   PermissionCategoryCard,
@@ -24,6 +26,8 @@ import {
   type UserGroupCardLabels,
   type PermissionCategoryCardLabels,
 } from "@simplishelf/opscards";
+import { userFormTestData, userGroupFormTestData } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../utils/showcaseLogger";
 import {
   sampleLoginCard,
   sampleUser,
@@ -115,7 +119,7 @@ const samplePermissionCategories = [
     ],
   },
   {
-    category: "Order & Fulfillment",
+    category: "Order & Shipments",
     permissions: [
       { code: "ORDER_READ", name: "View orders", description: "Review storefront and purchase orders." },
       { code: "ORDER_ALLOCATE", name: "Allocate inventory", description: "Reserve stock for order fulfillment." },
@@ -180,6 +184,7 @@ function StorefrontAddressBookDemo(): JSX.Element {
       <OpsModal
         open={Boolean(draft)}
         onClose={() => setDraft(null)}
+        closeButtonLabel="Close modal"
         title="Edit saved address"
         subtitle={`Update contact and delivery details for ${draft?.addressType ?? "this address"}.`}
         maxWidth="sm"
@@ -292,6 +297,38 @@ function StorefrontAddressBookDemo(): JSX.Element {
 export const userComponents: ComponentDoc[] = [
   ...identityGridDocs,
   ...identityDetailsDocs,
+  {
+    id: "add-edit-user",
+    name: "AddEditUser",
+    category: "User & Identity",
+    description: "Create or edit identity records with OpsCards cards and PolyForm sections for profile, address, groups, permissions, and security notes.",
+    tags: ["Users", "Identity", "PolyForm", "Access Control"],
+    props: [
+      { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditUserValues>', required: false, description: "Select create or edit mode and optionally preload the user record." },
+      { name: "groupOptions / permissionOptions", type: "string[] / { value: string; label: string }[]", required: false, description: "Replace the default group and permission options with application data." },
+      { name: "testData", type: "Partial<AddEditUserValues>", required: false, description: "Payload used by Fill test data." },
+      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
+      { name: "onSubmit / disabled", type: "function / boolean", required: false, description: "Submit validated values or disable editing." },
+    ],
+    code: `import { AddEditUser, userFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function UserEditor() {\n  return <AddEditUser testData={userFormTestData} />;\n}`,
+    render: () => <AddEditUser testData={userFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+  },
+  {
+    id: "add-edit-user-group",
+    name: "AddEditUserGroup",
+    category: "User & Identity",
+    description: "Create or edit identity groups with editable member and permission selections inside OpsCards-owned profile and access cards.",
+    tags: ["User Groups", "Identity", "Permissions", "PolyForm"],
+    props: [
+      { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditUserGroupValues>', required: false, description: "Select create or edit mode and optionally preload a group." },
+      { name: "memberOptions / permissionOptions", type: "string[] / { value: string; label: string }[]", required: false, description: "Provide live member and permission choices." },
+      { name: "testData", type: "Partial<AddEditUserGroupValues>", required: false, description: "Payload used by Fill test data." },
+      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
+      { name: "onSubmit / disabled", type: "function / boolean", required: false, description: "Submit the group payload or disable editing." },
+    ],
+    code: `import { AddEditUserGroup, userGroupFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function UserGroupEditor() {\n  return <AddEditUserGroup testData={userGroupFormTestData} />;\n}`,
+    render: () => <AddEditUserGroup testData={userGroupFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+  },
   {
     id: "login-ops-card",
     name: "LoginOpsCard",
@@ -747,13 +784,14 @@ export default function GridAuditCellExample() {
     id: "grid-shipping-address-cell",
     name: "GridShippingAddressCell",
     category: "User",
-    description: "Reusable international shipping address renderer for grid cells and standalone cards, with recipient, linked email, country-aware phone, street lines, and primary-address status.",
+    description: "Reusable international shipping address component for grid cells and standalone cards, with recipient avatar, linked email, country-aware phone, street lines, and primary-address status.",
     tags: ["Address", "Shipping", "Contact", "Card", "Grid Cells"],
     props: [
       { name: "data / value", type: "GridShippingAddressData | unknown", required: true, description: "Address object, address list, or preformatted address string." },
       { name: "card", type: "boolean", required: false, default: "false", description: "When true, wraps the cell in an OpsCard surface with borders, padding, and subtle elevation." },
       { name: "addressLabel", type: "string", required: false, description: "Optional title used in the standalone card header." },
       { name: "labels", type: "GridShippingAddressCellLabels", required: false, description: "Caller supplied heading, primary, contact, and empty-value labels. Omitted copy is not rendered." },
+      { name: "avatarUrl", type: "string", required: false, description: "Optional recipient or contact avatar URL. When omitted, the recipient's initials appear in the avatar." },
       { name: "showContactInfo / showEmptyContactFields", type: "boolean", required: false, default: "true / false", description: "Control recipient contact rows and empty-field placeholders." },
       { name: "emptyText", type: "string", required: false, description: "Explicit caller supplied override for a missing address or contact value." },
     ],

@@ -5,3 +5,7 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 scratch/
+
+# Local-only QA credentials used by the examples app
+.env.local
+**/.env.local

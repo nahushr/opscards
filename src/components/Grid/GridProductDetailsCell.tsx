@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "./GridChip";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import styles from "../../styles/grid.module.scss";
 
 export interface GridProductDetailsData {
@@ -20,10 +21,16 @@ export interface GridProductDetailsData {
 }
 
 export interface GridProductDetailsCellProps {
+  /** Single product details object (arrays are intentionally not accepted). */
   data: GridProductDetailsData;
   imageGalleryLabels: ProductImageGalleryLabels;
   /** Optional caller-owned labels and accessibility copy. Missing labels are omitted. */
   labels?: GridProductDetailsCellLabels;
+  chips?: readonly OpsChipConfig[];
+  onItemClick?: (data: GridProductDetailsData) => void;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }, data: GridProductDetailsData) => void;
+  onChipClick?: (chip: OpsChipConfig, data: GridProductDetailsData) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   imageSize?: number;
   price?: ReactNode;
   compareAtPrice?: ReactNode;
@@ -42,6 +49,8 @@ export interface GridProductDetailsCellProps {
   showCategories?: boolean;
   showBrand?: boolean;
   showVariant?: boolean;
+  /** Reserve the variant row when no size or color is available. */
+  reserveVariantSpace?: boolean;
   showSku?: boolean;
   /** Allow title to wrap across up to two lines rather than truncating on one line */
   multilineTitle?: boolean;
@@ -68,11 +77,16 @@ function normalizeCategories(data: GridProductDetailsData): string[] {
   return supplied.flatMap((value) => value.split(/\s*(?:›|>)\s*/).map((part) => part.trim()).filter(Boolean));
 }
 
-/** Product identity and buying summary used by catalog grids and product cards. */
+/** Single-product identity and buying summary used by catalog grids and product cards. */
 export function GridProductDetailsCell({
   data,
   imageGalleryLabels,
   labels,
+  chips,
+  onItemClick,
+  onImageClick,
+  onChipClick,
+  onCustomConsoleLog,
   imageSize,
   price,
   compareAtPrice,
@@ -90,17 +104,23 @@ export function GridProductDetailsCell({
   showCategories = true,
   showBrand = true,
   showVariant = true,
+  reserveVariantSpace = false,
   showSku = true,
   multilineTitle = false,
   className,
   testId = "grid-product-details-cell",
 }: Readonly<GridProductDetailsCellProps>): JSX.Element {
+  if (!data) return <></>;
+  const emitLog = (event: string, payload: unknown) => {
+    onCustomConsoleLog?.(event, payload);
+  };
   const title = data.title?.trim() ?? "";
   const brand = data.brand?.trim() ?? "";
   const sku = data.sku?.trim() ?? "";
   const sizeLabel = data.sizeLabel?.trim() ?? "";
   const colorLabel = data.colorLabel?.trim() ?? "";
   const variantLabel = data.variantLabel?.trim() ?? "";
+  const hasVariant = Boolean(sizeLabel || colorLabel || variantLabel);
   const categories = normalizeCategories(data);
   const resolvedImageSize = imageSize ?? 72;
   const hasPrice = price != null || compareAtPrice != null || Boolean(discountLabel);
@@ -109,6 +129,11 @@ export function GridProductDetailsCell({
     <div
       className={`${styles.gridProductDetailsCell} ${density === "compact" ? styles.gridProductDetailsCellCompact : styles.gridProductDetailsCellRegular} ${className ?? ""}`.trim()}
       data-test-id={testId}
+      onClick={() => {
+        onItemClick?.(data);
+        emitLog("itemClick", { productId: data.productId, title: data.title, sku: data.sku });
+      }}
+      style={onItemClick || onCustomConsoleLog ? { cursor: "pointer" } : undefined}
     >
       {showImage && (
         <ProductImageGallery
@@ -121,6 +146,10 @@ export function GridProductDetailsCell({
           size={resolvedImageSize}
           showImageLabels={false}
           interactive={imageInteractive}
+          onImageClick={(image) => {
+            onImageClick?.(image, data);
+            emitLog("imageClick", { productId: data.productId, ...image });
+          }}
           fallbackLabel={title.slice(0, 1) || labels?.productFallbackInitial}
           className={styles.gridProductDetailsGallery}
           testId={`${testId}-gallery`}
@@ -162,8 +191,11 @@ export function GridProductDetailsCell({
             {title}
           </OpsText>
         )}
-        {showVariant && (sizeLabel || colorLabel || variantLabel) && (
-          <span className={styles.gridProductDetailsVariant}>
+        {showVariant && (hasVariant || reserveVariantSpace) && (
+          <span
+            className={`${styles.gridProductDetailsVariant}${!hasVariant ? ` ${styles.gridProductDetailsVariantReserved}` : ""}`}
+            aria-hidden={!hasVariant || undefined}
+          >
             {sizeLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{sizeLabel}</OpsText>}
             {colorLabel && (
               <span className={styles.gridProductDetailsColor}>
@@ -171,7 +203,7 @@ export function GridProductDetailsCell({
                 <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{colorLabel}</OpsText>
               </span>
             )}
-            {!sizeLabel && !colorLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{variantLabel}</OpsText>}
+            {!sizeLabel && !colorLabel && variantLabel && <OpsText kind="secondary" component="span" sx={{ color: "inherit", fontSize: "inherit", lineHeight: "inherit" }}>{variantLabel}</OpsText>}
           </span>
         )}
         {showSku && sku && (
@@ -216,9 +248,23 @@ export function GridProductDetailsCell({
             {action && <div className={styles.gridProductDetailsAction}>{action}</div>}
           </div>
         )}
-        {showCategories && categories.length > 0 && (
+        {(Boolean(showCategories && categories.length > 0) || Boolean(chips?.length)) && (
           <span className={styles.gridProductDetailsChips}>
-            {categories.map((category, index) => (
+            {chips?.map((chip, index) => (
+              <GridChip
+                key={`custom-${chip.label}-${index}`}
+                label={chip.label}
+                tone={chip.tone ?? "slate"}
+                color={chip.color}
+                size="small"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onChipClick?.(chip, data);
+                  emitLog("chipClick", { productId: data.productId, chip });
+                }}
+              />
+            ))}
+            {showCategories && categories.map((category, index) => (
               <GridChip
                 key={`${category}-${index}`}
                 label={category}
@@ -226,6 +272,10 @@ export function GridProductDetailsCell({
                 variant="outlined"
                 size="small"
                 testId={`${testId}-category-${index + 1}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  emitLog("categoryChipClick", { productId: data.productId, category });
+                }}
               />
             ))}
           </span>

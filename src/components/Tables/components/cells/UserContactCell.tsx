@@ -1,4 +1,5 @@
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import Avatar from "@mui/material/Avatar";
 import type { ReactNode } from "react";
 import EmailCell from "./EmailCell";
 import PhoneCell from "./PhoneCell";
@@ -10,10 +11,12 @@ export interface UserContactCellProps {
   lastName?: string | null;
   email?: string | null;
   phone?: string | number | null;
+  avatarUrl?: string | null;
   label?: string;
   labelTone?: "default" | "primary" | "secondary";
   showName?: boolean;
   showNameIcon?: boolean;
+  showAvatar?: boolean;
   showEmail?: boolean;
   showPhone?: boolean;
   showEmptyFields?: boolean;
@@ -40,10 +43,12 @@ export function UserContactCell({
   lastName,
   email,
   phone,
+  avatarUrl,
   label,
   labelTone = "default",
   showName = true,
   showNameIcon = true,
+  showAvatar = true,
   showEmail = true,
   showPhone = true,
   showEmptyFields = false,
@@ -63,12 +68,36 @@ export function UserContactCell({
       ? styles.contactLabelSecondary
       : styles.contactLabel;
 
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
   return (
     <div className={`${styles.peopleDetails} ${className ?? ""}`.trim()} data-test-id={testId}>
       {label && <span className={`${styles.contactLabel} ${resolvedLabelTone}`}>{label}</span>}
       {showName && (displayName || showEmptyFields) && (
         <div className={styles.personRow}>
-          {showNameIcon && (icon ?? <PersonOutlineIcon className={styles.personIcon} aria-hidden="true" />)}
+          {showAvatar ? (
+            <Avatar
+              src={avatarUrl || undefined}
+              alt={displayName || emptyText}
+              sx={{
+                width: 22,
+                height: 22,
+                fontSize: "0.68rem",
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {initials || <PersonOutlineIcon className={styles.personIcon} aria-hidden="true" />}
+            </Avatar>
+          ) : showNameIcon ? (
+            icon ?? <PersonOutlineIcon className={styles.personIcon} aria-hidden="true" />
+          ) : null}
           <span className={`${styles.personName} ${nameClassName ?? ""}`.trim()} title={displayName || emptyText}>
             {displayName || emptyText}
           </span>

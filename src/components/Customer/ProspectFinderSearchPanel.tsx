@@ -9,7 +9,7 @@ import {
 } from "@simplishelf/polyform/mui";
 import { Search as SearchIcon } from "@simplishelf/polyform/icons";
 import { toast } from "../Toast";
-import styles from "./ProspectFinderSearchPanel.module.scss";
+import styles from "../../styles/customer.module.scss";
 
 export interface ProspectFinderSearchValues {
   searchString: string;
@@ -97,7 +97,7 @@ export const ProspectFinderSearchPanel = ({
       onSubmit={handleSubmit}
     >
       <AppBox className={styles.header}>
-        <OpsText kind="heading" component="h2" className={styles.title}>
+        <OpsText kind="heading" component="h2" className={styles.prospectSearchTitle}>
           {labels.title}
         </OpsText>
         <AppButton

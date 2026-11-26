@@ -1,8 +1,8 @@
 import type React from "react";
 import { Image, Linking, Text, View } from "react-native";
 import { StorefrontPressable as RNPressable } from "../Primitives/StorefrontPressable";
-import type { BrandingResponse, StorefrontStyles } from "../../types/storefront";
-import { HOST_SUFFIX, safeInlineImageUrl, safeRemoteUrl } from "../../utils/storefront";
+import type { BrandingResponse, StorefrontStyles } from "./storefrontTypes";
+import { HOST_SUFFIX, safeInlineImageUrl, safeRemoteUrl } from "./utils/storefront";
 
 export type StorefrontFooterLink = {
   id?: string;

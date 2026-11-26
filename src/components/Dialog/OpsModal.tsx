@@ -1,5 +1,4 @@
 import { OpsText } from "../Primitives/typography";
-import { OpsPressable } from "../Primitives/inputs";
 import {
   forwardRef,
   useEffect,
@@ -289,7 +288,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
                 </div>
               )}
               {onClose && !hideCloseButton && !disableCloseButton && (
-                <OpsPressable
+                <button
                   type="button"
                   className={joinClasses("ops-modal__close", closeButtonClassName, classNames.closeButton)}
                   aria-label={closeButtonLabel}
@@ -297,7 +296,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
                   onClick={(event) => onClose(event, "closeButtonClick")}
                 >
                   <OpsText kind="inherit" component="span" aria-hidden="true">×</OpsText>
-                </OpsPressable>
+                </button>
               )}
             </OpsModalHeader>
           )}
@@ -310,7 +309,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
               {tabs.map((tab, index) => {
                 const selected = tab.id === selectedTab?.id;
                 return (
-                  <OpsPressable
+                  <button
                     key={tab.id}
                     type="button"
                     id={`${tabsId}-tab-${index}`}
@@ -337,7 +336,7 @@ export const OpsModal = forwardRef<HTMLDivElement, OpsModalProps>(
                         {tab.count}
                       </OpsText>
                     )}
-                  </OpsPressable>
+                  </button>
                 );
               })}
             </div>

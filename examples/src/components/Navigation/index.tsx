@@ -46,10 +46,10 @@ const emailSections: NavigationSection[] = [
 const opsSections: NavigationSection[] = [
   { id: "modules", entries: [
     { id: "product-packaging", label: "Product & Packaging", icon: "products", count: 13 },
-    { id: "order-fulfillment", label: "Order & Fulfillment", icon: "orders", count: 9 },
+    { id: "order-shipments", label: "Order & Shipments", icon: "orders", count: 9 },
     { id: "customer-crm", label: "Customer & CRM", icon: "users", count: 4 },
     { id: "user-identity", label: "User & Identity", icon: "users", count: 9 },
-    { id: "data-grid", label: "Data Grid & Tables", icon: "dashboard", count: 11 },
+    { id: "data-grid", label: "Data Grid & Tables", icon: "dashboard", count: 13 },
   ] },
 ];
 
@@ -64,7 +64,7 @@ function EmailSidebarPreview(): JSX.Element {
 }
 
 function OpsSidebarPreview(): JSX.Element {
-  const [activeEntryId, setActiveEntryId] = useState("order-fulfillment");
+  const [activeEntryId, setActiveEntryId] = useState("order-shipments");
   return <OpsCardsSidebarNavigation title="OpsCards" sections={opsSections} quickLinks={[{ id: "review-thread", label: "ReviewThread", icon: "chat" }, { id: "product-allocation", label: "ProductAllocationQueue", icon: "products" }]} activeEntryId={activeEntryId} completedEntryIds={["product-packaging"]} onNavigate={entry => setActiveEntryId(entry.id)} labels={{ navigation: "OpsCards feature navigation", modules: "Feature modules", quickLinks: "In this feature", completed: "Reviewed" }} />;
 }
 
@@ -186,7 +186,7 @@ import "@simplishelf/opscards/style.css";
 const sections: NavigationSection[] = ${JSON.stringify(opsSections, null, 2)};
 
 export default function OpsCardsSidebarExample() {
-  const [activeEntryId, setActiveEntryId] = useState("order-fulfillment");
+  const [activeEntryId, setActiveEntryId] = useState("order-shipments");
   return <OpsCardsSidebarNavigation
     title="OpsCards" sections={sections} activeEntryId={activeEntryId}
     completedEntryIds={["product-packaging"]}

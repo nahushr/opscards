@@ -11,17 +11,59 @@ import {
   UserGroupGrid,
   UsersGrid,
   PackageGrid, SupportGrid, PermissionsGrid, UserLogsGrid,
+  PurchaseOrderGrid, OrderGrid,
+  PaymentsGrid,
   type EntityGridProps,
+  type PickupLocationInventoryDialogOptions,
+  type PurchaseOrderResourcesDialogOptions,
 } from "@simplishelf/opscards";
 import { ServerGridPreview } from "./ServerGridPreview";
-import { productGridLabels, tableGridLabels, tableGridPreviewLabels, tableSamples } from "./data";
-import { sampleGridProductItemLabels, sampleProductImageGalleryLabels, sampleProductStockLocationLabels } from "../Products/data";
+import { pickupLocationExternalIdentifierOptions, productGridLabels, tableGridLabels, tableGridPreviewLabels, tableSamples } from "./data";
+import { sampleProductImageGalleryLabels } from "../Products/data";
+import { sampleFulfillmentCenterDetailsCardLabels, sampleProductStockLocationLabels } from "../FulfillmentCenters/data";
+import { sampleOrderSummaryLabels } from "../OrderAndShipments/data";
+import { sampleFulfillmentShipmentLabels } from "../OrderAndShipments/shipmentLabels";
+import {
+  pickupLocationInventoryPackageRows,
+  pickupLocationInventoryPackageGridOptions,
+  pickupLocationInventoryProductRows,
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductVariantDetails,
+} from "./pickupLocationInventoryGridOptions";
 
-const productVariantDetails = {
-  productItemLabels: sampleGridProductItemLabels,
-  locationLabels: sampleProductStockLocationLabels,
-  expandLabelTemplate: "Expand variants for {product}",
-  collapseLabelTemplate: "Collapse variants for {product}",
+const productVariantDetails = pickupLocationInventoryProductVariantDetails;
+
+const purchaseOrderResourceDialog: PurchaseOrderResourcesDialogOptions = {
+  labels: {
+    titleTemplate: "Purchase order · {purchaseOrderNumber}",
+    tabsAriaLabel: "Purchase order resources",
+    productsTab: "Products",
+    shipmentsTab: "Shipments",
+    financialsTab: "Financials",
+    paymentsTab: "Payments",
+    attachmentsTab: "Attachments",
+    closeButtonLabel: "Close purchase order resources",
+    noProducts: "No products are attached to this purchase order.",
+    noShipments: "No shipment plans are available for this purchase order.",
+    noFinancials: "Financial details are unavailable.",
+    noPayments: "No payments are recorded for this purchase order.",
+    noAttachments: "No attachments are available for this purchase order.",
+    attachmentFallbackName: "Purchase order attachment",
+    downloadAttachment: "Download",
+    paymentReference: "Reference",
+    paymentMethod: "Payment method",
+    paymentDate: "Payment date",
+    financials: sampleOrderSummaryLabels,
+  },
+  shipmentLabels: sampleFulfillmentShipmentLabels,
+  productGrid: {
+    rows: pickupLocationInventoryProductRows,
+    ...pickupLocationInventoryProductGridOptions,
+  },
+  paymentGrid: {
+    rows: tableSamples.payments,
+  },
+  maxWidth: "xl",
 };
 
 const commonProps = [
@@ -45,7 +87,15 @@ function gridDoc(
 ): ComponentDoc {
   const isProductGrid = id === "product-grid";
   const isPackageGrid = id === "package-grid";
-  const isCatalogGrid = isProductGrid || isPackageGrid;
+  const isPickupLocationGrid = id === "pickup-location-grid";
+  const isPurchaseOrderGrid = id === "purchase-order-grid";
+  const isOrderGrid = id === "order-grid";
+  const isPaymentGrid = id === "payments-grid";
+  const isLeadGrid = id === "leads-grid" || id === "customer-leads-grid";
+  const isSupportGrid = id === "support-grid";
+  const isProspectGrid = id === "customer-prospect-grid" || id === "prospect-finder-grid";
+  const isCustomerDocGrid = isLeadGrid || isSupportGrid || isProspectGrid;
+  const isCatalogGrid = isProductGrid || isPackageGrid || isPickupLocationGrid || isPurchaseOrderGrid || isOrderGrid || isPaymentGrid || isCustomerDocGrid;
   const gridLabels = isProductGrid ? productGridLabels : tableGridLabels;
   return {
     id,
@@ -68,16 +118,49 @@ function gridDoc(
       { name: "columnOptions.packageMetrics.packageDetails.labels", type: "GridPackageDetailsCellLabels", required: true, description: "Supplies the package weight, unit price, and capacity captions and the package capacity unit. Pass metric data through maxWeight, weightUnit, pricePerUnit, capacity, and capacityUnit row properties." },
       { name: "columnOptions.pickupLocations.packageLocations", type: "SuperDataGridPackageLocationsOptions", required: true, description: "Passes the reusable ProductStockLocationList labels plus an optional maxHeight and chipColor. Each pickupLocations entry supplies a name and packageQuantity; the list scrolls within the grid row." },
       { name: "columnOptions.createdByUserInfo.audit.showAvatar", type: "boolean", required: false, default: "true in this example", description: "Uses the shared audit cell to display the creator avatar, name, email, and created timestamp." },
+    ] : isPickupLocationGrid ? [
+      ...commonProps,
+      { name: "locationDetailsLabels", type: "FulfillmentCenterDetailsCardLabels", required: false, description: "Supplies every visible label and accessibility template used by the reusable FulfillmentCenterDetailsCard in each location row." },
+      { name: "externalIdentifierOptions", type: "GridExternalIdentifiersCellOptions", required: false, description: "Configures the reusable GridExternalIdentifiersCell trigger, popup copy, identifier field, and provider fallback fields. Long values wrap inside its scrollable popover." },
+      { name: "inventoryDialog", type: "PickupLocationInventoryDialogOptions", required: false, description: "Opens a tabbed OpsModal from the inventory count chip. Each tab renders the shared ProductGrid or PackageGrid with caller-supplied rows and labels; the embedded grids hide Views, Add/Import actions, and row selectors." },
+      { name: "columnOptions.inventory.inventoryCounts", type: "SuperDataGridInventoryCountsOptions", required: false, description: "Displays the products/packages count chip. Its onClick callback receives the counts and clicked location row; supply inventoryDialog to show the built-in tabbed grid modal." },
+      { name: "columnOptions.createdAt.audit.showAvatar", type: "boolean", required: false, default: "true", description: "Uses the shared audit cell to display the creator avatar, name, email, and timestamp. The default Created column has a wider minimum width." },
+    ] : (isPurchaseOrderGrid || isOrderGrid) ? [
+      ...commonProps,
+      { name: "resourceDialog", type: "PurchaseOrderResourcesDialogOptions", required: false, description: "Opens the reusable five-tab modal for products, shipments, financials, payments, and downloadable attachments. The Products tab uses the same ProductGrid configuration as pickup-location inventory." },
+    ] : isPaymentGrid ? [
+      ...commonProps,
+      { name: "Payment rows", type: "PaymentResponseModel[]", required: true, description: "Supply the UltimateCompany Payment response fields: entity type/id; Stripe, PayPal, and Razorpay references; customer; gateway and instrument; amount and fee values; refund and settlement state; payment dates; errors; notes; creator/modifier; and paymentMetadata." },
+      { name: "Payment data cells", type: "OpsCards predefined cells", required: false, description: "The grid composes the shared title/description, avatar contact, colored badge list, metric list, audit, activity, long-text, and JSON preview cells. Amounts accept major-unit fields or the corresponding paise fields." },
     ] : commonProps,
+    dataPreview: {
+      endpoint: `/api/v1/${id.replace(/-grid$/, "")}`,
+      filterMode: "server",
+      paginationMode: "server",
+      sortingMode: "server",
+      pageSizeOptions: [5, 10, 20],
+      sampleRows: rows.slice(0, 3),
+    },
     code: `import React, { useState } from "react";
 import { GridLogicOperator, type GridPaginationModel, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
-${isCatalogGrid ? 'import AddIcon from "@mui/icons-material/Add";\nimport FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";' : ""}
-import { ${name}, ${isCatalogGrid ? "AppButton, filterGridRows, sortGridRows" : "GridActionButton, filterGridRows, sortGridRows"}, toast, type SuperDataGridFilterModel, type SuperDataGridLabels${isCatalogGrid ? ", type SuperDataGridView" : ""} } from "@simplishelf/opscards";
+${isCatalogGrid ? `import AddIcon from "@mui/icons-material/Add";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";${isPickupLocationGrid ? '\nimport MapOutlinedIcon from "@mui/icons-material/MapOutlined";' : ""}` : ""}
+import { ${name}, ${isCatalogGrid ? "AppButton, filterGridRows, sortGridRows" : "GridActionButton, filterGridRows, sortGridRows"}, toast, type SuperDataGridFilterModel, type SuperDataGridLabels${isCatalogGrid ? ", type SuperDataGridView" : ""}${isPickupLocationGrid ? ", type GridExternalIdentifiersCellOptions, type PickupLocationInventoryDialogOptions" : ""}${(isPurchaseOrderGrid || isOrderGrid) ? ", type PurchaseOrderResourcesDialogOptions" : ""} } from "@simplishelf/opscards";
 
 const sourceRows: GridValidRowModel[] = ${JSON.stringify(rows, null, 2)};
 const labels: SuperDataGridLabels = ${JSON.stringify(gridLabels, null, 2)};
 const imageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels, null, 2)};
 ${isPackageGrid ? `const pickupLocationLabels = ${JSON.stringify(sampleProductStockLocationLabels, null, 2)};` : ""}
+${isPickupLocationGrid ? `const locationDetailsLabels = ${JSON.stringify(sampleFulfillmentCenterDetailsCardLabels, null, 2)};
+const externalIdentifierOptions: GridExternalIdentifiersCellOptions = ${JSON.stringify(pickupLocationExternalIdentifierOptions, null, 2)};
+const productRows: GridValidRowModel[] = ${JSON.stringify(pickupLocationInventoryProductRows, null, 2)};
+const packageRows: GridValidRowModel[] = ${JSON.stringify(pickupLocationInventoryPackageRows, null, 2)};
+const inventoryDialog: PickupLocationInventoryDialogOptions = {
+  labels: { titleTemplate: "Inventory · {location}", tabsAriaLabel: "Location inventory", productsTab: "Products", packagesTab: "Packages", closeButtonLabel: "Close location inventory" },
+  productGrid: { rows: productRows, ...${JSON.stringify(pickupLocationInventoryProductGridOptions, null, 2)} },
+  packageGrid: { rows: packageRows, ...${JSON.stringify(pickupLocationInventoryPackageGridOptions, null, 2)} },
+};` : ""}
+${(isPurchaseOrderGrid || isOrderGrid) ? `const resourceDialog: PurchaseOrderResourcesDialogOptions = ${JSON.stringify(purchaseOrderResourceDialog, null, 2)};` : ""}
 const previewCopy = ${JSON.stringify(tableGridPreviewLabels, null, 2)};
 ${isProductGrid ? `const variantDetails = ${JSON.stringify(productVariantDetails, null, 2)};` : ""}
 const entity = ${JSON.stringify(name.replace("Grid", ""))};
@@ -89,7 +172,11 @@ export function ${name}Example() {
   const [sortModel, setSortModel] = useState<GridSortModel>([]);
   ${isCatalogGrid ? `const [workingRows, setWorkingRows] = useState(sourceRows);
   const [includeDeleted, setIncludeDeleted] = useState(false);
-  const [views, setViews] = useState<SuperDataGridView[]>(${isPackageGrid ? `[{ id: "fragile", name: "Fragile", filterModel: { items: [{ id: "fragile-type", field: "packageType", operator: "equals", value: "FRAGILE" }], logicOperator: GridLogicOperator.And } }]` : `[
+  const [views, setViews] = useState<SuperDataGridView[]>(${isPackageGrid ? `[{ id: "fragile", name: "Fragile", filterModel: { items: [{ id: "fragile-type", field: "packageType", operator: "equals", value: "FRAGILE" }], logicOperator: GridLogicOperator.And } }]` : isPickupLocationGrid ? `[
+    { id: "active-hubs", name: "Active Hubs", filterModel: { items: [{ id: "active-status", field: "status", operator: "equals", value: "Open" }], logicOperator: GridLogicOperator.And } },
+    { id: "us-fulfillment", name: "US Fulfillment", filterModel: { items: [{ id: "us-country", field: "country", operator: "contains", value: "United States" }], logicOperator: GridLogicOperator.And } },
+    { id: "high-inventory", name: "High Inventory", filterModel: { items: [{ id: "high-inv", field: "productCount", operator: "greaterThan", value: 300 }], logicOperator: GridLogicOperator.And } },
+  ]` : `[
     { id: "outerwear", name: "Outerwear", filterModel: { items: [{ id: "outerwear-category", field: "category", operator: "contains", value: "Outerwear" }], logicOperator: GridLogicOperator.And } },
     { id: "standard-tax", name: "Standard tax", filterModel: { items: [{ id: "tax", field: "taxCategory", operator: "equals", value: "Standard" }], logicOperator: GridLogicOperator.And } },
   ]`});` : ""}
@@ -113,7 +200,9 @@ export function ${name}Example() {
   ${isCatalogGrid ? 'const productActionStyle = { color: "#087d70", borderColor: "#087d70", borderRadius: 2, boxShadow: "none", textTransform: "none", "&:hover": { backgroundColor: "#eef8f3", borderColor: "#066a60", boxShadow: "none" } } as const;' : ""}
   ${isCatalogGrid ? 'const filledProductActionStyle = { ...productActionStyle, color: "#fff", backgroundColor: "#087d70", "&:hover": { backgroundColor: "#066a60", boxShadow: "none" } } as const;' : ""}
   const actions = <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-    ${isCatalogGrid ? `<AppButton variant="contained" size="small" sx={filledProductActionStyle} startIcon={<AddIcon />} onClick={() => toast.info(previewCopy.addToastTemplate.replace("{entity}", entity))}>{previewCopy.addActionTemplate.replace("{entity}", entity)}</AppButton>
+    ${isPickupLocationGrid ? `<AppButton variant="contained" size="small" sx={filledProductActionStyle} startIcon={<AddIcon />} onClick={() => toast.info(previewCopy.addToastTemplate.replace("{entity}", "Location"))}>Add Location</AppButton>
+    <AppButton variant="outlined" size="small" sx={productActionStyle} startIcon={<FileUploadOutlinedIcon />} onClick={() => toast.info(previewCopy.importToastTemplate.replace("{entity}", "Locations"))}>Import Locations</AppButton>
+    <AppButton variant="outlined" size="small" sx={productActionStyle} startIcon={<MapOutlinedIcon />} onClick={() => toast.info("Map View")}>Map View</AppButton>` : isCatalogGrid ? `<AppButton variant="contained" size="small" sx={filledProductActionStyle} startIcon={<AddIcon />} onClick={() => toast.info(previewCopy.addToastTemplate.replace("{entity}", entity))}>{previewCopy.addActionTemplate.replace("{entity}", entity)}</AppButton>
     <AppButton variant="outlined" size="small" sx={productActionStyle} startIcon={<FileUploadOutlinedIcon />} onClick={() => toast.info(previewCopy.importToastTemplate.replace("{entity}", entity))}>{previewCopy.${isPackageGrid ? "importPackagesAction" : "importProductsAction"}}</AppButton>` : `<GridActionButton appearance="primary" size="small" onClick={() => toast.info(previewCopy.addToastTemplate.replace("{entity}", entity))}>{previewCopy.addActionTemplate.replace("{entity}", entity)}</GridActionButton>
     <GridActionButton appearance="secondary" size="small" onClick={() => toast.info(previewCopy.importToastTemplate.replace("{entity}", entity))}>{previewCopy.importAction}</GridActionButton>`}
   </div>;
@@ -135,10 +224,16 @@ export function ${name}Example() {
   return <div style={{ width: "100%", minWidth: 0 }}>
     <${name}
       ${isProductGrid ? "variantDetails={variantDetails}" : ""}
+      ${(isPurchaseOrderGrid || isOrderGrid) ? "resourceDialog={resourceDialog}" : ""}
       ${id === "package-grid" ? `columnOptions={{ packageDetails: { packageDetails: { labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" }, dimensionUnit: "cm" } }, packageMetrics: { packageDetails: { labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit", capacity: "Total units", capacityUnit: "units" } } }, pickupLocations: { packageLocations: { labels: pickupLocationLabels, maxHeight: 176, chipColor: "#7c3aed" } }, createdByUserInfo: { audit: { showAvatar: true } } }}
       getRowHeight={() => "auto"}
-      getEstimatedRowHeight={() => 140}` : ""}
-      ${isCatalogGrid ? `filterFields={[{ field: "${isPackageGrid ? "packageType" : "category"}", headerName: "${isPackageGrid ? "Package type" : "Category"}", type: "string" }]}
+      getEstimatedRowHeight={() => 140}` : id === "pickup-location-grid" ? `locationDetailsLabels={locationDetailsLabels}
+      externalIdentifierOptions={externalIdentifierOptions}
+      inventoryDialog={inventoryDialog}
+      columnOptions={{ inventory: { inventoryCounts: { ariaLabel: "View products and packages at this location" } }, createdAt: { audit: { showAvatar: true } } }}
+      getRowHeight={() => "auto"}
+      getEstimatedRowHeight={() => 100}` : ""}
+      ${isCatalogGrid ? `filterFields={${isPackageGrid ? `[{ field: "packageType", headerName: "Package type", type: "string" }]` : isPickupLocationGrid ? `[{ field: "locationName", headerName: "Location name", type: "string" }, { field: "country", headerName: "Country", type: "string" }, { field: "status", headerName: "Status", type: "string" }]` : `[{ field: "category", headerName: "Category", type: "string" }]`}}
       views={views}
       onViewsChange={setViews}
       showAllView
@@ -182,8 +277,9 @@ export function ${name}Example() {
       gridPreferenceDefaultPageSize={5}
       cardHeaderActions={actions}
       minHeight={440}
-      height={${isProductGrid ? "900" : id === "package-grid" ? "1000" : "500"}}
+      height={${isProductGrid ? "900" : (id === "package-grid" || id === "pickup-location-grid") ? "800" : "500"}}
       ${isCatalogGrid ? `onAction={({ action, row }) => {
+        console.log("[${name}] onAction:", { action, rowId: row.id });
         if (action === "delete") {
           const nextRows = workingRows.map(item => item.id === row.id ? { ...item, isDeleted: true, tags: [...(Array.isArray(item.tags) ? item.tags : []), { label: previewCopy.deletedTag, color: "#be123c" }], actions: (Array.isArray(item.actions) ? item.actions : []).filter((value: string) => value !== "delete") } : item);
           setWorkingRows(nextRows);
@@ -191,11 +287,14 @@ export function ${name}Example() {
           return;
         }
         toast.info(previewCopy.rowActionToastTemplate.replace("{entity}", entity));
-      }}` : `onAction={() => toast.info(previewCopy.rowActionToastTemplate.replace("{entity}", entity))}`}
+      }}` : `onAction={({ action, row }) => {
+        console.log("[${name}] onAction:", { action, rowId: row.id });
+        toast.info(previewCopy.rowActionToastTemplate.replace("{entity}", entity));
+      }}`}
     />
   </div>;
 }`,
-    render: () => <ServerGridPreview gridName={name.replace("Grid", "")} Grid={Grid} rows={rows} labels={gridLabels} imageGalleryLabels={sampleProductImageGalleryLabels} copy={tableGridPreviewLabels} responseDelayMs={160} selectors={selectors} productVariantDetails={isProductGrid ? productVariantDetails : undefined} />,
+    render: () => <ServerGridPreview gridName={name.replace("Grid", "")} Grid={Grid} rows={rows} labels={gridLabels} imageGalleryLabels={sampleProductImageGalleryLabels} copy={tableGridPreviewLabels} responseDelayMs={160} selectors={selectors} productVariantDetails={isProductGrid ? productVariantDetails : undefined} inventoryDialog={isPickupLocationGrid ? pickupLocationInventoryDialog : undefined} resourceDialog={(isPurchaseOrderGrid || isOrderGrid) ? purchaseOrderResourceDialog : undefined} />,
   };
 }
 
@@ -204,73 +303,98 @@ export const productGridDoc: ComponentDoc = {
   category: "Product",
 };
 
-const packageLocationNames = ["Austin Distribution Center", "Denver Fulfillment Hub", "Toronto North Warehouse", "Seattle Regional Depot", "Chicago Lakeside Hub", "Atlanta Distribution Center", "Phoenix Valley Warehouse", "Boston Harbor Depot", "Portland Returns Center", "Miami South Logistics Hub"];
-const firstNames = ["Sofia", "Jordan", "Avery", "Maya", "Luca", "Noah", "Priya", "Elliot"];
-const lastNames = ["Bennett", "Lee", "Chen", "Patel", "Vargas", "Kim", "Nair", "Brooks"];
 const extraRows = {
-  packages: Array.from({length: 20}, (_, i) => ({
-    id: i + 1,
-    packageId: i + 1,
-    packageName: `Shipping carton ${i + 1}`,
-    packageType: i % 2 ? "STANDARD" : "FRAGILE",
-    isDeleted: i >= 18,
-    length: 60,
-    breadth: 40,
-    height: 35,
-    maxWeight: 2 + i,
-    weightUnit: "kg",
-    pricePerUnit: 5 + i,
-    currency: "USD",
-    capacity: 24 + i * 2,
-    capacityUnit: "units",
-    images: [
-      "/products/packing-kit.svg",
-      "/products/quilted-jacket.jpg",
-      "/products/outerwear-rack.jpg",
-      "/products/field-jacket.svg",
-      "/products/packing-kit.svg",
-    ],
-    pickupLocations: Array.from({length: 30}, (_, locationIndex) => ({
-      id: `${i + 1}-${locationIndex + 1}`,
-      name: `${packageLocationNames[locationIndex % packageLocationNames.length]} · ${String(locationIndex + 1).padStart(2, "0")}`,
-      packageQuantity: 1 + ((i + locationIndex) % 8),
-    })),
-    createdByUserInfo: { firstName: firstNames[i % firstNames.length], lastName: lastNames[i % lastNames.length], email: "packaging@example.com", avatarUrl: "/avatars/sofia-bennett.svg" },
-    createdAt: new Date(Date.UTC(2026, 9, i + 1, 12)).toISOString(),
-    actions: ["view", "edit", "share", "delete"],
-  })),
   support: Array.from({length: 20}, (_, i) => ({id: i + 1, number: `#${4800 + i}`, title: ["Order tracking", "Damaged delivery", "Account access"][i % 3], state: i % 2 ? "Open" : "Resolved", createdAt: new Date(2026, 9, i + 1), updatedAt: new Date(2026, 10, i + 1), comments: i + 1, actions: ["view", "edit"]})),
-  permissions: Array.from({length: 20}, (_, i) => ({id: i + 1, permissionId: i + 1, permissionName: `Manage ${["products", "users", "orders", "packages"][i % 4]}`, permissionCode: `PERMISSION_${i + 1}`, category: ["Catalog", "Identity", "Orders"][i % 3]})),
-  logs: Array.from({length: 20}, (_, i) => ({id: i + 1, logId: i + 1, logDetails: ["Signed in", "Updated profile", "Viewed order"][i % 3], ipAddress: "192.0.2.1", userAgent: "Browser", sessionId: `session-${i + 1}`, createdAt: new Date(2026, 9, i + 1)})),
+  permissions: Array.from({ length: 24 }, (_, i) => {
+    const permDefs = [
+      { name: "Manage Product Catalog", code: "PRODUCT_CATALOG_WRITE", category: "PRODUCT_MANAGEMENT", desc: "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules." },
+      { name: "View Inventory Levels", code: "INVENTORY_STOCK_READ", category: "LOGISTICS", desc: "Monitor stock balances across physical fulfillment warehouses and reserve thresholds." },
+      { name: "Identity & Access Control", code: "USER_IDENTITY_ADMIN", category: "USER_MANAGEMENT", desc: "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions." },
+      { name: "Manage User Groups", code: "USER_GROUP_MANAGE", category: "USER_GROUP_MANAGEMENT", desc: "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance." },
+      { name: "Process Order Fulfillment", code: "ORDER_FULFILL_DISPATCH", category: "SHIPMENT_MANAGEMENT", desc: "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch." },
+      { name: "Capture & Refund Payments", code: "PAYMENT_PROCESS_EXEC", category: "PAYMENT_MANAGEMENT", desc: "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records." },
+      { name: "Procurement & Purchase Orders", code: "PURCHASE_ORDER_WRITE", category: "PURCHASE_MANAGEMENT", desc: "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts." },
+      { name: "Manage Customer Support", code: "SUPPORT_TICKET_MANAGE", category: "SUPPORT_MANAGEMENT", desc: "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence." },
+      { name: "Manage Pipeline & Leads", code: "LEAD_CRM_MANAGE", category: "LEAD_MANAGEMENT", desc: "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments." },
+      { name: "System Settings & Audit", code: "SYSTEM_CONFIG_MANAGE", category: "SYSTEM_ADMIN", desc: "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs." },
+    ];
+    const def = permDefs[i % permDefs.length];
+    return {
+      id: 201 + i,
+      permissionId: 201 + i,
+      permissionName: def.name + (i >= permDefs.length ? ` · Extended Tier` : ""),
+      permissionCode: def.code,
+      category: def.category,
+      description: def.desc,
+      actions: ["view", "edit", "share"],
+    };
+  }),
+  logs: Array.from({ length: 24 }, (_, i) => {
+    const logDefs = [
+      { action: "USER_AUTHENTICATION", level: "INFO", desc: "User authenticated successfully using WebAuthn passkey from trusted browser." },
+      { action: "ROLE_PERMISSIONS_UPDATED", level: "WARN", desc: "Administrative role permissions modified: added 'PRODUCT_CATALOG_WRITE' authority." },
+      { action: "ORDER_REFUND_EXECUTED", level: "INFO", desc: `Processed full refund of $${280 + i * 15}.00 for customer order ORD-2026-${4100 + i}.` },
+      { action: "ACCOUNT_SECURITY_LOCKED", level: "ERROR", desc: "User account locked temporarily after 5 consecutive invalid credential attempts." },
+      { action: "INTEGRATION_KEY_ROTATED", level: "SECURITY", desc: "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway." },
+      { action: "PURCHASE_ORDER_APPROVED", level: "INFO", desc: `Approved supplier purchase order PO-2026-${8800 + i} totaling $${12400 + i * 500}.` },
+      { action: "SESSION_TIMEOUT_EXPIRED", level: "DEBUG", desc: "Terminated inactive administrative browser session after 60 minutes idle duration." },
+      { action: "USER_GROUP_MEMBERSHIP_MODIFIED", level: "INFO", desc: "Added 3 store supervisor personnel to functional group 'Store Operations & Regional Managers'." },
+    ];
+    const def = logDefs[i % logDefs.length];
+    const ips = ["192.168.1.142", "10.0.4.88", "172.16.254.1", "198.51.100.45", "192.0.2.14"];
+    const userAgents = [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    ];
+    return {
+      id: 8401 + i,
+      logId: 8401 + i,
+      logDetails: def.desc,
+      action: def.action,
+      description: def.desc,
+      logLevel: def.level,
+      ipAddress: ips[i % ips.length],
+      userAgent: userAgents[i % userAgents.length],
+      sessionId: `sess_usr_${90000 + i}_${String(1000 + i * 37).slice(-4)}`,
+      createdAt: new Date(Date.UTC(2026, 9, i + 1, 10 + (i % 8), 12 + i * 2)).toISOString(),
+      actions: ["view", "share"],
+    };
+  }),
 };
 
-export const packageGridDoc = {...gridDoc("package-grid", "PackageGrid", "Package administration with shared grid controls and server pagination.", PackageGrid, extraRows.packages, true, ["Packages", "Inventory"]), category: "Product"};
-export const pickupLocationGridDoc = {...gridDoc("pickup-location-grid", "PickupLocationGrid", "Pickup and fulfillment location grid with shipping addresses, contact details, inventory counts, location status, and server filtering.", PickupLocationGrid, tableSamples.pickupLocations, true, ["Fulfillment", "Locations", "Inventory"]), category: "FulfillmentCenters"};
+const pickupLocationInventoryDialog: PickupLocationInventoryDialogOptions = {
+  labels: {
+    titleTemplate: "Inventory · {location}",
+    tabsAriaLabel: "Location inventory",
+    productsTab: "Products",
+    packagesTab: "Packages",
+    closeButtonLabel: "Close location inventory",
+  },
+  productGrid: {
+    rows: pickupLocationInventoryProductRows,
+    ...pickupLocationInventoryProductGridOptions,
+  },
+  packageGrid: {
+    rows: pickupLocationInventoryPackageRows,
+    ...pickupLocationInventoryPackageGridOptions,
+  },
+};
+
+export const packageGridDoc = {...gridDoc("package-grid", "PackageGrid", "Package administration with shared grid controls and server pagination.", PackageGrid, pickupLocationInventoryPackageRows, true, ["Packages", "Inventory"]), category: "Product"};
+export const pickupLocationGridDoc = {...gridDoc("pickup-location-grid", "PickupLocationGrid", "Pickup location grid with reusable facility detail cards, scrollable long external identifiers, inventory counts, saved views, and server filtering.", PickupLocationGrid, tableSamples.pickupLocations, true, ["Fulfillment", "Locations", "Inventory", "Carrier IDs"]), category: "FulfillmentCenters"};
+export const purchaseOrderGridDoc = {...gridDoc("purchase-order-grid", "PurchaseOrderGrid", "Enterprise Purchase Order grid with vendor specifications, delivery dates, assigned leads, resource chips, and server filtering matching Ultimate Company standards.", PurchaseOrderGrid, tableSamples.purchaseOrders, true, ["Orders", "Purchase Orders", "Procurement", "Resources"]), category: "Order"};
+export const orderGridDoc = {...gridDoc("order-grid", "OrderGrid", "Enterprise customer storefront order administration grid with order status, customer details, grand total, shipping destination, and server filtering matching Ultimate Company standards.", OrderGrid, tableSamples.orders, true, ["Orders", "Checkout", "Storefront", "Sales"]), category: "Order"};
+export const paymentsGridDoc = {...gridDoc("payments-grid", "PaymentsGrid", "Enterprise payment operations grid with unified payment details and financials, visual refund indicators, customer source with billing address, audit creators, and interactive gateway metadata.", PaymentsGrid, tableSamples.payments, true, ["Payments", "Transactions", "Gateway", "Stripe", "Razorpay", "PayPal", "Settlements"]), category: "Payments"};
+export const leadsGridDoc = {...gridDoc("leads-grid", "LeadsGrid", "Enterprise B2B Lead pipeline grid with company summaries, lead contact, source, stage, assigned agents, and server-side filtering matching SimpliShelf-Admin standards.", LeadsGrid, tableSamples.leads, true, ["CRM", "Leads", "Pipeline", "Contacts", "Sales"]), category: "Customer"};
 export const customerGridDocs = [
-  {...gridDoc("support-grid", "SupportGrid", "Support ticket administration.", SupportGrid, extraRows.support, true, ["Support"]), category: "Customer"},
-  {...gridDoc("customer-prospect-grid", "ProspectFinderGrid", "Prospect discovery and filtering.", ProspectFinderGrid, tableSamples.prospects, true, ["Prospects"]), category: "Customer"},
+  leadsGridDoc,
+  {...gridDoc("support-grid", "SupportGrid", "Enterprise customer support ticket administration with ticket numbers, issue summaries, state chips, and server pagination.", SupportGrid, extraRows.support, true, ["Support", "Tickets", "Customer Service"]), category: "Customer"},
+  {...gridDoc("customer-prospect-grid", "ProspectFinderGrid", "Enterprise prospect discovery and qualification grid with company ratings, locations, social links, and fit scores.", ProspectFinderGrid, tableSamples.prospects, true, ["Prospects", "B2B", "Discovery", "Outreach"]), category: "Customer"},
 ];
 export const identityGridDocs = [
-  {...gridDoc("identity-users-grid", "UsersGrid", "User administration.", UsersGrid, tableSamples.users, true, ["Users"]), category: "User"},
-  {...gridDoc("identity-user-group-grid", "UserGroupGrid", "User group administration.", UserGroupGrid, tableSamples.userGroups, true, ["Groups"]), category: "User"},
-  {...gridDoc("permissions-grid", "PermissionsGrid", "Permission administration.", PermissionsGrid, extraRows.permissions, true, ["Permissions"]), category: "User"},
-  {...gridDoc("user-logs-grid", "UserLogsGrid", "User activity records.", UserLogsGrid, extraRows.logs, false, ["Activity"]), category: "User"},
+  {...gridDoc("identity-users-grid", "UsersGrid", "Enterprise user administration grid matching SimpliShelf-Admin standards with avatar user details, role access badges, group memberships, account status chips, last login timestamps, and server filtering.", UsersGrid, tableSamples.users, true, ["Users", "Identity", "Access", "RBAC"]), category: "User"},
+  {...gridDoc("identity-user-group-grid", "UserGroupGrid", "Enterprise user group administration grid matching SimpliShelf-Admin standards with group details, member count chips, inherited permissions badges, and server filtering.", UserGroupGrid, tableSamples.userGroups, true, ["Groups", "Identity", "Permissions", "Teams"]), category: "User"},
+  {...gridDoc("permissions-grid", "PermissionsGrid", "Enterprise system permission administration grid matching SimpliShelf-Admin standards with permission IDs, display names, permission codes, category chips, description text, and server filtering.", PermissionsGrid, extraRows.permissions, true, ["Permissions", "Security", "Capabilities", "RBAC"]), category: "User"},
+  {...gridDoc("user-logs-grid", "UserLogsGrid", "Enterprise user activity audit log grid matching SimpliShelf-Admin standards with activity events, IP address, user-agent details, session identifiers, UTC timestamps, and server filtering.", UserLogsGrid, extraRows.logs, true, ["Activity", "Audit", "Logs", "Security"]), category: "User"},
 ];
-
-export const tablesComponents: ComponentDoc[] = [
-  gridDoc("users-grid", "UsersGrid", "User administration grid with reusable OpsCards user details, status chips, server filtering, pagination, export, and configurable row selection.", UsersGrid, tableSamples.users, true, ["Users", "Server filtering", "Selection", "Export"]),
-  gridDoc("leads-grid", "LeadsGrid", "Lead pipeline grid with company and contact summaries, source and stage filters, owner details, and nested server-side filters.", LeadsGrid, tableSamples.leads, false, ["CRM", "Leads", "Nested filters"]),
-  gridDoc("promo-grid", "PromoGrid", "Promotion management grid with codes, discount values, active windows, status, sorting, and server pagination.", PromoGrid, tableSamples.promos, false, ["Promotions", "Dates", "Server pagination"]),
-  gridDoc("user-group-grid", "UserGroupGrid", "User group grid with member counts, permissions, last-updated data, shared row actions, and a prop-controlled toolbar.", UserGroupGrid, tableSamples.userGroups, true, ["Identity", "Permissions", "Selection"]),
-  gridDoc("prospect-finder-grid", "ProspectFinderGrid", "Prospect discovery grid with company profiles, regions, industry, fit score, selectable results, and nested filters for qualification.", ProspectFinderGrid, tableSamples.prospects, true, ["Prospecting", "Companies", "Nested filters"]),
-  gridDoc("messages-grid", "MessagesGrid", "Message delivery grid with recipients, channel and delivery status, server date filtering, and export actions.", MessagesGrid, tableSamples.messages, false, ["Messaging", "Delivery", "Export"]),
-];
-
-export const tablesCategory: FeatureGroup = {
-  id: "Tables",
-  name: "Tables",
-  icon: "table",
-  badge: `${tablesComponents.length} Grids`,
-  description: "Prop-driven operational grids with multi-level filters, server pagination, export, density controls, host actions, and optional row selectors.",
-  components: tablesComponents,
-};

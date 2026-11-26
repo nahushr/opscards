@@ -1,11 +1,22 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   ReviewThread,
+  AddEditMessage,
   type ReviewThreadProps,
   MessagesListCard,
   type MessagesListCardLabels,
   type MessagesListItem,
+  MessagesGrid,
 } from "@simplishelf/opscards";
+import { messageFormTestData } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../utils/showcaseLogger";
+import { ServerGridPreview } from "../Tables/ServerGridPreview";
+import {
+  tableGridLabels,
+  tableGridPreviewLabels,
+  tableSamples,
+} from "../Tables/data";
+import { sampleProductImageGalleryLabels } from "../Products/data";
 
 const sampleMessages: MessagesListItem[] = [
   { id: "message-401", senderName: "Elena Rostova", title: "Re: Winter delivery schedule", preview: "The updated delivery windows work for our Toronto stores. Please send the revised schedule when it is ready.", dateLabel: "Nov 20, 2026", unread: true },
@@ -184,7 +195,71 @@ const sampleReviewThreadProps: ReviewThreadProps = {
 
 const copyableProps = JSON.stringify(sampleReviewThreadProps, null, 2);
 
+export const messagesGridDoc: ComponentDoc = {
+  id: "messages-grid",
+  name: "MessagesGrid",
+  category: "Chat",
+  description:
+    "Enterprise message delivery and communication administration grid matching SimpliShelf-Admin standards with message details, delivery schedule, audience counts, channel badges, and server filtering.",
+  tags: ["Messages", "Chat", "Communications", "Delivery", "Audience", "Email"],
+  props: [
+    {
+      name: "rows",
+      type: "GridValidRowModel[]",
+      required: true,
+      description: "Message communication records with delivery specifications and audience metrics.",
+    },
+    {
+      name: "labels",
+      type: "SuperDataGridLabels",
+      required: true,
+      description: "Column labels and accessibility copy.",
+    },
+  ],
+  code: `import { MessagesGrid } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function Example() {
+  return (
+    <MessagesGrid
+      rows={messages}
+      labels={tableGridLabels}
+      height={800}
+    />
+  );
+}`,
+  render: () => (
+    <ServerGridPreview
+      gridName="Messages"
+      Grid={MessagesGrid}
+      rows={tableSamples.messages}
+      labels={tableGridLabels}
+      imageGalleryLabels={sampleProductImageGalleryLabels}
+      copy={tableGridPreviewLabels}
+      responseDelayMs={180}
+      selectors={true}
+    />
+  ),
+};
+
 export const chatComponents: ComponentDoc[] = [
+  {
+    id: "add-edit-message",
+    name: "AddEditMessage",
+    category: "Chat",
+    description: "Compose or edit a message for a chat, issue discussion, or review thread, with participant, delivery, schedule, and attachment sections.",
+    tags: ["Messages", "Chat", "Discussion", "PolyForm"],
+    props: [
+      { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditMessageValues>', required: false, description: "Select create or edit mode and optionally preload a message." },
+      { name: "onSubmit", type: "(values: AddEditMessageValues) => void | Promise<void>", required: false, description: "Receives the validated message content, participants, delivery settings, and selected files." },
+      { name: "testData", type: "Partial<AddEditMessageValues>", required: false, description: "Payload used by Fill test data." },
+      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
+      { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
+    ],
+    code: `import { AddEditMessage, messageFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function MessageEditor() {\n  return <AddEditMessage testData={messageFormTestData} />;\n}`,
+    render: () => <AddEditMessage testData={messageFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+  },
+  messagesGridDoc,
   {
     id: "review-thread",
     name: "ReviewThread",
@@ -290,7 +365,7 @@ export const chatCategory: FeatureGroup = {
   id: "Chat",
   name: "Chat & Discussions",
   icon: "chat",
-  badge: "2 Cards",
-  description: "A ThreadCraft-powered review and discussion component plus a reusable messages inbox list.",
+  badge: `${chatComponents.length} Cards`,
+  description: "A ThreadCraft-powered review and discussion component, reusable messages inbox list, and enterprise communication grid.",
   components: chatComponents,
 };

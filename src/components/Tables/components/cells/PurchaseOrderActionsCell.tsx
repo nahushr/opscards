@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -13,6 +14,7 @@ import {
 import { GridActionsCell, type GridActionDefinition } from "../GridActionsCell";
 import EmailCell from "./EmailCell";
 import { ShareActionsCell } from "./ShareActionsCell";
+import { SuperDataGridContext } from "../../context/SuperDataGridContext";
 import type { SuperDataGridLabels } from "../../types";
 import styles from "../../styles/resource-cells.module.css";
 
@@ -88,17 +90,69 @@ export interface PurchaseOrderActionsCellProps {
   shareLink?: string | null;
   formatDate?: (date: string | Date) => string;
   approvedStatuses?: Set<string> | string[];
-  labels: SuperDataGridLabels["cells"];
+  labels?: SuperDataGridLabels["cells"];
 }
 
 const DEFAULT_APPROVED_STATUSES = new Set([
   "APPROVED",
+  "Approved",
   "IN_TRANSIT",
+  "In transit",
   "DELIVERED",
+  "Delivered",
   "PARTIALLY_DELIVERED",
+  "Partially delivered",
   "RECEIVED",
+  "Received",
   "COMPLETED",
+  "Completed",
 ]);
+
+const DEFAULT_CELL_LABELS: SuperDataGridLabels["cells"] = {
+  emptyValue: "—",
+  columnSortHint: "Click to sort",
+  actions: {
+    approved: "Approved",
+    rejected: "Rejected",
+    activate: "Activate",
+    approve: "Approve",
+    reject: "Reject",
+    view: "View",
+    edit: "Edit",
+    deactivate: "Deactivate",
+    delete: "Delete",
+    share: "Share",
+  },
+  shareActions: {
+    purchaseOrderResource: "Purchase order",
+    share: "Share",
+    createLink: "Create share link",
+    copyLink: "Copy link",
+    linkCopied: "Link copied to clipboard",
+    emailLink: "Email link",
+    whatsappLink: "Share via WhatsApp",
+    emailTitleTemplate: "Email {resource}",
+    closeEmailTemplate: "Close email {resource}",
+    cancel: "Cancel",
+    sendLink: "Send link",
+    sending: "Sending…",
+    descriptionTemplate: "Send this {resource} directly to an email address.",
+    recipientEmail: "Recipient email",
+    emailPlaceholder: "name@company.com",
+    sendHelperText: "A secure share link will be emailed.",
+    invalidEmail: "Please enter a valid email address.",
+    emailSentTemplate: "Shared {resource} with {email}",
+    copiedTemplate: "Copied {resource} link to clipboard",
+    linkGenerationUnconfigured: "Share link generation is not configured.",
+    emailUnconfigured: "Email sharing is not configured.",
+    clipboardUnavailable: "Clipboard API is unavailable.",
+    createLinkErrorTemplate: "Failed to create {resource} link.",
+    copyLinkErrorTemplate: "Failed to copy {resource} link.",
+    emailLinkErrorTemplate: "Failed to send {resource} email.",
+    whatsappMessageTemplate: "Review {resource}: {url}",
+    emptyValue: "—",
+  },
+} as unknown as SuperDataGridLabels["cells"];
 
 function defaultFormatDate(date: string | Date): string {
   try {
@@ -136,8 +190,10 @@ export function PurchaseOrderActionsCell({
   shareLink,
   formatDate = defaultFormatDate,
   approvedStatuses = DEFAULT_APPROVED_STATUSES,
-  labels,
+  labels: suppliedLabels,
 }: Readonly<PurchaseOrderActionsCellProps>): JSX.Element {
+  const context = useContext(SuperDataGridContext);
+  const labels = suppliedLabels ?? context?.labels.cells ?? DEFAULT_CELL_LABELS;
   const purchaseOrderId =
     rowData.purchaseOrderId ?? rowData.purchaseOrder?.purchaseOrderId;
   const isDeleted =
@@ -149,14 +205,15 @@ export function PurchaseOrderActionsCell({
   const approvedByUser = rowData.approvedByUser;
   const rejectedByUser = rowData.rejectedByUser;
 
+  const normalizedStatus = (purchaseOrderStatus ?? "").toUpperCase().replace(/[\s_-]+/g, "_");
   const isApproved =
     (approvedStatuses instanceof Set
-      ? approvedStatuses.has(purchaseOrderStatus ?? "")
-      : Array.isArray(approvedStatuses) && approvedStatuses.includes(purchaseOrderStatus ?? "")) ||
+      ? approvedStatuses.has(purchaseOrderStatus ?? "") || approvedStatuses.has(normalizedStatus)
+      : Array.isArray(approvedStatuses) && (approvedStatuses.includes(purchaseOrderStatus ?? "") || approvedStatuses.includes(normalizedStatus))) ||
     approvedByUser != null;
 
   const isRejected =
-    purchaseOrderStatus === "REJECTED" || rejectedByUser != null;
+    normalizedStatus === "REJECTED" || rejectedByUser != null;
   const canEdit = !isApproved && !isRejected;
 
   if (purchaseOrderId == null) {

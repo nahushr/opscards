@@ -76,6 +76,8 @@ export interface OpsModalWithTabsProps {
   /** Whether to show image names/labels in the modal meta and beneath thumbnails. Defaults to true. */
   showImageLabels?: boolean;
   className?: string;
+  /** Optional class applied to the modal surface itself. */
+  surfaceClassName?: string;
   actions?: ReactNode;
   children?: ReactNode;
 }
@@ -183,6 +185,7 @@ export function OpsModalWithTabs({
   productLabel,
   showImageLabels = true,
   className = "",
+  surfaceClassName,
   actions,
   children,
 }: OpsModalWithTabsProps): JSX.Element {
@@ -262,6 +265,7 @@ export function OpsModalWithTabs({
       closeButtonLabel={closeButtonLabel ?? labels.closeModalLabel}
       dataTestId={dataTestId}
       classNames={{ content: `product-details-gallery__modal-content ${className}`.trim() }}
+      surfaceClassName={surfaceClassName}
       actions={actions}
     >
       <AppBox className="product-details-gallery__modal">

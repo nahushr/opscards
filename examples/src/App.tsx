@@ -4,10 +4,10 @@ import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc } from "./types";
-import { OpsPressable, TextFieldInput } from "@simplishelf/opscards";
+import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging"]);
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging", "FulfillmentCenters"]);
 
 export default function App(): JSX.Element {
   const [zoom, setZoom] = useState<number>(() => {
@@ -24,7 +24,9 @@ export default function App(): JSX.Element {
   useEffect(() => {
     if (typeof window !== "undefined") {
       localStorage.setItem("opscards_zoom", zoom.toString());
-      document.body.style.zoom = zoom.toString();
+      const root = document.getElementById("root");
+      if (root) root.style.zoom = zoom.toString();
+      document.body.style.zoom = "";
     }
   }, [zoom]);
 
@@ -407,6 +409,7 @@ export default function App(): JSX.Element {
           )}
         </main>
       </div>
+      <ToastContainer closeButtonAriaLabel="Close notification" />
     </div>
   );
 }

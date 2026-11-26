@@ -1,5 +1,5 @@
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import { AppAvatar } from "../Primitives";
 import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
@@ -14,6 +14,10 @@ export interface GridShippingAddressData {
   recipient?: string | null;
   name?: string | null;
   nameOnAddress?: string | null;
+  avatarUrl?: string | null;
+  userAvatarUrl?: string | null;
+  contactAvatarUrl?: string | null;
+  recipientAvatarUrl?: string | null;
   email?: string | null;
   emailOnAddress?: string | null;
   phone?: string | number | null;
@@ -82,6 +86,13 @@ const text = (record: GridShippingAddressData | undefined, fields: readonly stri
   return "";
 };
 
+const initials = (name: string): string => name
+  .split(/\s+/u)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((part) => part.charAt(0).toLocaleUpperCase())
+  .join("");
+
 /** International shipping address renderer for grid cells or standalone cards. */
 export function GridShippingAddressCell({
   data,
@@ -139,6 +150,7 @@ export function GridShippingAddressCell({
   const title = addressLabel?.trim() || nickname || type || labels?.addressTitle;
   const isPrimary = address?.primary === true || address?.isPrimary === true;
   const name = text(address, ["recipient", "nameOnAddress", "name", "fullName", "recipientName", "contactName"]);
+  const avatarUrl = text(address, ["avatarUrl", "userAvatarUrl", "contactAvatarUrl", "recipientAvatarUrl", "profileImageUrl", "photoUrl"]);
   const email = text(address, ["emailOnAddress", "email", "emailAddress"]);
   const phone = text(address, ["phoneOnAddress", "phone", "phoneNumber", "mobile"]);
   const phoneCountryCode = text(address, ["phoneCountryCode", "countryCode"]);
@@ -155,7 +167,19 @@ export function GridShippingAddressCell({
           <span className={styles.gridShippingAddressHeaderIcon} aria-hidden="true"><LocationOnOutlinedIcon /></span>
           <span className={styles.gridShippingAddressHeaderCopy}>
             {title && <OpsText kind="overline" component="span" className={styles.gridShippingAddressTitle}>{title}</OpsText>}
-            {name && <OpsText kind="subheader" component="span" className={styles.gridShippingAddressRecipient}>{name}</OpsText>}
+            {name && (
+              <span className={styles.gridShippingAddressRecipientLine}>
+                <AppAvatar
+                  src={avatarUrl || undefined}
+                  alt={name}
+                  className={styles.gridShippingAddressAvatar}
+                  aria-hidden="true"
+                >
+                  {initials(name)}
+                </AppAvatar>
+                <OpsText kind="subheader" component="span" className={styles.gridShippingAddressRecipient}>{name}</OpsText>
+              </span>
+            )}
           </span>
           {isPrimary && labels?.primary && <span className={styles.gridShippingAddressPrimary}>{labels.primary}</span>}
         </div>
@@ -172,7 +196,14 @@ export function GridShippingAddressCell({
       )}
       {showContactInfo && hasVisibleContact && (
         <div className={`${styles.gridShippingAddressContact} ${isCard ? styles.gridShippingAddressCardContact : ""}`.trim()}>
-          {!isCard && name && <span className={styles.gridShippingAddressName}><PersonOutlineOutlinedIcon aria-hidden="true" /><OpsText kind="subheader" component="span">{name}</OpsText></span>}
+          {!isCard && name && (
+            <span className={styles.gridShippingAddressName}>
+              <AppAvatar src={avatarUrl || undefined} alt={name} className={styles.gridShippingAddressAvatar} aria-hidden="true">
+                {initials(name)}
+              </AppAvatar>
+              <OpsText kind="subheader" component="span">{name}</OpsText>
+            </span>
+          )}
           {(email || showEmptyContactFields) && (
             <div className={isCard ? styles.gridShippingAddressContactItem : undefined}>
               {isCard && labels?.email && <OpsText kind="overline" component="span" className={styles.gridShippingAddressContactLabel}>{labels.email}</OpsText>}

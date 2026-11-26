@@ -5,7 +5,7 @@ import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import { AppAvatar } from "../Primitives";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
-import styles from "../../styles/fulfillmentCenter.module.scss";
+import styles from "../../styles/fulfillmentCenters.module.scss";
 
 export interface FulfillmentCenterLocationData {
   pickupLocationId?: number | string;
@@ -29,7 +29,11 @@ export interface FulfillmentCenterDetailsCardProps {
   location: FulfillmentCenterLocationData | any;
   labels: FulfillmentCenterDetailsCardLabels;
   proximityLabel?: string;
+  /** Whether to render the bordered, padded card frame. */
+  showCard?: boolean;
   showLocationName?: boolean;
+  /** Whether to render the facility type badge beside the location name. */
+  showFacilityTag?: boolean;
   avatarUrl?: string;
   tag?: string;
   className?: string;
@@ -53,8 +57,8 @@ export interface FulfillmentCenterDetailsCardLabels {
   countryFallbackLabel: string;
 }
 
-function interpolate(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+function interpolate(template: string | undefined, values: Record<string, string | number>, fallbackTemplate = ""): string {
+  return (template ?? fallbackTemplate).replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 }
 
 function getInitials(name: string | undefined, fallback: string): string {
@@ -77,7 +81,7 @@ export function getFulfillmentCenterLabel(location: {
   return location.locationName?.trim() || location.addressNickName?.trim() ||
     location.name?.trim() || interpolate(labels.locationFallbackTemplate, {
       locationId: location.pickupLocationId ?? "",
-    });
+    }, "Pickup location {locationId}");
 }
 
 /**
@@ -88,7 +92,9 @@ export function FulfillmentCenterDetailsCard({
   location,
   labels,
   proximityLabel,
+  showCard = true,
   showLocationName = true,
+  showFacilityTag = true,
   avatarUrl,
   tag,
   className,
@@ -131,7 +137,7 @@ export function FulfillmentCenterDetailsCard({
       ? interpolate(location.estimatedDistance ? labels.approximateDistanceTemplate : labels.distanceTemplate, {
         distance: location.distanceMiles,
         unit: labels.distanceUnit,
-      })
+      }, "{distance} {unit} away")
       : undefined
   );
 
@@ -139,15 +145,21 @@ export function FulfillmentCenterDetailsCard({
 
   return (
     <section
-      aria-label={interpolate(labels.rootAriaLabelTemplate, { name })}
-      className={[styles.fulfillmentCard, className].filter(Boolean).join(" ")}
+      aria-label={interpolate(labels.rootAriaLabelTemplate, { name }, "Fulfillment center details for {name}")}
+      className={[
+        styles.fulfillmentCard,
+        !showCard && styles.fulfillmentCardUnframed,
+        className,
+      ].filter(Boolean).join(" ")}
       data-testid={testId}
     >
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
           <StorefrontOutlined className={styles.facilityIcon} aria-hidden="true" />
           {showLocationName && <strong className={styles.title}>{name}</strong>}
-          <span className={styles.facilityBadge}>{tag || location.facilityType || labels.fallbackTag}</span>
+          {showFacilityTag && (
+            <span className={styles.facilityBadge}>{tag || location.facilityType || labels.fallbackTag}</span>
+          )}
         </div>
         {resolvedProximity && (
           <span className={styles.proximityBadge}>{resolvedProximity}</span>
@@ -178,13 +190,13 @@ export function FulfillmentCenterDetailsCard({
             </div>
             <div className={styles.contactLinks}>
               {email && (
-                <a href={`mailto:${email}`} className={styles.contactLink} title={interpolate(labels.emailTitleTemplate, { email })}>
+                <a href={`mailto:${email}`} className={styles.contactLink} title={interpolate(labels.emailTitleTemplate, { email }, "Email {email}")}>
                   <EmailOutlined aria-hidden="true" />
                   <span>{email}</span>
                 </a>
               )}
               {phoneInfo?.display && (
-                <a href={`tel:${rawPhone}`} className={styles.contactLink} title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display })}>
+                <a href={`tel:${rawPhone}`} className={styles.contactLink} title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}")}>
                   <PhoneOutlined aria-hidden="true" />
                   {phoneInfo.flag && (
                     <span className={styles.flagIcon} role="img" aria-label={phoneInfo.countryCode || labels.countryFallbackLabel}>

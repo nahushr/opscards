@@ -1,13 +1,14 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CustomShipmentAllocationCard, type CustomShipmentAllocationRequest } from "../../../src/components/Order/CustomShipmentAllocationCard";
+import { CustomShipmentAllocationCard, type CustomShipmentAllocationRequest } from "../../../src/components/OrderAndShipments/CustomShipmentAllocationCard";
 import { OpsPressable } from "../../../src/components/Primitives/inputs";
-import type { FulfillmentCourier } from "../../../src/components/Order/FulfillmentTypes";
+import type { FulfillmentCourier } from "../../../src/components/OrderAndShipments/utils/FulfillmentTypes";
 import "../../../src/styles/index.scss";
 import { engineScenarios } from "./engineScenarios";
 import { fixtureNames, makeFixture, type FixtureName } from "./fixtures";
-import { sampleAllocationPackageLabels, sampleCustomShipmentAllocationLabels } from "../components/Order/data";
-import { sampleFulfillmentCenterDetailsCardLabels, sampleProductAllocationQueueLabels } from "../components/Products/data";
+import { sampleAllocationPackageLabels, sampleCustomShipmentAllocationLabels } from "../components/OrderAndShipments/data";
+import { sampleProductAllocationQueueLabels } from "../components/Products/data";
+import { sampleFulfillmentCenterDetailsCardLabels } from "../components/FulfillmentCenters/data";
 
 type QuoteEvent = {
   type: "request" | "response" | "selection";

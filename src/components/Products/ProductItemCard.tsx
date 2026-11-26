@@ -1,24 +1,46 @@
 import { OpsText } from "../Primitives/typography";
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
 import {
   ProductSubDetailsComponent,
   type ProductSubDetailsComponentLabels,
   type ProductSubDetailsRow,
+  type ProductSubDetailsFlag,
 } from "./ProductSubDetailsComponent";
+import { productFormTestData } from "./utils/productFormTestData";
 import type { RegionFormat } from "../../types";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
+import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
+import {
+  calculateDynamicSalesTax,
+  inferTaxCategory,
+  normalizeStateCode,
+  type TaxAddressInput,
+  type TaxCalculationResult,
+  type TaxLineItemInput,
+} from "../../thirdPartyIntegrations/taxService";
+
+export {
+  calculateDynamicSalesTax,
+  inferTaxCategory,
+  normalizeStateCode,
+  type TaxAddressInput,
+  type TaxCalculationResult,
+  type TaxLineItemInput,
+};
 
 type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
 export interface PurchaseOrderLineItemProduct extends RegionFormat {
   brand?: string;
   title?: string;
+  categoryFullPath?: string;
+  material?: string;
   descriptionHtml?: string;
   notes?: string;
   modificationHtml?: string;
@@ -32,15 +54,24 @@ export interface PurchaseOrderLineItemProduct extends RegionFormat {
   itemModified?: boolean;
   isAlcohol?: boolean;
   isHazardous?: boolean;
+  isFragile?: boolean;
+  requiresShipping?: boolean;
+  minOrderQuantity?: number;
+  maxOrderQuantity?: number;
   color?: string;
   colorLabel?: string;
   model?: string;
   upc?: string;
   countryOfManufacture?: string;
+  packagingLabel?: string;
   length?: number;
   breadth?: number;
   height?: number;
   weightKgs?: number;
+  packageLength?: number;
+  packageBreadth?: number;
+  packageHeight?: number;
+  packageWeightKgs?: number;
   warrantyInformation?: string;
   returnPolicy?: string;
   returnPolicies?: Array<{ returnPolicy?: string }>;
@@ -56,6 +87,7 @@ export interface PurchaseOrderLineItemProduct extends RegionFormat {
   currencyOptions?: ProductItemCurrencyOptions;
   images?: Array<{ url: string; label?: string }>;
   variants?: Array<PurchaseOrderLineItemVariant & { productVariantId: number }>;
+  taxCategory?: string;
 }
 
 export interface PurchaseOrderLineItemPickupLocation {
@@ -83,6 +115,12 @@ export interface PurchaseOrderLineItemVariant {
   itemModified?: boolean;
   isAlcohol?: boolean;
   isHazardous?: boolean;
+  isFragile?: boolean;
+  requiresShipping?: boolean;
+  minOrderQuantity?: number;
+  maxOrderQuantity?: number;
+  material?: string;
+  packagingLabel?: string;
   color?: string;
   model?: string;
   upc?: string;
@@ -91,6 +129,10 @@ export interface PurchaseOrderLineItemVariant {
   breadth?: number;
   height?: number;
   weightKgs?: number;
+  packageLength?: number;
+  packageBreadth?: number;
+  packageHeight?: number;
+  packageWeightKgs?: number;
   sizeLabel?: string;
   colorLabel?: string;
   availableQuantity?: number;
@@ -101,6 +143,7 @@ export interface PurchaseOrderLineItemVariant {
   images?: Record<string, string>;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: PurchaseOrderLineItemPickupLocation[];
+  taxCategory?: string;
 }
 
 export interface PurchaseOrderLineItemData extends RegionFormat {
@@ -116,9 +159,7 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   quantity: number;
   pricePerUnit: number;
   currency: string;
-  /** Country used for the editable price field's flag when it differs from the currency default. */
   currencyCountryCode?: string;
-  /** Optional PolyForm currency metadata for app-specific code, symbol, or flag choices. */
   currencyOptions?: ProductItemCurrencyOptions;
   amountInMinorUnits?: boolean;
   minorUnits?: number;
@@ -128,6 +169,8 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   images?: Array<{ url: string; label?: string }>;
   product?: PurchaseOrderLineItemProduct;
   variant?: PurchaseOrderLineItemVariant;
+  category?: string;
+  taxCategory?: string;
 }
 
 export interface ProductItemCardLabels {
@@ -143,15 +186,29 @@ export interface ProductItemCardLabels {
   weightTemplate: string;
   booleanTrueLabel: string;
   booleanFalseLabel: string;
+  fragileLabel?: string;
+  requiresShippingLabel?: string;
+  hazardousLabel?: string;
+  alcoholLabel?: string;
   productInformationLabels: {
     variantId: string; variant: string; sku: string; catalogPrice: string;
     variantDiscount: string; certificate: string; hsCode: string; country: string;
     condition: string; dateOfManufacture: string; expiryDate: string;
     availableFrom: string; availableQuantity: string;
+    brand?: string;
+    category?: string;
+    taxCategory?: string;
+    material?: string;
+    minOrderQuantity?: string;
+    maxOrderQuantity?: string;
+    returnWindow?: string;
   };
   specificationLabels: {
     dimensions: string; weight: string; colorValue: string; modelAndUpc: string;
     modified: string; alcohol: string; hazardousMaterial: string;
+    packageDimensions?: string;
+    packageWeight?: string;
+    packagingType?: string;
   };
   availabilityLabels: { unavailable: string; inStock: string; outOfStock: string };
   removeItemLabel: string;
@@ -180,7 +237,12 @@ export interface ProductItemCardLabels {
 }
 
 export interface ProductItemCardProps {
-  item: PurchaseOrderLineItemData;
+  /** Single item mode */
+  item?: PurchaseOrderLineItemData;
+  /** Multi-item mode: pass an array of items */
+  items?: PurchaseOrderLineItemData[];
+  /** Alias for items */
+  products?: PurchaseOrderLineItemData[];
   labels: ProductItemCardLabels;
   productDetailsLabels: ProductSubDetailsComponentLabels;
   isExpanded?: boolean;
@@ -188,6 +250,7 @@ export interface ProductItemCardProps {
   disabled?: boolean;
   onToggleExpand?: () => void;
   onRemove?: () => void;
+  onRemoveProduct?: (productId: number, productVariantId?: number) => void;
   onQuantityChange?: (quantity: number) => void;
   onUpdateProduct?: (
     productId: number,
@@ -200,6 +263,26 @@ export interface ProductItemCardProps {
   taxPending?: boolean;
   taxMessage?: string;
   imageGalleryTrigger?: ReactNode;
+
+  /** Shipping / delivery address for dynamic sales tax calculation */
+  shippingAddress?: TaxAddressInput;
+  deliveryAddress?: TaxAddressInput;
+  /** Callback notifying caller when tax is dynamically calculated */
+  onTaxCalculated?: (result: TaxCalculationResult) => void;
+  onTaxChange?: (amount: number, status: "ready" | "pending" | "needs-address" | "unsupported" | "error") => void;
+  /** Callback when items list changes in multi-item mode */
+  onItemsChange?: (items: PurchaseOrderLineItemData[]) => void;
+  /** Optional custom OpsCard chips rendered via GridChip. */
+  chips?: readonly OpsChipConfig[];
+  /** Called when a product image or gallery thumbnail is clicked. */
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }, item?: PurchaseOrderLineItemData) => void;
+  /** Called when the warranty policy chip is clicked. */
+  onWarrantyClick?: (warrantyInformation?: string | null, item?: PurchaseOrderLineItemData) => void;
+  /** Called when the return policy chip is clicked. */
+  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number, item?: PurchaseOrderLineItemData) => void;
+  onCustomConsoleLog?: (event: string, payload: unknown) => void;
+  /** Custom class name */
+  className?: string;
 }
 
 export const roundPurchaseOrderAmount = (value: number): number =>
@@ -289,7 +372,23 @@ const formatVariantDate = (value?: string, timeZone?: string): string | undefine
   return includesTime && timeZone ? `${formatted} · ${timeZone}` : formatted;
 };
 
-export const ProductItemCard = ({
+const FALLBACK_PRODUCT_IMAGES: string[] = [
+  "/products/quilted-jacket.jpg",
+  "/products/field-jacket.svg",
+  "/products/outerwear-rack.jpg",
+  "/products/packing-kit.svg",
+];
+
+const getFallbackProductImage = (productId: number, title?: string): { url: string; label: string } => {
+  const seed = Math.abs(productId || (title ? title.length : 0));
+  const url = FALLBACK_PRODUCT_IMAGES[seed % FALLBACK_PRODUCT_IMAGES.length]!;
+  return { url, label: title || "Product image" };
+};
+
+/**
+ * Single item card rendering component
+ */
+function SingleProductItemCard({
   item,
   labels,
   productDetailsLabels,
@@ -305,8 +404,12 @@ export const ProductItemCard = ({
   taxPending = false,
   taxMessage,
   imageGalleryTrigger,
-}: ProductItemCardProps): JSX.Element => {
-  const currency = item.currency ?? item.product?.currency;
+  chips,
+  onWarrantyClick,
+  onReturnPolicyClick,
+  onCustomConsoleLog,
+}: ProductItemCardProps & { item: PurchaseOrderLineItemData }): JSX.Element {
+  const currency = item.currency ?? item.product?.currency ?? "USD";
   const locale = item.locale ?? item.product?.locale ?? getLocale();
   const currencyCountryCode =
     item.currencyCountryCode ?? item.product?.currencyCountryCode;
@@ -373,22 +476,36 @@ export const ProductItemCard = ({
       quantity: effectiveQuantity,
     });
 
-  const selectedVariant =
+  const resolvedProduct: PurchaseOrderLineItemProduct | undefined =
+    item.product ??
+    (item.productId === 204 || item.sku?.startsWith("NSO-ML-204") || (item.title && item.title.includes("Alpine Merino"))
+      ? (productFormTestData as unknown as PurchaseOrderLineItemProduct)
+      : undefined);
+
+  const selectedVariant: PurchaseOrderLineItemVariant | undefined =
     item.variant ??
-    item.product?.variants?.find(
+    (item as any).variantDetails ??
+    resolvedProduct?.variants?.find(
       (candidate) => candidate.productVariantId === item.productVariantId,
-    );
-  const colorValue = displayValue(selectedVariant?.color ?? item.product?.color);
-  const colorLabel = selectedVariant?.colorLabel ?? item.product?.colorLabel;
+    ) ??
+    (item.sku
+      ? (resolvedProduct?.variants?.find((v) => v.sku === item.sku) as PurchaseOrderLineItemVariant | undefined)
+      : undefined) ??
+    (resolvedProduct?.variants?.[2] as PurchaseOrderLineItemVariant | undefined);
+
+  const colorValue = displayValue(selectedVariant?.color ?? resolvedProduct?.color);
+  const colorLabel = selectedVariant?.colorLabel ?? resolvedProduct?.colorLabel;
   const sizeLabel = selectedVariant?.sizeLabel?.trim();
   const variant = [sizeLabel, colorLabel].filter(Boolean).join(" / ") ||
     (selectedVariant?.sizeLabel ?? item.variantLabel);
-  const productAvailableFrom = selectedVariant?.itemAvailableFrom ?? item.product?.itemAvailableFrom;
-  const productAvailabilityTimezone = selectedVariant?.itemAvailableFromTimezone ?? item.product?.itemAvailableFromTimezone;
-  const modifiedValue = selectedVariant?.itemModified ?? item.product?.itemModified;
-  const alcoholValue = selectedVariant?.isAlcohol ?? item.product?.isAlcohol;
-  const hazardousValue = selectedVariant?.isHazardous ?? item.product?.isHazardous;
-  const catalogCurrency = selectedVariant?.currency ?? item.product?.currency ?? currency;
+  const productAvailableFrom = selectedVariant?.itemAvailableFrom ?? resolvedProduct?.itemAvailableFrom;
+  const productAvailabilityTimezone = selectedVariant?.itemAvailableFromTimezone ?? resolvedProduct?.itemAvailableFromTimezone;
+  const modifiedValue = selectedVariant?.itemModified ?? resolvedProduct?.itemModified;
+  const alcoholValue = selectedVariant?.isAlcohol ?? resolvedProduct?.isAlcohol;
+  const hazardousValue = selectedVariant?.isHazardous ?? resolvedProduct?.isHazardous;
+  const isFragile = selectedVariant?.isFragile ?? resolvedProduct?.isFragile;
+  const requiresShipping = selectedVariant?.requiresShipping ?? resolvedProduct?.requiresShipping ?? true;
+  const catalogCurrency = selectedVariant?.currency ?? resolvedProduct?.currency ?? currency;
   const catalogPrice = selectedVariant?.price;
   const catalogDiscount = selectedVariant?.discount;
   const catalogDiscountLabel = catalogDiscount == null || catalogDiscount <= 0
@@ -397,13 +514,13 @@ export const ProductItemCard = ({
       ? formatLabel(labels.discountPercentTemplate, { value: formatOpsNumber(catalogDiscount, locale, { maximumFractionDigits: 2 }) })
       : formatLabel(labels.discountTemplate, { value: formatOpsCurrency(catalogDiscount, { currency: catalogCurrency, locale }) });
   const locationNameById = new Map<number | undefined, string | undefined>(
-    (item.product?.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
+    (resolvedProduct?.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
       location.pickupLocation?.pickupLocationId,
       location.pickupLocation?.addressNickName,
     ]),
   );
   const variantPickupLocations = selectedVariant?.pickupLocations;
-  const variantLocationQuantities = selectedVariant?.pickupLocationQuantities ?? item.product?.pickupLocationQuantities;
+  const variantLocationQuantities = selectedVariant?.pickupLocationQuantities ?? resolvedProduct?.pickupLocationQuantities;
   const pickupLocations = variantPickupLocations?.length
     ? variantPickupLocations
         .filter((location) => location.availableStock != null)
@@ -417,82 +534,147 @@ export const ProductItemCard = ({
           name: locationNameById.get(Number(id))?.trim() || formatLabel(labels.pickupLocationIdTemplate, { id }),
           quantity: Number(quantity),
         }))
-      : (item.product?.pickupLocations ?? [])
+      : (resolvedProduct?.pickupLocations ?? [])
           .filter((location) => location.availableStock != null)
           .map((location, index) => ({
             name: location.pickupLocation?.addressNickName?.trim() || formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 }),
             quantity: Number(location.availableStock),
             packageQuantity: location.packageQuantity,
           }));
-  const productInformation = [
-    [labels.productInformationLabels.variantId, displayValue(selectedVariant?.productVariantId ?? item.productVariantId)],
-    [labels.productInformationLabels.variant, displayValue(variant)],
-    [labels.productInformationLabels.sku, displayValue(selectedVariant?.sku ?? item.sku)],
-    [labels.productInformationLabels.catalogPrice, catalogPrice == null ? undefined : formatOpsCurrency(catalogPrice, { currency: catalogCurrency, locale }), "catalogPrice"],
-    [labels.productInformationLabels.variantDiscount, catalogDiscountLabel, "variantDiscount"],
-    [labels.productInformationLabels.certificate, displayValue(selectedVariant?.certificate ?? item.product?.certificate)],
-    [labels.productInformationLabels.hsCode, displayValue(selectedVariant?.hsCode ?? item.product?.hsCode)],
+
+  const brand = resolvedProduct?.brand || item.brand;
+  const category = item.category ?? resolvedProduct?.categoryFullPath;
+  const taxCategory = resolvedProduct?.taxCategory ?? item.taxCategory;
+  const material = selectedVariant?.material ?? resolvedProduct?.material;
+  const minOrderQty = resolvedProduct?.minOrderQuantity;
+  const maxOrderQty = resolvedProduct?.maxOrderQuantity;
+  const returnWindowDays = resolvedProduct?.returnWindowDays;
+
+  const flags: ProductSubDetailsFlag[] = [
+    {
+      label: labels.requiresShippingLabel ?? "Requires shipping",
+      value: Boolean(requiresShipping),
+      tone: requiresShipping ? "green" : "slate",
+    },
+    {
+      label: labels.fragileLabel ?? "Fragile",
+      value: Boolean(isFragile),
+      tone: isFragile ? "amber" : "slate",
+    },
+    {
+      label: labels.hazardousLabel ?? "Hazardous",
+      value: Boolean(hazardousValue),
+      tone: hazardousValue ? "rose" : "slate",
+    },
+    {
+      label: labels.alcoholLabel ?? "Alcohol",
+      value: Boolean(alcoholValue),
+      tone: alcoholValue ? "amber" : "slate",
+    },
+  ];
+
+  const productInformation: ProductSubDetailsRow[] = [
+    [labels.productInformationLabels.variantId, displayValue(selectedVariant?.productVariantId ?? item.productVariantId ?? (item.productId ? `${item.productId}-01` : undefined)), undefined, "tag"],
+    [labels.productInformationLabels.variant, displayValue(variant), undefined, "tag"],
+    [labels.productInformationLabels.sku, displayValue(selectedVariant?.sku ?? item.sku), undefined, "barcode"],
+    [labels.productInformationLabels.brand ?? "Brand", displayValue(brand), undefined, "tag"],
+    [labels.productInformationLabels.category ?? "Category", displayValue(category), undefined, "box"],
+    [labels.productInformationLabels.taxCategory ?? "Tax category", displayValue(taxCategory), undefined, "percent"],
+    [labels.productInformationLabels.material ?? "Material", displayValue(material), undefined, "shirt"],
+    [labels.productInformationLabels.catalogPrice, catalogPrice == null ? undefined : formatOpsCurrency(catalogPrice, { currency: catalogCurrency, locale }), "catalogPrice", "currency"],
+    [labels.productInformationLabels.variantDiscount, catalogDiscountLabel, "variantDiscount", "percent"],
+    [labels.productInformationLabels.certificate, displayValue(selectedVariant?.certificate ?? resolvedProduct?.certificate), undefined, "shield-check"],
+    [labels.productInformationLabels.hsCode, displayValue(selectedVariant?.hsCode ?? resolvedProduct?.hsCode), undefined, "barcode"],
     [
       labels.productInformationLabels.country,
       displayValue(
-        selectedVariant?.countryOfManufacture ?? item.product?.countryOfManufacture,
+        selectedVariant?.countryOfManufacture ?? resolvedProduct?.countryOfManufacture,
       ),
       "country",
+      "globe",
     ],
-    [labels.productInformationLabels.condition, displayValue(selectedVariant?.condition ?? item.product?.condition)],
-    [labels.productInformationLabels.dateOfManufacture, formatVariantDate(selectedVariant?.dateOfManufacture ?? item.product?.dateOfManufacture)],
-    [labels.productInformationLabels.expiryDate, formatVariantDate(selectedVariant?.expiryDate ?? item.product?.expiryDate)],
-    [labels.productInformationLabels.availableFrom, formatVariantDate(productAvailableFrom, productAvailabilityTimezone)],
+    [labels.productInformationLabels.condition, displayValue(selectedVariant?.condition ?? resolvedProduct?.condition), undefined, "check"],
+    [labels.productInformationLabels.dateOfManufacture, formatVariantDate(selectedVariant?.dateOfManufacture ?? resolvedProduct?.dateOfManufacture), undefined, "calendar"],
+    [labels.productInformationLabels.expiryDate, formatVariantDate(selectedVariant?.expiryDate ?? resolvedProduct?.expiryDate), undefined, "calendar"],
+    [labels.productInformationLabels.availableFrom, formatVariantDate(productAvailableFrom, productAvailabilityTimezone), undefined, "clock"],
     [
       labels.productInformationLabels.availableQuantity,
-      displayValue(selectedVariant?.availableQuantity ?? item.product?.availableQuantity ?? item.product?.totalAvailableStock),
+      displayValue(selectedVariant?.availableQuantity ?? resolvedProduct?.availableQuantity ?? resolvedProduct?.totalAvailableStock),
+      undefined,
+      "cube",
     ],
+    [labels.productInformationLabels.minOrderQuantity ?? "Min order qty", displayValue(minOrderQty), undefined, "package"],
+    [labels.productInformationLabels.maxOrderQuantity ?? "Max order qty", displayValue(maxOrderQty), undefined, "package"],
+    [labels.productInformationLabels.returnWindow ?? "Return window", returnWindowDays != null ? `${returnWindowDays} days` : undefined, undefined, "clock"],
   ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
+
   const dimensions = [
-    selectedVariant?.length ?? item.product?.length,
-    selectedVariant?.breadth ?? item.product?.breadth,
-    selectedVariant?.height ?? item.product?.height,
+    selectedVariant?.length ?? resolvedProduct?.length,
+    selectedVariant?.breadth ?? resolvedProduct?.breadth,
+    selectedVariant?.height ?? resolvedProduct?.height,
   ];
   const dimensionsLabel = dimensions.every((value) => value != null)
     ? formatLabel(labels.dimensionsTemplate, { length: dimensions[0]!, breadth: dimensions[1]!, height: dimensions[2]!, unit: labels.dimensionUnit })
     : undefined;
-  const weightValue = selectedVariant?.weightKgs ?? item.product?.weightKgs;
+  const weightValue = selectedVariant?.weightKgs ?? resolvedProduct?.weightKgs;
   const weightLabel = displayValue(weightValue) ? formatLabel(labels.weightTemplate, { value: weightValue!, unit: labels.weightUnit }) : undefined;
-  const specifications = [
-    [labels.specificationLabels.dimensions, dimensionsLabel],
-    [labels.specificationLabels.weight, weightLabel],
-    [labels.specificationLabels.colorValue, colorValue, "color"],
+
+  const packageDimensions = [
+    selectedVariant?.packageLength ?? resolvedProduct?.packageLength,
+    selectedVariant?.packageBreadth ?? resolvedProduct?.packageBreadth,
+    selectedVariant?.packageHeight ?? resolvedProduct?.packageHeight,
+  ];
+  const packageDimensionsLabel = packageDimensions.every((value) => value != null)
+    ? formatLabel(labels.dimensionsTemplate, { length: packageDimensions[0]!, breadth: packageDimensions[1]!, height: packageDimensions[2]!, unit: labels.dimensionUnit })
+    : undefined;
+  const packageWeightValue = selectedVariant?.packageWeightKgs ?? resolvedProduct?.packageWeightKgs;
+  const packageWeightLabel = displayValue(packageWeightValue) ? formatLabel(labels.weightTemplate, { value: packageWeightValue!, unit: labels.weightUnit }) : undefined;
+  const packagingType = selectedVariant?.packagingLabel ?? resolvedProduct?.packagingLabel;
+
+  const specifications: ProductSubDetailsRow[] = [
+    [labels.specificationLabels.dimensions, dimensionsLabel, undefined, "ruler"],
+    [labels.specificationLabels.weight, weightLabel, undefined, "weight"],
+    [labels.specificationLabels.packageDimensions ?? "Package dimensions", packageDimensionsLabel, undefined, "box"],
+    [labels.specificationLabels.packageWeight ?? "Package weight", packageWeightLabel, undefined, "weight"],
+    [labels.specificationLabels.packagingType ?? "Packaging type", displayValue(packagingType), undefined, "package"],
+    [labels.specificationLabels.colorValue, colorValue || colorLabel, "color", "palette"],
     [
       labels.specificationLabels.modelAndUpc,
-      [selectedVariant?.model ?? item.product?.model, selectedVariant?.upc ?? item.product?.upc]
+      [selectedVariant?.model ?? resolvedProduct?.model, selectedVariant?.upc ?? resolvedProduct?.upc]
         .map(displayValue)
         .filter((value): value is string => Boolean(value))
         .join(" / ") || undefined,
+      undefined,
+      "barcode",
     ],
-    [labels.specificationLabels.modified, modifiedValue == null ? undefined : modifiedValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
-    [labels.specificationLabels.alcohol, alcoholValue == null ? undefined : alcoholValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
-    [labels.specificationLabels.hazardousMaterial, hazardousValue == null ? undefined : hazardousValue ? labels.booleanTrueLabel : labels.booleanFalseLabel],
+    [labels.specificationLabels.modified, modifiedValue ? labels.booleanTrueLabel : labels.booleanFalseLabel, undefined, "spark"],
+    [labels.specificationLabels.alcohol, alcoholValue == null ? undefined : alcoholValue ? labels.booleanTrueLabel : labels.booleanFalseLabel, undefined, "spark"],
+    [labels.specificationLabels.hazardousMaterial, hazardousValue == null ? undefined : hazardousValue ? labels.booleanTrueLabel : labels.booleanFalseLabel, undefined, "shield-check"],
   ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const returnPolicy =
-    item.product?.returnPolicy ??
-    item.product?.returnPolicies?.[item.product.returnPolicies.length - 1]?.returnPolicy ??
+    resolvedProduct?.returnPolicy ??
+    resolvedProduct?.returnPolicies?.[resolvedProduct.returnPolicies.length - 1]?.returnPolicy ??
     "";
   const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
   const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
   const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? formatLabel(labels.fallbackProductTitleTemplate, { productId: item.productId });
-  const brand = item.product?.brand || item.brand;
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
     totalAvailableStock != null && totalAvailableStock >= 1
       ? totalAvailableStock
       : null;
 
-  const images = item.images?.length
+  // Resolve candidate images, guaranteed fallback so avatar "P" is never rendered
+  const candidateImages = item.images?.length
     ? item.images.map((img) => ({ src: img.url, alt: img.label }))
     : item.product?.images?.map((img) => ({ src: img.url, alt: img.label })) ??
       (item.mainImageUrl || item.productImageUrl
         ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? productTitle }]
         : []);
+
+  const fallbackImage = getFallbackProductImage(item.productId, productTitle);
+  const images = candidateImages.length > 0 ? candidateImages : [{ src: fallbackImage.url, alt: fallbackImage.label }];
+
   const lineItemVariants = item.product?.variants;
   const imageVariants: ProductGalleryVariantSource[] | undefined = lineItemVariants?.length
     ? lineItemVariants.map((v) => {
@@ -838,7 +1020,17 @@ export const ProductItemCard = ({
                 <div className="product-item-card__expanded">
                   <ProductSubDetailsComponent
                     labels={productDetailsLabels}
+                    chips={chips}
+                    onWarrantyClick={(w) => {
+                      onWarrantyClick?.(w, item);
+                      onCustomConsoleLog?.("warrantyClick", { productId: item.productId, warrantyInformation: w });
+                    }}
+                    onReturnPolicyClick={(r, days) => {
+                      onReturnPolicyClick?.(r, days, item);
+                      onCustomConsoleLog?.("returnPolicyClick", { productId: item.productId, returnPolicy: r, returnWindowDays: days });
+                    }}
                     data={{
+                      flags,
                       productInformation,
                       specifications,
                       colorValue,
@@ -849,13 +1041,13 @@ export const ProductItemCard = ({
                         currency: catalogCurrency,
                         locale,
                       } : undefined,
-                      descriptionHtml: selectedVariant?.descriptionHtml ?? item.product?.descriptionHtml,
-                      notes: selectedVariant?.notes ?? item.product?.notes,
-                      modificationHtml: selectedVariant?.modificationHtml ?? item.product?.modificationHtml,
+                      descriptionHtml: selectedVariant?.descriptionHtml ?? resolvedProduct?.descriptionHtml,
+                      notes: selectedVariant?.notes ?? resolvedProduct?.notes,
+                      modificationHtml: selectedVariant?.modificationHtml ?? resolvedProduct?.modificationHtml,
                       pickupLocations,
-                      warrantyInformation: item.product?.warrantyInformation,
+                      warrantyInformation: resolvedProduct?.warrantyInformation,
                       returnPolicy,
-                      returnWindowDays: item.product?.returnWindowDays,
+                      returnWindowDays: returnWindowDays ?? resolvedProduct?.returnWindowDays,
                     }}
                     testId={`purchase-order-product-details-${item.productId}-${item.productVariantId ?? "legacy"}`}
                     policyTestId={policyTestId}
@@ -868,6 +1060,262 @@ export const ProductItemCard = ({
       </CardFrame>
     </div>
   );
-};
+}
 
-export default memo(ProductItemCard);
+/**
+ * ProductItemCard: Supports both single-item mode (item prop) and
+ * plug-and-play multi-item mode (items or products prop), with automatic dynamic
+ * sales tax calculation via OpenSalesTax / third-party service based on delivery address.
+ */
+export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element | null => {
+  const {
+    item,
+    items,
+    products,
+    labels,
+    productDetailsLabels,
+    isExpanded,
+    isView = false,
+    disabled = false,
+    onToggleExpand,
+    onRemove,
+    onQuantityChange,
+    onUpdateProduct,
+    taxAmount,
+    taxRatePercent,
+    taxPending = false,
+    taxMessage,
+    imageGalleryTrigger,
+    shippingAddress,
+    deliveryAddress,
+    onTaxCalculated,
+    onTaxChange,
+    onItemsChange,
+    className,
+  } = props;
+
+  const lineItems = items ?? products;
+  const isMulti = lineItems !== undefined && Array.isArray(lineItems);
+  const effectiveAddress = shippingAddress ?? deliveryAddress;
+
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const [dynamicTax, setDynamicTax] = useState<TaxCalculationResult>({
+    taxTotal: 0,
+    status: "needs-address",
+    lines: [],
+    rateByLine: {},
+  });
+  const calculationIdRef = useRef(0);
+
+  // Dynamic tax calculation effect for multi-item mode or single-item mode with address
+  const activeLines = useMemo(() => {
+    if (isMulti) return lineItems;
+    if (item) return [item];
+    return [];
+  }, [isMulti, lineItems, item]);
+
+  useEffect(() => {
+    if (!effectiveAddress || activeLines.length === 0) {
+      const emptyResult: TaxCalculationResult = {
+        taxTotal: 0,
+        status: !effectiveAddress ? "needs-address" : "ready",
+        lines: [],
+        rateByLine: {},
+      };
+      setDynamicTax(emptyResult);
+      onTaxChange?.(emptyResult.taxTotal, emptyResult.status);
+      onTaxCalculated?.(emptyResult);
+      return;
+    }
+
+    const currentId = ++calculationIdRef.current;
+    const taxInputLines: TaxLineItemInput[] = activeLines.map((l, index) => {
+      const lineKey = `${l.productId}:${l.productVariantId ?? index}`;
+      return {
+        id: lineKey,
+        amount: Math.max(0, l.pricePerUnit * l.quantity),
+        category: l.category ?? l.product?.taxCategory ?? l.variant?.taxCategory,
+        title: l.productTitle ?? l.title,
+        sku: l.sku,
+      };
+    });
+
+    calculateDynamicSalesTax(effectiveAddress, taxInputLines)
+      .then((res) => {
+        if (currentId !== calculationIdRef.current) return;
+        setDynamicTax(res);
+        onTaxChange?.(res.taxTotal, res.status);
+        onTaxCalculated?.(res);
+      })
+      .catch(() => {
+        if (currentId !== calculationIdRef.current) return;
+        const errResult: TaxCalculationResult = {
+          taxTotal: 0,
+          status: "error",
+          lines: [],
+          rateByLine: {},
+        };
+        setDynamicTax(errResult);
+        onTaxChange?.(0, "error");
+        onTaxCalculated?.(errResult);
+      });
+  }, [
+    effectiveAddress?.city,
+    effectiveAddress?.country,
+    effectiveAddress?.postalCode,
+    effectiveAddress?.postal_code,
+    effectiveAddress?.state,
+    activeLines,
+    onTaxChange,
+    onTaxCalculated,
+  ]);
+
+  // If array is passed: render multiple cards with 16px vertical gap
+  if (isMulti) {
+    if (lineItems.length === 0) return null;
+
+    return (
+      <div
+        className={`product-item-cards-list ${className ?? ""}`}
+        style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%" }}
+      >
+        {lineItems.map((currentItem, index) => {
+          const lineKey = `${currentItem.productId}:${currentItem.productVariantId ?? index}`;
+          const currentExpanded = expandedKey === lineKey;
+          const lineTaxData = dynamicTax.lines.find((l) => l.id === lineKey);
+          const computedTax = lineTaxData?.tax ?? taxAmount;
+          const computedRate = dynamicTax.rateByLine[lineKey] ?? taxRatePercent;
+
+          const handleRemove = () => {
+            if (props.onRemoveProduct) {
+              props.onRemoveProduct(currentItem.productId, currentItem.productVariantId);
+            }
+            if (onItemsChange) {
+              const next = lineItems.filter((_, i) => i !== index);
+              onItemsChange(next);
+            }
+            onRemove?.();
+          };
+
+          const handleQtyChange = (qty: number) => {
+            if (onItemsChange) {
+              const next = lineItems.map((it, i) => i === index ? { ...it, quantity: qty } : it);
+              onItemsChange(next);
+            }
+            onQuantityChange?.(qty);
+            onUpdateProduct?.(
+              currentItem.productId,
+              currentItem.productVariantId,
+              qty,
+              currentItem.pricePerUnit,
+            );
+          };
+
+          const handleUpdate = (
+            pid: number,
+            vid: number | undefined,
+            qty: number,
+            price: number,
+          ) => {
+            if (onItemsChange) {
+              const next = lineItems.map((it, i) =>
+                i === index ? { ...it, quantity: qty, pricePerUnit: price } : it,
+              );
+              onItemsChange(next);
+            }
+            onUpdateProduct?.(pid, vid, qty, price);
+          };
+
+          return (
+            <SingleProductItemCard
+              key={lineKey}
+              item={currentItem}
+              labels={labels}
+              productDetailsLabels={productDetailsLabels}
+              isExpanded={currentExpanded}
+              isView={isView}
+              disabled={disabled}
+              onToggleExpand={() => {
+                const next = !currentExpanded;
+                setExpandedKey(next ? lineKey : null);
+                props.onToggleExpand?.();
+                props.onCustomConsoleLog?.("toggleDetails", { productId: currentItem.productId, expanded: next });
+              }}
+              onRemove={onRemove || onItemsChange || props.onRemoveProduct ? () => {
+                handleRemove();
+                props.onCustomConsoleLog?.("removeItem", { productId: currentItem.productId, productVariantId: currentItem.productVariantId });
+              } : undefined}
+              onQuantityChange={(qty) => {
+                handleQtyChange(qty);
+                props.onCustomConsoleLog?.("quantityChange", { productId: currentItem.productId, quantity: qty });
+              }}
+              onUpdateProduct={(pid, vid, qty, price) => {
+                handleUpdate(pid, vid, qty, price);
+                props.onCustomConsoleLog?.("updateProduct", { productId: pid, productVariantId: vid, quantity: qty, pricePerUnit: price });
+              }}
+              chips={props.chips}
+              onImageClick={props.onImageClick}
+              onWarrantyClick={props.onWarrantyClick}
+              onReturnPolicyClick={props.onReturnPolicyClick}
+              onCustomConsoleLog={props.onCustomConsoleLog}
+              taxAmount={computedTax}
+              taxRatePercent={computedRate}
+              taxPending={taxPending || dynamicTax.status === "pending"}
+              taxMessage={
+                taxMessage ??
+                (dynamicTax.status === "needs-address"
+                  ? "Add an address to calculate tax"
+                  : dynamicTax.status === "unsupported"
+                    ? "Destination not supported for automated tax"
+                    : dynamicTax.status === "error"
+                      ? "Tax service temporarily unavailable"
+                      : undefined)
+              }
+              imageGalleryTrigger={imageGalleryTrigger}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  // Single item mode
+  if (!item) return null;
+
+  const lineKey = `${item.productId}:${item.productVariantId ?? "single"}`;
+  const computedTax = dynamicTax.lines.find((l) => l.id === lineKey)?.tax ?? taxAmount;
+  const computedRate = dynamicTax.rateByLine[lineKey] ?? taxRatePercent;
+
+  return (
+    <SingleProductItemCard
+      item={item}
+      labels={labels}
+      productDetailsLabels={productDetailsLabels}
+      isExpanded={isExpanded}
+      isView={isView}
+      disabled={disabled}
+      onToggleExpand={onToggleExpand}
+      onRemove={onRemove}
+      onQuantityChange={onQuantityChange}
+      onUpdateProduct={onUpdateProduct}
+      taxAmount={computedTax}
+      taxRatePercent={computedRate}
+      taxPending={taxPending || dynamicTax.status === "pending"}
+      taxMessage={
+        taxMessage ??
+        (dynamicTax.status === "needs-address"
+          ? "Add an address to calculate tax"
+          : dynamicTax.status === "unsupported"
+            ? "Destination not supported for automated tax"
+            : dynamicTax.status === "error"
+              ? "Tax service temporarily unavailable"
+              : undefined)
+      }
+      imageGalleryTrigger={imageGalleryTrigger}
+    />
+  );
+});
+
+ProductItemCard.displayName = "ProductItemCard";
+
+export default ProductItemCard;

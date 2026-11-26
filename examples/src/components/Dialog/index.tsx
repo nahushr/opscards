@@ -3,6 +3,7 @@ import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   OpsModal,
   OpsConfirmDialog,
+  ConfirmationDialog,
   OpsModalWithTabs,
   OpsProductVariantModal,
   OpsPressable,
@@ -176,6 +177,100 @@ export default function OpsConfirmDialogExample() {
     },
   },
   {
+    id: "confirmation-dialog",
+    name: "ConfirmationDialog",
+    category: "Dialog",
+    description: "Industry-standard workflow confirmation and rejection dialog with severity tones, item details, structured reason selection, and audit notes.",
+    tags: ["Confirmation", "Reject", "Approval", "Workflow", "Dialog"],
+    props: [
+      { name: "open", type: "boolean", required: true, description: "Visibility state." },
+      { name: "onClose", type: "() => void", required: true, description: "Dismiss callback." },
+      { name: "onConfirm", type: "(data: { reason?: string; notes?: string }) => void", required: true, description: "Confirm callback." },
+      { name: "title", type: "string", required: true, description: "Dialog title headline." },
+      { name: "tone", type: "danger | warning | info | success", required: false, default: "danger", description: "Severity tone." },
+      { name: "itemDetails", type: "ConfirmationDialogItemDetail[]", required: false, description: "Contextual metadata rows." },
+      { name: "showReason", type: "boolean", required: false, description: "Whether to render structured reason select." },
+      { name: "showNotes", type: "boolean", required: false, description: "Whether to show internal audit notes textarea." },
+      { name: "showCancelButton", type: "boolean", required: false, default: "true", description: "Whether to show the secondary cancel button." },
+      { name: "confirmLabel", type: "string", required: false, description: "Confirm button text." },
+      { name: "cancelLabel", type: "string", required: false, description: "Cancel button text." },
+    ],
+    code: `import React, { useState } from "react";
+import { ConfirmationDialog, OpsPressable } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+export default function ConfirmationDialogExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <OpsPressable
+        type="button"
+        style={{ padding: "8px 16px", borderRadius: "8px", backgroundColor: "#dc2626", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
+        onClick={() => setOpen(true)}
+      >
+        Reject Purchase Order
+      </OpsPressable>
+
+      <ConfirmationDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Reject Purchase Order · PO-1003"
+        tone="danger"
+        message="Are you sure you want to reject purchase order PO-1003 from Black Diamond Supplies? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor."
+        itemDetails={[
+          { label: "Purchase Order", value: "PO-1003" },
+          { label: "Vendor", value: "Black Diamond Supplies" },
+          { label: "Order Total", value: "$4,850.00" },
+        ]}
+        showReason
+        showNotes
+        confirmLabel="Reject Purchase Order"
+        showCancelButton={false}
+        onConfirm={({ reason, notes }) => {
+          alert(\`Rejected with reason: \${reason}, notes: \${notes}\`);
+          setOpen(false);
+        }}
+      />
+    </div>
+  );
+}`,
+    render: function RenderConfirmationDialog() {
+      const [open, setOpen] = useState(false);
+      return (
+        <div style={{ padding: "16px" }}>
+          <OpsPressable
+            type="button"
+            className="sandbox-btn"
+            style={{ padding: "8px 16px", cursor: "pointer", backgroundColor: "#fef2f2", borderColor: "#fca5a5", color: "#b91c1c", fontWeight: 600 }}
+            onClick={() => setOpen(true)}
+          >
+            Launch Reject Confirmation Dialog
+          </OpsPressable>
+          <ConfirmationDialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Reject Purchase Order · PO-1003"
+            tone="danger"
+            message="Are you sure you want to reject purchase order PO-1003 from Black Diamond Supplies? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor."
+            itemDetails={[
+              { label: "Purchase Order", value: "PO-1003" },
+              { label: "Vendor", value: "Black Diamond Supplies" },
+              { label: "Order Total", value: "$4,850.00" },
+            ]}
+            showReason
+            showNotes
+            confirmLabel="Reject Purchase Order"
+            showCancelButton={false}
+            onConfirm={() => {
+              setOpen(false);
+            }}
+          />
+        </div>
+      );
+    },
+  },
+  {
     id: "ops-modal",
     name: "OpsModal",
     category: "Dialog",
@@ -227,6 +322,7 @@ export default function OpsModalExample() {
           <OpsModal
             open={open}
             onClose={() => setOpen(false)}
+            closeButtonLabel="Close modal"
             title="Dispatch details"
             subtitle="Warehouse transfer WH-2048"
             wrapContent
