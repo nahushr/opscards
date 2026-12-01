@@ -7,36 +7,45 @@ export const productImageGalleryApiDoc: Omit<ComponentDoc, "category" | "code" |
   tags: ["Images", "Gallery", "Product"],
   props: [
     { name: "images", type: "ProductGalleryImageSource", required: false, description: "Gallery image records using src or url with optional alt text or label." },
-    { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Variant galleries shown as tabs in the shared modal." },
-    { name: "labels", type: "ProductImageGalleryLabels", required: true, description: "Visible gallery text, fallback copy, image labels, and accessible names." },
+    { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Variant galleries shown in the shared modal (with color, size, packaging, SKU, and UPC inspector)." },
+    { name: "labels", type: "ProductImageGalleryLabels", required: false, default: "DEFAULT_IMAGE_GALLERY_LABELS", description: "Optional visible gallery text, fallback copy, image labels, and accessible names." },
     { name: "initialVariantId", type: "string | number", required: false, description: "Opens the modal on this variant; defaults to the first variant." },
-    { name: "title / variantLabel", type: "string / string", required: false, description: "Product and variant titles displayed in the gallery dialog." },
+    { name: "variantModalType", type: '"auto" | "picker" | "tabs"', required: false, default: '"auto"', description: "Modal style when clicking the gallery thumbnail." },
+    { name: "title / variantLabel", type: "string / string", required: false, description: "Optional product and variant titles displayed in the gallery dialog." },
     { name: "productId / variantId", type: "number / number", required: false, description: "Record identifiers associated with the gallery." },
     { name: "displayMode", type: "'details' | 'thumbnail' | 'carousel' | 'grid'", required: false, default: "'thumbnail'", description: "Layout mode for detail views, thumbnails, carousels, or grid cells." },
-    { name: "showOpenGalleryButton / allowGalleryModal / showViewFullGalleryLabel", type: "boolean", required: false, default: "true", description: "Controls gallery trigger visibility and modal opening." },
-    { name: "onImageClick", type: "(image: unknown) => void", required: false, description: "Callback fired when an image or thumbnail is clicked." },
-    { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Logs thumbnail clicks, modal open/close transitions, and variant tab switches." },
+    { name: "size", type: "number", required: false, description: "Optional square gallery size in pixels (defaults to 160px in thumbnail mode)." },
+    { name: "showImageLabels / showOpenGalleryButton / allowGalleryModal / showViewFullGalleryLabel / interactive", type: "boolean", required: false, default: "true", description: "Controls labels, gallery trigger visibility, modal opening, and interactivity." },
+    { name: "onImageClick / onGalleryOpen / onGalleryClose / onVariantTabChange", type: "callbacks", required: false, description: "Callbacks fired on image click, modal open/close, and variant changes." },
+    { name: "className / style", type: "string / CSSProperties", required: false, description: "Custom class name and inline style overrides for the gallery container." },
+    { name: "testId", type: "string", required: false, description: "Root test id forwarded to thumbnails, open trigger, featured image, and modal controls for Playwright testing." },
   ],
   dataSchema: {
-    name: "ProductImageGalleryLabels",
-    description: "Required localization and accessible-copy contract for ProductImageGallery extending OpsProductVariantModalLabels.",
-    typescriptInterface: `export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels {
-  productFallbackInitial: string;
-  noImagesMessage: string;
-  imageUnavailableTemplate: string; // {productLabel}
-  productImagesAriaTemplate: string; // {productLabel}
-  openGalleryAriaTemplate: string; // {productLabel}
-  closeGalleryAriaTemplate: string; // {productLabel}
-  thumbnailsAriaLabel: string;
-  imageCollectionCountTemplate: string; // {count}
-  openGalleryLabel: string;
-  openImageAriaTemplate: string; // {imageLabel}
-  viewFullGalleryLabel: string;
+    typescriptInterface: `export interface ProductImageGalleryProps {
+  images?: ProductGalleryImageSource;
+  imageVariants?: readonly ProductGalleryVariantSource[];
+  labels?: ProductImageGalleryLabels;
+  initialVariantId?: string | number;
+  variantModalType?: "tabs" | "picker" | "auto";
+  productId?: number;
+  variantId?: number;
+  variantLabel?: string;
+  title?: string;
+  displayMode?: "details" | "thumbnail" | "carousel" | "grid";
+  size?: number;
+  fallbackLabel?: string;
+  showImageLabels?: boolean;
+  showOpenGalleryButton?: boolean;
+  allowGalleryModal?: boolean;
+  showViewFullGalleryLabel?: boolean;
+  interactive?: boolean;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  onGalleryOpen?: (variantId?: string | number) => void;
+  onGalleryClose?: () => void;
+  onVariantTabChange?: (variant: ProductGalleryVariantSource) => void;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
 }`,
-    fields: [
-      { name: "images", type: "ProductGalleryImageSource", required: false, description: "Image URL array or typed image objects." },
-      { name: "imageVariants", type: "ProductGalleryVariantSource[]", required: false, description: "Optional variant gallery datasets for modal tabs." },
-      { name: "labels", type: "ProductImageGalleryLabels", required: true, description: "Complete modal and thumbnail copy contract." },
-    ],
   },
 };

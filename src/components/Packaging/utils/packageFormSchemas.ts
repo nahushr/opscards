@@ -127,7 +127,6 @@ const packageFormCardDefinitions: AddEditProductCardConfig[] = [
             label: "Package stock by pickup location",
             type: AddEditProductFieldType.DataGrid,
             fullRow: true,
-            endpoint: "/api/v1/warehouse/pickup-locations",
             defaultValue: {},
           },
         ],

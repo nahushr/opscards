@@ -3,7 +3,7 @@ import DOMPurify from "dompurify";
 import type React from "react";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { GridChip, type GridChipTone } from "../Grid/GridChip";
+import { GridChip } from "../Grid/GridChip";
 import { ProductStockLocationList } from "../FulfillmentCenters/ProductStockLocationList";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { OpsModal } from "../Dialog/OpsModal";
@@ -35,19 +35,19 @@ const getVisibleDetailRows = (items: ProductSubDetailsRow[], combineDiscount = f
     : items;
 };
 
-export interface ProductSubDetailsComponentProps {
+import type { OpsBaseComponentProps, OpsChipSpec, OpsPolicyCallbacks } from "../../models";
+
+export interface ProductSubDetailsComponentProps extends OpsBaseComponentProps, OpsPolicyCallbacks {
   data: ProductSubDetailsComponentData;
   labels: ProductSubDetailsComponentLabels;
-  chips?: readonly { label: string; tone?: GridChipTone; color?: string; icon?: React.ReactNode }[];
+  chips?: readonly (OpsChipSpec & { icon?: React.ReactNode })[];
   warrantyIcon?: React.ReactNode;
   returnPolicyIcon?: React.ReactNode;
-  onWarrantyClick?: (warrantyInformation?: string | null) => void;
-  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number) => void;
-  onPolicyClose?: (policyId: "warranty" | "returns") => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
-  testId?: string;
   policyTestId?: string;
 }
+
+const toTestSlug = (value: string): string =>
+  value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 
 const nativeStyles = StyleSheet.create({
   root: { minWidth: 0, paddingTop: 0, paddingBottom: 4 },
@@ -201,12 +201,11 @@ export function ProductSubDetailsComponent({
   onWarrantyClick,
   onReturnPolicyClick,
   onPolicyClose,
-  onCustomConsoleLog,
+  style,
   testId = "product-sub-details",
   policyTestId = `${testId}-policy`,
 }: ProductSubDetailsComponentProps): React.JSX.Element {
-  const emitLog = (event: string, payload: unknown): void => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown): void => {
   };
   const [openPolicyId, setOpenPolicyId] = useState<"warranty" | "returns" | null>(null);
   const colorValue = data.colorValue;
@@ -304,9 +303,9 @@ export function ProductSubDetailsComponent({
 
   if (Platform.OS === "web") {
     return (
-      <div className="product-details-expanded" data-test-id={testId}>
+      <div className="product-details-expanded" style={style} data-test-id={testId} data-testid={testId}>
         {(Boolean(data.flags?.length) || Boolean(chips?.length)) && (
-          <div className="product-details-expanded__flags">
+          <div className="product-details-expanded__flags" data-test-id={`${testId}-flags`} data-testid={`${testId}-flags`}>
             {chips?.map((chip, chipIndex) => (
               <GridChip
                 key={`custom-chip-${chip.label}-${chipIndex}`}
@@ -315,6 +314,7 @@ export function ProductSubDetailsComponent({
                 color={chip.color}
                 variant="soft"
                 size="small"
+                testId={`${testId}-chip-${chipIndex}`}
               />
             ))}
             {data.flags?.map((flag) => (
@@ -323,69 +323,137 @@ export function ProductSubDetailsComponent({
                 label={`${flag.label}: ${flag.value === true ? (labels.booleanTrueLabel ?? "Yes") : flag.value === false ? (labels.booleanFalseLabel ?? "No") : String(flag.value ?? "No")}`}
                 tone={flag.tone ?? (flag.value ? "green" : "slate")}
                 size="small"
+                testId={`${testId}-flag-${toTestSlug(flag.label)}`}
               />
             ))}
           </div>
         )}
-        <div className="product-details-expanded__spec-grid">
+        <div className="product-details-expanded__spec-grid" data-test-id={`${testId}-spec-grid`} data-testid={`${testId}-spec-grid`}>
           {data.productInformation.length > 0 && (
-            <section aria-label={labels.productInformationTitle}>
-              <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon">
+            <section
+              aria-label={labels.productInformationTitle}
+              data-test-id={`${testId}-product-information`}
+              data-testid={`${testId}-product-information`}
+            >
+              <OpsText
+                kind="subtitle"
+                component="h4"
+                className="product-details-expanded__section-title product-details-expanded__section-title--icon"
+                data-test-id={`${testId}-product-information-title`}
+                data-testid={`${testId}-product-information-title`}
+              >
                 <DetailIcon name="package" />
                 <span>{labels.productInformationTitle}</span>
               </OpsText>
               <dl className="product-details-expanded__spec-list">
-                {getVisibleDetailRows(data.productInformation, hasCatalogPrice).map(([label, value, kind, icon]) => (
-                  <div className="product-details-expanded__spec-row" key={label}>
-                    <OpsText kind="overline" component="dt" className="product-details-expanded__spec-label" title={label}>
-                      <DetailIcon name={icon ?? "tag"} />
-                      <span>{label}</span>
-                    </OpsText>
-                    <OpsText kind="body" component="dd">
-                      {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
-                      {renderDetailValue(value, kind, "product-information")}
-                    </OpsText>
-                  </div>
-                ))}
+                {getVisibleDetailRows(data.productInformation, hasCatalogPrice).map(([label, value, kind, icon]) => {
+                  const rowSlug = toTestSlug(label);
+                  return (
+                    <div
+                      className="product-details-expanded__spec-row"
+                      key={label}
+                      data-test-id={`${testId}-product-information-row-${rowSlug}`}
+                      data-testid={`${testId}-product-information-row-${rowSlug}`}
+                    >
+                      <OpsText
+                        kind="overline"
+                        component="dt"
+                        className="product-details-expanded__spec-label"
+                        title={label}
+                        data-test-id={`${testId}-product-information-label-${rowSlug}`}
+                        data-testid={`${testId}-product-information-label-${rowSlug}`}
+                      >
+                        <DetailIcon name={icon ?? "tag"} />
+                        <span>{label}</span>
+                      </OpsText>
+                      <OpsText
+                        kind="body"
+                        component="dd"
+                        data-test-id={`${testId}-product-information-value-${rowSlug}`}
+                        data-testid={`${testId}-product-information-value-${rowSlug}`}
+                      >
+                        {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
+                        {renderDetailValue(value, kind, "product-information")}
+                      </OpsText>
+                    </div>
+                  );
+                })}
               </dl>
             </section>
           )}
           {data.specifications.length > 0 && (
-            <section aria-label={labels.specificationsTitle}>
-              <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon">
+            <section
+              aria-label={labels.specificationsTitle}
+              data-test-id={`${testId}-specifications`}
+              data-testid={`${testId}-specifications`}
+            >
+              <OpsText
+                kind="subtitle"
+                component="h4"
+                className="product-details-expanded__section-title product-details-expanded__section-title--icon"
+                data-test-id={`${testId}-specifications-title`}
+                data-testid={`${testId}-specifications-title`}
+              >
                 <DetailIcon name="ruler" />
                 <span>{labels.specificationsTitle}</span>
               </OpsText>
               <dl className="product-details-expanded__spec-list">
-                {getVisibleDetailRows(data.specifications, hasCatalogPrice).map(([label, value, kind, icon]) => (
-                  <div className="product-details-expanded__spec-row" key={label}>
-                    <OpsText kind="overline" component="dt" className="product-details-expanded__spec-label" title={label}>
-                      <DetailIcon name={icon ?? "tag"} />
-                      <span>{label}</span>
-                    </OpsText>
-                    <OpsText kind="body" component="dd">
-                      {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
-                      {kind === "color" && colorValue && (
-                        <svg
-                          className="product-details-expanded__color-swatch"
-                          viewBox="0 0 12 12"
-                          aria-hidden="true"
-                        >
-                          <circle cx="6" cy="6" r="5.5" fill={colorValue} />
-                        </svg>
-                      )}
-                      {renderDetailValue(value, kind, "specification")}
-                    </OpsText>
-                  </div>
-                ))}
+                {getVisibleDetailRows(data.specifications, hasCatalogPrice).map(([label, value, kind, icon]) => {
+                  const rowSlug = toTestSlug(label);
+                  return (
+                    <div
+                      className="product-details-expanded__spec-row"
+                      key={label}
+                      data-test-id={`${testId}-specifications-row-${rowSlug}`}
+                      data-testid={`${testId}-specifications-row-${rowSlug}`}
+                    >
+                      <OpsText
+                        kind="overline"
+                        component="dt"
+                        className="product-details-expanded__spec-label"
+                        title={label}
+                        data-test-id={`${testId}-specifications-label-${rowSlug}`}
+                        data-testid={`${testId}-specifications-label-${rowSlug}`}
+                      >
+                        <DetailIcon name={icon ?? "tag"} />
+                        <span>{label}</span>
+                      </OpsText>
+                      <OpsText
+                        kind="body"
+                        component="dd"
+                        data-test-id={`${testId}-specifications-value-${rowSlug}`}
+                        data-testid={`${testId}-specifications-value-${rowSlug}`}
+                      >
+                        {kind === "country" && <CountryFlag country={value} ariaLabel={labels.countryFlagAriaLabel} />}
+                        {kind === "color" && colorValue && (
+                          <svg
+                            className="product-details-expanded__color-swatch"
+                            viewBox="0 0 12 12"
+                            aria-hidden="true"
+                            data-test-id={`${testId}-color-swatch`}
+                            data-testid={`${testId}-color-swatch`}
+                          >
+                            <circle cx="6" cy="6" r="5.5" fill={colorValue} />
+                          </svg>
+                        )}
+                        {renderDetailValue(value, kind, "specification")}
+                      </OpsText>
+                    </div>
+                  );
+                })}
               </dl>
             </section>
           )}
         </div>
         {(descriptionHtml || notes || modificationHtml || (data.pickupLocations?.length ?? 0) > 0) && (
-          <div className="product-details-expanded__additional">
+          <div className="product-details-expanded__additional" data-test-id={`${testId}-additional`} data-testid={`${testId}-additional`}>
             {data.pickupLocations && data.pickupLocations.length > 0 && (
-              <section className="product-details-expanded__additional-section" aria-label={labels.inventoryTitle}>
+              <section
+                className="product-details-expanded__additional-section"
+                aria-label={labels.inventoryTitle}
+                data-test-id={`${testId}-inventory`}
+                data-testid={`${testId}-inventory`}
+              >
                 <ProductStockLocationList
                   title={labels.inventoryTitle}
                   locations={data.pickupLocations.map((location, index) => ({
@@ -402,21 +470,78 @@ export function ProductSubDetailsComponent({
               </section>
             )}
             {descriptionHtml && (
-              <section className="product-details-expanded__additional-section" aria-label={labels.variantDescriptionTitle}>
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="package" /><span>{labels.variantDescriptionTitle}</span></OpsText>
-                <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+              <section
+                className="product-details-expanded__additional-section product-details-expanded__additional-section--rich-card"
+                aria-label={labels.variantDescriptionTitle}
+                data-test-id={`${testId}-variant-description`}
+                data-testid={`${testId}-variant-description`}
+              >
+                <OpsText
+                  kind="subtitle"
+                  component="h4"
+                  className="product-details-expanded__section-title product-details-expanded__section-title--icon"
+                  data-test-id={`${testId}-variant-description-title`}
+                  data-testid={`${testId}-variant-description-title`}
+                >
+                  <DetailIcon name="package" /><span>{labels.variantDescriptionTitle}</span>
+                </OpsText>
+                <div
+                  className="product-details-expanded__rich-html"
+                  data-test-id={`${testId}-variant-description-body`}
+                  data-testid={`${testId}-variant-description-body`}
+                  dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                />
               </section>
             )}
             {modificationHtml && (
-              <section className="product-details-expanded__additional-section" aria-label={labels.modificationDetailsTitle}>
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="shield-check" /><span>{labels.modificationDetailsTitle}</span></OpsText>
-                <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: modificationHtml }} />
+              <section
+                className="product-details-expanded__additional-section product-details-expanded__additional-section--rich-card"
+                aria-label={labels.modificationDetailsTitle}
+                data-test-id={`${testId}-modification-details`}
+                data-testid={`${testId}-modification-details`}
+              >
+                <OpsText
+                  kind="subtitle"
+                  component="h4"
+                  className="product-details-expanded__section-title product-details-expanded__section-title--icon"
+                  data-test-id={`${testId}-modification-details-title`}
+                  data-testid={`${testId}-modification-details-title`}
+                >
+                  <DetailIcon name="shield-check" /><span>{labels.modificationDetailsTitle}</span>
+                </OpsText>
+                <div
+                  className="product-details-expanded__rich-html"
+                  data-test-id={`${testId}-modification-details-body`}
+                  data-testid={`${testId}-modification-details-body`}
+                  dangerouslySetInnerHTML={{ __html: modificationHtml }}
+                />
               </section>
             )}
             {notes && (
-              <section className="product-details-expanded__additional-section" aria-label={labels.variantNotesTitle}>
-                <OpsText kind="subtitle" component="h4" className="product-details-expanded__section-title product-details-expanded__section-title--icon"><DetailIcon name="tag" /><span>{labels.variantNotesTitle}</span></OpsText>
-                <OpsText kind="body" component="p" className="product-details-expanded__additional-text">{notes}</OpsText>
+              <section
+                className="product-details-expanded__additional-section product-details-expanded__additional-section--rich-card"
+                aria-label={labels.variantNotesTitle}
+                data-test-id={`${testId}-variant-notes`}
+                data-testid={`${testId}-variant-notes`}
+              >
+                <OpsText
+                  kind="subtitle"
+                  component="h4"
+                  className="product-details-expanded__section-title product-details-expanded__section-title--icon"
+                  data-test-id={`${testId}-variant-notes-title`}
+                  data-testid={`${testId}-variant-notes-title`}
+                >
+                  <DetailIcon name="tag" /><span>{labels.variantNotesTitle}</span>
+                </OpsText>
+                <OpsText
+                  kind="body"
+                  component="p"
+                  className="product-details-expanded__additional-text"
+                  data-test-id={`${testId}-variant-notes-body`}
+                  data-testid={`${testId}-variant-notes-body`}
+                >
+                  {notes}
+                </OpsText>
               </section>
             )}
           </div>
@@ -424,7 +549,7 @@ export function ProductSubDetailsComponent({
         {policies.length > 0 && (
           <div
             className="product-details-expanded__policies"
-            data-test-id={policyTestId}
+            data-test-id={policyTestId} data-testid={policyTestId}
             role="group"
             aria-label={labels.policiesGroupLabel}
           >
@@ -498,7 +623,7 @@ export function ProductSubDetailsComponent({
           dataTestId={`${policyTestId}-dialog`}
         >
           {selectedPolicy && (
-            <section data-test-id={`${policyTestId}-content`}>
+            <section data-test-id={`${policyTestId}-content`} data-testid={`${policyTestId}-content`}>
               <OpsText kind="heading" component="h3">{labels.descriptionTitle}</OpsText>
               <div className="product-details-expanded__rich-html" dangerouslySetInnerHTML={{ __html: selectedPolicy.html }} />
             </section>

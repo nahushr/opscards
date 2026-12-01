@@ -1,62 +1,10 @@
-import type { ProductImageGalleryLabels, ProductStockLocationListLabels, ProductSubDetailsComponentLabels, StorefrontFavouriteProductCardLabels } from "@simplishelf/opscards";
-
-const favouriteImageGalleryLabels: ProductImageGalleryLabels = {
-  galleryTitle: "Product photos",
-  variantInspectorTitle: "Product variant inspector",
-  variantInspectorSubtitleTemplate: "Variant and package photo inspector · {count} combinations",
-  emptyVariantsMessage: "No variants are available.",
-  unprovidedAttributeLabel: "Not specified",
-  singleUnitPackageLabel: "Single unit",
-  packageQuantityTemplate: "{quantity}-Pack",
-  colorSelectorLabel: "Color",
-  sizeSelectorLabel: "Size",
-  packagingSelectorLabel: "Packaging",
-  selectPlaceholder: "Select an option",
-  noSearchResultsTemplate: "No matches for ‘{query}’",
-  optionCountTemplate: "{count} options",
-  availableLabel: "Available",
-  noMatchLabel: "No match",
-  packageUnitBadgeTemplate: "{count} units",
-  packageSearchTemplate: "Search {count} package types…",
-  colorSearchTemplate: "Search {count} colors…",
-  sizeSearchTemplate: "Search {count} sizes…",
-  skuSearchPlaceholder: "Jump to SKU or UPC…",
-  clearSkuSearchAriaLabel: "Clear SKU search",
-  noPhotographyTemplate: "No photos provided for variant {variantLabel}.",
-  productFallbackLabel: "Product",
-  modalTabsAriaLabel: "Product image variants",
-  photoTemplate: "Photo {index}",
-  fallbackTabLabel: "Default",
-  fallbackTabInitial: "D",
-  closeModalLabel: "Close image modal",
-  productFallbackInitial: "P",
-  noImagesMessage: "No variant images provided",
-  imageUnavailableTemplate: "{productLabel} image unavailable",
-  productImagesAriaTemplate: "{productLabel} product images",
-  openGalleryAriaTemplate: "Open {productLabel} image gallery",
-  closeGalleryAriaTemplate: "Close {productLabel} image gallery",
-  previousImageAriaLabel: "Previous product image",
-  nextImageAriaLabel: "Next product image",
-  thumbnailsAriaLabel: "Product image thumbnails",
-  chooseImageAriaLabel: "Choose product image",
-  showImageAriaTemplate: "Show {imageLabel} image",
-  imageAltTemplate: "{productLabel} {imageLabel}",
-  imageCountTemplate: "Image {current} of {total}",
-  imageCollectionCountTemplate: "{count} images",
-  openGalleryLabel: "Open gallery",
-  openImageAriaTemplate: "Open {imageLabel} image in gallery",
-  viewFullGalleryLabel: "View full gallery",
-  additionalImageTemplate: "Additional {index}",
-  imageTypeLabels: {
-    main: "Main", top: "Top", bottom: "Bottom", front: "Front", back: "Back",
-    right: "Right", left: "Left", details: "Details", defect: "Defect",
-    additional1: "Additional 1", additional2: "Additional 2", additional3: "Additional 3",
-  },
-  keyboardNavigationHint: "Use ← → to browse",
-  variantGalleryTitleTemplate: "Photos for {variantLabel}",
-  variantPhotoPickerLabel: "Photos by variant",
-};
-
+import type {
+  ProductStockLocationListLabels,
+  ProductSubDetailsComponentLabels,
+  StorefrontFavouriteProductCardLabels,
+  StorefrontFavouriteProductItem,
+} from "@simplishelf/opscards";
+import { fetchProducts } from "../../../services";
 
 const favouriteStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
@@ -79,7 +27,6 @@ const favouriteStockLocationLabels: ProductStockLocationListLabels = {
   unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
   packageCountAtLocationAriaLabel: "{count} packages at {location}",
 };
-
 
 export const sampleFavouriteProductSubDetailsLabels: ProductSubDetailsComponentLabels = {
   productInformationTitle: "Product Information",
@@ -111,74 +58,79 @@ export const sampleFavouriteProductSubDetailsLabels: ProductSubDetailsComponentL
   booleanFalseLabel: "No",
 };
 
-import { fetchProducts } from "../../../services";
+/** Fetches storefront favourite items from mockProductService (serverProducts.json). */
+function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
+  return fetchProducts({ start: 0, end: 2, multiVariantOnly: true }).map((product, index) => {
+    const firstVariant = product.variants[0];
+    const variantImages = Object.entries(firstVariant.images ?? {})
+      .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
+      .map(([key, url]) => ({
+        src: url as string,
+        alt: `${product.title} · ${key}`,
+      }));
+    const compareAt = firstVariant.discount
+      ? `$${(firstVariant.price * 1.15).toFixed(2)}`
+      : undefined;
 
-/** Fetches storefront favourite product data from mockProductService (serverProducts1000.json). */
-export function getSampleStorefrontProduct() {
-  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
-  const firstVariant = product.variants[0];
-  const galleryImages = product.images.map((img) => ({ src: img.url, alt: img.label }));
-  return {
-    productId: product.productId,
-    title: product.title,
-    price: product.price,
-    currency: product.currency,
-    sku: product.sku,
-    certificate: firstVariant.certificate,
-    hsCode: firstVariant.hsCode,
-    countryOfManufacture: firstVariant.countryOfManufacture,
-    sizeLabel: firstVariant.sizeLabel,
-    color: firstVariant.color,
-    colorLabel: firstVariant.colorLabel,
-    model: firstVariant.model,
-    upc: firstVariant.upc,
-    length: firstVariant.length,
-    breadth: firstVariant.breadth,
-    height: firstVariant.height,
-    weightKgs: firstVariant.weightKgs,
-    warrantyInformation: product.warrantyInformation,
-    returnPolicy: product.returnPolicy,
-    returnWindowDays: product.returnWindowDays,
-    discount: product.discount,
-    isDiscountPercent: product.isDiscountPercent,
-    mainImageUrl: galleryImages[0]?.src ?? "/products/quilted-jacket.jpg",
-    images: galleryImages,
-    imageVariants: product.variants.map((variant) => ({
-      id: String(variant.productVariantId),
-      sizeLabel: variant.sizeLabel,
-      colorLabel: variant.colorLabel,
-      color: variant.color,
-      colorHex: variant.color,
-      label: `${variant.sizeLabel} · ${variant.colorLabel}`,
-      previewUrl: variant.images.main ?? galleryImages[0]?.src ?? "/products/quilted-jacket.jpg",
-      images: Object.values(variant.images).map((src, idx) => ({
-        src,
-        alt: `${variant.colorLabel} ${variant.sizeLabel} view ${idx + 1}`,
-      })),
-    })),
-    variants: product.variants.map((variant) => ({
-      productVariantId: variant.productVariantId,
-      sizeLabel: variant.sizeLabel,
-      colorLabel: variant.colorLabel,
-      color: variant.color,
-      price: variant.price,
-      availableQuantity: variant.availableQuantity,
-    })),
-    brand: product.brand,
-    categoryFullPath: product.categoryFullPath,
-    taxCategory: product.taxCategory,
-    minOrderQuantity: product.minOrderQuantity,
-    maxOrderQuantity: product.maxOrderQuantity,
-    packagingLabel: firstVariant.packagingLabel,
-    material: firstVariant.material,
-    isFragile: product.isFragile,
-    requiresShipping: product.requiresShipping,
-  };
+    return {
+      testId: `storefront-favourite-product-card-${product.productId}`,
+      product: {
+        productId: product.productId,
+        title: product.title,
+        brand: product.brand,
+        price: firstVariant.price,
+        currency: firstVariant.currency ?? product.currency,
+        sku: firstVariant.sku,
+        certificate: firstVariant.certificate,
+        hsCode: firstVariant.hsCode,
+        countryOfManufacture: firstVariant.countryOfManufacture,
+        sizeLabel: firstVariant.sizeLabel,
+        color: firstVariant.color,
+        colorLabel: firstVariant.colorLabel,
+        packagingLabel: firstVariant.packageType ?? firstVariant.packagingLabel,
+        condition: firstVariant.condition,
+        model: firstVariant.model,
+        upc: firstVariant.upc,
+        length: firstVariant.length,
+        breadth: firstVariant.breadth,
+        height: firstVariant.height,
+        weightKgs: firstVariant.weightKgs,
+        itemModified: firstVariant.itemModified,
+        dateOfManufacture: firstVariant.dateOfManufacture,
+        expiryDate: firstVariant.expiryDate,
+        itemAvailableFrom: firstVariant.itemAvailableFrom,
+        itemAvailableFromTimezone: firstVariant.itemAvailableFromTimezone,
+        availableQuantity: firstVariant.availableQuantity,
+        descriptionHtml: firstVariant.descriptionHtml ?? product.descriptionHtml,
+        modificationHtml: firstVariant.modificationHtml,
+        notes: firstVariant.notes ?? product.notes,
+        pickupLocations: firstVariant.pickupLocations as unknown as never,
+        warrantyInformation: product.warrantyInformation,
+        returnPolicy: product.returnPolicy,
+        returnWindowDays: product.returnWindowDays,
+        discount: firstVariant.discount,
+        isDiscountPercent: firstVariant.isDiscountPercent,
+        isFragile: product.isFragile,
+        requiresShipping: product.requiresShipping,
+        isHazardous: product.isHazardous,
+        isAlcohol: product.isAlcohol,
+        taxCategory: product.taxCategoryLabel ?? product.taxCategory,
+        minOrderQuantity: product.minOrderQuantity,
+        maxOrderQuantity: product.maxOrderQuantity,
+        material: firstVariant.material,
+      } as unknown as StorefrontFavouriteProductItem["product"],
+      images: variantImages.length > 0 ? variantImages : product.images.map((img) => ({ src: img.url, alt: img.label })),
+      priceLabel: `$${firstVariant.price.toFixed(2)}`,
+      originalPriceLabel: compareAt,
+      stockState: index === 0 ? "in-stock" : "low-stock",
+      currentInCart: index === 0 ? 0 : 1,
+      maxQuantity: firstVariant.availableQuantity ?? 12,
+    };
+  });
 }
 
-export const sampleStorefrontProduct = getSampleStorefrontProduct();
-
-export const sampleFavouriteImageGalleryLabels: ProductImageGalleryLabels = favouriteImageGalleryLabels;
+export const sampleStorefrontFavouriteItems: StorefrontFavouriteProductItem[] = getSampleStorefrontFavouriteItems();
+export const sampleStorefrontProduct = sampleStorefrontFavouriteItems[0].product;
 
 export const sampleStorefrontFavouriteProductCardLabels: StorefrontFavouriteProductCardLabels = {
   fallbackProductTitleTemplate: "Product #{productId}",
@@ -235,10 +187,8 @@ export const sampleStorefrontFavouriteProductCardLabels: StorefrontFavouriteProd
   detailsExpandedLabel: "Hide details",
   detailsCollapsedLabel: "Product details",
   removeFromFavouritesAriaLabel: "Delete from favourites",
+  removeLabel: "Remove",
   formatLocale: "en-US",
 };
 
-
-
-
-
+export const storefrontFavouriteProductCardTestId = "storefront-favourite-product-card";

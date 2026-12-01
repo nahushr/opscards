@@ -61,21 +61,12 @@ const cellImageGalleryLabels: ProductImageGalleryLabels = {
 import { fetchProducts } from "../../../services";
 
 /** Fetches sample GridProductDetailsCell props from mockProductService (serverProducts1000.json). */
-export function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
+function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
   const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
   const firstVariant = product.variants[0];
-  const cellVariants = product.variants.map((variant) => ({
-    id: variant.productVariantId,
-    label: `${variant.sizeLabel} · ${variant.colorLabel}`,
-    sizeLabel: variant.sizeLabel,
-    colorLabel: variant.colorLabel,
-    color: variant.color,
-    sku: variant.sku,
-    price: variant.price,
-    images: Object.values(variant.images).map((url, idx) => ({
-      url,
-      label: `View ${idx + 1}`,
-    })),
+  const images = Object.entries(firstVariant.images).map(([key, url], idx) => ({
+    url,
+    name: `${key.charAt(0).toUpperCase() + key.slice(1)} View ${idx + 1}`,
   }));
 
   return {
@@ -88,8 +79,8 @@ export function getSampleGridProductDetailsProps(): GridProductDetailsCellProps 
       sizeLabel: firstVariant.sizeLabel,
       colorLabel: firstVariant.colorLabel,
       color: firstVariant.color,
-      images: cellVariants[0]?.images ?? product.images,
-      imageVariants: cellVariants,
+      packageType: firstVariant.packageType ?? "Single Unit",
+      images,
     },
     imageGalleryLabels: cellImageGalleryLabels,
     price: `$${firstVariant.price.toFixed(2)}`,
@@ -98,10 +89,12 @@ export function getSampleGridProductDetailsProps(): GridProductDetailsCellProps 
     availabilityLabel: `In stock · ${firstVariant.availableQuantity} units`,
     availabilityTone: "success",
     chips: [
-      { label: "Requires shipping", tone: "green" },
-      { label: "Fast mover", tone: "blue" },
+      { label: "Requires shipping", color: "#15803d" },
+      { label: "Fast mover", color: "#1d4ed8" },
     ],
   };
 }
 
 export const sampleGridProductDetailsProps: GridProductDetailsCellProps = getSampleGridProductDetailsProps();
+
+export const gridProductDetailsCellTestId = "grid-product-details-cell";

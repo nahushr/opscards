@@ -49,16 +49,25 @@ export const PACKAGE_GRID_COLUMNS = {
 
 export type PackageGridColumn = typeof PACKAGE_GRID_COLUMNS[keyof typeof PACKAGE_GRID_COLUMNS];
 
+export interface PackageGridColumnsConfig {
+  visibleColumns?: readonly PackageGridColumn[];
+  additionalColumns?: GridColDef[];
+}
+
 /** Package metric/location cells are multi-line cards, so rows need to measure their full content. */
 export interface PackageGridProps extends EntityGridProps {
+  /** Grouped column visibility & additional columns configuration. */
+  columnsConfig?: PackageGridColumnsConfig;
   additionalColumns?: GridColDef[];
   /** Strongly-typed list of standard columns to display. */
   visibleColumns?: readonly PackageGridColumn[];
 }
 export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function PackageGrid(
-  { getRowHeight, getEstimatedRowHeight, additionalColumns, visibleColumns, columns, columnOptions, ...props },
+  { getRowHeight, getEstimatedRowHeight, columnsConfig, additionalColumns: suppliedAdditionalColumns, visibleColumns: suppliedVisibleColumns, columns, columnOptions, ...props },
   ref,
 ) {
+  const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
+  const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
   const defaultPackageColumnOptions: PackageGridProps["columnOptions"] = {
     packageDetails: {
       packageDetails: {

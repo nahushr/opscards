@@ -43,7 +43,6 @@ export interface AddEditPromotionProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditPromotionValues>;
-  onCustomConsoleLog?: (values: AddEditPromotionValues) => void;
   testId?: string;
 }
 
@@ -122,10 +121,10 @@ function cards(_form: UseFormReturn<AddEditPromotionValues, any, AddEditPromotio
   ];
 }
 
-export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData = promotionFormTestData, onCustomConsoleLog, testId = "add-edit-promotion" }: Readonly<AddEditPromotionProps>): JSX.Element {
+export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData = promotionFormTestData, testId = "add-edit-promotion" }: Readonly<AddEditPromotionProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...promotionFormTestData, ...testData }), [testData]);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} onCustomConsoleLog={onCustomConsoleLog} successMessage={mode === "edit" ? "Promotion changes saved." : "Promotion created successfully."} testId={testId} />;
+  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Promotion changes saved." : "Promotion created successfully."} testId={testId} />;
 }
 
 export default AddEditPromotion;

@@ -52,7 +52,6 @@ export interface AddEditFulfillmentCenterProps {
   cancelLabel?: string;
   testData?: Partial<AddEditFulfillmentCenterValues>;
   /** Receives the form payload on interactions (`fill-test-data` | `submit` | `field-change` | `click` | `cancel`). */
-  onCustomConsoleLog?: (values: AddEditFulfillmentCenterValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void;
   testId?: string;
 }
 
@@ -194,7 +193,6 @@ export function AddEditFulfillmentCenter(props: Readonly<AddEditFulfillmentCente
         errorMessage="Could not save this fulfillment center. Review the form and try again."
         testData={props.testData as Partial<AddEditProductValues>}
         dataPreview={props.dataPreview}
-        onCustomConsoleLog={props.onCustomConsoleLog as ((values: AddEditProductValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void) | undefined}
         testId={props.testId ?? "add-edit-fulfillment-center"}
       />
     );
@@ -240,7 +238,6 @@ function LegacyAddEditFulfillmentCenter({
   disabled = false,
   submitLabel = mode === "edit" ? "Save location changes" : "Create fulfillment center",
   testData = fulfillmentCenterFormTestData,
-  onCustomConsoleLog,
   testId = "add-edit-fulfillment-center",
 }: Readonly<AddEditFulfillmentCenterProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
@@ -270,7 +267,6 @@ function LegacyAddEditFulfillmentCenter({
     }
     reset(values);
     clearErrors();
-    onCustomConsoleLog?.(values, "fill-test-data");
   };
 
   const cards = useMemo<Array<FormCardConfig<AddEditFulfillmentCenterValues>>>(() => [
@@ -329,7 +325,6 @@ function LegacyAddEditFulfillmentCenter({
     setSubmitting(true);
     try {
       await onSubmit?.(values);
-      onCustomConsoleLog?.(values, "submit");
       toast.success(mode === "edit" ? "Fulfillment center changes saved." : "Fulfillment center created successfully.");
     } catch {
       toast.error("Could not save this fulfillment center. Review the form and try again.");

@@ -103,7 +103,6 @@ export interface OpsViewSchemaRendererProps {
   onExpandedIdsChange?: (ids: readonly (string | number)[]) => void;
   onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
   onChipClick?: (chip: OpsChipConfig, fieldName: string) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   className?: string;
   testId?: string;
 }
@@ -138,7 +137,6 @@ export function OpsViewSchemaRenderer({
   onExpandedIdsChange,
   onImageClick,
   onChipClick,
-  onCustomConsoleLog,
   className,
   testId = "ops-view-schema-renderer",
 }: Readonly<OpsViewSchemaRendererProps>): JSX.Element {
@@ -153,8 +151,7 @@ export function OpsViewSchemaRenderer({
   const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(initialExpanded);
   const expanded = (expandedIds ?? internalExpanded).slice(0, 1);
 
-  const emitLog = (event: string, payload: unknown) => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown) => {
   };
 
   const formatScalar = (value: unknown, field: OpsViewFieldConfig, record: Record<string, unknown>, index?: number): string => {
@@ -328,8 +325,6 @@ export function OpsViewSchemaRenderer({
             return (
               <ProductDetailsPhotoGallery
                 key={field.name}
-                sectionTitle={field.label}
-                icon={field.icon}
                 images={rawValue as ProductGalleryImageSource}
                 labels={imageGalleryLabels}
                 onImageClick={(image) => {

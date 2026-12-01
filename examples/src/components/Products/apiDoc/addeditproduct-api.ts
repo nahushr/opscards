@@ -14,7 +14,6 @@ export const addEditProductApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel callback and button label." },
     { name: "testData", type: "Partial<AddEditProductValues>", required: false, description: "Prop-supplied sample data filled across regular, repeatable variant, all 12 variant image slots, and per-variant pickupLocationQuantities across all pickup locations." },
     { name: "pickupLocationGridProps", type: "Partial<PickupLocationGridProps>", required: false, description: "Props forwarded to the embedded PickupLocationGrid for DataGrid fields (e.g. labels, imageGalleryLabels, locationDetailsLabels, externalIdentifierOptions, showRestockDateColumn)." },
-    { name: "onCustomConsoleLog", type: "(values: AddEditProductValues, action?: 'fill-test-data' | 'submit' | 'field-change' | 'click' | 'cancel') => void", required: false, description: "Receives full payloads and user interaction telemetry for host console logging." },
     { name: "disabled", type: "boolean", required: false, default: "false", description: "Disables all product fields, variant actions, and submit controls." },
     { name: "submitLabel", type: "string", required: false, description: "Overrides the top-right submit action label." },
     { name: "successMessage / errorMessage", type: "string / string", required: false, description: "Optional toast/feedback messages shown on submit success or failure." },
@@ -32,10 +31,6 @@ export const addEditProductApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
   testData?: Partial<AddEditProductValues>;
   dataPreview?: unknown;
   pickupLocationGridProps?: Partial<PickupLocationGridProps>;
-  onCustomConsoleLog?: (
-    values: AddEditProductValues,
-    action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel",
-  ) => void;
   disabled?: boolean;
   submitLabel?: string;
   cancelLabel?: string;
@@ -69,6 +64,7 @@ export interface AddEditProductCardConfig {
   id: string;
   title: ReactNode;
   subtitle?: ReactNode;
+  dataTestId?: string;
   icon?: AddEditProductCardIcon;
   sections: readonly AddEditProductSectionConfig[];
   repeatable?: AddEditProductRepeatableConfig;
@@ -102,6 +98,10 @@ export interface AddEditProductFieldConfig {
   name: string;
   label: string;
   type: AddEditProductFieldType;
+  dataTestId?: string;
+  labelTestId?: string;
+  inputTestId?: string;
+  imageTestId?: string;
   required?: boolean;
   fullRow?: boolean;
   gridSize?: { xs: number; sm: number };
@@ -130,10 +130,30 @@ export interface AddEditProductFieldConfig {
   onImageChange?: (value: string) => void;
   render?: (context: ProductFormFieldContext) => ReactNode;
   component?: ReactNode;
-  endpoint?: string;
   fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
   columns?: readonly PickupLocationGridColumn[];
   inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  toolbar?: {
+    disableFilter?: boolean;
+    disableDensity?: boolean;
+    disableExport?: boolean;
+    disableColumns?: boolean;
+    disableViews?: boolean;
+    hideToolbar?: boolean;
+  };
+  actionButtons?: {
+    showView?: boolean;
+    showEdit?: boolean;
+    showDelete?: boolean;
+    showDeactivate?: boolean;
+    showRestore?: boolean;
+    showShare?: boolean;
+  };
   fetchOptions?: (parentId: number | null) => Promise<unknown[]>;
   getOptionId?: (option: unknown) => number;
   getOptionName?: (option: unknown) => string;
@@ -146,10 +166,30 @@ export interface ProductFormFieldContext {
   name: string;
   value: unknown;
   data?: unknown;
-  endpoint?: string;
   fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
   columns?: readonly PickupLocationGridColumn[];
   inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  toolbar?: {
+    disableFilter?: boolean;
+    disableDensity?: boolean;
+    disableExport?: boolean;
+    disableColumns?: boolean;
+    disableViews?: boolean;
+    hideToolbar?: boolean;
+  };
+  actionButtons?: {
+    showView?: boolean;
+    showEdit?: boolean;
+    showDelete?: boolean;
+    showDeactivate?: boolean;
+    showRestore?: boolean;
+    showShare?: boolean;
+  };
   disabled: boolean;
   error?: string;
   onChange: (value: unknown) => void;
@@ -196,9 +236,15 @@ export type PackageGridColumn =
   | "actions";
 
 export interface PickupLocationInventoryEndpointConfig<TColumn extends string = string> {
-  endpoint?: string;
   fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
   columns?: readonly TColumn[];
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  toolbar?: PickupLocationGridProps["toolbar"];
+  actionButtons?: PickupLocationGridProps["actionButtons"];
 }
 
 export interface PickupLocationInventoryEndpoints {
@@ -212,21 +258,53 @@ export interface PickupLocationStockEntry {
 }
 
 export interface PickupLocationGridProps {
-  visibleColumns?: readonly PickupLocationGridColumn[];
-  inventoryEndpoints?: PickupLocationInventoryEndpoints;
-  showStockQuantityColumn?: boolean;
-  showRestockDateColumn?: boolean;
-  stockQuantityField?: string;
-  stockQuantityHeaderName?: string;
-  restockDateField?: string;
-  restockDateHeaderName?: string;
-  stockMap?: Record<string, PickupLocationStockEntry>;
-  onStockChange?: (locationId: string | number, entry: PickupLocationStockEntry) => void;
+  columnsConfig?: {
+    visibleColumns?: readonly PickupLocationGridColumn[];
+    additionalColumns?: Record<string, unknown>[];
+  };
+  display?: {
+    locationDetailsLabels?: Record<string, unknown>;
+    externalIdentifierOptions?: Record<string, unknown>;
+  };
+  inventory?: {
+    dialog?: Record<string, unknown>;
+    endpoints?: PickupLocationInventoryEndpoints;
+  };
+  stock?: {
+    showQuantityColumn?: boolean;
+    showRestockDateColumn?: boolean;
+    quantityField?: string;
+    quantityHeaderName?: string;
+    restockDateField?: string;
+    restockDateHeaderName?: string;
+    stockMap?: Record<string, PickupLocationStockEntry>;
+    onStockChange?: (nextStock: Record<string, PickupLocationStockEntry>) => void;
+    readOnly?: boolean;
+  };
+  toolbar?: {
+    disableFilter?: boolean;
+    disableDensity?: boolean;
+    disableExport?: boolean;
+    disableColumns?: boolean;
+    disableViews?: boolean;
+    hideToolbar?: boolean;
+  };
+  actionButtons?: {
+    showView?: boolean;
+    showEdit?: boolean;
+    showDelete?: boolean;
+    showDeactivate?: boolean;
+    showRestore?: boolean;
+    showShare?: boolean;
+  };
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  dataTestId?: string;
   labels?: Record<string, unknown>;
   imageGalleryLabels?: Record<string, unknown>;
-  locationDetailsLabels?: Record<string, unknown>;
-  externalIdentifierOptions?: Record<string, unknown>;
-  inventoryDialog?: Record<string, unknown>;
   [key: string]: unknown;
 }
 

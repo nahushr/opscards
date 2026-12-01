@@ -13,7 +13,6 @@ export const addEditPackageApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
     { name: "onSubmit", type: "(values: AddEditPackageValues) => void | Promise<void>", required: false, description: "Receives the validated, schema-shaped API payload." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel action displayed next to Fill test data and Submit." },
     { name: "testData", type: "Partial<AddEditPackageValues>", required: false, description: "Prop-supplied sample data filled across regular, image, and pickupLocationQuantities grid fields." },
-    { name: "onCustomConsoleLog", type: "(values: AddEditPackageValues, action?: string, detail?: unknown) => void", required: false, description: "Receives every field change, button click, fill-test-data, and submit payload." },
     { name: "disabled / submitLabel / testId", type: "boolean / string / string", required: false, description: "Disables controls, overrides submit label, or sets root data-test-id." },
   ],
   dataSchema: {
@@ -26,7 +25,6 @@ export const addEditPackageApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
   onFieldChange?: (name: string, value: unknown) => void;
   onSubmit?: (values: AddEditPackageValues) => void | Promise<void>;
   testData?: Partial<AddEditPackageValues>;
-  onCustomConsoleLog?: (values: AddEditPackageValues, action?: string, detail?: unknown) => void;
 }`,
     fields: [
       { name: "cards[].title / subtitle / icon", type: "ReactNode / ReactNode / string | ReactNode", required: true, description: "Prop-driven card header title, subtitle, and icon." },

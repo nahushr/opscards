@@ -7,6 +7,7 @@ import type {
   GridValidRowModel,
 } from "@mui/x-data-grid";
 import type {
+  SuperDataGridActionButtonsConfig,
   SuperDataGridExportRequest,
   SuperDataGridAllDataFetcher,
   SuperDataGridFilterModel,
@@ -18,6 +19,7 @@ import type {
 
 export interface SuperDataGridContextValue {
   labels: SuperDataGridLabels;
+  dataTestId?: string;
   columns: GridColDef[];
   beforeTable?: ReactNode;
   toolbarActions?: ReactNode;
@@ -38,6 +40,12 @@ export interface SuperDataGridContextValue {
   viewsOpen: boolean;
   embedded: boolean;
   hideViews: boolean;
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  actionButtons?: SuperDataGridActionButtonsConfig;
   toolbarFeatures?: readonly SuperDataGridToolbarFeature[];
   onToolbarActionClick?: (feature: SuperDataGridToolbarFeature) => void;
   additionalColumnVisibilityOptions?: readonly SuperDataGridColumnMenuOption[];

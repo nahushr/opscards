@@ -13,7 +13,6 @@ export const addEditPurchaseOrderApiDoc: Omit<ComponentDoc, "category" | "code" 
     { name: "itemsIntegration", type: "PurchaseOrderItemsIntegration", required: false, description: "Connect a custom picker, tax calculator, shipping optimizer, and tenant-scoped inventory API." },
     { name: "onSubmit", type: "(values: AddEditPurchaseOrderValues) => void | Promise<void>", required: false, description: "Receives validated PO fields, item lines, delivery address, financial breakdown, terms, and notes." },
     { name: "testData", type: "Partial<AddEditPurchaseOrderValues>", required: false, description: "Payload used by Fill test data." },
-    { name: "onCustomConsoleLog", type: "(values: AddEditPurchaseOrderValues, action?: string, detail?: unknown) => void", required: false, description: "Receives every field change, button click, test-data fill, and submit payload." },
     { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
   ],
   dataSchema: {
@@ -28,7 +27,6 @@ export const addEditPurchaseOrderApiDoc: Omit<ComponentDoc, "category" | "code" 
   onFieldChange?: (name: string, value: unknown) => void;
   onSubmit?: (values: AddEditPurchaseOrderValues) => void | Promise<void>;
   testData?: Partial<AddEditPurchaseOrderValues>;
-  onCustomConsoleLog?: (values: AddEditPurchaseOrderValues, action?: string, detail?: unknown) => void;
 }`,
     fields: [
       { name: "cards[].title / subtitle / icon", type: "ReactNode", required: true, description: "Prop-driven card header title, subtitle, and icon." },

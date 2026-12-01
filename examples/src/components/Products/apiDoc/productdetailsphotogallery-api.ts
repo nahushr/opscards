@@ -6,29 +6,67 @@ export const productDetailsPhotoGalleryApiDoc: Omit<ComponentDoc, "category" | "
   description: "Product image section styled to match the expanded variant card in ViewProductDetails, with simple URL array support and click console logging.",
   tags: ["Images", "Gallery", "ViewDetails"],
   props: [
-    { name: "images", type: "ProductGalleryImageSource (string[] | Record | Input[])", required: true, description: "Image URLs or gallery image records for the product or variant." },
-    { name: "labels", type: "ProductImageGalleryLabels", required: true, description: "Gallery title, image names, accessibility copy, and fallback labels." },
-    { name: "title", type: "string", required: false, description: "Product title passed through to the photo modal." },
-    { name: "sectionTitle", type: "string", required: false, description: "Optional heading for the bordered image section." },
-    { name: "icon", type: "ReactNode", required: false, description: "Optional custom icon for the section heading." },
-    { name: "onImageClick", type: "(image: unknown) => void", required: false, description: "Callback fired when any gallery thumbnail is clicked." },
-    { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives click and modal interaction telemetry." },
+    { name: "images", type: "ProductGalleryImageSource (Array<{ url, name } | string>)", required: true, description: "Image entries ({ url, name } / { url, label }) or URL strings for the product or variant." },
+    { name: "labels", type: "ProductImageGalleryLabels", required: false, description: "Gallery title, image names, accessibility copy, and fallback labels." },
+    { name: "sizeLabel", type: "string", required: false, description: "Variant size label displayed in a chip above the gallery." },
+    { name: "colorLabel", type: "string", required: false, description: "Variant color label displayed in a chip above the gallery." },
+    { name: "color", type: "string", required: false, description: "Hex/CSS color rendered as a swatch dot next to colorLabel." },
+    { name: "packageType", type: "string", required: false, description: "Variant packaging type displayed in a chip above the gallery." },
+    { name: "onImageClick", type: "(image: { key: string; label: string; url: string; index: number }) => void", required: false, description: "Callback fired when any gallery thumbnail is clicked." },
+    { name: "style", type: "CSSProperties", required: false, description: "Optional inline style overrides for the outer gallery section." },
+    { name: "testId", type: "string", required: false, description: "Root test id forwarded to variant chips, gallery header, count, featured image, thumbnails, and labels." },
   ],
   dataSchema: {
-    name: "ProductDetailsPhotoGalleryProps",
-    description: "Bordered photo section props matching ViewProductDetails variant sections.",
     typescriptInterface: `export interface ProductDetailsPhotoGalleryProps {
   images: ProductGalleryImageSource;
-  labels: ProductImageGalleryLabels;
-  title?: string;
-  sectionTitle?: string;
-  icon?: ReactNode;
-  onImageClick?: (image: unknown) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
+  labels?: ProductImageGalleryLabels;
+  sizeLabel?: string;
+  colorLabel?: string;
+  color?: string;
+  packageType?: string;
+  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  style?: CSSProperties;
+  testId?: string;
+}
+
+export interface ProductGalleryImageInput {
+  url?: string;
+  name?: string;
+  label?: string;
+  key?: string;
+  src?: string;
+  alt?: string;
+}
+
+export type ProductGalleryImageSource =
+  | Readonly<Record<string, string>>
+  | readonly (ProductGalleryImageInput | string)[];
+
+export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels {
+  galleryTitle: string;
+  productFallbackLabel: string;
+  productFallbackInitial: string;
+  noImagesMessage: string;
+  imageUnavailableTemplate: string;
+  productImagesAriaTemplate: string;
+  openGalleryAriaTemplate: string;
+  closeGalleryAriaTemplate: string;
+  previousImageAriaLabel: string;
+  nextImageAriaLabel: string;
+  thumbnailsAriaLabel: string;
+  chooseImageAriaLabel: string;
+  showImageAriaTemplate: string;
+  imageAltTemplate: string;
+  imageCountTemplate: string;
+  imageCollectionCountTemplate: string;
+  openGalleryLabel: string;
+  openImageAriaTemplate: string;
+  viewFullGalleryLabel: string;
+  additionalImageTemplate: string;
+  imageTypeLabels: Readonly<Record<string, string>>;
+  keyboardNavigationHint?: string;
+  variantGalleryTitleTemplate?: string;
+  variantPhotoPickerLabel?: string;
 }`,
-    fields: [
-      { name: "images", type: "string[] | Record<string, string>", required: true, description: "Photo URLs or keyed slot map." },
-      { name: "labels", type: "ProductImageGalleryLabels", required: true, description: "Gallery and lightbox modal localization labels." },
-    ],
   },
 };

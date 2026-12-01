@@ -116,8 +116,14 @@ export default function SuperDataGridToolbar() {
 
   if (gridState == null) return null;
 
-  const showFeature = (feature: "filter" | "columns" | "density" | "export" | "reset" | "views"): boolean =>
-    gridState.toolbarFeatures == null || gridState.toolbarFeatures.includes(feature);
+  const showFeature = (feature: "filter" | "columns" | "density" | "export" | "reset" | "views"): boolean => {
+    if (feature === "filter" && gridState.disableFilter) return false;
+    if (feature === "columns" && gridState.disableColumns) return false;
+    if (feature === "density" && gridState.disableDensity) return false;
+    if (feature === "export" && gridState.disableExport) return false;
+    if (feature === "views" && (gridState.disableViews || gridState.hideViews)) return false;
+    return gridState.toolbarFeatures == null || gridState.toolbarFeatures.includes(feature);
+  };
 
   const countCompleteRules = (rules: readonly unknown[]): number =>
     rules.reduce<number>((count, rule) => {
@@ -319,6 +325,7 @@ export default function SuperDataGridToolbar() {
                   startIcon={<ViewSidebarIcon />}
                   className={`${styles.toolbarButton} ${toolbarButtonClasses} ${viewsToolbarButtonClasses}`}
                   data-grid-action="views"
+                  data-testid={gridState.dataTestId ? `${gridState.dataTestId}-toolbar-views` : "grid-toolbar-views"}
                   aria-pressed={gridState.viewsOpen}
                   onClick={() => { gridState.onToolbarActionClick?.("views"); gridState.onToggleViews(); }}
                 >
@@ -336,6 +343,7 @@ export default function SuperDataGridToolbar() {
                   size="small"
                   variant="outlined"
                   startIcon={<FilterListIcon />}
+                  data-testid={gridState.dataTestId ? `${gridState.dataTestId}-toolbar-filter` : "grid-toolbar-filter"}
                   className={`${styles.toolbarButton} ${toolbarButtonClasses} ${activeFilterCount > 0 ? activeFilterToolbarButtonClasses : utilityToolbarButtonClasses}`}
                   onClick={() => { gridState.onToolbarActionClick?.("filter"); gridState.onFilterClick(); }}
                 >
@@ -350,6 +358,7 @@ export default function SuperDataGridToolbar() {
                   size="small"
                   variant="outlined"
                   startIcon={<ViewColumnIcon />}
+                  data-testid={gridState.dataTestId ? `${gridState.dataTestId}-toolbar-columns` : "grid-toolbar-columns"}
                   className={`${styles.toolbarButton} ${toolbarButtonClasses} ${utilityToolbarButtonClasses}`}
                   aria-label={formatLabel(labels.toolbar.columnsAriaTemplate, { count: selectedColumnCount })}
                   aria-haspopup="true"
@@ -412,6 +421,7 @@ export default function SuperDataGridToolbar() {
                     size="small"
                     variant="outlined"
                     startIcon={<DensityMediumIcon />}
+                    data-testid={gridState.dataTestId ? `${gridState.dataTestId}-toolbar-density` : "grid-toolbar-density"}
                     className={`${styles.toolbarButton} ${toolbarButtonClasses} ${utilityToolbarButtonClasses}`}
                     aria-haspopup="true"
                     aria-expanded={densityAnchor ? "true" : undefined}
@@ -454,6 +464,7 @@ export default function SuperDataGridToolbar() {
                     <AppButton
                       size="small"
                       variant="outlined"
+                      data-testid={gridState.dataTestId ? `${gridState.dataTestId}-toolbar-export` : "grid-toolbar-export"}
                       startIcon={
                         isExporting ? (
                           <CircularProgress size={14} color="inherit" />

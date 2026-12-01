@@ -1143,6 +1143,61 @@ export interface SuperDataGridEndpoints<Row extends GridValidRowModel = GridVali
   fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse<Row>>;
 }
 
+export interface SuperDataGridActionButtonsConfig {
+  showView?: boolean;
+  showEdit?: boolean;
+  showDelete?: boolean;
+  showDeactivate?: boolean;
+  showRestore?: boolean;
+  showShare?: boolean;
+}
+
+export interface SuperDataGridToolbarConfig {
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  showAllView?: boolean;
+  hideToolbar?: boolean;
+  features?: readonly SuperDataGridToolbarFeature[];
+  actions?: ReactNode;
+  actionsPlacement?: "trailing" | "above";
+  onActionClick?: (feature: SuperDataGridToolbarFeature) => void;
+}
+
+export interface SuperDataGridQueryConfig {
+  paginationMode?: GridFeatureMode;
+  paginationModel?: GridPaginationModel;
+  onPaginationModelChange?: (model: GridPaginationModel) => void;
+  rowCount?: number;
+  pageSizeOptions?: number[];
+  filterMode?: GridFeatureMode;
+  filterModel?: SuperDataGridFilterModel;
+  onFilterModelChange?: (model: SuperDataGridFilterModel) => void;
+  sortingMode?: GridFeatureMode;
+  sortModel?: GridSortModel;
+  onSortModelChange?: (model: GridSortModel) => void;
+}
+
+export interface SuperDataGridLayoutConfig {
+  embedded?: boolean;
+  embeddedFrame?: boolean;
+  embeddedBleedLeft?: boolean;
+  height?: number | string;
+  minHeight?: number | string;
+  columnHeaderHeight?: number;
+  workspacePadding?: "default" | "none";
+}
+
+export interface SuperDataGridDataSourceConfig<Row extends SuperDataGridRow = GridValidRowModel> {
+  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse<Row>>;
+  endpoints?: SuperDataGridEndpoints<Row>;
+  pageSizeOptions?: number[];
+  hideFooter?: boolean;
+  hideFooterSelectedRowCount?: boolean;
+}
+
 export interface SuperDataGridProps<
   Row extends SuperDataGridRow = GridValidRowModel,
 > {
@@ -1229,6 +1284,28 @@ export interface SuperDataGridProps<
   hideFooterSelectedRowCount?: boolean;
   /** Hide the package toolbar for compact embedded grids. */
   hideToolbar?: boolean;
+  /** Disable the toolbar Filter button. */
+  disableFilter?: boolean;
+  /** Disable the toolbar Density button. */
+  disableDensity?: boolean;
+  /** Disable the toolbar Export button. */
+  disableExport?: boolean;
+  /** Disable the toolbar Columns button. */
+  disableColumns?: boolean;
+  /** Disable saved views sidebar and toolbar Views button. */
+  disableViews?: boolean;
+  /** Grouped toolbar configuration. */
+  toolbar?: SuperDataGridToolbarConfig;
+  /** Grouped pagination, filtering, and sorting state configuration. */
+  query?: SuperDataGridQueryConfig;
+  /** Grouped layout and sizing configuration. */
+  layout?: SuperDataGridLayoutConfig;
+  /** Grouped data fetching and pagination configuration. */
+  dataSource?: SuperDataGridDataSourceConfig<Row>;
+  /** Individual visibility flags for built-in row action buttons. */
+  actionButtons?: SuperDataGridActionButtonsConfig;
+  /** Root test id forwarded to toolbar, cells, and pagination controls. */
+  dataTestId?: string;
   /** Limit a visible toolbar to selected controls; omitted means the standard toolbar. */
   toolbarFeatures?: readonly SuperDataGridToolbarFeature[];
   /** Observe clicks on built-in toolbar controls. Host-supplied actions retain their own handlers. */

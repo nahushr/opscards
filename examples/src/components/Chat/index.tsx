@@ -253,11 +253,10 @@ export const chatComponents: ComponentDoc[] = [
       { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditMessageValues>', required: false, description: "Select create or edit mode and optionally preload a message." },
       { name: "onSubmit", type: "(values: AddEditMessageValues) => void | Promise<void>", required: false, description: "Receives the validated message content, participants, delivery settings, and selected files." },
       { name: "testData", type: "Partial<AddEditMessageValues>", required: false, description: "Payload used by Fill test data." },
-      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
       { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
     ],
     code: `import { AddEditMessage, messageFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function MessageEditor() {\n  return <AddEditMessage testData={messageFormTestData} />;\n}`,
-    render: () => <AddEditMessage testData={messageFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+    render: () => <AddEditMessage testData={messageFormTestData} />,
   },
   messagesGridDoc,
   {

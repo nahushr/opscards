@@ -1,6 +1,5 @@
 import { GridProductDetailsCell } from "@simplishelf/opscards";
-import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleGridProductDetailsProps } from "../data/gridproductdetailscell-data";
+import { gridProductDetailsCellTestId, sampleGridProductDetailsProps } from "../data/gridproductdetailscell-data";
 
 export default function GridProductDetailsCellExample(): JSX.Element {
   return (
@@ -16,9 +15,7 @@ export default function GridProductDetailsCellExample(): JSX.Element {
     >
       <GridProductDetailsCell
         {...sampleGridProductDetailsProps}
-        onCustomConsoleLog={(event, payload) =>
-          logToShowcaseConsole(`[GridProductDetailsCell] ${event}: ${JSON.stringify(payload)}`)
-        }
+        testId={gridProductDetailsCellTestId}
       />
     </div>
   );

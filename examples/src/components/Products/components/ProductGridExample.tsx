@@ -14,6 +14,7 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   productGridImageGalleryLabels,
   productGridLabelsConfig,
+  productGridTestId,
   productGridVariantOptions,
   sampleProductGridRows,
 } from "../data/productgrid-data";
@@ -45,6 +46,7 @@ export default function ProductGridExample(): JSX.Element {
   return (
     <div style={{ width: "100%", minWidth: 0 }}>
       <ProductGrid
+        dataTestId={productGridTestId}
         rows={sampleProductGridRows}
         labels={productGridLabelsConfig}
         imageGalleryLabels={productGridImageGalleryLabels}

@@ -25,9 +25,6 @@ export default function ProductSubDetailsComponentExample(): JSX.Element {
         onReturnPolicyClick={(policy, days) =>
           logToShowcaseConsole(`[ProductSubDetailsComponent] returnPolicyClick: days=${days}, len=${String(policy ?? "").length}`)
         }
-        onCustomConsoleLog={(event, payload) =>
-          logToShowcaseConsole(`[ProductSubDetailsComponent] ${event}: ${JSON.stringify(payload)}`)
-        }
         testId="product-sub-details-example"
       />
     </div>

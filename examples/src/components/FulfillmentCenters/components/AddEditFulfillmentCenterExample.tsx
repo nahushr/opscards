@@ -223,20 +223,6 @@ export default function AddEditFulfillmentCenterExample(): JSX.Element {
       onSubmit={(values) => {
         payload.current = values;
       }}
-      onCustomConsoleLog={(values, action) => {
-        payload.current = values as Record<string, any>;
-        if (action === "field-change" || action === "click") {
-          logToShowcaseConsole(`[AddEditFulfillmentCenter] ${action}`);
-          return;
-        }
-        logToShowcaseConsole(
-          payload.current,
-          action === "submit"
-            ? "Create fulfillment center API payload"
-            : `AddEditFulfillmentCenter (${action ?? "update"})`,
-        );
-        if (action === "submit") openShowcaseConsole("add-edit-fulfillment-center");
-      }}
     />
   );
 }

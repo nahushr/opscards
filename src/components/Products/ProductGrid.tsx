@@ -8,6 +8,10 @@ import { OpsPressable } from "../Primitives/inputs";
 import { ProductVariantGridDetails, type ProductVariantGridInfo } from "./ProductVariantGridDetails";
 import { ProductGridHtmlChip } from "../Tables/components/cells/ProductGridHtmlChip";
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
+import {
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_SUPER_DATA_GRID_LABELS,
+} from "../Tables/defaultGridLabels";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
 import styles from "../Tables/styles/product-grid.module.scss";
 
@@ -17,6 +21,10 @@ export type {
   ProductGridVariantOptions,
   ProductGridServerRequest,
 } from "./productTypes";
+import type {
+  OpsExpandableGridConfig,
+  OpsGridColumnsConfig,
+} from "../../models";
 import type {
   ProductGridTerms,
   ProductGridVariantOptions,
@@ -34,7 +42,17 @@ export const PRODUCT_GRID_COLUMNS = {
 
 export type ProductGridColumn = typeof PRODUCT_GRID_COLUMNS[keyof typeof PRODUCT_GRID_COLUMNS];
 
+export type ProductGridColumnsConfig = OpsGridColumnsConfig<ProductGridColumn>;
+
+export interface ProductGridVariantsConfig extends OpsExpandableGridConfig {
+  details?: ProductGridVariantOptions;
+}
+
 export interface ProductGridProps extends EntityGridProps {
+  /** Grouped column visibility & additional columns configuration. */
+  columnsConfig?: ProductGridColumnsConfig;
+  /** Grouped variant expansion configuration. */
+  variants?: ProductGridVariantsConfig;
   additionalColumns?: GridColDef[];
   /** Strongly-typed list of standard columns to display. */
   visibleColumns?: readonly ProductGridColumn[];
@@ -143,14 +161,16 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   {
     rows = [],
     columns,
-    visibleColumns,
-    additionalColumns,
-    labels,
-    imageGalleryLabels,
-    showVariantExpander = true,
-    variantDetails,
-    expandedProductIds,
-    onExpandedProductIdsChange,
+    columnsConfig,
+    variants,
+    visibleColumns: suppliedVisibleColumns,
+    additionalColumns: suppliedAdditionalColumns,
+    labels = DEFAULT_SUPER_DATA_GRID_LABELS,
+    imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+    showVariantExpander: suppliedShowVariantExpander = true,
+    variantDetails: suppliedVariantDetails,
+    expandedProductIds: suppliedExpandedProductIds,
+    onExpandedProductIdsChange: suppliedOnExpandedProductIdsChange,
     checkboxSelection = false,
     gridKey,
     minHeight = 470,
@@ -174,6 +194,13 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   },
   ref,
 ) {
+  const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
+  const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
+  const showVariantExpander = variants?.showExpander ?? suppliedShowVariantExpander;
+  const variantDetails = variants?.details ?? suppliedVariantDetails;
+  const expandedProductIds = variants?.expandedIds ?? suppliedExpandedProductIds;
+  const onExpandedProductIdsChange = variants?.onExpandedIdsChange ?? suppliedOnExpandedProductIdsChange;
+
   const [internalExpanded, setInternalExpanded] = useState<readonly GridRowId[]>([]);
   const [internalSelectedViewId, setInternalSelectedViewId] = useState<string | null>(null);
   const [internalPaginationModel, setInternalPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 25 });
@@ -183,7 +210,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   const [serverRowCount, setServerRowCount] = useState<number>(0);
   const [serverLoading, setServerLoading] = useState<boolean>(false);
 
-  const resolvedFetchData = props.fetchData ?? props.endpoints?.fetchData;
+  const resolvedFetchData = props.fetchData ?? props.endpoints?.fetchData ?? props.dataSource?.fetchData ?? props.dataSource?.endpoints?.fetchData;
   const hasFetchData = Boolean(resolvedFetchData);
   const fetchDataRef = useRef(resolvedFetchData);
   fetchDataRef.current = resolvedFetchData;
@@ -215,7 +242,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       filterModel: effectiveFilterModel,
       sortModel: effectiveSortModel,
       viewId: effectiveViewId,
-      includeDeleted: props.includeDeleted,
+      includeDeleted: props.includeDeleted ?? false,
     })
       .then((result) => {
         if (!active) return;
@@ -260,7 +287,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
         renderCell: ({ row }) => {
           const terms = row.orderWarrantyReturns as ProductGridTerms | undefined;
           if (!terms) return null;
-          return <div className={styles.terms}>
+          return <div className={styles.terms} data-testid={`${dataTestId ?? "opscards-products-grid"}-terms-${String(row.id)}`}>
             {terms.chips?.length ? <GridChip kind="list" items={terms.chips} /> : null}
             {terms.policies?.length ? <div className={styles.policies}>
               {terms.policies.map((policy, index) => <ProductGridHtmlChip key={`${policy.label}-${index}`} {...policy} labels={labels.cells.productHtml} testId={`product-policy-${String(row.id)}-${index}`} />)}
@@ -285,8 +312,8 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       renderCell: ({ row }) => {
         if (isDetailRow(row)) {
           const { expandLabelTemplate: _expand, collapseLabelTemplate: _collapse, ...detailsProps } = effectiveVariantDetails;
-          return <div className={`${styles.detailContent} ${checkboxSelection ? styles.detailContentWithSelection : styles.detailContentWithoutSelection}`}>
-            <ProductVariantGridDetails {...detailsProps} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
+          return <div className={`${styles.detailContent} ${checkboxSelection ? styles.detailContentWithSelection : styles.detailContentWithoutSelection}`} data-testid={`${dataTestId ?? "opscards-products-grid"}-variants-${String(resolveProductId(row.parentProduct) ?? "row")}`}>
+            <ProductVariantGridDetails {...detailsProps} testId={`${dataTestId ?? "opscards-products-grid"}-variant-details-${String(resolveProductId(row.parentProduct) ?? "row")}`} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
           </div>;
         }
         const id = resolveProductId(row);
@@ -296,6 +323,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
         return <OpsPressable
           type="button"
           className={styles.expander}
+          data-testid={`${dataTestId ?? "opscards-products-grid"}-expander-${String(id ?? "row")}`}
           aria-label={label}
           aria-expanded={isExpanded}
           disabled={id == null || getVariants(row).length === 0}

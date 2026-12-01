@@ -502,17 +502,6 @@ export default function AddEditPurchaseOrderExample(): JSX.Element {
         getAllocationInventoryApi: getPurchaseOrderAllocationInventory,
         renderShippingOptimizationModal: (props) => <PurchaseOrderShippingAllocationPreview {...props} />,
       }}
-      onCustomConsoleLog={(payload, action) => {
-        if (action === "field-change" || action === "click") {
-          logToShowcaseConsole(`[AddEditPurchaseOrder] ${action}`);
-          return;
-        }
-        logToShowcaseConsole(
-          payload,
-          action === "submit" ? "Create purchase order API payload" : `AddEditPurchaseOrder (${action ?? "update"})`,
-        );
-        if (action === "submit") openShowcaseConsole("add-edit-purchase-order");
-      }}
     />
   );
 }

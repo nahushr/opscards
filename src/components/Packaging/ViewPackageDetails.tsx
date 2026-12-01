@@ -167,10 +167,9 @@ export function ViewPackageDetails({
             )}
           </header>
           <ProductDetailsPhotoGallery
-            sectionTitle={labels.images}
             labels={imageGalleryLabels}
             images={data.images}
-            title={data.name}
+            packageType={data.type}
           />
         </section>
       )}

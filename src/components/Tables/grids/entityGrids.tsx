@@ -69,7 +69,7 @@ export function createEntityGrid(
         rows={rows}
         columns={(columns ?? defaultColumns).map((column) => ({
           ...column,
-          headerName: column.headerName ?? props.labels.columns[`${gridName}.${String(column.field)}`],
+          headerName: column.headerName ?? props.labels?.columns?.[`${gridName}.${String(column.field)}`],
         }))}
         checkboxSelection={checkboxSelection}
         gridKey={gridKey ?? `opscards-tables-${gridName}`}

@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useMemo, useState } from "react";
+import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import type { GridColDef, GridRenderCellParams, GridValidRowModel } from "@mui/x-data-grid";
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
@@ -460,8 +461,8 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             onClose={() => setResourceSelection(null)}
             onTabChange={(tab) => setResourceSelection((current) => current ? { ...current, tab } : current)}
             options={resourceDialog}
-            gridLabels={props.labels}
-            imageGalleryLabels={props.imageGalleryLabels}
+            gridLabels={props.labels ?? DEFAULT_SUPER_DATA_GRID_LABELS}
+            imageGalleryLabels={props.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS}
           />
         )}
         {rejectTarget && (

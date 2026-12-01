@@ -89,7 +89,20 @@ export interface AddEditPackageProps {
   /** Gallery labels required by the shared grid shell (required only when `cards` is omitted). */
   pickupLocationGridImageGalleryLabels?: ProductImageGalleryLabels;
   /** Optional location card, external ID, inventory dialog, and action settings for the shared grid. */
-  pickupLocationGridOptions?: Pick<PickupLocationGridProps, "locationDetailsLabels" | "externalIdentifierOptions" | "inventoryDialog" | "onAction">;
+  pickupLocationGridOptions?: Pick<
+    PickupLocationGridProps,
+    | "locationDetailsLabels"
+    | "externalIdentifierOptions"
+    | "inventoryDialog"
+    | "onAction"
+    | "disableFilter"
+    | "disableDensity"
+    | "disableExport"
+    | "disableColumns"
+    | "disableViews"
+    | "toolbar"
+    | "actionButtons"
+  >;
   onSubmit?: (values: AddEditPackageValues) => void | Promise<void>;
   onCancel?: () => void;
   disabled?: boolean;
@@ -97,7 +110,6 @@ export interface AddEditPackageProps {
   cancelLabel?: string;
   testData?: Partial<AddEditPackageValues>;
   /** Receives the form payload and interaction type (`fill-test-data` | `submit` | `field-change` | `click` | `cancel`). */
-  onCustomConsoleLog?: (values: AddEditPackageValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void;
   testId?: string;
 }
 
@@ -363,7 +375,6 @@ export function AddEditPackage(props: Readonly<AddEditPackageProps>): JSX.Elemen
         errorMessage="Could not save this package. Review the form and try again."
         testData={props.testData as Partial<AddEditProductValues>}
         dataPreview={props.dataPreview}
-        onCustomConsoleLog={props.onCustomConsoleLog as ((values: AddEditProductValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void) | undefined}
         testId={props.testId ?? "add-edit-package"}
       />
     );
@@ -409,7 +420,6 @@ function LegacyAddEditPackage({
   disabled = false,
   submitLabel = mode === "edit" ? "Save package changes" : "Create package",
   testData = packageFormTestData,
-  onCustomConsoleLog,
   testId = "add-edit-package",
 }: Readonly<AddEditPackageProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
@@ -439,7 +449,6 @@ function LegacyAddEditPackage({
     const values = normalizeInitialValues({ ...testData, pickupLocationQuantities });
     reset(values);
     clearErrors();
-    onCustomConsoleLog?.(values, "fill-test-data");
   };
 
   const cards = useMemo<Array<FormCardConfig<AddEditPackageValues>>>(() => [
@@ -536,7 +545,6 @@ function LegacyAddEditPackage({
     }
     setSubmitting(true);
     try {
-      onCustomConsoleLog?.(values, "submit");
       await onSubmit?.(values);
       toast.success(mode === "edit" ? "Package changes saved successfully." : "Package created successfully.");
     } catch {

@@ -4,6 +4,7 @@ import {
   sampleViewProductDetailsData,
   sampleViewProductDetailsLabels,
   viewProductDetailsCards,
+  viewProductDetailsTestId,
   viewProductImageGalleryLabels,
   viewProductStockLocationLabels,
 } from "../data/viewproductdetails-data";
@@ -11,6 +12,7 @@ import {
 export default function ViewProductDetailsExample(): JSX.Element {
   return (
     <ViewProductDetails
+      testId={viewProductDetailsTestId}
       cards={viewProductDetailsCards}
       data={sampleViewProductDetailsData}
       labels={sampleViewProductDetailsLabels}
@@ -24,9 +26,6 @@ export default function ViewProductDetailsExample(): JSX.Element {
       }}
       onExpandedVariantIdsChange={(ids) =>
         logToShowcaseConsole(`[ViewProductDetails] expandedVariantIds: ${JSON.stringify(ids)}`)
-      }
-      onCustomConsoleLog={(event, payload) =>
-        logToShowcaseConsole(`[ViewProductDetails] ${event}: ${JSON.stringify(payload)}`)
       }
     />
   );

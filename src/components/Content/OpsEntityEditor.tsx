@@ -28,7 +28,6 @@ export interface OpsEntityEditorProps<T extends FieldValues> {
   /** Data to place into the form when the user selects Fill test data. */
   testData?: Partial<T>;
   /** Receives the full form payload on user interactions (`submit`, `fill-test-data`, `field-change`, `click`). */
-  onCustomConsoleLog?: (values: T, action?: "fill-test-data" | "submit" | "field-change" | "click") => void;
   successMessage?: string;
   testId: string;
 }
@@ -78,7 +77,6 @@ export function OpsEntityEditor<T extends FieldValues>({
   disabled = false,
   submitLabel,
   testData,
-  onCustomConsoleLog,
   successMessage,
   testId,
 }: Readonly<OpsEntityEditorProps<T>>): JSX.Element {
@@ -87,8 +85,7 @@ export function OpsEntityEditor<T extends FieldValues>({
   const form = useForm<T, any, T>({ defaultValues: initialValues as DefaultValues<T> });
   const { clearErrors, getValues, reset, setError, watch } = form;
 
-  const emitCustomConsole = (values: T, action: "fill-test-data" | "submit" | "field-change" | "click" = "submit"): void => {
-    onCustomConsoleLog?.(values, action);
+  const emitCustomConsole = (_values: T, _action: "fill-test-data" | "submit" | "field-change" | "click" = "submit"): void => {
   };
 
   useEffect(() => {
@@ -96,7 +93,7 @@ export function OpsEntityEditor<T extends FieldValues>({
       if (info.name) emitCustomConsole({ ...(values as T) }, "field-change");
     });
     return () => subscription.unsubscribe();
-  }, [watch, onCustomConsoleLog]);
+  }, [watch]);
 
   const fillTestData = (): void => {
     const values = mergeFormValues(initialValues, testData ?? {});

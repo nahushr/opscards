@@ -42,13 +42,22 @@ import { GridLogicOperator } from "@mui/x-data-grid";
 import { useGridPreference } from "./hooks/useGridPreference";
 import { useGridPreferenceAdapter } from "./context/GridPreferenceAdapterContext";
 import type {
+  SuperDataGridActionButtonsConfig,
+  SuperDataGridDataSourceConfig,
   SuperDataGridLabels,
+  SuperDataGridLayoutConfig,
   SuperDataGridLegacyFilterCondition,
   SuperDataGridLegacyFilterGroup,
+  SuperDataGridQueryConfig,
+  SuperDataGridToolbarConfig,
   SuperDataGridToolbarFeature,
 } from "./types";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { SimpleToolbarProps } from "./SimpleToolbar";
+import {
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_SUPER_DATA_GRID_LABELS,
+} from "./defaultGridLabels";
 import SuperDataGridHostActions from "./components/SuperDataGridHostActions";
 
 export enum GridDensity {
@@ -93,22 +102,45 @@ export interface ColumnGroup {
  * database-preference services while feature pages migrate their data code.
  */
 export type {
+  SuperDataGridActionButtonsConfig,
   SuperDataGridDataRequest,
   SuperDataGridDataResponse,
+  SuperDataGridDataSourceConfig,
   SuperDataGridEndpoints,
   SuperDataGridSaveViewPayload,
+  SuperDataGridToolbarConfig,
   SuperDataGridViewEndpoints,
 };
 
 export interface StyledDataGridProps extends Omit<
   DataGridProps<GridValidRowModel>,
   "columnGroupingModel" | "sx" | "filterModel" | "onFilterModelChange"
-  | "getRowClassName"
+  | "getRowClassName" | "dataSource"
 > {
   /** Labels for product and package image galleries rendered inside cells. */
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   /** Complete caller-owned copy for the grid shell, dialogs, toolbar, and filters. */
-  labels: SuperDataGridLabels;
+  labels?: SuperDataGridLabels;
+  /** Disable the toolbar Filter button. */
+  disableFilter?: boolean;
+  /** Disable the toolbar Density button. */
+  disableDensity?: boolean;
+  /** Disable the toolbar Export button. */
+  disableExport?: boolean;
+  /** Disable the toolbar Columns button. */
+  disableColumns?: boolean;
+  /** Disable saved views sidebar and toolbar Views button. */
+  disableViews?: boolean;
+  /** Grouped toolbar configuration. */
+  toolbar?: SuperDataGridToolbarConfig;
+  /** Grouped pagination, filtering, and sorting state configuration. */
+  query?: SuperDataGridQueryConfig;
+  /** Grouped layout and sizing configuration. */
+  layout?: SuperDataGridLayoutConfig;
+  /** Grouped data fetching and pagination configuration. */
+  dataSource?: SuperDataGridDataSourceConfig<GridValidRowModel>;
+  /** Individual visibility flags for built-in row action buttons. */
+  actionButtons?: SuperDataGridActionButtonsConfig;
   filterModel?: SuperDataGridFilterModel;
   onFilterModelChange?: (
     model: SuperDataGridFilterModel,
@@ -307,39 +339,41 @@ function makeCellComponents(
  */
 export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridProps>(
   (props, ref) => {
+    const resolvedQuery = props.query;
+    const resolvedLayout = props.layout;
     const {
       rows = [],
       columns = [],
-      rowCount: muiRowCount,
+      rowCount: muiRowCount = resolvedQuery?.rowCount,
       totalCount,
       loading = false,
       paginationModelState,
       setPaginationModel,
-      paginationModel: suppliedPaginationModel,
-      pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
-      paginationMode: suppliedPaginationMode,
-      filterMode: suppliedFilterMode,
-      sortingMode: suppliedSortingMode,
-      filterModel: suppliedFilterModel,
-      onPaginationModelChange: originalPaginationChange,
-      onFilterModelChange: originalFilterChange,
-      onSortModelChange: originalSortChange,
+      paginationModel: suppliedPaginationModel = resolvedQuery?.paginationModel,
+      pageSizeOptions = resolvedQuery?.pageSizeOptions ?? DEFAULT_PAGE_SIZE_OPTIONS,
+      paginationMode: suppliedPaginationMode = resolvedQuery?.paginationMode,
+      filterMode: suppliedFilterMode = resolvedQuery?.filterMode,
+      sortingMode: suppliedSortingMode = resolvedQuery?.sortingMode,
+      filterModel: suppliedFilterModel = resolvedQuery?.filterModel,
+      onPaginationModelChange: originalPaginationChange = resolvedQuery?.onPaginationModelChange as StyledDataGridProps["onPaginationModelChange"],
+      onFilterModelChange: originalFilterChange = resolvedQuery?.onFilterModelChange as StyledDataGridProps["onFilterModelChange"],
+      onSortModelChange: originalSortChange = resolvedQuery?.onSortModelChange as StyledDataGridProps["onSortModelChange"],
       onColumnVisibilityModelChange: originalVisibilityChange,
       dataTestId,
       onRowsApiReady,
-      imageGalleryLabels,
-      labels,
+      imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+      labels = DEFAULT_SUPER_DATA_GRID_LABELS,
       paginationTestId: _paginationTestId,
       columnGroupingModel,
-      columnHeaderHeight,
+      columnHeaderHeight = resolvedLayout?.columnHeaderHeight,
       gridKey,
       gridPreferenceDefaultPageSize,
-      minHeight,
+      minHeight = resolvedLayout?.minHeight,
       autoSizeColumns,
-      height,
-      workspacePadding,
-      embedded,
-      embeddedFrame,
+      height = resolvedLayout?.height,
+      workspacePadding = resolvedLayout?.workspacePadding,
+      embedded = resolvedLayout?.embedded,
+      embeddedFrame = resolvedLayout?.embeddedFrame,
       gridClassName,
       cellClassName,
       columnHeaderClassName,
@@ -360,7 +394,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       defaultViewsOpen,
       toolbarFeatures,
       onToolbarActionClick,
-      showAllView,
+      showAllView = props.toolbar?.showAllView,
       selectedViewId,
       separateViewFilters,
       onSelectedViewChange,
@@ -767,6 +801,15 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           pageSizeOptions={resolvedPageSizeOptions}
           dataGridSlots={packageSlots}
           hideToolbar={!showToolbar}
+          disableFilter={props.disableFilter}
+          disableDensity={props.disableDensity}
+          disableExport={props.disableExport}
+          disableColumns={props.disableColumns}
+          disableViews={props.disableViews}
+          toolbar={props.toolbar}
+          dataSource={props.dataSource}
+          actionButtons={props.actionButtons}
+          dataTestId={dataTestId}
           toolbarFeatures={toolbarFeatures}
           onToolbarActionClick={onToolbarActionClick}
           rowHeight={rowHeight}
@@ -789,7 +832,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
           deleteView={props.deleteView}
           fetchData={props.fetchData}
           endpoints={props.endpoints}
-          hideViews={hideViews ?? (views == null && props.getViews == null && props.endpoints?.getViews == null)}
+          hideViews={hideViews ?? (props.disableViews === false || props.toolbar?.disableViews === false ? false : (views == null && props.getViews == null && props.endpoints?.getViews == null))}
           showAllView={showAllView}
           defaultViewsOpen={defaultViewsOpen}
           canAddViews={canAddViews}

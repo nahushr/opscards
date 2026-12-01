@@ -13,7 +13,6 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
     { name: "onSubmit", type: "(values: AddEditFulfillmentCenterValues) => void | Promise<void>", required: false, description: "Receives the validated, schema-shaped API payload." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel action next to Fill test data and Submit." },
     { name: "testData", type: "Partial<AddEditFulfillmentCenterValues>", required: false, description: "Prop-supplied sample data filled across location details, address, notes, and inventory grids." },
-    { name: "onCustomConsoleLog", type: "(values: AddEditFulfillmentCenterValues, action?: string, detail?: unknown) => void", required: false, description: "Receives every field change, button click, test-data fill, and submit payload." },
     { name: "disabled / submitLabel / testId", type: "boolean / string / string", required: false, description: "Disables controls, overrides submit label, or sets root data-test-id." },
   ],
   dataSchema: {
@@ -26,7 +25,6 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
   onFieldChange?: (name: string, value: unknown) => void;
   onSubmit?: (values: AddEditFulfillmentCenterValues) => void | Promise<void>;
   testData?: Partial<AddEditFulfillmentCenterValues>;
-  onCustomConsoleLog?: (values: AddEditFulfillmentCenterValues, action?: string, detail?: unknown) => void;
 }`,
     fields: [
       { name: "cards[].title / subtitle / icon", type: "ReactNode / ReactNode / string | ReactNode", required: true, description: "Prop-driven card header title, subtitle, and icon." },

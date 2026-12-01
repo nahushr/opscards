@@ -35,7 +35,6 @@ export interface AddEditUserProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditUserValues>;
-  onCustomConsoleLog?: (values: AddEditUserValues) => void;
   testId?: string;
 }
 
@@ -87,7 +86,7 @@ function cards(form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>, g
   ];
 }
 
-export function AddEditUser({ mode = "add", initialValues, groupOptions = defaultGroups, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user" : "Create user", testData, onCustomConsoleLog, testId = "add-edit-user" }: Readonly<AddEditUserProps>): JSX.Element {
+export function AddEditUser({ mode = "add", initialValues, groupOptions = defaultGroups, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user" : "Create user", testData, testId = "add-edit-user" }: Readonly<AddEditUserProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({
     ...userFormTestData,
@@ -96,7 +95,7 @@ export function AddEditUser({ mode = "add", initialValues, groupOptions = defaul
     ...testData,
   }), [groupOptions, permissionOptions, testData]);
   const buildCards = (form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>) => cards(form, groupOptions, permissionOptions);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} onCustomConsoleLog={onCustomConsoleLog} successMessage={mode === "edit" ? "User changes saved." : "User created successfully."} testId={testId} />;
+  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User changes saved." : "User created successfully."} testId={testId} />;
 }
 
 export default AddEditUser;

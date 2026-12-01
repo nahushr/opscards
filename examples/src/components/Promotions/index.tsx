@@ -206,11 +206,10 @@ export const promotionsComponents: ComponentDoc[] = [
       { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditPromotionValues>', required: false, description: "Select create or edit mode and optionally preload a promotion." },
       { name: "onSubmit", type: "(values: AddEditPromotionValues) => void | Promise<void>", required: false, description: "Receives promotion terms, schedule, audience scope, redemption rules, and notes." },
       { name: "testData", type: "Partial<AddEditPromotionValues>", required: false, description: "Payload used by Fill test data." },
-      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
       { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
     ],
     code: `import { AddEditPromotion, promotionFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function PromotionEditor() {\n  return <AddEditPromotion testData={promotionFormTestData} />;\n}`,
-    render: () => <AddEditPromotion testData={promotionFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+    render: () => <AddEditPromotion testData={promotionFormTestData} />,
   },
 ];
 

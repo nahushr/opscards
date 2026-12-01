@@ -2,9 +2,11 @@ import type { CSSProperties, ReactNode } from "react";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import { TextFieldInput } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
-import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import { GridChip, type GridChipTone } from "./GridChip";
+import type { CatalogVariantCore, OpsGalleryImageSource } from "../../models";
 import styles from "../../styles/grid.module.scss";
 
 export type ProductBadgeColor =
@@ -19,41 +21,14 @@ export interface GridProductItemLocation {
   packageQuantity?: number | null;
 }
 
-export interface GridProductItemData {
+export interface GridProductItemData
+  extends Partial<Omit<CatalogVariantCore, "descriptionHtml" | "notes" | "modificationHtml">> {
   productVariantId?: number;
   productId?: number;
-  sizeLabel?: string;
   descriptionHtml?: string;
   notes?: string;
-  colorLabel?: string;
-  color?: string;
-  certificate?: string;
-  sku?: string;
-  hsCode?: string;
-  expiryDate?: string;
-  dateOfManufacture?: string;
-  condition?: string;
-  countryOfManufacture?: string;
-  model?: string;
-  itemModified?: boolean;
-  isAlcohol?: boolean;
-  isHazardous?: boolean;
-  upc?: string;
   modificationHtml?: string;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  weightKgs?: number;
-  packageType?: string;
-  packageQuantity?: number;
-  packageUnit?: string;
-  itemAvailableFrom?: string;
-  itemAvailableFromTimezone?: string;
-  images?: ProductGalleryImageSource;
+  images?: OpsGalleryImageSource;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: GridProductItemLocation[];
 }
@@ -99,7 +74,7 @@ export interface GridProductItemCellProps {
   productId?: number;
   variantIndex?: number;
   imageVariants?: readonly ProductGalleryVariantSource[];
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   pickupLocationId?: number;
   showZeroWhenUnmapped?: boolean;
   columnVisibilityModel?: Record<string, boolean>;
@@ -205,7 +180,7 @@ export function GridProductItemCell({
   productId = data.productId ?? 0,
   variantIndex = 0,
   imageVariants = [],
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   pickupLocationId,
   showZeroWhenUnmapped = false,
   columnVisibilityModel = {},
@@ -229,7 +204,8 @@ export function GridProductItemCell({
   const variantId = data.productVariantId ?? variantIndex + 1;
   const sizeLabel = data.sizeLabel?.trim();
   const colorLabel = (data.colorLabel ?? data.color)?.trim();
-  const variantLabel = [sizeLabel, colorLabel]
+  const packagingLabel = data.packageType?.trim() || data.packagingLabel?.trim();
+  const variantLabel = [sizeLabel, colorLabel, packagingLabel]
     .map((value) => value?.trim())
     .filter(Boolean)
     .join(" · ") || interpolate(labels.variantTemplate, { index: variantIndex + 1 });
@@ -339,7 +315,12 @@ export function GridProductItemCell({
                   <OpsText kind="caption" component="span">{colorLabel}</OpsText>
                 </span>
               )}
-              {!sizeLabel && !colorLabel && variantLabel && (
+              {packagingLabel && (
+                <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>
+                  {packagingLabel}
+                </OpsText>
+              )}
+              {!sizeLabel && !colorLabel && !packagingLabel && variantLabel && (
                 <OpsText kind="caption" component="span">
                   {variantLabel}
                 </OpsText>

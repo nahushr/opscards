@@ -136,3 +136,5 @@ export const productGridVariantOptions: ProductGridVariantOptions = {
 };
 
 export const sampleProductGridRows = tableSamples.products;
+
+export const productGridTestId = "product-grid";

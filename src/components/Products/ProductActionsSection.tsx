@@ -21,7 +21,7 @@ export const ProductActionsSection = ({
       startIcon={<AddIcon />}
       onClick={onAddProduct}
       disabled={disabled}
-      data-test-id={testId}
+      data-test-id={testId} data-testid={testId}
     >
       {label}
     </PolyFormActionButton>

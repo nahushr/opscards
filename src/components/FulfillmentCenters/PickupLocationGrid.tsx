@@ -1,5 +1,6 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useMemo, useState } from "react";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import { FulfillmentCenterDetailsCard, type FulfillmentCenterDetailsCardLabels, type FulfillmentCenterLocationData } from "./FulfillmentCenterDetailsCard";
@@ -45,9 +46,16 @@ export type PickupLocationGridColumn =
   typeof PICKUP_LOCATION_GRID_COLUMNS[keyof typeof PICKUP_LOCATION_GRID_COLUMNS];
 
 export interface PickupLocationInventoryEndpointConfig<TColumn extends string = string> {
-  endpoint?: string;
   fetchData?: SuperDataGridEndpoints["fetchData"];
   columns?: readonly TColumn[];
+  dataTestId?: string;
+  disableFilter?: boolean;
+  disableDensity?: boolean;
+  disableExport?: boolean;
+  disableColumns?: boolean;
+  disableViews?: boolean;
+  toolbar?: PickupLocationGridProps["toolbar"];
+  actionButtons?: PickupLocationGridProps["actionButtons"];
 }
 
 export interface PickupLocationInventoryEndpoints {
@@ -60,7 +68,42 @@ export interface PickupLocationStockEntry {
   lastRestockDate?: string;
 }
 
+export interface PickupLocationGridColumnsConfig {
+  visibleColumns?: readonly PickupLocationGridColumn[];
+  additionalColumns?: GridColDef[];
+}
+
+export interface PickupLocationGridDisplayConfig {
+  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
+  externalIdentifierOptions?: PickupLocationExternalIdentifierOptions;
+}
+
+export interface PickupLocationGridInventoryConfig {
+  dialog?: PickupLocationInventoryDialogOptions;
+  endpoints?: PickupLocationInventoryEndpoints;
+}
+
+export interface PickupLocationGridStockConfig {
+  showQuantityColumn?: boolean;
+  showRestockDateColumn?: boolean;
+  quantityField?: string;
+  quantityHeaderName?: string;
+  restockDateField?: string;
+  restockDateHeaderName?: string;
+  stockMap?: Record<string, PickupLocationStockEntry>;
+  onStockChange?: (nextStock: Record<string, PickupLocationStockEntry>) => void;
+  readOnly?: boolean;
+}
+
 export interface PickupLocationGridProps extends EntityGridProps {
+  /** Grouped column visibility & additional columns configuration. */
+  columnsConfig?: PickupLocationGridColumnsConfig;
+  /** Grouped display configuration for location details & external IDs. */
+  display?: PickupLocationGridDisplayConfig;
+  /** Grouped inventory modal configuration (dialog options & nested endpoints). */
+  inventory?: PickupLocationGridInventoryConfig;
+  /** Grouped inline product stock & restock date configuration. */
+  stock?: PickupLocationGridStockConfig;
   /** Extra columns appended to the standard location columns before actions. */
   additionalColumns?: GridColDef[];
   /** Strongly-typed list of columns to display. */
@@ -191,32 +234,52 @@ const PickupLocationRestockDateCell: SuperDataGridCellComponent<GridValidRowMode
 export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridProps>(
   function PickupLocationGrid(
     {
-      locationDetailsLabels,
-      externalIdentifierOptions,
-      inventoryDialog,
-      inventoryEndpoints,
-      visibleColumns,
-      additionalColumns,
+      columnsConfig,
+      display,
+      inventory,
+      stock,
+      locationDetailsLabels: suppliedLocationDetailsLabels,
+      externalIdentifierOptions: suppliedExternalIdentifierOptions,
+      inventoryDialog: suppliedInventoryDialog,
+      inventoryEndpoints: suppliedInventoryEndpoints,
+      visibleColumns: suppliedVisibleColumns,
+      additionalColumns: suppliedAdditionalColumns,
       columns,
       cellComponents,
       columnTypes,
       columnOptions,
       getRowHeight,
       getEstimatedRowHeight,
-      showStockQuantityColumn = false,
-      showRestockDateColumn = false,
-      stockQuantityField = "productStock",
-      stockQuantityHeaderName = "Product stock",
-      restockDateField = "lastRestockedAt",
-      restockDateHeaderName = "Last restocked",
-      stockMap,
-      onStockChange,
-      stockReadOnly = false,
+      showStockQuantityColumn: suppliedShowStockQuantityColumn = false,
+      showRestockDateColumn: suppliedShowRestockDateColumn = false,
+      stockQuantityField: suppliedStockQuantityField = "productStock",
+      stockQuantityHeaderName: suppliedStockQuantityHeaderName = "Product stock",
+      restockDateField: suppliedRestockDateField = "lastRestockedAt",
+      restockDateHeaderName: suppliedRestockDateHeaderName = "Last restocked",
+      stockMap: suppliedStockMap,
+      onStockChange: suppliedOnStockChange,
+      stockReadOnly: suppliedStockReadOnly = false,
       rows,
       ...props
     },
     ref,
   ) {
+    const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
+    const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
+    const locationDetailsLabels = display?.locationDetailsLabels ?? suppliedLocationDetailsLabels;
+    const externalIdentifierOptions = display?.externalIdentifierOptions ?? suppliedExternalIdentifierOptions;
+    const inventoryDialog = inventory?.dialog ?? suppliedInventoryDialog;
+    const inventoryEndpoints = inventory?.endpoints ?? suppliedInventoryEndpoints;
+    const showStockQuantityColumn = stock?.showQuantityColumn ?? suppliedShowStockQuantityColumn;
+    const showRestockDateColumn = stock?.showRestockDateColumn ?? suppliedShowRestockDateColumn;
+    const stockQuantityField = stock?.quantityField ?? suppliedStockQuantityField;
+    const stockQuantityHeaderName = stock?.quantityHeaderName ?? suppliedStockQuantityHeaderName;
+    const restockDateField = stock?.restockDateField ?? suppliedRestockDateField;
+    const restockDateHeaderName = stock?.restockDateHeaderName ?? suppliedRestockDateHeaderName;
+    const stockMap = stock?.stockMap ?? suppliedStockMap;
+    const onStockChange = stock?.onStockChange ?? suppliedOnStockChange;
+    const stockReadOnly = stock?.readOnly ?? suppliedStockReadOnly;
+
     const [selectedInventoryLocation, setSelectedInventoryLocation] = useState<SelectedInventoryLocation | null>(null);
     const [activeInventoryTab, setActiveInventoryTab] = useState("products");
     const resolvedCellComponents: PickupLocationGridProps["cellComponents"] = { ...cellComponents };
@@ -248,25 +311,29 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             .concat(additionalColumns ?? [])
         : (builtInStockColumns.length || additionalColumns?.length ? allDefaultColumns : undefined);
 
-    const resolvedRows = (showStockQuantityColumn || showRestockDateColumn) && stockMap && rows
-      ? rows.map((location) => {
-          const locationId = String(location.pickupLocationId ?? location.id);
-          const locationStock = stockMap[locationId] ?? {};
-          const resolvedQuantity = Number(locationStock.quantity ?? location[stockQuantityField] ?? 0);
-          const resolvedRestockDate = locationStock.lastRestockDate ?? location[restockDateField] ?? null;
-          return {
-            ...location,
-            [stockQuantityField]: resolvedQuantity,
-            [restockDateField]: resolvedRestockDate,
-            __stockReadOnly: stockReadOnly,
-            __onRestockDateChange: (date: string) =>
-              onStockChange?.({
-                ...stockMap,
-                [locationId]: { quantity: resolvedQuantity, lastRestockDate: date },
-              }),
-          };
-        })
-      : rows;
+    const resolvedRows = useMemo(
+      () =>
+        (effectiveShowStock || effectiveShowRestock) && stockMap && rows
+          ? rows.map((location) => {
+              const locationId = String(location.pickupLocationId ?? location.id);
+              const locationStock = stockMap[locationId] ?? {};
+              const resolvedQuantity = Number(locationStock.quantity ?? location[stockQuantityField] ?? 0);
+              const resolvedRestockDate = locationStock.lastRestockDate ?? location[restockDateField] ?? null;
+              return {
+                ...location,
+                [stockQuantityField]: resolvedQuantity,
+                [restockDateField]: resolvedRestockDate,
+                __stockReadOnly: stockReadOnly,
+                __onRestockDateChange: (date: string) =>
+                  onStockChange?.({
+                    ...stockMap,
+                    [locationId]: { quantity: resolvedQuantity, lastRestockDate: date },
+                  }),
+              };
+            })
+          : rows,
+      [effectiveShowStock, effectiveShowRestock, stockMap, rows, stockQuantityField, restockDateField, stockReadOnly, onStockChange],
+    );
 
     if (locationDetailsLabels && !cellComponents?.locationName) {
       const LocationDetailsCell: SuperDataGridCellComponent<GridValidRowModel> = ({ row }) => (
@@ -322,7 +389,15 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           labels: props.labels,
           imageGalleryLabels: props.imageGalleryLabels,
           visibleColumns: productEndpoint?.columns,
+          dataTestId: productEndpoint?.dataTestId,
           endpoints: productEndpoint?.fetchData ? { fetchData: productEndpoint.fetchData } : undefined,
+          disableFilter: productEndpoint?.disableFilter,
+          disableDensity: productEndpoint?.disableDensity,
+          disableExport: productEndpoint?.disableExport,
+          disableColumns: productEndpoint?.disableColumns,
+          disableViews: productEndpoint?.disableViews,
+          toolbar: productEndpoint?.toolbar,
+          actionButtons: productEndpoint?.actionButtons,
         };
         const resolvedProductRows = rowsSource
           ? resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)
@@ -345,7 +420,15 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
         labels: props.labels,
         imageGalleryLabels: props.imageGalleryLabels,
         visibleColumns: packageEndpoint?.columns,
+        dataTestId: packageEndpoint?.dataTestId,
         endpoints: packageEndpoint?.fetchData ? { fetchData: packageEndpoint.fetchData } : undefined,
+        disableFilter: packageEndpoint?.disableFilter,
+        disableDensity: packageEndpoint?.disableDensity,
+        disableExport: packageEndpoint?.disableExport,
+        disableColumns: packageEndpoint?.disableColumns,
+        disableViews: packageEndpoint?.disableViews,
+        toolbar: packageEndpoint?.toolbar,
+        actionButtons: packageEndpoint?.actionButtons,
       };
       const resolvedPackageRows = rowsSource
         ? resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)
@@ -372,12 +455,12 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           columns={resolvedGridColumns}
           cellComponents={resolvedCellComponents}
           columnTypes={{
-            ...(showStockQuantityColumn ? { [stockQuantityField]: "editableNumber" } : {}),
-            ...(showRestockDateColumn ? { [restockDateField]: "longText" } : {}),
+            ...(effectiveShowStock ? { [stockQuantityField]: "editableNumber" } : {}),
+            ...(effectiveShowRestock ? { [restockDateField]: "longText" } : {}),
             ...columnTypes,
           }}
           columnOptions={{
-            ...(showStockQuantityColumn
+            ...(effectiveShowStock
               ? {
                   [stockQuantityField]: {
                     editableNumber: {
@@ -422,7 +505,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             open
             onClose={() => setSelectedInventoryLocation(null)}
             labels={{
-              ...(inventoryDialog?.productGrid.imageGalleryLabels ?? props.imageGalleryLabels),
+              ...(inventoryDialog?.productGrid.imageGalleryLabels ?? props.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS),
               modalTabsAriaLabel: resolvedDialogLabels.tabsAriaLabel,
               closeModalLabel: resolvedDialogLabels.closeButtonLabel,
             }}

@@ -28,7 +28,6 @@ export interface AddEditUserGroupProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditUserGroupValues>;
-  onCustomConsoleLog?: (values: AddEditUserGroupValues) => void;
   testId?: string;
 }
 
@@ -67,7 +66,7 @@ function cards(_form: UseFormReturn<AddEditUserGroupValues, any, AddEditUserGrou
   ];
 }
 
-export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = defaultMembers, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user group" : "Create user group", testData, onCustomConsoleLog, testId = "add-edit-user-group" }: Readonly<AddEditUserGroupProps>): JSX.Element {
+export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = defaultMembers, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user group" : "Create user group", testData, testId = "add-edit-user-group" }: Readonly<AddEditUserGroupProps>): JSX.Element {
   const normalized = useMemo(() => {
     const values = normalize(initialValues);
     values.memberCount = values.memberNames.length || values.memberCount || 0;
@@ -81,7 +80,7 @@ export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = 
     ...testData,
   }), [memberOptions, permissionOptions, testData]);
   const buildCards = (form: UseFormReturn<AddEditUserGroupValues, any, AddEditUserGroupValues>) => cards(form, memberOptions, permissionOptions);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={(values) => onSubmit?.({ ...values, memberCount: values.memberNames.length })} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} onCustomConsoleLog={onCustomConsoleLog} successMessage={mode === "edit" ? "User group changes saved." : "User group created successfully."} testId={testId} />;
+  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={(values) => onSubmit?.({ ...values, memberCount: values.memberNames.length })} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User group changes saved." : "User group created successfully."} testId={testId} />;
 }
 
 export default AddEditUserGroup;

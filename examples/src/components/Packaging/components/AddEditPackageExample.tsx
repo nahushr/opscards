@@ -198,18 +198,6 @@ export default function AddEditPackageExample(): JSX.Element {
       onSubmit={(values) => {
         packagePayload.current = values;
       }}
-      onCustomConsoleLog={(payload, action) => {
-        packagePayload.current = payload as Record<string, any>;
-        if (action === "field-change" || action === "click") {
-          logToShowcaseConsole(`[AddEditPackage] ${action}`);
-          return;
-        }
-        logToShowcaseConsole(
-          packagePayload.current,
-          action === "submit" ? "Create package API payload" : `AddEditPackage (${action ?? "update"})`,
-        );
-        if (action === "submit") openShowcaseConsole("add-edit-package");
-      }}
     />
   );
 }

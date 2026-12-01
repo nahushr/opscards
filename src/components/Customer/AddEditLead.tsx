@@ -31,7 +31,6 @@ export interface AddEditLeadProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditLeadValues>;
-  onCustomConsoleLog?: (values: AddEditLeadValues) => void;
   testId?: string;
 }
 
@@ -106,10 +105,10 @@ function cards(_form: UseFormReturn<AddEditLeadValues, any, AddEditLeadValues>):
   ];
 }
 
-export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData = leadFormTestData, onCustomConsoleLog, testId = "add-edit-lead" }: Readonly<AddEditLeadProps>): JSX.Element {
+export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData = leadFormTestData, testId = "add-edit-lead" }: Readonly<AddEditLeadProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...leadFormTestData, ...testData }), [testData]);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} onCustomConsoleLog={onCustomConsoleLog} successMessage={mode === "edit" ? "Lead changes saved." : "Lead created successfully."} testId={testId} />;
+  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Lead changes saved." : "Lead created successfully."} testId={testId} />;
 }
 
 export default AddEditLead;

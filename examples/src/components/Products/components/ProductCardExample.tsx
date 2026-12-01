@@ -1,36 +1,43 @@
-import { ProductCard } from "@simplishelf/opscards";
+import { memo } from "react";
+import { ProductCard, type ProductCardData, type ProductCardVariantData } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
-  productCardImageGalleryLabelsExport,
+  productCardTestId,
   sampleProductCardLabels,
   sampleProductCards,
 } from "../data/productcard-data";
 
-export default function ProductCardExample(): JSX.Element {
+const cardStyle = { width: "100%" } as const;
+
+const handleFavoriteToggle = (isFavorite: boolean, product: ProductCardData) =>
+  logToShowcaseConsole(`[ProductCard] favoriteToggle: ${product.title} -> ${isFavorite}`);
+
+const handleVariantChange = (variant: ProductCardVariantData, product: ProductCardData) =>
+  logToShowcaseConsole(`[ProductCard] variantChange: ${product.title} -> ${variant.sku ?? variant.label ?? "variant"}`);
+
+const handleAddToCart = (product: ProductCardData, variant?: ProductCardVariantData) =>
+  logToShowcaseConsole(`[ProductCard] addToCart: ${product.title} (${variant?.sku ?? "default"})`);
+
+const handleQuantityChange = (quantity: number, product: ProductCardData, variant?: ProductCardVariantData) =>
+  logToShowcaseConsole(`[ProductCard] quantityChange: ${product.title} (${variant?.sku ?? "default"}) -> ${quantity}`);
+
+const handleClick = (product: ProductCardData) =>
+  logToShowcaseConsole(`[ProductCard] click: ${product.title}`);
+
+const ProductCardExample = memo(function ProductCardExample(): JSX.Element {
   return (
     <ProductCard
-      imageGalleryLabels={productCardImageGalleryLabelsExport}
+      testId={productCardTestId}
       labels={sampleProductCardLabels}
       data={sampleProductCards}
-      onCustomConsoleLog={(event, payload) =>
-        logToShowcaseConsole(`[ProductCard] ${event}: ${JSON.stringify(payload)}`)
-      }
-      onFavoriteToggle={(isFavorite, product) =>
-        logToShowcaseConsole(`[ProductCard] favoriteToggle: ${product.title} -> ${isFavorite}`)
-      }
-      onVariantChange={(variant, product) =>
-        logToShowcaseConsole(`[ProductCard] variantChange: ${product.title} -> ${variant.sku ?? variant.label ?? "variant"}`)
-      }
-      onAddToCart={(product, variant) =>
-        logToShowcaseConsole(`[ProductCard] addToCart: ${product.title} (${variant?.sku ?? "default"})`)
-      }
-      onQuantityChange={(quantity, product, variant) =>
-        logToShowcaseConsole(`[ProductCard] quantityChange: ${product.title} (${variant?.sku ?? "default"}) -> ${quantity}`)
-      }
-      onClick={(product) =>
-        logToShowcaseConsole(`[ProductCard] click: ${product.title}`)
-      }
-      style={{ width: "100%" }}
+      onFavoriteToggle={handleFavoriteToggle}
+      onVariantChange={handleVariantChange}
+      onAddToCart={handleAddToCart}
+      onQuantityChange={handleQuantityChange}
+      onClick={handleClick}
+      style={cardStyle}
     />
   );
-}
+});
+
+export default ProductCardExample;

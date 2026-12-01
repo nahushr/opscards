@@ -6,6 +6,7 @@ import { OpsProductVariantModal } from "../Dialog/OpsProductVariantModal";
 import { AppAvatar, AppBox, AppChip } from "../Primitives";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable } from "../Primitives/inputs";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 
 export type {
   ProductGalleryImageInput,
@@ -22,9 +23,11 @@ import type {
   ProductGalleryVariantSource,
 } from "./productTypes";
 
-export interface ProductImageGalleryProps {
+import type { OpsBaseComponentProps, OpsImageClickPayload } from "../../models";
+
+export interface ProductImageGalleryProps extends OpsBaseComponentProps {
   /** All visible copy, fallback labels, and accessible names used by the gallery. */
-  labels: ProductImageGalleryLabels;
+  labels?: ProductImageGalleryLabels;
   images?: ProductGalleryImageSource;
   /** Variant galleries appear as tabs in the shared modal. */
   imageVariants?: readonly ProductGalleryVariantSource[];
@@ -50,16 +53,13 @@ export interface ProductImageGalleryProps {
   /** Render a read-only thumbnail for use inside another interactive control. */
   interactive?: boolean;
   /** Called when an image thumbnail or dot is clicked. */
-  onImageClick?: (image: { key: string; label: string; url: string; index: number }) => void;
+  onImageClick?: (image: OpsImageClickPayload) => void;
   /** Called when the gallery modal opens. */
   onGalleryOpen?: (variantId?: string | number) => void;
   /** Called when the gallery modal closes. */
   onGalleryClose?: () => void;
   /** Called when the user switches variants inside the gallery modal. */
   onVariantTabChange?: (variant: ProductGalleryVariantSource) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
-  className?: string;
-  testId?: string;
 }
 
 interface GalleryImage {
@@ -113,7 +113,7 @@ const getGalleryImages = (images: ProductGalleryImageSource | undefined, labels:
       const image = rawImage as ProductGalleryImageInput;
       const url = image.src?.trim() || image.url?.trim();
       if (!url) return [];
-      const providedLabel = image.alt?.trim() || image.label?.trim();
+      const providedLabel = image.alt?.trim() || image.label?.trim() || image.name?.trim();
       const key = image.key?.trim() || imageKeyFromLabel(providedLabel ?? "") || (index === 0 ? "main" : `additional${index}`);
       return [{ key: `${key}-${index}`, label: providedLabel || formatImageLabel(key, labels), url }];
     });
@@ -145,7 +145,7 @@ const getArrow = (direction: "previous" | "next"): JSX.Element => (
 );
 
 export const ProductImageGallery = ({
-  labels,
+  labels = DEFAULT_IMAGE_GALLERY_LABELS,
   images,
   imageVariants,
   initialVariantId,
@@ -166,8 +166,8 @@ export const ProductImageGallery = ({
   onGalleryOpen,
   onGalleryClose,
   onVariantTabChange,
-  onCustomConsoleLog,
   className = "",
+  style,
   testId,
 }: Readonly<ProductImageGalleryProps>): JSX.Element => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -225,10 +225,15 @@ export const ProductImageGallery = ({
   const currentModalIndex = galleryImages.length ? modalIndex % galleryImages.length : 0;
   const productLabel = title || variantLabel || labels.productFallbackLabel;
   const galleryId = toGalleryId(testId ?? [productId, variantId ?? variantLabel ?? title].filter(Boolean).join("-"));
-  const galleryStyle = size ? ({ "--ops-product-gallery-size": `${size}px` } as CSSProperties) : undefined;
+  const galleryStyle: CSSProperties | undefined = useMemo(() => {
+    const base: CSSProperties = {
+      ...(size ? ({ "--ops-product-gallery-size": `${size}px` } as CSSProperties) : {}),
+      ...style,
+    };
+    return Object.keys(base).length > 0 ? base : undefined;
+  }, [size, style]);
 
-  const emitLog = (event: string, payload: unknown): void => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown): void => {
   };
 
   const selectImageIndex = (index: number): void => {
@@ -274,7 +279,7 @@ export const ProductImageGallery = ({
 
   if (galleryImages.length === 0) {
     if (displayMode === "details") {
-      return <AppBox className="product-details-gallery__empty">{labels.noImagesMessage}</AppBox>;
+      return <AppBox className="product-details-gallery__empty" style={galleryStyle} data-test-id={`${galleryId}-empty`} data-testid={`${galleryId}-empty`}>{labels.noImagesMessage}</AppBox>;
     }
     return (
       <AppBox
@@ -282,6 +287,8 @@ export const ProductImageGallery = ({
         style={galleryStyle}
         role="img"
         aria-label={labels.imageUnavailableTemplate.replace("{productLabel}", productLabel)}
+        data-test-id={`${galleryId}-empty`}
+        data-testid={`${galleryId}-empty`}
       >
         <AppAvatar className="ops-product-image-gallery__fallback">{fallbackLabel ?? labels.productFallbackInitial}</AppAvatar>
       </AppBox>
@@ -293,7 +300,7 @@ export const ProductImageGallery = ({
       <AppBox
         className={`ops-product-image-gallery ops-product-image-gallery--thumbnail ${className}`.trim()}
         style={galleryStyle}
-        data-test-id={`${galleryId}-thumbnail`}
+        data-test-id={`${galleryId}-thumbnail`} data-testid={`${galleryId}-thumbnail`}
       >
         <img
           className="ops-product-image-gallery__static-thumbnail"
@@ -306,13 +313,30 @@ export const ProductImageGallery = ({
   }
 
   const isPickerModal =
-    variantModalType === "picker" ||
-    (variantModalType !== "tabs" &&
-      imageVariants &&
-      imageVariants.length > 0 &&
-      (imageVariants.length > 6 || imageVariants.some((v) => v.packageType || (v.packageQuantity && v.packageQuantity > 1))));
+    variantModalType !== "tabs" &&
+    Boolean(imageVariants && imageVariants.length > 0);
 
-  const modal = isPickerModal && imageVariants && imageVariants.length > 0 ? (
+  const modalVariants = useMemo(
+    () =>
+      (imageVariants ?? []).map((v) => ({
+        id: v.id,
+        productId: v.productId ?? productId,
+        sku: v.sku,
+        upc: v.upc,
+        sizeLabel: v.sizeLabel,
+        colorLabel: v.colorLabel,
+        color: v.color,
+        colorHex: v.colorHex ?? v.color,
+        packageType: v.packageType,
+        packageQuantity: v.packageQuantity,
+        packageUnit: v.packageUnit,
+        images: v.images,
+        previewUrl: v.previewUrl,
+      })),
+    [imageVariants, productId],
+  );
+
+  const modal = isPickerModal ? (
     <OpsProductVariantModal
       labels={labels}
       open={modalOpen}
@@ -320,9 +344,10 @@ export const ProductImageGallery = ({
       maxWidth="lg"
       fullWidth
       dataTestId={`product-view-image-gallery-${galleryId}`}
+      productId={productId}
       title={title ?? labels.galleryTitle}
       closeButtonLabel={labels.closeGalleryAriaTemplate.replace("{productLabel}", productLabel)}
-      variants={imageVariants}
+      variants={modalVariants}
       selectedVariantId={activeVariant?.id}
       onVariantChange={(variant) => selectVariant(String(variant.id))}
       productLabel={productLabel}
@@ -363,14 +388,14 @@ export const ProductImageGallery = ({
           style={galleryStyle}
           role="group"
           aria-label={labels.productImagesAriaTemplate.replace("{productLabel}", productLabel)}
-          data-test-id={`${galleryId}-thumbnail`}
+          data-test-id={`${galleryId}-thumbnail`} data-testid={`${galleryId}-thumbnail`}
         >
           <OpsPressable
             type="button"
             className="ops-product-image-gallery__trigger"
             aria-label={labels.openGalleryAriaTemplate.replace("{productLabel}", productLabel)}
             aria-haspopup="dialog"
-            data-test-id={`${galleryId}-open`}
+            data-test-id={`${galleryId}-open`} data-testid={`${galleryId}-open`}
             onClick={(event) => {
               event.stopPropagation();
               openGallery();
@@ -443,28 +468,47 @@ export const ProductImageGallery = ({
     <>
       <AppBox
         className={`product-details-gallery ${className}`.trim()}
-        data-test-id={`product-view-image-gallery-${galleryId}`}
+        data-test-id={`product-view-image-gallery-${galleryId}`} data-testid={`product-view-image-gallery-${galleryId}`}
       >
-        <AppBox className="product-details-gallery__header">
+        <AppBox
+          className="product-details-gallery__header"
+          data-test-id={`product-view-image-gallery-header-${galleryId}`}
+          data-testid={`product-view-image-gallery-header-${galleryId}`}
+        >
           <AppBox className="product-details-gallery__heading">
-            <AppBox className="product-details-gallery__title">{labels.galleryTitle}</AppBox>
-            <AppChip label={labels.imageCollectionCountTemplate.replace("{count}", String(galleryImages.length))} size="small" />
+            <AppBox
+              className="product-details-gallery__title"
+              data-test-id={`product-view-image-gallery-title-${galleryId}`}
+              data-testid={`product-view-image-gallery-title-${galleryId}`}
+            >
+              {labels.galleryTitle}
+            </AppBox>
+            <AppChip
+              label={labels.imageCollectionCountTemplate.replace("{count}", String(galleryImages.length))}
+              size="small"
+              data-test-id={`product-view-image-gallery-count-${galleryId}`}
+              data-testid={`product-view-image-gallery-count-${galleryId}`}
+            />
           </AppBox>
           {showOpenGalleryButton && allowGalleryModal && <AppButton
             variant="outlined"
             size="small"
-            data-test-id={`product-view-open-gallery-${galleryId}`}
+            data-test-id={`product-view-open-gallery-${galleryId}`} data-testid={`product-view-open-gallery-${galleryId}`}
             onClick={() => openGallery()}
           >
             {labels.openGalleryLabel}
           </AppButton>}
         </AppBox>
 
-        <AppBox className="product-details-gallery__content">
+        <AppBox
+          className="product-details-gallery__content"
+          data-test-id={`product-view-image-gallery-content-${galleryId}`}
+          data-testid={`product-view-image-gallery-content-${galleryId}`}
+        >
           {allowGalleryModal ? <OpsPressable
             type="button"
             className="product-details-gallery__featured"
-            data-test-id={`product-view-featured-image-${galleryId}`}
+            data-test-id={`product-view-featured-image-${galleryId}`} data-testid={`product-view-featured-image-${galleryId}`}
             aria-label={labels.openImageAriaTemplate.replace("{imageLabel}", selectedImage.label)}
             onClick={() => openGallery()}
           >
@@ -482,7 +526,7 @@ export const ProductImageGallery = ({
             </AppBox>
           </OpsPressable> : <AppBox
             className="product-details-gallery__featured"
-            data-test-id={`product-view-featured-image-${galleryId}`}
+            data-test-id={`product-view-featured-image-${galleryId}`} data-testid={`product-view-featured-image-${galleryId}`}
             role="img"
             aria-label={labels.imageAltTemplate.replace("{productLabel}", productLabel).replace("{imageLabel}", selectedImage.label)}
           >
@@ -494,18 +538,28 @@ export const ProductImageGallery = ({
             >
               {selectedImage.label.slice(0, 1)}
             </AppAvatar>
-            <AppBox className="product-details-gallery__caption">
+            <AppBox
+              className="product-details-gallery__caption"
+              data-test-id={`product-view-featured-caption-${galleryId}`}
+              data-testid={`product-view-featured-caption-${galleryId}`}
+            >
               <OpsText kind="inherit" component="span">{selectedImage.label}</OpsText>
             </AppBox>
           </AppBox>}
 
-          <AppBox className="product-details-gallery__thumbnails" role="group" aria-label={labels.thumbnailsAriaLabel}>
+          <AppBox
+            className="product-details-gallery__thumbnails"
+            role="group"
+            aria-label={labels.thumbnailsAriaLabel}
+            data-test-id={`product-view-thumbnails-${galleryId}`}
+            data-testid={`product-view-thumbnails-${galleryId}`}
+          >
             {galleryImages.map((image, index) => (
               <OpsPressable
                 key={image.key}
                 type="button"
                 className={`product-details-gallery__thumbnail ${index === selectedIndex ? "product-details-gallery__thumbnail--selected" : ""}`}
-                data-test-id={`product-view-image-${galleryId}-${image.key}`}
+                data-test-id={`product-view-image-${galleryId}-${image.key}`} data-testid={`product-view-image-${galleryId}-${image.key}`}
                 aria-label={labels.showImageAriaTemplate.replace("{imageLabel}", image.label)}
                 aria-pressed={index === selectedIndex}
                 onClick={() => selectImageIndex(index)}
@@ -518,7 +572,15 @@ export const ProductImageGallery = ({
                 >
                   {image.label.slice(0, 1)}
                 </AppAvatar>
-                <OpsText kind="inherit" component="span" className="product-details-gallery__thumbnail-label">{image.label}</OpsText>
+                <OpsText
+                  kind="inherit"
+                  component="span"
+                  className="product-details-gallery__thumbnail-label"
+                  data-test-id={`product-view-image-label-${galleryId}-${image.key}`}
+                  data-testid={`product-view-image-label-${galleryId}-${image.key}`}
+                >
+                  {image.label}
+                </OpsText>
               </OpsPressable>
             ))}
           </AppBox>

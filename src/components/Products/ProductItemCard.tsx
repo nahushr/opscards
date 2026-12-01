@@ -13,7 +13,6 @@ import { CardFrame, Icon } from "../Content/shared";
 import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
-import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import {
   calculateDynamicSalesTax,
   inferTaxCategory,
@@ -46,7 +45,11 @@ import type {
   ProductItemCardLabels,
 } from "./productTypes";
 
-export interface ProductItemCardProps {
+import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload, OpsPolicyCallbacks } from "../../models";
+
+export interface ProductItemCardProps
+  extends OpsBaseComponentProps,
+    OpsPolicyCallbacks<PurchaseOrderLineItemData> {
   /** Single item mode */
   item?: PurchaseOrderLineItemData;
   /** Multi-item mode: pass an array of items */
@@ -83,16 +86,9 @@ export interface ProductItemCardProps {
   /** Callback when items list changes in multi-item mode */
   onItemsChange?: (items: PurchaseOrderLineItemData[]) => void;
   /** Optional custom OpsCard chips rendered via GridChip. */
-  chips?: readonly OpsChipConfig[];
+  chips?: readonly OpsChipSpec[];
   /** Called when a product image or gallery thumbnail is clicked. */
-  onImageClick?: (image: { key: string; label: string; url: string; index: number }, item?: PurchaseOrderLineItemData) => void;
-  /** Called when the warranty policy chip is clicked. */
-  onWarrantyClick?: (warrantyInformation?: string | null, item?: PurchaseOrderLineItemData) => void;
-  /** Called when the return policy chip is clicked. */
-  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number, item?: PurchaseOrderLineItemData) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
-  /** Custom class name */
-  className?: string;
+  onImageClick?: (image: OpsImageClickPayload, item?: PurchaseOrderLineItemData) => void;
 }
 
 export const roundPurchaseOrderAmount = (value: number): number =>
@@ -118,33 +114,36 @@ const getCurrencySymbol = (currency: string, locale: string): string => {
 };
 
 export const getPurchaseOrderLineAmounts = (item: {
-  pricePerUnit: number;
+  pricePerUnit?: number;
   quantity: number;
   discount?: number;
   isDiscountPercent?: boolean;
+  pricing?: { pricePerUnit?: number; listPrice?: number; price?: number; discount?: number; isDiscountPercent?: boolean };
   variant?: { price?: number };
 }) => {
-  const discount = Math.max(0, item.discount ?? 0);
-  const cataloguePrice = item.variant?.price;
+  const unitPrice = item.pricing?.pricePerUnit ?? item.pricePerUnit ?? 0;
+  const discount = Math.max(0, item.pricing?.discount ?? item.discount ?? 0);
+  const isDiscountPercent = item.pricing?.isDiscountPercent ?? item.isDiscountPercent;
+  const cataloguePrice = item.pricing?.listPrice ?? item.pricing?.price ?? item.variant?.price;
   const fallbackPrice =
     discount <= 0
-      ? item.pricePerUnit
-      : item.isDiscountPercent && discount < 100
-        ? item.pricePerUnit / (1 - discount / 100)
-        : item.isDiscountPercent
-          ? item.pricePerUnit
-          : item.pricePerUnit + discount;
+      ? unitPrice
+      : isDiscountPercent && discount < 100
+        ? unitPrice / (1 - discount / 100)
+        : isDiscountPercent
+          ? unitPrice
+          : unitPrice + discount;
   const originalUnitPrice = roundPurchaseOrderAmount(
-    Math.max(item.pricePerUnit, cataloguePrice ?? fallbackPrice),
+    Math.max(unitPrice, cataloguePrice ?? fallbackPrice),
   );
   const unitDiscount = roundPurchaseOrderAmount(
-    Math.max(0, originalUnitPrice - item.pricePerUnit),
+    Math.max(0, originalUnitPrice - unitPrice),
   );
   const grossSubtotal = roundPurchaseOrderAmount(
     originalUnitPrice * item.quantity,
   );
   const netSubtotal = roundPurchaseOrderAmount(
-    item.pricePerUnit * item.quantity,
+    unitPrice * item.quantity,
   );
   return {
     originalUnitPrice,
@@ -217,12 +216,14 @@ function SingleProductItemCard({
   chips,
   onWarrantyClick,
   onReturnPolicyClick,
-  onCustomConsoleLog,
 }: ProductItemCardProps & { item: PurchaseOrderLineItemData }): JSX.Element {
-  const currency = item.currency ?? item.product?.currency ?? "USD";
-  const locale = item.locale ?? item.product?.locale ?? getLocale();
+  const resolvedPricePerUnit = item.pricing?.pricePerUnit ?? item.pricePerUnit ?? 0;
+  const resolvedDiscount = item.pricing?.discount ?? item.discount;
+  const resolvedIsDiscountPercent = item.pricing?.isDiscountPercent ?? item.isDiscountPercent;
+  const currency = item.pricing?.currency ?? item.currency ?? item.product?.currency ?? "USD";
+  const locale = item.pricing?.locale ?? item.locale ?? item.product?.locale ?? getLocale();
   const currencyCountryCode =
-    item.currencyCountryCode ?? item.product?.currencyCountryCode;
+    item.pricing?.currencyCountryCode ?? item.currencyCountryCode ?? item.product?.currencyCountryCode;
   const suppliedCurrencyOptions =
     item.currencyOptions ?? item.product?.currencyOptions;
   const customCurrencyFlag = getCountryFlag(currencyCountryCode);
@@ -243,19 +244,21 @@ function SingleProductItemCard({
       ]
     : suppliedCurrencyOptions;
   const totalAvailableStock =
+    item.availability?.availableQuantity ??
+    item.availability?.totalAvailableStock ??
     item.variant?.availableQuantity ??
     item.totalAvailableStock ??
     item.product?.totalAvailableStock ??
     null;
-  const [priceDraft, setPriceDraft] = useState(String(item.pricePerUnit));
+  const [priceDraft, setPriceDraft] = useState(String(resolvedPricePerUnit));
   const [quantityInput, setQuantityInput] = useState(String(item.quantity));
   const isEditingPrice = useRef(false);
 
   useEffect(() => {
     if (!isEditingPrice.current) {
-      setPriceDraft(String(item.pricePerUnit));
+      setPriceDraft(String(resolvedPricePerUnit));
     }
-  }, [item.pricePerUnit]);
+  }, [resolvedPricePerUnit]);
 
   useEffect(() => {
     setQuantityInput(String(item.quantity));
@@ -275,7 +278,7 @@ function SingleProductItemCard({
     return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
   };
 
-  const effectiveUnitPrice = parsePriceDraft(priceDraft) ?? item.pricePerUnit;
+  const effectiveUnitPrice = parsePriceDraft(priceDraft) ?? resolvedPricePerUnit;
   const rawQuantity = parseQuantityInput(quantityInput);
   const effectiveQuantity = quantityInput.trim() === "" ? 0 : rawQuantity;
 
@@ -283,26 +286,43 @@ function SingleProductItemCard({
     getPurchaseOrderLineAmounts({
       ...item,
       pricePerUnit: effectiveUnitPrice,
+      discount: resolvedDiscount,
+      isDiscountPercent: resolvedIsDiscountPercent,
+      pricing: item.pricing ? { ...item.pricing, pricePerUnit: effectiveUnitPrice } : undefined,
       quantity: effectiveQuantity,
     });
 
-  const resolvedProduct: PurchaseOrderLineItemProduct | undefined = item.product;
+  const mergedProductFallback = {
+    ...(item as unknown as Record<string, unknown>),
+    ...(item.pricing ?? {}),
+    ...(item.specifications ?? {}),
+    ...(item.packaging ?? {}),
+    ...(item.availability ?? {}),
+    ...(item.flags ?? {}),
+    ...(item.description ?? {}),
+    price: item.pricing?.listPrice ?? item.pricing?.price ?? item.pricing?.pricePerUnit ?? item.pricePerUnit,
+  };
+
+  const resolvedProduct: PurchaseOrderLineItemProduct | undefined =
+    item.product ?? (mergedProductFallback as unknown as PurchaseOrderLineItemProduct);
 
   const selectedVariant: PurchaseOrderLineItemVariant | undefined =
     item.variant ??
     (item as any).variantDetails ??
-    resolvedProduct?.variants?.find(
+    item.product?.variants?.find(
       (candidate) => candidate.productVariantId === item.productVariantId,
     ) ??
     (item.sku
-      ? (resolvedProduct?.variants?.find((v) => v.sku === item.sku) as PurchaseOrderLineItemVariant | undefined)
+      ? (item.product?.variants?.find((v) => v.sku === item.sku) as PurchaseOrderLineItemVariant | undefined)
       : undefined) ??
-    (resolvedProduct?.variants?.[2] as PurchaseOrderLineItemVariant | undefined);
+    (item.product?.variants?.[2] as PurchaseOrderLineItemVariant | undefined) ??
+    (mergedProductFallback as unknown as PurchaseOrderLineItemVariant);
 
   const colorValue = displayValue(selectedVariant?.color ?? resolvedProduct?.color);
   const colorLabel = selectedVariant?.colorLabel ?? resolvedProduct?.colorLabel;
   const sizeLabel = selectedVariant?.sizeLabel?.trim();
-  const variant = [sizeLabel, colorLabel].filter(Boolean).join(" / ") ||
+  const packagingLabel = selectedVariant?.packageType?.trim() || selectedVariant?.packagingLabel?.trim();
+  const variant = [sizeLabel, colorLabel, packagingLabel].filter(Boolean).join(" / ") ||
     (selectedVariant?.sizeLabel ?? item.variantLabel);
   const productAvailableFrom = selectedVariant?.itemAvailableFrom ?? resolvedProduct?.itemAvailableFrom;
   const productAvailabilityTimezone = selectedVariant?.itemAvailableFromTimezone ?? resolvedProduct?.itemAvailableFromTimezone;
@@ -327,11 +347,20 @@ function SingleProductItemCard({
   );
   const variantPickupLocations = selectedVariant?.pickupLocations;
   const variantLocationQuantities = selectedVariant?.pickupLocationQuantities ?? resolvedProduct?.pickupLocationQuantities;
+  const resolveLocationName = (
+    location: { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string },
+    index: number,
+  ) =>
+    location.pickupLocation?.addressNickName?.trim() ||
+    location.locationName?.trim() ||
+    location.name?.trim() ||
+    formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 });
+
   const pickupLocations = variantPickupLocations?.length
     ? variantPickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
-          name: location.pickupLocation?.addressNickName?.trim() || formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 }),
+          name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
@@ -343,7 +372,7 @@ function SingleProductItemCard({
       : (resolvedProduct?.pickupLocations ?? [])
           .filter((location) => location.availableStock != null)
           .map((location, index) => ({
-            name: location.pickupLocation?.addressNickName?.trim() || formatLabel(labels.pickupLocationIndexTemplate, { index: index + 1 }),
+            name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
             quantity: Number(location.availableStock),
             packageQuantity: location.packageQuantity,
           }));
@@ -462,7 +491,7 @@ function SingleProductItemCard({
     resolvedProduct?.returnPolicies?.[resolvedProduct.returnPolicies.length - 1]?.returnPolicy ??
     "";
   const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
-  const testId = `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
+  const testId = item.testId ?? `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
   const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? formatLabel(labels.fallbackProductTitleTemplate, { productId: item.productId });
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
@@ -472,7 +501,7 @@ function SingleProductItemCard({
 
   // Resolve candidate images, guaranteed fallback so avatar "P" is never rendered
   const candidateImages = item.images?.length
-    ? item.images.map((img) => ({ src: img.url, alt: img.label }))
+    ? item.images.map((img) => ({ src: img.url, alt: img.name ?? img.label }))
     : item.product?.images?.map((img) => ({ src: img.url, alt: img.label })) ??
       (item.mainImageUrl || item.productImageUrl
         ? [{ src: (item.mainImageUrl ?? item.productImageUrl)!, alt: item.title ?? productTitle }]
@@ -530,7 +559,7 @@ function SingleProductItemCard({
 
   const commitPriceChange = (value: number | null): void => {
     isEditingPrice.current = false;
-    const nextPrice = value ?? item.pricePerUnit;
+    const nextPrice = value ?? resolvedPricePerUnit;
     setPriceDraft(String(nextPrice));
     onUpdateProduct?.(
       item.productId,
@@ -555,7 +584,7 @@ function SingleProductItemCard({
     if (event.key === "Escape") {
       event.preventDefault();
       isEditingPrice.current = false;
-      setPriceDraft(String(item.pricePerUnit));
+      setPriceDraft(String(resolvedPricePerUnit));
       event.currentTarget.blur();
     }
   };
@@ -625,7 +654,7 @@ function SingleProductItemCard({
   };
 
   return (
-    <div className="product-item-card" data-test-id={testId}>
+    <div className="product-item-card" data-test-id={testId} data-testid={testId}>
       <CardFrame
         data={item}
         variant="order-line"
@@ -654,7 +683,8 @@ function SingleProductItemCard({
               sizeLabel,
               colorLabel,
               color: selectedVariant?.color ?? item.product?.color,
-              variantLabel: !sizeLabel && !colorLabel ? variant?.replace(/^size(?:\/variant)?\s*:\s*/i, "") : undefined,
+              packagingLabel,
+              variantLabel: !sizeLabel && !colorLabel && !packagingLabel ? variant?.replace(/^size(?:\/variant)?\s*:\s*/i, "") : undefined,
             }}
             price={formatOpsCurrency(effectiveUnitPrice, currencyFormatOptions)}
             compareAtPrice={unitDiscount > 0 ? formatOpsCurrency(originalUnitPrice, currencyFormatOptions) : undefined}
@@ -672,7 +702,7 @@ function SingleProductItemCard({
               <OpsPressable
                 type="button"
                 className="ops-line-item__remove"
-                data-test-id={`${testId}-remove`}
+                data-test-id={`${testId}-remove`} data-testid={`${testId}-remove`}
                 disabled={disabled}
                 onClick={onRemove}
                 aria-label={labels.removeItemAriaLabel}
@@ -756,7 +786,7 @@ function SingleProductItemCard({
                 />
               </div>
             ) : (
-              <div className="ops-line-item__value-box">{formatOpsCurrency(item.pricePerUnit, currencyFormatOptions)}</div>
+              <div className="ops-line-item__value-box">{formatOpsCurrency(resolvedPricePerUnit, currencyFormatOptions)}</div>
             )}
             <span className="ops-line-item__unit-discount">
               {unitDiscount > 0 ? (
@@ -829,11 +859,9 @@ function SingleProductItemCard({
                     chips={chips}
                     onWarrantyClick={(w) => {
                       onWarrantyClick?.(w, item);
-                      onCustomConsoleLog?.("warrantyClick", { productId: item.productId, warrantyInformation: w });
                     }}
                     onReturnPolicyClick={(r, days) => {
                       onReturnPolicyClick?.(r, days, item);
-                      onCustomConsoleLog?.("returnPolicyClick", { productId: item.productId, returnPolicy: r, returnWindowDays: days });
                     }}
                     data={{
                       flags,
@@ -898,6 +926,7 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
     onTaxChange,
     onItemsChange,
     className,
+    testId,
   } = props;
 
   const lineItems = items ?? products;
@@ -939,7 +968,7 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
       const lineKey = `${l.productId}:${l.productVariantId ?? index}`;
       return {
         id: lineKey,
-        amount: Math.max(0, l.pricePerUnit * l.quantity),
+        amount: Math.max(0, (l.pricing?.pricePerUnit ?? l.pricePerUnit ?? 0) * l.quantity),
         category: l.category ?? l.product?.taxCategory ?? l.variant?.taxCategory,
         title: l.productTitle ?? l.title,
         sku: l.sku,
@@ -983,6 +1012,8 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
     return (
       <div
         className={`product-item-cards-list ${className ?? ""}`}
+        data-test-id={testId ?? "product-item-cards-list"}
+        data-testid={testId ?? "product-item-cards-list"}
         style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%" }}
       >
         {lineItems.map((currentItem, index) => {
@@ -1013,7 +1044,7 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
               currentItem.productId,
               currentItem.productVariantId,
               qty,
-              currentItem.pricePerUnit,
+              currentItem.pricing?.pricePerUnit ?? currentItem.pricePerUnit ?? 0,
             );
           };
 
@@ -1045,25 +1076,20 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
                 const next = !currentExpanded;
                 setExpandedKey(next ? lineKey : null);
                 props.onToggleExpand?.();
-                props.onCustomConsoleLog?.("toggleDetails", { productId: currentItem.productId, expanded: next });
               }}
               onRemove={onRemove || onItemsChange || props.onRemoveProduct ? () => {
                 handleRemove();
-                props.onCustomConsoleLog?.("removeItem", { productId: currentItem.productId, productVariantId: currentItem.productVariantId });
               } : undefined}
               onQuantityChange={(qty) => {
                 handleQtyChange(qty);
-                props.onCustomConsoleLog?.("quantityChange", { productId: currentItem.productId, quantity: qty });
               }}
               onUpdateProduct={(pid, vid, qty, price) => {
                 handleUpdate(pid, vid, qty, price);
-                props.onCustomConsoleLog?.("updateProduct", { productId: pid, productVariantId: vid, quantity: qty, pricePerUnit: price });
               }}
               chips={props.chips}
               onImageClick={props.onImageClick}
               onWarrantyClick={props.onWarrantyClick}
               onReturnPolicyClick={props.onReturnPolicyClick}
-              onCustomConsoleLog={props.onCustomConsoleLog}
               taxAmount={computedTax}
               taxRatePercent={computedRate}
               taxPending={taxPending || dynamicTax.status === "pending"}

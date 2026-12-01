@@ -5,7 +5,6 @@ import type { AddEditProductFieldType } from "./AddEditProduct";
 import type { PickupLocationGridColumn, PickupLocationInventoryEndpoints } from "../FulfillmentCenters/PickupLocationGrid";
 import type { ProductVariantGridDetailsProps } from "./ProductVariantGridDetails";
 import type { AuditTrailCardLabels } from "../Grid/AuditTrailCard";
-import type { GridAuditActor } from "../Grid/GridAuditCell";
 import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import type { IconName } from "../Content/shared";
 import type { Product } from "../Content/storefrontTypes";
@@ -13,10 +12,47 @@ import type { OpsProductVariantModalLabels } from "../Dialog/OpsProductVariantMo
 import type { GridChipItem, GridChipTone } from "../Grid/GridChip";
 import type { GridProductItemData, ProductBadgeColor } from "../Grid/GridProductItemCell";
 import type { GridProductDetailsData } from "../Grid/GridProductDetailsCell";
-import type { CurrencyNumberInputProps } from "../Primitives";
-import type { SuperDataGridFilterModel } from "../Tables/types";
-import type { ProductImage, RegionFormat } from "../../types";
+import type {
+  SuperDataGridActionButtonsConfig,
+  SuperDataGridFilterModel,
+  SuperDataGridToolbarConfig,
+} from "../Tables/types";
+import type { RegionFormat } from "../../types";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type {
+  CatalogAvailabilityInfo,
+  CatalogDescriptionInfo,
+  CatalogFlagsInfo,
+  CatalogPackagingInfo,
+  CatalogPricingInfo,
+  CatalogSpecificationInfo,
+  CatalogVariantCore,
+  CurrencyOptionsList,
+  OpsAuditMetadata,
+  OpsDataGridQuery,
+  OpsDataGridResult,
+  OpsFormDataGridFieldContext,
+  OpsGalleryDisplayMode,
+  OpsGalleryImageInput,
+  OpsGalleryImageSource,
+  OpsGalleryVariantBase,
+  OpsOption,
+  OpsSearchRequestOptions,
+} from "../../models";
+
+type ProductItemCurrencyOptions = CurrencyOptionsList;
+
+// ---------------------------------------------------------------------------
+// Re-exported Shared Catalog Models (canonical definitions in `src/models`)
+// ---------------------------------------------------------------------------
+
+export type ProductPricingInfo = CatalogPricingInfo;
+export type ProductSpecificationInfo = CatalogSpecificationInfo;
+export type ProductPackagingInfo = CatalogPackagingInfo;
+export type ProductAvailabilityInfo = CatalogAvailabilityInfo;
+export type ProductFlagsInfo = CatalogFlagsInfo;
+export type ProductDescriptionInfo = CatalogDescriptionInfo;
+export type ProductVariantCore = CatalogVariantCore;
 
 // ---------------------------------------------------------------------------
 // Mock / Database Product Records & Search
@@ -56,7 +92,7 @@ export interface ServerProductSearchResponse {
   limit: number;
 }
 
-export interface ProductVariantRecord {
+export interface ProductVariantRecord extends CatalogVariantCore {
   productId: number;
   productVariantId: number;
   sku: string;
@@ -97,7 +133,7 @@ export interface ProductVariantRecord {
   pickupLocationQuantities: Record<number, number>;
 }
 
-export interface ProductRecord {
+export interface ProductRecord extends CatalogVariantCore {
   productId: number;
   title: string;
   brand: string;
@@ -143,39 +179,15 @@ export interface FetchProductsQuery {
 
 export type AddEditProductValues = Record<string, any>;
 
-export interface AddEditProductOption {
-  value: string | number;
-  label: string;
-  color?: string;
-  [key: string]: unknown;
-}
+export type AddEditProductOption = OpsOption;
 
-export interface AddEditProductDataGridQuery {
-  page: number;
-  pageSize: number;
-  filterModel?: SuperDataGridFilterModel;
-  sortModel?: GridSortModel;
-}
+export type AddEditProductDataGridQuery = OpsDataGridQuery;
 
-export interface AddEditProductDataGridResult {
-  rows: readonly GridValidRowModel[];
-  rowCount: number;
-}
+export type AddEditProductDataGridResult = OpsDataGridResult;
 
-export interface ProductFormFieldContext {
-  name: string;
-  value: unknown;
-  data?: unknown;
-  endpoint?: string;
-  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
-  /** Strongly-typed columns to display for embedded PickupLocationGrid DataGrid fields. */
-  columns?: readonly PickupLocationGridColumn[];
+export interface ProductFormFieldContext extends OpsFormDataGridFieldContext<PickupLocationGridColumn> {
   /** Nested inventory modal endpoints & columns for embedded PickupLocationGrid DataGrid fields. */
   inventoryEndpoints?: PickupLocationInventoryEndpoints;
-  disabled: boolean;
-  error?: string;
-  onChange: (value: unknown) => void;
-  setValue: (name: string, value: unknown) => void;
 }
 
 type StandardFieldConfig = Omit<
@@ -187,6 +199,10 @@ export interface AddEditProductFieldConfig extends StandardFieldConfig {
   name: string;
   label: string;
   type: FieldType | AddEditProductFieldType;
+  dataTestId?: string;
+  labelTestId?: string;
+  inputTestId?: string;
+  imageTestId?: string;
   required?: boolean;
   fullRow?: boolean;
   gridSize?: { xs: number; sm: number };
@@ -206,12 +222,25 @@ export interface AddEditProductFieldConfig extends StandardFieldConfig {
   onImageChange?: (value: string) => void;
   render?: (context: ProductFormFieldContext) => ReactNode;
   component?: ReactNode;
-  endpoint?: string;
   fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
   /** Strongly-typed columns to display for embedded PickupLocationGrid DataGrid fields. */
   columns?: readonly PickupLocationGridColumn[];
   /** Nested inventory modal endpoints & columns for embedded PickupLocationGrid DataGrid fields. */
   inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  /** Disable the embedded DataGrid toolbar Filter button. */
+  disableFilter?: boolean;
+  /** Disable the embedded DataGrid toolbar Density button. */
+  disableDensity?: boolean;
+  /** Disable the embedded DataGrid toolbar Export button. */
+  disableExport?: boolean;
+  /** Disable the embedded DataGrid toolbar Columns button. */
+  disableColumns?: boolean;
+  /** Disable the embedded DataGrid saved views sidebar & Views button. */
+  disableViews?: boolean;
+  /** Grouped toolbar config for embedded DataGrid fields. */
+  toolbar?: SuperDataGridToolbarConfig;
+  /** Individual row action button visibility for embedded DataGrid fields. */
+  actionButtons?: SuperDataGridActionButtonsConfig;
   fetchOptions?: (parentId: number | null) => Promise<unknown[]>;
   lazyFetchOptions?: FieldConfig<AddEditProductValues>["fetchOptions"];
   getOptionId?: (option: any) => number;
@@ -234,6 +263,7 @@ export interface AddEditProductCardConfig {
   id: string;
   title: ReactNode;
   subtitle?: ReactNode;
+  dataTestId?: string;
   icon?:
     | ReactNode
     | "inventory"
@@ -291,6 +321,8 @@ export interface ProductAllocationQueueLabels {
   resultsTemplate: string;
   matchingTemplate: string;
   productsTemplate: string;
+  showMoreProducts?: string;
+  loadingMoreProducts?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -367,20 +399,14 @@ export interface ProductGridServerRequest {
 }
 
 // ---------------------------------------------------------------------------
-// ProductImageGallery Types
+// ProductImageGallery Types (canonical models in `src/models`)
 // ---------------------------------------------------------------------------
 
-export interface ProductGalleryImageInput extends Partial<ProductImage> {
-  url?: string;
-  label?: string;
-  key?: string;
-}
+export type ProductGalleryImageInput = OpsGalleryImageInput;
 
-export type ProductGalleryImageSource =
-  | Readonly<Record<string, string>>
-  | readonly (ProductGalleryImageInput | string)[];
+export type ProductGalleryImageSource = OpsGalleryImageSource;
 
-export type ProductGalleryDisplayMode = "details" | "thumbnail" | "carousel" | "grid";
+export type ProductGalleryDisplayMode = OpsGalleryDisplayMode;
 
 export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels {
   galleryTitle: string;
@@ -409,42 +435,11 @@ export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels 
   variantPhotoPickerLabel?: string;
 }
 
-export interface ProductGalleryVariantSource {
-  id: string | number;
-  label: string;
-  sizeLabel?: string;
-  colorLabel?: string;
-  color?: string;
-  colorHex?: string;
-  packageType?: string;
-  packageQuantity?: number;
-  packageUnit?: string;
-  sku?: string;
-  upc?: string;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  condition?: string;
-  availableStock?: number;
-  pickupLocations?: any[];
-  weightKgs?: number;
-  dimensions?: { length?: number; breadth?: number; height?: number; unit?: string };
-  model?: string;
-  countryOfManufacture?: string;
-  certificate?: string;
-  previewUrl?: string;
-  image?: string;
-  images?: ProductGalleryImageSource;
-  fallbackLabel?: string;
-  [key: string]: any;
-}
+export type ProductGalleryVariantSource = OpsGalleryVariantBase;
 
 // ---------------------------------------------------------------------------
 // ProductItemCard & ProductItemsSection Types
 // ---------------------------------------------------------------------------
-
-type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
 
 export interface PurchaseOrderLineItemPickupLocation {
   pickupLocation?: {
@@ -455,108 +450,63 @@ export interface PurchaseOrderLineItemPickupLocation {
   packageQuantity?: number | null;
 }
 
-export interface PurchaseOrderLineItemVariant {
+export interface PurchaseOrderLineItemVariant
+  extends Partial<
+    Omit<
+      ProductVariantCore,
+      "descriptionHtml" | "notes" | "modificationHtml" | "warrantyInformation" | "returnPolicy" | "totalAvailableStock"
+    >
+  > {
   productVariantId?: number;
   descriptionHtml?: string;
   notes?: string;
   modificationHtml?: string;
-  sku?: string;
-  certificate?: string;
-  hsCode?: string;
-  expiryDate?: string;
-  dateOfManufacture?: string;
-  condition?: string;
-  itemAvailableFrom?: string;
-  itemAvailableFromTimezone?: string;
-  itemModified?: boolean;
-  isAlcohol?: boolean;
-  isHazardous?: boolean;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  material?: string;
-  packagingLabel?: string;
-  color?: string;
-  model?: string;
-  upc?: string;
-  countryOfManufacture?: string;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  weightKgs?: number;
-  packageLength?: number;
-  packageBreadth?: number;
-  packageHeight?: number;
-  packageWeightKgs?: number;
-  sizeLabel?: string;
-  colorLabel?: string;
-  availableQuantity?: number;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
   images?: Record<string, string>;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: PurchaseOrderLineItemPickupLocation[];
-  taxCategory?: string;
 }
 
-export interface PurchaseOrderLineItemProduct extends RegionFormat {
+export interface PurchaseOrderLineItemProduct
+  extends Partial<
+    Omit<
+      ProductVariantCore,
+      | "descriptionHtml"
+      | "notes"
+      | "modificationHtml"
+      | "warrantyInformation"
+      | "returnPolicy"
+      | "totalAvailableStock"
+      | "availableQuantity"
+    >
+  > {
   brand?: string;
   title?: string;
   categoryFullPath?: string;
-  material?: string;
   descriptionHtml?: string;
   notes?: string;
   modificationHtml?: string;
-  certificate?: string;
-  hsCode?: string;
-  condition?: string;
-  expiryDate?: string;
-  dateOfManufacture?: string;
-  itemAvailableFrom?: string;
-  itemAvailableFromTimezone?: string;
-  itemModified?: boolean;
-  isAlcohol?: boolean;
-  isHazardous?: boolean;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  color?: string;
-  colorLabel?: string;
-  model?: string;
-  upc?: string;
-  countryOfManufacture?: string;
-  packagingLabel?: string;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  weightKgs?: number;
-  packageLength?: number;
-  packageBreadth?: number;
-  packageHeight?: number;
-  packageWeightKgs?: number;
   warrantyInformation?: string;
   returnPolicy?: string;
   returnPolicies?: Array<{ returnPolicy?: string }>;
-  returnWindowDays?: number;
   totalAvailableStock?: number | null;
   availableQuantity?: number | null;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: PurchaseOrderLineItemPickupLocation[];
-  currency?: string;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductItemCurrencyOptions;
   images?: Array<{ url: string; label?: string }>;
   variants?: Array<PurchaseOrderLineItemVariant & { productVariantId: number }>;
-  taxCategory?: string;
 }
 
-export interface PurchaseOrderLineItemData extends RegionFormat {
+export type PurchaseOrderLineItemPricing = ProductPricingInfo;
+export type PurchaseOrderLineItemSpecifications = ProductSpecificationInfo;
+export type PurchaseOrderLineItemPackaging = ProductPackagingInfo;
+export type PurchaseOrderLineItemAvailability = ProductAvailabilityInfo;
+export type PurchaseOrderLineItemFlags = ProductFlagsInfo;
+export type PurchaseOrderLineItemDescription = ProductDescriptionInfo;
+
+export interface PurchaseOrderLineItemData
+  extends RegionFormat,
+    Partial<Omit<PurchaseOrderLineItemProduct, "variants" | "pickupLocations" | "currency" | "discount" | "isDiscountPercent" | "brand" | "title" | "taxCategory" | "locale" | "availableQuantity">>,
+    Partial<Omit<PurchaseOrderLineItemVariant, "pickupLocations" | "currency" | "discount" | "isDiscountPercent" | "productVariantId" | "sku" | "locale" | "images">> {
   productId: number;
   productVariantId?: number;
   brand?: string;
@@ -567,8 +517,8 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   mainImageUrl?: string;
   productImageUrl?: string;
   quantity: number;
-  pricePerUnit: number;
-  currency: string;
+  pricePerUnit?: number;
+  currency?: string;
   currencyCountryCode?: string;
   currencyOptions?: ProductItemCurrencyOptions;
   amountInMinorUnits?: boolean;
@@ -576,15 +526,23 @@ export interface PurchaseOrderLineItemData extends RegionFormat {
   discount?: number;
   isDiscountPercent?: boolean;
   totalAvailableStock?: number | null;
-  images?: Array<{ url: string; label?: string }>;
+  images?: Array<{ url: string; label?: string; name?: string }>;
+  pickupLocations?: PurchaseOrderLineItemVariant["pickupLocations"];
+  pricing?: PurchaseOrderLineItemPricing;
+  specifications?: PurchaseOrderLineItemSpecifications;
+  packaging?: PurchaseOrderLineItemPackaging;
+  availability?: PurchaseOrderLineItemAvailability;
+  flags?: PurchaseOrderLineItemFlags;
+  description?: PurchaseOrderLineItemDescription;
   product?: PurchaseOrderLineItemProduct;
   variant?: PurchaseOrderLineItemVariant;
   category?: string;
   taxCategory?: string;
+  testId?: string;
 }
 
 export interface ProductItemCardLabels {
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   rootAriaLabelTemplate: string;
   fallbackProductTitleTemplate: string;
   pickupLocationIndexTemplate: string;
@@ -695,30 +653,12 @@ export type ProductPickerVariantImageField =
   | "additional2"
   | "additional3";
 
-export interface ProductPickerVariant extends RegionFormat {
+export interface ProductPickerVariant extends Partial<ProductVariantCore> {
   productVariantId: number;
-  sku?: string;
-  sizeLabel?: string;
-  colorLabel?: string;
-  packagingLabel?: string;
-  color?: string;
-  availableQuantity?: number;
-  price?: number;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  currency?: string;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductItemCurrencyOptions;
   images?: Record<string, string>;
-  model?: string;
-  weightKgs?: number;
-  length?: number;
-  breadth?: number;
-  height?: number;
   isDeleted?: boolean;
   pickupLocations?: Array<{ availableStock?: number }>;
+  testId?: string;
 }
 
 export interface ProductPickerPackagingOption {
@@ -726,35 +666,21 @@ export interface ProductPickerPackagingOption {
   label: string;
 }
 
-export interface ProductPickerProduct extends RegionFormat {
+export interface ProductPickerProduct
+  extends Partial<Omit<ProductVariantCore, "currency">> {
   productId: number;
   title: string;
   currency: string;
-  sku?: string;
   brand?: string;
-  condition?: string;
-  colorLabel?: string;
-  color?: string;
-  price?: number;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductItemCurrencyOptions;
-  model?: string;
-  weightKgs?: number;
-  length?: number;
-  breadth?: number;
-  height?: number;
   packagingType?: string;
   packagingOptions?: readonly (string | ProductPickerPackagingOption)[];
   images?: Array<{ url: string; label: string }>;
   variants: ProductPickerVariant[];
+  testId?: string;
 }
 
 export interface ProductPickerCardLabels {
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   variantImageLabels: Record<ProductPickerVariantImageField, string>;
   variantLabelTemplate: string;
   outOfStock: string;
@@ -807,10 +733,7 @@ export interface ProductSearchCardLabels {
   loadingMoreProducts?: string;
 }
 
-export interface ProductSearchRequestOptions {
-  page: number;
-  limit: number;
-}
+export type ProductSearchRequestOptions = Pick<OpsSearchRequestOptions, "page" | "limit">;
 
 // ---------------------------------------------------------------------------
 // ProductSubDetailsComponent Types
@@ -917,6 +840,7 @@ export interface StorefrontFavouriteProductItem {
   currentInCart: number;
   maxQuantity: number;
   chips?: readonly OpsChipConfig[];
+  testId?: string;
 }
 
 export interface StorefrontFavouriteProductCardLabels {
@@ -968,6 +892,7 @@ export interface StorefrontFavouriteProductCardLabels {
   detailsExpandedLabel: string;
   detailsCollapsedLabel: string;
   removeFromFavouritesAriaLabel: string;
+  removeLabel?: string;
   formatLocale?: string;
 }
 
@@ -980,26 +905,19 @@ export interface ViewProductVariant extends GridProductItemData {
   countryOfManufactureFlag?: string;
 }
 
-export interface ViewProductDetailsData {
+export interface ViewProductDetailsData
+  extends OpsAuditMetadata,
+    Partial<Omit<ProductFlagsInfo, never>>,
+    Partial<Omit<ProductAvailabilityInfo, "availableQuantity" | "availableStock" | "totalAvailableStock" | "countryOfManufacture" | "dateOfManufacture" | "expiryDate" | "itemAvailableFrom" | "itemAvailableFromTimezone">>,
+    Partial<Omit<ProductDescriptionInfo, "descriptionHtml" | "modificationHtml" | "notes" | "warrantyInformation" | "returnPolicy">> {
   productId?: number;
   title?: string;
   brand?: string;
   taxCategory?: string;
   categoryFullPath?: string;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  isHazardous?: boolean;
-  isAlcohol?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  returnWindowDays?: number;
   warrantyInformation?: string;
   returnPolicy?: string;
   notes?: string;
-  createdBy?: GridAuditActor | string | null;
-  createdAt?: string | number | Date | null;
-  modifiedBy?: GridAuditActor | string | null;
-  modifiedAt?: string | number | Date | null;
   variants: readonly ViewProductVariant[];
 }
 

@@ -35,7 +35,6 @@ export interface AddEditMessageProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditMessageValues>;
-  onCustomConsoleLog?: (values: AddEditMessageValues) => void;
   testId?: string;
 }
 
@@ -85,10 +84,10 @@ function cards(_form: UseFormReturn<AddEditMessageValues, any, AddEditMessageVal
   ];
 }
 
-export function AddEditMessage({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save message" : "Create message", testData = messageFormTestData, onCustomConsoleLog, testId = "add-edit-message" }: Readonly<AddEditMessageProps>): JSX.Element {
+export function AddEditMessage({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save message" : "Create message", testData = messageFormTestData, testId = "add-edit-message" }: Readonly<AddEditMessageProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...messageFormTestData, ...testData }), [testData]);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} onCustomConsoleLog={onCustomConsoleLog} successMessage={mode === "edit" ? "Message changes saved." : "Message created successfully."} testId={testId} />;
+  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Message changes saved." : "Message created successfully."} testId={testId} />;
 }
 
 export default AddEditMessage;

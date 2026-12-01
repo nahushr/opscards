@@ -175,7 +175,7 @@ export const viewProductDetailsCards: OpsViewCardConfig[] = [
 import { fetchProducts } from "../../../services";
 
 /** Fetches sample view product details from mockProductService (serverProducts1000.json). */
-export function getSampleViewProductDetailsData(): ViewProductDetailsData {
+function getSampleViewProductDetailsData(): ViewProductDetailsData {
   const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
   return {
     productId: product.productId,
@@ -265,3 +265,5 @@ export const sampleViewProductDetailsLabels: ViewProductDetailsLabels = {
     availableQuantity: "Available quantity", itemAvailableFrom: "Available from", itemAvailableFromTimezone: "Timezone",
   },
 };
+
+export const viewProductDetailsTestId = "view-product-details";

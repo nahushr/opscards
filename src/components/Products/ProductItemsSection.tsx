@@ -20,6 +20,7 @@ import {
 import { GrandTotalSummary } from "../OrderAndShipments/GrandTotalSummary";
 import type { GrandTotalSummaryLabels } from "../OrderAndShipments/GrandTotalSummary";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import {
   ProductItemCard,
   getPurchaseOrderLineAmounts,
@@ -409,7 +410,7 @@ export const ProductItemsSection = memo(
         id: `purchase-order-${item.productId}-${item.productVariantId ?? "legacy"}`,
         amount: Math.max(
           0,
-          Math.round(item.quantity * item.pricePerUnit * 100) / 100,
+          Math.round(item.quantity * (item.pricing?.pricePerUnit ?? item.pricePerUnit ?? 0) * 100) / 100,
         ),
         category: item.product?.taxCategory?.trim() || labels.fallbackTaxCategory,
       }));
@@ -998,7 +999,7 @@ export const ProductItemsSection = memo(
             open={shippingModalOpen}
             onClose={closeShippingModal}
             labels={{
-              ...labels.productItemLabels.imageGalleryLabels,
+              ...(labels.productItemLabels.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS),
               galleryTitle: "Shipping allocation",
               modalTabsAriaLabel: "Shipping allocation methods",
               closeModalLabel: "Close shipping allocation",

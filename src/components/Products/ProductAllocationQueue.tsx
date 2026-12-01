@@ -4,23 +4,43 @@ import { SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { GridChip } from "../Grid/GridChip";
-import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
+import type { OpsBaseComponentProps, OpsChipSpec } from "../../models";
 import type { ProductImageGalleryLabels } from "./ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import styles from "../../styles/products.module.scss";
 
 export type { ProductAllocationQueueItem, ProductAllocationQueueLabels } from "./productTypes";
 import type { ProductAllocationQueueItem, ProductAllocationQueueLabels } from "./productTypes";
 
-export interface ProductAllocationQueueProps {
-  items: readonly ProductAllocationQueueItem[];
+export interface ProductAllocationQueueFetchParams {
+  query: string;
+  limit: number;
+  offset?: number;
+}
+
+export type ProductAllocationQueueFetchResult =
+  | readonly ProductAllocationQueueItem[]
+  | {
+      items: readonly ProductAllocationQueueItem[];
+      total?: number;
+    };
+
+export interface ProductAllocationQueueProps extends OpsBaseComponentProps {
+  items?: readonly ProductAllocationQueueItem[];
+  /** Async server-side loader invoked on mount and debounced search input changes. */
+  fetchItems?: (params: ProductAllocationQueueFetchParams) => Promise<ProductAllocationQueueFetchResult>;
+  /** Number of items requested from `fetchItems` initially and per search. Defaults to 25. */
+  initialLimit?: number;
+  /** Initial selected product id when `selectedProductId` is uncontrolled. */
+  defaultSelectedProductId?: string | number;
   /** Called with the complete item on every card click, or when Enter selects the first search result. */
-  onSelectProduct: (item: ProductAllocationQueueItem) => void;
-  imageGalleryLabels: ProductImageGalleryLabels;
+  onSelectProduct?: (item: ProductAllocationQueueItem) => void;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   rootRef?: Ref<HTMLElement>;
   selectedProductId?: string | number;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
-  /** `server` displays the caller-provided results without filtering them again in the browser. */
+  /** `server` displays the caller-provided or `fetchItems` results without filtering them again in the browser. */
   filterMode?: "local" | "server";
   /** Shows an in-list progress state while the caller is loading results. */
   loading?: boolean;
@@ -28,9 +48,7 @@ export interface ProductAllocationQueueProps {
   /** Maximum list height; server filtering keeps this height while results change. */
   maxListHeight?: number | string;
   /** Optional custom OpsCard chips rendered in the queue header. */
-  chips?: readonly OpsChipConfig[];
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
-  testId?: string;
+  chips?: readonly OpsChipSpec[];
 }
 
 function productSearchText(item: ProductAllocationQueueItem): string {
@@ -79,28 +97,87 @@ function placementLabel(
 
 /** Searchable product queue with per-line placement progress for fulfillment workflows. */
 export function ProductAllocationQueue({
-  items,
+  items: propItems,
+  fetchItems,
+  initialLimit = 25,
+  defaultSelectedProductId,
   onSelectProduct,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   rootRef,
-  selectedProductId,
+  selectedProductId: controlledSelectedProductId,
   searchValue,
   onSearchChange,
-  filterMode = "local",
-  loading = false,
+  filterMode: propFilterMode,
+  loading: controlledLoading,
   labels,
   maxListHeight = 520,
   chips,
-  onCustomConsoleLog,
   testId = "product-allocation-queue",
 }: Readonly<ProductAllocationQueueProps>): JSX.Element {
-  const emitLog = (event: string, payload: unknown): void => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown): void => {
   };
+  const filterMode = propFilterMode ?? (fetchItems ? "server" : "local");
   const [internalSearch, setInternalSearch] = useState("");
+  const [internalSelectedId, setInternalSelectedId] = useState<string | number | undefined>(defaultSelectedProductId);
+  const [fetchedItems, setFetchedItems] = useState<readonly ProductAllocationQueueItem[]>(propItems ?? []);
+  const [fetchedTotal, setFetchedTotal] = useState<number | undefined>(undefined);
+  const [internalLoading, setInternalLoading] = useState(Boolean(fetchItems && !(propItems && propItems.length > 0)));
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+  const hasFetchedOnceRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
+
+  const selectedProductId = controlledSelectedProductId ?? internalSelectedId;
+  const loading = controlledLoading ?? internalLoading;
+  const items = fetchItems ? fetchedItems : (propItems ?? []);
   const query = searchValue ?? internalSearch;
   const normalizedQuery = query.trim().toLocaleLowerCase();
+
+  useEffect(() => {
+    if (!fetchItems) return undefined;
+    let active = true;
+    const isInitial = !hasFetchedOnceRef.current;
+    hasFetchedOnceRef.current = true;
+    const runFetch = () => {
+      setInternalLoading(true);
+      void Promise.resolve(fetchItems({ query: query.trim(), limit: initialLimit, offset: 0 }))
+        .then((res) => {
+          if (!active) return;
+          if (Array.isArray(res)) {
+            setFetchedItems(res);
+            setFetchedTotal(undefined);
+            setHasMore(res.length >= initialLimit);
+          } else {
+            const payload = res as { items: readonly ProductAllocationQueueItem[]; total?: number };
+            setFetchedItems(payload.items);
+            setFetchedTotal(payload.total);
+            setHasMore(
+              payload.total !== undefined
+                ? payload.items.length < payload.total
+                : payload.items.length >= initialLimit,
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setInternalLoading(false);
+        });
+    };
+
+    if (isInitial) {
+      runFetch();
+      return () => {
+        active = false;
+      };
+    }
+
+    const timeout = window.setTimeout(runFetch, 300);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+    };
+  }, [fetchItems, initialLimit, query]);
+
   const filteredItems = useMemo(() => {
     if (filterMode === "server" || !normalizedQuery) return [...items];
     return items.filter(item => productSearchText(item).includes(normalizedQuery));
@@ -123,15 +200,62 @@ export function ProductAllocationQueue({
     emitLog("searchChange", { query: value, filterMode });
   }
 
+  function handleSelect(item: ProductAllocationQueueItem) {
+    if (controlledSelectedProductId === undefined) {
+      setInternalSelectedId(item.id);
+    }
+    onSelectProduct?.(item);
+    emitLog("selectProduct", { id: item.id, title: item.product.title });
+  }
+
   function selectFirstMatch() {
     if (!loading && filteredItems[0]) {
-      onSelectProduct(filteredItems[0]);
-      emitLog("selectProduct", { id: filteredItems[0].id, title: filteredItems[0].product.title });
+      handleSelect(filteredItems[0]);
+    }
+  }
+
+  const canLoadMore = Boolean(
+    fetchItems &&
+      fetchedItems.length > 0 &&
+      (fetchedTotal !== undefined ? fetchedItems.length < fetchedTotal : hasMore),
+  );
+
+  async function handleLoadMore() {
+    if (!fetchItems || loadingMoreRef.current || loading) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      const res = await fetchItems({
+        query: query.trim(),
+        limit: initialLimit,
+        offset: fetchedItems.length,
+      });
+      const nextPageItems = Array.isArray(res)
+        ? res
+        : (res as { items: readonly ProductAllocationQueueItem[]; total?: number }).items;
+      const nextTotal = Array.isArray(res)
+        ? fetchedTotal
+        : (res as { items: readonly ProductAllocationQueueItem[]; total?: number }).total;
+      const existingIds = new Set(fetchedItems.map((item) => String(item.id)));
+      const merged = [
+        ...fetchedItems,
+        ...nextPageItems.filter((item) => !existingIds.has(String(item.id))),
+      ];
+      setFetchedItems(merged);
+      if (nextTotal !== undefined) setFetchedTotal(nextTotal);
+      setHasMore(
+        nextTotal !== undefined
+          ? merged.length < nextTotal
+          : nextPageItems.length >= initialLimit,
+      );
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
     }
   }
 
   return (
-    <section ref={rootRef} className={styles.queue} aria-label={labels.queueAriaLabel} data-testid={testId}>
+    <section ref={rootRef} className={styles.queue} aria-label={labels.queueAriaLabel} data-test-id={testId} data-testid={testId}>
       <div className={styles.header}>
         <h3>{labels.title}</h3>
         {chips && chips.length > 0 && (
@@ -153,9 +277,9 @@ export function ProductAllocationQueue({
         minCharacters={0}
         className={styles.searchField}
       />
-      <div ref={listRef} className={styles.list} style={listStyle} data-testid={`${testId}-items`} aria-busy={loading}>
+      <div ref={listRef} className={styles.list} style={listStyle} data-test-id={`${testId}-items`} data-testid={`${testId}-items`} aria-busy={loading}>
         {loading ? (
-          <div className={styles.loading} role="status" aria-live="polite">
+          <div className={styles.loading} role="status" aria-live="polite" data-test-id={`${testId}-loading`} data-testid={`${testId}-loading`}>
             <AppCircularProgress size={20} thickness={4} aria-label={labels.loadingAriaLabel} />
             <span>{labels.loadingText}</span>
           </div>
@@ -170,13 +294,11 @@ export function ProductAllocationQueue({
                   type="button"
                   key={String(item.id)}
                   className={styles.product}
+                  data-test-id={`${testId}-product-${itemId}`}
                   data-testid={`${testId}-product-${itemId}`}
                   data-fully-placed={placement.fullyPlaced}
                   aria-pressed={selected}
-                  onClick={() => {
-                    onSelectProduct(item);
-                    emitLog("selectProduct", { id: item.id, title: item.product.title });
-                  }}
+                  onClick={() => handleSelect(item)}
                 >
                   <GridProductDetailsCell
                     imageGalleryLabels={imageGalleryLabels}
@@ -196,20 +318,39 @@ export function ProductAllocationQueue({
                 </button>
               );
             })}
+            {canLoadMore && (
+              <div className={styles.loadMoreWrap}>
+                <button
+                  type="button"
+                  className={styles.loadMoreButton}
+                  onClick={() => void handleLoadMore()}
+                  disabled={loadingMore}
+                  aria-busy={loadingMore}
+                  data-test-id={`${testId}-show-more`}
+                  data-testid={`${testId}-show-more`}
+                >
+                  {loadingMore
+                    ? labels.loadingMoreProducts ?? "Loading more products…"
+                    : labels.showMoreProducts ?? "Show more products"}
+                </button>
+              </div>
+            )}
             {filteredItems.length === 0 && (
-              <p className={styles.empty}>
+              <p className={styles.empty} data-test-id={`${testId}-empty`} data-testid={`${testId}-empty`}>
                 {filterMode === "server" ? labels.noServerResults : items.length ? labels.noSearchMatches : labels.noProducts}
               </p>
             )}
           </>
         )}
       </div>
-      <div className={styles.footer} data-testid={`${testId}-footer`}>
+      <div className={styles.footer} data-test-id={`${testId}-footer`} data-testid={`${testId}-footer`}>
         <span>
           {loading
             ? labels.updatingResults
             : filterMode === "server"
-              ? interpolate(labels.resultsTemplate, { count: filteredItems.length })
+              ? fetchedTotal !== undefined
+                ? interpolate(labels.matchingTemplate, { count: filteredItems.length, total: fetchedTotal })
+                : interpolate(labels.resultsTemplate, { count: filteredItems.length })
               : normalizedQuery
                 ? interpolate(labels.matchingTemplate, { count: filteredItems.length, total: items.length })
                 : interpolate(labels.productsTemplate, { count: items.length })}

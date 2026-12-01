@@ -1,6 +1,6 @@
 import { OpsText } from "../Primitives/typography";
 import { OpsPressable } from "../Primitives/inputs";
-import { useMemo, useState, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import type {
   OpsCardProps,
   ProductCardData,
@@ -11,6 +11,7 @@ import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
 import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { GridChip } from "../Grid/GridChip";
 
 export type { ProductCardLabels } from "./productTypes";
@@ -20,7 +21,8 @@ const interpolateLabel = (template: string, values: Record<string, string | numb
   template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
 interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data"> {
-  imageGalleryLabels: ProductImageGalleryLabels;
+  testId?: string;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   labels: ProductCardLabels;
   /** Called after the favorite button changes state on any card. */
   onFavoriteToggle?: (isFavorite: boolean, data: ProductCardData) => void;
@@ -46,7 +48,6 @@ interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data
   addToCartIcon?: ReactNode;
   /** Optional custom text for the Add to Cart button. */
   addToCartLabel?: string;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   /** Optional host-rendered image gallery for apps that need a custom trigger. */
   renderImageGallery?: (params: {
     data: ProductCardData;
@@ -72,7 +73,8 @@ export type ProductCardProps = ProductCardCallbacks & (
 );
 
 interface ProductCardItemProps extends OpsCardProps<ProductCardData> {
-  imageGalleryLabels: ProductImageGalleryLabels;
+  testId?: string;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   labels: ProductCardLabels;
   isGridItem?: boolean;
   /** Controlled favorite state for the gallery heart button. */
@@ -89,7 +91,6 @@ interface ProductCardItemProps extends OpsCardProps<ProductCardData> {
   chips?: ProductCardCallbacks["chips"];
   addToCartIcon?: ProductCardCallbacks["addToCartIcon"];
   addToCartLabel?: ProductCardCallbacks["addToCartLabel"];
-  onCustomConsoleLog?: ProductCardCallbacks["onCustomConsoleLog"];
   renderImageGallery?: ProductCardCallbacks["renderImageGallery"];
 }
 
@@ -150,12 +151,13 @@ const getCountryFlag = (countryCode?: string): string | undefined => {
     .join("");
 };
 
-function ProductGallery({
+const ProductGallery = memo(function ProductGallery({
   images,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   labels,
   imageVariants,
   initialVariantId,
+  productId,
   title,
   variantLabel,
   category,
@@ -167,10 +169,11 @@ function ProductGallery({
   testId,
 }: {
   images: ProductImageData[];
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   labels: ProductCardLabels;
   imageVariants?: readonly ProductGalleryVariantSource[];
   initialVariantId?: string | number;
+  productId?: number;
   title: string;
   variantLabel?: string;
   category?: string;
@@ -181,6 +184,10 @@ function ProductGallery({
   renderImageGallery?: ReactNode;
   testId: string;
 }) {
+  const galleryImages = useMemo(
+    () => images.map((image) => ({ url: image.src, label: image.alt ?? title })),
+    [images, title],
+  );
   return (
     <div className="ops-product-card__gallery" role="group" aria-label={imageGalleryLabels.productImagesAriaTemplate.replace("{productLabel}", title)} aria-roledescription={labels.carouselRoleDescription}>
       {renderImageGallery ? (
@@ -188,9 +195,11 @@ function ProductGallery({
       ) : (
         <ProductImageGallery
           labels={imageGalleryLabels}
-          images={images.map((image) => ({ url: image.src, label: image.alt ?? title }))}
+          images={galleryImages}
           imageVariants={imageVariants}
           initialVariantId={initialVariantId}
+          variantModalType="picker"
+          productId={productId}
           title={title}
           variantLabel={variantLabel}
           displayMode="thumbnail"
@@ -233,18 +242,25 @@ function ProductGallery({
       </OpsPressable>
     </div>
   );
-}
+});
 
 export function ProductCard(props: ProductCardProps) {
   const products = props.products ?? (Array.isArray(props.data) ? props.data : undefined);
   if (products) {
+    const gridTestId = props.testId ?? "product-card-grid";
     return (
-      <div className={`ops-product-card-grid ${props.className ?? ""}`.trim()} style={props.style}>
+      <div
+        className={`ops-product-card-grid ${props.className ?? ""}`.trim()}
+        style={props.style}
+        data-test-id={gridTestId}
+        data-testid={gridTestId}
+      >
         {products.map((product, index) => (
           <ProductCardItem
             key={product.id ?? `${product.title}-${index}`}
             isGridItem
             data={product}
+            testId={product.testId ?? (props.testId ? `${props.testId}-${product.id ?? index}` : undefined)}
             imageGalleryLabels={props.imageGalleryLabels}
             labels={props.labels}
             onClick={props.onClick}
@@ -261,7 +277,6 @@ export function ProductCard(props: ProductCardProps) {
             chips={props.chips}
             addToCartIcon={props.addToCartIcon}
             addToCartLabel={props.addToCartLabel}
-            onCustomConsoleLog={props.onCustomConsoleLog}
             renderImageGallery={props.renderImageGallery}
             className="ops-product-card-grid__item"
           />
@@ -274,6 +289,7 @@ export function ProductCard(props: ProductCardProps) {
   return (
     <ProductCardItem
       data={props.data}
+      testId={props.testId ?? props.data.testId}
       imageGalleryLabels={props.imageGalleryLabels}
       labels={props.labels}
       isFavorite={props.isFavorite}
@@ -289,7 +305,6 @@ export function ProductCard(props: ProductCardProps) {
       chips={props.chips}
       addToCartIcon={props.addToCartIcon}
       addToCartLabel={props.addToCartLabel}
-      onCustomConsoleLog={props.onCustomConsoleLog}
       renderImageGallery={props.renderImageGallery}
       onClick={props.onClick}
       onHover={props.onHover}
@@ -299,8 +314,9 @@ export function ProductCard(props: ProductCardProps) {
   );
 }
 
-function ProductCardItem({
+const ProductCardItem = memo(function ProductCardItem({
   data,
+  testId,
   isGridItem = false,
   isFavorite,
   onFavoriteToggle,
@@ -315,9 +331,8 @@ function ProductCardItem({
   chips,
   addToCartIcon,
   addToCartLabel,
-  onCustomConsoleLog,
   renderImageGallery,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   labels,
   ...props
 }: ProductCardItemProps) {
@@ -332,15 +347,14 @@ function ProductCardItem({
   const selectedCartKey = getCartVariantKey(data, selectedVariant, selectedVariantIndex);
   const cartQuantity = cartQuantities[selectedCartKey] ?? 0;
   const favorite = isFavorite ?? localFavorite;
-  const emitLog = (event: string, payload: unknown) => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown) => {
   };
-  const toggleFavorite = () => {
+  const toggleFavorite = useCallback(() => {
     const nextFavorite = !favorite;
     if (isFavorite == null) setLocalFavorite(nextFavorite);
     onFavoriteToggle?.(nextFavorite, data);
     emitLog("favoriteToggle", { productId: data.id, title: data.title, isFavorite: nextFavorite });
-  };
+  }, [data, favorite, isFavorite, onFavoriteToggle]);
   const selectVariantIndex = (index: number, source: "variant" | "color" | "size" | "package" = "variant", rawSelection?: string) => {
     const nextVariant = variants[index];
     if (!nextVariant) return;
@@ -491,15 +505,19 @@ function ProductCardItem({
     onQuantityChange?.(quantity, data, selectedVariant);
     emitLog("quantityChange", { productId: data.id, quantity, variant: selectedVariant });
   };
-  const images = selectedVariant?.images?.length
-    ? selectedVariant.images
-    : selectedVariant?.imageUrl
-    ? [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? selectedVariant.packLabel ?? labels.selectedVariantLabel}` }]
-      : data.images?.length
-        ? data.images
-        : data.imageUrl
-          ? [{ src: data.imageUrl, alt: data.title }]
-          : [];
+  const fallbackImages = useMemo<ProductImageData[]>(() => {
+    if (data.images?.length) return data.images;
+    if (data.imageUrl) return [{ src: data.imageUrl, alt: data.title }];
+    return [];
+  }, [data.imageUrl, data.images, data.title]);
+
+  const images = useMemo<ProductImageData[]>(() => {
+    if (selectedVariant?.images?.length) return selectedVariant.images;
+    if (selectedVariant?.imageUrl) {
+      return [{ src: selectedVariant.imageUrl, alt: `${data.title} · ${selectedVariant.label ?? selectedVariant.sizeLabel ?? selectedVariant.colorLabel ?? selectedVariant.packLabel ?? labels.selectedVariantLabel}` }];
+    }
+    return fallbackImages;
+  }, [data.title, fallbackImages, labels.selectedVariantLabel, selectedVariant]);
   const galleryKey = `${data.id ?? data.title}:${selectedVariant?.id ?? selectedVariantIndex}:${images.map(({ src }) => src).join("|")}`;
   const productPrice = selectedVariant?.price ?? data.price;
   const compareAtPrice = selectedVariant?.compareAtPrice ?? data.compareAtPrice;
@@ -560,14 +578,30 @@ function ProductCardItem({
     return data.variants.map((v, index) => ({
       id: v.id ?? `variant-${index + 1}`,
       label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || String(v.id ?? index + 1),
+      productId: data.id,
+      sku: v.sku,
+      upc: (v as { upc?: string }).upc,
       sizeLabel: v.sizeLabel,
       colorLabel: v.colorLabel,
       color: v.color,
       colorHex: v.color,
-      previewUrl: v.imageUrl || images[0]?.src,
-      images: v.imageUrl ? [{ url: v.imageUrl, label: v.colorLabel || v.sizeLabel || labels.variantLabel }] : undefined,
+      packageType: v.packLabel,
+      previewUrl: v.images?.[0]?.src || v.imageUrl || fallbackImages[0]?.src,
+      images: v.images?.length
+        ? v.images.map((img) => ({ url: img.src, label: img.alt ?? (v.colorLabel || v.sizeLabel || labels.variantLabel) }))
+        : v.imageUrl
+          ? [{ url: v.imageUrl, label: v.colorLabel || v.sizeLabel || labels.variantLabel }]
+          : fallbackImages.map((img) => ({ url: img.src, label: img.alt ?? data.title })),
     }));
-  }, [data.variants, images]);
+  }, [data.id, data.title, data.variants, fallbackImages, labels.variantLabel]);
+
+  const handleGalleryImageClick = useCallback(
+    (image: { key: string; label: string; url: string; index: number }) => {
+      onProductImageClick?.(image, data, selectedVariant);
+      emitLog("productImageClick", { productId: data.id, image, variant: selectedVariant });
+    },
+    [data, onProductImageClick, selectedVariant],
+  );
 
   return (
     <CardFrame data={data} variant="product" ariaLabel={data.title} allowNestedInteractions {...props}>
@@ -579,18 +613,16 @@ function ProductCardItem({
           labels={labels}
           imageVariants={imageVariants}
           initialVariantId={selectedVariant?.id}
+          productId={typeof data.id === "number" ? data.id : undefined}
           title={data.title}
           variantLabel={selectedVariantLabel}
           category={data.category}
           badge={data.badge}
           isFavorite={favorite}
           onToggleFavorite={toggleFavorite}
-          onImageClick={(image) => {
-            onProductImageClick?.(image, data, selectedVariant);
-            emitLog("productImageClick", { productId: data.id, image, variant: selectedVariant });
-          }}
+          onImageClick={handleGalleryImageClick}
           renderImageGallery={renderImageGallery?.({ data, variant: selectedVariant, images })}
-          testId={`product-card-${data.id ?? data.sku ?? data.title}`}
+          testId={testId ?? data.testId ?? `product-card-${data.id ?? data.sku ?? data.title}`}
         />
       </div>
       <div className="ops-product-card__body">
@@ -824,6 +856,7 @@ function ProductCardItem({
                 type="button"
                 aria-label={interpolateLabel(labels.removeFromCartTemplate, { productTitle: data.title })}
                 data-test-id={`product-card-remove-${data.id ?? "item"}`}
+                data-testid={`product-card-remove-${data.id ?? "item"}`}
                 style={{
                   display: "inline-flex",
                   minHeight: 32,
@@ -859,7 +892,7 @@ function ProductCardItem({
               <span className="ops-card__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
             )}
           </div>
-          {(displaySku || (data.specs && Object.keys(data.specs).length > 0)) && (
+          {(displaySku || Object.keys(selectedVariant?.specs ?? data.specs ?? {}).length > 0) && (
             <div className="ops-product-card__specs" aria-label={labels.productSpecificationsLabel}>
               {displaySku && (
                 <span className="ops-product-card__spec ops-product-card__spec--sku" title={interpolateLabel(labels.specificationValueTemplate, { label: labels.skuLabel, value: displaySku })}>
@@ -880,7 +913,7 @@ function ProductCardItem({
                   type="button"
                   className="ops-product-card__quantity-button"
                   aria-label={interpolateLabel(labels.decreaseQuantityTemplate, { productTitle: data.title })}
-                  data-test-id={`product-card-quantity-decrease-${data.id ?? "item"}`}
+                  data-test-id={`product-card-quantity-decrease-${data.id ?? "item"}`} data-testid={`product-card-quantity-decrease-${data.id ?? "item"}`}
                   onClick={(event) => {
                     event.stopPropagation();
                     updateCartQuantity(cartQuantity - 1);
@@ -896,7 +929,7 @@ function ProductCardItem({
                   type="button"
                   className="ops-product-card__quantity-button"
                   aria-label={interpolateLabel(labels.increaseQuantityTemplate, { productTitle: data.title })}
-                  data-test-id={`product-card-quantity-increase-${data.id ?? "item"}`}
+                  data-test-id={`product-card-quantity-increase-${data.id ?? "item"}`} data-testid={`product-card-quantity-increase-${data.id ?? "item"}`}
                   disabled={selectedVariantItemsAvailable != null && cartQuantity >= selectedVariantItemsAvailable}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -915,7 +948,7 @@ function ProductCardItem({
                   ? interpolateLabel(labels.addToCartTemplate, { productTitle: data.title, variantLabel: selectedVariantLabel ? `, ${selectedVariantLabel}` : "" })
                   : interpolateLabel(labels.unavailableTemplate, { value: selectedVariantLabel || data.title })}
                 disabled={!selectedVariantAvailable}
-                data-test-id={`product-card-add-to-cart-${data.id ?? "item"}`}
+                data-test-id={`product-card-add-to-cart-${data.id ?? "item"}`} data-testid={`product-card-add-to-cart-${data.id ?? "item"}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   setCartQuantities((current) => ({ ...current, [selectedCartKey]: 1 }));
@@ -938,4 +971,4 @@ function ProductCardItem({
       </div>
     </CardFrame>
   );
-}
+});

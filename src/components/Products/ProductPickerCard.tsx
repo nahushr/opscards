@@ -25,7 +25,9 @@ import type {
   ProductPickerCardLabels,
 } from "./productTypes";
 
-export interface ProductPickerCardProps {
+import type { OpsBaseComponentProps } from "../../models";
+
+export interface ProductPickerCardProps extends OpsBaseComponentProps {
   /** Single product mode */
   product?: ProductPickerProduct;
   /** Multi-product mode: pass an array to render multiple cards in a responsive grid */
@@ -47,12 +49,10 @@ export interface ProductPickerCardProps {
     packagingType?: string,
   ) => void;
   onPackagingChange?: (packagingType: string, productId: number, variantId?: number) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   renderImage?: (params: {
     variant: { id: number; label: string };
     images: Array<{ url: string; label: string }>;
   }) => ReactNode;
-  className?: string;
 }
 
 const VARIANT_IMAGE_FIELDS = ["main", "top", "bottom", "front", "back", "right", "left", "details", "defect", "additional1", "additional2", "additional3"] as const;
@@ -131,8 +131,8 @@ function SingleProductPickerCard({
   selectedProductLines = [],
   onAdd,
   onPackagingChange,
-  onCustomConsoleLog,
   renderImage,
+  testId,
 }: {
   product: ProductPickerProduct;
   labels: ProductPickerCardLabels;
@@ -149,14 +149,13 @@ function SingleProductPickerCard({
     packagingType?: string,
   ) => void;
   onPackagingChange?: (packagingType: string, productId: number, variantId?: number) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   renderImage?: (params: {
     variant: { id: number; label: string };
     images: Array<{ url: string; label: string }>;
   }) => ReactNode;
+  testId?: string;
 }): JSX.Element | null {
-  const emitLog = (event: string, payload: unknown) => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown) => {
   };
   const variants = (product.variants ?? []).filter((variant) => !variant.isDeleted);
   const selectedVariantIds = selectedProductLines
@@ -168,18 +167,18 @@ function SingleProductPickerCard({
   const [selectedVariantId, setSelectedVariantId] = useState(() =>
     String(firstAvailableVariant?.productVariantId ?? variants[0]?.productVariantId ?? ""),
   );
+  const getVariantPackaging = (v?: ProductPickerVariant): string =>
+    v?.packageType?.trim() || v?.packagingLabel?.trim() || "";
+
   const selectedVariant = variants.find(
     (variant) => String(variant.productVariantId) === selectedVariantId,
   ) ?? firstAvailableVariant ?? variants[0];
   const rawPackagingList = product.packagingOptions ?? sharedPackagingOptions ?? [];
   const normalizedPackagingOptions: ProductPickerPackagingOption[] = rawPackagingList.length > 0
     ? rawPackagingList.map((opt) => typeof opt === "string" ? { value: opt, label: opt } : opt)
-    : Array.from(new Set(variants.map((v) => v.packagingLabel?.trim()).filter(Boolean) as string[])).map((pkg) => ({
-        value: pkg,
-        label: pkg,
-      }));
+    : [];
   const [selectedPackaging, setSelectedPackaging] = useState(() =>
-    product.packagingType ?? selectedVariant?.packagingLabel?.trim() ?? normalizedPackagingOptions[0]?.value ?? "",
+    getVariantPackaging(selectedVariant) || product.packagingType || normalizedPackagingOptions[0]?.value || "",
   );
   const [quantity, setQuantity] = useState(1);
   const [quantityDraft, setQuantityDraft] = useState("1");
@@ -274,12 +273,32 @@ function SingleProductPickerCard({
     emitLog("quantityChange", { productId: product.productId, variantId: selectedVariant.productVariantId, quantity: boundedQuantity });
   };
 
+  const uniqueSizings = Array.from(new Set(variants.map((variant) => variant.sizeLabel?.trim()).filter(Boolean) as string[]));
+  const activeSize = selectedVariant.sizeLabel?.trim() ?? "";
+  const sizeMatchingVariants =
+    uniqueSizings.length > 0 && activeSize
+      ? variants.filter((variant) => variant.sizeLabel?.trim() === activeSize)
+      : variants;
+  const availableColors = Array.from(
+    new Set(sizeMatchingVariants.map((variant) => variant.colorLabel?.trim()).filter(Boolean) as string[]),
+  );
+  const activeColor = availableColors.includes(selectedVariant.colorLabel?.trim() ?? "")
+    ? (selectedVariant.colorLabel?.trim() ?? "")
+    : (availableColors[0] ?? "");
+  const colorMatchingVariants =
+    availableColors.length > 0 && activeColor
+      ? sizeMatchingVariants.filter((variant) => variant.colorLabel?.trim() === activeColor)
+      : sizeMatchingVariants;
+  const availableVariantPackagings = Array.from(
+    new Set(colorMatchingVariants.map((variant) => getVariantPackaging(variant)).filter(Boolean)),
+  );
+
   const handleVariantChange = (event: ChangeEvent<HTMLSelectElement>): void => {
     const nextVariantId = event.target.value;
     setSelectedVariantId(nextVariantId);
     const nextVariant = variants.find((variant) => String(variant.productVariantId) === nextVariantId);
     if (!nextVariant) return;
-    if (nextVariant.packagingLabel?.trim()) setSelectedPackaging(nextVariant.packagingLabel.trim());
+    setSelectedPackaging(getVariantPackaging(nextVariant) || normalizedPackagingOptions[0]?.value || "");
     const nextMax = getVariantStock(nextVariant);
     const nextOriginal = nextVariant.price ?? product.price ?? 0;
     const nextDiscount = nextVariant.discount ?? product.discount;
@@ -294,10 +313,15 @@ function SingleProductPickerCard({
 
   const handleSizingChange = (event: ChangeEvent<HTMLSelectElement>): void => {
     const nextSize = event.target.value;
-    const matched = variants.find((variant) =>
-      (variant.sizeLabel?.trim() || labels.unspecifiedOption) === nextSize &&
-      (colorLabel ? (variant.colorLabel?.trim() || labels.unspecifiedOption) === colorLabel : true),
-    ) ?? variants.find((variant) => (variant.sizeLabel?.trim() || labels.unspecifiedOption) === nextSize);
+    const sizePool = variants.filter((variant) => variant.sizeLabel?.trim() === nextSize);
+    const matched =
+      sizePool.find(
+        (variant) =>
+          (!activeColor || variant.colorLabel?.trim() === activeColor) &&
+          (!selectedPackaging || getVariantPackaging(variant) === selectedPackaging),
+      ) ??
+      sizePool.find((variant) => !activeColor || variant.colorLabel?.trim() === activeColor) ??
+      sizePool[0];
     if (matched) {
       handleVariantChange({ target: { value: String(matched.productVariantId) } } as ChangeEvent<HTMLSelectElement>);
     }
@@ -305,10 +329,11 @@ function SingleProductPickerCard({
 
   const handleColorChange = (event: ChangeEvent<HTMLSelectElement>): void => {
     const nextColor = event.target.value;
-    const matched = variants.find((variant) =>
-      (variant.colorLabel?.trim() || labels.unspecifiedOption) === nextColor &&
-      (selectedVariant.sizeLabel ? (variant.sizeLabel?.trim() || labels.unspecifiedOption) === selectedVariant.sizeLabel.trim() : true),
-    ) ?? variants.find((variant) => (variant.colorLabel?.trim() || labels.unspecifiedOption) === nextColor);
+    const colorPool = sizeMatchingVariants.filter((variant) => variant.colorLabel?.trim() === nextColor);
+    const matched =
+      colorPool.find((variant) => !selectedPackaging || getVariantPackaging(variant) === selectedPackaging) ??
+      colorPool[0] ??
+      variants.find((variant) => variant.colorLabel?.trim() === nextColor);
     if (matched) {
       handleVariantChange({ target: { value: String(matched.productVariantId) } } as ChangeEvent<HTMLSelectElement>);
     }
@@ -319,7 +344,10 @@ function SingleProductPickerCard({
     setSelectedPackaging(nextPackaging);
     onPackagingChange?.(nextPackaging, product.productId, selectedVariant.productVariantId);
     emitLog("packagingChange", { productId: product.productId, variantId: selectedVariant.productVariantId, packagingType: nextPackaging });
-    const matched = variants.find((variant) => (variant.packagingLabel?.trim() || labels.unspecifiedOption) === nextPackaging);
+    const matched =
+      colorMatchingVariants.find((variant) => getVariantPackaging(variant) === nextPackaging) ??
+      sizeMatchingVariants.find((variant) => getVariantPackaging(variant) === nextPackaging) ??
+      variants.find((variant) => getVariantPackaging(variant) === nextPackaging);
     if (matched && String(matched.productVariantId) !== selectedVariantId) {
       handleVariantChange({ target: { value: String(matched.productVariantId) } } as ChangeEvent<HTMLSelectElement>);
     }
@@ -389,14 +417,11 @@ function SingleProductPickerCard({
       sizeLabel: v.sizeLabel,
       colorLabel: v.colorLabel,
       color: v.color,
+      packageType: getVariantPackaging(v) || undefined,
       previewUrl: vImages[0]?.src,
       images: vImages.map((img) => ({ url: img.src, label: img.alt })),
     };
   });
-
-  const uniqueSizings = Array.from(new Set(variants.map((variant) => variant.sizeLabel?.trim()).filter(Boolean)));
-  const uniqueColors = Array.from(new Set(variants.map((variant) => variant.colorLabel?.trim()).filter(Boolean)));
-  const uniquePackagings = Array.from(new Set(variants.map((variant) => variant.packagingLabel?.trim()).filter(Boolean)));
 
   const selectorFields: Array<{
     key: string;
@@ -408,7 +433,7 @@ function SingleProductPickerCard({
     onChange: (event: any) => void;
   }> = [];
 
-  const hasExplicitDimensions = uniqueSizings.length > 0 || uniqueColors.length > 0 || uniquePackagings.length > 0;
+  const hasExplicitDimensions = uniqueSizings.length > 0 || availableColors.length > 0 || availableVariantPackagings.length > 0 || normalizedPackagingOptions.length > 0;
 
   if (hasExplicitDimensions) {
     if (uniqueSizings.length > 0) {
@@ -416,35 +441,38 @@ function SingleProductPickerCard({
       selectorFields.push({
         key: "sizing",
         label: labels.sizing,
-        value: selectedVariant.sizeLabel?.trim() || uniqueSizings[0] || labels.unspecifiedOption || "",
-        displayValue: selectedVariant.sizeLabel?.trim() || uniqueSizings[0] || labels.unspecifiedOption || "",
+        value: activeSize || uniqueSizings[0],
+        displayValue: activeSize || uniqueSizings[0],
         isDropdown,
-        options: uniqueSizings.map((size) => ({ value: size!, label: size! })),
+        options: uniqueSizings.map((size) => ({ value: size, label: size })),
         onChange: handleSizingChange,
       });
     }
-    if (uniqueColors.length > 0) {
-      const isDropdown = uniqueColors.length > 1;
+    if (availableColors.length > 0) {
+      const isDropdown = availableColors.length > 1;
       selectorFields.push({
         key: "color",
         label: labels.color || "Color",
-        value: selectedVariant.colorLabel?.trim() || uniqueColors[0] || labels.unspecifiedOption || "",
-        displayValue: selectedVariant.colorLabel?.trim() || uniqueColors[0] || labels.unspecifiedOption || "",
+        value: activeColor || availableColors[0],
+        displayValue: activeColor || availableColors[0],
         isDropdown,
-        options: uniqueColors.map((col) => ({ value: col!, label: col! })),
+        options: availableColors.map((col) => ({ value: col, label: col })),
         onChange: handleColorChange,
       });
     }
-    if (uniquePackagings.length > 0 || normalizedPackagingOptions.length > 0) {
-      const pkgOptions = normalizedPackagingOptions.length > 0
-        ? normalizedPackagingOptions
-        : uniquePackagings.map((pkg) => ({ value: pkg!, label: pkg! }));
+    if (availableVariantPackagings.length > 0 || normalizedPackagingOptions.length > 0) {
+      const pkgOptions = availableVariantPackagings.length > 0
+        ? availableVariantPackagings.map((pkg) => ({ value: pkg, label: pkg }))
+        : normalizedPackagingOptions;
+      const activePkg = pkgOptions.some((o) => o.value === selectedPackaging)
+        ? selectedPackaging
+        : (pkgOptions[0]?.value ?? "");
       selectorFields.push({
         key: "packaging",
         label: labels.packaging || "Packaging",
-        value: selectedPackaging || pkgOptions[0]?.value || "",
-        displayValue: selectedPackaging || pkgOptions[0]?.label || "",
-        isDropdown: true,
+        value: activePkg,
+        displayValue: pkgOptions.find((o) => o.value === activePkg)?.label ?? activePkg,
+        isDropdown: pkgOptions.length > 1,
         options: pkgOptions,
         onChange: handlePackagingChange,
       });
@@ -515,9 +543,11 @@ function SingleProductPickerCard({
     />
   );
 
+  const cardTestId = testId ?? product.testId ?? `product-picker-card-${product.productId}`;
+
   return (
     <div className="product-picker-card-wrapper" style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}>
-      <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title} style={{ width: "100%", height: "100%" }}>
+      <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title} data-test-id={cardTestId} data-testid={cardTestId} style={{ width: "100%", height: "100%" }}>
         <header className="ops-po-product-card__header">
           <div className="ops-po-product-card__media">
             {galleryTrigger && (
@@ -534,6 +564,7 @@ function SingleProductPickerCard({
               sizeLabel: selectedVariant.sizeLabel,
               colorLabel,
               color,
+              packagingLabel: getVariantPackaging(selectedVariant) || selectedPackaging || undefined,
             }}
             price={formatCurrency(listedPrice)}
             compareAtPrice={discount ? formatCurrency(originalPrice) : undefined}
@@ -673,7 +704,7 @@ function SingleProductPickerCard({
             <OpsPressable
               type="button"
               className="ops-po-product-card__add"
-              data-test-id={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`}
+              data-test-id={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`} data-testid={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`}
               onClick={addToOrder}
               disabled={alreadyAdded || outOfStock || stockUnavailable}
             >
@@ -701,9 +732,9 @@ export const ProductPickerCard = memo(({
   selectedProductLines = [],
   onAdd,
   onPackagingChange,
-  onCustomConsoleLog,
   renderImage,
   className,
+  testId,
 }: ProductPickerCardProps): JSX.Element | null => {
   const resolvedLabels: ProductPickerCardLabels = {
     ...sampleProductPickerCardLabels,
@@ -718,6 +749,8 @@ export const ProductPickerCard = memo(({
     return (
       <div
         className={`ops-po-product-picker-grid ${className ?? ""}`}
+        data-test-id={testId ?? "product-picker-grid"}
+        data-testid={testId ?? "product-picker-grid"}
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))",
@@ -736,8 +769,8 @@ export const ProductPickerCard = memo(({
             selectedProductLines={selectedProductLines}
             onAdd={onAdd}
             onPackagingChange={onPackagingChange}
-            onCustomConsoleLog={onCustomConsoleLog}
             renderImage={renderImage}
+            testId={p.testId ?? (testId ? `${testId}-${p.productId}` : undefined)}
           />
         ))}
       </div>
@@ -755,8 +788,8 @@ export const ProductPickerCard = memo(({
       selectedProductLines={selectedProductLines}
       onAdd={onAdd}
       onPackagingChange={onPackagingChange}
-      onCustomConsoleLog={onCustomConsoleLog}
       renderImage={renderImage}
+      testId={product.testId ?? testId}
     />
   );
 });

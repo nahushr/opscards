@@ -5,18 +5,18 @@
   width: 100%;
   min-height: 64px;
   box-sizing: border-box;
-  flex-wrap: nowrap;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   padding: 8px 16px;
 }
 
 .pageSizeControls {
   display: flex;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   align-items: center;
   min-width: 0;
   min-height: 36px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   column-gap: 8px;
   row-gap: 6px;
 }
@@ -25,6 +25,7 @@
 .rowRange {
   color: #475569;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rowRange {

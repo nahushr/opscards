@@ -13,7 +13,7 @@
 .field dt { color: #6a7e71; font-size: 12px; font-weight: 600; }
 .field dd { margin: 5px 0 0; color: #263b30; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .flags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
-.richGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 16px; }
+.richGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-top: 22px; }
 .richValue { min-width: 0; overflow-x: auto; padding: 18px; border: 1px solid #e0ebe2; border-radius: 10px; background: #f8fbf8; color: #455e4f; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .richValue > :first-child { margin-top: 0; }
 .richValue > :last-child { margin-bottom: 0; }
@@ -42,7 +42,7 @@
 .variantExpanded .variantToggle { border-color: #c2d9c9; background: #f8fbf8; }
 .root .variantToggle:focus-visible { outline: 2px solid #087d70; outline-offset: 2px; }
 .variantContent { display: grid; min-width: 0; gap: 12px; padding-top: 14px; margin-top: 12px; border-top: 1px solid #d6e0d9; }
-.variantContent .richGrid { margin-top: 16px; }
+.variantContent .richGrid { gap: 20px; margin-top: 24px; }
 .variantSection { width: 100%; min-width: 0; padding: 14px; border: 1px solid #dfe7e1; border-radius: 10px; background: #fff; }
 .variantMetadata { background: #fff; }
 .embeddedPhotoGallery:global(.product-details-gallery) { overflow: visible; border: 0; border-radius: 0; background: transparent; }

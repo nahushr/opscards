@@ -718,6 +718,7 @@ function createGridColumn<Row extends SuperDataGridRow>(
   onAction: SuperDataGridProps<Row>["onAction"],
   imageGalleryLabels: ProductImageGalleryLabels,
   labels: SuperDataGridLabels,
+  dataTestId?: string,
 ): GridColDef {
   const columnType = columnTypes?.[field];
   const options = columnOptions?.[field];
@@ -738,9 +739,15 @@ function createGridColumn<Row extends SuperDataGridRow>(
   const cellBaseClassName = monospaceCell ? styles.monospaceCell : "";
   const cellClassName: GridColDef["cellClassName"] =
     [cellBaseClassName, configuredCellClassName ?? ""].filter(Boolean).join(" ") || undefined;
+  const gridTestId = dataTestId ?? "grid";
   return {
     field,
     headerName: configuration?.headerName ?? toHeaderName(field),
+    renderHeader: () => (
+      <span data-testid={`${gridTestId}-header-${field}`}>
+        {configuration?.headerName ?? toHeaderName(field)}
+      </span>
+    ),
     description: configuration?.description ?? labels.cells.columnSortHint,
     sortable: configuration?.sortable ?? true,
     type: getGridColumnType(field, columnType, data),
@@ -769,17 +776,25 @@ function createGridColumn<Row extends SuperDataGridRow>(
         ? (value, row, column, apiRef) =>
             configuredColSpan(value, row, column, apiRef)
         : configuredColSpan,
-    renderCell: (params) => renderGridCell(
-      field,
-      columnType,
-      options,
-      cellComponents,
-      onAction,
-      imageGalleryLabels,
-      labels,
-      params.value,
-      params.row as Row,
-      params,
+    renderCell: (params) => (
+      <div
+        data-testid={`${gridTestId}-cell-${String(params.id)}-${field}`}
+        data-field={field}
+        style={{ width: "100%", minWidth: 0 }}
+      >
+        {renderGridCell(
+          field,
+          columnType,
+          options,
+          cellComponents,
+          onAction,
+          imageGalleryLabels,
+          labels,
+          params.value,
+          params.row as Row,
+          params,
+        )}
+      </div>
     ),
   };
 }
@@ -1145,6 +1160,15 @@ export function SuperDataGrid<
   hideFooter = false,
   hideFooterSelectedRowCount = true,
   hideToolbar = false,
+  disableFilter = false,
+  disableDensity = false,
+  disableExport = false,
+  disableColumns = false,
+  disableViews = false,
+  toolbar,
+  dataSource,
+  actionButtons,
+  dataTestId,
   toolbarFeatures,
   onToolbarActionClick,
   additionalColumnVisibilityOptions,
@@ -1212,10 +1236,32 @@ export function SuperDataGrid<
   bulkDeleteLabel: bulkDeleteLabelProp,
   hideBulkDelete = false,
 }: Readonly<SuperDataGridProps<Row>>) {
-  const resolvedGetViews = getViews ?? endpoints?.getViews;
-  const resolvedAddEditView = addEditView ?? endpoints?.addEditView;
-  const resolvedDeleteView = deleteView ?? endpoints?.deleteView;
-  const resolvedFetchData = fetchData ?? endpoints?.fetchData;
+  const resolvedGetViews = getViews ?? endpoints?.getViews ?? dataSource?.endpoints?.getViews;
+  const resolvedAddEditView = addEditView ?? endpoints?.addEditView ?? dataSource?.endpoints?.addEditView;
+  const resolvedDeleteView = deleteView ?? endpoints?.deleteView ?? dataSource?.endpoints?.deleteView;
+  const resolvedFetchData = fetchData ?? endpoints?.fetchData ?? dataSource?.fetchData ?? dataSource?.endpoints?.fetchData;
+  const effectiveDisableFilter = disableFilter || Boolean(toolbar?.disableFilter);
+  const effectiveDisableDensity = disableDensity || Boolean(toolbar?.disableDensity);
+  const effectiveDisableExport = disableExport || Boolean(toolbar?.disableExport);
+  const effectiveDisableColumns = disableColumns || Boolean(toolbar?.disableColumns);
+  const effectiveDisableViews = disableViews || Boolean(toolbar?.disableViews);
+  const effectiveHideViews = hideViews || effectiveDisableViews;
+  const effectiveHideToolbar = hideToolbar || Boolean(toolbar?.hideToolbar);
+  const effectiveToolbarFeatures = toolbarFeatures ?? toolbar?.features;
+  const effectiveToolbarActions = toolbarActions ?? toolbar?.actions;
+  const effectiveToolbarActionsPlacement = toolbar?.actionsPlacement ?? toolbarActionsPlacement;
+  const effectiveOnToolbarActionClick = onToolbarActionClick ?? toolbar?.onActionClick;
+  const effectivePageSizeOptions = dataSource?.pageSizeOptions ?? pageSizeOptions;
+  const effectiveHideFooter = dataSource?.hideFooter ?? hideFooter;
+  const effectiveHideFooterSelectedRowCount = dataSource?.hideFooterSelectedRowCount ?? hideFooterSelectedRowCount;
+  const allActionButtonsDisabled = actionButtons != null
+    && actionButtons.showView === false
+    && actionButtons.showEdit === false
+    && actionButtons.showDelete === false
+    && actionButtons.showDeactivate === false
+    && actionButtons.showRestore === false
+    && actionButtons.showShare === false;
+  const effectiveShowActionsColumn = showActionsColumn && !allActionButtonsDisabled;
   const effectiveFilterMode = resolvedFetchData ? "server" : filterMode;
   const effectivePaginationMode = resolvedFetchData ? "server" : paginationMode;
   const effectiveSortingMode = resolvedFetchData ? "server" : sortingMode;
@@ -1237,13 +1283,13 @@ export function SuperDataGrid<
   const actionColumnFieldsKey = actionColumnFields.join("\u0000");
   const columns = useMemo(() => {
     const fields = suppliedColumnsKey === "" ? [] : suppliedColumnsKey.split("\u0000");
-    if (showActionsColumn) return fields;
+    if (effectiveShowActionsColumn) return fields;
 
     const hiddenActionFields = new Set(
       actionColumnFieldsKey === "" ? [] : actionColumnFieldsKey.split("\u0000"),
     );
     return fields.filter((field) => !hiddenActionFields.has(field));
-  }, [actionColumnFieldsKey, showActionsColumn, suppliedColumnsKey]);
+  }, [actionColumnFieldsKey, effectiveShowActionsColumn, suppliedColumnsKey]);
   const checkboxSelection = showCheckboxes ?? checkboxSelectionProp;
   const usesActivityColumn = Object.values(columnTypes ?? {}).includes("activity");
   const shouldMeasureUniformRowHeight = uniformRowHeight || usesActivityColumn;
@@ -1378,8 +1424,9 @@ export function SuperDataGrid<
         onAction,
         imageGalleryLabels,
         labels,
+        dataTestId,
       )),
-    [autoSizedMinWidths, cellComponents, columnConfiguration, columns, columnOptions, columnTypes, data, flexSizingReady, imageGalleryLabels, labels, onAction, sizeColumnsToContent, widthsForCurrentViewport],
+    [autoSizedMinWidths, cellComponents, columnConfiguration, columns, columnOptions, columnTypes, data, dataTestId, flexSizingReady, imageGalleryLabels, labels, onAction, sizeColumnsToContent, widthsForCurrentViewport],
   );
 
   const filterFields = useMemo(
@@ -2256,9 +2303,10 @@ export function SuperDataGrid<
     () => ({
       labels,
       columns: gridColumns,
+      dataTestId,
       beforeTable,
-      toolbarActions: resolvedToolbarActions,
-      toolbarActionsPlacement,
+      toolbarActions: effectiveToolbarActions,
+      toolbarActionsPlacement: effectiveToolbarActionsPlacement,
       onResetToDefault,
       rows,
       density,
@@ -2267,16 +2315,22 @@ export function SuperDataGrid<
       filterMode: effectiveFilterMode,
       paginationMode: effectivePaginationMode,
       paginationModel: resolvedPaginationModel,
-      pageSizeOptions,
+      pageSizeOptions: effectivePageSizeOptions,
       getAllData,
       onExport,
       views,
       selectedViewId,
       viewsOpen,
       embedded,
-      hideViews,
-      toolbarFeatures,
-      onToolbarActionClick,
+      hideViews: effectiveHideViews,
+      disableFilter: effectiveDisableFilter,
+      disableDensity: effectiveDisableDensity,
+      disableExport: effectiveDisableExport,
+      disableColumns: effectiveDisableColumns,
+      disableViews: effectiveDisableViews,
+      actionButtons,
+      toolbarFeatures: effectiveToolbarFeatures,
+      onToolbarActionClick: effectiveOnToolbarActionClick,
       additionalColumnVisibilityOptions,
       checkboxSelection,
       includeDeleted,
@@ -2359,7 +2413,7 @@ export function SuperDataGrid<
       baseInput: AppInputBase,
       baseTextarea: AppInputBase,
       baseSelect: AppSelect,
-      toolbar: hideToolbar ? undefined : SuperDataGridToolbar,
+      toolbar: effectiveHideToolbar ? undefined : SuperDataGridToolbar,
       pagination: SuperDataGridPagination,
       loadingOverlay: dataGridSlots?.loadingOverlay ?? SuperDataGridLoadingOverlay,
       noRowsOverlay: dataGridSlots?.noRowsOverlay ?? SuperDataGridNoRowsOverlay,
@@ -2367,7 +2421,7 @@ export function SuperDataGrid<
     [
       dataGridSlots?.loadingOverlay,
       dataGridSlots?.noRowsOverlay,
-      hideToolbar,
+      effectiveHideToolbar,
     ],
   );
 
@@ -2377,6 +2431,7 @@ export function SuperDataGrid<
 
   return (
     <div
+      data-testid={dataTestId}
       className={`super-data-grid ${styles.gridWorkspace} ${
         embedded ? styles.gridWorkspaceEmbedded : ""
       } ${fixedHeightEmbedded ? styles.gridWorkspaceEmbeddedFixedHeight : ""} ${
@@ -2386,11 +2441,11 @@ export function SuperDataGrid<
       } ${densityClass} ${muiControlUtilities} tw:font-sans tw:relative ${
         embedded ? "" : "tw:flex tw:w-full tw:items-stretch tw:gap-3.5"
       } tw:[&_.MuiPaginationItem-root]:rounded-lg tw:[&_.MuiPaginationItem-root]:font-semibold tw:[&_.MuiPaginationItem-root.Mui-selected]:border-[#087d70] tw:[&_.MuiPaginationItem-root.Mui-selected]:bg-[#087d70] tw:[&_.MuiPaginationItem-root.Mui-selected]:text-white tw:hover:[&_.MuiPaginationItem-root.Mui-selected]:bg-[#066a60] ${className ?? ""} ${
-        !hideViews && !viewsOpen ? styles.gridWorkspaceViewsClosed : ""
+        !effectiveHideViews && !viewsOpen ? styles.gridWorkspaceViewsClosed : ""
       }`}
       style={workspaceStyle}
     >
-      {!hideViews && viewsOpen && (
+      {!effectiveHideViews && viewsOpen && (
         <OpsPressable
           type="button"
           className={styles.viewsBackdrop}
@@ -2399,7 +2454,7 @@ export function SuperDataGrid<
           onClick={() => handleViewsOpenChange(false)}
         />
       )}
-      {!hideViews && (
+      {!effectiveHideViews && (
         <div
           className={`${styles.viewsSidebarRegion} ${
             viewsOpen ? "" : styles.viewsSidebarRegionClosed
@@ -2504,15 +2559,15 @@ export function SuperDataGrid<
                 ? getEstimatedRowHeight ?? (() => 76)
                 : getEstimatedRowHeight
             }
-            hideFooter={hideFooter}
-            hideFooterSelectedRowCount={hideFooterSelectedRowCount}
-            showToolbar={!hideToolbar}
+            hideFooter={effectiveHideFooter}
+            hideFooterSelectedRowCount={effectiveHideFooterSelectedRowCount}
+            showToolbar={!effectiveHideToolbar}
             onDensityChange={handleDensityChange}
             filterModel={EMPTY_MUI_FILTER_MODEL}
             onFilterModelChange={handleFilterModelChange}
             columnVisibilityModel={dataGridColumnVisibilityModel}
             onColumnVisibilityModelChange={handleColumnVisibilityModelChange}
-            pageSizeOptions={pageSizeOptions}
+            pageSizeOptions={effectivePageSizeOptions}
             rowSelection={checkboxSelection}
             disableRowSelectionExcludeModel={disableRowSelectionExcludeModel}
             disableRowSelectionOnClick

@@ -94,6 +94,7 @@ export type {
   AddEditProductSectionConfig,
   AddEditProductCardConfig,
 } from "./productTypes";
+import type { OpsAddEditFormProps } from "../../models";
 import type {
   AddEditProductValues,
   AddEditProductOption,
@@ -101,27 +102,9 @@ import type {
   AddEditProductCardConfig,
 } from "./productTypes";
 
-export interface AddEditProductProps {
-  /** All visible fields and cards come from this caller-owned schema. */
-  cards: readonly AddEditProductCardConfig[];
-  mode?: "add" | "edit";
-  initialValues?: Partial<AddEditProductValues>;
-  onSubmit?: (values: AddEditProductValues) => void | Promise<void>;
-  onCancel?: () => void;
-  /** Single handler for form changes. Receives the exact path and changed value. */
-  onFieldChange?: (name: string, value: unknown) => void;
-  disabled?: boolean;
-  submitLabel?: string;
-  cancelLabel?: string;
-  successMessage?: string;
-  errorMessage?: string;
-  testData?: Partial<AddEditProductValues>;
-  /** Optional JSON schema/data shown in the showcase Data tab. */
-  dataPreview?: unknown;
+export interface AddEditProductProps extends OpsAddEditFormProps<AddEditProductValues, AddEditProductCardConfig> {
   /** Props forwarded to the built-in PickupLocationGrid rendered for DataGrid fields. */
   pickupLocationGridProps?: Partial<PickupLocationGridProps>;
-  onCustomConsoleLog?: (values: AddEditProductValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void;
-  testId?: string;
 }
 
 const FIELD_TYPE_MAP: Partial<Record<AddEditProductFieldType, FieldType>> = {
@@ -302,6 +285,23 @@ const resolveIcon = (icon: AddEditProductCardConfig["icon"]): ReactNode => {
   return icon;
 };
 
+const PICKUP_LOCATION_PAGE_SIZE_OPTIONS = [10, 25, 50];
+const DEFAULT_PICKUP_LOCATION_ACTION_BUTTONS = {
+  showView: false,
+  showEdit: false,
+  showDelete: false,
+  showDeactivate: false,
+  showShare: false,
+} as const;
+const DEFAULT_PICKUP_LOCATION_LAYOUT = {
+  embedded: true,
+  embeddedFrame: false,
+  height: "min(650px, 65vh)",
+  minHeight: 0,
+  columnHeaderHeight: 72,
+  workspacePadding: "none",
+} as const;
+
 function AddEditProductPickupLocationGrid({
   config,
   value,
@@ -322,12 +322,19 @@ function AddEditProductPickupLocationGrid({
   const [rowCount, setRowCount] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchData = config.fetchData;
+  const fetchDataRef = useRef(config.fetchData);
+  fetchDataRef.current = config.fetchData;
+  const queryKey = useMemo(
+    () => JSON.stringify({ paginationModel, filterModel, sortModel }),
+    [paginationModel, filterModel, sortModel],
+  );
+
   useEffect(() => {
-    if (!fetchData) return undefined;
+    const fn = fetchDataRef.current;
+    if (!fn) return undefined;
     let active = true;
     setLoading(true);
-    void fetchData({
+    void fn({
       page: paginationModel.page,
       pageSize: paginationModel.pageSize,
       filterModel,
@@ -345,49 +352,92 @@ function AddEditProductPickupLocationGrid({
     return () => {
       active = false;
     };
-  }, [fetchData, paginationModel, filterModel, sortModel]);
+  }, [queryKey]);
 
   const stock = (value ?? {}) as Record<string, PickupLocationStockEntry>;
+  const handlePaginationModelChange = useCallback((model: GridPaginationModel) => {
+    setPaginationModel((current) =>
+      current.page === model.page && current.pageSize === model.pageSize ? current : model,
+    );
+  }, []);
+  const handleFilterModelChange = useCallback((model: SuperDataGridFilterModel) => {
+    setPaginationModel((current) => (current.page === 0 ? current : { ...current, page: 0 }));
+    setFilterModel((current) => (JSON.stringify(current) === JSON.stringify(model) ? current : model));
+  }, []);
+  const handleSortModelChange = useCallback((model: GridSortModel) => {
+    setSortModel((current) => (JSON.stringify(current) === JSON.stringify(model) ? current : model));
+  }, []);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const handleStockChange = useCallback((nextStock: Record<string, PickupLocationStockEntry>) => {
+    onChangeRef.current(nextStock);
+  }, []);
+
+  const columnsConfig = useMemo(
+    () => ({
+      visibleColumns: config.columns ?? pickupLocationGridProps?.columnsConfig?.visibleColumns ?? pickupLocationGridProps?.visibleColumns,
+      additionalColumns: pickupLocationGridProps?.columnsConfig?.additionalColumns ?? pickupLocationGridProps?.additionalColumns,
+    }),
+    [config.columns, pickupLocationGridProps?.columnsConfig?.visibleColumns, pickupLocationGridProps?.visibleColumns, pickupLocationGridProps?.columnsConfig?.additionalColumns, pickupLocationGridProps?.additionalColumns],
+  );
+  const inventoryConfig = useMemo(
+    () => ({
+      dialog: pickupLocationGridProps?.inventory?.dialog ?? pickupLocationGridProps?.inventoryDialog,
+      endpoints: config.inventoryEndpoints ?? pickupLocationGridProps?.inventory?.endpoints ?? pickupLocationGridProps?.inventoryEndpoints,
+    }),
+    [config.inventoryEndpoints, pickupLocationGridProps?.inventory?.dialog, pickupLocationGridProps?.inventoryDialog, pickupLocationGridProps?.inventory?.endpoints, pickupLocationGridProps?.inventoryEndpoints],
+  );
+  const stockConfig = useMemo(
+    () => ({
+      stockMap: stock,
+      onStockChange: handleStockChange,
+      readOnly: disabled,
+    }),
+    [stock, handleStockChange, disabled],
+  );
+  const queryConfig = useMemo(
+    () => ({
+      paginationMode: "server" as const,
+      paginationModel,
+      onPaginationModelChange: handlePaginationModelChange,
+      rowCount,
+      pageSizeOptions: PICKUP_LOCATION_PAGE_SIZE_OPTIONS,
+      filterMode: "server" as const,
+      filterModel,
+      onFilterModelChange: handleFilterModelChange,
+      sortingMode: "server" as const,
+      sortModel,
+      onSortModelChange: handleSortModelChange,
+    }),
+    [paginationModel, handlePaginationModelChange, rowCount, filterModel, handleFilterModelChange, sortModel, handleSortModelChange],
+  );
+  const toolbarConfig = useMemo(
+    () => ({
+      disableFilter: config.disableFilter ?? pickupLocationGridProps?.disableFilter,
+      disableDensity: config.disableDensity ?? pickupLocationGridProps?.disableDensity,
+      disableExport: config.disableExport ?? pickupLocationGridProps?.disableExport,
+      disableColumns: config.disableColumns ?? pickupLocationGridProps?.disableColumns,
+      disableViews: config.disableViews ?? pickupLocationGridProps?.disableViews,
+      showAllView: false,
+      ...config.toolbar,
+      ...pickupLocationGridProps?.toolbar,
+    }),
+    [config.disableFilter, config.disableDensity, config.disableExport, config.disableColumns, config.disableViews, config.toolbar, pickupLocationGridProps?.disableFilter, pickupLocationGridProps?.disableDensity, pickupLocationGridProps?.disableExport, pickupLocationGridProps?.disableColumns, pickupLocationGridProps?.disableViews, pickupLocationGridProps?.toolbar],
+  );
 
   return (
     <PickupLocationGrid
-      rows={[...serverRows]}
+      rows={serverRows}
       loading={loading}
-      visibleColumns={config.columns ?? pickupLocationGridProps?.visibleColumns}
-      inventoryEndpoints={config.inventoryEndpoints ?? pickupLocationGridProps?.inventoryEndpoints}
-      showStockQuantityColumn
-      showRestockDateColumn
-      stockMap={stock}
-      onStockChange={(nextStock) => onChange(nextStock)}
-      stockReadOnly={disabled}
-      paginationMode="server"
-      paginationModel={paginationModel}
-      onPaginationModelChange={(model) => setPaginationModel(model)}
-      rowCount={rowCount}
-      pageSizeOptions={[10, 25, 50]}
-      filterMode="server"
-      filterModel={filterModel}
-      onFilterModelChange={(model) => {
-        setPaginationModel((current) => ({ ...current, page: 0 }));
-        setFilterModel(model);
-      }}
-      sortingMode="server"
-      sortModel={sortModel}
-      onSortModelChange={(model) => setSortModel(model)}
-      showActionsColumn={false}
-      hideViews
-      showAllView={false}
-      embedded
-      embeddedFrame={false}
-      height="min(650px, 65vh)"
-      minHeight={0}
-      columnHeaderHeight={72}
-      workspacePadding="none"
-      dataTestId="product-pickup-location-grid"
-      aria-label="Product stock by pickup location"
+      columnsConfig={columnsConfig}
+      inventory={inventoryConfig}
+      stock={stockConfig}
+      query={queryConfig}
+      actionButtons={config.actionButtons ?? pickupLocationGridProps?.actionButtons ?? DEFAULT_PICKUP_LOCATION_ACTION_BUTTONS}
+      toolbar={toolbarConfig}
+      layout={DEFAULT_PICKUP_LOCATION_LAYOUT}
       {...pickupLocationGridProps}
-      labels={pickupLocationGridProps?.labels ?? ({} as PickupLocationGridProps["labels"])}
-      imageGalleryLabels={pickupLocationGridProps?.imageGalleryLabels ?? ({} as PickupLocationGridProps["imageGalleryLabels"])}
+      dataTestId={config.dataTestId ?? pickupLocationGridProps?.dataTestId ?? "product-pickup-location-grid"}
     />
   );
 }
@@ -415,7 +465,6 @@ const MemoDataGridField = memo(function MemoDataGridField({
     name: config.name,
     value,
     data: data ?? config.data,
-    endpoint: config.endpoint,
     fetchData: config.fetchData,
     disabled,
     error,
@@ -430,7 +479,7 @@ const MemoDataGridField = memo(function MemoDataGridField({
       pickupLocationGridProps={pickupLocationGridProps}
     />
   );
-  return <div className={styles.dataGridField} data-test-id={`product-data-grid-${config.name}`}>{content}{error && <div role="alert" className={styles.gridError}>{error}</div>}</div>;
+  return <div className={styles.dataGridField} data-test-id={`product-data-grid-${config.name}`} data-testid={`product-data-grid-${config.name}`}>{content}{error && <div role="alert" className={styles.gridError}>{error}</div>}</div>;
 });
 
 const PercentAwarePolyField = memo(function PercentAwarePolyField({
@@ -560,7 +609,7 @@ const SchemaField = memo(function SchemaField({
         name={name as Path<AddEditProductValues>}
         control={control}
         render={({ field }) => (
-          <div className={styles.categoryPicker}>
+          <div className={styles.categoryPicker} data-testid={config.dataTestId ?? `product-field-${name}-category`}>
             <HierarchicalAutocompleteInput<any>
               value={Number(field.value ?? 0)}
               onChange={(nextId) => {
@@ -650,7 +699,6 @@ const SchemaField = memo(function SchemaField({
     delete mapped.integer;
     delete mapped.render;
     delete mapped.component;
-    delete mapped.endpoint;
     delete mapped.fetchData;
     delete mapped.percentToggleFieldName;
     delete mapped.fetchOptions;
@@ -672,6 +720,12 @@ const SchemaField = memo(function SchemaField({
       label: config.label,
       type: polyFormType,
       required: config.required,
+      dataTestId: config.inputTestId?.replaceAll("{index}", String(index ?? 0)) ?? config.dataTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-input`,
+      labelTestId: config.labelTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-label`,
+      inputProps: {
+        ...((mapped as Record<string, any>).inputProps ?? {}),
+        "data-testid": config.inputTestId?.replaceAll("{index}", String(index ?? 0)) ?? config.dataTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-input`,
+      },
       // Outer .schemaField already handles the 12-col span, so the inner PolyForm field should always fill 100% of it.
       gridSize: { xs: 12, sm: 12 },
       ...(resolvedCurrencyFieldName ? { currencyFieldName: resolvedCurrencyFieldName } : {}),
@@ -765,7 +819,7 @@ const ProductCardFields = memo(function ProductCardFields({
   pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   return (
-    <ProductDetailsCard title={card.title} subtitle={card.subtitle} icon={resolveIcon(card.icon)} testId={`product-edit-${card.id}-card`}>
+    <ProductDetailsCard title={card.title} subtitle={card.subtitle} icon={resolveIcon(card.icon)} testId={card.dataTestId ?? `product-edit-${card.id}-card`}>
       {card.repeatable ? (
         <RepeatableCardFields card={card} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} pickupLocationGridProps={pickupLocationGridProps} />
       ) : (
@@ -796,9 +850,12 @@ const SchemaFields = memo(function SchemaFields({ fields, index, ...props }: {
   return <div className={styles.schemaFields}>{fields.map((field, fieldIndex) => {
     const name = field.name.replaceAll("{index}", String(index ?? 0));
     const span = field.fullRow ? 12 : field.gridSize?.sm ?? 6;
+    const resolvedFieldTestId = field.dataTestId?.replaceAll("{index}", String(index ?? 0)) ?? `product-field-${name}`;
     return <div
       className={styles.schemaField}
       data-field-type={field.type}
+      data-testid={resolvedFieldTestId}
+      data-test-id={resolvedFieldTestId}
       data-full-row={field.fullRow ? "true" : undefined}
       style={{ "--product-field-span": span } as React.CSSProperties}
       key={`${name}-${fieldIndex}`}
@@ -824,8 +881,8 @@ function RepeatableCardFields({ card, control, setValue, getValues, trigger, cle
   const { fields, prepend, remove } = useFieldArray({ control, name: repeatable.path as Path<AddEditProductValues> });
   return <>
     <div className={styles.variantActions}>
-      <span>{fields.length} {fields.length === 1 ? "variant" : "variants"}</span>
-      <PolyFormActionButton type="button" appearance="secondary" startIcon={<AddIcon />} onClick={() => {
+      <span data-testid={`${card.dataTestId ?? `product-edit-${card.id}-card`}-count`}>{fields.length} {fields.length === 1 ? "variant" : "variants"}</span>
+      <PolyFormActionButton type="button" appearance="secondary" startIcon={<AddIcon />} data-testid={`${card.dataTestId ?? `product-edit-${card.id}-card`}-add`} onClick={() => {
         const nextItem: Record<string, unknown> = {};
         card.sections.forEach((section) => section.fields.forEach((field) => {
           if (field.defaultValue !== undefined) setPathValue(nextItem, field.name.replace(`${repeatable.path}.{index}.`, ""), field.defaultValue);
@@ -838,11 +895,12 @@ function RepeatableCardFields({ card, control, setValue, getValues, trigger, cle
     </div>
     {fields.map((item, index) => {
       const displayNumber = fields.length - index;
+      const itemPrefix = `${card.dataTestId ?? `product-edit-${card.id}-card`}-item-${index}`;
       return (
-      <section className={`${detailStyles.variant} ${detailStyles.variantExpanded} ${styles.repeatableItem}`} key={item.id}>
+      <section className={`${detailStyles.variant} ${detailStyles.variantExpanded} ${styles.repeatableItem}`} key={item.id} data-testid={itemPrefix}>
         <div className={styles.variantFormHeader}>
-          <h4>{(repeatable.itemTitle ?? "Item {index}").replace("{index}", String(displayNumber))}</h4>
-          {fields.length > (repeatable.minItems ?? 0) && <PolyFormActionButton type="button" appearance="secondary" variant="outlined" size="small" startIcon={<DeleteOutlineOutlinedIcon fontSize="small" />} onClick={() => {
+          <h4 data-testid={`${itemPrefix}-title`}>{(repeatable.itemTitle ?? "Item {index}").replace("{index}", String(displayNumber))}</h4>
+          {fields.length > (repeatable.minItems ?? 0) && <PolyFormActionButton type="button" appearance="secondary" variant="outlined" size="small" startIcon={<DeleteOutlineOutlinedIcon fontSize="small" />} data-testid={`${itemPrefix}-remove`} onClick={() => {
             const current = getPathValue(getValues(), repeatable.path);
             remove(index);
             if (Array.isArray(current)) {
@@ -851,7 +909,7 @@ function RepeatableCardFields({ card, control, setValue, getValues, trigger, cle
           }} disabled={disabled} className={styles.variantRemoveButton} aria-label={`Remove item ${displayNumber}`}>Remove</PolyFormActionButton>}
         </div>
         {card.sections.map((section, sectionIndex) => <div className={styles.formSection} key={section.id ?? sectionIndex}>
-          {section.title && <h4 className={styles.sectionTitle}>{section.title}</h4>}
+          {section.title && <h4 className={styles.sectionTitle} data-testid={`${itemPrefix}-section-${section.id ?? sectionIndex}-title`}>{section.title}</h4>}
           <SchemaFields fields={section.fields} index={index} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} pickupLocationGridProps={pickupLocationGridProps} />
         </div>)}
       </section>
@@ -875,15 +933,12 @@ export function AddEditProduct({
   errorMessage,
   testData,
   pickupLocationGridProps,
-  onCustomConsoleLog,
   testId = "add-edit-product",
 }: Readonly<AddEditProductProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   const [fillingTestData, setFillingTestData] = useState(false);
   const onFieldChangeRef = useRef(onFieldChange);
   onFieldChangeRef.current = onFieldChange;
-  const onCustomConsoleLogRef = useRef(onCustomConsoleLog);
-  onCustomConsoleLogRef.current = onCustomConsoleLog;
   const schemaKey = useMemo(() => JSON.stringify(cards.map((card) => ({
     id: card.id,
     repeatable: card.repeatable,
@@ -893,7 +948,6 @@ export function AddEditProduct({
   const { control, clearErrors, getValues, reset, setError, setValue, trigger } = useForm<AddEditProductValues>({ defaultValues: defaults });
   const stableOnFieldChange = useCallback((name: string, value: unknown) => {
     onFieldChangeRef.current?.(name, value);
-    onCustomConsoleLogRef.current?.({ name, value, values: getValues() }, "field-change");
   }, [getValues]);
 
   useEffect(() => reset(defaults), [defaults, reset]);
@@ -903,7 +957,6 @@ export function AddEditProduct({
     const values = cloneTestData(testData, cards);
     reset(values);
     clearErrors();
-    onCustomConsoleLogRef.current?.(values, "fill-test-data");
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
@@ -913,7 +966,6 @@ export function AddEditProduct({
     if (!validateForm(values, cards, setError)) return;
     setSubmitting(true);
     try {
-      onCustomConsoleLogRef.current?.(values, "submit");
       await onSubmit?.(values);
       toast.success(successMessage ?? (mode === "edit" ? "Product changes saved successfully." : "Product created successfully."));
     } catch {
@@ -923,20 +975,13 @@ export function AddEditProduct({
     }
   };
 
-  const handleFormClickCapture = (event: React.MouseEvent<HTMLFormElement>): void => {
-    const target = (event.target as HTMLElement | null)?.closest("button, [role='button'], input, select, textarea, a");
-    if (!target || !onCustomConsoleLogRef.current) return;
-    const label = target.getAttribute("aria-label") || target.getAttribute("name") || target.textContent?.trim()?.slice(0, 48) || target.tagName.toLowerCase();
-    onCustomConsoleLogRef.current({ element: target.tagName.toLowerCase(), label, values: getValues() }, "click");
-  };
-
   return (
-    <section className={styles.root} data-test-id={testId}>
-      <form onClickCapture={handleFormClickCapture} onSubmit={(event) => void handleSubmit(event)} noValidate>
+    <section className={styles.root} data-test-id={testId} data-testid={testId}>
+      <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         <div className={styles.topActions}>
-          {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />}
-          {onCancel && <PolyFormActionButton type="button" appearance="secondary" onClick={() => { onCustomConsoleLogRef.current?.(getValues(), "cancel"); onCancel(); }} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-cancel`}>{cancelLabel}</PolyFormActionButton>}
-          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="product-submit">{submitting ? "Saving…" : submitLabel}</PolyFormActionButton>
+          {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
+          {onCancel && <PolyFormActionButton type="button" appearance="secondary" onClick={onCancel} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-cancel`} data-testid={`${testId}-cancel`}>{cancelLabel}</PolyFormActionButton>}
+          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="product-submit" data-testid={`${testId}-submit`}>{submitting ? "Saving…" : submitLabel}</PolyFormActionButton>
         </div>
         {cards.map((card) => <ProductCardFields
           key={card.id}

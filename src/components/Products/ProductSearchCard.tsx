@@ -43,7 +43,9 @@ export const defaultProductSearchCardLabels: ProductSearchCardLabels = {
   loadingMoreProducts: "Loading more products…",
 };
 
-export interface ProductSearchCardProps {
+import type { OpsBaseComponentProps } from "../../models";
+
+export interface ProductSearchCardProps extends OpsBaseComponentProps {
   /** Optional controlled search query */
   query?: string;
   /** Default search query for uncontrolled use */
@@ -88,11 +90,6 @@ export interface ProductSearchCardProps {
   variant?: "card" | "bar";
   /** Auto focus input on mount */
   autoFocus?: boolean;
-  /** Custom class name */
-  className?: string;
-  /** Custom test ID */
-  testId?: string;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
   /** Callback when user clicks 'Add to order' on a product */
   onAddProduct?: (
     product: ProductPickerProduct,
@@ -123,8 +120,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
   variant = "bar",
   autoFocus = false,
   className = "",
+  style,
   testId = "product-search-card",
-  onCustomConsoleLog,
   onAddProduct,
   selectedProductLines,
 }: ProductSearchCardProps): JSX.Element {
@@ -186,6 +183,40 @@ export const ProductSearchCard = memo(function ProductSearchCard({
       setTotalCount(controlledTotalCount);
     }
   }, [controlledTotalCount]);
+
+  // Auto-fetch initial pageSize products when searchApi is provided without preloaded products
+  useEffect(() => {
+    if (!searchApi || (initialProducts && initialProducts.length > 0)) return;
+    let active = true;
+    setInternalLoading(true);
+    void Promise.resolve(searchApi(defaultQuery, { page: 1, limit: pageSize }))
+      .then((result) => {
+        if (!active) return;
+        if (Array.isArray(result)) {
+          setDisplayedProducts(result);
+          setResultsCount(result.length);
+          setTotalCount(undefined);
+          setHasMoreResults(result.length >= pageSize);
+        } else {
+          setDisplayedProducts(result.products);
+          const total = result.total;
+          setResultsCount(total ?? result.products.length);
+          setTotalCount(total);
+          setHasMoreResults(
+            total !== undefined
+              ? result.products.length < total
+              : result.products.length >= pageSize,
+          );
+        }
+        currentPageRef.current = 1;
+      })
+      .finally(() => {
+        if (active) setInternalLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [defaultQuery, initialProducts, pageSize, searchApi]);
 
   // Click outside listener to close autocomplete suggestions
   useEffect(() => {
@@ -267,7 +298,6 @@ export const ProductSearchCard = memo(function ProductSearchCard({
       setActiveQuery(q);
       setSuggestionsOpen(false);
       inputRef.current?.blur();
-      onCustomConsoleLog?.("search", { query: q });
 
       if (searchApi) {
         setInternalLoading(true);
@@ -410,7 +440,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
     <div
       ref={containerRef}
       className={`${styles.productSearchRoot} ${className}`.trim()}
-      data-testid={testId}
+      data-test-id={variant === "bar" ? testId : `${testId}-bar`}
+      data-testid={variant === "bar" ? testId : `${testId}-bar`}
     >
       <form className={styles.searchBar} onSubmit={handleSubmit} role="search">
         <div className={styles.inputWrapper}>
@@ -447,6 +478,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             autoFocus={autoFocus}
             aria-label={labels.searchAriaLabel}
             aria-autocomplete="list"
+            data-test-id={`${testId}-input`}
             data-testid={`${testId}-input`}
           />
 
@@ -457,6 +489,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
               onClick={handleClear}
               aria-label={labels.clearAriaLabel}
               title={labels.clearButton}
+              data-test-id={`${testId}-clear`}
               data-testid={`${testId}-clear`}
             >
               <svg
@@ -481,6 +514,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             className={styles.searchButton}
             onClick={() => executeSearch()}
             disabled={disabled || isLoading}
+            data-test-id={`${testId}-button`}
             data-testid={`${testId}-button`}
             aria-label={labels.searchButton}
           >
@@ -513,6 +547,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             <div
               className={styles.suggestionsDropdown}
               role="listbox"
+              data-test-id={`${testId}-suggestions`}
               data-testid={`${testId}-suggestions`}
             >
               {suggestions.queries.length > 0 && (
@@ -667,8 +702,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
 
   // Full Card mode: Shows the complete card with the space where we see the products! (Requirement 2)
   return (
-    <CardFrame variant="default" className="ops-product-search-card" data={null}>
-      <div className={styles.cardContentWrap}>
+    <CardFrame variant="default" className={`ops-product-search-card ${className}`.trim()} data={null} style={{ width: "100%", ...style }} data-test-id={testId} data-testid={testId}>
+      <div className={styles.cardContentWrap} style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%" }}>
         <header className="ops-card__header" style={{ marginBottom: 4 }}>
           <div className="ops-card__heading">
             <OpsText
@@ -696,6 +731,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
         <section
           className={styles.resultsSpace}
           aria-label="Search results"
+          data-test-id={`${testId}-results-space`}
           data-testid={`${testId}-results-space`}
         >
           {isLoading ? (
@@ -715,6 +751,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
           ) : displayedProducts.length > 0 ? (
             <div className={styles.resultsGridContainer}>
               <ProductPickerCard
+                testId={`${testId}-picker`}
                 products={displayedProducts}
                 labels={sampleProductPickerCardLabels}
                 selectedProductLines={selectedProductLines}
@@ -754,6 +791,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 type="button"
                 className={styles.emptyStateBtn}
                 onClick={handleClear}
+                data-test-id={`${testId}-reset`}
+                data-testid={`${testId}-reset`}
               >
                 {labels.resetButton}
               </button>
@@ -767,6 +806,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 onClick={() => void handleLoadMore()}
                 disabled={isLoadingMore || disabled}
                 aria-busy={isLoadingMore}
+                data-test-id={`${testId}-show-more`}
                 data-testid={`${testId}-show-more`}
               >
                 {isLoadingMore

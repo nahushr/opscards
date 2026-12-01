@@ -1,24 +1,24 @@
 import { ProductDetailsPhotoGallery } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
+  productDetailsPhotoGalleryTestId,
   sampleDetailsPhotoGalleryLabels,
-  sampleDetailsPhotoSectionTitle,
-  sampleDetailsPhotoTitle,
-  sampleDetailsPhotoUrls,
+  sampleDetailsPhotos,
+  sampleDetailsPhotoVariant,
 } from "../data/productdetailsphotogallery-data";
 
 export default function ProductDetailsPhotoGalleryExample(): JSX.Element {
   return (
     <ProductDetailsPhotoGallery
-      images={sampleDetailsPhotoUrls}
+      testId={productDetailsPhotoGalleryTestId}
+      images={sampleDetailsPhotos}
       labels={sampleDetailsPhotoGalleryLabels}
-      title={sampleDetailsPhotoTitle}
-      sectionTitle={sampleDetailsPhotoSectionTitle}
+      sizeLabel={sampleDetailsPhotoVariant.sizeLabel}
+      colorLabel={sampleDetailsPhotoVariant.colorLabel}
+      color={sampleDetailsPhotoVariant.color}
+      packageType={sampleDetailsPhotoVariant.packageType}
       onImageClick={(img) =>
         logToShowcaseConsole(`[ProductDetailsPhotoGallery] imageClick: ${JSON.stringify(img)}`)
-      }
-      onCustomConsoleLog={(event, payload) =>
-        logToShowcaseConsole(`[ProductDetailsPhotoGallery] ${event}: ${JSON.stringify(payload)}`)
       }
     />
   );

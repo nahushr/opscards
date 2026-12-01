@@ -53,7 +53,6 @@ export interface AddEditPurchaseOrderProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditPurchaseOrderValues>;
-  onCustomConsoleLog?: (values: AddEditPurchaseOrderValues, action?: "fill-test-data" | "submit" | "field-change" | "click") => void;
   testId?: string;
 }
 
@@ -231,7 +230,7 @@ function mapSchemaCards(
   }));
 }
 
-export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData = purchaseOrderFormTestData, onCustomConsoleLog, testId = "add-edit-purchase-order" }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
+export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData = purchaseOrderFormTestData, testId = "add-edit-purchase-order" }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
   const [summaryContainer, setSummaryContainer] = useState<HTMLDivElement | null>(null);
   const onSummaryContainerRef = useCallback((node: HTMLDivElement | null) => {
     setSummaryContainer((prev) => (prev === node ? prev : node));
@@ -250,7 +249,6 @@ export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIn
       disabled={disabled}
       submitLabel={submitLabel}
       testData={normalizedTestData}
-      onCustomConsoleLog={onCustomConsoleLog ? (vals, action) => onCustomConsoleLog(vals, action) : undefined}
       successMessage={mode === "edit" ? "Purchase order changes saved." : "Purchase order created successfully."}
       testId={testId}
     />

@@ -16,9 +16,9 @@ export interface OpsProductVariantImage {
 
 export interface OpsProductVariantItem {
   id: string | number;
+  productId?: string | number;
   sku?: string;
   upc?: string;
-  title?: string;
   sizeLabel?: string;
   colorLabel?: string;
   color?: string;
@@ -26,33 +26,8 @@ export interface OpsProductVariantItem {
   packageType?: string;
   packageQuantity?: number;
   packageUnit?: string;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  condition?: string;
-  availableStock?: number;
-  pickupLocations?: Array<{
-    pickupLocationId?: number;
-    locationName?: string;
-    name?: string;
-    availableStock?: number;
-    stock?: number;
-    packageQuantity?: number | null;
-  }>;
-  weightKgs?: number;
-  dimensions?: {
-    length?: number;
-    breadth?: number;
-    height?: number;
-    unit?: string;
-  };
-  model?: string;
-  countryOfManufacture?: string;
-  certificate?: string;
   images?: readonly (string | OpsProductVariantImage)[] | Readonly<Record<string, string>>;
   previewUrl?: string;
-  [key: string]: any;
 }
 
 /** Caller-owned copy and formatting fallbacks for the searchable variant inspector. */
@@ -84,6 +59,7 @@ export interface OpsProductVariantModalProps {
   labels: OpsProductVariantModalLabels;
   open: boolean;
   onClose: (event?: any, reason?: OpsModalCloseReason) => void;
+  productId?: string | number;
   title?: ReactNode;
   subtitle?: ReactNode;
   variants: readonly OpsProductVariantItem[];
@@ -116,10 +92,14 @@ const getColorLabel = (variant: OpsProductVariantItem, labels: OpsProductVariant
   variant.colorLabel?.trim() || variant.color?.trim() || labels.unprovidedAttributeLabel;
 const getSizeLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string =>
   variant.sizeLabel?.trim() || labels.unprovidedAttributeLabel;
-const getPackageLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string =>
-  variant.packageType?.trim() || (variant.packageQuantity && variant.packageQuantity > 1
+const hasPackageInfo = (variant: OpsProductVariantItem): boolean =>
+  Boolean(variant.packageType?.trim() || (variant.packageQuantity != null && variant.packageQuantity > 0) || variant.packageUnit?.trim());
+const getPackageLabel = (variant: OpsProductVariantItem, labels: OpsProductVariantModalLabels): string => {
+  if (!hasPackageInfo(variant)) return "";
+  return variant.packageType?.trim() || (variant.packageQuantity && variant.packageQuantity > 1
     ? interpolate(labels.packageQuantityTemplate, { quantity: variant.packageQuantity })
     : labels.singleUnitPackageLabel);
+};
 
 const normalizeVariantImages = (
   images: readonly (string | OpsProductVariantImage)[] | Readonly<Record<string, string>> | undefined,
@@ -167,6 +147,7 @@ interface SearchableSelectProps {
   placeholder: string;
   searchPlaceholder: string;
   noSearchResultsTemplate: string;
+  disabled?: boolean;
   testId?: string;
 }
 
@@ -178,6 +159,7 @@ function SearchableSelect({
   placeholder,
   searchPlaceholder,
   noSearchResultsTemplate,
+  disabled = false,
   testId,
 }: SearchableSelectProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
@@ -185,7 +167,7 @@ function SearchableSelect({
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedOption = options.find((opt) => opt.value === value) ?? options[0];
+  const selectedOption = value ? options.find((opt) => opt.value === value) : undefined;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -219,7 +201,11 @@ function SearchableSelect({
         className="ops-product-variant-modal__dropdown-btn"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-disabled={disabled || undefined}
+        disabled={disabled}
+        style={disabled ? { opacity: 0.55, cursor: "not-allowed" } : undefined}
         onClick={() => {
+          if (disabled) return;
           setIsOpen((prev) => !prev);
           setSearchQuery("");
         }}
@@ -386,27 +372,23 @@ export function OpsProductVariantModal({
   // Active image index within current variant
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  // Quick SKU / Barcode search text
+  // Quick SKU / Barcode search text (exact match on Enter)
   const [skuSearchQuery, setSkuSearchQuery] = useState("");
+  const [skuNotFoundQuery, setSkuNotFoundQuery] = useState<string | null>(null);
 
-  // Extract unique colors with count and hex
-  const availableColors = useMemo(() => {
-    const colorMap = new Map<string, { label: string; hex?: string; count: number }>();
-    variants.forEach((v) => {
-      const label = getColorLabel(v, labels);
-      const hex = v.colorHex || (v.color?.startsWith("#") ? v.color : undefined);
-      const existing = colorMap.get(label);
-      if (existing) {
-        existing.count += 1;
-        if (!existing.hex && hex) existing.hex = hex;
-      } else {
-        colorMap.set(label, { label, hex, count: 1 });
-      }
-    });
-    return Array.from(colorMap.values());
-  }, [variants, labels]);
+  // Cascade state: Size -> Color -> Packaging
+  const [selectedSize, setSelectedSize] = useState<string>(() => (variants[0] ? getSizeLabel(variants[0], labels) : ""));
+  const [selectedColor, setSelectedColor] = useState<string>(() => (variants[0] ? getColorLabel(variants[0], labels) : ""));
+  const [selectedPackage, setSelectedPackage] = useState<string>(() => (variants[0] ? getPackageLabel(variants[0], labels) : ""));
 
-  // Extract unique sizes with count
+  useEffect(() => {
+    if (!currentVariant) return;
+    setSelectedSize(getSizeLabel(currentVariant, labels));
+    setSelectedColor(getColorLabel(currentVariant, labels));
+    setSelectedPackage(getPackageLabel(currentVariant, labels));
+  }, [currentVariant, labels]);
+
+  // 1. Unique sizes across all variants
   const availableSizes = useMemo(() => {
     const sizeMap = new Map<string, { label: string; count: number }>();
     variants.forEach((v) => {
@@ -421,10 +403,32 @@ export function OpsProductVariantModal({
     return Array.from(sizeMap.values());
   }, [variants, labels]);
 
-  // Extract unique package types with count
+  // 2. Unique colors available ONLY for the currently selected size
+  const availableColors = useMemo(() => {
+    if (!selectedSize) return [];
+    const colorMap = new Map<string, { label: string; hex?: string; count: number }>();
+    variants.forEach((v) => {
+      if (getSizeLabel(v, labels) !== selectedSize) return;
+      const label = getColorLabel(v, labels);
+      const hex = v.colorHex || (v.color?.startsWith("#") ? v.color : undefined);
+      const existing = colorMap.get(label);
+      if (existing) {
+        existing.count += 1;
+        if (!existing.hex && hex) existing.hex = hex;
+      } else {
+        colorMap.set(label, { label, hex, count: 1 });
+      }
+    });
+    return Array.from(colorMap.values());
+  }, [variants, labels, selectedSize]);
+
+  // 3. Unique package types available ONLY for the selected size + color combo
   const availablePackages = useMemo(() => {
+    if (!selectedSize || !selectedColor) return [];
     const pkgMap = new Map<string, { label: string; quantity?: number; count: number }>();
     variants.forEach((v) => {
+      if (getSizeLabel(v, labels) !== selectedSize || getColorLabel(v, labels) !== selectedColor) return;
+      if (!hasPackageInfo(v)) return;
       const qty = v.packageQuantity ?? 1;
       const label = getPackageLabel(v, labels);
       const existing = pkgMap.get(label);
@@ -435,12 +439,11 @@ export function OpsProductVariantModal({
       }
     });
     return Array.from(pkgMap.values());
-  }, [variants, labels]);
+  }, [variants, labels, selectedSize, selectedColor]);
 
-  // Resolve current attributes
-  const currentColor = currentVariant ? getColorLabel(currentVariant, labels) : "";
-  const currentSize = currentVariant ? getSizeLabel(currentVariant, labels) : "";
-  const currentPackage = currentVariant ? getPackageLabel(currentVariant, labels) : "";
+  const anyVariantHasPackage = useMemo(() => variants.some(hasPackageInfo), [variants]);
+  const showPackagingDropdown =
+    selectedSize && selectedColor ? availablePackages.length > 0 : anyVariantHasPackage;
 
   // Selection handlers
   const handleSelectVariant = (targetVariant: OpsProductVariantItem) => {
@@ -451,99 +454,73 @@ export function OpsProductVariantModal({
     onVariantChange?.(targetVariant);
   };
 
-  const handleColorChange = (newColor: string) => {
-    // Attempt exact match on currentSize and currentPackage
-    let matched = variants.find((v) => {
-      const vColor = getColorLabel(v, labels);
-      const vSize = getSizeLabel(v, labels);
-      const vPkg = getPackageLabel(v, labels);
-      return vColor === newColor && vSize === currentSize && vPkg === currentPackage;
-    });
-
-    // Fallback: match color and currentSize
-    if (!matched) {
-      matched = variants.find((v) => {
-        const vColor = getColorLabel(v, labels);
-        const vSize = getSizeLabel(v, labels);
-        return vColor === newColor && vSize === currentSize;
-      });
+  const handleSizeChange = (newSize: string) => {
+    setSkuNotFoundQuery(null);
+    setSelectedSize(newSize);
+    const matchingForSize = variants.filter((v) => getSizeLabel(v, labels) === newSize);
+    const colorStillAvailable = matchingForSize.some((v) => getColorLabel(v, labels) === selectedColor);
+    if (!colorStillAvailable) {
+      setSelectedColor("");
+      setSelectedPackage("");
+      return;
     }
-
-    // Fallback: first variant with newColor
-    if (!matched) {
-      matched = variants.find((v) => {
-        const vColor = getColorLabel(v, labels);
-        return vColor === newColor;
-      });
-    }
-
-    if (matched) {
-      handleSelectVariant(matched);
+    const exact = matchingForSize.find(
+      (v) => getColorLabel(v, labels) === selectedColor && getPackageLabel(v, labels) === selectedPackage,
+    ) ?? matchingForSize.find((v) => getColorLabel(v, labels) === selectedColor);
+    if (exact) {
+      setSelectedPackage(getPackageLabel(exact, labels));
+      handleSelectVariant(exact);
     }
   };
 
-  const handleSizeChange = (newSize: string) => {
-    let matched = variants.find((v) => {
-      const vColor = getColorLabel(v, labels);
-      const vSize = getSizeLabel(v, labels);
-      const vPkg = getPackageLabel(v, labels);
-      return vColor === currentColor && vSize === newSize && vPkg === currentPackage;
-    });
-
-    if (!matched) {
-      matched = variants.find((v) => {
-        const vColor = getColorLabel(v, labels);
-        const vSize = getSizeLabel(v, labels);
-        return vColor === currentColor && vSize === newSize;
-      });
-    }
-
-    if (!matched) {
-      matched = variants.find((v) => {
-        const vSize = getSizeLabel(v, labels);
-        return vSize === newSize;
-      });
-    }
-
-    if (matched) {
-      handleSelectVariant(matched);
+  const handleColorChange = (newColor: string) => {
+    setSkuNotFoundQuery(null);
+    setSelectedColor(newColor);
+    const matching = variants.filter(
+      (v) => getSizeLabel(v, labels) === selectedSize && getColorLabel(v, labels) === newColor,
+    );
+    const exact = matching.find((v) => getPackageLabel(v, labels) === selectedPackage) ?? matching[0];
+    if (exact) {
+      setSelectedPackage(getPackageLabel(exact, labels));
+      handleSelectVariant(exact);
+    } else {
+      setSelectedPackage("");
     }
   };
 
   const handlePackageChange = (newPkg: string) => {
-    let matched = variants.find((v) => {
-      const vColor = getColorLabel(v, labels);
-      const vSize = getSizeLabel(v, labels);
-      const vPkg = getPackageLabel(v, labels);
-      return vColor === currentColor && vSize === currentSize && vPkg === newPkg;
-    });
-
-    if (!matched) {
-      matched = variants.find((v) => {
-        const vPkg = getPackageLabel(v, labels);
-        return vPkg === newPkg;
-      });
-    }
-
+    setSkuNotFoundQuery(null);
+    setSelectedPackage(newPkg);
+    const matched = variants.find(
+      (v) =>
+        getSizeLabel(v, labels) === selectedSize &&
+        getColorLabel(v, labels) === selectedColor &&
+        getPackageLabel(v, labels) === newPkg,
+    );
     if (matched) {
       handleSelectVariant(matched);
     }
   };
 
-  // Quick SKU jump handler
-  const handleSkuSearch = (query: string) => {
-    setSkuSearchQuery(query);
-    if (!query.trim()) return;
-    const q = query.toLowerCase().trim();
-    const matched = variants.find((v) => {
-      return (
-        (v.sku && v.sku.toLowerCase().includes(q)) ||
-        (v.upc && v.upc.toLowerCase().includes(q)) ||
-        String(v.id).toLowerCase() === q
-      );
-    });
+  // Exact case-insensitive SKU / UPC search on Enter only
+  const executeSkuSearch = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    if (!trimmed) {
+      setSkuNotFoundQuery(null);
+      return;
+    }
+    const q = trimmed.toLowerCase();
+    const matched = variants.find(
+      (v) => v.sku?.trim().toLowerCase() === q || v.upc?.trim().toLowerCase() === q,
+    );
     if (matched) {
+      setSkuNotFoundQuery(null);
+      setSelectedSize(getSizeLabel(matched, labels));
+      setSelectedColor(getColorLabel(matched, labels));
+      setSelectedPackage(getPackageLabel(matched, labels));
       handleSelectVariant(matched);
+    } else {
+      setSkuNotFoundQuery(trimmed);
     }
   };
 
@@ -580,42 +557,16 @@ export function OpsProductVariantModal({
         {/* Selector Control Bar */}
         <div className="ops-product-variant-modal__control-bar">
           <div className="ops-product-variant-modal__selector-group">
-            {/* Color Selector */}
-            {availableColors.length > 0 && (
-              <SearchableSelect
-                label={labels.colorSelectorLabel}
-                value={currentColor}
-                options={availableColors.map((c) => ({
-                  value: c.label,
-                  label: c.label,
-                  colorHex: c.hex,
-                  badge: interpolate(labels.optionCountTemplate, { count: c.count }),
-                }))}
-                onChange={handleColorChange}
-                placeholder={labels.selectPlaceholder}
-                searchPlaceholder={interpolate(labels.colorSearchTemplate, { count: availableColors.length })}
-                noSearchResultsTemplate={labels.noSearchResultsTemplate}
-                testId={`${dataTestId}-color-select`}
-              />
-            )}
-
-            {/* Size Selector */}
+            {/* 1. Size Selector (First) */}
             {availableSizes.length > 0 && (
               <SearchableSelect
                 label={labels.sizeSelectorLabel}
-                value={currentSize}
-                options={availableSizes.map((s) => {
-                  const hasStockInCurrentColor = variants.some((v) => {
-                    const vColor = getColorLabel(v, labels);
-                    const vSize = getSizeLabel(v, labels);
-                    return vColor === currentColor && vSize === s.label;
-                  });
-                  return {
-                    value: s.label,
-                    label: s.label,
-                    badge: hasStockInCurrentColor ? labels.availableLabel : labels.noMatchLabel,
-                  };
-                })}
+                value={selectedSize}
+                options={availableSizes.map((s) => ({
+                  value: s.label,
+                  label: s.label,
+                  badge: interpolate(labels.optionCountTemplate, { count: s.count }),
+                }))}
                 onChange={handleSizeChange}
                 placeholder={labels.selectPlaceholder}
                 searchPlaceholder={interpolate(labels.sizeSearchTemplate, { count: availableSizes.length })}
@@ -624,11 +575,30 @@ export function OpsProductVariantModal({
               />
             )}
 
-            {/* Packaging / Package Type Selector */}
-            {availablePackages.length > 0 && (
+            {/* 2. Color Selector (Enabled only after Size is selected; filtered to selected Size) */}
+            <SearchableSelect
+              label={labels.colorSelectorLabel}
+              value={selectedColor}
+              disabled={!selectedSize}
+              options={availableColors.map((c) => ({
+                value: c.label,
+                label: c.label,
+                colorHex: c.hex,
+                badge: interpolate(labels.optionCountTemplate, { count: c.count }),
+              }))}
+              onChange={handleColorChange}
+              placeholder={labels.selectPlaceholder}
+              searchPlaceholder={interpolate(labels.colorSearchTemplate, { count: availableColors.length })}
+              noSearchResultsTemplate={labels.noSearchResultsTemplate}
+              testId={`${dataTestId}-color-select`}
+            />
+
+            {/* 3. Packaging / Package Type Selector (Enabled only after Size + Color; hidden if combo has no packaging) */}
+            {showPackagingDropdown && (
               <SearchableSelect
                 label={labels.packagingSelectorLabel}
-                value={currentPackage}
+                value={selectedPackage}
+                disabled={!selectedSize || !selectedColor}
                 options={availablePackages.map((p) => ({
                   value: p.label,
                   label: p.label,
@@ -643,13 +613,22 @@ export function OpsProductVariantModal({
             )}
           </div>
 
-          {/* Quick SKU / Barcode Search Input */}
+          {/* Quick SKU / Barcode Search Input (Exact case-insensitive match on Enter) */}
           {variants.length > 0 && <div style={{ display: "inline-flex", alignItems: "center", position: "relative" }}>
             <TextFieldInput
               type="text"
               placeholder={labels.skuSearchPlaceholder}
               value={skuSearchQuery}
-              onChange={(e) => handleSkuSearch(e.target.value)}
+              onChange={(e) => {
+                setSkuSearchQuery(e.target.value);
+                if (!e.target.value.trim()) setSkuNotFoundQuery(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  executeSkuSearch(skuSearchQuery);
+                }
+              }}
               className="ops-product-variant-modal__sku-search-field"
               fullWidth={false}
               style={{ width: "11.5rem", paddingRight: "1.5rem" }}
@@ -661,7 +640,11 @@ export function OpsProductVariantModal({
             {skuSearchQuery && (
               <OpsPressable
                 type="button"
-                onClick={() => setSkuSearchQuery("")}
+                onClick={() => {
+                  setSkuSearchQuery("");
+                  setSkuNotFoundQuery(null);
+                }}
+                data-test-id={`${dataTestId}-sku-search-clear`}
                 style={{
                   position: "absolute",
                   right: "6px",
@@ -683,8 +666,42 @@ export function OpsProductVariantModal({
 
         {/* Media Stage & Filmstrip */}
         {variants.length === 0 ? (
-          <div style={{ padding: "3rem", textAlign: "center", color: "#6b7280" }}>
+          <div style={{ padding: "3rem", textAlign: "center", color: "#6b7280" }} data-test-id={`${dataTestId}-empty`}>
             {labels.emptyVariantsMessage}
+          </div>
+        ) : skuNotFoundQuery !== null ? (
+          <div
+            data-test-id={`${dataTestId}-not-found`}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              padding: "3.5rem 1.5rem",
+              textAlign: "center",
+              color: "#6b7280",
+            }}
+          >
+            <svg width={38} height={38} viewBox="0 0 24 24" fill="none" stroke="#6c887a" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+            <OpsText kind="subtitle" component="h4" style={{ margin: 0, color: "#172a22" }}>
+              {interpolate(labels.noSearchResultsTemplate, { query: skuNotFoundQuery })}
+            </OpsText>
+            <AppButton
+              variant="outlined"
+              size="small"
+              data-test-id={`${dataTestId}-not-found-clear`}
+              onClick={() => {
+                setSkuSearchQuery("");
+                setSkuNotFoundQuery(null);
+              }}
+            >
+              {labels.clearSkuSearchAriaLabel}
+            </AppButton>
           </div>
         ) : currentImage ? (
           <div style={{ padding: "0.75rem 0 1.25rem" }}>

@@ -75,10 +75,21 @@ function ComponentPreview({ render }: { render: () => React.ReactNode }) {
   return <>{render()}</>;
 }
 
+function ShowcaseConsoleBadge(): JSX.Element | null {
+  const [logCount, setLogCount] = useState<number>(() => showcaseConsole.getLogs().length);
+
+  useEffect(() => {
+    return showcaseConsole.subscribe((logs) => {
+      setLogCount(logs.length);
+    });
+  }, []);
+
+  return logCount > 0 ? <span className="viewport-badge">{logCount}</span> : null;
+}
+
 export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<TabType>("preview");
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
-  const [logCount, setLogCount] = useState<number>(() => showcaseConsole.getLogs().length);
 
   const topFiveCategorySet = new Set([
     "product",
@@ -99,13 +110,6 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const hasPayloadConsole = component.id === "add-edit-purchase-order" || component.id === "add-edit-product" || component.id === "add-edit-package" || component.id === "add-edit-fulfillment-center";
   const hasShowcaseConsole = isStorefrontCheckout || hasPayloadConsole || topFiveCategorySet.has((component.category ?? "").toLowerCase());
   const hasDataPreview = component.dataPreview !== undefined;
-
-  useEffect(() => {
-    if (!hasShowcaseConsole) return;
-    return showcaseConsole.subscribe((logs) => {
-      setLogCount(logs.length);
-    });
-  }, [hasShowcaseConsole]);
 
   useEffect(() => {
     if (!hasPayloadConsole) return;
@@ -288,7 +292,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                         <line x1="12" y1="19" x2="20" y2="19" />
                       </svg>
                       <span>Console Log</span>
-                      {logCount > 0 && <span className="viewport-badge">{logCount}</span>}
+                      <ShowcaseConsoleBadge />
                     </OpsPressable>
                   )}
                 </div>

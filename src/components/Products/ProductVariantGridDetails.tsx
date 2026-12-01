@@ -2,18 +2,20 @@ import { memo, useMemo, useState } from "react";
 import styles from "../../styles/products.module.scss";
 import { GridProductItemCell, type GridProductItemCellLabels, type ProductBadgeColor } from "../Grid";
 import { GridChip } from "../Grid/GridChip";
-import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
+import type { OpsBaseComponentProps, OpsChipSpec } from "../../models";
 import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 
 export type { ProductBadgeColor } from "../Grid/GridProductItemCell";
 export type { SuperDataGridBadgeColor, ProductVariantGridInfo, ProductData } from "./productTypes";
 import type { ProductVariantGridInfo, ProductData } from "./productTypes";
 
-export interface ProductVariantGridDetailsProps {
+export interface ProductVariantGridDetailsProps extends OpsBaseComponentProps {
   productItemLabels: GridProductItemCellLabels;
   locationLabels: ProductStockLocationListLabels;
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
+  productId?: number;
   product?: ProductData;
   variants?: ProductVariantGridInfo[];
   pickupLocationId?: number;
@@ -29,8 +31,7 @@ export interface ProductVariantGridDetailsProps {
   formatDate?: (value?: string, format?: string, timezone?: string) => string;
   getConditionColor?: (condition: string) => ProductBadgeColor;
   getConditionLabel?: (condition: string) => string;
-  chips?: readonly OpsChipConfig[];
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
+  chips?: readonly OpsChipSpec[];
 }
 
 const getVariants = (product: ProductData): ProductVariantGridInfo[] =>
@@ -49,7 +50,7 @@ const getVariantQuantityAtLocation = (
   return location?.availableStock == null ? undefined : Number(location.availableStock);
 };
 
-function buildImageVariants(variants: ProductVariantGridInfo[], labels: GridProductItemCellLabels): ProductGalleryVariantSource[] {
+function buildImageVariants(variants: ProductVariantGridInfo[], productId: number): ProductGalleryVariantSource[] {
   return variants.map((variant, index) => {
     const size = variant.sizeLabel?.trim();
     const color = (variant.colorLabel ?? variant.color)?.trim();
@@ -64,6 +65,8 @@ function buildImageVariants(variants: ProductVariantGridInfo[], labels: GridProd
       : undefined;
     return {
       id: variant.productVariantId ?? index + 1,
+      label: [size, color].filter(Boolean).join(" · ") || String(variant.productVariantId ?? index + 1),
+      productId,
       sku: variant.sku,
       upc: variant.upc,
       sizeLabel: size,
@@ -73,20 +76,8 @@ function buildImageVariants(variants: ProductVariantGridInfo[], labels: GridProd
       packageType: variant.packageType,
       packageQuantity: variant.packageQuantity,
       packageUnit: variant.packageUnit,
-      price: variant.price,
-      currency: variant.currency,
-      discount: variant.discount,
-      isDiscountPercent: variant.isDiscountPercent,
-      condition: variant.condition,
-      weightKgs: variant.weightKgs,
-      dimensions: variant.length ? { length: variant.length, breadth: variant.breadth, height: variant.height, unit: labels.dimensionsUnit } : undefined,
-      pickupLocations: variant.pickupLocations,
-      model: variant.model,
-      certificate: variant.certificate,
       previewUrl,
-      label: [size, color].filter(Boolean).join(" · ") || labels.variantTemplate.replace(/\{index\}/g, String(index + 1)),
       images: variant.images,
-      fallbackLabel: (variant.colorLabel ?? variant.sizeLabel ?? labels.imageFallbackInitial).slice(0, 1),
     };
   });
 }
@@ -94,7 +85,8 @@ function buildImageVariants(variants: ProductVariantGridInfo[], labels: GridProd
 export const ProductVariantGridDetails = memo(({
   productItemLabels,
   locationLabels,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+  productId: productIdProp,
   product,
   variants: variantsProp,
   pickupLocationId,
@@ -110,41 +102,44 @@ export const ProductVariantGridDetails = memo(({
   getConditionColor,
   getConditionLabel,
   chips,
-  onCustomConsoleLog,
+  style,
+  testId = "product-variant-grid-details",
 }: ProductVariantGridDetailsProps): JSX.Element => {
   const [localQuantities, setLocalQuantities] = useState<Record<number, number>>({});
-  const productId = product?.productId ?? product?.product?.productId ?? 0;
+  const productId = productIdProp ?? product?.productId ?? product?.product?.productId ?? variantsProp?.[0]?.productId ?? 0;
   const variants = useMemo(() => {
     if (variantsProp) return variantsProp;
     if (product) return getVariants(product);
     return [];
   }, [variantsProp, product]);
-  const imageVariants = useMemo(() => buildImageVariants(variants, productItemLabels), [variants, productItemLabels]);
+  const imageVariants = useMemo(() => buildImageVariants(variants, productId), [variants, productId]);
 
   const handleQtyChange = (variantId: number, quantity: number): void => {
     setLocalQuantities((current) => ({ ...current, [variantId]: quantity }));
     onQuantityChange?.(productId, variantId, quantity);
-    onCustomConsoleLog?.("quantityChange", { productId, variantId, quantity });
   };
 
   return (
     <div
       className="ops-product-variant-grid-details"
+      data-test-id={testId}
+      data-testid={testId}
       style={{
-        width: "100%",
+        width: "min(100%, 1240px)",
         marginLeft: bleedLeft ? 0 : undefined,
         padding: 0,
         boxSizing: "border-box",
+        ...style,
       }}
     >
       {chips && chips.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+        <div data-test-id={`${testId}-chips`} data-testid={`${testId}-chips`} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           {chips.map((chip, idx) => (
             <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" />
           ))}
         </div>
       )}
-      <div className={`${styles.rows} ops-product-variant-grid-details__rows`}>
+      <div className={`${styles.rows} ops-product-variant-grid-details__rows`} data-test-id={`${testId}-rows`} data-testid={`${testId}-rows`}>
         {variants.map((variant, index) => {
           const variantId = variant.productVariantId ?? index + 1;
           const currentQuantity = localQuantities[variantId]
@@ -154,7 +149,7 @@ export const ProductVariantGridDetails = memo(({
               : undefined);
 
           return (
-            <div className={`${styles.row} ops-product-variant-grid-details__row`} key={variantId}>
+            <div className={`${styles.row} ops-product-variant-grid-details__row`} key={variantId} data-test-id={`${testId}-row-${variantId}`} data-testid={`${testId}-row-${variantId}`}>
               <GridProductItemCell
                 data={{ ...variant, productId }}
                 labels={productItemLabels}
@@ -176,7 +171,7 @@ export const ProductVariantGridDetails = memo(({
                 getConditionLabel={getConditionLabel}
                 showConditionBadge
                 skuPlacement="before-upc"
-                testId={`product-variant-${variantId}`}
+                testId={(variant as { testId?: string }).testId ?? `${testId}-variant-${variantId}`}
               />
             </div>
           );

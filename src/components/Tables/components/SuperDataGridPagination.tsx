@@ -35,7 +35,7 @@ const formatRange = (template: string, values: Record<string, number>): string =
 
 export default function SuperDataGridPagination() {
   const gridState = React.useContext(SuperDataGridContext);
-  const compactPagination = useMediaQuery("(max-width: 700px)");
+  const compactPagination = useMediaQuery("(max-width: 900px)");
   const apiRef = useGridApiContext();
   const paginationModel = useGridSelector(apiRef, gridPaginationModelSelector);
   const pageCount = useGridSelector(apiRef, gridPageCountSelector);
@@ -50,10 +50,11 @@ export default function SuperDataGridPagination() {
 
   if (labels == null) return null;
 
+  const paginationTestIdPrefix = gridState?.dataTestId ? `${gridState.dataTestId}-pagination` : "grid-pagination";
   return (
-    <Box className={styles.pagination}>
+    <Box className={styles.pagination} data-testid={paginationTestIdPrefix}>
       <Box className={styles.pageSizeControls}>
-        <Typography variant="body2" className={styles.paginationLabel}>
+        <Typography variant="body2" className={styles.paginationLabel} data-testid={`${paginationTestIdPrefix}-label`}>
           {labels.rowsPerPage}
         </Typography>
         <AppSelect
@@ -62,7 +63,7 @@ export default function SuperDataGridPagination() {
           onChange={(event) =>
             apiRef.current.setPageSize(Number(event.target.value))
           }
-          inputProps={{ "aria-label": labels.rowsPerPage }}
+          inputProps={{ "aria-label": labels.rowsPerPage, "data-testid": `${paginationTestIdPrefix}-select` }}
           className={styles.pageSizeSelect}
           renderValue={(selected) => String(selected)}
           MenuProps={selectMenuProps}
@@ -77,13 +78,14 @@ export default function SuperDataGridPagination() {
             </AppMenuItem>
           ))}
         </AppSelect>
-        <Typography variant="body2" className={styles.rowRange}>
+        <Typography variant="body2" className={styles.rowRange} data-testid={`${paginationTestIdPrefix}-range`}>
           {formatRange(labels.rangeTemplate, { first: firstRow, last: lastRow, total: rowCount })}
         </Typography>
       </Box>
 
       <AppPagination
         className={styles.pages}
+        data-testid={`${paginationTestIdPrefix}-pages`}
         count={Math.max(1, pageCount)}
         page={paginationModel.page + 1}
         onChange={(_event, page) => apiRef.current.setPage(page - 1)}

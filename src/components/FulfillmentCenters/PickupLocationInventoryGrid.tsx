@@ -13,7 +13,6 @@ type EmbeddedGridLockedProps =
   | "rows"
   | "checkboxSelection"
   | "showCheckboxes"
-  | "hideViews"
   | "views"
   | "onViewsChange"
   | "showAllView"
@@ -91,7 +90,7 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
             checkboxSelection={false}
             showCheckboxes={false}
             showActionsColumn={false}
-            hideViews
+            disableViews={props.options.disableViews}
             showAllView={false}
             showToolbar
             hideFooter={false}
@@ -130,7 +129,7 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
           checkboxSelection={false}
           showCheckboxes={false}
           showActionsColumn={false}
-          hideViews
+          disableViews={props.options.disableViews}
           showAllView={false}
           showToolbar
           hideFooter={false}

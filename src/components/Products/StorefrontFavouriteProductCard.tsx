@@ -1,10 +1,10 @@
 import type React from "react";
 import { useState } from "react";
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
-import { DeleteOutline } from "@simplishelf/polyform/icons";
 import type { Product } from "../Content/storefrontTypes";
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { OpsPressable } from "../Primitives/inputs";
+import { OpsText } from "../Primitives/typography";
 import { Icon } from "../Content/shared";
 import { StorefrontSurface } from "../Content/StorefrontSurface";
 import {
@@ -14,8 +14,8 @@ import {
   type ProductSubDetailsRow,
 } from "./ProductSubDetailsComponent";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
-import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber, formatOpsProductCondition } from "../../utils/formatters";
 
 const formatProductDate = (value?: string, timeZone?: string, locale?: string): string | undefined => {
@@ -40,33 +40,33 @@ import type {
   StorefrontFavouriteProductCardLabels,
 } from "./productTypes";
 
-export type StorefrontFavouriteProductCardProps = {
-  /** Single product or omit when passing `items` array for multiple cards. */
-  product?: Product;
-  /** Optional array of favourite items to render multiple cards. */
-  items?: readonly StorefrontFavouriteProductItem[];
-  labels: StorefrontFavouriteProductCardLabels;
-  productDetailsLabels: ProductSubDetailsComponentLabels;
-  imageUrl?: string | null;
-  images?: ProductGalleryImageSource;
-  imageVariants?: readonly ProductGalleryVariantSource[];
-  imageGalleryLabels: ProductImageGalleryLabels;
-  priceLabel?: string;
-  originalPriceLabel?: string | null;
-  stockState?: "in-stock" | "low-stock" | "out-of-stock";
-  currentInCart?: number;
-  maxQuantity?: number;
-  chips?: readonly OpsChipConfig[];
-  moveToCartIcon?: React.ReactNode;
-  moveToCartLabel?: string;
-  onMoveToCart: (item?: StorefrontFavouriteProductItem) => void;
-  onRemove: (item?: StorefrontFavouriteProductItem) => void;
-  onQuantityChange?: (quantity: number, item?: StorefrontFavouriteProductItem) => void;
-  onImageClick?: (image: { key: string; label: string; url: string; index: number }, item?: StorefrontFavouriteProductItem) => void;
-  onWarrantyClick?: (warrantyInformation?: string | null, item?: StorefrontFavouriteProductItem) => void;
-  onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number, item?: StorefrontFavouriteProductItem) => void;
-  onCustomConsoleLog?: (event: string, payload: unknown) => void;
-};
+import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload, OpsPolicyCallbacks } from "../../models";
+
+export type StorefrontFavouriteProductCardProps = OpsBaseComponentProps &
+  OpsPolicyCallbacks<StorefrontFavouriteProductItem> & {
+    /** Single product or omit when passing `items` array for multiple cards. */
+    product?: Product;
+    /** Optional array of favourite items to render multiple cards. */
+    items?: readonly StorefrontFavouriteProductItem[];
+    labels: StorefrontFavouriteProductCardLabels;
+    productDetailsLabels: ProductSubDetailsComponentLabels;
+    imageUrl?: string | null;
+    images?: ProductGalleryImageSource;
+    imageVariants?: readonly ProductGalleryVariantSource[];
+    imageGalleryLabels?: ProductImageGalleryLabels;
+    priceLabel?: string;
+    originalPriceLabel?: string | null;
+    stockState?: "in-stock" | "low-stock" | "out-of-stock";
+    currentInCart?: number;
+    maxQuantity?: number;
+    chips?: readonly OpsChipSpec[];
+    moveToCartIcon?: React.ReactNode;
+    moveToCartLabel?: string;
+    onMoveToCart: (item?: StorefrontFavouriteProductItem) => void;
+    onRemove: (item?: StorefrontFavouriteProductItem) => void;
+    onQuantityChange?: (quantity: number, item?: StorefrontFavouriteProductItem) => void;
+    onImageClick?: (image: OpsImageClickPayload, item?: StorefrontFavouriteProductItem) => void;
+  };
 
 const styles = StyleSheet.create({
   card: {
@@ -198,11 +198,12 @@ export const StorefrontFavouriteProductCard = (props: StorefrontFavouriteProduct
   const { items, product } = props;
   if (items && items.length > 0) {
     return (
-      <View style={{ gap: 14, width: "100%" }}>
+      <View style={{ gap: 14, width: "100%" }} testID={props.testId ?? "storefront-favourite-product-list"}>
         {items.map((item, idx) => (
           <StorefrontFavouriteProductCardItem
             key={`${item.product.productId}-${idx}`}
             {...props}
+            testId={item.testId ?? (props.testId ? `${props.testId}-${idx}` : undefined)}
             item={item}
             product={item.product}
             imageUrl={item.imageUrl}
@@ -231,7 +232,7 @@ const StorefrontFavouriteProductCardItem = ({
   imageUrl,
   images: imagesProp,
   imageVariants: imageVariantsProp,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   priceLabel = "$0.00",
   originalPriceLabel,
   stockState = "in-stock",
@@ -246,13 +247,12 @@ const StorefrontFavouriteProductCardItem = ({
   onImageClick,
   onWarrantyClick,
   onReturnPolicyClick,
-  onCustomConsoleLog,
+  testId,
 }: Omit<StorefrontFavouriteProductCardProps, "product" | "items"> & {
   item?: StorefrontFavouriteProductItem;
   product: Product;
 }): React.JSX.Element => {
-  const emitLog = (event: string, payload: unknown) => {
-    onCustomConsoleLog?.(event, payload);
+  const emitLog = (_event: string, _payload: unknown) => {
   };
   const isCompact = Platform.OS !== "web";
   const isOutOfStock = stockState === "out-of-stock";
@@ -374,11 +374,20 @@ const StorefrontFavouriteProductCardItem = ({
       location.pickupLocation?.addressNickName,
     ]),
   );
+  const resolveLocationName = (
+    location: { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string },
+    index: number,
+  ) =>
+    location.pickupLocation?.addressNickName?.trim() ||
+    location.locationName?.trim() ||
+    location.name?.trim() ||
+    labels.pickupLocationIndexTemplate.replace("{index}", String(index + 1));
+
   const pickupLocations = product.pickupLocations?.length
     ? product.pickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
-          name: location.pickupLocation?.addressNickName?.trim() || labels.pickupLocationIndexTemplate.replace("{index}", String(index + 1)),
+          name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
@@ -449,8 +458,11 @@ const StorefrontFavouriteProductCardItem = ({
     </View>
   );
 
+  const cardTestId = testId ?? `favourite-product-card-${product.productId}`;
+  const packagingLabel = extendedProduct.packagingLabel ?? (product as { packageType?: string }).packageType;
+
   return (
-    <StorefrontSurface className="ops-storefront-favourite-product-card" style={styles.card}>
+    <StorefrontSurface className="ops-storefront-favourite-product-card" style={[styles.card, { width: "100%" }]} testID={cardTestId}>
       <View
         className="ops-storefront-favourite-product-card__layout"
         style={[styles.layout, isCompact ? styles.layoutCompact : styles.layoutWide]}
@@ -465,16 +477,17 @@ const StorefrontFavouriteProductCardItem = ({
               images={resolvedImages}
               imageVariants={resolvedImageVariants}
               initialVariantId={resolvedImageVariants?.[0]?.id}
+              variantModalType="tabs"
               productId={product.productId}
               title={product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
-              variantLabel={product.colorLabel || product.sizeLabel}
+              variantLabel={[product.sizeLabel, product.colorLabel, packagingLabel].filter(Boolean).join(" · ")}
               fallbackLabel={(product.brand || product.title || labels.fallbackImageInitial).trim().charAt(0).toUpperCase()}
               onImageClick={(image) => {
                 onImageClick?.(image, item);
                 emitLog("imageClick", { productId: product.productId, ...image });
               }}
               className="ops-storefront-favourite-product-card__gallery"
-              testId={`favourite-product-${product.productId}`}
+              testId={`${cardTestId}-gallery`}
             />
           ) : rawImageUrls.length > 0 ? (
             <Image source={{ uri: rawImageUrls[0] }} style={styles.image} resizeMode="cover" />
@@ -504,6 +517,7 @@ const StorefrontFavouriteProductCardItem = ({
                 sizeLabel: product.sizeLabel,
                 colorLabel: product.colorLabel,
                 color: product.color,
+                packagingLabel,
                 images: resolvedImages,
                 imageVariants: resolvedImageVariants,
               }}
@@ -516,7 +530,7 @@ const StorefrontFavouriteProductCardItem = ({
               density="compact"
               showImage={false}
               showCategories={false}
-              testId={`favourite-product-${product.productId}-details`}
+              testId={`${cardTestId}-details`}
             />
           ) : (
             <>
@@ -567,6 +581,8 @@ const StorefrontFavouriteProductCardItem = ({
             type="button"
             className="ops-line-item__details-toggle"
             style={{ color: "#47675f" }}
+            data-test-id={`${cardTestId}-details-toggle`}
+            data-testid={`${cardTestId}-details-toggle`}
             aria-expanded={detailsExpanded}
             aria-label={detailsExpanded ? labels.detailsExpandedAriaLabel : labels.detailsCollapsedAriaLabel}
             onClick={() => {
@@ -591,24 +607,57 @@ const StorefrontFavouriteProductCardItem = ({
                 onReturnPolicyClick?.(r, days, item);
                 emitLog("returnPolicyClick", { productId: product.productId, returnPolicy: r, returnWindowDays: days });
               }}
-              testId={`favourite-product-details-${product.productId}`}
-              policyTestId={`favourite-product-policy-${product.productId}`}
+              testId={`${cardTestId}-sub-details`}
+              policyTestId={`${cardTestId}-policy`}
             />
           )}
         </View>
       )}
-      <Pressable
-        className="ops-storefront-favourite-product-card__remove-button"
-        iconButton
-        style={styles.removeButton}
-        onPress={() => {
+      <OpsPressable
+        type="button"
+        className="ops-line-item__remove"
+        style={{
+          position: "absolute",
+          top: 12,
+          right: 12,
+          display: "inline-flex",
+          minHeight: 32,
+          alignItems: "center",
+          gap: 6,
+          padding: "0 10px",
+          color: "#b42318",
+          background: "#fff",
+          border: "1px solid #fecaca",
+          borderRadius: 9,
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: "pointer",
+        }}
+        data-test-id={`${cardTestId}-remove`}
+        data-testid={`${cardTestId}-remove`}
+        onClick={() => {
           onRemove(item);
           emitLog("removeFromFavourites", { productId: product.productId, title: product.title });
         }}
-        accessibilityLabel={labels.removeFromFavouritesAriaLabel}
+        aria-label={labels.removeFromFavouritesAriaLabel}
       >
-        <DeleteOutline aria-hidden="true" style={{ color: "#dc2626", fontSize: 19 }} />
-      </Pressable>
+        <span
+          className="ops-line-item__remove-icon"
+          style={{
+            display: "inline-grid",
+            width: 16,
+            height: 16,
+            placeItems: "center",
+            color: "currentColor",
+            background: "transparent",
+            border: 0,
+            borderRadius: 0,
+          }}
+        >
+          <Icon name="trash" size={16} />
+        </span>
+        <OpsText kind="inherit" component="span">{labels.removeLabel ?? "Remove"}</OpsText>
+      </OpsPressable>
     </StorefrontSurface>
   );
 };

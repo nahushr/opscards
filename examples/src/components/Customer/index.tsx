@@ -89,11 +89,10 @@ export const customerComponents: ComponentDoc[] = [
       { name: "mode / initialValues", type: '"add" | "edit" / Partial<AddEditLeadValues>', required: false, description: "Select create or edit mode and optionally preload a lead." },
       { name: "onSubmit", type: "(values: AddEditLeadValues) => void | Promise<void>", required: false, description: "Receives validated lead contact, company, ownership, address, labels, and notes." },
       { name: "testData", type: "Partial<AddEditLeadValues>", required: false, description: "Payload used by Fill test data." },
-      { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Receives form interaction and submit payloads for host logging." },
       { name: "disabled / submitLabel", type: "boolean / string", required: false, description: "Disable editing or override the top-right submit label." },
     ],
     code: `import { AddEditLead, leadFormTestData } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";\n\nexport default function LeadEditor() {\n  return <AddEditLead testData={leadFormTestData} />;\n}`,
-    render: () => <AddEditLead testData={leadFormTestData} onCustomConsoleLog={logToShowcaseConsole} />,
+    render: () => <AddEditLead testData={leadFormTestData} />,
   },
   {
     id: "storefront-template-card",

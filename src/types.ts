@@ -56,6 +56,7 @@ export interface ProductCardVariantData extends RegionFormat {
   itemsAvailable?: number | null;
   /** @deprecated Prefer itemsAvailable; retained for existing integrations. */
   availableQuantity?: number | null;
+  testId?: string;
 }
 
 export interface ProductCardData extends RegionFormat {
@@ -88,6 +89,7 @@ export interface ProductCardData extends RegionFormat {
   packGroupLabel?: string;
   specs?: Record<string, string | number>;
   variants?: ProductCardVariantData[];
+  testId?: string;
 }
 
 export interface ClientCardMetric {

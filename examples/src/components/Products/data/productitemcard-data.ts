@@ -1,4 +1,4 @@
-import type { ProductImageGalleryLabels, ProductItemCardLabels, ProductStockLocationListLabels, ProductSubDetailsComponentLabels } from "@simplishelf/opscards";
+import type { ProductItemCardLabels, ProductStockLocationListLabels, ProductSubDetailsComponentLabels, PurchaseOrderLineItemData } from "@simplishelf/opscards";
 
 const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
@@ -20,63 +20,6 @@ const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
   productCountAtLocationAriaLabel: "{count} products at {location}",
   unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
   packageCountAtLocationAriaLabel: "{count} packages at {location}",
-};
-
-const lineItemImageGalleryLabels: ProductImageGalleryLabels = {
-  galleryTitle: "Product photos",
-  variantInspectorTitle: "Product variant inspector",
-  variantInspectorSubtitleTemplate: "Variant and package photo inspector · {count} combinations",
-  emptyVariantsMessage: "No variants are available.",
-  unprovidedAttributeLabel: "Not specified",
-  singleUnitPackageLabel: "Single unit",
-  packageQuantityTemplate: "{quantity}-Pack",
-  colorSelectorLabel: "Color",
-  sizeSelectorLabel: "Size",
-  packagingSelectorLabel: "Packaging",
-  selectPlaceholder: "Select an option",
-  noSearchResultsTemplate: "No matches for ‘{query}’",
-  optionCountTemplate: "{count} options",
-  availableLabel: "Available",
-  noMatchLabel: "No match",
-  packageUnitBadgeTemplate: "{count} units",
-  packageSearchTemplate: "Search {count} package types…",
-  colorSearchTemplate: "Search {count} colors…",
-  sizeSearchTemplate: "Search {count} sizes…",
-  skuSearchPlaceholder: "Jump to SKU or UPC…",
-  clearSkuSearchAriaLabel: "Clear SKU search",
-  noPhotographyTemplate: "No photos provided for variant {variantLabel}.",
-  productFallbackLabel: "Product",
-  modalTabsAriaLabel: "Product image variants",
-  photoTemplate: "Photo {index}",
-  fallbackTabLabel: "Default",
-  fallbackTabInitial: "D",
-  closeModalLabel: "Close image modal",
-  productFallbackInitial: "P",
-  noImagesMessage: "No variant images provided",
-  imageUnavailableTemplate: "{productLabel} image unavailable",
-  productImagesAriaTemplate: "{productLabel} product images",
-  openGalleryAriaTemplate: "Open {productLabel} image gallery",
-  closeGalleryAriaTemplate: "Close {productLabel} image gallery",
-  previousImageAriaLabel: "Previous product image",
-  nextImageAriaLabel: "Next product image",
-  thumbnailsAriaLabel: "Product image thumbnails",
-  chooseImageAriaLabel: "Choose product image",
-  showImageAriaTemplate: "Show {imageLabel} image",
-  imageAltTemplate: "{productLabel} {imageLabel}",
-  imageCountTemplate: "Image {current} of {total}",
-  imageCollectionCountTemplate: "{count} images",
-  openGalleryLabel: "Open gallery",
-  openImageAriaTemplate: "Open {imageLabel} image in gallery",
-  viewFullGalleryLabel: "View full gallery",
-  additionalImageTemplate: "Additional {index}",
-  imageTypeLabels: {
-    main: "Main", top: "Top", bottom: "Bottom", front: "Front", back: "Back",
-    right: "Right", left: "Left", details: "Details", defect: "Defect",
-    additional1: "Additional 1", additional2: "Additional 2", additional3: "Additional 3",
-  },
-  keyboardNavigationHint: "Use ← → to browse",
-  variantGalleryTitleTemplate: "Photos for {variantLabel}",
-  variantPhotoPickerLabel: "Photos by variant",
 };
 
 
@@ -111,73 +54,94 @@ export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
 };
 
 
-/** Fetches a sample line item from mockProductService (serverProducts1000.json). */
-export function getSampleLineItem() {
-  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
-  const variant = product.variants[0];
-  const quantity = 24;
-  return {
-    productId: product.productId,
-    productVariantId: variant.productVariantId,
-    brand: product.brand,
-    title: product.title,
-    productTitle: product.title,
-    variantLabel: `${variant.sizeLabel} / ${variant.colorLabel}`,
-    sku: variant.sku,
-    quantity,
-    pricePerUnit: variant.price,
-    discount: variant.discount,
-    isDiscountPercent: variant.isDiscountPercent,
-    currency: product.currency,
-    currencyCountryCode: "US",
-    locale: "en-US",
-    mainImageUrl: product.images[0]?.url ?? "/products/quilted-jacket.jpg",
-    productImageUrl: product.images[0]?.url ?? "/products/quilted-jacket.jpg",
-    lineTotal: Number((variant.price * quantity).toFixed(2)),
-    totalAvailableStock: variant.availableQuantity,
-    images: product.images,
-    product: {
+/** Fetches sample line items from mockProductService (serverProducts.json). */
+function getSampleLineItems(): PurchaseOrderLineItemData[] {
+  const products = fetchProducts({ start: 0, end: 2, multiVariantOnly: true });
+  return products.map((product, index) => {
+    const variant = product.variants[0];
+    const quantity = index === 0 ? 24 : 10;
+    const variantImages = Object.entries(variant.images ?? {})
+      .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
+      .map(([key, url]) => ({ url: url as string, label: key }));
+    return {
+      productId: product.productId,
+      productVariantId: variant.productVariantId,
       brand: product.brand,
       title: product.title,
-      color: variant.color,
-      colorLabel: variant.colorLabel,
-      model: variant.model,
-      upc: variant.upc,
-      countryOfManufacture: variant.countryOfManufacture,
-      length: variant.length,
-      breadth: variant.breadth,
-      height: variant.height,
-      weightKgs: variant.weightKgs,
-      warrantyInformation: product.warrantyInformation,
-      returnPolicy: product.returnPolicy,
-      returnWindowDays: product.returnWindowDays,
-      currency: product.currency,
-    },
-    variant: {
+      category: product.category,
+      taxCategory: product.taxCategoryLabel ?? product.taxCategory,
       sku: variant.sku,
-      certificate: variant.certificate,
-      hsCode: variant.hsCode,
-      sizeLabel: variant.sizeLabel,
-      colorLabel: variant.colorLabel,
-      color: variant.color,
-      model: variant.model,
       upc: variant.upc,
-      countryOfManufacture: variant.countryOfManufacture,
-      availableQuantity: variant.availableQuantity,
-      price: variant.price,
-      weightKgs: variant.weightKgs,
-      length: variant.length,
-      breadth: variant.breadth,
-      height: variant.height,
-    },
-  };
+      model: variant.model,
+      hsCode: variant.hsCode,
+      certificate: variant.certificate,
+      condition: variant.condition,
+      quantity,
+      mainImageUrl: variant.images.main ?? product.images[0]?.url ?? "/products/quilted-jacket.jpg",
+      images: variantImages.length > 0 ? variantImages : product.images,
+      pickupLocations: variant.pickupLocations,
+      pricing: {
+        pricePerUnit: variant.price,
+        listPrice: variant.price,
+        discount: variant.discount,
+        isDiscountPercent: variant.isDiscountPercent,
+        currency: product.currency,
+        currencyCountryCode: "US",
+        locale: "en-US",
+      },
+      specifications: {
+        sizeLabel: variant.sizeLabel,
+        colorLabel: variant.colorLabel,
+        color: variant.color,
+        material: variant.material,
+        length: variant.length,
+        breadth: variant.breadth,
+        height: variant.height,
+        weightKgs: variant.weightKgs,
+        itemModified: variant.itemModified,
+      },
+      packaging: {
+        packageType: variant.packageType,
+        packageQuantity: variant.packageQuantity,
+        packageUnit: variant.packageUnit,
+        packageLength: variant.packageLength,
+        packageBreadth: variant.packageBreadth,
+        packageHeight: variant.packageHeight,
+        packageWeightKgs: variant.packageWeightKgs,
+      },
+      availability: {
+        totalAvailableStock: variant.availableQuantity,
+        minOrderQuantity: product.minOrderQuantity,
+        maxOrderQuantity: product.maxOrderQuantity,
+        countryOfManufacture: variant.countryOfManufacture,
+        dateOfManufacture: variant.dateOfManufacture,
+        expiryDate: variant.expiryDate,
+        itemAvailableFrom: variant.itemAvailableFrom,
+        itemAvailableFromTimezone: variant.itemAvailableFromTimezone,
+      },
+      flags: {
+        isFragile: product.isFragile,
+        requiresShipping: product.requiresShipping,
+        isHazardous: product.isHazardous,
+        isAlcohol: product.isAlcohol,
+      },
+      description: {
+        descriptionHtml: variant.descriptionHtml ?? product.descriptionHtml,
+        modificationHtml: variant.modificationHtml,
+        notes: variant.notes ?? product.notes,
+        warrantyInformation: product.warrantyInformation,
+        returnPolicy: product.returnPolicy,
+        returnWindowDays: product.returnWindowDays,
+      },
+    };
+  });
 }
 
-export const sampleLineItem = getSampleLineItem();
+export const sampleLineItems: PurchaseOrderLineItemData[] = getSampleLineItems();
+export const sampleLineItem: PurchaseOrderLineItemData = sampleLineItems[0];
 
 
 export const sampleProductItemCardLabels: ProductItemCardLabels = {
-  imageGalleryLabels: lineItemImageGalleryLabels,
   rootAriaLabelTemplate: "{productTitle}, quantity {quantity}",
   fallbackProductTitleTemplate: "Product #{productId}",
   pickupLocationIndexTemplate: "Pickup location {index}",
@@ -225,3 +189,5 @@ export const sampleProductItemCardLabels: ProductItemCardLabels = {
   hideProductDetailsLabel: "Hide details",
 };
 
+
+export const productItemCardTestId = "product-item-card";

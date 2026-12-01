@@ -61,23 +61,65 @@ export const sampleProductImageGalleryLabels: ProductImageGalleryLabels = {
 import { fetchProducts } from "../../../services";
 
 /** Fetches sample gallery images & variants from mockProductService (serverProducts1000.json). */
-export function getSampleGalleryData() {
-  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
-  const images = product.images.map((img) => ({ src: img.url, alt: img.label }));
-  const imageVariants: ProductGalleryVariantSource[] = product.variants.map((variant) => ({
-    id: String(variant.productVariantId),
-    sizeLabel: variant.sizeLabel,
-    colorLabel: variant.colorLabel,
-    color: variant.color,
-    colorHex: variant.color,
-    label: `${variant.sizeLabel} · ${variant.colorLabel}`,
-    previewUrl: variant.images.main ?? images[0]?.src ?? "/products/quilted-jacket.jpg",
-    images: Object.values(variant.images).map((src, idx) => ({
-      src,
-      alt: `${variant.colorLabel} ${variant.sizeLabel} view ${idx + 1}`,
-    })),
+function getSampleGalleryData() {
+  const products = fetchProducts({ start: 0, end: 2, multiVariantOnly: true });
+  const baseProduct = products[0];
+  const baseVariants = baseProduct.variants;
+  const secondProductVariants = products[1]?.variants ?? [];
+
+  const toVariantImages = (imgMap: Record<string, string>, color: string, size: string) =>
+    Object.entries(imgMap ?? {})
+      .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
+      .map(([key, url]) => ({
+        src: url,
+        alt: `${color} ${size} · ${key}`,
+      }));
+
+  const mVariants: ProductGalleryVariantSource[] = [
+    { ...baseVariants[0], sizeLabel: "M", colorLabel: "Glacier Blue", color: "#7BA7C7", sku: "OPS-M-GLB-1", upc: "850041230001", packageType: "Single Unit", packageQuantity: 1, packageUnit: "unit" },
+    { ...baseVariants[1] ?? baseVariants[0], sizeLabel: "M", colorLabel: "Forest Green", color: "#315842", sku: "OPS-M-FGR-2", upc: "850041230002", packageType: "6-Pack Box", packageQuantity: 6, packageUnit: "box" },
+    { ...baseVariants[2] ?? baseVariants[0], sizeLabel: "M", colorLabel: "Charcoal", color: "#374151", sku: "OPS-M-CHR-3", upc: "850041230003", packageType: "Single Unit", packageQuantity: 1, packageUnit: "unit" },
+  ].map((v, idx) => ({
+    id: `m-${idx + 1}`,
+    productId: baseProduct.productId,
+    sku: v.sku,
+    upc: v.upc,
+    sizeLabel: v.sizeLabel,
+    colorLabel: v.colorLabel,
+    color: v.color,
+    colorHex: v.color,
+    packageType: v.packageType,
+    packageQuantity: v.packageQuantity,
+    packageUnit: v.packageUnit,
+    label: `${v.sizeLabel} · ${v.colorLabel} · ${v.packageType}`,
+    previewUrl: v.images.main,
+    images: toVariantImages(v.images, v.colorLabel, v.sizeLabel),
   }));
-  return { images, imageVariants };
+
+  const lVariants: ProductGalleryVariantSource[] = [
+    { ...(baseVariants[3] ?? baseVariants[0]), sizeLabel: "L", colorLabel: "Charcoal", color: "#374151", sku: "OPS-L-CHR-1", upc: "850041230011", packageType: "Single Unit", packageQuantity: 1, packageUnit: "unit" },
+    { ...(baseVariants[4] ?? baseVariants[0]), sizeLabel: "L", colorLabel: "Burgundy", color: "#71384C", sku: "OPS-L-BRG-2", upc: "850041230012", packageType: "6-Pack Box", packageQuantity: 6, packageUnit: "box" },
+    { ...(secondProductVariants[0] ?? baseVariants[0]), sizeLabel: "L", colorLabel: "Slate Blue", color: "#66788E", sku: "OPS-L-SLT-3", upc: "850041230013", packageType: "24-Pack Master Carton", packageQuantity: 24, packageUnit: "carton" },
+    { ...(secondProductVariants[1] ?? baseVariants[0]), sizeLabel: "L", colorLabel: "Sandstone", color: "#C8B99B", sku: "OPS-L-SND-4", upc: "850041230014", packageType: undefined, packageQuantity: undefined, packageUnit: undefined },
+  ].map((v, idx) => ({
+    id: `l-${idx + 1}`,
+    productId: baseProduct.productId,
+    sku: v.sku,
+    upc: v.upc,
+    sizeLabel: v.sizeLabel,
+    colorLabel: v.colorLabel,
+    color: v.color,
+    colorHex: v.color,
+    packageType: v.packageType,
+    packageQuantity: v.packageQuantity,
+    packageUnit: v.packageUnit,
+    label: [v.sizeLabel, v.colorLabel, v.packageType].filter(Boolean).join(" · "),
+    previewUrl: v.images.main,
+    images: toVariantImages(v.images, v.colorLabel, v.sizeLabel),
+  }));
+
+  const imageVariants: ProductGalleryVariantSource[] = [...mVariants, ...lVariants];
+  return { images: mVariants[0].images ?? [], imageVariants };
 }
 
 const sampleGallery = getSampleGalleryData();

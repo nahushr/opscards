@@ -8,7 +8,8 @@ import {
   SUPER_DATA_GRID_ACTIONS,
   type SuperDataGridActionType,
 } from "../../types";
-import { useSuperDataGridLabels } from "../../context/SuperDataGridContext";
+import { SuperDataGridContext, useSuperDataGridLabels } from "../../context/SuperDataGridContext";
+import { useContext } from "react";
 
 interface ActionDefinition {
   icon: JSX.Element;
@@ -47,8 +48,19 @@ interface ActionsCellProps {
 }
 
 export default function ActionsCell({ value, onAction }: Readonly<ActionsCellProps>) {
+  const gridContext = useContext(SuperDataGridContext);
   const labels = useSuperDataGridLabels().cells;
-  const actions = Array.isArray(value) ? value.filter(isAction) : [];
+  const actionButtons = gridContext?.actionButtons;
+  const isButtonEnabled = (action: SuperDataGridActionType): boolean => {
+    if (!actionButtons) return true;
+    if (action === SUPER_DATA_GRID_ACTIONS.VIEW) return actionButtons.showView !== false;
+    if (action === SUPER_DATA_GRID_ACTIONS.EDIT) return actionButtons.showEdit !== false;
+    if (action === SUPER_DATA_GRID_ACTIONS.DELETE) return actionButtons.showDelete !== false;
+    if (action === SUPER_DATA_GRID_ACTIONS.DEACTIVATE) return actionButtons.showDeactivate !== false;
+    if (action === SUPER_DATA_GRID_ACTIONS.SHARE) return actionButtons.showShare !== false;
+    return true;
+  };
+  const actions = (Array.isArray(value) ? value.filter(isAction) : []).filter(isButtonEnabled);
   const actionDefinitions: GridActionDefinition[] = actions.map((action, index) => {
     const definition = ACTION_DEFINITIONS[action];
     return {
@@ -56,6 +68,7 @@ export default function ActionsCell({ value, onAction }: Readonly<ActionsCellPro
       label: labels.actions[action] ?? labels.actions.deactivate,
       icon: definition.icon,
       color: definition.destructive ? "error" : "inherit",
+      dataTestId: gridContext?.dataTestId ? `${gridContext.dataTestId}-action-${action}` : `grid-action-${action}`,
       onClick: () => onAction?.(action),
     };
   });

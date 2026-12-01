@@ -439,10 +439,11 @@ export default function Example() {
     <ProductDetailsPhotoGallery
       images={images}
       labels={imageGalleryLabels}
-      title=${JSON.stringify(photoTitle)}
-      sectionTitle=${JSON.stringify(photoSectionTitle)}
+      sizeLabel="Large"
+      colorLabel="Glacier Blue"
+      color="#2563EB"
+      packageType="6-Pack Box"
       onImageClick={(img) => console.log("[ProductDetailsPhotoGallery] imageClick", img)}
-      onCustomConsoleLog={(event, payload) => console.log("[ProductDetailsPhotoGallery]", event, payload)}
     />
   );
 }`,
@@ -450,9 +451,10 @@ export default function Example() {
     <ProductDetailsPhotoGallery
       images={photoUrls}
       labels={sampleProductImageGalleryLabels}
-      title={photoTitle}
-      sectionTitle={photoSectionTitle}
-      onCustomConsoleLog={(event, payload) => logToShowcaseConsole(`[ProductDetailsPhotoGallery] ${event}: ${JSON.stringify(payload)}`)}
+      sizeLabel="Large"
+      colorLabel="Glacier Blue"
+      color="#2563EB"
+      packageType="6-Pack Box"
     />
   ),
 };

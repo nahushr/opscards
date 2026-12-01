@@ -6,7 +6,7 @@ export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
   description: "Responsive product catalog with Amazon-style multi-pack options, color and size selections, dynamic combination pricing, out-of-stock cancel indicators, variant-specific images, specs, and add-to-cart actions.",
   tags: ["Catalog", "Merchandising", "B2B Storefront", "Multi-Pack", "Amazon Variants"],
   props: [
-    { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Gallery visible copy, image name translations, fallback text, and accessible labels." },
+    { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, default: "DEFAULT_IMAGE_GALLERY_LABELS", description: "Optional gallery copy, image name translations, fallback text, and accessible labels." },
     { name: "labels", type: "ProductCardLabels", required: true, description: "Every built-in label and accessible name used for favorites, variant selectors, stock states, pricing, SKU, quantity, and cart actions." },
     { name: "data", type: "ProductCardData | ProductCardData[]", required: false, description: "One product record or an array of products rendered as a responsive card grid." },
     { name: "products", type: "ProductCardData[]", required: false, description: "Array alias for data when rendering a responsive multi-product grid." },
@@ -26,14 +26,116 @@ export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "onQuantityChange", type: "(quantity: number, data: ProductCardData, variant?: ProductCardVariantData) => void", required: false, description: "Receives quantity changes for the selected variant; zero removes it from the cart." },
     { name: "chips", type: "OpsChipConfig[]", required: false, description: "Optional custom OpsCard chips rendered via GridChip." },
     { name: "addToCartIcon / addToCartLabel", type: "ReactNode / string", required: false, description: "Optional custom icon and label for the Add to Cart button." },
-    { name: "onCustomConsoleLog", type: "(event: string, payload: unknown) => void", required: false, description: "Fires console telemetry for every interactive card action." },
     { name: "promoChip", type: "{ label: string; color: string }", required: false, description: "Optional per-product promotional chip (Deal, Black Friday Deal, etc.)." },
     { name: "renderImageGallery", type: "(params: { data; variant?; images }) => ReactNode", required: false, description: "Optional custom image gallery renderer." },
+    { name: "testId", type: "string", required: false, description: "Root test id forwarded to child labels, images, inputs, and action buttons for Playwright testing." },
   ],
   dataSchema: {
-    name: "ProductCardLabels & ProductCardData",
-    description: "Required visible and accessible copy contract plus product/variant combination payload for ProductCard.",
-    typescriptInterface: `export interface ProductCardLabels {
+    typescriptInterface: `export type ProductCardProps = {
+  data: ProductCardData | ProductCardData[];
+  products?: never;
+  isFavorite?: boolean;
+} | {
+  data?: never;
+  products: ProductCardData[];
+  isFavorite?: never;
+} & {
+  labels: ProductCardLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
+  onClick?: (data: ProductCardData) => void;
+  onHover?: (data: ProductCardData) => void;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
+  onFavoriteToggle?: (isFavorite: boolean, data: ProductCardData) => void;
+  onRemoveFromCart?: (data: ProductCardData) => void;
+  onVariantChange?: (variant: ProductCardVariantData, data: ProductCardData) => void;
+  onSizeChange?: (size: string, variant: ProductCardVariantData, data: ProductCardData) => void;
+  onColorChange?: (color: string, variant: ProductCardVariantData, data: ProductCardData) => void;
+  onPackageQuantityChange?: (packageQuantity: string | number, variant: ProductCardVariantData, data: ProductCardData) => void;
+  onProductImageClick?: (image: { key: string; label: string; url: string; index: number }, data: ProductCardData, variant?: ProductCardVariantData) => void;
+  onAddToCart?: (data: ProductCardData, variant?: ProductCardVariantData) => void;
+  onQuantityChange?: (quantity: number, data: ProductCardData, variant?: ProductCardVariantData) => void;
+  chips?: readonly OpsChipConfig[];
+  addToCartIcon?: ReactNode;
+  addToCartLabel?: string;
+  renderImageGallery?: (params: { data: ProductCardData; variant?: ProductCardVariantData; images: ProductImage[] }) => ReactNode;
+};
+
+export interface RegionFormat {
+  /** BCP 47 locale used for numbers, currencies, and dates (for example "en-GB"). */
+  locale?: string;
+  /** IANA time zone used for dates (for example "Europe/London"). */
+  timeZone?: string;
+  /** Optional currency style. Use "code" to distinguish currencies that share a symbol. */
+  currencyDisplay?: "symbol" | "narrowSymbol" | "code";
+}
+
+export interface ProductImage {
+  src: string;
+  alt?: string;
+}
+
+export interface OpsChipConfig {
+  label: string;
+  color: string;
+  testId?: string;
+  title?: string;
+}
+
+export interface ProductCardData extends RegionFormat {
+  id?: string;
+  title: string;
+  brand?: string;
+  category?: string;
+  imageUrl?: string;
+  images?: ProductImage[];
+  description?: string;
+  sku?: string;
+  price?: number;
+  compareAtPrice?: number;
+  discountPercent?: number;
+  currency?: string;
+  currencyCountryCode?: string;
+  addActionLabel?: string;
+  unavailableLabel?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  badge?: string;
+  promoChip?: { label: string; color: string };
+  packGroupLabel?: string;
+  specs?: Record<string, string | number>;
+  variants?: ProductCardVariantData[];
+  testId?: string;
+}
+
+export interface ProductCardVariantData extends RegionFormat {
+  id?: string | number;
+  label?: string;
+  sizeLabel?: string;
+  colorLabel?: string;
+  color?: string;
+  packLabel?: string;
+  pack?: number | string;
+  sku?: string;
+  imageUrl?: string;
+  images?: ProductImage[];
+  price?: number;
+  compareAtPrice?: number;
+  discountPercent?: number;
+  currency?: string;
+  currencyCountryCode?: string;
+  amountInMinorUnits?: boolean;
+  minorUnits?: number;
+  specs?: Record<string, string | number>;
+  available?: boolean;
+  alreadyAdded?: boolean;
+  unavailableLabel?: string;
+  itemsAvailable?: number | null;
+  testId?: string;
+}
+
+export interface ProductCardLabels {
   carouselRoleDescription: string;
   addToFavoritesTemplate: string; // {productTitle}
   removeFromFavoritesTemplate: string; // {productTitle}
@@ -70,10 +172,5 @@ export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
   addActionLabel: string;
   unavailableLabel: string;
 }`,
-    fields: [
-      { name: "data / products", type: "ProductCardData | ProductCardData[]", required: true, description: "Product catalog record(s) with variants, multi-pack pricing, stock levels, and images." },
-      { name: "labels", type: "ProductCardLabels", required: true, description: "Localized template strings for swatches, packs, discounts, stock states, and cart controls." },
-      { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: true, description: "Shared gallery and modal copy." },
-    ],
   },
 };

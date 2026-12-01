@@ -24,12 +24,13 @@ export function ProductDetailsCard({
     <section
       className={`${styles.card} ${className ?? ""}`.trim()}
       data-test-id={testId}
+      data-testid={testId}
     >
       <header className={styles.header}>
-        <OpsText kind="heading" component="h3">
+        <OpsText kind="heading" component="h3" data-testid={testId ? `${testId}-title` : undefined}>
           {icon}{title}
         </OpsText>
-        {subtitle && <OpsText kind="secondary" component="p">{subtitle}</OpsText>}
+        {subtitle && <OpsText kind="secondary" component="p" data-testid={testId ? `${testId}-subtitle` : undefined}>{subtitle}</OpsText>}
       </header>
       {children}
     </section>
