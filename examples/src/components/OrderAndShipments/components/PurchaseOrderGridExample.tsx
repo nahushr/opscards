@@ -13,10 +13,15 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { loadQaPaymentGatewayConfiguration } from "../../Payments/qaPaymentGatewayConfiguration";
 import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "../../Payments/data/storefrontsavedpaymentmethodcard-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
+import { tableSamples } from "../../Tables/data";
+import {
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductRows,
+} from "../../Tables/pickupLocationInventoryGridOptions";
 import {
   purchaseOrderGridLabelsConfig,
-  purchaseOrderResourceDialogOptions,
-  samplePurchaseOrderGridPreviewRows,
+  purchaseOrderResourceDialogLabels,
+  purchaseOrderResourceShipmentLabels,
 } from "../data/purchaseordergrid-data";
 
 export default function PurchaseOrderGridExample(): JSX.Element {
@@ -50,10 +55,21 @@ export default function PurchaseOrderGridExample(): JSX.Element {
   return (
     <div style={{ width: "100%", minWidth: 0 }}>
       <PurchaseOrderGrid
-        rows={samplePurchaseOrderGridPreviewRows}
+        rows={tableSamples.purchaseOrders}
         labels={purchaseOrderGridLabelsConfig}
         imageGalleryLabels={sampleProductImageGalleryLabels}
-        resourceDialog={purchaseOrderResourceDialogOptions}
+        resourceDialog={{
+          labels: purchaseOrderResourceDialogLabels,
+          shipmentLabels: purchaseOrderResourceShipmentLabels,
+          productGrid: {
+            rows: pickupLocationInventoryProductRows,
+            ...pickupLocationInventoryProductGridOptions,
+          },
+          paymentGrid: {
+            rows: tableSamples.payments,
+          },
+          maxWidth: "xl",
+        }}
         expressCheckout={expressCheckout}
         endpoints={{
           fetchData: async (request) => {

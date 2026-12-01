@@ -103,93 +103,34 @@ export const sampleProductPickerPackagingOptions = [
   { value: "Heavy-Duty Pallet", label: "Heavy-Duty Pallet" },
 ];
 
-export const sampleProductPickerProduct: ProductPickerProduct = {
-  productId: 204,
-  title: "Alpine Merino Base Layer",
-  brand: "Northstar Outfitters",
-  currency: "USD",
-  sku: "NSO-ML-204",
-  packagingType: "Standard Carton",
-  packagingOptions: sampleProductPickerPackagingOptions,
-  images: [
-    { url: "/products/quilted-jacket.jpg", label: "Front" },
-    { url: "/products/outerwear-rack.jpg", label: "Back" },
-  ],
-  variants: [
-    {
-      productVariantId: 2041,
-      sku: "NSO-ML-204-S-FGR",
-      sizeLabel: "Small",
-      colorLabel: "Forest Green",
-      color: "#315842",
-      packagingLabel: "Standard Carton",
-      price: 87.0,
-      discount: 10,
-      isDiscountPercent: true,
-      availableQuantity: 26,
-      images: { main: "/products/quilted-jacket.jpg", front: "/products/outerwear-rack.jpg" },
-    },
-    {
-      productVariantId: 2042,
-      sku: "NSO-ML-204-M-FGR",
-      sizeLabel: "Medium",
-      colorLabel: "Forest Green",
-      color: "#315842",
-      packagingLabel: "Fragile Cushioned Box",
-      price: 89.5,
-      availableQuantity: 36,
-      images: { main: "/products/outerwear-rack.jpg", front: "/products/quilted-jacket.jpg" },
-    },
-    {
-      productVariantId: 2043,
-      sku: "NSO-ML-204-L-CHR",
-      sizeLabel: "Large",
-      colorLabel: "Charcoal",
-      color: "#45484C",
-      packagingLabel: "Insulated Mailer",
-      price: 92.0,
-      availableQuantity: 14,
-      images: { main: "/products/field-jacket.svg" },
-    },
-  ],
-};
+import { fetchProducts } from "../../../services";
 
-export const sampleProductPickerProducts: ProductPickerProduct[] = [
-  sampleProductPickerProduct,
-  {
-    productId: 305,
-    title: "Thermal Shell Heavyweight Parka",
-    brand: "ARC-OPS APPAREL",
-    currency: "USD",
-    sku: "ARC-TS-305",
-    packagingType: "Heavy-Duty Pallet",
+/** Fetches sample picker products from mockProductService (serverProducts1000.json). */
+export function getSampleProductPickerProducts(): ProductPickerProduct[] {
+  return fetchProducts({ start: 0, end: 2, multiVariantOnly: true }).map((product, index) => ({
+    productId: product.productId,
+    title: product.title,
+    brand: product.brand,
+    currency: product.currency,
+    sku: product.sku,
+    packagingType: sampleProductPickerPackagingOptions[index % sampleProductPickerPackagingOptions.length].value,
     packagingOptions: sampleProductPickerPackagingOptions,
-    images: [{ url: "/products/field-jacket.svg", label: "Main" }],
-    variants: [
-      {
-        productVariantId: 3051,
-        sku: "ARC-TS-305-M-BLK",
-        sizeLabel: "Medium",
-        colorLabel: "Black",
-        color: "#17191B",
-        packagingLabel: "Heavy-Duty Pallet",
-        price: 245.0,
-        discount: 15,
-        isDiscountPercent: true,
-        availableQuantity: 18,
-        images: { main: "/products/field-jacket.svg", top: "/products/quilted-jacket.jpg" },
-      },
-      {
-        productVariantId: 3052,
-        sku: "ARC-TS-305-L-OLV",
-        sizeLabel: "Large",
-        colorLabel: "Olive",
-        color: "#65745B",
-        packagingLabel: "Standard Carton",
-        price: 255.0,
-        availableQuantity: 9,
-        images: { main: "/products/outerwear-rack.jpg" },
-      },
-    ],
-  },
-];
+    images: product.images,
+    variants: product.variants.map((variant) => ({
+      productVariantId: variant.productVariantId,
+      sku: variant.sku,
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      packagingLabel: variant.packagingLabel,
+      price: variant.price,
+      discount: variant.discount,
+      isDiscountPercent: variant.isDiscountPercent,
+      availableQuantity: variant.availableQuantity,
+      images: variant.images,
+    })),
+  }));
+}
+
+export const sampleProductPickerProducts: ProductPickerProduct[] = getSampleProductPickerProducts();
+export const sampleProductPickerProduct: ProductPickerProduct = sampleProductPickerProducts[0];

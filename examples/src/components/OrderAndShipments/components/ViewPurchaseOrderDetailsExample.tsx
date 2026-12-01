@@ -1,9 +1,12 @@
 import { ViewPurchaseOrderDetails } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductRows,
+} from "../../Tables/pickupLocationInventoryGridOptions";
+import {
   samplePurchaseOrderDetailsData,
   samplePurchaseOrderDetailsLabels,
-  samplePurchaseOrderProductGrid,
   samplePurchaseOrderShipmentLabels,
 } from "../data/viewpurchaseorderdetails-data";
 
@@ -30,7 +33,10 @@ export default function ViewPurchaseOrderDetailsExample(): JSX.Element {
           notes: "notes",
           audit: "history",
         }}
-        productGrid={samplePurchaseOrderProductGrid}
+        productGrid={{
+          ...pickupLocationInventoryProductGridOptions,
+          rows: pickupLocationInventoryProductRows,
+        }}
         shipmentLabels={samplePurchaseOrderShipmentLabels}
       />
     </div>

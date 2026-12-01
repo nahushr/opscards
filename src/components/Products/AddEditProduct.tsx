@@ -32,7 +32,8 @@ import {
   getProductCategoryById,
   type PolyFormProps,
 } from "@simplishelf/polyform";
-import type { GridSortModel, GridValidRowModel } from "@mui/x-data-grid";
+import { GridLogicOperator, type GridPaginationModel, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
+import { PickupLocationGrid, type PickupLocationGridProps, type PickupLocationStockEntry } from "../FulfillmentCenters/PickupLocationGrid";
 import type { SuperDataGridFilterModel } from "../Tables/types";
 import { PolyFormActionButton, PolyFormFillTestDataButton } from "../Content/PolyFormCards";
 import { ProductDetailsCard } from "./ProductDetailsCard";
@@ -83,110 +84,22 @@ export enum AddEditProductFieldType {
   Custom = "custom",
 }
 
-export type AddEditProductValues = Record<string, any>;
-
-export interface AddEditProductOption {
-  value: string | number;
-  label: string;
-  color?: string;
-  [key: string]: unknown;
-}
-
-export interface AddEditProductDataGridQuery {
-  page: number;
-  pageSize: number;
-  filterModel?: SuperDataGridFilterModel;
-  sortModel?: GridSortModel;
-}
-
-export interface AddEditProductDataGridResult {
-  rows: readonly GridValidRowModel[];
-  rowCount: number;
-}
-
-export interface ProductFormFieldContext {
-  name: string;
-  value: unknown;
-  data?: unknown;
-  endpoint?: string;
-  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
-  disabled: boolean;
-  error?: string;
-  onChange: (value: unknown) => void;
-  setValue: (name: string, value: unknown) => void;
-}
-
-type StandardFieldConfig = Omit<Partial<FieldConfig<AddEditProductValues>>, "name" | "label" | "type" | "data" | "options" | "fetchOptions" | "onImageChange" | "required" | "gridSize">;
-
-export interface AddEditProductFieldConfig extends StandardFieldConfig {
-  name: string;
-  label: string;
-  /** PolyForm FieldType (Date, Time, Switch, Select, etc.) or OpsCards-specific AddEditProductFieldType (Category, DataGrid, OpsCard, Custom). */
-  type: FieldType | AddEditProductFieldType;
-  required?: boolean;
-  /** Use the full card row; otherwise the schema's gridSize or PolyForm's default applies. */
-  fullRow?: boolean;
-  gridSize?: { xs: number; sm: number };
-  defaultValue?: unknown;
-  /** Dropdown choices, category tree data, or rows supplied by the host. */
-  data?: readonly unknown[] | readonly AddEditProductOption[];
-  options?: readonly AddEditProductOption[];
-  helperText?: string;
-  /** Date and date-time limits can be fixed values or computed when the form is created. */
-  minDate?: Date;
-  maxDate?: Date;
-  minDateTime?: Date;
-  maxDateTime?: Date;
-  minimum?: number;
-  maximum?: number;
-  integer?: boolean;
-  /** Optional boolean field path (supports `{index}`) that toggles a number field between currency and `%` adornment. */
-  percentToggleFieldName?: string;
-  /** Called for changes to this field. The host may instead use the single form-level onFieldChange. */
-  onChange?: (value: unknown, name: string) => void;
-  onImageChange?: (value: string) => void;
-  /** Controlled renderer used by custom fields, OpsCards, and server-driven grids. */
-  render?: (context: ProductFormFieldContext) => ReactNode;
-  component?: ReactNode;
-  /** Singular server endpoint / query callback for DataGrid fields (pagination, filtering, sorting). */
-  endpoint?: string;
-  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
-  /** Hierarchical category behavior; `data` is the root set and fetchOptions loads children. */
-  fetchOptions?: (parentId: number | null) => Promise<unknown[]>;
-  lazyFetchOptions?: FieldConfig<AddEditProductValues>["fetchOptions"];
-  getOptionId?: (option: any) => number;
-  getOptionName?: (option: any) => string;
-  getOptionPath?: (option: any) => string;
-  isOptionLeaf?: (option: any) => boolean;
-  getOptionById?: (id: number, data: readonly any[]) => any;
-  displayPathName?: string;
-  initialSelectedLabel?: string;
-  initialParentId?: number | null;
-}
-
-export interface AddEditProductSectionConfig {
-  id?: string;
-  title?: string;
-  fields: readonly AddEditProductFieldConfig[];
-}
-
-export interface AddEditProductCardConfig {
-  id: string;
-  title: ReactNode;
-  subtitle?: ReactNode;
-  icon?: ReactNode | "inventory" | "sell" | "notes" | "location" | "package" | "warehouse" | "order" | "delivery" | "items" | "financials";
-  sections: readonly AddEditProductSectionConfig[];
-  /** Repeat all card fields for an array property, replacing `{index}` in field paths. */
-  repeatable?: {
-    path: string;
-    itemTitle?: string;
-    addLabel?: string;
-    minItems?: number;
-    testItemCount?: readonly [number, number];
-  };
-  /** Optional data source and controlled data-grid query props, isolated to this card. */
-  data?: readonly GridValidRowModel[];
-}
+export type {
+  AddEditProductValues,
+  AddEditProductOption,
+  AddEditProductDataGridQuery,
+  AddEditProductDataGridResult,
+  ProductFormFieldContext,
+  AddEditProductFieldConfig,
+  AddEditProductSectionConfig,
+  AddEditProductCardConfig,
+} from "./productTypes";
+import type {
+  AddEditProductValues,
+  AddEditProductOption,
+  AddEditProductFieldConfig,
+  AddEditProductCardConfig,
+} from "./productTypes";
 
 export interface AddEditProductProps {
   /** All visible fields and cards come from this caller-owned schema. */
@@ -205,6 +118,8 @@ export interface AddEditProductProps {
   testData?: Partial<AddEditProductValues>;
   /** Optional JSON schema/data shown in the showcase Data tab. */
   dataPreview?: unknown;
+  /** Props forwarded to the built-in PickupLocationGrid rendered for DataGrid fields. */
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
   onCustomConsoleLog?: (values: AddEditProductValues, action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel") => void;
   testId?: string;
 }
@@ -387,6 +302,96 @@ const resolveIcon = (icon: AddEditProductCardConfig["icon"]): ReactNode => {
   return icon;
 };
 
+function AddEditProductPickupLocationGrid({
+  config,
+  value,
+  disabled,
+  onChange,
+  pickupLocationGridProps,
+}: {
+  config: AddEditProductFieldConfig;
+  value: unknown;
+  disabled: boolean;
+  onChange: (value: unknown) => void;
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
+}): JSX.Element {
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 10 });
+  const [filterModel, setFilterModel] = useState<SuperDataGridFilterModel>({ items: [], logicOperator: GridLogicOperator.And });
+  const [sortModel, setSortModel] = useState<GridSortModel>([]);
+  const [serverRows, setServerRows] = useState<GridValidRowModel[]>([]);
+  const [rowCount, setRowCount] = useState<number>(0);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const fetchData = config.fetchData;
+  useEffect(() => {
+    if (!fetchData) return undefined;
+    let active = true;
+    setLoading(true);
+    void fetchData({
+      page: paginationModel.page,
+      pageSize: paginationModel.pageSize,
+      filterModel,
+      sortModel,
+    })
+      .then((result) => {
+        if (!active) return;
+        setServerRows([...result.rows]);
+        setRowCount(result.rowCount);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchData, paginationModel, filterModel, sortModel]);
+
+  const stock = (value ?? {}) as Record<string, PickupLocationStockEntry>;
+
+  return (
+    <PickupLocationGrid
+      rows={[...serverRows]}
+      loading={loading}
+      visibleColumns={config.columns ?? pickupLocationGridProps?.visibleColumns}
+      inventoryEndpoints={config.inventoryEndpoints ?? pickupLocationGridProps?.inventoryEndpoints}
+      showStockQuantityColumn
+      showRestockDateColumn
+      stockMap={stock}
+      onStockChange={(nextStock) => onChange(nextStock)}
+      stockReadOnly={disabled}
+      paginationMode="server"
+      paginationModel={paginationModel}
+      onPaginationModelChange={(model) => setPaginationModel(model)}
+      rowCount={rowCount}
+      pageSizeOptions={[10, 25, 50]}
+      filterMode="server"
+      filterModel={filterModel}
+      onFilterModelChange={(model) => {
+        setPaginationModel((current) => ({ ...current, page: 0 }));
+        setFilterModel(model);
+      }}
+      sortingMode="server"
+      sortModel={sortModel}
+      onSortModelChange={(model) => setSortModel(model)}
+      showActionsColumn={false}
+      hideViews
+      showAllView={false}
+      embedded
+      embeddedFrame={false}
+      height="min(650px, 65vh)"
+      minHeight={0}
+      columnHeaderHeight={72}
+      workspacePadding="none"
+      dataTestId="product-pickup-location-grid"
+      aria-label="Product stock by pickup location"
+      {...pickupLocationGridProps}
+      labels={pickupLocationGridProps?.labels ?? ({} as PickupLocationGridProps["labels"])}
+      imageGalleryLabels={pickupLocationGridProps?.imageGalleryLabels ?? ({} as PickupLocationGridProps["imageGalleryLabels"])}
+    />
+  );
+}
+
 const MemoDataGridField = memo(function MemoDataGridField({
   config,
   value,
@@ -395,6 +400,7 @@ const MemoDataGridField = memo(function MemoDataGridField({
   error,
   onChange,
   setValue,
+  pickupLocationGridProps,
 }: {
   config: AddEditProductFieldConfig;
   value: unknown;
@@ -403,6 +409,7 @@ const MemoDataGridField = memo(function MemoDataGridField({
   error?: string;
   onChange: (value: unknown) => void;
   setValue: (name: string, value: unknown) => void;
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   const content = config.render?.({
     name: config.name,
@@ -414,7 +421,15 @@ const MemoDataGridField = memo(function MemoDataGridField({
     error,
     onChange,
     setValue,
-  }) ?? config.component;
+  }) ?? config.component ?? (
+    <AddEditProductPickupLocationGrid
+      config={config}
+      value={value}
+      disabled={disabled}
+      onChange={onChange}
+      pickupLocationGridProps={pickupLocationGridProps}
+    />
+  );
   return <div className={styles.dataGridField} data-test-id={`product-data-grid-${config.name}`}>{content}{error && <div role="alert" className={styles.gridError}>{error}</div>}</div>;
 });
 
@@ -483,6 +498,7 @@ const SchemaField = memo(function SchemaField({
   disabled,
   onFieldChange,
   dataOverride,
+  pickupLocationGridProps,
 }: {
   config: AddEditProductFieldConfig;
   name: string;
@@ -495,6 +511,7 @@ const SchemaField = memo(function SchemaField({
   disabled: boolean;
   onFieldChange?: AddEditProductProps["onFieldChange"];
   dataOverride?: readonly GridValidRowModel[];
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   const type = config.type as AddEditProductFieldType;
   const { errors } = useFormState({ control, name: name as Path<AddEditProductValues>, exact: true });
@@ -610,6 +627,7 @@ const SchemaField = memo(function SchemaField({
             error={error}
             onChange={(value) => { field.onChange(value); reportChange(value); }}
             setValue={(path, value) => setValue(path as Path<AddEditProductValues>, value, { shouldDirty: true })}
+            pickupLocationGridProps={pickupLocationGridProps}
           />
         )}
       />
@@ -732,6 +750,7 @@ const ProductCardFields = memo(function ProductCardFields({
   disabled,
   onFieldChange,
   data,
+  pickupLocationGridProps,
 }: {
   card: AddEditProductCardConfig;
   index?: number;
@@ -743,16 +762,17 @@ const ProductCardFields = memo(function ProductCardFields({
   disabled: boolean;
   onFieldChange?: AddEditProductProps["onFieldChange"];
   data?: readonly GridValidRowModel[];
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   return (
     <ProductDetailsCard title={card.title} subtitle={card.subtitle} icon={resolveIcon(card.icon)} testId={`product-edit-${card.id}-card`}>
       {card.repeatable ? (
-        <RepeatableCardFields card={card} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} />
+        <RepeatableCardFields card={card} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} pickupLocationGridProps={pickupLocationGridProps} />
       ) : (
         card.sections.map((section, sectionIndex) => (
           <div className={styles.formSection} key={section.id ?? sectionIndex}>
             {section.title && <h4 className={styles.sectionTitle}>{section.title}</h4>}
-            <SchemaFields fields={section.fields} index={index} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} />
+            <SchemaFields fields={section.fields} index={index} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} pickupLocationGridProps={pickupLocationGridProps} />
           </div>
         ))
       )}
@@ -771,6 +791,7 @@ const SchemaFields = memo(function SchemaFields({ fields, index, ...props }: {
   disabled: boolean;
   onFieldChange?: AddEditProductProps["onFieldChange"];
   data?: readonly GridValidRowModel[];
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   return <div className={styles.schemaFields}>{fields.map((field, fieldIndex) => {
     const name = field.name.replaceAll("{index}", String(index ?? 0));
@@ -787,7 +808,7 @@ const SchemaFields = memo(function SchemaFields({ fields, index, ...props }: {
   })}</div>;
 });
 
-function RepeatableCardFields({ card, control, setValue, getValues, trigger, clearErrors, disabled, onFieldChange, data }: {
+function RepeatableCardFields({ card, control, setValue, getValues, trigger, clearErrors, disabled, onFieldChange, data, pickupLocationGridProps }: {
   card: AddEditProductCardConfig;
   control: any;
   setValue: (name: Path<AddEditProductValues>, value: unknown, options?: Record<string, unknown>) => void;
@@ -797,6 +818,7 @@ function RepeatableCardFields({ card, control, setValue, getValues, trigger, cle
   disabled: boolean;
   onFieldChange?: AddEditProductProps["onFieldChange"];
   data?: readonly GridValidRowModel[];
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
 }): JSX.Element {
   const repeatable = card.repeatable!;
   const { fields, prepend, remove } = useFieldArray({ control, name: repeatable.path as Path<AddEditProductValues> });
@@ -830,7 +852,7 @@ function RepeatableCardFields({ card, control, setValue, getValues, trigger, cle
         </div>
         {card.sections.map((section, sectionIndex) => <div className={styles.formSection} key={section.id ?? sectionIndex}>
           {section.title && <h4 className={styles.sectionTitle}>{section.title}</h4>}
-          <SchemaFields fields={section.fields} index={index} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} />
+          <SchemaFields fields={section.fields} index={index} control={control} setValue={setValue} getValues={getValues} trigger={trigger} clearErrors={clearErrors} disabled={disabled} onFieldChange={onFieldChange} data={data} pickupLocationGridProps={pickupLocationGridProps} />
         </div>)}
       </section>
       );
@@ -852,6 +874,7 @@ export function AddEditProduct({
   successMessage,
   errorMessage,
   testData,
+  pickupLocationGridProps,
   onCustomConsoleLog,
   testId = "add-edit-product",
 }: Readonly<AddEditProductProps>): JSX.Element {
@@ -926,6 +949,7 @@ export function AddEditProduct({
           disabled={disabled || submitting || fillingTestData}
           onFieldChange={stableOnFieldChange}
           data={card.data}
+          pickupLocationGridProps={pickupLocationGridProps}
         />)}
       </form>
     </section>

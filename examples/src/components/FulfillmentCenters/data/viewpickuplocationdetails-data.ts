@@ -1,10 +1,4 @@
 import type { ViewPickupLocationData, ViewPickupLocationLabels } from "@simplishelf/opscards";
-import {
-  pickupLocationInventoryPackageGridOptions,
-  pickupLocationInventoryPackageRows,
-  pickupLocationInventoryProductGridOptions,
-  pickupLocationInventoryProductRows,
-} from "../../Tables/pickupLocationInventoryGridOptions";
 import { sampleInventoryLocationCardLabels } from "./inventorylocationcard-data";
 
 export const sampleViewPickupLocationData: ViewPickupLocationData = {
@@ -45,8 +39,8 @@ export const sampleViewPickupLocationData: ViewPickupLocationData = {
     ordersPendingPickup: 23,
     ordersInTransit: 64,
     returnsInTransit: 6,
-    uniqueProductsCount: pickupLocationInventoryProductRows.length,
-    uniquePackagesCount: pickupLocationInventoryPackageRows.length,
+    uniqueProductsCount: 5,
+    uniquePackagesCount: 4,
   },
   notes: "Standard receiving hours: Mon-Fri 06:00 - 18:00 CST. Inbound freight carriers must check in at Security Gate 4 with bill of lading and scheduled dock appointment. Temperature-controlled staging available at Bays 14-16.",
   products: [
@@ -89,14 +83,4 @@ export const sampleViewPickupLocationLabels: ViewPickupLocationLabels = {
   country: "Operating country",
   currency: "Currency",
   empty: "—",
-};
-
-export const pickupLocationViewProductGrid = {
-  ...pickupLocationInventoryProductGridOptions,
-  rows: pickupLocationInventoryProductRows,
-};
-
-export const pickupLocationViewPackageGrid = {
-  ...pickupLocationInventoryPackageGridOptions,
-  rows: pickupLocationInventoryPackageRows,
 };

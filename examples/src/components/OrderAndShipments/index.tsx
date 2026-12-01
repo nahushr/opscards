@@ -26,10 +26,10 @@ import {
   sampleOrderGridPreviewRows,
   sampleOrderLines,
   samplePurchaseOrderDetailsData,
-  samplePurchaseOrderGridPreviewRows,
   sampleShipmentPlans,
   sampleStorefrontOrderSummaryValues,
 } from "./data";
+import { tableSamples } from "../Tables/data";
 
 import AddEditPurchaseOrderExample from "./components/AddEditPurchaseOrderExample";
 import PurchaseOrderGridExample from "./components/PurchaseOrderGridExample";
@@ -71,7 +71,7 @@ export const orderComponents: ComponentDoc[] = [
     dataPreview: {
       endpoint: "/api/v1/purchase-orders",
       viewsEndpoint: "/api/v1/purchase-orders/views",
-      sampleRows: samplePurchaseOrderGridPreviewRows.slice(0, 3),
+      sampleRows: tableSamples.purchaseOrders.slice(0, 3),
     },
     code: purchaseOrderGridCode,
     render: () => <PurchaseOrderGridExample />,

@@ -1,5 +1,6 @@
-import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Tables/data";
 import serverPickupLocationsData from "../../../data/serverPickupLocations500.json";
-export const pickupLocationGridLabelsConfig = tableGridLabels;
-export const pickupLocationGridExternalIdOptions = pickupLocationExternalIdentifierOptions;
+export {
+  tableGridLabels as pickupLocationGridLabelsConfig,
+  pickupLocationExternalIdentifierOptions as pickupLocationGridExternalIdOptions,
+} from "../../Tables/data";
 export const samplePickupLocationGridPreviewRows = serverPickupLocationsData.slice(0, 10);

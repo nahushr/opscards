@@ -14,8 +14,6 @@ import PriceChangeOutlinedIcon from "@mui/icons-material/PriceChangeOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
-import type { GridAuditActor } from "../Grid/GridAuditCell";
-import type { GridProductItemData } from "../Grid/GridProductItemCell";
 import { OpsPressable } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
 import { type ProductImageGalleryLabels } from "./ProductImageGallery";
@@ -26,72 +24,15 @@ import { ProductStockLocationList, type ProductStockLocationListLabels } from ".
 import { resolveOpsIcon } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
 
-export interface ViewProductVariant extends GridProductItemData {
-  availableQuantity?: number;
-  countryOfManufactureFlag?: string;
-}
-
-/** Product form values displayed by the read-only view. */
-export interface ViewProductDetailsData {
-  productId?: number;
-  title?: string;
-  brand?: string;
-  taxCategory?: string;
-  categoryFullPath?: string;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  isHazardous?: boolean;
-  isAlcohol?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  returnWindowDays?: number;
-  warrantyInformation?: string;
-  returnPolicy?: string;
-  notes?: string;
-  createdBy?: GridAuditActor | string | null;
-  createdAt?: string | number | Date | null;
-  modifiedBy?: GridAuditActor | string | null;
-  modifiedAt?: string | number | Date | null;
-  variants: readonly ViewProductVariant[];
-}
-
-export interface ViewProductDetailsLabels {
-  productTitle: string;
-  productSubtitle: string;
-  variantsTitle: string;
-  variantsSubtitle: string;
-  variantDetailsTitle: string;
-  notesTitle: string;
-  notesSubtitle: string;
-  audit: AuditTrailCardLabels;
-  pricingTitle: string;
-  availabilityTitle: string;
-  imagesTitle: string;
-  warrantyTitle: string;
-  returnPolicyTitle: string;
-  descriptionTitle: string;
-  modificationTitle: string;
-  variantNotesTitle: string;
-  variantTemplate: string;
-  expandVariantTemplate: string;
-  collapseVariantTemplate: string;
-  locationTemplate: string;
-  emptyVariants: string;
-  emptyValue: string;
-  yes: string;
-  no: string;
-  fields: {
-    title: string; brand: string; taxCategory: string; category: string;
-    isFragile: string; requiresShipping: string; isHazardous: string; isAlcohol: string;
-    minOrderQuantity: string; maxOrderQuantity: string; returnWindowDays: string;
-    sizeLabel: string; sku: string; color: string; colorLabel: string; certificate: string;
-    hsCode: string; expiryDate: string; dateOfManufacture: string; condition: string;
-    countryOfManufacture: string; model: string; upc: string; itemModified: string;
-    currency: string; price: string; discount: string; isDiscountPercent: string;
-    length: string; breadth: string; height: string; weightKgs: string;
-    availableQuantity: string; itemAvailableFrom: string; itemAvailableFromTimezone: string;
-  };
-}
+export type {
+  ViewProductVariant,
+  ViewProductDetailsData,
+  ViewProductDetailsLabels,
+} from "./productTypes";
+import type {
+  ViewProductDetailsData,
+  ViewProductDetailsLabels,
+} from "./productTypes";
 
 export interface ViewProductDetailsProps {
   /** Optional schema-driven cards configuration (centralized OpsViewSchemaRenderer). */

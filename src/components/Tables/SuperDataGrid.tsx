@@ -2158,23 +2158,35 @@ export function SuperDataGrid<
     [canDeleteViews, handleViewsChange, onViewDeleted, resolvedDeleteView, selectView, selectedViewId, views],
   );
 
+  const getViewsRef = React.useRef(resolvedGetViews);
+  getViewsRef.current = resolvedGetViews;
+  const onViewsChangeRef = React.useRef(onViewsChange);
+  onViewsChangeRef.current = onViewsChange;
+  const fetchDataRef = React.useRef(resolvedFetchData);
+  fetchDataRef.current = resolvedFetchData;
+
+  const hasGetViews = Boolean(resolvedGetViews);
+  const hasFetchData = Boolean(resolvedFetchData);
+
   useEffect(() => {
-    if (!resolvedGetViews) return undefined;
+    const fn = getViewsRef.current;
+    if (!hasGetViews || !fn) return undefined;
     let active = true;
-    void resolvedGetViews().then((fetchedViews) => {
+    void fn().then((fetchedViews) => {
       if (!active) return;
       const nextViews = [...fetchedViews];
       if (viewsProp === undefined) setInternalViews(nextViews);
-      onViewsChange?.(nextViews);
+      onViewsChangeRef.current?.(nextViews);
     });
     return () => { active = false; };
-  }, [resolvedGetViews]);
+  }, [hasGetViews]);
 
   useEffect(() => {
-    if (!resolvedFetchData) return undefined;
+    const fn = fetchDataRef.current;
+    if (!hasFetchData || !fn) return undefined;
     let active = true;
     setRemoteLoading(true);
-    void resolvedFetchData({
+    void fn({
       page: resolvedPaginationModel.page,
       pageSize: resolvedPaginationModel.pageSize,
       viewId: selectedViewId ?? null,
@@ -2194,14 +2206,14 @@ export function SuperDataGrid<
       });
     return () => { active = false; };
   }, [
-    resolvedFetchData,
+    hasFetchData,
     resolvedPaginationModel.page,
     resolvedPaginationModel.pageSize,
     selectedViewId,
     selectedViewId ? null : filterModel,
     sortModel,
     includeDeleted,
-    views,
+    selectedViewId ? views : null,
   ]);
 
   const selectedViewForFilter =

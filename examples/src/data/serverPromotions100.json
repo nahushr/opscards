@@ -1,0 +1,2502 @@
+[
+  {
+    "promotionId": 1,
+    "code": "OPS2026001",
+    "title": "Seasonal Discount #1",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "FIXED",
+    "discountValue": 15,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1000,
+      1001
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 25,
+    "status": "Active",
+    "createdByUserId": 1,
+    "createdAt": "2026-09-01T09:00:00.000Z"
+  },
+  {
+    "promotionId": 2,
+    "code": "OPS2026002",
+    "title": "Flash Discount #2",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 11,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1001,
+      1002
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 28,
+    "status": "Active",
+    "createdByUserId": 2,
+    "createdAt": "2026-09-02T09:00:00.000Z"
+  },
+  {
+    "promotionId": 3,
+    "code": "OPS2026003",
+    "title": "Bulk Discount #3",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 12,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1002,
+      1003
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 31,
+    "status": "Active",
+    "createdByUserId": 3,
+    "createdAt": "2026-09-03T09:00:00.000Z"
+  },
+  {
+    "promotionId": 4,
+    "code": "OPS2026004",
+    "title": "Warehouse Discount #4",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "FIXED",
+    "discountValue": 18,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1003,
+      1004
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 34,
+    "status": "Active",
+    "createdByUserId": 4,
+    "createdAt": "2026-09-04T09:00:00.000Z"
+  },
+  {
+    "promotionId": 5,
+    "code": "OPS2026005",
+    "title": "Partner Discount #5",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 14,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1004,
+      1005
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 37,
+    "status": "Active",
+    "createdByUserId": 5,
+    "createdAt": "2026-09-05T09:00:00.000Z"
+  },
+  {
+    "promotionId": 6,
+    "code": "OPS2026006",
+    "title": "Seasonal Discount #6",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 15,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1005,
+      1006
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 40,
+    "status": "Active",
+    "createdByUserId": 6,
+    "createdAt": "2026-09-06T09:00:00.000Z"
+  },
+  {
+    "promotionId": 7,
+    "code": "OPS2026007",
+    "title": "Flash Discount #7",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "FIXED",
+    "discountValue": 21,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1006,
+      1007
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 43,
+    "status": "Active",
+    "createdByUserId": 7,
+    "createdAt": "2026-09-07T09:00:00.000Z"
+  },
+  {
+    "promotionId": 8,
+    "code": "OPS2026008",
+    "title": "Bulk Discount #8",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 17,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1007,
+      1008
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 46,
+    "status": "Active",
+    "createdByUserId": 8,
+    "createdAt": "2026-09-08T09:00:00.000Z"
+  },
+  {
+    "promotionId": 9,
+    "code": "OPS2026009",
+    "title": "Warehouse Discount #9",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 18,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1008,
+      1009
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 49,
+    "status": "Active",
+    "createdByUserId": 9,
+    "createdAt": "2026-09-09T09:00:00.000Z"
+  },
+  {
+    "promotionId": 10,
+    "code": "OPS2026010",
+    "title": "Partner Discount #10",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "FIXED",
+    "discountValue": 24,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1009,
+      1010
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 52,
+    "status": "Scheduled",
+    "createdByUserId": 10,
+    "createdAt": "2026-09-10T09:00:00.000Z"
+  },
+  {
+    "promotionId": 11,
+    "code": "OPS2026011",
+    "title": "Seasonal Discount #11",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 20,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1010,
+      1011
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 55,
+    "status": "Active",
+    "createdByUserId": 11,
+    "createdAt": "2026-09-11T09:00:00.000Z"
+  },
+  {
+    "promotionId": 12,
+    "code": "OPS2026012",
+    "title": "Flash Discount #12",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 21,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1011,
+      1012
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 58,
+    "status": "Active",
+    "createdByUserId": 12,
+    "createdAt": "2026-09-12T09:00:00.000Z"
+  },
+  {
+    "promotionId": 13,
+    "code": "OPS2026013",
+    "title": "Bulk Discount #13",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "FIXED",
+    "discountValue": 27,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1012,
+      1013
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 61,
+    "status": "Active",
+    "createdByUserId": 13,
+    "createdAt": "2026-09-13T09:00:00.000Z"
+  },
+  {
+    "promotionId": 14,
+    "code": "OPS2026014",
+    "title": "Warehouse Discount #14",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 23,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1013,
+      1014
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 64,
+    "status": "Active",
+    "createdByUserId": 14,
+    "createdAt": "2026-09-14T09:00:00.000Z"
+  },
+  {
+    "promotionId": 15,
+    "code": "OPS2026015",
+    "title": "Partner Discount #15",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 24,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1014,
+      1015
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 67,
+    "status": "Active",
+    "createdByUserId": 15,
+    "createdAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+    "promotionId": 16,
+    "code": "OPS2026016",
+    "title": "Seasonal Discount #16",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "FIXED",
+    "discountValue": 30,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1015,
+      1016
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 70,
+    "status": "Active",
+    "createdByUserId": 16,
+    "createdAt": "2026-09-16T09:00:00.000Z"
+  },
+  {
+    "promotionId": 17,
+    "code": "OPS2026017",
+    "title": "Flash Discount #17",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 26,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1016,
+      1017
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 73,
+    "status": "Active",
+    "createdByUserId": 17,
+    "createdAt": "2026-09-17T09:00:00.000Z"
+  },
+  {
+    "promotionId": 18,
+    "code": "OPS2026018",
+    "title": "Bulk Discount #18",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 27,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1017,
+      1018
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 76,
+    "status": "Active",
+    "createdByUserId": 18,
+    "createdAt": "2026-09-18T09:00:00.000Z"
+  },
+  {
+    "promotionId": 19,
+    "code": "OPS2026019",
+    "title": "Warehouse Discount #19",
+    "description": "Promotional offer for Footwear",
+    "discountType": "FIXED",
+    "discountValue": 33,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1018,
+      1019
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 79,
+    "status": "Active",
+    "createdByUserId": 19,
+    "createdAt": "2026-09-19T09:00:00.000Z"
+  },
+  {
+    "promotionId": 20,
+    "code": "OPS2026020",
+    "title": "Partner Discount #20",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 29,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1019,
+      1020
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 82,
+    "status": "Scheduled",
+    "createdByUserId": 20,
+    "createdAt": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "promotionId": 21,
+    "code": "OPS2026021",
+    "title": "Seasonal Discount #21",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1020,
+      1021
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 85,
+    "status": "Active",
+    "createdByUserId": 21,
+    "createdAt": "2026-09-21T09:00:00.000Z"
+  },
+  {
+    "promotionId": 22,
+    "code": "OPS2026022",
+    "title": "Flash Discount #22",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "FIXED",
+    "discountValue": 36,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1021,
+      1022
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 88,
+    "status": "Active",
+    "createdByUserId": 22,
+    "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+    "promotionId": 23,
+    "code": "OPS2026023",
+    "title": "Bulk Discount #23",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 12,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1022,
+      1023
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 91,
+    "status": "Active",
+    "createdByUserId": 23,
+    "createdAt": "2026-09-23T09:00:00.000Z"
+  },
+  {
+    "promotionId": 24,
+    "code": "OPS2026024",
+    "title": "Warehouse Discount #24",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 13,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1023,
+      1024
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 94,
+    "status": "Active",
+    "createdByUserId": 24,
+    "createdAt": "2026-09-24T09:00:00.000Z"
+  },
+  {
+    "promotionId": 25,
+    "code": "OPS2026025",
+    "title": "Partner Discount #25",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "FIXED",
+    "discountValue": 39,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1024,
+      1025
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 97,
+    "status": "Active",
+    "createdByUserId": 25,
+    "createdAt": "2026-09-25T09:00:00.000Z"
+  },
+  {
+    "promotionId": 26,
+    "code": "OPS2026026",
+    "title": "Seasonal Discount #26",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 15,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1025,
+      1026
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 100,
+    "status": "Active",
+    "createdByUserId": 26,
+    "createdAt": "2026-09-26T09:00:00.000Z"
+  },
+  {
+    "promotionId": 27,
+    "code": "OPS2026027",
+    "title": "Flash Discount #27",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 16,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1026,
+      1027
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 103,
+    "status": "Active",
+    "createdByUserId": 27,
+    "createdAt": "2026-09-27T09:00:00.000Z"
+  },
+  {
+    "promotionId": 28,
+    "code": "OPS2026028",
+    "title": "Bulk Discount #28",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "FIXED",
+    "discountValue": 17,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1027,
+      1028
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 106,
+    "status": "Active",
+    "createdByUserId": 28,
+    "createdAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+    "promotionId": 29,
+    "code": "OPS2026029",
+    "title": "Warehouse Discount #29",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 18,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1028,
+      1029
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 109,
+    "status": "Active",
+    "createdByUserId": 29,
+    "createdAt": "2026-09-01T09:00:00.000Z"
+  },
+  {
+    "promotionId": 30,
+    "code": "OPS2026030",
+    "title": "Partner Discount #30",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 19,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1029,
+      1030
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 112,
+    "status": "Scheduled",
+    "createdByUserId": 30,
+    "createdAt": "2026-09-02T09:00:00.000Z"
+  },
+  {
+    "promotionId": 31,
+    "code": "OPS2026031",
+    "title": "Seasonal Discount #31",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "FIXED",
+    "discountValue": 20,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1030,
+      1031
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 115,
+    "status": "Active",
+    "createdByUserId": 31,
+    "createdAt": "2026-09-03T09:00:00.000Z"
+  },
+  {
+    "promotionId": 32,
+    "code": "OPS2026032",
+    "title": "Flash Discount #32",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 21,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1031,
+      1032
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 118,
+    "status": "Active",
+    "createdByUserId": 32,
+    "createdAt": "2026-09-04T09:00:00.000Z"
+  },
+  {
+    "promotionId": 33,
+    "code": "OPS2026033",
+    "title": "Bulk Discount #33",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 22,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1032,
+      1033
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 121,
+    "status": "Active",
+    "createdByUserId": 33,
+    "createdAt": "2026-09-05T09:00:00.000Z"
+  },
+  {
+    "promotionId": 34,
+    "code": "OPS2026034",
+    "title": "Warehouse Discount #34",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "FIXED",
+    "discountValue": 23,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1033,
+      1034
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 124,
+    "status": "Active",
+    "createdByUserId": 34,
+    "createdAt": "2026-09-06T09:00:00.000Z"
+  },
+  {
+    "promotionId": 35,
+    "code": "OPS2026035",
+    "title": "Partner Discount #35",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 24,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1034,
+      1035
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 127,
+    "status": "Active",
+    "createdByUserId": 35,
+    "createdAt": "2026-09-07T09:00:00.000Z"
+  },
+  {
+    "promotionId": 36,
+    "code": "OPS2026036",
+    "title": "Seasonal Discount #36",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 25,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1035,
+      1036
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 130,
+    "status": "Active",
+    "createdByUserId": 36,
+    "createdAt": "2026-09-08T09:00:00.000Z"
+  },
+  {
+    "promotionId": 37,
+    "code": "OPS2026037",
+    "title": "Flash Discount #37",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "FIXED",
+    "discountValue": 26,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1036,
+      1037
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 133,
+    "status": "Active",
+    "createdByUserId": 37,
+    "createdAt": "2026-09-09T09:00:00.000Z"
+  },
+  {
+    "promotionId": 38,
+    "code": "OPS2026038",
+    "title": "Bulk Discount #38",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 27,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1037,
+      1038
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 136,
+    "status": "Active",
+    "createdByUserId": 38,
+    "createdAt": "2026-09-10T09:00:00.000Z"
+  },
+  {
+    "promotionId": 39,
+    "code": "OPS2026039",
+    "title": "Warehouse Discount #39",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 28,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1038,
+      1039
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 139,
+    "status": "Active",
+    "createdByUserId": 39,
+    "createdAt": "2026-09-11T09:00:00.000Z"
+  },
+  {
+    "promotionId": 40,
+    "code": "OPS2026040",
+    "title": "Partner Discount #40",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "FIXED",
+    "discountValue": 29,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1039,
+      1040
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 142,
+    "status": "Scheduled",
+    "createdByUserId": 40,
+    "createdAt": "2026-09-12T09:00:00.000Z"
+  },
+  {
+    "promotionId": 41,
+    "code": "OPS2026041",
+    "title": "Seasonal Discount #41",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1040,
+      1041
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 145,
+    "status": "Active",
+    "createdByUserId": 41,
+    "createdAt": "2026-09-13T09:00:00.000Z"
+  },
+  {
+    "promotionId": 42,
+    "code": "OPS2026042",
+    "title": "Flash Discount #42",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 11,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1041,
+      1042
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 148,
+    "status": "Active",
+    "createdByUserId": 42,
+    "createdAt": "2026-09-14T09:00:00.000Z"
+  },
+  {
+    "promotionId": 43,
+    "code": "OPS2026043",
+    "title": "Bulk Discount #43",
+    "description": "Promotional offer for Footwear",
+    "discountType": "FIXED",
+    "discountValue": 32,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1042,
+      1043
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 151,
+    "status": "Active",
+    "createdByUserId": 43,
+    "createdAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+    "promotionId": 44,
+    "code": "OPS2026044",
+    "title": "Warehouse Discount #44",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 13,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1043,
+      1044
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 154,
+    "status": "Active",
+    "createdByUserId": 44,
+    "createdAt": "2026-09-16T09:00:00.000Z"
+  },
+  {
+    "promotionId": 45,
+    "code": "OPS2026045",
+    "title": "Partner Discount #45",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 14,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1044,
+      1045
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 157,
+    "status": "Active",
+    "createdByUserId": 45,
+    "createdAt": "2026-09-17T09:00:00.000Z"
+  },
+  {
+    "promotionId": 46,
+    "code": "OPS2026046",
+    "title": "Seasonal Discount #46",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "FIXED",
+    "discountValue": 35,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1045,
+      1046
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 160,
+    "status": "Active",
+    "createdByUserId": 46,
+    "createdAt": "2026-09-18T09:00:00.000Z"
+  },
+  {
+    "promotionId": 47,
+    "code": "OPS2026047",
+    "title": "Flash Discount #47",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 16,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1046,
+      1047
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 163,
+    "status": "Active",
+    "createdByUserId": 47,
+    "createdAt": "2026-09-19T09:00:00.000Z"
+  },
+  {
+    "promotionId": 48,
+    "code": "OPS2026048",
+    "title": "Bulk Discount #48",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 17,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1047,
+      1048
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 166,
+    "status": "Active",
+    "createdByUserId": 48,
+    "createdAt": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "promotionId": 49,
+    "code": "OPS2026049",
+    "title": "Warehouse Discount #49",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "FIXED",
+    "discountValue": 38,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1048,
+      1049
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 169,
+    "status": "Active",
+    "createdByUserId": 49,
+    "createdAt": "2026-09-21T09:00:00.000Z"
+  },
+  {
+    "promotionId": 50,
+    "code": "OPS2026050",
+    "title": "Partner Discount #50",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 19,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1049,
+      1050
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 172,
+    "status": "Scheduled",
+    "createdByUserId": 50,
+    "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+    "promotionId": 51,
+    "code": "OPS2026051",
+    "title": "Seasonal Discount #51",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 20,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1050,
+      1051
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 175,
+    "status": "Active",
+    "createdByUserId": 51,
+    "createdAt": "2026-09-23T09:00:00.000Z"
+  },
+  {
+    "promotionId": 52,
+    "code": "OPS2026052",
+    "title": "Flash Discount #52",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "FIXED",
+    "discountValue": 16,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1051,
+      1052
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 178,
+    "status": "Active",
+    "createdByUserId": 52,
+    "createdAt": "2026-09-24T09:00:00.000Z"
+  },
+  {
+    "promotionId": 53,
+    "code": "OPS2026053",
+    "title": "Bulk Discount #53",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 22,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1052,
+      1053
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 181,
+    "status": "Active",
+    "createdByUserId": 53,
+    "createdAt": "2026-09-25T09:00:00.000Z"
+  },
+  {
+    "promotionId": 54,
+    "code": "OPS2026054",
+    "title": "Warehouse Discount #54",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 23,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1053,
+      1054
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 184,
+    "status": "Active",
+    "createdByUserId": 54,
+    "createdAt": "2026-09-26T09:00:00.000Z"
+  },
+  {
+    "promotionId": 55,
+    "code": "OPS2026055",
+    "title": "Partner Discount #55",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "FIXED",
+    "discountValue": 19,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1054,
+      1055
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 187,
+    "status": "Active",
+    "createdByUserId": 55,
+    "createdAt": "2026-09-27T09:00:00.000Z"
+  },
+  {
+    "promotionId": 56,
+    "code": "OPS2026056",
+    "title": "Seasonal Discount #56",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 25,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1055,
+      1056
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 190,
+    "status": "Active",
+    "createdByUserId": 56,
+    "createdAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+    "promotionId": 57,
+    "code": "OPS2026057",
+    "title": "Flash Discount #57",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 26,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1056,
+      1057
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 193,
+    "status": "Active",
+    "createdByUserId": 57,
+    "createdAt": "2026-09-01T09:00:00.000Z"
+  },
+  {
+    "promotionId": 58,
+    "code": "OPS2026058",
+    "title": "Bulk Discount #58",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "FIXED",
+    "discountValue": 22,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1057,
+      1058
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 196,
+    "status": "Active",
+    "createdByUserId": 58,
+    "createdAt": "2026-09-02T09:00:00.000Z"
+  },
+  {
+    "promotionId": 59,
+    "code": "OPS2026059",
+    "title": "Warehouse Discount #59",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 28,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1058,
+      1059
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 199,
+    "status": "Active",
+    "createdByUserId": 59,
+    "createdAt": "2026-09-03T09:00:00.000Z"
+  },
+  {
+    "promotionId": 60,
+    "code": "OPS2026060",
+    "title": "Partner Discount #60",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 29,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1059,
+      1060
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 202,
+    "status": "Scheduled",
+    "createdByUserId": 60,
+    "createdAt": "2026-09-04T09:00:00.000Z"
+  },
+  {
+    "promotionId": 61,
+    "code": "OPS2026061",
+    "title": "Seasonal Discount #61",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "FIXED",
+    "discountValue": 25,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1060,
+      1061
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 205,
+    "status": "Active",
+    "createdByUserId": 61,
+    "createdAt": "2026-09-05T09:00:00.000Z"
+  },
+  {
+    "promotionId": 62,
+    "code": "OPS2026062",
+    "title": "Flash Discount #62",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 11,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1061,
+      1062
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 208,
+    "status": "Active",
+    "createdByUserId": 62,
+    "createdAt": "2026-09-06T09:00:00.000Z"
+  },
+  {
+    "promotionId": 63,
+    "code": "OPS2026063",
+    "title": "Bulk Discount #63",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 12,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1062,
+      1063
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 211,
+    "status": "Active",
+    "createdByUserId": 63,
+    "createdAt": "2026-09-07T09:00:00.000Z"
+  },
+  {
+    "promotionId": 64,
+    "code": "OPS2026064",
+    "title": "Warehouse Discount #64",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "FIXED",
+    "discountValue": 28,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1063,
+      1064
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 214,
+    "status": "Active",
+    "createdByUserId": 64,
+    "createdAt": "2026-09-08T09:00:00.000Z"
+  },
+  {
+    "promotionId": 65,
+    "code": "OPS2026065",
+    "title": "Partner Discount #65",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 14,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1064,
+      1065
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 217,
+    "status": "Active",
+    "createdByUserId": 65,
+    "createdAt": "2026-09-09T09:00:00.000Z"
+  },
+  {
+    "promotionId": 66,
+    "code": "OPS2026066",
+    "title": "Seasonal Discount #66",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 15,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1065,
+      1066
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 220,
+    "status": "Active",
+    "createdByUserId": 66,
+    "createdAt": "2026-09-10T09:00:00.000Z"
+  },
+  {
+    "promotionId": 67,
+    "code": "OPS2026067",
+    "title": "Flash Discount #67",
+    "description": "Promotional offer for Footwear",
+    "discountType": "FIXED",
+    "discountValue": 31,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1066,
+      1067
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 223,
+    "status": "Active",
+    "createdByUserId": 67,
+    "createdAt": "2026-09-11T09:00:00.000Z"
+  },
+  {
+    "promotionId": 68,
+    "code": "OPS2026068",
+    "title": "Bulk Discount #68",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 17,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1067,
+      1068
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 26,
+    "status": "Active",
+    "createdByUserId": 68,
+    "createdAt": "2026-09-12T09:00:00.000Z"
+  },
+  {
+    "promotionId": 69,
+    "code": "OPS2026069",
+    "title": "Warehouse Discount #69",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 18,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1068,
+      1069
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 29,
+    "status": "Active",
+    "createdByUserId": 69,
+    "createdAt": "2026-09-13T09:00:00.000Z"
+  },
+  {
+    "promotionId": 70,
+    "code": "OPS2026070",
+    "title": "Partner Discount #70",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "FIXED",
+    "discountValue": 34,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1069,
+      1070
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 32,
+    "status": "Scheduled",
+    "createdByUserId": 70,
+    "createdAt": "2026-09-14T09:00:00.000Z"
+  },
+  {
+    "promotionId": 71,
+    "code": "OPS2026071",
+    "title": "Seasonal Discount #71",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 20,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1070,
+      1071
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 35,
+    "status": "Active",
+    "createdByUserId": 71,
+    "createdAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+    "promotionId": 72,
+    "code": "OPS2026072",
+    "title": "Flash Discount #72",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 21,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1071,
+      1072
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 38,
+    "status": "Active",
+    "createdByUserId": 72,
+    "createdAt": "2026-09-16T09:00:00.000Z"
+  },
+  {
+    "promotionId": 73,
+    "code": "OPS2026073",
+    "title": "Bulk Discount #73",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "FIXED",
+    "discountValue": 37,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1072,
+      1073
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 41,
+    "status": "Active",
+    "createdByUserId": 73,
+    "createdAt": "2026-09-17T09:00:00.000Z"
+  },
+  {
+    "promotionId": 74,
+    "code": "OPS2026074",
+    "title": "Warehouse Discount #74",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 23,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1073,
+      1074
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 44,
+    "status": "Active",
+    "createdByUserId": 74,
+    "createdAt": "2026-09-18T09:00:00.000Z"
+  },
+  {
+    "promotionId": 75,
+    "code": "OPS2026075",
+    "title": "Partner Discount #75",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 24,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1074,
+      1075
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 47,
+    "status": "Active",
+    "createdByUserId": 75,
+    "createdAt": "2026-09-19T09:00:00.000Z"
+  },
+  {
+    "promotionId": 76,
+    "code": "OPS2026076",
+    "title": "Seasonal Discount #76",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "FIXED",
+    "discountValue": 15,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1075,
+      1076
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 50,
+    "status": "Active",
+    "createdByUserId": 76,
+    "createdAt": "2026-09-20T09:00:00.000Z"
+  },
+  {
+    "promotionId": 77,
+    "code": "OPS2026077",
+    "title": "Flash Discount #77",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 26,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1076,
+      1077
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 53,
+    "status": "Active",
+    "createdByUserId": 77,
+    "createdAt": "2026-09-21T09:00:00.000Z"
+  },
+  {
+    "promotionId": 78,
+    "code": "OPS2026078",
+    "title": "Bulk Discount #78",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 27,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1077,
+      1078
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 56,
+    "status": "Active",
+    "createdByUserId": 78,
+    "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+    "promotionId": 79,
+    "code": "OPS2026079",
+    "title": "Warehouse Discount #79",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "FIXED",
+    "discountValue": 18,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1078,
+      1079
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 59,
+    "status": "Active",
+    "createdByUserId": 79,
+    "createdAt": "2026-09-23T09:00:00.000Z"
+  },
+  {
+    "promotionId": 80,
+    "code": "OPS2026080",
+    "title": "Partner Discount #80",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 29,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1079,
+      1080
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 62,
+    "status": "Scheduled",
+    "createdByUserId": 80,
+    "createdAt": "2026-09-24T09:00:00.000Z"
+  },
+  {
+    "promotionId": 81,
+    "code": "OPS2026081",
+    "title": "Seasonal Discount #81",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1080,
+      1081
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 65,
+    "status": "Active",
+    "createdByUserId": 81,
+    "createdAt": "2026-09-25T09:00:00.000Z"
+  },
+  {
+    "promotionId": 82,
+    "code": "OPS2026082",
+    "title": "Flash Discount #82",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "FIXED",
+    "discountValue": 21,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1081,
+      1082
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 68,
+    "status": "Active",
+    "createdByUserId": 82,
+    "createdAt": "2026-09-26T09:00:00.000Z"
+  },
+  {
+    "promotionId": 83,
+    "code": "OPS2026083",
+    "title": "Bulk Discount #83",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 12,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1082,
+      1083
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 71,
+    "status": "Active",
+    "createdByUserId": 83,
+    "createdAt": "2026-09-27T09:00:00.000Z"
+  },
+  {
+    "promotionId": 84,
+    "code": "OPS2026084",
+    "title": "Warehouse Discount #84",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 13,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1083,
+      1084
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 74,
+    "status": "Active",
+    "createdByUserId": 84,
+    "createdAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+    "promotionId": 85,
+    "code": "OPS2026085",
+    "title": "Partner Discount #85",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "FIXED",
+    "discountValue": 24,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1084,
+      1085
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 77,
+    "status": "Active",
+    "createdByUserId": 85,
+    "createdAt": "2026-09-01T09:00:00.000Z"
+  },
+  {
+    "promotionId": 86,
+    "code": "OPS2026086",
+    "title": "Seasonal Discount #86",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "PERCENTAGE",
+    "discountValue": 15,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1085,
+      1086
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 80,
+    "status": "Active",
+    "createdByUserId": 86,
+    "createdAt": "2026-09-02T09:00:00.000Z"
+  },
+  {
+    "promotionId": 87,
+    "code": "OPS2026087",
+    "title": "Flash Discount #87",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 16,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1086,
+      1087
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 83,
+    "status": "Active",
+    "createdByUserId": 87,
+    "createdAt": "2026-09-03T09:00:00.000Z"
+  },
+  {
+    "promotionId": 88,
+    "code": "OPS2026088",
+    "title": "Bulk Discount #88",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "FIXED",
+    "discountValue": 27,
+    "isDiscountPercent": false,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1087,
+      1088
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 86,
+    "status": "Active",
+    "createdByUserId": 88,
+    "createdAt": "2026-09-04T09:00:00.000Z"
+  },
+  {
+    "promotionId": 89,
+    "code": "OPS2026089",
+    "title": "Warehouse Discount #89",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "PERCENTAGE",
+    "discountValue": 18,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1088,
+      1089
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 89,
+    "status": "Active",
+    "createdByUserId": 89,
+    "createdAt": "2026-09-05T09:00:00.000Z"
+  },
+  {
+    "promotionId": 90,
+    "code": "OPS2026090",
+    "title": "Partner Discount #90",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 19,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1089,
+      1090
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 92,
+    "status": "Scheduled",
+    "createdByUserId": 90,
+    "createdAt": "2026-09-06T09:00:00.000Z"
+  },
+  {
+    "promotionId": 91,
+    "code": "OPS2026091",
+    "title": "Seasonal Discount #91",
+    "description": "Promotional offer for Footwear",
+    "discountType": "FIXED",
+    "discountValue": 30,
+    "isDiscountPercent": false,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1090,
+      1091
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 95,
+    "status": "Active",
+    "createdByUserId": 91,
+    "createdAt": "2026-09-07T09:00:00.000Z"
+  },
+  {
+    "promotionId": 92,
+    "code": "OPS2026092",
+    "title": "Flash Discount #92",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "PERCENTAGE",
+    "discountValue": 21,
+    "isDiscountPercent": true,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1091,
+      1092
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 98,
+    "status": "Active",
+    "createdByUserId": 92,
+    "createdAt": "2026-09-08T09:00:00.000Z"
+  },
+  {
+    "promotionId": 93,
+    "code": "OPS2026093",
+    "title": "Bulk Discount #93",
+    "description": "Promotional offer for Shelter & Sleep",
+    "discountType": "PERCENTAGE",
+    "discountValue": 22,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1092,
+      1093
+    ],
+    "applicableCategories": [
+      "Shelter & Sleep"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 101,
+    "status": "Active",
+    "createdByUserId": 93,
+    "createdAt": "2026-09-09T09:00:00.000Z"
+  },
+  {
+    "promotionId": 94,
+    "code": "OPS2026094",
+    "title": "Warehouse Discount #94",
+    "description": "Promotional offer for Climbing & Hardware",
+    "discountType": "FIXED",
+    "discountValue": 33,
+    "isDiscountPercent": false,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1093,
+      1094
+    ],
+    "applicableCategories": [
+      "Climbing & Hardware"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 104,
+    "status": "Active",
+    "createdByUserId": 94,
+    "createdAt": "2026-09-10T09:00:00.000Z"
+  },
+  {
+    "promotionId": 95,
+    "code": "OPS2026095",
+    "title": "Partner Discount #95",
+    "description": "Promotional offer for Camp Kitchen & Hydration",
+    "discountType": "PERCENTAGE",
+    "discountValue": 24,
+    "isDiscountPercent": true,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1094,
+      1095
+    ],
+    "applicableCategories": [
+      "Camp Kitchen & Hydration"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 107,
+    "status": "Active",
+    "createdByUserId": 95,
+    "createdAt": "2026-09-11T09:00:00.000Z"
+  },
+  {
+    "promotionId": 96,
+    "code": "OPS2026096",
+    "title": "Seasonal Discount #96",
+    "description": "Promotional offer for Navigation & Lighting",
+    "discountType": "PERCENTAGE",
+    "discountValue": 25,
+    "isDiscountPercent": true,
+    "minOrderAmount": 50,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1095,
+      1096
+    ],
+    "applicableCategories": [
+      "Navigation & Lighting"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 110,
+    "status": "Active",
+    "createdByUserId": 96,
+    "createdAt": "2026-09-12T09:00:00.000Z"
+  },
+  {
+    "promotionId": 97,
+    "code": "OPS2026097",
+    "title": "Flash Discount #97",
+    "description": "Promotional offer for Outerwear & Jackets",
+    "discountType": "FIXED",
+    "discountValue": 36,
+    "isDiscountPercent": false,
+    "minOrderAmount": 75,
+    "maxDiscountAmount": 100,
+    "applicableProductIds": [
+      1096,
+      1097
+    ],
+    "applicableCategories": [
+      "Outerwear & Jackets"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 113,
+    "status": "Active",
+    "createdByUserId": 97,
+    "createdAt": "2026-09-13T09:00:00.000Z"
+  },
+  {
+    "promotionId": 98,
+    "code": "OPS2026098",
+    "title": "Bulk Discount #98",
+    "description": "Promotional offer for Performance Layers",
+    "discountType": "PERCENTAGE",
+    "discountValue": 27,
+    "isDiscountPercent": true,
+    "minOrderAmount": 100,
+    "maxDiscountAmount": 150,
+    "applicableProductIds": [
+      1097,
+      1098
+    ],
+    "applicableCategories": [
+      "Performance Layers"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 116,
+    "status": "Active",
+    "createdByUserId": 98,
+    "createdAt": "2026-09-14T09:00:00.000Z"
+  },
+  {
+    "promotionId": 99,
+    "code": "OPS2026099",
+    "title": "Warehouse Discount #99",
+    "description": "Promotional offer for Footwear",
+    "discountType": "PERCENTAGE",
+    "discountValue": 28,
+    "isDiscountPercent": true,
+    "minOrderAmount": 125,
+    "maxDiscountAmount": 200,
+    "applicableProductIds": [
+      1098,
+      1099
+    ],
+    "applicableCategories": [
+      "Footwear"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 119,
+    "status": "Active",
+    "createdByUserId": 99,
+    "createdAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+    "promotionId": 100,
+    "code": "OPS2026100",
+    "title": "Partner Discount #100",
+    "description": "Promotional offer for Backpacks & Luggage",
+    "discountType": "FIXED",
+    "discountValue": 39,
+    "isDiscountPercent": false,
+    "minOrderAmount": 150,
+    "maxDiscountAmount": 250,
+    "applicableProductIds": [
+      1099,
+      1100
+    ],
+    "applicableCategories": [
+      "Backpacks & Luggage"
+    ],
+    "startDate": "2026-10-01T00:00:00.000Z",
+    "endDate": "2026-12-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "usageCount": 122,
+    "status": "Scheduled",
+    "createdByUserId": 100,
+    "createdAt": "2026-09-16T09:00:00.000Z"
+  }
+]

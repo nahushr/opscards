@@ -1,6 +1,6 @@
 import type { GridExternalIdentifiersCellOptions, SuperDataGridLabels } from "@simplishelf/opscards";
-import { sampleProductVariantGridProps } from "../Products/data";
-import { sampleShipmentPlans } from "../OrderAndShipments/data";
+import { sampleProductVariantGridProps } from "../Products/data/productvariantgriddetails-data";
+import { sampleShipmentPlans } from "../OrderAndShipments/data/fulfillmentshipmentcard-data";
 
 export const pickupLocationExternalIdentifierOptions: GridExternalIdentifiersCellOptions = {
   triggerLabel: "View external IDs",

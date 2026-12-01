@@ -1,18 +1,16 @@
 import { OpsText } from "../Primitives/typography";
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
-import { CurrencyNumberInput, type CurrencyNumberInputProps } from "../Primitives";
+import { CurrencyNumberInput } from "../Primitives";
 import {
   ProductSubDetailsComponent,
   type ProductSubDetailsComponentLabels,
   type ProductSubDetailsRow,
   type ProductSubDetailsFlag,
 } from "./ProductSubDetailsComponent";
-import { productFormTestData } from "./utils/productFormTestData";
-import type { RegionFormat } from "../../types";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
-import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
@@ -34,207 +32,19 @@ export {
   type TaxLineItemInput,
 };
 
-type ProductItemCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
-
-export interface PurchaseOrderLineItemProduct extends RegionFormat {
-  brand?: string;
-  title?: string;
-  categoryFullPath?: string;
-  material?: string;
-  descriptionHtml?: string;
-  notes?: string;
-  modificationHtml?: string;
-  certificate?: string;
-  hsCode?: string;
-  condition?: string;
-  expiryDate?: string;
-  dateOfManufacture?: string;
-  itemAvailableFrom?: string;
-  itemAvailableFromTimezone?: string;
-  itemModified?: boolean;
-  isAlcohol?: boolean;
-  isHazardous?: boolean;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  color?: string;
-  colorLabel?: string;
-  model?: string;
-  upc?: string;
-  countryOfManufacture?: string;
-  packagingLabel?: string;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  weightKgs?: number;
-  packageLength?: number;
-  packageBreadth?: number;
-  packageHeight?: number;
-  packageWeightKgs?: number;
-  warrantyInformation?: string;
-  returnPolicy?: string;
-  returnPolicies?: Array<{ returnPolicy?: string }>;
-  returnWindowDays?: number;
-  totalAvailableStock?: number | null;
-  availableQuantity?: number | null;
-  pickupLocationQuantities?: Record<number, number>;
-  pickupLocations?: PurchaseOrderLineItemPickupLocation[];
-  currency?: string;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductItemCurrencyOptions;
-  images?: Array<{ url: string; label?: string }>;
-  variants?: Array<PurchaseOrderLineItemVariant & { productVariantId: number }>;
-  taxCategory?: string;
-}
-
-export interface PurchaseOrderLineItemPickupLocation {
-  pickupLocation?: {
-    pickupLocationId?: number;
-    addressNickName?: string;
-  };
-  availableStock?: number;
-  packageQuantity?: number | null;
-}
-
-export interface PurchaseOrderLineItemVariant {
-  productVariantId?: number;
-  descriptionHtml?: string;
-  notes?: string;
-  modificationHtml?: string;
-  sku?: string;
-  certificate?: string;
-  hsCode?: string;
-  expiryDate?: string;
-  dateOfManufacture?: string;
-  condition?: string;
-  itemAvailableFrom?: string;
-  itemAvailableFromTimezone?: string;
-  itemModified?: boolean;
-  isAlcohol?: boolean;
-  isHazardous?: boolean;
-  isFragile?: boolean;
-  requiresShipping?: boolean;
-  minOrderQuantity?: number;
-  maxOrderQuantity?: number;
-  material?: string;
-  packagingLabel?: string;
-  color?: string;
-  model?: string;
-  upc?: string;
-  countryOfManufacture?: string;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  weightKgs?: number;
-  packageLength?: number;
-  packageBreadth?: number;
-  packageHeight?: number;
-  packageWeightKgs?: number;
-  sizeLabel?: string;
-  colorLabel?: string;
-  availableQuantity?: number;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  images?: Record<string, string>;
-  pickupLocationQuantities?: Record<number, number>;
-  pickupLocations?: PurchaseOrderLineItemPickupLocation[];
-  taxCategory?: string;
-}
-
-export interface PurchaseOrderLineItemData extends RegionFormat {
-  productId: number;
-  productVariantId?: number;
-  brand?: string;
-  title?: string;
-  productTitle?: string;
-  sku?: string;
-  variantLabel?: string;
-  mainImageUrl?: string;
-  productImageUrl?: string;
-  quantity: number;
-  pricePerUnit: number;
-  currency: string;
-  currencyCountryCode?: string;
-  currencyOptions?: ProductItemCurrencyOptions;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  totalAvailableStock?: number | null;
-  images?: Array<{ url: string; label?: string }>;
-  product?: PurchaseOrderLineItemProduct;
-  variant?: PurchaseOrderLineItemVariant;
-  category?: string;
-  taxCategory?: string;
-}
-
-export interface ProductItemCardLabels {
-  imageGalleryLabels: ProductImageGalleryLabels;
-  rootAriaLabelTemplate: string;
-  fallbackProductTitleTemplate: string;
-  pickupLocationIndexTemplate: string;
-  pickupLocationIdTemplate: string;
-  variantFallbackTemplate: string;
-  dimensionUnit: string;
-  dimensionsTemplate: string;
-  weightUnit: string;
-  weightTemplate: string;
-  booleanTrueLabel: string;
-  booleanFalseLabel: string;
-  fragileLabel?: string;
-  requiresShippingLabel?: string;
-  hazardousLabel?: string;
-  alcoholLabel?: string;
-  productInformationLabels: {
-    variantId: string; variant: string; sku: string; catalogPrice: string;
-    variantDiscount: string; certificate: string; hsCode: string; country: string;
-    condition: string; dateOfManufacture: string; expiryDate: string;
-    availableFrom: string; availableQuantity: string;
-    brand?: string;
-    category?: string;
-    taxCategory?: string;
-    material?: string;
-    minOrderQuantity?: string;
-    maxOrderQuantity?: string;
-    returnWindow?: string;
-  };
-  specificationLabels: {
-    dimensions: string; weight: string; colorValue: string; modelAndUpc: string;
-    modified: string; alcohol: string; hazardousMaterial: string;
-    packageDimensions?: string;
-    packageWeight?: string;
-    packagingType?: string;
-  };
-  availabilityLabels: { unavailable: string; inStock: string; outOfStock: string };
-  removeItemLabel: string;
-  removeItemAriaLabel: string;
-  quantityLabel: string;
-  quantityAriaLabelTemplate: string;
-  decreaseQuantityAriaLabelTemplate: string;
-  increaseQuantityAriaLabelTemplate: string;
-  pricePerUnitLabel: string;
-  unitPriceAriaLabelTemplate: string;
-  wasPriceTemplate: string;
-  discountTemplate: string;
-  discountPercentTemplate: string;
-  discountAriaLabelTemplate: string;
-  noDiscountLabel: string;
-  discountAppliedTemplate: string;
-  itemTotalLabel: string;
-  subtotalLabel: string;
-  taxLabel: string;
-  taxRateLabelTemplate: string;
-  taxPendingLabel: string;
-  totalDiscountLabel: string;
-  totalLabel: string;
-  showProductDetailsLabel: string;
-  hideProductDetailsLabel: string;
-}
+export type {
+  PurchaseOrderLineItemProduct,
+  PurchaseOrderLineItemPickupLocation,
+  PurchaseOrderLineItemVariant,
+  PurchaseOrderLineItemData,
+  ProductItemCardLabels,
+} from "./productTypes";
+import type {
+  PurchaseOrderLineItemProduct,
+  PurchaseOrderLineItemVariant,
+  PurchaseOrderLineItemData,
+  ProductItemCardLabels,
+} from "./productTypes";
 
 export interface ProductItemCardProps {
   /** Single item mode */
@@ -476,11 +286,7 @@ function SingleProductItemCard({
       quantity: effectiveQuantity,
     });
 
-  const resolvedProduct: PurchaseOrderLineItemProduct | undefined =
-    item.product ??
-    (item.productId === 204 || item.sku?.startsWith("NSO-ML-204") || (item.title && item.title.includes("Alpine Merino"))
-      ? (productFormTestData as unknown as PurchaseOrderLineItemProduct)
-      : undefined);
+  const resolvedProduct: PurchaseOrderLineItemProduct | undefined = item.product;
 
   const selectedVariant: PurchaseOrderLineItemVariant | undefined =
     item.variant ??

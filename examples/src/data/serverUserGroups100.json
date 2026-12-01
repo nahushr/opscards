@@ -1,0 +1,2102 @@
+[
+  {
+    "userGroupId": 1,
+    "name": "Catalog Team 1",
+    "description": "Operational access group #1",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      1,
+      2,
+      3
+    ],
+    "status": "Active",
+    "createdByUserId": 1,
+    "createdAt": "2026-01-01T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 2,
+    "name": "Fulfillment Team 1",
+    "description": "Operational access group #2",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      2,
+      3,
+      4
+    ],
+    "status": "Active",
+    "createdByUserId": 2,
+    "createdAt": "2026-02-02T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 3,
+    "name": "Warehouse Team 1",
+    "description": "Operational access group #3",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      3,
+      4,
+      5
+    ],
+    "status": "Active",
+    "createdByUserId": 3,
+    "createdAt": "2026-03-03T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 4,
+    "name": "Merchandising Team 1",
+    "description": "Operational access group #4",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      4,
+      5,
+      6
+    ],
+    "status": "Active",
+    "createdByUserId": 4,
+    "createdAt": "2026-04-04T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 5,
+    "name": "Finance Team 1",
+    "description": "Operational access group #5",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      5,
+      6,
+      7
+    ],
+    "status": "Active",
+    "createdByUserId": 5,
+    "createdAt": "2026-05-05T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 6,
+    "name": "Operations Team 1",
+    "description": "Operational access group #6",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      6,
+      7,
+      8
+    ],
+    "status": "Active",
+    "createdByUserId": 6,
+    "createdAt": "2026-06-06T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 7,
+    "name": "Catalog Team 2",
+    "description": "Operational access group #7",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      7,
+      8,
+      9
+    ],
+    "status": "Active",
+    "createdByUserId": 7,
+    "createdAt": "2026-07-07T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 8,
+    "name": "Fulfillment Team 2",
+    "description": "Operational access group #8",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      8,
+      9,
+      10
+    ],
+    "status": "Active",
+    "createdByUserId": 8,
+    "createdAt": "2026-08-08T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 9,
+    "name": "Warehouse Team 2",
+    "description": "Operational access group #9",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      9,
+      10,
+      11
+    ],
+    "status": "Active",
+    "createdByUserId": 9,
+    "createdAt": "2026-09-09T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 10,
+    "name": "Merchandising Team 2",
+    "description": "Operational access group #10",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      10,
+      11,
+      12
+    ],
+    "status": "Active",
+    "createdByUserId": 10,
+    "createdAt": "2026-01-10T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 11,
+    "name": "Finance Team 2",
+    "description": "Operational access group #11",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      11,
+      12,
+      13
+    ],
+    "status": "Active",
+    "createdByUserId": 11,
+    "createdAt": "2026-02-11T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 12,
+    "name": "Operations Team 2",
+    "description": "Operational access group #12",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      12,
+      13,
+      14
+    ],
+    "status": "Active",
+    "createdByUserId": 12,
+    "createdAt": "2026-03-12T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 13,
+    "name": "Catalog Team 3",
+    "description": "Operational access group #13",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      13,
+      14,
+      15
+    ],
+    "status": "Active",
+    "createdByUserId": 13,
+    "createdAt": "2026-04-13T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 14,
+    "name": "Fulfillment Team 3",
+    "description": "Operational access group #14",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      14,
+      15,
+      16
+    ],
+    "status": "Active",
+    "createdByUserId": 14,
+    "createdAt": "2026-05-14T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 15,
+    "name": "Warehouse Team 3",
+    "description": "Operational access group #15",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      15,
+      16,
+      17
+    ],
+    "status": "Inactive",
+    "createdByUserId": 15,
+    "createdAt": "2026-06-15T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 16,
+    "name": "Merchandising Team 3",
+    "description": "Operational access group #16",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      16,
+      17,
+      18
+    ],
+    "status": "Active",
+    "createdByUserId": 16,
+    "createdAt": "2026-07-16T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 17,
+    "name": "Finance Team 3",
+    "description": "Operational access group #17",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      17,
+      18,
+      19
+    ],
+    "status": "Active",
+    "createdByUserId": 17,
+    "createdAt": "2026-08-17T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 18,
+    "name": "Operations Team 3",
+    "description": "Operational access group #18",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      18,
+      19,
+      20
+    ],
+    "status": "Active",
+    "createdByUserId": 18,
+    "createdAt": "2026-09-18T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 19,
+    "name": "Catalog Team 4",
+    "description": "Operational access group #19",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      19,
+      20,
+      21
+    ],
+    "status": "Active",
+    "createdByUserId": 19,
+    "createdAt": "2026-01-19T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 20,
+    "name": "Fulfillment Team 4",
+    "description": "Operational access group #20",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      20,
+      21,
+      22
+    ],
+    "status": "Active",
+    "createdByUserId": 20,
+    "createdAt": "2026-02-20T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 21,
+    "name": "Warehouse Team 4",
+    "description": "Operational access group #21",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      21,
+      22,
+      23
+    ],
+    "status": "Active",
+    "createdByUserId": 21,
+    "createdAt": "2026-03-21T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 22,
+    "name": "Merchandising Team 4",
+    "description": "Operational access group #22",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      22,
+      23,
+      24
+    ],
+    "status": "Active",
+    "createdByUserId": 22,
+    "createdAt": "2026-04-22T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 23,
+    "name": "Finance Team 4",
+    "description": "Operational access group #23",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      23,
+      24,
+      25
+    ],
+    "status": "Active",
+    "createdByUserId": 23,
+    "createdAt": "2026-05-23T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 24,
+    "name": "Operations Team 4",
+    "description": "Operational access group #24",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      24,
+      25,
+      26
+    ],
+    "status": "Active",
+    "createdByUserId": 24,
+    "createdAt": "2026-06-24T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 25,
+    "name": "Catalog Team 5",
+    "description": "Operational access group #25",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      25,
+      26,
+      27
+    ],
+    "status": "Active",
+    "createdByUserId": 25,
+    "createdAt": "2026-07-25T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 26,
+    "name": "Fulfillment Team 5",
+    "description": "Operational access group #26",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      26,
+      27,
+      28
+    ],
+    "status": "Active",
+    "createdByUserId": 26,
+    "createdAt": "2026-08-26T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 27,
+    "name": "Warehouse Team 5",
+    "description": "Operational access group #27",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      27,
+      28,
+      29
+    ],
+    "status": "Active",
+    "createdByUserId": 27,
+    "createdAt": "2026-09-27T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 28,
+    "name": "Merchandising Team 5",
+    "description": "Operational access group #28",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      28,
+      29,
+      30
+    ],
+    "status": "Active",
+    "createdByUserId": 28,
+    "createdAt": "2026-01-28T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 29,
+    "name": "Finance Team 5",
+    "description": "Operational access group #29",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      29,
+      30,
+      31
+    ],
+    "status": "Active",
+    "createdByUserId": 29,
+    "createdAt": "2026-02-01T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 30,
+    "name": "Operations Team 5",
+    "description": "Operational access group #30",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      30,
+      31,
+      32
+    ],
+    "status": "Inactive",
+    "createdByUserId": 30,
+    "createdAt": "2026-03-02T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 31,
+    "name": "Catalog Team 6",
+    "description": "Operational access group #31",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      31,
+      32,
+      33
+    ],
+    "status": "Active",
+    "createdByUserId": 31,
+    "createdAt": "2026-04-03T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 32,
+    "name": "Fulfillment Team 6",
+    "description": "Operational access group #32",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      32,
+      33,
+      34
+    ],
+    "status": "Active",
+    "createdByUserId": 32,
+    "createdAt": "2026-05-04T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 33,
+    "name": "Warehouse Team 6",
+    "description": "Operational access group #33",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      33,
+      34,
+      35
+    ],
+    "status": "Active",
+    "createdByUserId": 33,
+    "createdAt": "2026-06-05T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 34,
+    "name": "Merchandising Team 6",
+    "description": "Operational access group #34",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      34,
+      35,
+      36
+    ],
+    "status": "Active",
+    "createdByUserId": 34,
+    "createdAt": "2026-07-06T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 35,
+    "name": "Finance Team 6",
+    "description": "Operational access group #35",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      35,
+      36,
+      37
+    ],
+    "status": "Active",
+    "createdByUserId": 35,
+    "createdAt": "2026-08-07T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 36,
+    "name": "Operations Team 6",
+    "description": "Operational access group #36",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      36,
+      37,
+      38
+    ],
+    "status": "Active",
+    "createdByUserId": 36,
+    "createdAt": "2026-09-08T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 37,
+    "name": "Catalog Team 7",
+    "description": "Operational access group #37",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      37,
+      38,
+      39
+    ],
+    "status": "Active",
+    "createdByUserId": 37,
+    "createdAt": "2026-01-09T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 38,
+    "name": "Fulfillment Team 7",
+    "description": "Operational access group #38",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      38,
+      39,
+      40
+    ],
+    "status": "Active",
+    "createdByUserId": 38,
+    "createdAt": "2026-02-10T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 39,
+    "name": "Warehouse Team 7",
+    "description": "Operational access group #39",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      39,
+      40,
+      41
+    ],
+    "status": "Active",
+    "createdByUserId": 39,
+    "createdAt": "2026-03-11T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 40,
+    "name": "Merchandising Team 7",
+    "description": "Operational access group #40",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      40,
+      41,
+      42
+    ],
+    "status": "Active",
+    "createdByUserId": 40,
+    "createdAt": "2026-04-12T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 41,
+    "name": "Finance Team 7",
+    "description": "Operational access group #41",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      41,
+      42,
+      43
+    ],
+    "status": "Active",
+    "createdByUserId": 41,
+    "createdAt": "2026-05-13T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 42,
+    "name": "Operations Team 7",
+    "description": "Operational access group #42",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      42,
+      43,
+      44
+    ],
+    "status": "Active",
+    "createdByUserId": 42,
+    "createdAt": "2026-06-14T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 43,
+    "name": "Catalog Team 8",
+    "description": "Operational access group #43",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      43,
+      44,
+      45
+    ],
+    "status": "Active",
+    "createdByUserId": 43,
+    "createdAt": "2026-07-15T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 44,
+    "name": "Fulfillment Team 8",
+    "description": "Operational access group #44",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      44,
+      45,
+      46
+    ],
+    "status": "Active",
+    "createdByUserId": 44,
+    "createdAt": "2026-08-16T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 45,
+    "name": "Warehouse Team 8",
+    "description": "Operational access group #45",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      45,
+      46,
+      47
+    ],
+    "status": "Inactive",
+    "createdByUserId": 45,
+    "createdAt": "2026-09-17T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 46,
+    "name": "Merchandising Team 8",
+    "description": "Operational access group #46",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      46,
+      47,
+      48
+    ],
+    "status": "Active",
+    "createdByUserId": 46,
+    "createdAt": "2026-01-18T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 47,
+    "name": "Finance Team 8",
+    "description": "Operational access group #47",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      47,
+      48,
+      49
+    ],
+    "status": "Active",
+    "createdByUserId": 47,
+    "createdAt": "2026-02-19T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 48,
+    "name": "Operations Team 8",
+    "description": "Operational access group #48",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      48,
+      49,
+      50
+    ],
+    "status": "Active",
+    "createdByUserId": 48,
+    "createdAt": "2026-03-20T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 49,
+    "name": "Catalog Team 9",
+    "description": "Operational access group #49",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      49,
+      50,
+      51
+    ],
+    "status": "Active",
+    "createdByUserId": 49,
+    "createdAt": "2026-04-21T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 50,
+    "name": "Fulfillment Team 9",
+    "description": "Operational access group #50",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      50,
+      51,
+      52
+    ],
+    "status": "Active",
+    "createdByUserId": 50,
+    "createdAt": "2026-05-22T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 51,
+    "name": "Warehouse Team 9",
+    "description": "Operational access group #51",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      51,
+      52,
+      53
+    ],
+    "status": "Active",
+    "createdByUserId": 51,
+    "createdAt": "2026-06-23T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 52,
+    "name": "Merchandising Team 9",
+    "description": "Operational access group #52",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      52,
+      53,
+      54
+    ],
+    "status": "Active",
+    "createdByUserId": 52,
+    "createdAt": "2026-07-24T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 53,
+    "name": "Finance Team 9",
+    "description": "Operational access group #53",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      53,
+      54,
+      55
+    ],
+    "status": "Active",
+    "createdByUserId": 53,
+    "createdAt": "2026-08-25T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 54,
+    "name": "Operations Team 9",
+    "description": "Operational access group #54",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      54,
+      55,
+      56
+    ],
+    "status": "Active",
+    "createdByUserId": 54,
+    "createdAt": "2026-09-26T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 55,
+    "name": "Catalog Team 10",
+    "description": "Operational access group #55",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      55,
+      56,
+      57
+    ],
+    "status": "Active",
+    "createdByUserId": 55,
+    "createdAt": "2026-01-27T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 56,
+    "name": "Fulfillment Team 10",
+    "description": "Operational access group #56",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      56,
+      57,
+      58
+    ],
+    "status": "Active",
+    "createdByUserId": 56,
+    "createdAt": "2026-02-28T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 57,
+    "name": "Warehouse Team 10",
+    "description": "Operational access group #57",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      57,
+      58,
+      59
+    ],
+    "status": "Active",
+    "createdByUserId": 57,
+    "createdAt": "2026-03-01T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 58,
+    "name": "Merchandising Team 10",
+    "description": "Operational access group #58",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      58,
+      59,
+      60
+    ],
+    "status": "Active",
+    "createdByUserId": 58,
+    "createdAt": "2026-04-02T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 59,
+    "name": "Finance Team 10",
+    "description": "Operational access group #59",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      59,
+      60,
+      61
+    ],
+    "status": "Active",
+    "createdByUserId": 59,
+    "createdAt": "2026-05-03T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 60,
+    "name": "Operations Team 10",
+    "description": "Operational access group #60",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      60,
+      61,
+      62
+    ],
+    "status": "Inactive",
+    "createdByUserId": 60,
+    "createdAt": "2026-06-04T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 61,
+    "name": "Catalog Team 11",
+    "description": "Operational access group #61",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      61,
+      62,
+      63
+    ],
+    "status": "Active",
+    "createdByUserId": 61,
+    "createdAt": "2026-07-05T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 62,
+    "name": "Fulfillment Team 11",
+    "description": "Operational access group #62",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      62,
+      63,
+      64
+    ],
+    "status": "Active",
+    "createdByUserId": 62,
+    "createdAt": "2026-08-06T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 63,
+    "name": "Warehouse Team 11",
+    "description": "Operational access group #63",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      63,
+      64,
+      65
+    ],
+    "status": "Active",
+    "createdByUserId": 63,
+    "createdAt": "2026-09-07T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 64,
+    "name": "Merchandising Team 11",
+    "description": "Operational access group #64",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      64,
+      65,
+      66
+    ],
+    "status": "Active",
+    "createdByUserId": 64,
+    "createdAt": "2026-01-08T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 65,
+    "name": "Finance Team 11",
+    "description": "Operational access group #65",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      65,
+      66,
+      67
+    ],
+    "status": "Active",
+    "createdByUserId": 65,
+    "createdAt": "2026-02-09T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 66,
+    "name": "Operations Team 11",
+    "description": "Operational access group #66",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      66,
+      67,
+      68
+    ],
+    "status": "Active",
+    "createdByUserId": 66,
+    "createdAt": "2026-03-10T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 67,
+    "name": "Catalog Team 12",
+    "description": "Operational access group #67",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      67,
+      68,
+      69
+    ],
+    "status": "Active",
+    "createdByUserId": 67,
+    "createdAt": "2026-04-11T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 68,
+    "name": "Fulfillment Team 12",
+    "description": "Operational access group #68",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      68,
+      69,
+      70
+    ],
+    "status": "Active",
+    "createdByUserId": 68,
+    "createdAt": "2026-05-12T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 69,
+    "name": "Warehouse Team 12",
+    "description": "Operational access group #69",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      69,
+      70,
+      71
+    ],
+    "status": "Active",
+    "createdByUserId": 69,
+    "createdAt": "2026-06-13T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 70,
+    "name": "Merchandising Team 12",
+    "description": "Operational access group #70",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      70,
+      71,
+      72
+    ],
+    "status": "Active",
+    "createdByUserId": 70,
+    "createdAt": "2026-07-14T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 71,
+    "name": "Finance Team 12",
+    "description": "Operational access group #71",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      71,
+      72,
+      73
+    ],
+    "status": "Active",
+    "createdByUserId": 71,
+    "createdAt": "2026-08-15T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 72,
+    "name": "Operations Team 12",
+    "description": "Operational access group #72",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      72,
+      73,
+      74
+    ],
+    "status": "Active",
+    "createdByUserId": 72,
+    "createdAt": "2026-09-16T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 73,
+    "name": "Catalog Team 13",
+    "description": "Operational access group #73",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      73,
+      74,
+      75
+    ],
+    "status": "Active",
+    "createdByUserId": 73,
+    "createdAt": "2026-01-17T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 74,
+    "name": "Fulfillment Team 13",
+    "description": "Operational access group #74",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      74,
+      75,
+      76
+    ],
+    "status": "Active",
+    "createdByUserId": 74,
+    "createdAt": "2026-02-18T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 75,
+    "name": "Warehouse Team 13",
+    "description": "Operational access group #75",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      75,
+      76,
+      77
+    ],
+    "status": "Inactive",
+    "createdByUserId": 75,
+    "createdAt": "2026-03-19T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 76,
+    "name": "Merchandising Team 13",
+    "description": "Operational access group #76",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      76,
+      77,
+      78
+    ],
+    "status": "Active",
+    "createdByUserId": 76,
+    "createdAt": "2026-04-20T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 77,
+    "name": "Finance Team 13",
+    "description": "Operational access group #77",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      77,
+      78,
+      79
+    ],
+    "status": "Active",
+    "createdByUserId": 77,
+    "createdAt": "2026-05-21T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 78,
+    "name": "Operations Team 13",
+    "description": "Operational access group #78",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      78,
+      79,
+      80
+    ],
+    "status": "Active",
+    "createdByUserId": 78,
+    "createdAt": "2026-06-22T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 79,
+    "name": "Catalog Team 14",
+    "description": "Operational access group #79",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      79,
+      80,
+      81
+    ],
+    "status": "Active",
+    "createdByUserId": 79,
+    "createdAt": "2026-07-23T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 80,
+    "name": "Fulfillment Team 14",
+    "description": "Operational access group #80",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      80,
+      81,
+      82
+    ],
+    "status": "Active",
+    "createdByUserId": 80,
+    "createdAt": "2026-08-24T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 81,
+    "name": "Warehouse Team 14",
+    "description": "Operational access group #81",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      81,
+      82,
+      83
+    ],
+    "status": "Active",
+    "createdByUserId": 81,
+    "createdAt": "2026-09-25T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 82,
+    "name": "Merchandising Team 14",
+    "description": "Operational access group #82",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      82,
+      83,
+      84
+    ],
+    "status": "Active",
+    "createdByUserId": 82,
+    "createdAt": "2026-01-26T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 83,
+    "name": "Finance Team 14",
+    "description": "Operational access group #83",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      83,
+      84,
+      85
+    ],
+    "status": "Active",
+    "createdByUserId": 83,
+    "createdAt": "2026-02-27T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 84,
+    "name": "Operations Team 14",
+    "description": "Operational access group #84",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      84,
+      85,
+      86
+    ],
+    "status": "Active",
+    "createdByUserId": 84,
+    "createdAt": "2026-03-28T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 85,
+    "name": "Catalog Team 15",
+    "description": "Operational access group #85",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      85,
+      86,
+      87
+    ],
+    "status": "Active",
+    "createdByUserId": 85,
+    "createdAt": "2026-04-01T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 86,
+    "name": "Fulfillment Team 15",
+    "description": "Operational access group #86",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      86,
+      87,
+      88
+    ],
+    "status": "Active",
+    "createdByUserId": 86,
+    "createdAt": "2026-05-02T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 87,
+    "name": "Warehouse Team 15",
+    "description": "Operational access group #87",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      87,
+      88,
+      89
+    ],
+    "status": "Active",
+    "createdByUserId": 87,
+    "createdAt": "2026-06-03T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 88,
+    "name": "Merchandising Team 15",
+    "description": "Operational access group #88",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      88,
+      89,
+      90
+    ],
+    "status": "Active",
+    "createdByUserId": 88,
+    "createdAt": "2026-07-04T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 89,
+    "name": "Finance Team 15",
+    "description": "Operational access group #89",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      89,
+      90,
+      91
+    ],
+    "status": "Active",
+    "createdByUserId": 89,
+    "createdAt": "2026-08-05T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 90,
+    "name": "Operations Team 15",
+    "description": "Operational access group #90",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      90,
+      91,
+      92
+    ],
+    "status": "Inactive",
+    "createdByUserId": 90,
+    "createdAt": "2026-09-06T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 91,
+    "name": "Catalog Team 16",
+    "description": "Operational access group #91",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      91,
+      92,
+      93
+    ],
+    "status": "Active",
+    "createdByUserId": 91,
+    "createdAt": "2026-01-07T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 92,
+    "name": "Fulfillment Team 16",
+    "description": "Operational access group #92",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      92,
+      93,
+      94
+    ],
+    "status": "Active",
+    "createdByUserId": 92,
+    "createdAt": "2026-02-08T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 93,
+    "name": "Warehouse Team 16",
+    "description": "Operational access group #93",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      93,
+      94,
+      95
+    ],
+    "status": "Active",
+    "createdByUserId": 93,
+    "createdAt": "2026-03-09T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 94,
+    "name": "Merchandising Team 16",
+    "description": "Operational access group #94",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      94,
+      95,
+      96
+    ],
+    "status": "Active",
+    "createdByUserId": 94,
+    "createdAt": "2026-04-10T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 95,
+    "name": "Finance Team 16",
+    "description": "Operational access group #95",
+    "role": "Merchandising Specialist",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      95,
+      96,
+      97
+    ],
+    "status": "Active",
+    "createdByUserId": 95,
+    "createdAt": "2026-05-11T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 96,
+    "name": "Operations Team 16",
+    "description": "Operational access group #96",
+    "role": "Warehouse Supervisor",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read"
+    ],
+    "memberUserIds": [
+      96,
+      97,
+      98
+    ],
+    "status": "Active",
+    "createdByUserId": 96,
+    "createdAt": "2026-06-12T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 97,
+    "name": "Catalog Team 17",
+    "description": "Operational access group #97",
+    "role": "Catalog Manager",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write"
+    ],
+    "memberUserIds": [
+      97,
+      98,
+      99
+    ],
+    "status": "Active",
+    "createdByUserId": 97,
+    "createdAt": "2026-07-13T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 98,
+    "name": "Fulfillment Team 17",
+    "description": "Operational access group #98",
+    "role": "Inventory Analyst",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage"
+    ],
+    "memberUserIds": [
+      98,
+      99,
+      100
+    ],
+    "status": "Active",
+    "createdByUserId": 98,
+    "createdAt": "2026-08-14T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 99,
+    "name": "Warehouse Team 17",
+    "description": "Operational access group #99",
+    "role": "Fulfillment Lead",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage"
+    ],
+    "memberUserIds": [
+      99,
+      100,
+      101
+    ],
+    "status": "Active",
+    "createdByUserId": 99,
+    "createdAt": "2026-09-15T10:00:00.000Z"
+  },
+  {
+    "userGroupId": 100,
+    "name": "Merchandising Team 17",
+    "description": "Operational access group #100",
+    "role": "Operations Director",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "orders.read",
+      "orders.write",
+      "inventory.manage",
+      "packages.manage",
+      "payments.view"
+    ],
+    "memberUserIds": [
+      100,
+      101,
+      102
+    ],
+    "status": "Active",
+    "createdByUserId": 100,
+    "createdAt": "2026-01-16T10:00:00.000Z"
+  }
+]

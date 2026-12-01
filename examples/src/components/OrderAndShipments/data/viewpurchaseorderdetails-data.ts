@@ -1,19 +1,23 @@
 import type { ViewPurchaseOrderData, ViewPurchaseOrderLabels } from "@simplishelf/opscards";
-import { tableSamples } from "../../Tables/data";
-import {
-  pickupLocationInventoryProductGridOptions,
-  pickupLocationInventoryProductRows,
-} from "../../Tables/pickupLocationInventoryGridOptions";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
 
-export const samplePurchaseOrderAttachments = tableSamples.purchaseOrders[0].attachments.map((attachment) => ({
-  id: attachment.key,
-  name: String(attachment.key).replace(/PO-1001/gu, "PO-10291"),
-  mimeType: attachment.mimeType,
-  size: attachment.size,
-  url: String(attachment.value).replace(/PO-1001/gu, "PO-10291"),
-}));
+export const samplePurchaseOrderAttachments = [
+  {
+    id: "PO-10291-Contract.pdf",
+    name: "PO-10291-Contract.pdf",
+    mimeType: "application/pdf",
+    size: 248120,
+    url: "/attachments/PO-10291-Contract.pdf",
+  },
+  {
+    id: "PO-10291-Packing-Spec.pdf",
+    name: "PO-10291-Packing-Spec.pdf",
+    mimeType: "application/pdf",
+    size: 118400,
+    url: "/attachments/PO-10291-Packing-Spec.pdf",
+  },
+];
 
 export const samplePurchaseOrderTermsHtml = `
   <p><strong>Supplier:</strong> Nike Global Supply Chain &nbsp; <strong>Effective:</strong> September 12, 2026 &nbsp; <strong>Revision:</strong> 3.2</p>
@@ -174,11 +178,6 @@ export const samplePurchaseOrderDetailsLabels: ViewPurchaseOrderLabels = {
   currency: "Currency",
   paymentTerms: "Payment Terms",
   empty: "—",
-};
-
-export const samplePurchaseOrderProductGrid = {
-  ...pickupLocationInventoryProductGridOptions,
-  rows: pickupLocationInventoryProductRows,
 };
 
 export const samplePurchaseOrderShipmentLabels = sampleFulfillmentShipmentLabels;

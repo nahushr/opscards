@@ -10,7 +10,9 @@ import {
   type GridExternalIdentifiersCellOptions,
 } from "../Grid/GridExternalIdentifiersCell";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
-import type { SuperDataGridCellComponent, SuperDataGridInventoryCountsValue } from "../Tables/types";
+import type { SuperDataGridCellComponent, SuperDataGridEndpoints, SuperDataGridInventoryCountsValue } from "../Tables/types";
+import type { ProductGridColumn } from "../Products/ProductGrid";
+import type { PackageGridColumn } from "../Packaging/PackageGrid";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
 import { PickupLocationInventoryGrid } from "./PickupLocationInventoryGrid";
 import type {
@@ -29,15 +31,66 @@ export type {
 export type PickupLocationExternalIdentifierSource = GridExternalIdentifierSource;
 export type PickupLocationExternalIdentifierOptions = GridExternalIdentifiersCellOptions;
 
+export const PICKUP_LOCATION_GRID_COLUMNS = {
+  LOCATION_NAME: "locationName",
+  EXTERNAL_IDS: "externalIds",
+  INVENTORY: "inventory",
+  CREATED_AT: "createdAt",
+  PRODUCT_STOCK: "productStock",
+  LAST_RESTOCKED_AT: "lastRestockedAt",
+  ACTIONS: "actions",
+} as const;
+
+export type PickupLocationGridColumn =
+  typeof PICKUP_LOCATION_GRID_COLUMNS[keyof typeof PICKUP_LOCATION_GRID_COLUMNS];
+
+export interface PickupLocationInventoryEndpointConfig<TColumn extends string = string> {
+  endpoint?: string;
+  fetchData?: SuperDataGridEndpoints["fetchData"];
+  columns?: readonly TColumn[];
+}
+
+export interface PickupLocationInventoryEndpoints {
+  products?: PickupLocationInventoryEndpointConfig<ProductGridColumn>;
+  packages?: PickupLocationInventoryEndpointConfig<PackageGridColumn>;
+}
+
+export interface PickupLocationStockEntry {
+  quantity?: number;
+  lastRestockDate?: string;
+}
+
 export interface PickupLocationGridProps extends EntityGridProps {
   /** Extra columns appended to the standard location columns before actions. */
   additionalColumns?: GridColDef[];
+  /** Strongly-typed list of columns to display. */
+  visibleColumns?: readonly PickupLocationGridColumn[];
   /** Supplies all copy used by the reusable fulfillment-center card in the location cell. */
   locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
   /** Supplies configurable trigger and popover content for long external identifiers. */
   externalIdentifierOptions?: PickupLocationExternalIdentifierOptions;
   /** Configures the tabbed inventory modal opened from the product/package count chip. */
   inventoryDialog?: PickupLocationInventoryDialogOptions;
+  /** Endpoints & visible columns for the built-in tabbed inventory modal (Products & Packages grids). */
+  inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  /** Shows the built-in editable stock quantity column when true. */
+  showStockQuantityColumn?: boolean;
+  /** Shows the built-in restock date picker column when true (hidden by default). */
+  showRestockDateColumn?: boolean;
+  /** Field key used for the stock quantity column (default: "productStock"). */
+  stockQuantityField?: string;
+  /** Header text for the stock quantity column (default: "Product stock"). */
+  stockQuantityHeaderName?: string;
+  /** Field key used for the restock date column (default: "lastRestockedAt"). */
+  restockDateField?: string;
+  /** Header text for the restock date column (default: "Last restocked"). */
+  restockDateHeaderName?: string;
+  /** Controlled per-location stock & restock date map keyed by pickupLocationId / id. */
+  stockMap?: Record<string, PickupLocationStockEntry>;
+  /** Callback fired when stock quantity or restock date changes for any location. */
+  onStockChange?: (nextStock: Record<string, PickupLocationStockEntry>) => void;
+  /** Disables inline stock quantity and restock date editing. */
+  stockReadOnly?: boolean;
 }
 
 interface SelectedInventoryLocation {
@@ -113,12 +166,36 @@ function getLocationDetails(row: GridValidRowModel): FulfillmentCenterLocationDa
   };
 }
 
+const PickupLocationRestockDateCell: SuperDataGridCellComponent<GridValidRowModel> = ({ value, row }) => {
+  const record = row as Record<string, unknown>;
+  const today = new Date().toISOString().slice(0, 10);
+  const readOnly = Boolean(record.__stockReadOnly);
+  const onDateChange = record.__onRestockDateChange as ((date: string) => void) | undefined;
+  return (
+    <input
+      aria-label={`Last restocked at ${String(record.locationName ?? record.name ?? "pickup location")}`}
+      type="date"
+      max={today}
+      disabled={readOnly}
+      value={String(value ?? "")}
+      onClick={(event) => event.stopPropagation()}
+      onChange={(event) => {
+        const next = event.target.value;
+        if (!next || next <= today) onDateChange?.(next);
+      }}
+      style={{ border: "1px solid #cbd5e1", borderRadius: 8, font: "inherit", padding: "7px 8px", width: 164 }}
+    />
+  );
+};
+
 export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridProps>(
   function PickupLocationGrid(
     {
       locationDetailsLabels,
       externalIdentifierOptions,
       inventoryDialog,
+      inventoryEndpoints,
+      visibleColumns,
       additionalColumns,
       columns,
       cellComponents,
@@ -126,6 +203,16 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       columnOptions,
       getRowHeight,
       getEstimatedRowHeight,
+      showStockQuantityColumn = false,
+      showRestockDateColumn = false,
+      stockQuantityField = "productStock",
+      stockQuantityHeaderName = "Product stock",
+      restockDateField = "lastRestockedAt",
+      restockDateHeaderName = "Last restocked",
+      stockMap,
+      onStockChange,
+      stockReadOnly = false,
+      rows,
       ...props
     },
     ref,
@@ -133,6 +220,53 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
     const [selectedInventoryLocation, setSelectedInventoryLocation] = useState<SelectedInventoryLocation | null>(null);
     const [activeInventoryTab, setActiveInventoryTab] = useState("products");
     const resolvedCellComponents: PickupLocationGridProps["cellComponents"] = { ...cellComponents };
+
+    const effectiveShowStock = showStockQuantityColumn || Boolean(visibleColumns?.includes(PICKUP_LOCATION_GRID_COLUMNS.PRODUCT_STOCK));
+    const effectiveShowRestock = showRestockDateColumn || Boolean(visibleColumns?.includes(PICKUP_LOCATION_GRID_COLUMNS.LAST_RESTOCKED_AT));
+
+    if (effectiveShowRestock && !resolvedCellComponents[restockDateField]) {
+      resolvedCellComponents[restockDateField] = PickupLocationRestockDateCell;
+    }
+
+    const builtInStockColumns: GridColDef[] = [
+      ...(effectiveShowStock
+        ? [{ field: stockQuantityField, headerName: stockQuantityHeaderName, type: "number" as const, width: 170, minWidth: 170 }]
+        : []),
+      ...(effectiveShowRestock
+        ? [{ field: restockDateField, headerName: restockDateHeaderName, type: "string" as const, width: 200, minWidth: 200 }]
+        : []),
+    ];
+    const allDefaultColumns = [...defaultLocationColumns.filter((column) => column.field !== "actions"), ...builtInStockColumns, ...(additionalColumns ?? []), ...defaultLocationColumns.filter((column) => column.field === "actions")];
+    const resolvedGridColumns = columns
+      ? (additionalColumns?.length || builtInStockColumns.length
+        ? [...columns.filter((column) => column.field !== "actions"), ...builtInStockColumns, ...(additionalColumns ?? []), ...columns.filter((column) => column.field === "actions")]
+        : columns)
+      : visibleColumns?.length
+        ? visibleColumns
+            .map((field) => allDefaultColumns.find((col) => col.field === field))
+            .filter((col): col is GridColDef => Boolean(col))
+            .concat(additionalColumns ?? [])
+        : (builtInStockColumns.length || additionalColumns?.length ? allDefaultColumns : undefined);
+
+    const resolvedRows = (showStockQuantityColumn || showRestockDateColumn) && stockMap && rows
+      ? rows.map((location) => {
+          const locationId = String(location.pickupLocationId ?? location.id);
+          const locationStock = stockMap[locationId] ?? {};
+          const resolvedQuantity = Number(locationStock.quantity ?? location[stockQuantityField] ?? 0);
+          const resolvedRestockDate = locationStock.lastRestockDate ?? location[restockDateField] ?? null;
+          return {
+            ...location,
+            [stockQuantityField]: resolvedQuantity,
+            [restockDateField]: resolvedRestockDate,
+            __stockReadOnly: stockReadOnly,
+            __onRestockDateChange: (date: string) =>
+              onStockChange?.({
+                ...stockMap,
+                [locationId]: { quantity: resolvedQuantity, lastRestockDate: date },
+              }),
+          };
+        })
+      : rows;
 
     if (locationDetailsLabels && !cellComponents?.locationName) {
       const LocationDetailsCell: SuperDataGridCellComponent<GridValidRowModel> = ({ row }) => (
@@ -165,35 +299,64 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       counts: SuperDataGridInventoryCountsValue,
       row: Readonly<Record<string, unknown>>,
     ): void => {
-      if (inventoryDialog) {
-        setSelectedInventoryLocation({ location: row as GridValidRowModel, counts });
-        setActiveInventoryTab("products");
-      }
+      setSelectedInventoryLocation({ location: row as GridValidRowModel, counts });
+      setActiveInventoryTab("products");
       inventoryCountsOptions?.onClick?.(counts, row);
     };
 
+    const resolvedDialogLabels = {
+      titleTemplate: inventoryDialog?.labels?.titleTemplate ?? "Inventory · {location}",
+      tabsAriaLabel: inventoryDialog?.labels?.tabsAriaLabel ?? "Location inventory",
+      productsTab: inventoryDialog?.labels?.productsTab ?? "Products",
+      packagesTab: inventoryDialog?.labels?.packagesTab ?? "Packages",
+      closeButtonLabel: inventoryDialog?.labels?.closeButtonLabel ?? "Close location inventory",
+    };
+
     const renderInventoryTab = (tab: "products" | "packages"): JSX.Element | null => {
-      if (!inventoryDialog || !selectedInventoryLocation) return null;
+      if (!selectedInventoryLocation) return null;
+      const locationRow = selectedInventoryLocation.location as Record<string, unknown>;
 
       if (tab === "products") {
-        const { rows: rowsSource, ...options } = inventoryDialog.productGrid;
+        const productEndpoint = inventoryEndpoints?.products;
+        const { rows: rowsSource, ...options } = inventoryDialog?.productGrid ?? {
+          labels: props.labels,
+          imageGalleryLabels: props.imageGalleryLabels,
+          visibleColumns: productEndpoint?.columns,
+          endpoints: productEndpoint?.fetchData ? { fetchData: productEndpoint.fetchData } : undefined,
+        };
+        const resolvedProductRows = rowsSource
+          ? resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)
+          : Array.isArray(locationRow.products)
+            ? [...(locationRow.products as GridValidRowModel[])]
+            : undefined;
         return (
           <PickupLocationInventoryGrid
             variant="products"
             options={options}
-            rows={resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)}
+            rows={resolvedProductRows}
             toolbarTopPadding={16}
             fillHeight
           />
         );
       }
 
-      const { rows: rowsSource, ...options } = inventoryDialog.packageGrid;
+      const packageEndpoint = inventoryEndpoints?.packages;
+      const { rows: rowsSource, ...options } = inventoryDialog?.packageGrid ?? {
+        labels: props.labels,
+        imageGalleryLabels: props.imageGalleryLabels,
+        visibleColumns: packageEndpoint?.columns,
+        endpoints: packageEndpoint?.fetchData ? { fetchData: packageEndpoint.fetchData } : undefined,
+      };
+      const resolvedPackageRows = rowsSource
+        ? resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)
+        : Array.isArray(locationRow.packages)
+          ? [...(locationRow.packages as GridValidRowModel[])]
+          : undefined;
       return (
         <PickupLocationInventoryGrid
           variant="packages"
           options={options}
-          rows={resolveInventoryRows(rowsSource, selectedInventoryLocation.location, selectedInventoryLocation.counts)}
+          rows={resolvedPackageRows}
           toolbarTopPadding={16}
           fillHeight
         />
@@ -204,13 +367,35 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       <>
         <PickupLocationGridBase
           {...props}
+          rows={resolvedRows}
           ref={ref}
-          columns={additionalColumns?.length
-            ? [...(columns ?? defaultLocationColumns).filter((column) => column.field !== "actions"), ...additionalColumns, ...(columns ?? defaultLocationColumns).filter((column) => column.field === "actions")]
-            : columns}
+          columns={resolvedGridColumns}
           cellComponents={resolvedCellComponents}
-          columnTypes={{ ...columnTypes }}
+          columnTypes={{
+            ...(showStockQuantityColumn ? { [stockQuantityField]: "editableNumber" } : {}),
+            ...(showRestockDateColumn ? { [restockDateField]: "longText" } : {}),
+            ...columnTypes,
+          }}
           columnOptions={{
+            ...(showStockQuantityColumn
+              ? {
+                  [stockQuantityField]: {
+                    editableNumber: {
+                      min: 0,
+                      showWhenEmpty: true,
+                      readOnly: stockReadOnly,
+                      onChange: (quantity: number, row: GridValidRowModel) => {
+                        if (!stockMap || !onStockChange) return;
+                        const locationId = String(row.pickupLocationId ?? row.id);
+                        const current = stockMap[locationId] ?? {
+                          lastRestockDate: String(row[restockDateField] ?? ""),
+                        };
+                        onStockChange({ ...stockMap, [locationId]: { ...current, quantity } });
+                      },
+                    },
+                  },
+                }
+              : {}),
             ...columnOptions,
             externalIds: {
               ...externalIdsColumn,
@@ -221,9 +406,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
               ...inventoryColumn,
               inventoryCounts: {
                 ...inventoryCountsOptions,
-                onClick: inventoryDialog || inventoryCountsOptions?.onClick
-                  ? handleInventoryClick
-                  : undefined,
+                onClick: handleInventoryClick,
               },
             },
             createdAt: {
@@ -234,21 +417,21 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           getRowHeight={getRowHeight ?? (() => "auto")}
           getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 112)}
         />
-        {inventoryDialog && selectedInventoryLocation && (
+        {selectedInventoryLocation && (
           <OpsModalWithTabs
             open
             onClose={() => setSelectedInventoryLocation(null)}
             labels={{
-              ...inventoryDialog.productGrid.imageGalleryLabels,
-              modalTabsAriaLabel: inventoryDialog.labels.tabsAriaLabel,
-              closeModalLabel: inventoryDialog.labels.closeButtonLabel,
+              ...(inventoryDialog?.productGrid.imageGalleryLabels ?? props.imageGalleryLabels),
+              modalTabsAriaLabel: resolvedDialogLabels.tabsAriaLabel,
+              closeModalLabel: resolvedDialogLabels.closeButtonLabel,
             }}
-            title={interpolate(inventoryDialog.labels.titleTemplate, {
+            title={interpolate(resolvedDialogLabels.titleTemplate, {
               location: String(selectedInventoryLocation.location.locationName ?? selectedInventoryLocation.location.name ?? ""),
               products: selectedInventoryLocation.counts.products,
               packages: selectedInventoryLocation.counts.packages,
             })}
-            closeButtonLabel={inventoryDialog.labels.closeButtonLabel}
+            closeButtonLabel={resolvedDialogLabels.closeButtonLabel}
             tabs={[
               {
                 id: "products",
@@ -258,7 +441,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
                       <Inventory2OutlinedIcon fontSize="small" />
                     </span>
                     <span className="product-details-gallery__variant-text">
-                      <span className="product-details-gallery__variant-size">{inventoryDialog.labels.productsTab}</span>
+                      <span className="product-details-gallery__variant-size">{resolvedDialogLabels.productsTab}</span>
                     </span>
                   </span>
                 ),
@@ -272,7 +455,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
                       <AllInboxOutlinedIcon fontSize="small" />
                     </span>
                     <span className="product-details-gallery__variant-text">
-                      <span className="product-details-gallery__variant-size">{inventoryDialog.labels.packagesTab}</span>
+                      <span className="product-details-gallery__variant-size">{resolvedDialogLabels.packagesTab}</span>
                     </span>
                   </span>
                 ),
@@ -281,10 +464,10 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             ]}
             activeTabId={activeInventoryTab}
             onTabChange={(tabId) => setActiveInventoryTab(String(tabId))}
-            maxWidth={inventoryDialog.maxWidth ?? "xl"}
+            maxWidth={inventoryDialog?.maxWidth ?? "xl"}
             fullWidth
             surfaceClassName="pickup-location-inventory-modal-surface"
-            dataTestId={inventoryDialog.dataTestId ?? "pickup-location-inventory-dialog"}
+            dataTestId={inventoryDialog?.dataTestId ?? "pickup-location-inventory-dialog"}
             className="pickup-location-inventory-modal-content"
           />
         )}

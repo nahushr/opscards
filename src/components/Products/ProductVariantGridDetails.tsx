@@ -1,24 +1,14 @@
 import { memo, useMemo, useState } from "react";
 import styles from "../../styles/products.module.scss";
-import { GridProductItemCell, type GridProductItemCellLabels, type GridProductItemData, type ProductBadgeColor } from "../Grid";
+import { GridProductItemCell, type GridProductItemCellLabels, type ProductBadgeColor } from "../Grid";
 import { GridChip } from "../Grid/GridChip";
 import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 
 export type { ProductBadgeColor } from "../Grid/GridProductItemCell";
-export type SuperDataGridBadgeColor = ProductBadgeColor;
-
-export interface ProductVariantGridInfo extends GridProductItemData {}
-
-export interface ProductData {
-  productId?: number;
-  product?: {
-    productId?: number;
-    variants?: ProductVariantGridInfo[];
-  };
-  variants?: ProductVariantGridInfo[];
-}
+export type { SuperDataGridBadgeColor, ProductVariantGridInfo, ProductData } from "./productTypes";
+import type { ProductVariantGridInfo, ProductData } from "./productTypes";
 
 export interface ProductVariantGridDetailsProps {
   productItemLabels: GridProductItemCellLabels;

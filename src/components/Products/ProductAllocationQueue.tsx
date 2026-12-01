@@ -2,49 +2,14 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } fr
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import { SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
-import { GridProductDetailsCell, type GridProductDetailsData } from "../Grid/GridProductDetailsCell";
+import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { GridChip } from "../Grid/GridChip";
 import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import type { ProductImageGalleryLabels } from "./ProductImageGallery";
 import styles from "../../styles/products.module.scss";
 
-export interface ProductAllocationQueueItem {
-  id: string | number;
-  product: GridProductDetailsData;
-  quantity: number;
-  placedQuantity?: number;
-  packageCount?: number;
-}
-
-export interface ProductAllocationQueueLabels {
-  queueAriaLabel: string;
-  title: string;
-  searchPlaceholder: string;
-  searchAriaLabel: string;
-  loadingAriaLabel: string;
-  loadingText: string;
-  updatingResults: string;
-  noServerResults: string;
-  noSearchMatches: string;
-  noProducts: string;
-  placedStatus: string;
-  partialStatus: string;
-  needsReviewStatus: string;
-  packageSingular: string;
-  packagePlural: string;
-  /** Supports {count} and {package}. */
-  singlePackageTemplate: string;
-  /** Supports {count} and {package}. */
-  multiplePackagesTemplate: string;
-  /** Supports {placed}, {quantity}, {packageSummary}, and {status}. */
-  placementTemplate: string;
-  /** Supports {count}. */
-  resultsTemplate: string;
-  /** Supports {count} and {total}. */
-  matchingTemplate: string;
-  /** Supports {count}. */
-  productsTemplate: string;
-}
+export type { ProductAllocationQueueItem, ProductAllocationQueueLabels } from "./productTypes";
+import type { ProductAllocationQueueItem, ProductAllocationQueueLabels } from "./productTypes";
 
 export interface ProductAllocationQueueProps {
   items: readonly ProductAllocationQueueItem[];

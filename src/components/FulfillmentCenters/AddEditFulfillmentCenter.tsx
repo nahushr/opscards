@@ -172,7 +172,7 @@ function InventoryGrid({ kind, options, value, onChange, disabled }: {
     embedded: true, embeddedFrame: false, height: "min(650px, 65vh)", minHeight: 0, columnHeaderHeight: 72, workspacePadding: "none" as const, gridClassName: styles.packageLocationGrid,
     paginationMode: "client" as const, paginationModel, onPaginationModelChange: setPaginationModel,
   };
-  return kind === "products" ? <ProductGrid {...shared} /> : <PackageGrid {...shared} />;
+  return kind === "products" ? <ProductGrid {...(shared as ProductGridProps)} /> : <PackageGrid {...(shared as PackageGridProps)} />;
 }
 
 /** PolyForm fulfillment-center editor based on UltimateCompany's pickup-location flow. */

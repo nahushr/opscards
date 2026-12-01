@@ -13,43 +13,8 @@ import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 
-export interface ProductCardLabels {
-  carouselRoleDescription: string;
-  addToFavoritesTemplate: string;
-  removeFromFavoritesTemplate: string;
-  selectedVariantLabel: string;
-  variantLabel: string;
-  optionTemplate: string;
-  currencyRegionTemplate: string;
-  discountTemplate: string;
-  colorLabel: string;
-  chooseColorTemplate: string;
-  selectColorTemplate: string;
-  colorUnavailableTemplate: string;
-  selectionUnavailableTemplate: string;
-  unavailableTemplate: string;
-  sizeLabel: string;
-  chooseSizeTemplate: string;
-  selectSizeTemplate: string;
-  packageQuantityLabel: string;
-  choosePackageTemplate: string;
-  selectPackageTemplate: string;
-  chooseVariantTemplate: string;
-  removeFromCartTemplate: string;
-  removeLabel: string;
-  viewProductTemplate: string;
-  discountAriaTemplate: string;
-  productSpecificationsLabel: string;
-  specificationValueTemplate: string;
-  skuLabel: string;
-  quantityLabel: string;
-  decreaseQuantityTemplate: string;
-  increaseQuantityTemplate: string;
-  productQuantityTemplate: string;
-  addToCartTemplate: string;
-  addActionLabel: string;
-  unavailableLabel: string;
-}
+export type { ProductCardLabels } from "./productTypes";
+import type { ProductCardLabels } from "./productTypes";
 
 const interpolateLabel = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));

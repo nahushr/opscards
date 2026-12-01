@@ -111,104 +111,72 @@ export const sampleFavouriteProductSubDetailsLabels: ProductSubDetailsComponentL
   booleanFalseLabel: "No",
 };
 
-export const sampleStorefrontProduct = {
-  productId: 101,
-  title: "AeroVent Minimalist Trench",
-  price: 189.0,
-  currency: "USD",
-  sku: "ARC-AV-204-OLV",
-  certificate: "OEKO-TEX® STANDARD 100 · 23.HCA.84123",
-  hsCode: "6202.30.00",
-  countryOfManufacture: "Canada",
-  sizeLabel: "Large",
-  color: "#5d684f",
-  colorLabel: "Olive",
-  model: "AV-204",
-  upc: "850041239817",
-  length: 40,
-  breadth: 30,
-  height: 7,
-  weightKgs: 0.74,
-  warrantyInformation:
-    "<h2>Two-year limited warranty</h2><p>Covers manufacturing defects in materials and workmanship for two years from the date of purchase.</p><h3>How to request service</h3><p>Contact support with your order number and product SKU. Normal wear, accidental damage, and improper care are excluded.</p>",
-  returnPolicy:
-    "<h2>30-day return policy</h2><p>Start a return within 30 days of delivery. Items must be unworn, unwashed, and returned with original tags and packaging.</p><h3>Refunds</h3><p>Refunds are issued to the original payment method after the returned item is inspected.</p>",
-  returnWindowDays: 30,
-  discount: 20,
-  isDiscountPercent: true,
-  mainImageUrl: "/products/quilted-jacket.jpg",
-  images: [
-    { src: "/products/quilted-jacket.jpg", alt: "AeroVent trench front profile" },
-    { src: "/products/outerwear-rack.jpg", alt: "Warehouse outerwear rack" },
-    { src: "/products/field-jacket.svg", alt: "Fabric structure diagram" },
-    { src: "/products/quilted-jacket.jpg", alt: "Water-repellent finish detail" },
-    { src: "/products/outerwear-rack.jpg", alt: "Folded packaged view" },
-  ],
-  imageVariants: [
-    {
-      id: "201",
-      sizeLabel: "Small",
-      colorLabel: "Black",
-      color: "#17191b",
-      colorHex: "#17191b",
-      label: "Small · Black",
-      previewUrl: "/products/quilted-jacket.jpg",
-      images: [
-        { src: "/products/quilted-jacket.jpg", alt: "Black trench front profile" },
-        { src: "/products/outerwear-rack.jpg", alt: "Black trench hanger view" },
-        { src: "/products/field-jacket.svg", alt: "Black trench flat diagram" },
-        { src: "/products/quilted-jacket.jpg", alt: "Black trench material finish" },
-        { src: "/products/outerwear-rack.jpg", alt: "Black trench warehouse packing" },
-      ],
-    },
-    {
-      id: "202",
-      sizeLabel: "Medium",
-      colorLabel: "Olive",
-      color: "#5d684f",
-      colorHex: "#5d684f",
-      label: "Medium · Olive",
-      previewUrl: "/products/field-jacket.svg",
-      images: [
-        { src: "/products/field-jacket.svg", alt: "Olive trench flat lay" },
-        { src: "/products/quilted-jacket.jpg", alt: "Olive trench detail" },
-        { src: "/products/outerwear-rack.jpg", alt: "Olive trench studio display" },
-        { src: "/products/field-jacket.svg", alt: "Olive trench lining" },
-        { src: "/products/outerwear-rack.jpg", alt: "Olive trench packaged box" },
-      ],
-    },
-    {
-      id: "203",
-      sizeLabel: "Large",
-      colorLabel: "Olive",
-      color: "#5d684f",
-      colorHex: "#5d684f",
-      label: "Large · Olive",
-      previewUrl: "/products/outerwear-rack.jpg",
-      images: [
-        { src: "/products/outerwear-rack.jpg", alt: "Large olive trench warehouse" },
-        { src: "/products/field-jacket.svg", alt: "Large olive trench macro texture" },
-        { src: "/products/quilted-jacket.jpg", alt: "Large olive trench front view" },
-        { src: "/products/outerwear-rack.jpg", alt: "Large olive trench packaging" },
-        { src: "/products/field-jacket.svg", alt: "Large olive trench spec sheet" },
-      ],
-    },
-  ],
-  variants: [
-    { productVariantId: 201, sizeLabel: "Small", colorLabel: "Black", color: "#17191b", price: 189.0, availableQuantity: 12 },
-    { productVariantId: 202, sizeLabel: "Medium", colorLabel: "Olive", color: "#5d684f", price: 189.0, availableQuantity: 28 },
-    { productVariantId: 203, sizeLabel: "Large", colorLabel: "Olive", color: "#5d684f", price: 189.0, availableQuantity: 0 },
-  ],
-  brand: "Northstar Outfitters",
-  categoryFullPath: "Apparel › Technical Outerwear › Base Layers",
-  taxCategory: "Clothing & Apparel",
-  minOrderQuantity: 1,
-  maxOrderQuantity: 25,
-  packagingLabel: "Recyclable Gusset Mailer",
-  material: "100% Australian Merino Wool (250 GSM)",
-  isFragile: false,
-  requiresShipping: true,
-};
+import { fetchProducts } from "../../../services";
+
+/** Fetches storefront favourite product data from mockProductService (serverProducts1000.json). */
+export function getSampleStorefrontProduct() {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  const firstVariant = product.variants[0];
+  const galleryImages = product.images.map((img) => ({ src: img.url, alt: img.label }));
+  return {
+    productId: product.productId,
+    title: product.title,
+    price: product.price,
+    currency: product.currency,
+    sku: product.sku,
+    certificate: firstVariant.certificate,
+    hsCode: firstVariant.hsCode,
+    countryOfManufacture: firstVariant.countryOfManufacture,
+    sizeLabel: firstVariant.sizeLabel,
+    color: firstVariant.color,
+    colorLabel: firstVariant.colorLabel,
+    model: firstVariant.model,
+    upc: firstVariant.upc,
+    length: firstVariant.length,
+    breadth: firstVariant.breadth,
+    height: firstVariant.height,
+    weightKgs: firstVariant.weightKgs,
+    warrantyInformation: product.warrantyInformation,
+    returnPolicy: product.returnPolicy,
+    returnWindowDays: product.returnWindowDays,
+    discount: product.discount,
+    isDiscountPercent: product.isDiscountPercent,
+    mainImageUrl: galleryImages[0]?.src ?? "/products/quilted-jacket.jpg",
+    images: galleryImages,
+    imageVariants: product.variants.map((variant) => ({
+      id: String(variant.productVariantId),
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      colorHex: variant.color,
+      label: `${variant.sizeLabel} · ${variant.colorLabel}`,
+      previewUrl: variant.images.main ?? galleryImages[0]?.src ?? "/products/quilted-jacket.jpg",
+      images: Object.values(variant.images).map((src, idx) => ({
+        src,
+        alt: `${variant.colorLabel} ${variant.sizeLabel} view ${idx + 1}`,
+      })),
+    })),
+    variants: product.variants.map((variant) => ({
+      productVariantId: variant.productVariantId,
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      price: variant.price,
+      availableQuantity: variant.availableQuantity,
+    })),
+    brand: product.brand,
+    categoryFullPath: product.categoryFullPath,
+    taxCategory: product.taxCategory,
+    minOrderQuantity: product.minOrderQuantity,
+    maxOrderQuantity: product.maxOrderQuantity,
+    packagingLabel: firstVariant.packagingLabel,
+    material: firstVariant.material,
+    isFragile: product.isFragile,
+    requiresShipping: product.requiresShipping,
+  };
+}
+
+export const sampleStorefrontProduct = getSampleStorefrontProduct();
 
 export const sampleFavouriteImageGalleryLabels: ProductImageGalleryLabels = favouriteImageGalleryLabels;
 

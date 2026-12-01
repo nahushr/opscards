@@ -39,16 +39,92 @@ const PackageGridBase = createEntityGrid("packages", packageColumns, {
   actions: "actions",
 });
 
+export const PACKAGE_GRID_COLUMNS = {
+  PACKAGE_DETAILS: "packageDetails",
+  PACKAGE_METRICS: "packageMetrics",
+  PICKUP_LOCATIONS: "pickupLocations",
+  CREATED_BY_USER_INFO: "createdByUserInfo",
+  ACTIONS: "actions",
+} as const;
+
+export type PackageGridColumn = typeof PACKAGE_GRID_COLUMNS[keyof typeof PACKAGE_GRID_COLUMNS];
+
 /** Package metric/location cells are multi-line cards, so rows need to measure their full content. */
-export interface PackageGridProps extends EntityGridProps { additionalColumns?: GridColDef[] }
+export interface PackageGridProps extends EntityGridProps {
+  additionalColumns?: GridColDef[];
+  /** Strongly-typed list of standard columns to display. */
+  visibleColumns?: readonly PackageGridColumn[];
+}
 export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function PackageGrid(
-  { getRowHeight, getEstimatedRowHeight, additionalColumns, columns, ...props },
+  { getRowHeight, getEstimatedRowHeight, additionalColumns, visibleColumns, columns, columnOptions, ...props },
   ref,
 ) {
+  const defaultPackageColumnOptions: PackageGridProps["columnOptions"] = {
+    packageDetails: {
+      packageDetails: {
+        labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" },
+        dimensionUnit: "cm",
+      },
+    },
+    packageMetrics: {
+      packageDetails: {
+        labels: {
+          maxWeight: "Max weight",
+          pricePerUnit: "Price per unit",
+          capacity: "Total units",
+          capacityUnit: "units",
+        },
+      },
+    },
+    pickupLocations: {
+      packageLocations: {
+        labels: {
+          title: "Inventory",
+          locationSingular: "location",
+          locationPlural: "locations",
+          productSingular: "product",
+          productPlural: "products",
+          packageSingular: "package",
+          packagePlural: "packages",
+          productsLabel: "Products",
+          packagesLabel: "Packages",
+          unavailableProductSummary: "Product count unavailable",
+          incompletePackageSummary: "Package count incomplete",
+          unknownCount: "—",
+          emptyText: "No locations assigned",
+          summarySeparator: " · ",
+          inventoryAriaLabel: "Inventory",
+          dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
+          productCountAtLocationAriaLabel: "{count} products at {location}",
+          unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
+          packageCountAtLocationAriaLabel: "{count} packages at {location}",
+        },
+        maxHeight: 176,
+        chipColor: "#7c3aed",
+      },
+    },
+    createdByUserInfo: { audit: { showAvatar: true } },
+  };
+
+  const baseColumns = !columns && visibleColumns?.length
+    ? visibleColumns
+        .map((field) => packageColumns.find((col) => col.field === field))
+        .filter((col): col is GridColDef => Boolean(col))
+    : (columns ?? packageColumns);
+  const resolvedColumns = additionalColumns?.length
+    ? [...baseColumns.filter((column) => column.field !== "actions"), ...additionalColumns, ...baseColumns.filter((column) => column.field === "actions")]
+    : visibleColumns?.length
+      ? baseColumns
+      : columns;
+
   return (
     <PackageGridBase
       {...props}
-      columns={additionalColumns?.length ? [...(columns ?? packageColumns).filter(column => column.field !== "actions"), ...additionalColumns, ...(columns ?? packageColumns).filter(column => column.field === "actions")] : columns}
+      columnOptions={{
+        ...defaultPackageColumnOptions,
+        ...columnOptions,
+      }}
+      columns={resolvedColumns}
       ref={ref}
       getRowHeight={getRowHeight ?? (() => "auto")}
       getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 184)}

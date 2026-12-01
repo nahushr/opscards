@@ -1,110 +1,29 @@
 import { OpsText } from "../Primitives/typography";
 import { memo, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import type { ProductImage, RegionFormat } from "../../types";
+import type { ProductImage } from "../../types";
 import {
   CurrencyNumberInput,
   OpsPressable,
   SelectInput,
   TextFieldInput,
 } from "../Primitives";
-import type { CurrencyNumberInputProps } from "../Primitives";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
-import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
+import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { sampleProductPickerCardLabels } from "../OrderAndShipments/utils/purchaseOrderItemLabels";
 
-type ProductPickerCurrencyOptions = CurrencyNumberInputProps["currencyOptions"];
-
-export interface ProductPickerVariant extends RegionFormat {
-  productVariantId: number;
-  sku?: string;
-  sizeLabel?: string;
-  colorLabel?: string;
-  packagingLabel?: string;
-  color?: string;
-  availableQuantity?: number;
-  price?: number;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  currency?: string;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductPickerCurrencyOptions;
-  images?: Record<string, string>;
-  model?: string;
-  weightKgs?: number;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  isDeleted?: boolean;
-  pickupLocations?: Array<{ availableStock?: number }>;
-}
-
-export interface ProductPickerPackagingOption {
-  value: string;
-  label: string;
-}
-
-export interface ProductPickerProduct extends RegionFormat {
-  productId: number;
-  title: string;
-  /** Required monetary currency for the selected product or its variants. */
-  currency: string;
-  sku?: string;
-  brand?: string;
-  condition?: string;
-  colorLabel?: string;
-  color?: string;
-  price?: number;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  currencyCountryCode?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  currencyOptions?: ProductPickerCurrencyOptions;
-  model?: string;
-  weightKgs?: number;
-  length?: number;
-  breadth?: number;
-  height?: number;
-  packagingType?: string;
-  packagingOptions?: readonly (string | ProductPickerPackagingOption)[];
-  images?: Array<{ url: string; label: string }>;
-  variants: ProductPickerVariant[];
-}
-
-export interface ProductPickerCardLabels {
-  imageGalleryLabels: ProductImageGalleryLabels;
-  variantImageLabels: Record<ProductPickerVariantImageField, string>;
-  variantLabelTemplate: string;
-  outOfStock: string;
-  onlyCountLeftTemplate: string;
-  inStock: string;
-  stockUnavailable: string;
-  availableTemplate: string;
-  sku: string;
-  model: string;
-  availability: string;
-  productImageFallback: string;
-  percentOffTemplate: string;
-  amountOffTemplate: string;
-  sizing: string;
-  color?: string;
-  packaging?: string;
-  unspecifiedOption?: string;
-  variantSelectorAriaTemplate: string;
-  quantityAndPricing: string;
-  quantity: string;
-  decreaseQuantity: string;
-  increaseQuantity: string;
-  pricePerUnit: string;
-  lineTotal: string;
-  productQuantityAriaTemplate: string;
-  productPriceAriaTemplate: string;
-  addedToOrder: string;
-  addToOrder: string;
-}
+export type {
+  ProductPickerVariant,
+  ProductPickerPackagingOption,
+  ProductPickerProduct,
+  ProductPickerCardLabels,
+} from "./productTypes";
+import type {
+  ProductPickerVariant,
+  ProductPickerPackagingOption,
+  ProductPickerProduct,
+  ProductPickerCardLabels,
+} from "./productTypes";
 
 export interface ProductPickerCardProps {
   /** Single product mode */
@@ -137,7 +56,6 @@ export interface ProductPickerCardProps {
 }
 
 const VARIANT_IMAGE_FIELDS = ["main", "top", "bottom", "front", "back", "right", "left", "details", "defect", "additional1", "additional2", "additional3"] as const;
-type ProductPickerVariantImageField = typeof VARIANT_IMAGE_FIELDS[number];
 
 function interpolate(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));

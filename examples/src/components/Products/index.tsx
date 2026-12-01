@@ -1,4 +1,3 @@
-import { addEditProductDataExample, addEditProductTestData } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -19,6 +18,8 @@ import {
 } from "./apiDoc";
 
 import {
+  addEditProductDataExample,
+  addEditProductTestData,
   productGridVariantOptions,
   sampleDetailsPhotoSectionTitle,
   sampleDetailsPhotoTitle,
@@ -207,7 +208,7 @@ export const productComponents: ComponentDoc[] = [
 export const productCategory: FeatureGroup = {
   id: "Product",
   name: "Products",
-  icon: "inventory",
+  icon: "product",
   badge: `${productComponents.length} Cards`,
   description: "Product cards, pricing, visual galleries, variants, and catalog grids.",
   components: productComponents,

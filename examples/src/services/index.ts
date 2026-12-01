@@ -5,3 +5,4 @@ export * from "./mockPickupLocationService";
 export * from "./mockOrderService";
 export * from "./mockPurchaseOrderService";
 export * from "./mockPaymentService";
+export * from "./mockUserService";

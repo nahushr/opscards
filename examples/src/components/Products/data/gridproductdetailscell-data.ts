@@ -58,56 +58,50 @@ const cellImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-const cellVariants = [
-  {
-    id: 101,
-    label: "Medium · Forest Green",
-    sizeLabel: "Medium",
-    colorLabel: "Forest Green",
-    color: "#315842",
-    sku: "ARC-TS-089-M-FGR",
-    price: 245,
-    images: [
-      { url: "/products/quilted-jacket.jpg", label: "Front View" },
-      { url: "/products/outerwear-rack.jpg", label: "Side Profile" },
-    ],
-  },
-  {
-    id: 102,
-    label: "Large · Midnight Black",
-    sizeLabel: "Large",
-    colorLabel: "Midnight Black",
-    color: "#17191b",
-    sku: "ARC-TS-089-L-BLK",
-    price: 259,
-    images: [
-      { url: "/products/outerwear-rack.jpg", label: "Front View" },
-      { url: "/products/field-jacket.svg", label: "Detail" },
-    ],
-  },
-];
+import { fetchProducts } from "../../../services";
 
-export const sampleGridProductDetailsProps: GridProductDetailsCellProps = {
-  data: {
-    productId: 204,
-    title: "Alpine Merino Base Layer",
-    brand: "Northstar Outfitters",
-    sku: "NSO-ML-204-M-FGR",
-    category: "Apparel › Base Layers",
-    sizeLabel: "Medium",
-    colorLabel: "Forest Green",
-    color: "#315842",
-    images: cellVariants[0].images,
-    imageVariants: cellVariants,
-  },
-  imageGalleryLabels: cellImageGalleryLabels,
-  price: "$89.50",
-  compareAtPrice: "$99.50",
-  discountLabel: "10% OFF",
-  availabilityLabel: "In stock · 36 units",
-  availabilityTone: "success",
-  chips: [
-    { label: "Requires shipping", tone: "green" },
-    { label: "Fast mover", tone: "blue" },
-  ],
-};
+/** Fetches sample GridProductDetailsCell props from mockProductService (serverProducts1000.json). */
+export function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  const firstVariant = product.variants[0];
+  const cellVariants = product.variants.map((variant) => ({
+    id: variant.productVariantId,
+    label: `${variant.sizeLabel} · ${variant.colorLabel}`,
+    sizeLabel: variant.sizeLabel,
+    colorLabel: variant.colorLabel,
+    color: variant.color,
+    sku: variant.sku,
+    price: variant.price,
+    images: Object.values(variant.images).map((url, idx) => ({
+      url,
+      label: `View ${idx + 1}`,
+    })),
+  }));
+
+  return {
+    data: {
+      productId: product.productId,
+      title: product.title,
+      brand: product.brand,
+      sku: firstVariant.sku,
+      category: product.categoryFullPath,
+      sizeLabel: firstVariant.sizeLabel,
+      colorLabel: firstVariant.colorLabel,
+      color: firstVariant.color,
+      images: cellVariants[0]?.images ?? product.images,
+      imageVariants: cellVariants,
+    },
+    imageGalleryLabels: cellImageGalleryLabels,
+    price: `$${firstVariant.price.toFixed(2)}`,
+    compareAtPrice: `$${(firstVariant.price * 1.15).toFixed(2)}`,
+    discountLabel: firstVariant.discount ? `${firstVariant.discount}% OFF` : undefined,
+    availabilityLabel: `In stock · ${firstVariant.availableQuantity} units`,
+    availabilityTone: "success",
+    chips: [
+      { label: "Requires shipping", tone: "green" },
+      { label: "Fast mover", tone: "blue" },
+    ],
+  };
+}
+
+export const sampleGridProductDetailsProps: GridProductDetailsCellProps = getSampleGridProductDetailsProps();

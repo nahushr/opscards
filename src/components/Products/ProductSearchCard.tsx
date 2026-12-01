@@ -11,47 +11,15 @@ import {
 import { OpsText } from "../Primitives/typography";
 import { CardFrame } from "../Content/shared";
 import { ProductPickerCard, type ProductPickerProduct } from "./ProductPickerCard";
+import type {
+  ProductSearchCardLabels,
+  ProductSearchRequestOptions,
+  ProductSuggestionItem,
+  ProductSuggestionsResponse,
+} from "./productTypes";
+export type { ProductSearchCardLabels, ProductSearchRequestOptions } from "./productTypes";
 import { sampleProductPickerCardLabels } from "../OrderAndShipments/utils/purchaseOrderItemLabels";
 import styles from "../../styles/products.module.scss";
-
-export interface ProductSuggestionItem {
-  productId: number;
-  title: string;
-  brand?: string;
-  price?: number;
-  currency?: string;
-  thumbnail?: string;
-  category?: string;
-}
-
-export interface ProductSuggestionsResponse {
-  query: string;
-  queries: string[];
-  products: ProductSuggestionItem[];
-  categories: string[];
-}
-
-export interface ProductSearchCardLabels {
-  title: string;
-  subtitle: string;
-  placeholder: string;
-  searchButton: string;
-  clearButton: string;
-  searchAriaLabel: string;
-  clearAriaLabel: string;
-  resultsCountTemplate: string;
-  allProductsTemplate: string;
-  noResultsTemplate: string;
-  searchHint: string;
-  loadingHeading: string;
-  loadingSubtext: string;
-  suggestionsHeading: string;
-  topProductsHeading: string;
-  categoriesHeading: string;
-  resetButton: string;
-  showMoreProducts?: string;
-  loadingMoreProducts?: string;
-}
 
 export const defaultProductSearchCardLabels: ProductSearchCardLabels = {
   title: "Product Catalog Search",
@@ -74,13 +42,6 @@ export const defaultProductSearchCardLabels: ProductSearchCardLabels = {
   showMoreProducts: "Show more products",
   loadingMoreProducts: "Loading more products…",
 };
-
-export interface ProductSearchRequestOptions {
-  /** One-based page number for server-side pagination. */
-  page: number;
-  /** Number of products requested for the page. */
-  limit: number;
-}
 
 export interface ProductSearchCardProps {
   /** Optional controlled search query */

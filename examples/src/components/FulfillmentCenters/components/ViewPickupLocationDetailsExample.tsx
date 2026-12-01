@@ -1,8 +1,12 @@
 import { ViewPickupLocationDetails } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
-  pickupLocationViewPackageGrid,
-  pickupLocationViewProductGrid,
+  pickupLocationInventoryPackageGridOptions,
+  pickupLocationInventoryPackageRows,
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductRows,
+} from "../../Tables/pickupLocationInventoryGridOptions";
+import {
   sampleViewPickupLocationData,
   sampleViewPickupLocationLabels,
 } from "../data/viewpickuplocationdetails-data";
@@ -27,8 +31,14 @@ export default function ViewPickupLocationDetailsExample(): JSX.Element {
           notes: "notes",
           audit: "history",
         }}
-        productGrid={pickupLocationViewProductGrid}
-        packageGrid={pickupLocationViewPackageGrid}
+        productGrid={{
+          ...pickupLocationInventoryProductGridOptions,
+          rows: pickupLocationInventoryProductRows,
+        }}
+        packageGrid={{
+          ...pickupLocationInventoryPackageGridOptions,
+          rows: pickupLocationInventoryPackageRows,
+        }}
       />
     </div>
   );

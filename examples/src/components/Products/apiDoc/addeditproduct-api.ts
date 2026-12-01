@@ -6,42 +6,288 @@ export const addEditProductApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
   description: "Schema-driven product editor. The host supplies every card, section, field type, required rule, default, data source, and custom renderer.",
   tags: ["Product Catalog", "PolyForm", "Create", "Edit", "Variants", "Inventory"],
   props: [
-    { name: "cards", type: "AddEditProductCardConfig[]", required: true, description: "Caller-owned card and section schema. Each card defines its title, subtitle, prop-driven icon, optional repeatable config, and sections/fields." },
+    { name: "cards", type: "readonly AddEditProductCardConfig[]", required: true, description: "Caller-owned card and section schema. Each card defines its title, subtitle, prop-driven icon, optional repeatable config, and sections/fields." },
     { name: "mode", type: '"add" | "edit"', required: false, default: '"add"', description: "Chooses the default top-right submit label for create or edit mode." },
     { name: "initialValues", type: "Partial<AddEditProductValues>", required: false, description: "Initial JSON values matching the field paths provided in cards." },
     { name: "onFieldChange", type: "(name: string, value: unknown) => void", required: false, description: "Single form-level change callback receiving the exact dot path (e.g. variants.0.price, variants.0.images.main) and value, including variant prepend/remove updates." },
     { name: "onSubmit", type: "(values: AddEditProductValues) => void | Promise<void>", required: false, description: "Receives the schema-shaped, validated API payload. Persistence stays with the host app." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel callback and button label." },
-    { name: "testData", type: "Partial<AddEditProductValues>", required: false, description: "Prop-supplied sample data filled across regular, repeatable variant, image, and per-variant pickupLocationQuantities grid fields." },
-    { name: "onCustomConsoleLog", type: "(values: AddEditProductValues, action?: 'fill-test-data' | 'submit' | 'field-change' | 'click' | 'cancel', detail?: unknown) => void", required: false, description: "Receives full payloads and user interaction telemetry for host console logging." },
+    { name: "testData", type: "Partial<AddEditProductValues>", required: false, description: "Prop-supplied sample data filled across regular, repeatable variant, all 12 variant image slots, and per-variant pickupLocationQuantities across all pickup locations." },
+    { name: "pickupLocationGridProps", type: "Partial<PickupLocationGridProps>", required: false, description: "Props forwarded to the embedded PickupLocationGrid for DataGrid fields (e.g. labels, imageGalleryLabels, locationDetailsLabels, externalIdentifierOptions, showRestockDateColumn)." },
+    { name: "onCustomConsoleLog", type: "(values: AddEditProductValues, action?: 'fill-test-data' | 'submit' | 'field-change' | 'click' | 'cancel') => void", required: false, description: "Receives full payloads and user interaction telemetry for host console logging." },
     { name: "disabled", type: "boolean", required: false, default: "false", description: "Disables all product fields, variant actions, and submit controls." },
     { name: "submitLabel", type: "string", required: false, description: "Overrides the top-right submit action label." },
+    { name: "successMessage / errorMessage", type: "string / string", required: false, description: "Optional toast/feedback messages shown on submit success or failure." },
+    { name: "dataPreview", type: "unknown", required: false, description: "Optional JSON schema/data shown in the showcase Data tab." },
     { name: "testId", type: "string", required: false, default: '"add-edit-product"', description: "Root test id; child actions and cards receive stable test ids." },
   ],
   dataSchema: {
-    name: "AddEditProduct Schema & Payload",
-    description: "Caller-supplied card/section/field schema (AddEditProductCardConfig[]) and the resulting dot-path API payload (AddEditProductValues), including per-variant images and per-variant pickup-location stock.",
     typescriptInterface: `export interface AddEditProductProps {
-  cards?: readonly AddEditProductCardConfig[];
+  cards: readonly AddEditProductCardConfig[];
   mode?: "add" | "edit";
   initialValues?: Partial<AddEditProductValues>;
   onFieldChange?: (name: string, value: unknown) => void;
   onSubmit?: (values: AddEditProductValues) => void | Promise<void>;
   onCancel?: () => void;
   testData?: Partial<AddEditProductValues>;
-  onCustomConsoleLog?: (values: AddEditProductValues, action?: string, detail?: unknown) => void;
+  dataPreview?: unknown;
+  pickupLocationGridProps?: Partial<PickupLocationGridProps>;
+  onCustomConsoleLog?: (
+    values: AddEditProductValues,
+    action?: "fill-test-data" | "submit" | "field-change" | "click" | "cancel",
+  ) => void;
   disabled?: boolean;
   submitLabel?: string;
   cancelLabel?: string;
+  successMessage?: string;
+  errorMessage?: string;
   testId?: string;
+}
+
+export type AddEditProductCardIcon =
+  | ReactNode
+  | "inventory"
+  | "sell"
+  | "notes"
+  | "location"
+  | "package"
+  | "warehouse"
+  | "order"
+  | "delivery"
+  | "items"
+  | "financials";
+
+export interface AddEditProductRepeatableConfig {
+  path: string;
+  itemTitle?: string;
+  addLabel?: string;
+  minItems?: number;
+  testItemCount?: readonly [number, number];
+}
+
+export interface AddEditProductCardConfig {
+  id: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  icon?: AddEditProductCardIcon;
+  sections: readonly AddEditProductSectionConfig[];
+  repeatable?: AddEditProductRepeatableConfig;
+  data?: readonly Record<string, unknown>[];
+}
+
+export interface AddEditProductSectionConfig {
+  id?: string;
+  title?: string;
+  fields: readonly AddEditProductFieldConfig[];
+}
+
+export type AddEditProductFieldType =
+  | "text" | "email" | "url" | "phone" | "password" | "number"
+  | "date" | "date-range" | "datetime" | "time"
+  | "select" | "autocomplete" | "lazy-autocomplete"
+  | "textarea" | "richtext" | "image" | "multiple-image" | "multiple-file" | "code"
+  | "checkbox" | "multi-checkbox" | "radio" | "radio-group" | "multi-select"
+  | "lead-labels" | "address" | "switch" | "currency" | "slider" | "range-slider"
+  | "rating" | "emoji-text" | "color" | "key-value" | "key-value-select"
+  | "category" | "datagrid" | "opscard" | "custom";
+
+export interface AddEditProductOption {
+  value: string | number;
+  label: string;
+  color?: string;
+  [key: string]: unknown;
+}
+
+export interface AddEditProductFieldConfig {
+  name: string;
+  label: string;
+  type: AddEditProductFieldType;
+  required?: boolean;
+  fullRow?: boolean;
+  gridSize?: { xs: number; sm: number };
+  defaultValue?: unknown;
+  placeholder?: string;
+  helperText?: string;
+  rows?: number;
+  data?: readonly unknown[] | readonly AddEditProductOption[];
+  options?: readonly AddEditProductOption[];
+  minDate?: Date;
+  maxDate?: Date;
+  minDateTime?: Date;
+  maxDateTime?: Date;
+  minimum?: number;
+  maximum?: number;
+  integer?: boolean;
+  currencyFieldName?: string;
+  percentToggleFieldName?: string;
+  preserveEmptyNumber?: boolean;
+  maxSizeMB?: number;
+  accept?: string;
+  displayPathName?: string;
+  initialSelectedLabel?: string;
+  initialParentId?: number | null;
+  onChange?: (value: unknown, name: string) => void;
+  onImageChange?: (value: string) => void;
+  render?: (context: ProductFormFieldContext) => ReactNode;
+  component?: ReactNode;
+  endpoint?: string;
+  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
+  columns?: readonly PickupLocationGridColumn[];
+  inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  fetchOptions?: (parentId: number | null) => Promise<unknown[]>;
+  getOptionId?: (option: unknown) => number;
+  getOptionName?: (option: unknown) => string;
+  getOptionPath?: (option: unknown) => string;
+  isOptionLeaf?: (option: unknown) => boolean;
+  getOptionById?: (id: number, data: readonly unknown[]) => unknown;
+}
+
+export interface ProductFormFieldContext {
+  name: string;
+  value: unknown;
+  data?: unknown;
+  endpoint?: string;
+  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
+  columns?: readonly PickupLocationGridColumn[];
+  inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  disabled: boolean;
+  error?: string;
+  onChange: (value: unknown) => void;
+  setValue: (name: string, value: unknown) => void;
+}
+
+export interface AddEditProductDataGridQuery {
+  page: number;
+  pageSize: number;
+  filterModel?: {
+    items: Array<{ field: string; operator: string; value?: unknown }>;
+    logicOperator?: "and" | "or";
+  };
+  sortModel?: Array<{ field: string; sort?: "asc" | "desc" | null }>;
+}
+
+export interface AddEditProductDataGridResult {
+  rows: readonly Record<string, unknown>[];
+  rowCount: number;
+}
+
+export type PickupLocationGridColumn =
+  | "locationName"
+  | "externalIds"
+  | "inventory"
+  | "createdAt"
+  | "productStock"
+  | "lastRestockedAt"
+  | "actions";
+
+export type ProductGridColumn =
+  | "productDetails"
+  | "taxCategory"
+  | "tags"
+  | "orderWarrantyReturns"
+  | "createdByUserInfo"
+  | "actions";
+
+export type PackageGridColumn =
+  | "packageDetails"
+  | "packageMetrics"
+  | "pickupLocations"
+  | "createdByUserInfo"
+  | "actions";
+
+export interface PickupLocationInventoryEndpointConfig<TColumn extends string = string> {
+  endpoint?: string;
+  fetchData?: (params: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>;
+  columns?: readonly TColumn[];
+}
+
+export interface PickupLocationInventoryEndpoints {
+  products?: PickupLocationInventoryEndpointConfig<ProductGridColumn>;
+  packages?: PickupLocationInventoryEndpointConfig<PackageGridColumn>;
+}
+
+export interface PickupLocationStockEntry {
+  quantity?: number;
+  lastRestockDate?: string | null;
+}
+
+export interface PickupLocationGridProps {
+  visibleColumns?: readonly PickupLocationGridColumn[];
+  inventoryEndpoints?: PickupLocationInventoryEndpoints;
+  showStockQuantityColumn?: boolean;
+  showRestockDateColumn?: boolean;
+  stockQuantityField?: string;
+  stockQuantityHeaderName?: string;
+  restockDateField?: string;
+  restockDateHeaderName?: string;
+  stockMap?: Record<string, PickupLocationStockEntry>;
+  onStockChange?: (locationId: string | number, entry: PickupLocationStockEntry) => void;
+  labels?: Record<string, unknown>;
+  imageGalleryLabels?: Record<string, unknown>;
+  locationDetailsLabels?: Record<string, unknown>;
+  externalIdentifierOptions?: Record<string, unknown>;
+  inventoryDialog?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface AddEditProductVariantImages {
+  main: string;
+  top: string;
+  bottom: string;
+  front: string;
+  back: string;
+  right: string;
+  left: string;
+  details: string;
+  defect?: string;
+  additional1?: string;
+  additional2?: string;
+  additional3?: string;
+  [slot: string]: string | undefined;
+}
+
+export interface AddEditProductVariantValues {
+  sizeLabel: string;
+  colorLabel: string;
+  color: string;
+  sku: string;
+  condition: "New" | "Like New" | "Used" | "Refurbished" | string;
+  countryOfManufacture: string;
+  currency: string;
+  price: number | "";
+  discount: number;
+  isDiscountPercent: boolean;
+  availableQuantity: number | "";
+  material: string;
+  weightKgs: number | "";
+  length: number | "";
+  breadth: number | "";
+  height: number | "";
+  descriptionHtml: string;
+  images: AddEditProductVariantImages;
+  pickupLocationQuantities: Record<string, PickupLocationStockEntry>;
+  [key: string]: unknown;
+}
+
+export interface AddEditProductValues {
+  title?: string;
+  brand?: string;
+  taxCategory?: string;
+  categoryId?: number;
+  categoryFullPath?: string;
+  descriptionHtml?: string;
+  minOrderQuantity?: number;
+  maxOrderQuantity?: number;
+  returnWindowDays?: number;
+  requiresShipping?: boolean;
+  isFragile?: boolean;
+  isHazardous?: boolean;
+  isAlcohol?: boolean;
+  warrantyInformation?: string;
+  returnPolicy?: string;
+  variants?: AddEditProductVariantValues[];
+  notes?: string;
+  [key: string]: unknown;
 }`,
-    fields: [
-      { name: "cards[].title / subtitle / icon", type: 'ReactNode / ReactNode / string | ReactNode', required: true, description: "Prop-driven card header title, subtitle, and icon." },
-      { name: "cards[].repeatable", type: "{ path, itemTitle?, addLabel?, minItems?, testItemCount? }", required: false, description: "Repeats card sections for an array path (e.g. variants). New items prepend at index 0." },
-      { name: "field.name / label / type", type: "string / string / FieldType | AddEditProductFieldType", required: true, description: "Dot path (with {index} for repeatable items), field label, and PolyForm or OpsCards field type." },
-      { name: "field.endpoint / fetchData", type: "string / (query: AddEditProductDataGridQuery) => Promise<AddEditProductDataGridResult>", required: false, description: "Server endpoint & callback for embedded pickupLocationQuantities datagrids." },
-      { name: "variants[].images.<slot>", type: "string", required: false, description: "Variant image slots (main, top, bottom, front, back, right, left, details, defect, additional1-3)." },
-      { name: "variants[].pickupLocationQuantities", type: "Record<locationId, { quantity, lastRestockDate? }>", required: false, description: "Per-variant stock and restock date keyed by pickupLocationId." },
-    ],
   },
 };

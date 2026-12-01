@@ -52,34 +52,50 @@ export const sampleProductSubDetailsLabels: ProductSubDetailsComponentLabels = {
 };
 
 
-export const sampleProductSubDetailsData: ProductSubDetailsComponentData = {
-  productInformation: [
-    ["Variant", "Medium · Forest Green"],
-    ["SKU", "NSO-ML-204-M-FGR"],
-    ["HS Code", "6109.90.10"],
-    ["Country", "Canada", "country"],
-    ["Condition", "New"],
-  ],
-  specifications: [
-    ["Dimensions", "29 × 23 × 3 cm"],
-    ["Weight", "0.35 kg"],
-    ["Color value", "#315842", "color"],
-    ["Model / UPC", "NSO-204 · 019485720411"],
-  ],
-  colorValue: "#315842",
-  pricing: { listPrice: 89.5, discount: 10, isDiscountPercent: true, currency: "USD", locale: "en-US" },
-  flags: [
-    { label: "Requires shipping", value: true, tone: "green" },
-    { label: "Fragile", value: false, tone: "slate" },
-  ],
-  descriptionHtml: "<p>Breathable 250gsm merino wool base layer engineered for cold-weather endurance.</p>",
-  modificationHtml: "<p>Updated flatlock shoulder seams for pack-strap comfort.</p>",
-  notes: "Inspect stitch tension on cuffs before bagging.",
-  pickupLocations: [
-    { name: "Austin Distribution Center", quantity: 24, packageQuantity: 3 },
-    { name: "Denver Fulfillment Hub", quantity: 12, packageQuantity: 2 },
-  ],
-  warrantyInformation: "<p>One year coverage against manufacturing defects.</p>",
-  returnPolicy: "<p>Unused items may be returned in original packaging within 30 days.</p>",
-  returnWindowDays: 30,
-};
+import { fetchProducts } from "../../../services";
+
+/** Fetches sample sub-details data from mockProductService (serverProducts1000.json). */
+export function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  const variant = product.variants[0];
+  return {
+    productInformation: [
+      ["Variant", `${variant.sizeLabel} · ${variant.colorLabel}`],
+      ["SKU", variant.sku],
+      ["HS Code", variant.hsCode],
+      ["Country", variant.countryOfManufacture, "country"],
+      ["Condition", variant.condition],
+    ],
+    specifications: [
+      ["Dimensions", `${variant.length} × ${variant.breadth} × ${variant.height} cm`],
+      ["Weight", `${variant.weightKgs} kg`],
+      ["Color value", variant.color, "color"],
+      ["Model / UPC", `${variant.model} · ${variant.upc}`],
+    ],
+    colorValue: variant.color,
+    pricing: {
+      listPrice: variant.price,
+      discount: variant.discount,
+      isDiscountPercent: variant.isDiscountPercent,
+      currency: variant.currency,
+      locale: "en-US",
+    },
+    flags: [
+      { label: "Requires shipping", value: product.requiresShipping, tone: "green" },
+      { label: "Fragile", value: product.isFragile, tone: "slate" },
+    ],
+    descriptionHtml: variant.descriptionHtml,
+    modificationHtml: variant.modificationHtml,
+    notes: product.notes,
+    pickupLocations: variant.pickupLocations.slice(0, 3).map((loc) => ({
+      name: loc.locationName,
+      quantity: loc.availableStock,
+      packageQuantity: loc.packageQuantity,
+    })),
+    warrantyInformation: product.warrantyInformation,
+    returnPolicy: product.returnPolicy,
+    returnWindowDays: product.returnWindowDays,
+  };
+}
+
+export const sampleProductSubDetailsData: ProductSubDetailsComponentData = getSampleProductSubDetailsData();

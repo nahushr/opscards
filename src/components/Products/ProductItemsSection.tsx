@@ -25,7 +25,6 @@ import {
   getPurchaseOrderLineAmounts,
   roundPurchaseOrderAmount,
   type PurchaseOrderLineItemData,
-  type ProductItemCardLabels,
 } from "./ProductItemCard";
 import type { ProductSubDetailsComponentLabels } from "./ProductSubDetailsComponent";
 import { toast } from "../Toast";
@@ -283,22 +282,8 @@ export interface ProductItemsSectionProps {
   getStateCode?: (state: string, country?: string) => string | undefined;
 }
 
-export interface ProductItemsSectionLabels {
-  sectionTitle: string;
-  addProductLabel: string;
-  unknownProductLabel: string;
-  emptyStateTitle: string;
-  emptyStateDescription: string;
-  deliveryAddressChangedNotice: string;
-  productsChangedNotice: string;
-  shippingCalculationError: string;
-  noShipmentsError: string;
-  zipCodeRequiredTaxMessage: string;
-  unsupportedDestinationTaxMessage: string;
-  taxEstimateUnavailableMessage: string;
-  fallbackTaxCategory: string;
-  productItemLabels: ProductItemCardLabels;
-}
+export type { ProductItemsSectionLabels } from "./productTypes";
+import type { ProductItemsSectionLabels } from "./productTypes";
 
 const useLatestGuard = () => {
   const idRef = useRef(0);

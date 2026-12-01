@@ -10,11 +10,19 @@ import {
 import { mockOrderService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
+import { tableSamples } from "../../Tables/data";
+import {
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductRows,
+} from "../../Tables/pickupLocationInventoryGridOptions";
 import {
   orderGridLabelsConfig,
-  orderResourceDialogOptions,
   sampleOrderGridPreviewRows,
 } from "../data/ordergrid-data";
+import {
+  purchaseOrderResourceDialogLabels,
+  purchaseOrderResourceShipmentLabels,
+} from "../data/purchaseordergrid-data";
 
 export default function OrderGridExample(): JSX.Element {
   const [filterModel, setFilterModel] = useState<SuperDataGridFilterModel>({ items: [], logicOperator: GridLogicOperator.And });
@@ -30,7 +38,18 @@ export default function OrderGridExample(): JSX.Element {
         rows={sampleOrderGridPreviewRows}
         labels={orderGridLabelsConfig}
         imageGalleryLabels={sampleProductImageGalleryLabels}
-        resourceDialog={orderResourceDialogOptions}
+        resourceDialog={{
+          labels: purchaseOrderResourceDialogLabels,
+          shipmentLabels: purchaseOrderResourceShipmentLabels,
+          productGrid: {
+            rows: pickupLocationInventoryProductRows,
+            ...pickupLocationInventoryProductGridOptions,
+          },
+          paymentGrid: {
+            rows: tableSamples.payments,
+          },
+          maxWidth: "xl",
+        }}
         endpoints={{
           fetchData: async (request) => {
             logToShowcaseConsole(`[OrderGrid] fetchData: ${JSON.stringify(request)}`);

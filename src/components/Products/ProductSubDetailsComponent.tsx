@@ -4,15 +4,29 @@ import type React from "react";
 import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
-import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import { ProductStockLocationList } from "../FulfillmentCenters/ProductStockLocationList";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { OpsModal } from "../Dialog/OpsModal";
 import { Icon, type IconName } from "../Content/shared";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
 import { plainText } from "../Content/utils/storefront";
 
-export type ProductSubDetailsRowKind = "catalogPrice" | "variantDiscount" | "finalPrice" | "color" | "country";
-export type ProductSubDetailsRow = [label: string, value: string, kind?: ProductSubDetailsRowKind, icon?: IconName];
+export type {
+  ProductSubDetailsRowKind,
+  ProductSubDetailsRow,
+  ProductSubDetailsLocation,
+  ProductSubDetailsPricing,
+  ProductSubDetailsFlag,
+  ProductSubDetailsComponentData,
+  ProductSubDetailsComponentLabels,
+} from "./productTypes";
+import type {
+  ProductSubDetailsRow,
+  ProductSubDetailsRowKind,
+  ProductSubDetailsPricing,
+  ProductSubDetailsComponentData,
+  ProductSubDetailsComponentLabels,
+} from "./productTypes";
 
 const getVisibleDetailRows = (items: ProductSubDetailsRow[], combineDiscount = false): ProductSubDetailsRow[] => {
   const hasCatalogPrice = combineDiscount || items.some(([, , kind]) => kind === "catalogPrice");
@@ -20,82 +34,6 @@ const getVisibleDetailRows = (items: ProductSubDetailsRow[], combineDiscount = f
     ? items.filter(([, , kind]) => kind !== "variantDiscount")
     : items;
 };
-
-export interface ProductSubDetailsLocation {
-  name: string;
-  quantity: number;
-  packageQuantity?: number | null;
-}
-
-export interface ProductSubDetailsPricing {
-  /** Pre-discount catalog price. */
-  listPrice?: number | null;
-  discount?: number | null;
-  isDiscountPercent?: boolean;
-  currency: string;
-  /** Defaults to the host locale for number and currency formatting only. */
-  locale?: string;
-  /** Optional override when the final price is calculated elsewhere. */
-  finalPrice?: number | null;
-}
-
-export interface ProductSubDetailsFlag {
-  label: string;
-  value?: boolean | string;
-  tone?: GridChipTone;
-}
-
-export interface ProductSubDetailsComponentData {
-  productInformation: ProductSubDetailsRow[];
-  specifications: ProductSubDetailsRow[];
-  colorValue?: string;
-  /** Structured values used to render catalog, discount, and final pricing consistently. */
-  pricing?: ProductSubDetailsPricing;
-  /** Optional long-form variant description supplied by the catalog. */
-  descriptionHtml?: string | null;
-  /** Optional internal or merchandising notes for this product variant. */
-  notes?: string | null;
-  /** Optional rich-text description of any variant modification. */
-  modificationHtml?: string | null;
-  /** Per-location inventory for variants with distributed stock. */
-  pickupLocations?: ProductSubDetailsLocation[];
-  warrantyInformation?: string | null;
-  returnPolicy?: string | null;
-  returnWindowDays?: number;
-  /** Operational flags/badges (e.g. Fragile, Requires Shipping, Hazardous, Alcohol) */
-  flags?: ProductSubDetailsFlag[];
-}
-
-/** All user-facing copy used by variant details and policy dialogs. */
-export interface ProductSubDetailsComponentLabels {
-  productInformationTitle: string;
-  specificationsTitle: string;
-  inventoryTitle: string;
-  variantDescriptionTitle: string;
-  modificationDetailsTitle: string;
-  variantNotesTitle: string;
-  policiesGroupLabel: string;
-  warrantyLabel: string;
-  warrantyTitle: string;
-  warrantySubtitle: string;
-  returnPolicyLabel: string;
-  returnPolicyLabelWithDays: string;
-  returnPolicyTitle: string;
-  returnPolicySubtitle: string;
-  returnWindowSubtitle: string;
-  returnsUnavailableSubtitle: string;
-  openPolicyAriaLabel: string;
-  closePolicyAriaLabel: string;
-  fallbackPolicyTitle: string;
-  descriptionTitle: string;
-  variantDiscountAriaLabel: string;
-  discountPercentTemplate: string;
-  discountAmountTemplate: string;
-  countryFlagAriaLabel: string;
-  inventoryListLabels: ProductStockLocationListLabels;
-  booleanTrueLabel?: string;
-  booleanFalseLabel?: string;
-}
 
 export interface ProductSubDetailsComponentProps {
   data: ProductSubDetailsComponentData;

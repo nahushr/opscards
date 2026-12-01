@@ -1,9 +1,10 @@
 import {
+  OpsViewFieldType,
+  type OpsViewCardConfig,
   type ProductImageGalleryLabels,
   type ProductStockLocationListLabels,
   type ViewProductDetailsData,
   type ViewProductDetailsLabels,
-  viewProductDetailsSchemaCards,
 } from "@simplishelf/opscards";
 
 export const viewProductImageGalleryLabels: ProductImageGalleryLabels = {
@@ -87,60 +88,145 @@ export const viewProductStockLocationLabels: ProductStockLocationListLabels = {
 };
 
 
-export const viewProductDetailsCards = viewProductDetailsSchemaCards;
-
-export const sampleViewProductDetailsData: ViewProductDetailsData = {
-  productId: 204,
-  title: "Alpine Merino Base Layer",
-  brand: "Northstar Outfitters",
-  taxCategory: "Clothing",
-  categoryFullPath: "Apparel › Outdoor › Base Layers",
-  isFragile: false,
-  requiresShipping: true,
-  isHazardous: false,
-  isAlcohol: false,
-  minOrderQuantity: 1,
-  maxOrderQuantity: 25,
-  returnWindowDays: 30,
-  warrantyInformation: "<p>Covered for one year against manufacturing defects.</p>",
-  returnPolicy: "<p>Returns accepted in original packaging within 30 days.</p>",
-  notes: "Inspect merino cuffs prior to bagged dispatch.",
-  createdBy: { name: "Sofia Bennett", email: "catalog@example.com" },
-  createdAt: "2026-09-01T14:00:00.000Z",
-  modifiedBy: { name: "Maya Chen", email: "maya.chen@example.com" },
-  modifiedAt: "2026-10-12T16:30:00.000Z",
-  variants: [
-    {
-      productVariantId: 2041,
-      sizeLabel: "Medium",
-      sku: "NSO-ML-204-M-FGR",
-      color: "#315842",
-      colorLabel: "Forest Green",
-      certificate: "OEKO-TEX Standard 100",
-      hsCode: "6109.90.10",
-      condition: "New",
-      countryOfManufacture: "Canada",
-      model: "NSO-ML-204",
-      upc: "019485720411",
-      price: 89.5,
-      currency: "USD",
-      discount: 10,
-      isDiscountPercent: true,
-      length: 29,
-      breadth: 23,
-      height: 3,
-      weightKgs: 0.35,
-      availableQuantity: 36,
-      descriptionHtml: "<p>Midweight 250gsm merino base layer engineered for mountain weather.</p>",
-      modificationHtml: "<p>Updated flatlock seam stitching across shoulders.</p>",
-      images: ["/products/quilted-jacket.jpg", "/products/outerwear-rack.jpg", "/products/field-jacket.svg"],
-      pickupLocations: [
-        { pickupLocationId: 81, locationName: "Austin Distribution Center", availableStock: 24, packageQuantity: 3 },
-        { pickupLocationId: 82, locationName: "Denver Fulfillment Hub", availableStock: 12, packageQuantity: 2 },
-      ],
+export const viewProductDetailsCards: OpsViewCardConfig[] = [
+  {
+    id: "product-details",
+    title: "Product details",
+    subtitle: "Basic information, requirements, and policies",
+    icon: "inventory",
+    sections: [
+      {
+        fields: [
+          { name: "title", label: "Title", type: OpsViewFieldType.Text },
+          { name: "brand", label: "Brand", type: OpsViewFieldType.Text },
+          { name: "taxCategory", label: "Tax category", type: OpsViewFieldType.Text },
+          { name: "categoryFullPath", label: "Category", type: OpsViewFieldType.Text },
+          { name: "minOrderQuantity", label: "Minimum order quantity", type: OpsViewFieldType.Number },
+          { name: "maxOrderQuantity", label: "Maximum order quantity", type: OpsViewFieldType.Number },
+          { name: "returnWindowDays", label: "Return window (days)", type: OpsViewFieldType.Number },
+        ],
+      },
+      {
+        layout: "chips",
+        fields: [
+          { name: "isFragile", label: "Fragile", type: OpsViewFieldType.Chip },
+          { name: "requiresShipping", label: "Requires shipping", type: OpsViewFieldType.Chip },
+          { name: "isHazardous", label: "Hazardous", type: OpsViewFieldType.Chip },
+          { name: "isAlcohol", label: "Alcohol", type: OpsViewFieldType.Chip },
+        ],
+      },
+      {
+        layout: "rich",
+        fields: [
+          { name: "warrantyInformation", label: "Warranty information", icon: "warranty", type: OpsViewFieldType.RichText },
+          { name: "returnPolicy", label: "Return policy", icon: "returns", type: OpsViewFieldType.RichText },
+        ],
+      },
+    ],
+  },
+  {
+    id: "product-variants",
+    title: "Product variants",
+    subtitle: "Variant specifications, pricing, availability, and inventory",
+    icon: "sell",
+    repeatable: {
+      path: "variants",
+      idField: "productVariantId",
+      itemTitleTemplate: "Variant {index} · {size} · {color}",
+      expandAriaTemplate: "Expand {variant}",
+      collapseAriaTemplate: "Collapse {variant}",
+      emptyMessage: "No variants available",
     },
-  ],
-};
+    sections: [
+      {
+        title: "Variant details",
+        icon: "info",
+        fields: [
+          { name: "sizeLabel", label: "Size", type: OpsViewFieldType.Text },
+          { name: "sku", label: "SKU", type: OpsViewFieldType.Text },
+          { name: "colorLabel", label: "Color", type: OpsViewFieldType.Text },
+          { name: "color", label: "Color value", type: OpsViewFieldType.Color },
+          { name: "hsCode", label: "HS code", type: OpsViewFieldType.Text },
+          { name: "condition", label: "Condition", type: OpsViewFieldType.Text },
+          { name: "price", label: "Price", type: OpsViewFieldType.Currency, currencyFieldName: "currency" },
+          { name: "modificationHtml", label: "Modification details", icon: "editNote", type: OpsViewFieldType.RichText },
+          { name: "descriptionHtml", label: "Description", icon: "description", type: OpsViewFieldType.RichText },
+        ],
+      },
+      { fields: [{ name: "images", label: "Images", icon: "images", type: OpsViewFieldType.ImageGallery }] },
+      { fields: [{ name: "pickupLocations", label: "Inventory", icon: "warehouse", type: OpsViewFieldType.Locations }] },
+    ],
+  },
+  {
+    id: "product-notes",
+    title: "Product notes",
+    subtitle: "Additional information for this product",
+    icon: "notes",
+    sections: [{ fields: [{ name: "notes", label: "Product notes", type: OpsViewFieldType.Text }] }],
+  },
+  {
+    id: "product-audit",
+    title: "Record activity",
+    icon: "history",
+    sections: [{ fields: [{ name: "", type: OpsViewFieldType.AuditTrail }] }],
+  },
+];
+
+import { fetchProducts } from "../../../services";
+
+/** Fetches sample view product details from mockProductService (serverProducts1000.json). */
+export function getSampleViewProductDetailsData(): ViewProductDetailsData {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  return {
+    productId: product.productId,
+    title: product.title,
+    brand: product.brand,
+    taxCategory: product.taxCategory,
+    categoryFullPath: product.categoryFullPath,
+    isFragile: product.isFragile,
+    requiresShipping: product.requiresShipping,
+    isHazardous: product.isHazardous,
+    isAlcohol: product.isAlcohol,
+    minOrderQuantity: product.minOrderQuantity,
+    maxOrderQuantity: product.maxOrderQuantity,
+    returnWindowDays: product.returnWindowDays,
+    warrantyInformation: product.warrantyInformation,
+    returnPolicy: product.returnPolicy,
+    notes: product.notes,
+    createdBy: product.createdBy,
+    createdAt: product.createdAt,
+    modifiedBy: product.modifiedBy,
+    modifiedAt: product.modifiedAt,
+    variants: product.variants.map((variant) => ({
+      productVariantId: variant.productVariantId,
+      sizeLabel: variant.sizeLabel,
+      sku: variant.sku,
+      color: variant.color,
+      colorLabel: variant.colorLabel,
+      certificate: variant.certificate,
+      hsCode: variant.hsCode,
+      condition: variant.condition,
+      countryOfManufacture: variant.countryOfManufacture,
+      model: variant.model,
+      upc: variant.upc,
+      price: variant.price,
+      currency: variant.currency,
+      discount: variant.discount,
+      isDiscountPercent: variant.isDiscountPercent,
+      length: variant.length,
+      breadth: variant.breadth,
+      height: variant.height,
+      weightKgs: variant.weightKgs,
+      availableQuantity: variant.availableQuantity,
+      descriptionHtml: variant.descriptionHtml,
+      modificationHtml: variant.modificationHtml,
+      images: Object.values(variant.images),
+      pickupLocations: variant.pickupLocations,
+    })),
+  };
+}
+
+export const sampleViewProductDetailsData: ViewProductDetailsData = getSampleViewProductDetailsData();
 
 export const sampleViewProductDetailsLabels: ViewProductDetailsLabels = {
   productTitle: "Product details",

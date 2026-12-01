@@ -17,9 +17,9 @@ import {
 import { mockPaymentService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
+import { tableSamples } from "../../Tables/data";
 import {
   paymentsGridLabelsConfig,
-  samplePaymentsGridFallbackRows,
   samplePaymentsGridPreviewRows,
 } from "../data/paymentsgrid-data";
 
@@ -102,7 +102,7 @@ export default function PaymentsGridExample(): JSX.Element {
         minHeight={440}
         height={600}
         onView={(paymentId) => {
-          const found = samplePaymentsGridFallbackRows.find((r) => r.id === paymentId) as ViewPaymentData | undefined;
+          const found = tableSamples.payments.find((r) => r.id === paymentId) as ViewPaymentData | undefined;
           if (found) setViewPayment(found);
           logToShowcaseConsole(`[PaymentsGrid] onView: paymentId=${String(paymentId)}`);
         }}

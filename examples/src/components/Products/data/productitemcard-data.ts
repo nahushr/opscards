@@ -80,6 +80,8 @@ const lineItemImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
+import { fetchProducts } from "../../../services";
+
 export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
   productInformationTitle: "Product information",
   specificationsTitle: "Specifications",
@@ -109,66 +111,69 @@ export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
 };
 
 
-export const sampleLineItem = {
-  productId: 101,
-  productVariantId: 201,
-  brand: "Arcteryx Pro",
-  title: "Thermal Shell Heavyweight Parka",
-  productTitle: "Thermal Shell Heavyweight Parka",
-  variantLabel: "Small / Black",
-  sku: "ARC-TS-089-S-BLK",
-  quantity: 24,
-  pricePerUnit: 229.5,
-  discount: 15,
-  isDiscountPercent: true,
-  currency: "USD",
-  currencyCountryCode: "US",
-  locale: "en-US",
-  mainImageUrl: "/products/quilted-jacket.jpg",
-  productImageUrl: "/products/quilted-jacket.jpg",
-  lineTotal: 5508.0,
-  totalAvailableStock: 120,
-  images: [
-    { url: "/products/quilted-jacket.jpg", label: "Midnight Black parka" },
-    { url: "/products/outerwear-rack.jpg", label: "Warehouse rack view" },
-  ],
-  product: {
-    brand: "Arcteryx Pro",
-    title: "Thermal Shell Heavyweight Parka",
-    color: "#17191b",
-    colorLabel: "Black",
-    model: "ARC-TS-089",
-    upc: "850041239817",
-    countryOfManufacture: "Canada",
-    length: 40,
-    breadth: 30,
-    height: 7,
-    weightKgs: 0.74,
-    warrantyInformation:
-      "<h2>Lifetime limited warranty</h2><p>Coverage applies to the original purchaser and protects the parka against defects in materials and workmanship under normal use.</p><h3>What is covered</h3><ul><li>Waterproof shell delamination and seam construction defects.</li><li>Manufacturing defects in zippers, snaps, and other hardware.</li><li>Repair or replacement after the product is inspected by our service team.</li></ul><h3>How to request service</h3><ol><li>Contact support with your order number and product SKU.</li><li>Share clear photos and a description of the issue.</li><li>Follow the care and shipping instructions provided with your case.</li></ol><h3>Exclusions</h3><p>Normal wear, accidental damage, improper care, unauthorized alterations, and repairs by unauthorized service providers are not covered.</p>",
-    returnPolicy:
-      "<h2>30-day return and exchange policy</h2><p>Start a return or size exchange within 30 calendar days of delivery. The item must be unworn, unwashed, and returned with its original tags and packaging.</p><h3>Eligible items</h3><ul><li>Standard catalog items in original, resalable condition.</li><li>Size exchanges for the same style, subject to available inventory.</li><li>Items with a verified manufacturing defect or shipping damage.</li></ul><h3>How to start a return</h3><ol><li>Contact support with your order number and reason for return.</li><li>Wait for a return authorization and warehouse instructions.</li><li>Pack the item securely and include the authorization details.</li></ol><h3>Refunds and exchanges</h3><p>Refunds are issued to the original payment method after warehouse inspection. Approved warehouse exchanges ship at no charge. Return shipping for non-defective items may be deducted from the refund.</p><h3>Not eligible</h3><p>Worn or washed items, missing tags, customized products, and items marked final sale cannot be returned.</p>",
-    returnWindowDays: 30,
-    currency: "USD",
-  },
-  variant: {
-    sku: "ARC-TS-089-S-BLK",
-    certificate: "OEKO-TEX® STANDARD 100 · 23.HCA.84123",
-    hsCode: "6201.40.90",
-    sizeLabel: "Small",
-    colorLabel: "Black",
-    color: "#17191b",
-    model: "ARC-TS-089",
-    upc: "850041239817",
-    countryOfManufacture: "Canada",
-    availableQuantity: 120,
-    price: 245.0,
-    weightKgs: 0.74,
-    length: 40,
-    breadth: 30,
-    height: 7,
-  },
-};
+/** Fetches a sample line item from mockProductService (serverProducts1000.json). */
+export function getSampleLineItem() {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  const variant = product.variants[0];
+  const quantity = 24;
+  return {
+    productId: product.productId,
+    productVariantId: variant.productVariantId,
+    brand: product.brand,
+    title: product.title,
+    productTitle: product.title,
+    variantLabel: `${variant.sizeLabel} / ${variant.colorLabel}`,
+    sku: variant.sku,
+    quantity,
+    pricePerUnit: variant.price,
+    discount: variant.discount,
+    isDiscountPercent: variant.isDiscountPercent,
+    currency: product.currency,
+    currencyCountryCode: "US",
+    locale: "en-US",
+    mainImageUrl: product.images[0]?.url ?? "/products/quilted-jacket.jpg",
+    productImageUrl: product.images[0]?.url ?? "/products/quilted-jacket.jpg",
+    lineTotal: Number((variant.price * quantity).toFixed(2)),
+    totalAvailableStock: variant.availableQuantity,
+    images: product.images,
+    product: {
+      brand: product.brand,
+      title: product.title,
+      color: variant.color,
+      colorLabel: variant.colorLabel,
+      model: variant.model,
+      upc: variant.upc,
+      countryOfManufacture: variant.countryOfManufacture,
+      length: variant.length,
+      breadth: variant.breadth,
+      height: variant.height,
+      weightKgs: variant.weightKgs,
+      warrantyInformation: product.warrantyInformation,
+      returnPolicy: product.returnPolicy,
+      returnWindowDays: product.returnWindowDays,
+      currency: product.currency,
+    },
+    variant: {
+      sku: variant.sku,
+      certificate: variant.certificate,
+      hsCode: variant.hsCode,
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      model: variant.model,
+      upc: variant.upc,
+      countryOfManufacture: variant.countryOfManufacture,
+      availableQuantity: variant.availableQuantity,
+      price: variant.price,
+      weightKgs: variant.weightKgs,
+      length: variant.length,
+      breadth: variant.breadth,
+      height: variant.height,
+    },
+  };
+}
+
+export const sampleLineItem = getSampleLineItem();
 
 
 export const sampleProductItemCardLabels: ProductItemCardLabels = {

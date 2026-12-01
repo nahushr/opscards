@@ -58,11 +58,13 @@ const searchImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-export const sampleProductSearchCategories = [
+import { fetchProducts } from "../../../services";
+
+export const sampleProductSearchCategories: Array<{ id: string; label: string }> = [
   { id: "all", label: "All Categories" },
-  { id: "outerwear", label: "Outerwear & Jackets" },
-  { id: "layers", label: "Performance Layers" },
-  { id: "footwear", label: "Footwear" },
+  ...Array.from(new Set(fetchProducts({ start: 0, end: 100 }).map((p) => p.category).filter(Boolean)))
+    .slice(0, 5)
+    .map((label) => ({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label })),
 ];
 
 export const sampleProductSearchLabels: Partial<ProductSearchCardLabels> = {
@@ -79,32 +81,29 @@ export const sampleProductSearchPickerLabels: Partial<ProductPickerCardLabels> =
   packaging: "Packaging type",
 };
 
-export const sampleProductSearchInitialProducts: ProductPickerProduct[] = [
-  {
-    productId: 1000,
-    title: "Alpine Down Hooded Jacket",
-    brand: "Ridge Line Pro",
-    currency: "USD",
-    sku: "OPS-1000",
-    price: 140,
-    discount: 15,
-    isDiscountPercent: true,
-    images: [{ url: "/products/quilted-jacket.jpg", label: "Front" }],
-    variants: [
-      { productVariantId: 5001, sku: "OPS-1000-M", sizeLabel: "Medium", colorLabel: "Forest", color: "#1f5d42", packagingLabel: "Standard Carton", price: 140, availableQuantity: 60 },
-      { productVariantId: 5002, sku: "OPS-1000-L", sizeLabel: "Large", colorLabel: "Black", color: "#17191b", packagingLabel: "Fragile Cushioned Box", price: 145, availableQuantity: 42 },
-    ],
-  },
-  {
-    productId: 1001,
-    title: "Merino Alpine Jogger",
-    brand: "Highland Technical",
-    currency: "USD",
-    sku: "OPS-1001",
-    price: 72,
-    images: [{ url: "/products/outerwear-rack.jpg", label: "Front" }],
-    variants: [
-      { productVariantId: 5003, sku: "OPS-1001-OS-BLK", sizeLabel: "One Size", colorLabel: "Alpine Black", color: "#111827", packagingLabel: "Insulated Mailer", price: 72, availableQuantity: 45 },
-    ],
-  },
-];
+/** Fetches initial search results from mockProductService (serverProducts1000.json). */
+export function getSampleProductSearchInitialProducts(): ProductPickerProduct[] {
+  return fetchProducts({ start: 0, end: 3 }).map((product) => ({
+    productId: product.productId,
+    title: product.title,
+    brand: product.brand,
+    currency: product.currency,
+    sku: product.sku,
+    price: product.price,
+    discount: product.discount,
+    isDiscountPercent: product.isDiscountPercent,
+    images: product.images,
+    variants: product.variants.map((variant) => ({
+      productVariantId: variant.productVariantId,
+      sku: variant.sku,
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      packagingLabel: variant.packagingLabel,
+      price: variant.price,
+      availableQuantity: variant.availableQuantity,
+    })),
+  }));
+}
+
+export const sampleProductSearchInitialProducts: ProductPickerProduct[] = getSampleProductSearchInitialProducts();

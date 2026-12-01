@@ -58,13 +58,19 @@ export const sampleDetailsPhotoGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-export const sampleDetailsPhotoTitle = "Thermal Shell Heavyweight Parka";
+import { fetchProducts } from "../../../services";
+
 export const sampleDetailsPhotoSectionTitle = "Images";
-export const sampleDetailsPhotoUrls = [
-  "/products/quilted-jacket.jpg",
-  "/products/outerwear-rack.jpg",
-  "/products/field-jacket.svg",
-  "/products/quilted-jacket.jpg",
-  "/products/outerwear-rack.jpg",
-  "/products/field-jacket.svg",
-];
+
+/** Fetches photo gallery title & URLs from mockProductService (serverProducts1000.json). */
+export function getSampleDetailsPhotos() {
+  const product = fetchProducts({ start: 0, end: 1 })[0];
+  return {
+    title: product.title,
+    urls: product.images.map((img) => img.url),
+  };
+}
+
+const sampleDetailsPhotos = getSampleDetailsPhotos();
+export const sampleDetailsPhotoTitle = sampleDetailsPhotos.title;
+export const sampleDetailsPhotoUrls = sampleDetailsPhotos.urls;

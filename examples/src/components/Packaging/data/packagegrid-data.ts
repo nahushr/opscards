@@ -1,6 +1,3 @@
-import { tableGridLabels } from "../../Tables/data";
-import { pickupLocationInventoryPackageGridOptions } from "../../Tables/pickupLocationInventoryGridOptions";
 import serverPackagesData from "../../../data/serverPackages500.json";
-export const packageGridLabelsConfig = tableGridLabels;
-export const packageGridOptionsConfig = pickupLocationInventoryPackageGridOptions;
+export { tableGridLabels as packageGridLabelsConfig } from "../../Tables/data";
 export const samplePackageGridPreviewRows = serverPackagesData.slice(0, 10);

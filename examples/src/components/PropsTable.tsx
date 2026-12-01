@@ -106,15 +106,17 @@ export function PropsTable({
       {/* 2. Expected Data Structure Schema Section */}
       {schema && (
         <section className="api-section api-section--schema">
-          <div className="api-section-header">
-            <div className="api-section-title-wrap">
-              <span className="api-badge schema-badge">Expected Data Schema</span>
-              <h4 className="api-section-title">{schema.name}</h4>
+          {schema.name && (
+            <div className="api-section-header">
+              <div className="api-section-title-wrap">
+                <span className="api-badge schema-badge">Expected Data Schema</span>
+                <h4 className="api-section-title">{schema.name}</h4>
+              </div>
+              {schema.description && (
+                <p className="api-schema-description">{schema.description}</p>
+              )}
             </div>
-            {schema.description && (
-              <p className="api-schema-description">{schema.description}</p>
-            )}
-          </div>
+          )}
 
           {schemaFields.length > 0 && (
             <div className="props-table-wrapper">

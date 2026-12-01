@@ -1,85 +1,26 @@
 import { OpsText } from "../Primitives/typography";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import type { ProductImage } from "../../types";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
 import { OpsProductVariantModal } from "../Dialog/OpsProductVariantModal";
-import type { OpsProductVariantModalLabels } from "../Dialog/OpsProductVariantModal";
 import { AppAvatar, AppBox, AppChip } from "../Primitives";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsPressable } from "../Primitives/inputs";
 
-export interface ProductGalleryImageInput extends Partial<ProductImage> {
-  url?: string;
-  label?: string;
-  key?: string;
-}
-
-export type ProductGalleryImageSource =
-  | Readonly<Record<string, string>>
-  | readonly (ProductGalleryImageInput | string)[];
-export type ProductGalleryDisplayMode = "details" | "thumbnail" | "carousel" | "grid";
-
-export interface ProductImageGalleryLabels extends OpsProductVariantModalLabels {
-  galleryTitle: string;
-  productFallbackLabel: string;
-  productFallbackInitial: string;
-  noImagesMessage: string;
-  imageUnavailableTemplate: string;
-  productImagesAriaTemplate: string;
-  openGalleryAriaTemplate: string;
-  closeGalleryAriaTemplate: string;
-  previousImageAriaLabel: string;
-  nextImageAriaLabel: string;
-  thumbnailsAriaLabel: string;
-  chooseImageAriaLabel: string;
-  showImageAriaTemplate: string;
-  imageAltTemplate: string;
-  imageCountTemplate: string;
-  imageCollectionCountTemplate: string;
-  openGalleryLabel: string;
-  openImageAriaTemplate: string;
-  viewFullGalleryLabel: string;
-  additionalImageTemplate: string;
-  imageTypeLabels: Readonly<Record<string, string>>;
-  /** Optional keyboard hint shown by compact grid image carousels. */
-  keyboardNavigationHint?: string;
-  /** Optional subtitle template for a selected variant's image gallery. */
-  variantGalleryTitleTemplate?: string;
-  /** Optional visible heading for the variant photo picker. */
-  variantPhotoPickerLabel?: string;
-}
-
-export interface ProductGalleryVariantSource {
-  id: string | number;
-  label: string;
-  sizeLabel?: string;
-  colorLabel?: string;
-  color?: string;
-  colorHex?: string;
-  packageType?: string;
-  packageQuantity?: number;
-  packageUnit?: string;
-  sku?: string;
-  upc?: string;
-  price?: number;
-  currency?: string;
-  discount?: number;
-  isDiscountPercent?: boolean;
-  condition?: string;
-  availableStock?: number;
-  pickupLocations?: any[];
-  weightKgs?: number;
-  dimensions?: { length?: number; breadth?: number; height?: number; unit?: string };
-  model?: string;
-  countryOfManufacture?: string;
-  certificate?: string;
-  previewUrl?: string;
-  image?: string;
-  images?: ProductGalleryImageSource;
-  fallbackLabel?: string;
-  [key: string]: any;
-}
+export type {
+  ProductGalleryImageInput,
+  ProductGalleryImageSource,
+  ProductGalleryDisplayMode,
+  ProductImageGalleryLabels,
+  ProductGalleryVariantSource,
+} from "./productTypes";
+import type {
+  ProductGalleryImageInput,
+  ProductGalleryImageSource,
+  ProductGalleryDisplayMode,
+  ProductImageGalleryLabels,
+  ProductGalleryVariantSource,
+} from "./productTypes";
 
 export interface ProductImageGalleryProps {
   /** All visible copy, fallback labels, and accessible names used by the gallery. */

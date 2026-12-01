@@ -17,10 +17,10 @@ export interface DataFieldDoc {
 }
 
 export interface DataSchemaDoc {
-  name: string;
+  name?: string;
   description?: string;
   typescriptInterface?: string;
-  fields: DataFieldDoc[];
+  fields?: DataFieldDoc[];
 }
 
 export interface ComponentDoc {

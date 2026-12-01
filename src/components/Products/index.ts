@@ -30,8 +30,6 @@ export {
   type ProductCategoryOption,
 } from "@simplishelf/polyform";
 export * from "./AddEditProduct";
-export * from "./utils/productFormSchemas";
-export * from "./utils/productFormTestData";
-export * from "./utils/viewProductDetailsSchema";
+export * from "./productTypes";
 export * from "../../thirdPartyIntegrations/taxService";
 export * from "./ProductSearchCard";

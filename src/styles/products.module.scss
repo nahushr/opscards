@@ -366,8 +366,10 @@
 }
 
 :global(.ops-modal__surface.pickup-location-inventory-modal-surface) {
-  height: min(86dvh, 60rem);
-  max-height: min(86dvh, 60rem);
+  width: 90vw;
+  max-width: 90vw;
+  height: 90dvh;
+  max-height: 90dvh;
 }
 
 .pickup-location-inventory-grid {

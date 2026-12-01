@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import { getProductGridMinimumWidth, ProductGrid, type ProductGridProps } from "../Products/ProductGrid";
-import { getPackageGridMinimumWidth, PackageGrid } from "../Packaging/PackageGrid";
-import type { EntityGridProps } from "../Tables/grids/entityGrids";
+import { getPackageGridMinimumWidth, PackageGrid, type PackageGridProps } from "../Packaging/PackageGrid";
 import type { SuperDataGridInventoryCountsValue } from "../Tables/types";
 import { PICKUP_LOCATION_INVENTORY_GRID_LAYOUT } from "./utils/PickupLocationInventoryGridLayout";
 
@@ -25,15 +24,15 @@ type EmbeddedGridLockedProps =
   | "showToolbar";
 
 export type PickupLocationInventoryPackageGridOptions =
-  Omit<EntityGridProps, EmbeddedGridLockedProps> & {
+  Omit<PackageGridProps, EmbeddedGridLockedProps> & {
     /** Rows to display, or a per-location resolver for API and inventory data. */
-    rows: PickupLocationInventoryRowsSource;
+    rows?: PickupLocationInventoryRowsSource;
   };
 
 export type PickupLocationInventoryProductGridOptions =
   Omit<ProductGridProps, EmbeddedGridLockedProps> & {
     /** Rows to display, or a per-location resolver for API and inventory data. */
-    rows: PickupLocationInventoryRowsSource;
+    rows?: PickupLocationInventoryRowsSource;
   };
 
 export interface PickupLocationInventoryDialogLabels {
@@ -55,14 +54,14 @@ export interface PickupLocationInventoryDialogOptions {
 export type PickupLocationInventoryGridProps =
   | {
       variant: "products";
-      rows: readonly GridValidRowModel[];
+      rows?: readonly GridValidRowModel[];
       options: Omit<PickupLocationInventoryProductGridOptions, "rows">;
       toolbarTopPadding?: number;
       fillHeight?: boolean;
     }
   | {
       variant: "packages";
-      rows: readonly GridValidRowModel[];
+      rows?: readonly GridValidRowModel[];
       options: Omit<PickupLocationInventoryPackageGridOptions, "rows">;
       toolbarTopPadding?: number;
       fillHeight?: boolean;
@@ -72,6 +71,7 @@ export type PickupLocationInventoryGridProps =
 export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInventoryGridProps>): JSX.Element {
   if (props.variant === "products") {
     const productGridMinWidth = getProductGridMinimumWidth(props.options.columns);
+    const hasEndpoint = Boolean(props.options.endpoints?.fetchData);
 
     return (
       <div
@@ -84,7 +84,10 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
         <div style={{ width: "100%", minWidth: `${productGridMinWidth}px` }}>
           <ProductGrid
             {...props.options}
-            rows={[...props.rows]}
+            rows={hasEndpoint ? undefined : [...(props.rows ?? [])]}
+            paginationMode={hasEndpoint ? "server" : props.options.paginationMode}
+            filterMode={hasEndpoint ? "server" : props.options.filterMode}
+            sortingMode={hasEndpoint ? "server" : props.options.sortingMode}
             checkboxSelection={false}
             showCheckboxes={false}
             showActionsColumn={false}
@@ -107,6 +110,7 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
   }
 
   const packageGridMinWidth = getPackageGridMinimumWidth(props.options.columns);
+  const hasEndpoint = Boolean(props.options.endpoints?.fetchData);
 
   return (
     <div
@@ -119,7 +123,10 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
       <div style={{ width: "100%", minWidth: `${packageGridMinWidth}px` }}>
         <PackageGrid
           {...props.options}
-          rows={[...props.rows]}
+          rows={hasEndpoint ? undefined : [...(props.rows ?? [])]}
+          paginationMode={hasEndpoint ? "server" : props.options.paginationMode}
+          filterMode={hasEndpoint ? "server" : props.options.filterMode}
+          sortingMode={hasEndpoint ? "server" : props.options.sortingMode}
           checkboxSelection={false}
           showCheckboxes={false}
           showActionsColumn={false}

@@ -31,18 +31,14 @@ const formatProductDate = (value?: string, timeZone?: string, locale?: string): 
   return includesTime && timeZone ? `${formatted} · ${timeZone}` : formatted;
 };
 
-export interface StorefrontFavouriteProductItem {
-  product: Product;
-  imageUrl?: string | null;
-  images?: ProductGalleryImageSource;
-  imageVariants?: readonly ProductGalleryVariantSource[];
-  priceLabel: string;
-  originalPriceLabel?: string | null;
-  stockState: "in-stock" | "low-stock" | "out-of-stock";
-  currentInCart: number;
-  maxQuantity: number;
-  chips?: readonly OpsChipConfig[];
-}
+export type {
+  StorefrontFavouriteProductItem,
+  StorefrontFavouriteProductCardLabels,
+} from "./productTypes";
+import type {
+  StorefrontFavouriteProductItem,
+  StorefrontFavouriteProductCardLabels,
+} from "./productTypes";
 
 export type StorefrontFavouriteProductCardProps = {
   /** Single product or omit when passing `items` array for multiple cards. */
@@ -71,61 +67,6 @@ export type StorefrontFavouriteProductCardProps = {
   onReturnPolicyClick?: (returnPolicy?: string | null, returnWindowDays?: number, item?: StorefrontFavouriteProductItem) => void;
   onCustomConsoleLog?: (event: string, payload: unknown) => void;
 };
-
-/** Caller-supplied copy for the saved-product card and its product detail rows. */
-export interface StorefrontFavouriteProductCardLabels {
-  fallbackProductTitleTemplate: string;
-  fallbackImageInitial: string;
-  savedImageCaption: string;
-  inStockLabel: string;
-  lowStockLabel: string;
-  outOfStockLabel: string;
-  onlyLeftTemplate: string;
-  discountPercentTemplate: string;
-  discountAmountTemplate: string;
-  discountAriaLabelTemplate: string;
-  mainImageLabel: string;
-  imageNumberTemplate: string;
-  variantFallbackTemplate: string;
-  pickupLocationIndexTemplate: string;
-  pickupLocationIdTemplate: string;
-  variantInformationLabel: string;
-  skuLabel: string;
-  certificateLabel: string;
-  hsCodeLabel: string;
-  countryLabel: string;
-  conditionLabel: string;
-  /** Display copy keyed by the raw product condition enum. Unmapped values are omitted. */
-  conditionLabels: Readonly<Record<string, string>>;
-  dateOfManufactureLabel: string;
-  expiryDateLabel: string;
-  availableFromLabel: string;
-  availableQuantityLabel: string;
-  dimensionsLabel: string;
-  weightLabel: string;
-  colorValueLabel: string;
-  modelAndUpcLabel: string;
-  modifiedLabel: string;
-  alcoholLabel: string;
-  hazardousMaterialLabel: string;
-  dimensionUnit: string;
-  weightUnit: string;
-  booleanTrueLabel: string;
-  booleanFalseLabel: string;
-  variantValuesSeparator: string;
-  modelAndUpcSeparator: string;
-  outOfStockActionLabel: string;
-  maximumInCartActionLabel: string;
-  moveToCartActionLabel: string;
-  maximumQuantityAriaLabel: string;
-  detailsExpandedAriaLabel: string;
-  detailsCollapsedAriaLabel: string;
-  detailsExpandedLabel: string;
-  detailsCollapsedLabel: string;
-  removeFromFavouritesAriaLabel: string;
-  /** Formatting locale only; all business copy is supplied by the required labels. */
-  formatLocale?: string;
-}
 
 const styles = StyleSheet.create({
   card: {

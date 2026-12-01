@@ -58,62 +58,29 @@ export const sampleProductImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-export const sampleGalleryImages = [
-  { src: "/products/quilted-jacket.jpg", alt: "Thermal shell parka front view" },
-  { src: "/products/outerwear-rack.jpg", alt: "Warehouse hanger storage" },
-  { src: "/products/field-jacket.svg", alt: "Technical blueprint and seams" },
-  { src: "/products/quilted-jacket.jpg", alt: "Waterproof membrane close-up" },
-  { src: "/products/outerwear-rack.jpg", alt: "Packaged retail presentation" },
-];
+import { fetchProducts } from "../../../services";
 
-export const sampleGalleryImageVariants: ProductGalleryVariantSource[] = [
-  {
-    id: "blk-s",
-    sizeLabel: "Small",
-    colorLabel: "Black",
-    color: "#17191b",
-    colorHex: "#17191b",
-    label: "Small · Black",
-    previewUrl: "/products/quilted-jacket.jpg",
-    images: [
-      { src: "/products/quilted-jacket.jpg", alt: "Midnight black parka front view" },
-      { src: "/products/outerwear-rack.jpg", alt: "Midnight black parka warehouse hanger" },
-      { src: "/products/field-jacket.svg", alt: "Midnight black parka blueprint" },
-      { src: "/products/quilted-jacket.jpg", alt: "Midnight black parka storm flap" },
-      { src: "/products/outerwear-rack.jpg", alt: "Midnight black parka folded inventory" },
-    ],
-  },
-  {
-    id: "olv-m",
-    sizeLabel: "Medium",
-    colorLabel: "Olive",
-    color: "#5d684f",
-    colorHex: "#5d684f",
-    label: "Medium · Olive",
-    previewUrl: "/products/field-jacket.svg",
-    images: [
-      { src: "/products/field-jacket.svg", alt: "Tactical olive parka studio flat lay" },
-      { src: "/products/quilted-jacket.jpg", alt: "Tactical olive parka thermal down fill" },
-      { src: "/products/outerwear-rack.jpg", alt: "Tactical olive parka hanger display" },
-      { src: "/products/field-jacket.svg", alt: "Tactical olive parka seam sealing" },
-      { src: "/products/outerwear-rack.jpg", alt: "Tactical olive parka storage box" },
-    ],
-  },
-  {
-    id: "snd-l",
-    sizeLabel: "Large",
-    colorLabel: "Sand",
-    color: "#c8b99b",
-    colorHex: "#c8b99b",
-    label: "Large · Sand",
-    previewUrl: "/products/outerwear-rack.jpg",
-    images: [
-      { src: "/products/outerwear-rack.jpg", alt: "Desert sand parka warehouse display" },
-      { src: "/products/quilted-jacket.jpg", alt: "Desert sand parka reinforced zipper" },
-      { src: "/products/field-jacket.svg", alt: "Desert sand parka pocket architecture" },
-      { src: "/products/quilted-jacket.jpg", alt: "Desert sand parka internal harness" },
-      { src: "/products/outerwear-rack.jpg", alt: "Desert sand parka shipment pallet" },
-    ],
-  },
-];
+/** Fetches sample gallery images & variants from mockProductService (serverProducts1000.json). */
+export function getSampleGalleryData() {
+  const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+  const images = product.images.map((img) => ({ src: img.url, alt: img.label }));
+  const imageVariants: ProductGalleryVariantSource[] = product.variants.map((variant) => ({
+    id: String(variant.productVariantId),
+    sizeLabel: variant.sizeLabel,
+    colorLabel: variant.colorLabel,
+    color: variant.color,
+    colorHex: variant.color,
+    label: `${variant.sizeLabel} · ${variant.colorLabel}`,
+    previewUrl: variant.images.main ?? images[0]?.src ?? "/products/quilted-jacket.jpg",
+    images: Object.values(variant.images).map((src, idx) => ({
+      src,
+      alt: `${variant.colorLabel} ${variant.sizeLabel} view ${idx + 1}`,
+    })),
+  }));
+  return { images, imageVariants };
+}
+
+const sampleGallery = getSampleGalleryData();
+export const sampleGalleryImages = sampleGallery.images;
+export const sampleGalleryImageVariants: ProductGalleryVariantSource[] = sampleGallery.imageVariants;
 

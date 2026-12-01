@@ -29,7 +29,6 @@ export * from "./components/Navigation";
 export * from "./components/Primitives";
 export * from "./components/Toast";
 export * from "./thirdPartyIntegrations";
-export { productFormTestData } from "./components/Products/utils/productFormTestData";
 export { packageFormTestData } from "./components/Packaging/utils/packageFormTestData";
 export { fulfillmentCenterFormTestData } from "./components/FulfillmentCenters/utils/fulfillmentCenterFormTestData";
 export { purchaseOrderFormTestData, orderFormTestData } from "./components/OrderAndShipments/utils/purchaseOrderFormTestData";

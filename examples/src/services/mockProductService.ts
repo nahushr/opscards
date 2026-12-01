@@ -1,32 +1,27 @@
 import { GridLogicOperator } from "@mui/x-data-grid";
-import type { ProductPickerProduct } from "@simplishelf/opscards";
-import serverProductsData from "../data/serverProducts1000.json";
+import type {
+  FetchProductsQuery,
+  ProductPickerProduct,
+  ProductPickupLocationStock,
+  ProductRecord,
+  ProductSuggestionsResponse,
+  ProductVariantRecord,
+  ServerProductSearchResponse,
+} from "@simplishelf/opscards";
+import serverProductsData from "../data/serverProducts.json";
+import serverProductVariantsData from "../data/serverProductVariants.json";
+import stockMappingsData from "../data/productVariantPickupLocationStockMapping.json";
 import { createMockEntityGridService, type DbColumnMappingTable } from "./mockGridQueryHelper";
+import { fetchPickupLocations } from "./mockPickupLocationService";
+import { fetchUsers, type ServerUserRecord } from "./mockUserService";
 
-export interface ProductSuggestionItem {
-  productId: number;
-  title: string;
-  brand?: string;
-  price?: number;
-  currency?: string;
-  thumbnail?: string;
-  category?: string;
-}
-
-export interface ProductSuggestionsResponse {
-  query: string;
-  queries: string[];
-  products: ProductSuggestionItem[];
-  categories: string[];
-}
-
-export interface ServerSearchResponse {
-  products: ProductPickerProduct[];
-  total: number;
-  query: string;
-  serverTimeMs: number;
-  page: number;
-  limit: number;
+interface StockMappingRow {
+  id: number;
+  productVariantId: number;
+  pickupLocationId: number;
+  quantity: number;
+  packageQuantity: number;
+  lastRestocked: string;
 }
 
 /** UI ProductGrid column -> database schema column mapping */
@@ -43,48 +38,106 @@ export const PRODUCT_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
   createdAt: { dbColumn: "products.created_at", recordPaths: ["createdAt"], type: "date" },
 };
 
-const productsDatabase: ProductPickerProduct[] = serverProductsData as ProductPickerProduct[];
+const productsDatabase = serverProductsData as Array<Record<string, any>>;
+const variantsDatabase = serverProductVariantsData as Array<Record<string, any>>;
+const stockMappingsDatabase = stockMappingsData as StockMappingRow[];
 
-const productGridRows = productsDatabase.map((p, index) => {
-  const category = String((p as any).category ?? "Outerwear");
-  const isDeleted = index >= 960;
+const usersById = new Map<number, ServerUserRecord>(
+  fetchUsers({ start: 0, end: 500 }).map((user) => [user.userId, user]),
+);
+
+const locationsById = new Map(
+  fetchPickupLocations({ start: 0, end: 500 }).map((loc) => [loc.pickupLocationId, loc]),
+);
+
+const stockByVariantId = new Map<number, StockMappingRow[]>();
+for (const mapping of stockMappingsDatabase) {
+  const list = stockByVariantId.get(mapping.productVariantId);
+  if (list) list.push(mapping);
+  else stockByVariantId.set(mapping.productVariantId, [mapping]);
+}
+
+const variantsByProductId = new Map<number, ProductVariantRecord[]>();
+for (const rawVariant of variantsDatabase) {
+  const mappings = stockByVariantId.get(Number(rawVariant.productVariantId)) ?? [];
+  const pickupLocations: ProductPickupLocationStock[] = mappings.map((m) => ({
+    pickupLocationId: m.pickupLocationId,
+    locationName: locationsById.get(m.pickupLocationId)?.locationName ?? `Location #${m.pickupLocationId}`,
+    availableStock: m.quantity,
+    packageQuantity: m.packageQuantity,
+    lastRestockDate: m.lastRestocked,
+  }));
+  const pickupLocationQuantities = Object.fromEntries(
+    mappings.map((m) => [m.pickupLocationId, m.quantity]),
+  );
+  const variantRecord = {
+    ...rawVariant,
+    pickupLocations,
+    pickupLocationQuantities,
+  } as ProductVariantRecord;
+  const list = variantsByProductId.get(Number(rawVariant.productId));
+  if (list) list.push(variantRecord);
+  else variantsByProductId.set(Number(rawVariant.productId), [variantRecord]);
+}
+
+const resolveUser = (userId: number | undefined): ServerUserRecord =>
+  (userId != null ? usersById.get(userId) : undefined) ?? fetchUsers({ start: 0, end: 1 })[0];
+
+const joinedProductsDatabase: ProductRecord[] = productsDatabase.map((p) => {
+  const creator = resolveUser(p.createdByUserId);
+  const modifier = resolveUser(p.modifiedByUserId);
+  return {
+    ...(p as Omit<ProductRecord, "createdBy" | "modifiedBy" | "variants">),
+    createdBy: { name: creator.name, email: creator.email },
+    modifiedBy: { name: modifier.name, email: modifier.email },
+    variants: variantsByProductId.get(Number(p.productId)) ?? [],
+  };
+});
+
+const productGridRows = joinedProductsDatabase.map((p, index) => {
+  const raw = productsDatabase[index];
+  const creator = resolveUser(raw.createdByUserId);
+  const isDeleted = Boolean(p.isDeleted);
   return {
     id: `prd-${p.productId}`,
     productId: p.productId,
     title: p.title,
     brand: p.brand,
     sku: p.sku,
-    category,
-    price: p.price ?? p.variants?.[0]?.price ?? 0,
+    category: p.category,
+    price: p.price ?? p.variants[0]?.price ?? 0,
     productDetails: {
       title: p.title,
       brand: p.brand,
       sku: p.sku,
-      category,
-      images: (p.images ?? []).map((img) => ({ url: img.url, label: img.label })),
+      category: p.category,
+      images: p.images ?? [],
     },
-    taxCategory: index % 4 === 0 ? "Reduced rate" : "Standard",
+    taxCategory: p.taxCategoryLabel ?? p.taxCategory,
     isDeleted,
     tags: [
-      { label: "Requires shipping", color: "#087d70" },
-      ...(index % 5 === 0 ? [{ label: "Fragile", color: "#b7791f" }] : []),
+      ...(p.requiresShipping ? [{ label: "Requires shipping", color: "#087d70" }] : []),
+      ...(p.isFragile ? [{ label: "Fragile", color: "#b7791f" }] : []),
       ...(isDeleted ? [{ label: "Deleted", color: "#be123c" }] : []),
     ],
     orderWarrantyReturns: {
-      chips: [{ label: `Min · ${1 + (index % 3)}`, tone: "slate" as const }, { label: `Max · ${24 + (index % 20)}`, tone: "slate" as const }],
+      chips: [
+        { label: `Min · ${p.minOrderQuantity}`, tone: "slate" as const },
+        { label: `Max · ${p.maxOrderQuantity}`, tone: "slate" as const },
+      ],
       policies: [
-        { label: "Warranty", title: "Warranty information", tone: "green" as const, html: "<p>One year coverage for manufacturing defects.</p>" },
-        { label: "Return policy · 30 days", title: "Return policy", tone: "amber" as const, html: "<p>Returns accepted within 30 days.</p>" },
+        { label: "Warranty", title: "Warranty information", tone: "green" as const, html: p.warrantyInformation },
+        { label: `Return policy · ${p.returnWindowDays} days`, title: "Return policy", tone: "amber" as const, html: p.returnPolicy },
       ],
     },
     createdByUserInfo: {
-      firstName: ["Sofia", "Jordan", "Avery", "Maya", "Luca"][index % 5],
-      lastName: ["Bennett", "Rivera", "Chen", "Patel", "Martin"][index % 5],
-      email: "catalog@simplishelf.com",
-      avatarUrl: "/avatars/sofia-bennett.svg",
+      firstName: creator.firstName,
+      lastName: creator.lastName,
+      email: creator.email,
+      avatarUrl: creator.avatarUrl,
     },
-    createdAt: new Date(Date.UTC(2026, 8, 1 + (index % 28), 14)).toISOString(),
-    variants: p.variants ?? [],
+    createdAt: p.createdAt,
+    variants: p.variants,
     actions: isDeleted ? ["activate"] : ["view", "edit", "share", "delete"],
   };
 });
@@ -113,11 +166,11 @@ export const mockProductService = createMockEntityGridService({
   ],
 });
 
-/** Replicates server-side search API call (1,000 products dataset in JSON). */
+/** Replicates server-side search API call (1,000 products + variants tables in JSON). */
 export async function searchProductsServerApi(
   query: string,
   options?: { page?: number; limit?: number; category?: string },
-): Promise<ServerSearchResponse> {
+): Promise<ServerProductSearchResponse> {
   const page = Math.max(1, Number(options?.page) || 1);
   const limit = Math.max(1, Math.min(100, Number(options?.limit) || 24));
   const category = options?.category ? String(options.category).toLowerCase() : undefined;
@@ -125,24 +178,22 @@ export async function searchProductsServerApi(
 
   await new Promise((resolve) => setTimeout(resolve, 650));
 
-  let matched = productsDatabase;
+  let matched = joinedProductsDatabase;
   if (category && category !== "all") {
-    matched = matched.filter((p: any) => String(p.category || "").toLowerCase() === category);
+    matched = matched.filter((p) => String(p.category || "").toLowerCase() === category);
   }
   if (normalizedQuery) {
     matched = matched.filter((product) => {
-      const variantSkus = Array.isArray(product.variants) ? product.variants.map((v) => v?.sku) : [];
-      const variantLabels = Array.isArray(product.variants)
-        ? product.variants.flatMap((v) => [v?.sizeLabel, v?.colorLabel, v?.packagingLabel])
-        : [];
-      return [product.title, product.brand, product.sku, (product as any).category, ...variantSkus, ...variantLabels]
+      const variantSkus = product.variants.map((v) => v.sku);
+      const variantLabels = product.variants.flatMap((v) => [v.sizeLabel, v.colorLabel, v.packagingLabel]);
+      return [product.title, product.brand, product.sku, product.category, ...variantSkus, ...variantLabels]
         .some((val) => String(val ?? "").toLowerCase().includes(normalizedQuery));
     });
   }
 
   const offset = (page - 1) * limit;
   return {
-    products: matched.slice(offset, offset + limit),
+    products: matched.slice(offset, offset + limit) as unknown as ProductPickerProduct[],
     total: matched.length,
     query: normalizedQuery,
     serverTimeMs: 650,
@@ -156,17 +207,17 @@ export async function getProductSuggestionsApi(query: string): Promise<ProductSu
   const normalized = query.trim().toLowerCase();
   if (!normalized) return { query, queries: [], products: [], categories: [] };
 
-  const matched = productsDatabase.filter((p) =>
-    p.title.toLowerCase().includes(normalized) ||
-    (p.brand && p.brand.toLowerCase().includes(normalized)) ||
-    (p.sku && p.sku.toLowerCase().includes(normalized)),
+  const matched = joinedProductsDatabase.filter((p) =>
+    String(p.title ?? "").toLowerCase().includes(normalized) ||
+    (p.brand && String(p.brand).toLowerCase().includes(normalized)) ||
+    (p.sku && String(p.sku).toLowerCase().includes(normalized)),
   );
 
   const querySet = new Set<string>();
   const categorySet = new Set<string>();
   matched.forEach((p) => {
     querySet.add(p.title);
-    if ((p as any).category) categorySet.add((p as any).category);
+    if (p.category) categorySet.add(p.category);
     if (p.brand) querySet.add(`${p.brand} ${normalized}`);
   });
 
@@ -180,8 +231,18 @@ export async function getProductSuggestionsApi(query: string): Promise<ProductSu
       price: p.price,
       currency: p.currency,
       thumbnail: p.images?.[0]?.url,
-      category: (p as any).category,
+      category: p.category,
     })),
     categories: Array.from(categorySet).slice(0, 3),
   };
+}
+
+/** Single fetch endpoint for serverProducts.json + serverProductVariants.json + productVariantPickupLocationStockMapping.json. */
+export function fetchProducts(query: FetchProductsQuery = {}): ProductRecord[] {
+  const source = query.multiVariantOnly
+    ? joinedProductsDatabase.filter((p) => p.variants.length >= 3)
+    : joinedProductsDatabase;
+  const start = Math.max(0, query.start ?? 0);
+  const end = Math.min(source.length, query.end ?? start + 10);
+  return source.slice(start, end);
 }
