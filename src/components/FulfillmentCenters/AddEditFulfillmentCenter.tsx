@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type FormEvent } from "react";
+import { memo, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { Controller, useForm, type Control, type Path } from "react-hook-form";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
 import {
@@ -53,6 +53,8 @@ export interface AddEditFulfillmentCenterProps {
   testData?: Partial<AddEditFulfillmentCenterValues>;
   /** Receives the form payload on interactions (`fill-test-data` | `submit` | `field-change` | `click` | `cancel`). */
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const emptyAddress = (): AddressFormData => ({
@@ -194,6 +196,8 @@ export function AddEditFulfillmentCenter(props: Readonly<AddEditFulfillmentCente
         testData={props.testData as Partial<AddEditProductValues>}
         dataPreview={props.dataPreview}
         testId={props.testId ?? "add-edit-fulfillment-center"}
+        className={props.className}
+        style={props.style}
       />
     );
   }
@@ -239,6 +243,8 @@ function LegacyAddEditFulfillmentCenter({
   submitLabel = mode === "edit" ? "Save location changes" : "Create fulfillment center",
   testData = fulfillmentCenterFormTestData,
   testId = "add-edit-fulfillment-center",
+  className,
+  style,
 }: Readonly<AddEditFulfillmentCenterProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   const [fillingTestData, setFillingTestData] = useState(false);
@@ -334,7 +340,12 @@ function LegacyAddEditFulfillmentCenter({
   };
 
   return (
-    <section className={styles.root} data-test-id={testId}>
+    <section
+      className={`${styles.root} ${className ?? ""}`.trim()}
+      style={style}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       <form className={styles.packageForm} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <PolyFormActionRow className={styles.packageFormActions}>
           <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />

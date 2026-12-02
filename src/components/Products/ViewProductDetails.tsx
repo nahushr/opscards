@@ -21,6 +21,11 @@ import { ProductDetailsPhotoGallery } from "./ProductDetailsPhotoGallery";
 import { OpsViewSchemaRenderer } from "../Content/OpsViewSchemaRenderer";
 import { ProductDetailsCard } from "./ProductDetailsCard";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import {
+  DEFAULT_AUDIT_TRAIL_LABELS,
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+} from "../Tables/defaultGridLabels";
 import { resolveOpsIcon } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
 
@@ -42,8 +47,8 @@ export interface ViewProductDetailsProps
     "expandedIds" | "onExpandedIdsChange"
   > {
   labels?: ViewProductDetailsLabels;
-  imageGalleryLabels: ProductImageGalleryLabels;
-  locationLabels: ProductStockLocationListLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
+  locationLabels?: ProductStockLocationListLabels;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
 }
@@ -64,9 +69,9 @@ export function ViewProductDetails({
   data,
   icons,
   labels,
-  imageGalleryLabels,
-  locationLabels,
-  auditLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+  locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+  auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedVariantIds,
   onExpandedVariantIdsChange,
   onImageClick,
@@ -77,7 +82,7 @@ export function ViewProductDetails({
 }: Readonly<ViewProductDetailsProps>): JSX.Element {
   if (cards) {
     return (
-      <div style={style}>
+      <div style={{ width: "100%", minWidth: 0, ...style }}>
         <OpsViewSchemaRenderer
           cards={cards}
           data={data as Record<string, unknown>}
@@ -142,15 +147,15 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
   const f = labels.fields;
 
   return <div className={`${styles.root} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
-    <ProductDetailsCard title={labels.productTitle} subtitle={labels.productSubtitle} icon={resolveOpsIcon(icons?.["product-details"] ?? icons?.details, <Inventory2OutlinedIcon />)}>
+    <ProductDetailsCard testId={`${testId}-product-details`} title={labels.productTitle} subtitle={labels.productSubtitle} icon={resolveOpsIcon(icons?.["product-details"] ?? icons?.details, <Inventory2OutlinedIcon />)}>
       {fields([[f.title, data.title], [f.brand, data.brand], [f.taxCategory, data.taxCategory], [f.category, data.categoryFullPath], [f.minOrderQuantity, data.minOrderQuantity], [f.maxOrderQuantity, data.maxOrderQuantity], [f.returnWindowDays, data.returnWindowDays]])}
-      <div className={styles.flags}>
+      <div className={styles.flags} data-test-id={`${testId}-flags`} data-testid={`${testId}-flags`}>
         {([[f.isFragile, data.isFragile], [f.requiresShipping, data.requiresShipping], [f.isHazardous, data.isHazardous], [f.isAlcohol, data.isAlcohol]] as const).map(([label, value]) => <GridChip key={label} label={`${label}: ${format(value)}`} tone={value ? "green" : "slate"} size="small" />)}
       </div>
       <div className={styles.richGrid}><RichValue icon={<VerifiedUserOutlinedIcon aria-hidden="true" />} title={labels.warrantyTitle} html={data.warrantyInformation} emptyValue={labels.emptyValue} /><RichValue icon={<AssignmentReturnOutlinedIcon aria-hidden="true" />} title={labels.returnPolicyTitle} html={data.returnPolicy} emptyValue={labels.emptyValue} /></div>
     </ProductDetailsCard>
 
-    <ProductDetailsCard title={labels.variantsTitle} subtitle={labels.variantsSubtitle} icon={resolveOpsIcon(icons?.["product-variants"] ?? icons?.variants, <SellOutlinedIcon />)}>
+    <ProductDetailsCard testId={`${testId}-product-variants`} title={labels.variantsTitle} subtitle={labels.variantsSubtitle} icon={resolveOpsIcon(icons?.["product-variants"] ?? icons?.variants, <SellOutlinedIcon />)}>
       {data.variants.length === 0 && <p className={styles.empty}>{labels.emptyVariants}</p>}
       {data.variants.map((variant, index) => {
         const id = variant.productVariantId ?? index;
@@ -163,12 +168,12 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
           quantity: location.availableStock,
           packageQuantity: location.packageQuantity,
         })) : Object.entries(variant.pickupLocationQuantities ?? {}).map(([locationId, quantity]) => ({ id: locationId, name: interpolate(labels.locationTemplate, { id: locationId }), quantity }));
-        return <section className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`} key={id}>
-          <OpsPressable type="button" className={styles.variantToggle} aria-expanded={isExpanded} aria-label={buttonLabel} onClick={() => toggle(id)}>
+        return <section className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`} key={id} data-test-id={`${testId}-variant-${id}`} data-testid={`${testId}-variant-${id}`}>
+          <OpsPressable type="button" className={styles.variantToggle} data-test-id={`${testId}-variant-toggle-${id}`} data-testid={`${testId}-variant-toggle-${id}`} aria-expanded={isExpanded} aria-label={buttonLabel} onClick={() => toggle(id)}>
             {isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}<span>{name}</span>
           </OpsPressable>
-          {isExpanded && <div className={styles.variantContent}>
-            <section className={`${styles.variantSection} ${styles.variantMetadata}`}>
+          {isExpanded && <div className={styles.variantContent} data-test-id={`${testId}-variant-content-${id}`} data-testid={`${testId}-variant-content-${id}`}>
+            <section className={`${styles.variantSection} ${styles.variantMetadata}`} data-test-id={`${testId}-variant-${id}-details`} data-testid={`${testId}-variant-${id}-details`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><InfoOutlinedIcon aria-hidden="true" /><span>{labels.variantDetailsTitle}</span></OpsText>
               {fields([[f.sizeLabel, variant.sizeLabel], [f.sku, variant.sku], [f.color, variant.color], [f.colorLabel, variant.colorLabel], [f.certificate, variant.certificate], [f.hsCode, variant.hsCode], [f.expiryDate, variant.expiryDate], [f.dateOfManufacture, variant.dateOfManufacture], [f.condition, variant.condition], [f.countryOfManufacture, [variant.countryOfManufactureFlag, variant.countryOfManufacture].filter(Boolean).join(" ")], [f.model, variant.model], [f.upc, variant.upc], [f.itemModified, variant.itemModified]])}
               <div className={styles.richGrid}>
@@ -176,17 +181,17 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
                 <RichValue icon={<DescriptionOutlinedIcon aria-hidden="true" />} title={labels.descriptionTitle} html={variant.descriptionHtml} emptyValue={labels.emptyValue} />
               </div>
             </section>
-            <section className={styles.variantSection}>
+            <section className={styles.variantSection} data-test-id={`${testId}-variant-${id}-pricing`} data-testid={`${testId}-variant-${id}-pricing`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><PriceChangeOutlinedIcon aria-hidden="true" /><span>{labels.pricingTitle}</span></OpsText>
               {fields([[f.currency, variant.currency], [f.price, variant.price], [f.discount, variant.discount], [f.isDiscountPercent, variant.isDiscountPercent], [f.length, variant.length], [f.breadth, variant.breadth], [f.height, variant.height], [f.weightKgs, variant.weightKgs], ...(data.requiresShipping === false ? [[f.availableQuantity, variant.availableQuantity] as [string, unknown]] : [])])}
             </section>
-            <section className={styles.variantSection}>
+            <section className={styles.variantSection} data-test-id={`${testId}-variant-${id}-availability`} data-testid={`${testId}-variant-${id}-availability`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><EventAvailableOutlinedIcon aria-hidden="true" /><span>{labels.availabilityTitle}</span></OpsText>
               {fields([[f.itemAvailableFrom, variant.itemAvailableFrom], [f.itemAvailableFromTimezone, variant.itemAvailableFromTimezone]])}
             </section>
-            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList locations={locations} labels={locationLabels} maxHeight={240} /></section>}
-            <ProductDetailsPhotoGallery labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType} />
-            <section className={`${styles.variantSection} ${styles.note}`}>
+            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} maxHeight={240} /></section>}
+            <ProductDetailsPhotoGallery testId={`${testId}-variant-${id}-gallery`} labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType} />
+            <section className={`${styles.variantSection} ${styles.note}`} data-test-id={`${testId}-variant-${id}-notes`} data-testid={`${testId}-variant-${id}-notes`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><NotesOutlinedIcon aria-hidden="true" /><span>{labels.variantNotesTitle}</span></OpsText>
               <span>{format(variant.notes)}</span>
             </section>
@@ -195,7 +200,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
       })}
     </ProductDetailsCard>
 
-    <ProductDetailsCard title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}><p className={styles.notes}>{format(data.notes)}</p></ProductDetailsCard>
+    <ProductDetailsCard testId={`${testId}-product-notes`} title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}><p className={styles.notes}>{format(data.notes)}</p></ProductDetailsCard>
     <AuditTrailCard
       createdBy={data.createdBy}
       createdAt={data.createdAt}
@@ -203,7 +208,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
       modifiedAt={data.modifiedAt}
       labels={labels.audit}
       icon={resolveOpsIcon(icons?.["product-audit"] ?? icons?.audit)}
-      testId="view-product-audit"
+      testId={`${testId}-product-audit`}
     />
   </div>;
 }

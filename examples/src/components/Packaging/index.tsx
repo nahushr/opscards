@@ -11,11 +11,12 @@ import {
   viewPackageDetailsApiDoc,
 } from "./apiDoc";
 
+import { mockPackageService } from "../../services";
 import {
+  PACKAGE_GRID_API_ENDPOINTS,
   sampleGridPackageDetails,
   samplePackage,
   samplePackageAccordionGroups,
-  samplePackageGridPreviewRows,
   sampleProductPackageAllocations,
   sampleViewPackageDetailsData,
 } from "./data";
@@ -75,7 +76,11 @@ export const packagingComponents: ComponentDoc[] = [
   {
     ...packageGridApiDoc,
     category: "Packaging",
-    dataPreview: { endpoint: "/api/v1/packages", viewsEndpoint: "/api/v1/packages/views", sampleRows: samplePackageGridPreviewRows.slice(0, 3) },
+    dataPreview: {
+      endpoints: PACKAGE_GRID_API_ENDPOINTS,
+      activeViews: mockPackageService.getInitialViews(),
+      samplePackageRow: mockPackageService.getAllRowsSnapshot()[0],
+    },
     code: packageGridCode,
     render: () => <PackageGridExample />,
   },

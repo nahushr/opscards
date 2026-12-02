@@ -1,9 +1,6 @@
 import { ViewOrderDetails } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import {
-  sampleOrderDetailsData,
-  sampleOrderDetailsLabels,
-} from "../data/vieworderdetails-data";
+import { sampleOrderDetailsData } from "../data/vieworderdetails-data";
 
 export default function ViewOrderDetailsExample(): JSX.Element {
   return (
@@ -16,7 +13,6 @@ export default function ViewOrderDetailsExample(): JSX.Element {
     >
       <ViewOrderDetails
         data={sampleOrderDetailsData}
-        labels={sampleOrderDetailsLabels}
         icons={{
           details: "receipt",
           customer: "person",
@@ -25,6 +21,7 @@ export default function ViewOrderDetailsExample(): JSX.Element {
           financials: "payment",
           audit: "history",
         }}
+        testId="view-order-details-example"
       />
     </div>
   );

@@ -19,6 +19,11 @@ export interface PermissionCardLabels {
   disabled: string;
 }
 
+export const DEFAULT_PERMISSION_CARD_LABELS: PermissionCardLabels = {
+  enabled: "Enabled",
+  disabled: "Disabled",
+};
+
 interface PermissionCardStyleProps {
   /** Override the code badge styling. */
   codeClassName?: string;
@@ -30,11 +35,13 @@ interface PermissionCardStyleProps {
   descriptionClassName?: string;
 }
 
-type PermissionCardRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & PermissionCardStyleProps;
+type PermissionCardRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & PermissionCardStyleProps & {
+  testId?: string;
+};
 
 type PermissionCardCopyProps = {
   /** Caller-owned state labels shown when a permission's enabled value is present. */
-  labels: PermissionCardLabels;
+  labels?: Partial<PermissionCardLabels>;
 };
 
 export type PermissionCardProps = PermissionCardRootProps & PermissionCardCopyProps & (
@@ -112,16 +119,24 @@ export function PermissionCard(props: PermissionCardProps) {
   if ("permissions" in props && props.permissions) {
     const {
       permissions,
-      labels,
+      labels: suppliedLabels,
       className,
       codeClassName,
       contentClassName,
       nameClassName,
       descriptionClassName,
+      testId = "permission-card-list",
       ...rootProps
     } = props;
+    const labels: PermissionCardLabels = { ...DEFAULT_PERMISSION_CARD_LABELS, ...suppliedLabels };
     return (
-      <div {...rootProps} className={joinClasses("ops-permission-card-list", className)} role="list">
+      <div
+        data-testid={testId}
+        data-test-id={testId}
+        {...rootProps}
+        className={joinClasses("ops-permission-card-list", className)}
+        role="list"
+      >
         {permissions.map((permission, index) => (
           <PermissionCardRow
             key={permission.id ?? permission.code ?? index}
@@ -143,14 +158,16 @@ export function PermissionCard(props: PermissionCardProps) {
     name,
     description,
     enabled,
-    labels,
+    labels: suppliedLabels,
     className,
     codeClassName,
     contentClassName,
     nameClassName,
     descriptionClassName,
+    testId = "permission-card",
     ...rootProps
   } = props;
+  const labels: PermissionCardLabels = { ...DEFAULT_PERMISSION_CARD_LABELS, ...suppliedLabels };
 
   return (
     <PermissionCardRow
@@ -164,7 +181,7 @@ export function PermissionCard(props: PermissionCardProps) {
       nameClassName={nameClassName}
       descriptionClassName={descriptionClassName}
       className={className}
-      rootProps={rootProps}
+      rootProps={{ ...rootProps, "data-testid": testId, "data-test-id": testId } as HTMLAttributes<HTMLDivElement>}
     />
   );
 }

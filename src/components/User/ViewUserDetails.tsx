@@ -11,6 +11,7 @@ import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
+import type { OpsBaseComponentProps } from "../../models";
 import type { UserProfileCardProps } from "./UserProfileCard";
 import type { UserGroupCardLabels } from "./UserGroupCard";
 import styles from "../../styles/viewProductDetails.module.scss";
@@ -40,7 +41,7 @@ export interface IdentityGroup {
 }
 
 export interface ViewIdentityLabels {
-  title: string;
+  title?: string;
   subtitle?: string;
   description?: string;
   information?: string;
@@ -65,8 +66,78 @@ export interface ViewIdentityLabels {
   status?: string;
   lastLogin?: string;
   audit?: AuditTrailCardLabels;
-  empty: string;
+  empty?: string;
 }
+
+export const DEFAULT_VIEW_USER_LABELS: Required<
+  Pick<
+    ViewIdentityLabels,
+    | "title"
+    | "subtitle"
+    | "information"
+    | "userId"
+    | "role"
+    | "status"
+    | "lastLogin"
+    | "addressTitle"
+    | "addressSubtitle"
+    | "groupsTitle"
+    | "groupsSubtitle"
+    | "permissionsTitle"
+    | "permissionsSubtitle"
+    | "notesTitle"
+    | "notesSubtitle"
+    | "empty"
+  >
+> &
+  Pick<ViewIdentityLabels, "audit"> = {
+  title: "User account & identity",
+  subtitle: "Account credentials, role assignment, and multi-factor access profile",
+  information: "Personal & contact information",
+  userId: "User ID",
+  role: "Role",
+  status: "Status",
+  lastLogin: "Last login",
+  addressTitle: "Primary address",
+  addressSubtitle: "Registered billing and dispatch address on file",
+  groupsTitle: "Assigned groups",
+  groupsSubtitle: "Role-based team memberships and inherited group scopes",
+  permissionsTitle: "Permissions matrix",
+  permissionsSubtitle: "Effective capability grants across catalog, fulfillment, and administration",
+  notesTitle: "Administrative notes",
+  notesSubtitle: "Security compliance remarks and escalation guidance",
+  empty: "—",
+};
+
+export const DEFAULT_VIEW_USER_GROUP_LABELS: Required<
+  Pick<
+    ViewIdentityLabels,
+    | "title"
+    | "subtitle"
+    | "name"
+    | "groupDescription"
+    | "membersTitle"
+    | "membersSubtitle"
+    | "permissionsTitle"
+    | "permissionsSubtitle"
+    | "notesTitle"
+    | "notesSubtitle"
+    | "empty"
+  >
+> &
+  Pick<ViewIdentityLabels, "audit"> = {
+  title: "User group & access scope",
+  subtitle: "Operational team profile, membership roster, and inherited capability grants",
+  name: "Group name",
+  groupDescription: "Description",
+  membersTitle: "Assigned members",
+  membersSubtitle: "Active staff accounts belonging to this operational group",
+  permissionsTitle: "Group permissions matrix",
+  permissionsSubtitle: "Capability scopes granted to all members of this group",
+  notesTitle: "Operational guidelines & notes",
+  notesSubtitle: "Administrative guidelines, department ownership, and escalation procedures",
+  empty: "—",
+};
 
 export interface ViewUserData {
   userId?: number | string;
@@ -98,14 +169,13 @@ export interface ViewUserData {
   modifiedAt?: string | number | Date | null;
 }
 
-export interface ViewUserDetailsProps {
+export interface ViewUserDetailsProps extends OpsBaseComponentProps {
   data?: ViewUserData;
   profile?: UserProfileCardProps;
-  labels: ViewIdentityLabels;
+  labels?: Partial<ViewIdentityLabels>;
   groupLabels?: UserGroupCardLabels;
   permissions?: readonly IdentityPermission[];
   groups?: readonly IdentityGroup[];
-  className?: string;
 }
 
 const roleTone = (role?: string): GridChipTone => {
@@ -142,11 +212,17 @@ const DEFAULT_AUDIT_LABELS: AuditTrailCardLabels = {
 export function ViewUserDetails({
   data: directData,
   profile,
-  labels,
+  labels: providedLabels,
   permissions: propPermissions,
   groups: propGroups,
   className,
+  style,
+  testId = "view-user-details",
 }: Readonly<ViewUserDetailsProps>): JSX.Element {
+  const labels = {
+    ...DEFAULT_VIEW_USER_LABELS,
+    ...providedLabels,
+  };
   const rootClass = className ? `${styles.root} ${className}` : styles.root;
 
   // Resolve data from either direct `data` prop or fallback `profile`
@@ -193,7 +269,12 @@ export function ViewUserDetails({
   const format = (val: unknown) => (val != null && val !== "" ? String(val) : labels.empty);
 
   return (
-    <article className={rootClass} data-testid="view-user-details">
+    <article
+      className={rootClass}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Master Card 1: User Profile & Security Status */}
       <section className={styles.card}>
         <header className={styles.header}>
@@ -465,10 +546,9 @@ export interface ViewUserGroupDetailsData {
   modifiedAt?: string | number | Date | null;
 }
 
-export interface ViewUserGroupDetailsProps {
+export interface ViewUserGroupDetailsProps extends OpsBaseComponentProps {
   data: ViewUserGroupDetailsData;
-  labels: ViewIdentityLabels;
-  className?: string;
+  labels?: Partial<ViewIdentityLabels>;
 }
 
 /**
@@ -478,9 +558,15 @@ export interface ViewUserGroupDetailsProps {
  */
 export function ViewUserGroupDetails({
   data,
-  labels,
+  labels: providedLabels,
   className,
+  style,
+  testId = "view-user-group-details",
 }: Readonly<ViewUserGroupDetailsProps>): JSX.Element {
+  const labels = {
+    ...DEFAULT_VIEW_USER_GROUP_LABELS,
+    ...providedLabels,
+  };
   const rootClass = className ? `${styles.root} ${className}` : styles.root;
 
   const groupId = data.id ?? data.groupId ?? "GRP-101";
@@ -509,7 +595,12 @@ export function ViewUserGroupDetails({
   const format = (val: unknown) => (val != null && val !== "" ? String(val) : labels.empty);
 
   return (
-    <article className={rootClass} data-testid="view-user-group-details">
+    <article
+      className={rootClass}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Master Card 1: Group Profile & Purpose */}
       <section className={styles.card}>
         <header className={styles.header}>

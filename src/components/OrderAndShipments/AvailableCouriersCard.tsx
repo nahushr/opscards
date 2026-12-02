@@ -20,7 +20,7 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   /** Currency code used for rate formatting. Omit to show a plain localized number. */
   currency?: string;
   /** All visible and accessible copy in the courier selector. */
-  labels: AvailableCouriersCardLabels;
+  labels?: Partial<AvailableCouriersCardLabels>;
   /** Form radio input name, e.g. "fulfillment-courier-0". Defaults to an auto-generated unique name. */
   name?: string;
   /** Optional direct heading override. Set to null or false to hide the heading. */
@@ -67,6 +67,8 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   style?: React.CSSProperties;
   /** Test ID */
   dataTestId?: string;
+  /** Standard OpsBaseComponentProps alias for dataTestId */
+  testId?: string;
 }
 
 export interface AvailableCouriersCardLabels {
@@ -117,6 +119,55 @@ export interface AvailableCouriersCardLabels {
     proofOfDelivery: string;
   };
 }
+
+export const DEFAULT_AVAILABLE_COURIERS_CARD_LABELS: AvailableCouriersCardLabels = {
+  title: "Available couriers",
+  sectionAriaLabel: "Available shipping couriers",
+  couriersAvailableTemplate: "{count} couriers available",
+  savedRatesLegend: "Saved courier rates",
+  chooseCarrierLegend: "Choose a shipping carrier",
+  courierOptionAriaTemplate: "{carrier} {service}, {rate}, {transit}",
+  lowestPrice: "Best rate",
+  showFewerServices: "Show fewer services",
+  showAllServicesTemplate: "Show all {count} services",
+  loadingMessage: "Fetching live carrier rates…",
+  emptyMessage: "No carrier rates available for this shipment.",
+  transitEstimate: "Estimated transit",
+  estimatedDelivery: "Estimated delivery",
+  notProvided: "Not provided",
+  carrierEstimateTemplate: "{carrier} estimate: {estimate}",
+  deliveryEstimateUnavailable: "Estimate unavailable",
+  daySingularTemplate: "{count} day",
+  dayPluralTemplate: "{count} days",
+  dayRangeTemplate: "{range} days",
+  detailsSummary: "Service details & rate metadata",
+  metadataTabsAriaLabel: "Courier metadata tabs",
+  overviewTab: "Overview",
+  rawMetadataTab: "Raw metadata",
+  noMetadata: "No carrier metadata recorded.",
+  missingValue: "—",
+  booleanTrue: "Yes",
+  booleanFalse: "No",
+  metadata: {
+    carrier: "Carrier",
+    service: "Service",
+    rate: "Rate",
+    providerRateId: "Provider rate ID",
+    transitEstimate: "Transit time",
+    estimatedDelivery: "Est. delivery",
+    chargeableWeight: "Chargeable weight",
+    weightUnit: "kg",
+    serviceMode: "Service mode",
+    surface: "Surface",
+    air: "Air",
+    zone: "Zone",
+    rating: "Carrier rating",
+    deliveryPerformance: "Delivery score",
+    pickupPerformance: "Pickup score",
+    tracking: "Realtime tracking",
+    proofOfDelivery: "Proof of delivery",
+  },
+};
 
 export const money = (amount: number, currency?: string, locale?: string): string => {
   try {
@@ -182,7 +233,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   defaultSelectedCourier,
   onSelectCourier,
   currency,
-  labels,
+  labels: suppliedLabels,
   name,
   title,
   subtitle,
@@ -205,8 +256,18 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   className,
   style,
   dataTestId,
+  testId,
   ariaLabel,
 }: AvailableCouriersCardProps<C>): JSX.Element {
+  const labels: AvailableCouriersCardLabels = {
+    ...DEFAULT_AVAILABLE_COURIERS_CARD_LABELS,
+    ...suppliedLabels,
+    metadata: {
+      ...DEFAULT_AVAILABLE_COURIERS_CARD_LABELS.metadata,
+      ...suppliedLabels?.metadata,
+    },
+  };
+  const resolvedTestId = testId ?? dataTestId ?? "available-couriers-card";
   const generatedId = useId();
   const radioGroupName = name || `available-couriers-${generatedId}`;
   const sectionTitle = title === undefined ? labels.title : title;
@@ -289,7 +350,8 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
       className={containerClasses}
       style={style}
       aria-label={ariaLabel ?? labels.sectionAriaLabel}
-      data-test-id={dataTestId}
+      data-testid={resolvedTestId}
+      data-test-id={resolvedTestId}
     >
       {sectionTitle != null && sectionTitle !== false && (
         <div className="ops-shipment-section-heading">

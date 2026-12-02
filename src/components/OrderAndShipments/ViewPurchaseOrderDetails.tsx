@@ -11,6 +11,7 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import DOMPurify from "dompurify";
 import type { GridValidRowModel } from "@mui/x-data-grid";
+import type { OpsBaseComponentProps } from "../../models";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
@@ -19,11 +20,16 @@ import {
   PickupLocationInventoryGrid,
   type PickupLocationInventoryProductGridOptions,
 } from "../FulfillmentCenters/PickupLocationInventoryGrid";
-import { FulfillmentShipmentCard, type FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
+import {
+  DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+  FulfillmentShipmentCard,
+  type FulfillmentShipmentCardLabels,
+} from "./FulfillmentShipmentCard";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import { AttachmentCards } from "../Grid/AttachmentCard";
 import type { ProductGridTerms } from "../Products/ProductGrid";
 import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetails";
+import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
@@ -243,15 +249,52 @@ export interface ViewPurchaseOrderIcons {
   audit?: OpsIconValue;
 }
 
-export interface ViewPurchaseOrderDetailsProps {
+export const DEFAULT_VIEW_PURCHASE_ORDER_LABELS: ViewPurchaseOrderLabels = {
+  title: "Purchase order details",
+  subtitle: "Vendor reference, fulfillment priority, expected delivery, and terms.",
+  termsConditionsTitle: "Terms & conditions",
+  termsConditionsSubtitle: "Contractual terms attached to this purchase order.",
+  deliveryTitle: "Delivery destination",
+  deliverySubtitle: "Receiving location and on-site facility contact.",
+  productsTitle: "Products & line items",
+  productsSubtitle: "Requested SKUs, quantities, and unit pricing.",
+  shipmentsTitle: "Shipment allocations",
+  shipmentsSubtitle: "Fulfillment boxes, hubs, and selected carrier rates.",
+  financialsTitle: "Financial breakdown",
+  financialsSubtitle: "Subtotals, packaging, freight, taxes, and balance due.",
+  leadTitle: "Lead & procurement owner",
+  leadSubtitle: "Account lead and sourcing company details.",
+  assignedToLabel: "Assigned to",
+  approvedByLabel: "Approved by",
+  rejectedByLabel: "Rejected by",
+  attachmentsTitle: "Attachments",
+  attachmentsSubtitle: "Invoices, packing slips, and vendor documents.",
+  attachmentFallbackName: "Attachment",
+  downloadAttachment: "Download",
+  notesTitle: "Internal notes",
+  notesSubtitle: "Operational context for procurement and warehouse teams.",
+  paymentsTitle: "Payment history",
+  paymentsSubtitle: "Recorded disbursements and payment settlement statuses.",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  poNumber: "PO number",
+  vendorNumber: "Vendor number",
+  vendorName: "Vendor name",
+  status: "Status",
+  priority: "Priority",
+  expectedDelivery: "Expected delivery",
+  currency: "Currency",
+  paymentTerms: "Payment terms",
+  empty: "—",
+};
+
+export interface ViewPurchaseOrderDetailsProps extends OpsBaseComponentProps {
   data: ViewPurchaseOrderData;
-  labels: ViewPurchaseOrderLabels;
+  labels?: Partial<ViewPurchaseOrderLabels>;
   icons?: ViewPurchaseOrderIcons;
   /** Shared ProductGrid configuration used by pickup location details and its inventory modal. */
-  productGrid: ViewPurchaseOrderProductGridOptions;
+  productGrid?: ViewPurchaseOrderProductGridOptions;
   /** Shared labels for the reusable fulfillment shipment cards. */
-  shipmentLabels: FulfillmentShipmentCardLabels;
-  className?: string;
+  shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
 }
 
 const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neutral" => {
@@ -287,12 +330,31 @@ const leadStageTone = (stage: string): "green" | "amber" | "rose" | "blue" | "ne
  */
 export function ViewPurchaseOrderDetails({
   data,
-  labels,
+  labels: suppliedLabels,
   icons,
   productGrid,
-  shipmentLabels,
+  shipmentLabels: suppliedShipmentLabels,
   className,
+  style,
+  testId = "view-purchase-order-details",
 }: Readonly<ViewPurchaseOrderDetailsProps>): JSX.Element {
+  const labels: ViewPurchaseOrderLabels = {
+    ...DEFAULT_VIEW_PURCHASE_ORDER_LABELS,
+    ...suppliedLabels,
+    audit: { ...DEFAULT_VIEW_PURCHASE_ORDER_LABELS.audit, ...suppliedLabels?.audit },
+  };
+  const shipmentLabels: FulfillmentShipmentCardLabels = {
+    ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+    ...suppliedShipmentLabels,
+    courierLabels: {
+      ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels,
+      ...suppliedShipmentLabels?.courierLabels,
+      metadata: {
+        ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels.metadata,
+        ...suppliedShipmentLabels?.courierLabels?.metadata,
+      },
+    },
+  };
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
 
@@ -348,12 +410,17 @@ export function ViewPurchaseOrderDetails({
       images: product.image ? { main: product.image } : undefined,
     }] : []),
   }));
-  const productRows = productGrid.rows ?? mappedProductRows;
+  const productRows = productGrid?.rows ?? mappedProductRows;
 
   return (
-    <div className={`${styles.root} ${className ?? ""}`.trim()}>
+    <div
+      className={`${styles.root} ${className ?? ""}`.trim()}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Master Card 1: Purchase Order Details */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.details, <AssignmentOutlinedIcon />)} {labels.title}
@@ -853,6 +920,7 @@ export function ViewPurchaseOrderDetails({
         additionalEntries={auditEntries}
         labels={labels.audit}
         icon={resolveOpsIcon(icons?.audit)}
+        testId={`${testId}-audit`}
       />
     </div>
   );

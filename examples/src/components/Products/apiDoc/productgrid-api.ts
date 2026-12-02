@@ -3,46 +3,30 @@ import type { ComponentDoc } from "../../../types";
 export const productGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "product-grid",
   name: "ProductGrid",
-  description: "Enterprise product catalog grid with expandable variant details, server pagination/sorting/filtering, saved views CRUD endpoints (`getViews`, `addEditView`, `deleteView`, `fetchData`), and database column query translation.",
-  tags: ["Catalog", "Products", "Variants", "DataGrid", "Saved Views"],
+  description: "Prop-driven enterprise product catalog grid extending EntityGridProps with expandable variant details, server pagination/sorting/filtering (flat & nested AND/OR filterQuery trees), and saved views CRUD.",
+  tags: ["Catalog", "Products", "Variants", "DataGrid", "Saved Views", "Nested Filtering"],
   props: [
-    { name: "columnsConfig", type: "ProductGridColumnsConfig", required: false, description: "Grouped visibleColumns and additionalColumns configuration." },
-    { name: "variants", type: "ProductGridVariantsConfig", required: false, description: "Grouped variant expansion options (showExpander, details, expandedIds, onExpandedIdsChange)." },
-    { name: "dataSource", type: "SuperDataGridDataSourceConfig", required: false, description: "Grouped dataSource controlling fetchData, endpoints, pageSizeOptions, and footer options." },
-    { name: "endpoints / fetchData", type: "SuperDataGridEndpoints / (req: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse>", required: false, description: "Server query callback and saved-view CRUD callbacks (getViews, addEditView, deleteView, fetchData)." },
-    { name: "rows", type: "Record<string, unknown>[]", required: false, description: "Visible product rows when controlled manually rather than via fetchData." },
-    { name: "toolbar", type: "SuperDataGridToolbarConfig", required: false, description: "Grouped toolbar visibility flags (disableFilter, disableDensity, disableExport, disableColumns, disableViews, hideToolbar)." },
-    { name: "disableFilter / disableDensity / disableExport / disableColumns / disableViews", type: "boolean", required: false, default: "false", description: "Individual flags to hide toolbar controls and saved views." },
-    { name: "actionButtons", type: "SuperDataGridActionButtonsConfig", required: false, description: "Per-button visibility flags for row actions (showView, showEdit, showDelete, showDeactivate, showRestore, showShare)." },
-    { name: "labels / imageGalleryLabels", type: "SuperDataGridLabels / ProductImageGalleryLabels", required: false, description: "Optional localization overrides (built-in English defaults are used when omitted)." },
-    { name: "onAction", type: "(payload: { action: string; row: Record<string, unknown> }) => void", required: false, description: "Row action handler (view, edit, share, delete)." },
-    { name: "checkboxSelection", type: "boolean", required: false, default: "false", description: "Displays multi-row checkboxes and bulk actions." },
-    { name: "dataTestId", type: "string", required: false, default: '"opscards-products-grid"', description: "Root test id forwarded to toolbar, cells, and action buttons." },
+    { name: "endpoints / fetchData", type: "SuperDataGridEndpoints / callback", required: false, description: "Async server endpoints (`fetchData` receiving POST JSON query `{ page, pageSize, viewId, filterModel, sortModel, includeDeleted }`, plus `getViews`, `addEditView`, `deleteView`)." },
+    { name: "rows", type: "readonly GridValidRowModel[]", required: false, description: "Controlled product rows when rendering without server `endpoints.fetchData`." },
+    { name: "filterFields", type: "readonly SuperDataGridFilterField[]", required: false, default: "DEFAULT_PRODUCT_FILTER_FIELDS", description: "Product, compliance, terms, audit, and nested `variants.*` / pickup stock fields exposed in the filter & view builder (all QueryBuilder fields built in by default)." },
+    { name: "columnsConfig / visibleColumns / additionalColumns", type: "ProductGridColumnsConfig / ProductGridColumn[] / GridColDef[]", required: false, description: "Grouped visible column selection (`productDetails`, `taxCategory`, `tags`, `orderWarrantyReturns`, `createdByUserInfo`, `actions`) and custom column extensions." },
+    { name: "variants", type: "ProductGridVariantsConfig", required: false, description: "Grouped variant expansion options extending OpsExpandableGridConfig (showExpander, details, expandedIds, onExpandedIdsChange)." },
+    { name: "filterMode / paginationMode / sortingMode", type: "'server' | 'client'", required: false, default: "'server' when endpoints.fetchData is passed", description: "Controls server-side vs client-side execution of pagination, filtering, and sorting." },
+    { name: "paginationModel / onPaginationModelChange / pageSizeOptions", type: "GridPaginationModel / callback / number[]", required: false, description: "Controlled or uncontrolled pagination state & page-change callback." },
+    { name: "filterModel / onFilterModelChange", type: "SuperDataGridFilterModel / callback", required: false, description: "Controlled or uncontrolled flat (`items`) or nested AND/OR (`filterQuery`) filter model & change callback." },
+    { name: "sortModel / onSortModelChange", type: "GridSortModel / callback", required: false, description: "Controlled or uncontrolled sort state & change callback." },
+    { name: "selectedViewId / onSelectedViewChange / showAllView / defaultViewsOpen", type: "string | null / callback / boolean / boolean", required: false, default: "defaultViewsOpen: true", description: "Saved view selection state (strict `viewId` server filtering precedence) and sidebar visibility." },
+    { name: "includeDeleted / onIncludeDeletedChange", type: "boolean / callback", required: false, default: "false", description: "Controls whether soft-deleted products are included in POST search requests." },
+    { name: "onServerRequest / onAction", type: "callbacks", required: false, description: "Full serializable request snapshot callback and row action handler (`view`, `edit`, `share`, `delete`, `activate`)." },
+    { name: "onAddProduct / onImportProducts / addProductLabel / importProductsLabel", type: "callbacks / strings", required: false, description: "Built-in teal header action buttons rendered automatically when callbacks are supplied." },
+    { name: "labels / imageGalleryLabels / variantDetails", type: "SuperDataGridLabels / ProductImageGalleryLabels / ProductGridVariantOptions", required: false, description: "Optional localization and variant-detail overrides (built-in English defaults used when omitted)." },
+    { name: "checkboxSelection", type: "boolean", required: false, default: "false", description: "Enables multi-row checkboxes and bulk actions." },
+    { name: "dataTestId", type: "string", required: false, default: '"opscards-products-grid"', description: "Root test id forwarded to toolbar, header actions (`-add-product`, `-import-products`), expanders, terms, policy chips, variant details, and cells." },
   ],
   dataSchema: {
-    typescriptInterface: `export interface ProductGridProps {
-  columnsConfig?: ProductGridColumnsConfig;
-  variants?: ProductGridVariantsConfig;
-  dataSource?: SuperDataGridDataSourceConfig;
-  endpoints?: SuperDataGridEndpoints;
-  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse>;
-  rows?: readonly Record<string, unknown>[];
-  toolbar?: SuperDataGridToolbarConfig;
-  query?: SuperDataGridQueryConfig;
-  layout?: SuperDataGridLayoutConfig;
-  disableFilter?: boolean;
-  disableDensity?: boolean;
-  disableExport?: boolean;
-  disableColumns?: boolean;
-  disableViews?: boolean;
-  actionButtons?: SuperDataGridActionButtonsConfig;
-  labels?: Record<string, unknown>;
-  imageGalleryLabels?: Record<string, unknown>;
-  onAction?: (request: { action: string; field: string; row: Record<string, unknown> }) => void;
-  onServerRequest?: (request: ProductGridServerRequest) => void;
-  checkboxSelection?: boolean;
-  dataTestId?: string;
-}
+    typescriptInterface: `// Shared base models from "@simplishelf/opscards":
+// EntityGridProps, OpsGridColumnsConfig<TCol>, OpsExpandableGridConfig,
+// SuperDataGridDataRequest, SuperDataGridFilterModel, SuperDataGridFilterField
 
 export type ProductGridColumn =
   | "productDetails"
@@ -52,124 +36,28 @@ export type ProductGridColumn =
   | "createdByUserInfo"
   | "actions";
 
-export interface ProductGridColumnsConfig {
-  visibleColumns?: readonly ProductGridColumn[];
-  additionalColumns?: Record<string, unknown>[];
-}
-
-export interface ProductGridVariantsConfig {
-  showExpander?: boolean;
-  details?: ProductGridVariantOptions;
-  expandedIds?: readonly (string | number)[];
-  onExpandedIdsChange?: (ids: readonly (string | number)[]) => void;
-}
-
-export interface ProductGridVariantOptions {
-  expandLabelTemplate?: string;
-  collapseLabelTemplate?: string;
-  productItemLabels?: Record<string, string>;
-  locationLabels?: Record<string, string>;
-}
-
-export interface SuperDataGridToolbarConfig {
-  disableFilter?: boolean;
-  disableDensity?: boolean;
-  disableExport?: boolean;
-  disableColumns?: boolean;
-  disableViews?: boolean;
-  showAllView?: boolean;
-  hideToolbar?: boolean;
-  features?: readonly ("filter" | "columns" | "density" | "export" | "reset" | "views")[];
-  actions?: ReactNode;
-  actionsPlacement?: "trailing" | "above";
-  onActionClick?: (feature: "filter" | "columns" | "density" | "export" | "reset" | "views") => void;
-}
-
-export interface SuperDataGridQueryConfig {
-  paginationMode?: "client" | "server";
-  paginationModel?: { page: number; pageSize: number };
-  onPaginationModelChange?: (model: { page: number; pageSize: number }) => void;
-  rowCount?: number;
-  pageSizeOptions?: number[];
-  filterMode?: "client" | "server";
-  filterModel?: Record<string, unknown>;
-  onFilterModelChange?: (model: Record<string, unknown>) => void;
-  sortingMode?: "client" | "server";
-  sortModel?: Array<{ field: string; sort?: "asc" | "desc" | null }>;
-  onSortModelChange?: (model: Array<{ field: string; sort?: "asc" | "desc" | null }>) => void;
-}
-
-export interface SuperDataGridLayoutConfig {
-  embedded?: boolean;
-  embeddedFrame?: boolean;
-  embeddedBleedLeft?: boolean;
-  height?: number | string;
-  minHeight?: number | string;
-  columnHeaderHeight?: number;
-  workspacePadding?: "default" | "none";
-}
-
-export interface SuperDataGridActionButtonsConfig {
-  showView?: boolean;
-  showEdit?: boolean;
-  showDelete?: boolean;
-  showDeactivate?: boolean;
-  showRestore?: boolean;
-  showShare?: boolean;
-}
-
-export interface SuperDataGridDataSourceConfig {
-  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse>;
-  endpoints?: SuperDataGridEndpoints;
-  pageSizeOptions?: number[];
-  hideFooter?: boolean;
-  hideFooterSelectedRowCount?: boolean;
-}
-
-export interface SuperDataGridDataRequest {
-  page: number;
-  pageSize: number;
-  filterModel?: {
-    items: Array<{ field: string; operator: string; value?: unknown }>;
-    logicOperator?: "and" | "or";
-  } | null;
-  sortModel?: Array<{ field: string; sort?: "asc" | "desc" | null }>;
+export interface ProductGridServerRequest {
   viewId?: string | null;
+  filterModel?: SuperDataGridFilterModel | null; // includes nested filterQuery AND/OR tree
+  paginationModel?: { page: number; pageSize: number } | null;
+  sortModel?: readonly { field: string; sort?: "asc" | "desc" | null }[];
   includeDeleted?: boolean;
 }
 
-export interface SuperDataGridDataResponse {
-  rows: readonly Record<string, unknown>[];
-  rowCount: number;
-}
-
-export interface SuperDataGridView {
-  id: string;
+export interface SavedGridViewRecord {
+  id: string | number;
+  gridType: string; // e.g. "products"
   name: string;
-  notes?: string;
-  filterModel?: Record<string, unknown>;
-}
-
-export interface SuperDataGridSaveViewPayload {
-  viewId?: string;
-  name: string;
-  notes?: string;
-  filterModel: Record<string, unknown>;
-}
-
-export interface SuperDataGridEndpoints {
-  fetchData?: (request: SuperDataGridDataRequest) => Promise<SuperDataGridDataResponse>;
-  getViews?: () => Promise<readonly SuperDataGridView[]>;
-  addEditView?: (payload: SuperDataGridSaveViewPayload) => Promise<SuperDataGridView>;
-  deleteView?: (viewId: string) => Promise<void>;
-}
-
-export interface ProductGridServerRequest {
-  viewId: string | null;
-  filterModel: Record<string, unknown> | null;
-  sortModel: Array<{ field: string; sort?: "asc" | "desc" | null }>;
-  paginationModel: { page: number; pageSize: number };
-  includeDeleted: boolean;
+  description?: string;
+  isActive: boolean;
+  isDeleted?: boolean;
+  query: {
+    combinator: "and" | "or";
+    rules: Array<
+      | { id?: string; field: string; operator: string; value: unknown }
+      | { combinator: "and" | "or"; rules: unknown[] }
+    >;
+  };
 }`,
   },
 };

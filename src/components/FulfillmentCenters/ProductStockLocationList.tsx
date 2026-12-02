@@ -3,6 +3,8 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "../Grid/GridChip";
+import type { OpsBaseComponentProps } from "../../models";
+import { DEFAULT_PRODUCT_STOCK_LOCATION_LABELS } from "../Tables/defaultGridLabels";
 import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import styles from "../../styles/grid.module.scss";
 
@@ -36,9 +38,9 @@ export interface ProductStockLocationListLabels {
   packageCountAtLocationAriaLabel: string;
 }
 
-export interface ProductStockLocationListProps {
+export interface ProductStockLocationListProps extends OpsBaseComponentProps {
   locations: readonly ProductStockLocation[];
-  labels: ProductStockLocationListLabels;
+  labels?: Partial<ProductStockLocationListLabels>;
   /** Optional heading displayed beside the inventory totals. */
   title?: string;
   /** Whether to show the header title and icon. Defaults to true. */
@@ -51,8 +53,6 @@ export interface ProductStockLocationListProps {
   showSummary?: boolean;
   /** Show a product-count chip, or a product/package dual chip when packageQuantity is supplied. */
   showQuantity?: boolean;
-  testId?: string;
-  className?: string;
 }
 
 const nativeStyles = StyleSheet.create({
@@ -93,8 +93,8 @@ const nativeStyles = StyleSheet.create({
 /** Cardless, scrollable inventory location rows shared by product grid and variant details. */
 export function ProductStockLocationList({
   locations,
-  labels,
-  title = labels.title,
+  labels: labelsInput,
+  title: titleProp,
   showTitle = true,
   chipColor,
   maxHeight = 116,
@@ -102,7 +102,13 @@ export function ProductStockLocationList({
   showQuantity = true,
   testId = "product-stock-location-list",
   className,
+  style,
 }: Readonly<ProductStockLocationListProps>): JSX.Element {
+  const labels: ProductStockLocationListLabels = {
+    ...DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+    ...labelsInput,
+  };
+  const title = titleProp ?? labels.title;
   const hasProductQuantities = locations.some(
     (location) => typeof location.quantity === "number" && Number.isFinite(location.quantity),
   );
@@ -137,7 +143,7 @@ export function ProductStockLocationList({
 
   if (Platform.OS === "web") {
     return (
-      <div className={styles.gridProductItemLocationList}>
+      <div className={styles.gridProductItemLocationList} style={style}>
         {(hasTitle || showSummary) && (
           <div className={styles.gridProductItemLocationHeader}>
             {hasTitle && (
@@ -157,6 +163,7 @@ export function ProductStockLocationList({
           className={`${styles.gridProductItemLocations} ${className ?? ""}`.trim()}
           style={{ maxHeight }}
           data-test-id={testId}
+          data-testid={testId}
           role="list"
           aria-label={labels.inventoryAriaLabel}
         >

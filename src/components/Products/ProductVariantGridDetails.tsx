@@ -125,7 +125,7 @@ export const ProductVariantGridDetails = memo(({
       data-test-id={testId}
       data-testid={testId}
       style={{
-        width: "min(100%, 1240px)",
+        width: "100%",
         marginLeft: bleedLeft ? 0 : undefined,
         padding: 0,
         boxSizing: "border-box",

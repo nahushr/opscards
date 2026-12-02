@@ -12,14 +12,15 @@ import {
   viewPaymentDetailsApiDoc,
 } from "./apiDoc";
 
+import { mockPaymentService } from "../../services";
 import {
+  PAYMENTS_GRID_API_ENDPOINTS,
   sampleCheckoutCartItems,
   sampleCheckoutShippingMethods,
   sampleCustomerSourceData,
   samplePaymentAndBillingInitialState,
   samplePaymentDetailsData,
   samplePaymentGatewayConfiguration,
-  samplePaymentsGridPreviewRows,
   sampleSavedCards,
   sampleViewPaymentRecord,
 } from "./data";
@@ -49,9 +50,9 @@ export const paymentsComponents: ComponentDoc[] = [
     ...paymentsGridApiDoc,
     category: "Payments",
     dataPreview: {
-      endpoint: "/api/v1/payments",
-      viewsEndpoint: "/api/v1/payments/views",
-      sampleRows: samplePaymentsGridPreviewRows.slice(0, 3),
+      endpoints: PAYMENTS_GRID_API_ENDPOINTS,
+      activeViews: mockPaymentService.getInitialViews(),
+      samplePaymentRow: mockPaymentService.getAllRowsSnapshot()[0],
     },
     code: paymentsGridCode,
     render: () => <PaymentsGridExample />,

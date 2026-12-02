@@ -1,4 +1,4 @@
-import type { MouseEventHandler, ReactNode } from "react";
+import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { GridChip } from "../Grid/GridChip";
@@ -22,6 +22,7 @@ export interface StorefrontTemplateCardData {
 export interface StorefrontTemplateCardProps {
   data: StorefrontTemplateCardData;
   className?: string;
+  style?: CSSProperties;
   testId?: string;
 }
 
@@ -29,11 +30,17 @@ export interface StorefrontTemplateCardProps {
 export function StorefrontTemplateCard({
   data,
   className,
+  style,
   testId = "storefront-template-card",
 }: Readonly<StorefrontTemplateCardProps>): JSX.Element {
   const websiteHref = data.websiteUrl ?? (/^https?:\/\//i.test(data.website) ? data.website : `https://${data.website}`);
   return (
-    <article className={`${styles.storefrontTemplateCard} ${className ?? ""}`.trim()} data-test-id={testId}>
+    <article
+      className={`${styles.storefrontTemplateCard} ${className ?? ""}`.trim()}
+      style={style}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       <div className={styles.storefrontTemplateHeader}>
         <div className={styles.storefrontTemplateIdentity}>
           <span className={styles.storefrontTemplateIcon} aria-hidden="true">

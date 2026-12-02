@@ -1,4 +1,117 @@
-import serverOrdersData from "../../../data/serverOrders500.json";
+import type { GridValidRowModel } from "@mui/x-data-grid";
+import {
+  DEFAULT_ORDER_FILTER_FIELDS,
+  toast,
+  type OrderGridProps,
+  type OrderGridServerRequest,
+  type SuperDataGridDataRequest,
+  type SuperDataGridFilterModel,
+  type SuperDataGridSaveViewPayload,
+} from "@simplishelf/opscards";
+import { filterModelToServerQuery, mockOrderService, mockPaymentService, mockProductService } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryProductGridOptions } from "../../Grid/pickupLocationInventoryGridOptions";
 
-export { tableGridLabels as orderGridLabelsConfig } from "../../Tables/data";
-export const sampleOrderGridPreviewRows = serverOrdersData.slice(0, 10);
+export const orderGridTestId = "order-grid";
+
+/** API endpoints emulated by `orderGridEndpoints` for server pagination, filtering, sorting, and views CRUD. */
+export const ORDER_GRID_API_ENDPOINTS = {
+  searchUrl: "/api/v1/orders/search",
+  getViewsUrl: "/api/v1/views?gridType=orders",
+  saveViewUrl: "/api/v1/views",
+  deleteViewUrl: "/api/v1/views",
+} as const;
+
+export const orderGridEndpoints: NonNullable<OrderGridProps["endpoints"]> = {
+  fetchData: async (request: SuperDataGridDataRequest) => {
+    const postPayload = {
+      gridType: "orders",
+      page: request.page,
+      pageSize: request.pageSize,
+      viewId: request.viewId ?? null,
+      includeDeleted: Boolean(request.includeDeleted),
+      sortModel: request.sortModel ?? [],
+      filterModel: request.viewId ? null : request.filterModel ?? null,
+      query: request.viewId ? null : filterModelToServerQuery(request.filterModel),
+    };
+    logToShowcaseConsole(`[OrderGrid] POST ${ORDER_GRID_API_ENDPOINTS.searchUrl} body=${JSON.stringify(postPayload)}`);
+    const response = await mockOrderService.fetchData(request);
+    logToShowcaseConsole(`[OrderGrid] 200 OK rows=${response.rows.length}/${response.rowCount} sql="${response.translatedQuery.whereClause}"`);
+    return response;
+  },
+  getViews: async () => {
+    logToShowcaseConsole(`[OrderGrid] GET ${ORDER_GRID_API_ENDPOINTS.getViewsUrl}`);
+    return mockOrderService.getViews();
+  },
+  addEditView: async (payload: SuperDataGridSaveViewPayload) => {
+    logToShowcaseConsole(`[OrderGrid] POST ${ORDER_GRID_API_ENDPOINTS.saveViewUrl} body=${JSON.stringify({ ...payload, gridType: "orders", query: filterModelToServerQuery(payload.filterModel) })}`);
+    return mockOrderService.addEditView(payload);
+  },
+  deleteView: async (viewId: string) => {
+    logToShowcaseConsole(`[OrderGrid] DELETE ${ORDER_GRID_API_ENDPOINTS.deleteViewUrl}/${viewId}`);
+    await mockOrderService.deleteView(viewId);
+  },
+};
+
+export const orderGridProps: OrderGridProps = {
+  dataTestId: orderGridTestId,
+  gridKey: "order-showcase-order-grid",
+  endpoints: orderGridEndpoints,
+  filterFields: DEFAULT_ORDER_FILTER_FIELDS,
+  resourceDialog: {
+    productGrid: {
+      ...pickupLocationInventoryProductGridOptions,
+      rows: () => mockProductService.getAllRowsSnapshot().slice(0, 6),
+    },
+    paymentGrid: {
+      rows: () => mockPaymentService.getAllRowsSnapshot().slice(0, 6),
+    },
+    maxWidth: "xl",
+  },
+  showAllView: true,
+  defaultViewsOpen: true,
+  filterMode: "server",
+  paginationMode: "server",
+  sortingMode: "server",
+  pageSizeOptions: [5, 10, 20, 50],
+  gridPreferenceDefaultPageSize: 5,
+  checkboxSelection: true,
+  minHeight: 440,
+  height: 760,
+  onPaginationModelChange: (model) => logToShowcaseConsole(`[OrderGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
+  onFilterModelChange: (model: SuperDataGridFilterModel) =>
+    logToShowcaseConsole(`[OrderGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),
+  onSortModelChange: (model) => logToShowcaseConsole(`[OrderGrid] onSortModelChange: ${JSON.stringify(model)}`),
+  onSelectedViewChange: (viewId) => logToShowcaseConsole(`[OrderGrid] onSelectedViewChange: ${JSON.stringify({ viewId })}`),
+  onIncludeDeletedChange: (includeDeleted) => logToShowcaseConsole(`[OrderGrid] onIncludeDeletedChange: ${JSON.stringify({ includeDeleted })}`),
+  onServerRequest: (request: OrderGridServerRequest) => logToShowcaseConsole(`[OrderGrid] onServerRequest: ${JSON.stringify(request)}`),
+  onAddOrder: () => {
+    logToShowcaseConsole("[OrderGrid] headerAction: Add Order");
+    toast.info("Add Order clicked");
+  },
+  onImportOrders: () => {
+    logToShowcaseConsole("[OrderGrid] headerAction: Import Orders");
+    toast.info("Import Orders clicked");
+  },
+  onView: (id) => {
+    logToShowcaseConsole(`[OrderGrid] view: #${String(id)}`);
+    toast.info(`Viewing order #${String(id)}`);
+  },
+  onEdit: (id) => {
+    logToShowcaseConsole(`[OrderGrid] edit: #${String(id)}`);
+    toast.info(`Editing order #${String(id)}`);
+  },
+  onCancel: (id) => {
+    logToShowcaseConsole(`[OrderGrid] cancel: #${String(id)}`);
+    toast.warning(`Order #${String(id)} marked cancelled`);
+  },
+  onShare: (id) => {
+    logToShowcaseConsole(`[OrderGrid] share: #${String(id)}`);
+    toast.success(`Share link copied for #${String(id)}`);
+  },
+  onAction: ({ action, row }: { action: string; row: GridValidRowModel }) => {
+    logToShowcaseConsole(`[OrderGrid] rowAction: ${JSON.stringify({ action, rowId: row.id })}`);
+  },
+};
+
+export const sampleOrderGridPreviewRows = mockOrderService.getAllRowsSnapshot().slice(0, 5);

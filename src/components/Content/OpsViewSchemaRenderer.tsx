@@ -11,6 +11,11 @@ import { ProductDetailsCard } from "../Products/ProductDetailsCard";
 import { ProductDetailsPhotoGallery } from "../Products/ProductDetailsPhotoGallery";
 import type { ProductGalleryImageSource, ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import {
+  DEFAULT_AUDIT_TRAIL_LABELS,
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+} from "../Tables/defaultGridLabels";
 import { formatOpsCurrency, formatOpsDateTime } from "../../utils/formatters";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
@@ -130,9 +135,9 @@ export function OpsViewSchemaRenderer({
   emptyValue = "—",
   yesLabel = "Yes",
   noLabel = "No",
-  imageGalleryLabels,
-  locationLabels,
-  auditLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+  locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+  auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedIds,
   onExpandedIdsChange,
   onImageClick,
@@ -292,7 +297,7 @@ export function OpsViewSchemaRenderer({
             {scalarFields.map((field) => {
               const rawValue = getValueByPath(data, record, field.name, index);
               return (
-                <div className={styles.field} key={field.name}>
+                <div className={styles.field} key={field.name} data-test-id={`${testId}-${sectionKey}-${field.name}`} data-testid={`${testId}-${sectionKey}-${field.name}`}>
                   <dt>{field.label ?? field.name}</dt>
                   <dd>
                     {field.type === OpsViewFieldType.Color && typeof rawValue === "string" && rawValue.trim() ? (
@@ -321,12 +326,23 @@ export function OpsViewSchemaRenderer({
           if (field.type === OpsViewFieldType.RichText) {
             return renderRichField(field, rawValue);
           }
-          if (field.type === OpsViewFieldType.ImageGallery && imageGalleryLabels) {
+          if (field.type === OpsViewFieldType.ImageGallery) {
             return (
               <ProductDetailsPhotoGallery
                 key={field.name}
+                testId={`${testId}-${sectionKey}-${field.name}`}
                 images={rawValue as ProductGalleryImageSource}
                 labels={imageGalleryLabels}
+                productId={data.productId as number | undefined}
+                variantId={record.productVariantId as number | undefined}
+                sizeLabel={record.sizeLabel as string | undefined}
+                colorLabel={record.colorLabel as string | undefined}
+                color={record.color as string | undefined}
+                packageType={
+                  (record.packageType as string | undefined) ??
+                  (record.packagingLabel as string | undefined) ??
+                  (record.packagingType as string | undefined)
+                }
                 onImageClick={(image) => {
                   onImageClick?.(image);
                   emitLog("imageClick", { field: field.name, ...image });
@@ -334,7 +350,7 @@ export function OpsViewSchemaRenderer({
               />
             );
           }
-          if (field.type === OpsViewFieldType.Locations && locationLabels) {
+          if (field.type === OpsViewFieldType.Locations) {
             const rawList = Array.isArray(rawValue) ? rawValue : [];
             const mapped = rawList.map((loc: Record<string, unknown>, locIdx: number) => ({
               id: (loc.pickupLocationId as string | number | undefined) ?? ((loc.pickupLocation as Record<string, unknown> | undefined)?.pickupLocationId as string | number | undefined) ?? locIdx,
@@ -347,13 +363,14 @@ export function OpsViewSchemaRenderer({
               quantity: (loc.availableStock as number | undefined) ?? (loc.quantity as number | undefined),
               packageQuantity: loc.packageQuantity as number | null | undefined,
             }));
-            return <ProductStockLocationList key={field.name} locations={mapped} labels={locationLabels} />;
+            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} />;
           }
-          if (field.type === OpsViewFieldType.AuditTrail && auditLabels) {
+          if (field.type === OpsViewFieldType.AuditTrail) {
             const auditRecord = (rawValue && typeof rawValue === "object" ? rawValue : record) as Record<string, unknown>;
             return (
               <AuditTrailCard
-                key={field.name}
+                key={field.name || "audit"}
+                testId={`${testId}-${sectionKey}-audit`}
                 embedded
                 createdBy={auditRecord.createdBy as string | null | undefined}
                 createdAt={auditRecord.createdAt as string | number | Date | null | undefined}
@@ -370,7 +387,7 @@ export function OpsViewSchemaRenderer({
   };
 
   return (
-    <div className={`${styles.root} ${className ?? ""}`.trim()} data-test-id={testId}>
+    <div className={`${styles.root} ${className ?? ""}`.trim()} data-test-id={testId} data-testid={testId}>
       {cards.map((card) => {
         const hasOnlyAuditTrail =
           !card.repeatable &&
@@ -393,7 +410,7 @@ export function OpsViewSchemaRenderer({
           };
 
           return (
-            <ProductDetailsCard key={card.id} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
+            <ProductDetailsCard key={card.id} testId={`${testId}-${card.id}`} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
               {items.length === 0 && <p className={styles.empty}>{rep.emptyMessage ?? "No items available"}</p>}
               {items.map((item, idx) => {
                 const itemId = (item[idField] as string | number | undefined) ?? idx;
@@ -409,10 +426,17 @@ export function OpsViewSchemaRenderer({
                 );
 
                 return (
-                  <section className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`} key={String(itemId)} data-test-id={`view-variant-${itemId}`}>
+                  <section
+                    className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`}
+                    key={String(itemId)}
+                    data-test-id={`${testId}-variant-${itemId}`}
+                    data-testid={`${testId}-variant-${itemId}`}
+                  >
                     <OpsPressable
                       type="button"
                       className={styles.variantToggle}
+                      data-test-id={`${testId}-variant-toggle-${itemId}`}
+                      data-testid={`${testId}-variant-toggle-${itemId}`}
                       onClick={() => toggle(itemId)}
                       aria-expanded={isExpanded}
                       aria-label={ariaLabel}
@@ -422,7 +446,11 @@ export function OpsViewSchemaRenderer({
                       <span>{itemName}</span>
                     </OpsPressable>
                     {isExpanded && (
-                      <div className={styles.variantContent}>
+                      <div
+                        className={styles.variantContent}
+                        data-test-id={`${testId}-variant-content-${itemId}`}
+                        data-testid={`${testId}-variant-content-${itemId}`}
+                      >
                         {card.sections.map((section) => renderSection(section, item, idx))}
                       </div>
                     )}
@@ -434,7 +462,7 @@ export function OpsViewSchemaRenderer({
         }
 
         return (
-          <ProductDetailsCard key={card.id} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
+          <ProductDetailsCard key={card.id} testId={`${testId}-${card.id}`} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
             {card.sections.map((section) => renderSection(section, data))}
           </ProductDetailsCard>
         );

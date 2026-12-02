@@ -3,6 +3,10 @@
   background: #087d70 !important;
   color: #fff !important;
   border-color: #066a60 !important;
+  font-weight: 700 !important;
+}
+.sharedGrid.sharedGrid :global(.MuiDataGrid-columnHeaderTitle) {
+  font-weight: 700 !important;
 }
 .sharedGrid :global(.MuiDataGrid-columnSeparator),
 .sharedGrid :global(.MuiDataGrid-columnHeader .MuiSvgIcon-root) { color: #d3f1e4 !important; }

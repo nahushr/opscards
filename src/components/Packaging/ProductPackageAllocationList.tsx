@@ -1,4 +1,5 @@
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
+import type { OpsBaseComponentProps } from "../../models";
 import styles from "../../styles/packaging.module.scss";
 
 export interface ProductPackageAllocationProduct {
@@ -40,13 +41,29 @@ export interface ProductPackageAllocationLabels {
   sku: string;
 }
 
-export interface ProductPackageAllocationListProps {
+export const DEFAULT_PRODUCT_PACKAGE_ALLOCATION_LABELS: ProductPackageAllocationLabels = {
+  title: "Package allocations",
+  emptyState: "No package allocation available",
+  boxNumber: "Box #{boxNumber}",
+  boxAriaLabel: "Box {boxNumber}: {packageName}",
+  productsAriaLabel: "Products in box {boxNumber}",
+  unitSingular: "unit",
+  unitPlural: "units",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productLineSingular: "product line",
+  productLinePlural: "product lines",
+  totalWeight: "{weight} {unit} total",
+  weightUnit: "kg",
+  sku: "SKU: {sku}",
+};
+
+export interface ProductPackageAllocationListProps extends OpsBaseComponentProps {
   packages: readonly ProductPackageAllocationBox[];
-  labels: ProductPackageAllocationLabels;
+  labels?: Partial<ProductPackageAllocationLabels>;
   summary?: string;
   /** Maximum height of each box's independently scrollable product list. */
   productListMaxHeight?: number | string;
-  testId?: string;
 }
 
 const interpolate = (template: string, values: Record<string, string | number>): string =>
@@ -56,13 +73,25 @@ const formatWeight = (weight: number): string => weight.toFixed(2);
 
 export function ProductPackageAllocationList({
   packages,
-  labels,
+  labels: labelsInput,
   summary,
   productListMaxHeight = 224,
+  className,
+  style,
   testId = "product-package-allocation-list",
 }: Readonly<ProductPackageAllocationListProps>): JSX.Element {
+  const labels: ProductPackageAllocationLabels = {
+    ...DEFAULT_PRODUCT_PACKAGE_ALLOCATION_LABELS,
+    ...labelsInput,
+  };
   return (
-    <section className={styles.root} aria-label={labels.title} data-testid={testId}>
+    <section
+      className={`${styles.root} ${className ?? ""}`.trim()}
+      style={style}
+      aria-label={labels.title}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       <header className={styles.header}>
         <div className={styles.titleGroup}>
           <Inventory2Outlined aria-hidden="true" />

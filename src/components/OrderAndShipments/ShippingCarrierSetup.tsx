@@ -1,4 +1,5 @@
 import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { OpsText } from "../Primitives/typography";
 import { TextFieldInput } from "../Primitives/inputs";
 import type { ShippoConfiguration } from "../../thirdPartyIntegrations/shippoService";
@@ -7,7 +8,7 @@ import styles from "../../styles/orders.module.scss";
 /** Client-side value supplied by the host application for its server-side Shippo rate proxy. */
 export type ShippingCarrierConfiguration = ShippoConfiguration;
 
-export interface ShippingCarrierSetupProps {
+export interface ShippingCarrierSetupProps extends OpsBaseComponentProps {
   configuration: ShippingCarrierConfiguration;
   onChange: (configuration: ShippingCarrierConfiguration) => void;
   /** Allows callers to keep carrier credentials hidden in read-only or production views. */
@@ -23,11 +24,20 @@ export function ShippingCarrierSetup({
   visible = true,
   onRefreshRates,
   refreshing = false,
+  className,
+  style,
+  testId = "shipping-carrier-setup",
 }: Readonly<ShippingCarrierSetupProps>): JSX.Element | null {
   if (!visible) return null;
 
   return (
-    <section className={styles.setup} aria-label="Shipping carrier setup" data-testid="shipping-carrier-setup">
+    <section
+      className={`${styles.setup} ${className ?? ""}`.trim()}
+      style={style}
+      aria-label="Shipping carrier setup"
+      data-testid={testId}
+      data-test-id={testId}
+    >
       <header className={styles.carrierSetupHeader}>
         <KeyOutlinedIcon aria-hidden="true" />
         <div>

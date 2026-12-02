@@ -44,6 +44,8 @@ export interface ProductSubDetailsComponentProps extends OpsBaseComponentProps, 
   warrantyIcon?: React.ReactNode;
   returnPolicyIcon?: React.ReactNode;
   policyTestId?: string;
+  /** Render the outer card frame (border, padding, background). Defaults to true when standalone. */
+  framed?: boolean;
 }
 
 const toTestSlug = (value: string): string =>
@@ -201,7 +203,9 @@ export function ProductSubDetailsComponent({
   onWarrantyClick,
   onReturnPolicyClick,
   onPolicyClose,
+  className,
   style,
+  framed = true,
   testId = "product-sub-details",
   policyTestId = `${testId}-policy`,
 }: ProductSubDetailsComponentProps): React.JSX.Element {
@@ -303,7 +307,23 @@ export function ProductSubDetailsComponent({
 
   if (Platform.OS === "web") {
     return (
-      <div className="product-details-expanded" style={style} data-test-id={testId} data-testid={testId}>
+      <div
+        className={`product-details-expanded ${className ?? ""}`.trim()}
+        style={{
+          ...(framed
+            ? {
+                width: "100%",
+                padding: 22,
+                border: "1px solid #e5e9e5",
+                borderRadius: 16,
+                background: "#fff",
+              }
+            : undefined),
+          ...style,
+        }}
+        data-test-id={testId}
+        data-testid={testId}
+      >
         {(Boolean(data.flags?.length) || Boolean(chips?.length)) && (
           <div className="product-details-expanded__flags" data-test-id={`${testId}-flags`} data-testid={`${testId}-flags`}>
             {chips?.map((chip, chipIndex) => (

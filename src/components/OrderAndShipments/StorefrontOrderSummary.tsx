@@ -8,7 +8,7 @@ import { PaymentGatewayButtons, type PaymentGatewayButtonsProps } from "../Payme
 export type StorefrontOrderSummaryProps = {
   /** Retained for compatibility with existing storefront page callers. */
   metrics?: Metrics;
-  labels: StorefrontOrderSummaryLabels;
+  labels?: Partial<StorefrontOrderSummaryLabels>;
   products: ReactNode;
   discounts: ReactNode;
   packaging: ReactNode;
@@ -22,7 +22,9 @@ export type StorefrontOrderSummaryProps = {
   additionalContent?: ReactNode;
   footerContent?: ReactNode;
   gatewayButtons?: PaymentGatewayButtonsProps;
+  className?: string;
   style?: StyleProp<ViewStyle>;
+  testId?: string;
 };
 
 export type StorefrontOrderSummaryLabels = {
@@ -37,12 +39,24 @@ export type StorefrontOrderSummaryLabels = {
   total: string;
 };
 
+export const DEFAULT_STOREFRONT_ORDER_SUMMARY_LABELS: StorefrontOrderSummaryLabels = {
+  eyebrow: "Order Summary",
+  title: "Cost breakdown",
+  products: "Products",
+  discounts: "Discounts",
+  packaging: "Packaging",
+  shipping: "Shipping",
+  insurance: "Insurance",
+  salesTax: "Sales tax",
+  total: "Total",
+};
+
 const isTextValue = (value: ReactNode): value is string | number =>
   typeof value === "string" || typeof value === "number";
 
 /** Compact storefront checkout summary. */
 export const StorefrontOrderSummary = ({
-  labels,
+  labels: suppliedLabels,
   products,
   discounts,
   packaging,
@@ -55,8 +69,11 @@ export const StorefrontOrderSummary = ({
   additionalContent,
   footerContent,
   gatewayButtons,
+  className,
   style,
+  testId = "storefront-order-summary",
 }: StorefrontOrderSummaryProps): React.JSX.Element => {
+  const labels: StorefrontOrderSummaryLabels = { ...DEFAULT_STOREFRONT_ORDER_SUMMARY_LABELS, ...suppliedLabels };
   const renderValue = (value: ReactNode, key: string): ReactNode =>
     isTextValue(value) ? (
       <Text
@@ -87,8 +104,9 @@ export const StorefrontOrderSummary = ({
 
   return (
     <StorefrontSurface
-      className="ops-storefront-order-summary !overflow-visible !rounded-[1.75rem] !border !border-slate-200/80 !bg-white !shadow-sm dark:!border-slate-700 dark:!bg-slate-900"
+      className={`ops-storefront-order-summary !overflow-visible !rounded-[1.75rem] !border !border-slate-200/80 !bg-white !shadow-sm dark:!border-slate-700 dark:!bg-slate-900 ${className ?? ""}`.trim()}
       style={style}
+      testID={testId}
     >
       <View className="ops-storefront-order-summary__inner flex flex-col gap-5 p-5 sm:p-6">
         <View className="ops-storefront-order-summary__header flex-row items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">

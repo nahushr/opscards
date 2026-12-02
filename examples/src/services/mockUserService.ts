@@ -1,4 +1,3 @@
-import { GridLogicOperator } from "@mui/x-data-grid";
 import serverUsersData from "../data/serverUsers500.json";
 import { createMockEntityGridService, type DbColumnMappingTable } from "./mockGridQueryHelper";
 
@@ -13,6 +12,21 @@ export interface ServerUserRecord {
   department: string;
   status: string;
   createdAt: string;
+  isDeleted?: boolean;
+}
+
+export interface NormalizedUserGridRow extends ServerUserRecord {
+  id: number;
+  userDetails: {
+    id: number;
+    name: string;
+    email: string;
+    avatarUrl: string;
+  };
+  userGroups: string[];
+  accountStatus: string;
+  lastLogin: string;
+  actions: string[];
 }
 
 export interface MockRangeQuery {
@@ -21,35 +35,56 @@ export interface MockRangeQuery {
   userId?: number;
 }
 
-const usersDatabase: ServerUserRecord[] = serverUsersData as ServerUserRecord[];
+const rawUsers = serverUsersData as ServerUserRecord[];
+
+const usersDatabase: NormalizedUserGridRow[] = rawUsers.map((user, index) => {
+  const createdMs = Date.parse(user.createdAt) || Date.UTC(2026, 0, 1);
+  const lastLoginMs = createdMs + ((index % 30) + 1) * 86400000 + (index % 12) * 3600000;
+  return {
+    ...user,
+    id: user.userId,
+    isDeleted: user.isDeleted ?? index % 25 === 24,
+    userDetails: {
+      id: user.userId,
+      name: user.name,
+      email: user.email,
+      avatarUrl: user.avatarUrl,
+    },
+    userGroups: Array.from(
+      new Set([
+        user.department,
+        user.role.toLowerCase().includes("admin") ? "Security Admins" : "Regional Ops",
+      ]),
+    ),
+    accountStatus: user.status,
+    lastLogin: new Date(lastLoginMs).toISOString(),
+    actions: ["view", "edit", "share", "delete"],
+  };
+});
 
 export const USER_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
-  name: { dbColumn: "users.name", recordPaths: ["name", "firstName", "lastName"] },
-  email: { dbColumn: "users.email", recordPaths: ["email"] },
+  userId: { dbColumn: "users.id", recordPaths: ["userId", "id"], type: "number" },
+  userDetails: { dbColumn: "users.name", recordPaths: ["userDetails.name", "userDetails.email", "name"] },
+  name: { dbColumn: "users.name", recordPaths: ["userDetails.name", "name", "firstName", "lastName"] },
+  email: { dbColumn: "users.email", recordPaths: ["userDetails.email", "email"] },
   role: { dbColumn: "users.role", recordPaths: ["role"] },
   department: { dbColumn: "users.department", recordPaths: ["department"] },
-  status: { dbColumn: "users.status", recordPaths: ["status"] },
+  userGroups: { dbColumn: "users.user_groups", recordPaths: ["userGroups"] },
+  accountStatus: { dbColumn: "users.account_status", recordPaths: ["accountStatus", "status"] },
+  status: { dbColumn: "users.status", recordPaths: ["accountStatus", "status"] },
+  lastLogin: { dbColumn: "users.last_login", recordPaths: ["lastLogin"], type: "date" },
   createdAt: { dbColumn: "users.created_at", recordPaths: ["createdAt"], type: "date" },
 };
 
 export const mockUserService = createMockEntityGridService({
   entityName: "users",
+  gridType: "users",
   initialRows: usersDatabase,
   columnDbMap: USER_COLUMN_TO_DB_MAP,
-  initialViews: [
-    {
-      id: "active-users",
-      name: "Active Users",
-      filterModel: {
-        items: [{ id: "active-user-status", field: "status", operator: "equals", value: "Active" }],
-        logicOperator: GridLogicOperator.And,
-      },
-    },
-  ],
 });
 
 /** Single fetch endpoint for serverUsers500.json (supports range [start, end) or userId lookup). */
-export function fetchUsers(query: MockRangeQuery = {}): ServerUserRecord[] {
+export function fetchUsers(query: MockRangeQuery = {}): NormalizedUserGridRow[] {
   if (query.userId != null) {
     const found = usersDatabase.find((user) => user.userId === query.userId);
     return found ? [found] : [];

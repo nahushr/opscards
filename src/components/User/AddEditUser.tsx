@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { UseFormSetError, UseFormReturn } from "react-hook-form";
 import { FieldType, type PolyFormProps } from "@simplishelf/polyform";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -36,6 +36,8 @@ export interface AddEditUserProps {
   cancelLabel?: string;
   testData?: Partial<AddEditUserValues>;
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const defaultGroups = ["Store managers", "Operations Leads", "Procurement", "Customer Support"];
@@ -86,7 +88,7 @@ function cards(form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>, g
   ];
 }
 
-export function AddEditUser({ mode = "add", initialValues, groupOptions = defaultGroups, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user" : "Create user", testData, testId = "add-edit-user" }: Readonly<AddEditUserProps>): JSX.Element {
+export function AddEditUser({ mode = "add", initialValues, groupOptions = defaultGroups, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user" : "Create user", testData, testId = "add-edit-user", className, style }: Readonly<AddEditUserProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({
     ...userFormTestData,
@@ -95,7 +97,11 @@ export function AddEditUser({ mode = "add", initialValues, groupOptions = defaul
     ...testData,
   }), [groupOptions, permissionOptions, testData]);
   const buildCards = (form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>) => cards(form, groupOptions, permissionOptions);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User changes saved." : "User created successfully."} testId={testId} />;
+  return (
+    <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
+      <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User changes saved." : "User created successfully."} testId={testId} />
+    </div>
+  );
 }
 
 export default AddEditUser;

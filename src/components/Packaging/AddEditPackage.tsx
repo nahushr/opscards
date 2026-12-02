@@ -1,6 +1,6 @@
 import type { GridColDef, GridPaginationModel, GridValidRowModel } from "@mui/x-data-grid";
 import AddIcon from "@mui/icons-material/Add";
-import { memo, useEffect, useMemo, useState, type FormEvent } from "react";
+import { memo, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { Controller, useForm, useWatch, type Control, type Path, type UseFormSetValue } from "react-hook-form";
 import {
   FieldType,
@@ -14,6 +14,10 @@ import { PickupLocationGrid, type PickupLocationGridProps } from "../Fulfillment
 import { AddEditProduct, type AddEditProductCardConfig, type AddEditProductValues } from "../Products/AddEditProduct";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { SuperDataGridCellComponent, SuperDataGridLabels } from "../Tables/types";
+import {
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_SUPER_DATA_GRID_LABELS,
+} from "../Tables/defaultGridLabels";
 import { toast } from "../Toast";
 import { packageFormTestData } from "./utils/packageFormTestData";
 import styles from "../../styles/addEditOperationalForm.module.scss";
@@ -109,6 +113,8 @@ export interface AddEditPackageProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditPackageValues>;
+  className?: string;
+  style?: CSSProperties;
   /** Receives the form payload and interaction type (`fill-test-data` | `submit` | `field-change` | `click` | `cancel`). */
   testId?: string;
 }
@@ -375,6 +381,8 @@ export function AddEditPackage(props: Readonly<AddEditPackageProps>): JSX.Elemen
         errorMessage="Could not save this package. Review the form and try again."
         testData={props.testData as Partial<AddEditProductValues>}
         dataPreview={props.dataPreview}
+        className={props.className}
+        style={props.style}
         testId={props.testId ?? "add-edit-package"}
       />
     );
@@ -413,13 +421,15 @@ function LegacyAddEditPackage({
   mode = "add",
   initialValues,
   pickupLocations = [],
-  pickupLocationGridLabels,
-  pickupLocationGridImageGalleryLabels,
+  pickupLocationGridLabels = DEFAULT_SUPER_DATA_GRID_LABELS,
+  pickupLocationGridImageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   pickupLocationGridOptions,
   onSubmit,
   disabled = false,
   submitLabel = mode === "edit" ? "Save package changes" : "Create package",
   testData = packageFormTestData,
+  className,
+  style,
   testId = "add-edit-package",
 }: Readonly<AddEditPackageProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
@@ -555,7 +565,7 @@ function LegacyAddEditPackage({
   };
 
   return (
-    <section className={styles.root} data-test-id={testId}>
+    <section className={`${styles.root} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
       <form className={styles.packageForm} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <PolyFormActionRow className={styles.packageFormActions}>
           <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />

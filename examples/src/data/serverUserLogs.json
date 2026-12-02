@@ -1,0 +1,1362 @@
+[
+  {
+    "id": 8401,
+    "logId": 8401,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90000_1000",
+    "createdAt": "2026-10-01T08:00:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8402,
+    "logId": 8402,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90001_1037",
+    "createdAt": "2026-10-02T09:07:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8403,
+    "logId": 8403,
+    "logDetails": "Processed full refund of $310.00 for customer order ORD-2026-4102.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $310.00 for customer order ORD-2026-4102.",
+    "logLevel": "INFO",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90002_1074",
+    "createdAt": "2026-10-03T10:14:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8404,
+    "logId": 8404,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90003_1111",
+    "createdAt": "2026-10-04T11:21:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8405,
+    "logId": 8405,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90004_1148",
+    "createdAt": "2026-10-05T12:28:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8406,
+    "logId": 8406,
+    "logDetails": "Approved supplier purchase order PO-2026-8805 totaling $14900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8805 totaling $14900.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90005_1185",
+    "createdAt": "2026-10-06T13:35:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8407,
+    "logId": 8407,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90006_1222",
+    "createdAt": "2026-10-07T14:42:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8408,
+    "logId": 8408,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90007_1259",
+    "createdAt": "2026-10-08T15:49:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8409,
+    "logId": 8409,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90008_1296",
+    "createdAt": "2026-10-09T16:56:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8410,
+    "logId": 8410,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90009_1333",
+    "createdAt": "2026-10-10T17:03:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8411,
+    "logId": 8411,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90010_1370",
+    "createdAt": "2026-10-11T18:10:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8412,
+    "logId": 8412,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90011_1407",
+    "createdAt": "2026-10-12T19:17:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8413,
+    "logId": 8413,
+    "logDetails": "Processed full refund of $460.00 for customer order ORD-2026-4112.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $460.00 for customer order ORD-2026-4112.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90012_1444",
+    "createdAt": "2026-10-13T08:24:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8414,
+    "logId": 8414,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90013_1481",
+    "createdAt": "2026-10-14T09:31:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8415,
+    "logId": 8415,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90014_1518",
+    "createdAt": "2026-10-15T10:38:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8416,
+    "logId": 8416,
+    "logDetails": "Approved supplier purchase order PO-2026-8815 totaling $19900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8815 totaling $19900.",
+    "logLevel": "INFO",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90015_1555",
+    "createdAt": "2026-10-16T11:45:00.000Z",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8417,
+    "logId": 8417,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90016_1592",
+    "createdAt": "2026-10-17T12:52:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8418,
+    "logId": 8418,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90017_1629",
+    "createdAt": "2026-10-18T13:59:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8419,
+    "logId": 8419,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90018_1666",
+    "createdAt": "2026-10-19T14:06:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8420,
+    "logId": 8420,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90019_1703",
+    "createdAt": "2026-10-20T15:13:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8421,
+    "logId": 8421,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90020_1740",
+    "createdAt": "2026-10-21T16:20:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8422,
+    "logId": 8422,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90021_1777",
+    "createdAt": "2026-10-22T17:27:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8423,
+    "logId": 8423,
+    "logDetails": "Processed full refund of $610.00 for customer order ORD-2026-4122.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $610.00 for customer order ORD-2026-4122.",
+    "logLevel": "INFO",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90022_1814",
+    "createdAt": "2026-10-23T18:34:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8424,
+    "logId": 8424,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90023_1851",
+    "createdAt": "2026-10-24T19:41:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8425,
+    "logId": 8425,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90024_1888",
+    "createdAt": "2026-10-25T08:48:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8426,
+    "logId": 8426,
+    "logDetails": "Approved supplier purchase order PO-2026-8825 totaling $24900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8825 totaling $24900.",
+    "logLevel": "INFO",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90025_1925",
+    "createdAt": "2026-10-26T09:55:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8427,
+    "logId": 8427,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90026_1962",
+    "createdAt": "2026-10-27T10:02:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8428,
+    "logId": 8428,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90027_1999",
+    "createdAt": "2026-10-28T11:09:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8429,
+    "logId": 8429,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90028_2036",
+    "createdAt": "2026-10-01T12:16:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8430,
+    "logId": 8430,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90029_2073",
+    "createdAt": "2026-10-02T13:23:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8431,
+    "logId": 8431,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90030_2110",
+    "createdAt": "2026-10-03T14:30:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8432,
+    "logId": 8432,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90031_2147",
+    "createdAt": "2026-10-04T15:37:00.000Z",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8433,
+    "logId": 8433,
+    "logDetails": "Processed full refund of $760.00 for customer order ORD-2026-4132.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $760.00 for customer order ORD-2026-4132.",
+    "logLevel": "INFO",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90032_2184",
+    "createdAt": "2026-10-05T16:44:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8434,
+    "logId": 8434,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90033_2221",
+    "createdAt": "2026-10-06T17:51:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8435,
+    "logId": 8435,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90034_2258",
+    "createdAt": "2026-10-07T18:58:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8436,
+    "logId": 8436,
+    "logDetails": "Approved supplier purchase order PO-2026-8835 totaling $29900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8835 totaling $29900.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90035_2295",
+    "createdAt": "2026-10-08T19:05:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8437,
+    "logId": 8437,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90036_2332",
+    "createdAt": "2026-10-09T08:12:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8438,
+    "logId": 8438,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90037_2369",
+    "createdAt": "2026-10-10T09:19:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8439,
+    "logId": 8439,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90038_2406",
+    "createdAt": "2026-10-11T10:26:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8440,
+    "logId": 8440,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90039_2443",
+    "createdAt": "2026-10-12T11:33:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8441,
+    "logId": 8441,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90040_2480",
+    "createdAt": "2026-10-13T12:40:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8442,
+    "logId": 8442,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90041_2517",
+    "createdAt": "2026-10-14T13:47:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8443,
+    "logId": 8443,
+    "logDetails": "Processed full refund of $910.00 for customer order ORD-2026-4142.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $910.00 for customer order ORD-2026-4142.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90042_2554",
+    "createdAt": "2026-10-15T14:54:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8444,
+    "logId": 8444,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90043_2591",
+    "createdAt": "2026-10-16T15:01:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8445,
+    "logId": 8445,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90044_2628",
+    "createdAt": "2026-10-17T16:08:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8446,
+    "logId": 8446,
+    "logDetails": "Approved supplier purchase order PO-2026-8845 totaling $34900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8845 totaling $34900.",
+    "logLevel": "INFO",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90045_2665",
+    "createdAt": "2026-10-18T17:15:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8447,
+    "logId": 8447,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90046_2702",
+    "createdAt": "2026-10-19T18:22:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8448,
+    "logId": 8448,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90047_2739",
+    "createdAt": "2026-10-20T19:29:00.000Z",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8449,
+    "logId": 8449,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90048_2776",
+    "createdAt": "2026-10-21T08:36:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8450,
+    "logId": 8450,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90049_2813",
+    "createdAt": "2026-10-22T09:43:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8451,
+    "logId": 8451,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90050_2850",
+    "createdAt": "2026-10-23T10:50:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8452,
+    "logId": 8452,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90051_2887",
+    "createdAt": "2026-10-24T11:57:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8453,
+    "logId": 8453,
+    "logDetails": "Processed full refund of $1060.00 for customer order ORD-2026-4152.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $1060.00 for customer order ORD-2026-4152.",
+    "logLevel": "INFO",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90052_2924",
+    "createdAt": "2026-10-25T12:04:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8454,
+    "logId": 8454,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90053_2961",
+    "createdAt": "2026-10-26T13:11:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8455,
+    "logId": 8455,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90054_2998",
+    "createdAt": "2026-10-27T14:18:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8456,
+    "logId": 8456,
+    "logDetails": "Approved supplier purchase order PO-2026-8855 totaling $39900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8855 totaling $39900.",
+    "logLevel": "INFO",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90055_3035",
+    "createdAt": "2026-10-28T15:25:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8457,
+    "logId": 8457,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90056_3072",
+    "createdAt": "2026-10-01T16:32:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8458,
+    "logId": 8458,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90057_3109",
+    "createdAt": "2026-10-02T17:39:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8459,
+    "logId": 8459,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90058_3146",
+    "createdAt": "2026-10-03T18:46:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8460,
+    "logId": 8460,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90059_3183",
+    "createdAt": "2026-10-04T19:53:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8461,
+    "logId": 8461,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90060_3220",
+    "createdAt": "2026-10-05T08:00:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8462,
+    "logId": 8462,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90061_3257",
+    "createdAt": "2026-10-06T09:07:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8463,
+    "logId": 8463,
+    "logDetails": "Processed full refund of $1210.00 for customer order ORD-2026-4162.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $1210.00 for customer order ORD-2026-4162.",
+    "logLevel": "INFO",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90062_3294",
+    "createdAt": "2026-10-07T10:14:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8464,
+    "logId": 8464,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90063_3331",
+    "createdAt": "2026-10-08T11:21:00.000Z",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8465,
+    "logId": 8465,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90064_3368",
+    "createdAt": "2026-10-09T12:28:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8466,
+    "logId": 8466,
+    "logDetails": "Approved supplier purchase order PO-2026-8865 totaling $44900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8865 totaling $44900.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90065_3405",
+    "createdAt": "2026-10-10T13:35:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8467,
+    "logId": 8467,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90066_3442",
+    "createdAt": "2026-10-11T14:42:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8468,
+    "logId": 8468,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90067_3479",
+    "createdAt": "2026-10-12T15:49:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8469,
+    "logId": 8469,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90068_3516",
+    "createdAt": "2026-10-13T16:56:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8470,
+    "logId": 8470,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90069_3553",
+    "createdAt": "2026-10-14T17:03:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8471,
+    "logId": 8471,
+    "logDetails": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "action": "USER_AUTHENTICATION",
+    "description": "User authenticated successfully using WebAuthn passkey from trusted browser.",
+    "logLevel": "INFO",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90070_3590",
+    "createdAt": "2026-10-15T18:10:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8472,
+    "logId": 8472,
+    "logDetails": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "action": "ROLE_PERMISSIONS_UPDATED",
+    "description": "Administrative role permissions modified: added PRODUCT_CATALOG_WRITE authority.",
+    "logLevel": "WARN",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90071_3627",
+    "createdAt": "2026-10-16T19:17:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8473,
+    "logId": 8473,
+    "logDetails": "Processed full refund of $1360.00 for customer order ORD-2026-4172.",
+    "action": "ORDER_REFUND_EXECUTED",
+    "description": "Processed full refund of $1360.00 for customer order ORD-2026-4172.",
+    "logLevel": "INFO",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90072_3664",
+    "createdAt": "2026-10-17T08:24:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8474,
+    "logId": 8474,
+    "logDetails": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "action": "ACCOUNT_SECURITY_LOCKED",
+    "description": "User account locked temporarily after 5 consecutive invalid credential attempts.",
+    "logLevel": "ERROR",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90073_3701",
+    "createdAt": "2026-10-18T09:31:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8475,
+    "logId": 8475,
+    "logDetails": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "action": "INTEGRATION_KEY_ROTATED",
+    "description": "Rotated external courier API credential token for Shippo / ShipRocket webhook gateway.",
+    "logLevel": "SECURITY",
+    "ipAddress": "172.16.254.1",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90074_3738",
+    "createdAt": "2026-10-19T10:38:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8476,
+    "logId": 8476,
+    "logDetails": "Approved supplier purchase order PO-2026-8875 totaling $49900.",
+    "action": "PURCHASE_ORDER_APPROVED",
+    "description": "Approved supplier purchase order PO-2026-8875 totaling $49900.",
+    "logLevel": "INFO",
+    "ipAddress": "198.51.100.45",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90075_3775",
+    "createdAt": "2026-10-20T11:45:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8477,
+    "logId": 8477,
+    "logDetails": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "action": "SESSION_TIMEOUT_EXPIRED",
+    "description": "Terminated inactive administrative browser session after 60 minutes idle duration.",
+    "logLevel": "DEBUG",
+    "ipAddress": "192.0.2.14",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90076_3812",
+    "createdAt": "2026-10-21T12:52:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8478,
+    "logId": 8478,
+    "logDetails": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "action": "USER_GROUP_MEMBERSHIP_MODIFIED",
+    "description": "Added 3 store supervisor personnel to functional group Store Operations.",
+    "logLevel": "INFO",
+    "ipAddress": "10.12.90.31",
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+    "sessionId": "sess_usr_90077_3849",
+    "createdAt": "2026-10-22T13:59:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8479,
+    "logId": 8479,
+    "logDetails": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "action": "SSO_CERTIFICATE_RENEWED",
+    "description": "Updated SAML 2.0 identity provider signing certificate before expiration.",
+    "logLevel": "SECURITY",
+    "ipAddress": "192.168.1.142",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36",
+    "sessionId": "sess_usr_90078_3886",
+    "createdAt": "2026-10-23T14:06:00.000Z",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "share"
+    ]
+  },
+  {
+    "id": 8480,
+    "logId": 8480,
+    "logDetails": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "action": "API_RATE_LIMIT_EXCEEDED",
+    "description": "External ERP sync key throttled after exceeding 1200 req/min sliding window.",
+    "logLevel": "WARN",
+    "ipAddress": "10.0.4.88",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+    "sessionId": "sess_usr_90079_3923",
+    "createdAt": "2026-10-24T15:13:00.000Z",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "share"
+    ]
+  }
+]

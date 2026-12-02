@@ -1,9 +1,15 @@
 import { forwardRef, useMemo, useState } from "react";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
-import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
+import type { OpsGridColumnsConfig } from "../../models";
+import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
-import { FulfillmentCenterDetailsCard, type FulfillmentCenterDetailsCardLabels, type FulfillmentCenterLocationData } from "./FulfillmentCenterDetailsCard";
+import {
+  DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS,
+  FulfillmentCenterDetailsCard,
+  type FulfillmentCenterDetailsCardLabels,
+  type FulfillmentCenterLocationData,
+} from "./FulfillmentCenterDetailsCard";
 import {
   getGridExternalIdentifierSearchValue,
   GridExternalIdentifiersCell,
@@ -11,7 +17,17 @@ import {
   type GridExternalIdentifiersCellOptions,
 } from "../Grid/GridExternalIdentifiersCell";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
-import type { SuperDataGridCellComponent, SuperDataGridEndpoints, SuperDataGridInventoryCountsValue } from "../Tables/types";
+import {
+  buildGridHeaderActions,
+  useServerGridController,
+  type GridServerRequestPayload,
+} from "../Tables/grids/useServerGridController";
+import type {
+  SuperDataGridCellComponent,
+  SuperDataGridEndpoints,
+  SuperDataGridFilterField,
+  SuperDataGridInventoryCountsValue,
+} from "../Tables/types";
 import type { ProductGridColumn } from "../Products/ProductGrid";
 import type { PackageGridColumn } from "../Packaging/PackageGrid";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
@@ -68,10 +84,22 @@ export interface PickupLocationStockEntry {
   lastRestockDate?: string;
 }
 
-export interface PickupLocationGridColumnsConfig {
-  visibleColumns?: readonly PickupLocationGridColumn[];
-  additionalColumns?: GridColDef[];
-}
+export type PickupLocationGridColumnsConfig = OpsGridColumnsConfig<PickupLocationGridColumn>;
+
+export type PickupLocationGridServerRequest = GridServerRequestPayload;
+
+/** Canonical fulfillment center filter fields supporting flat and nested filterQuery trees. */
+export const DEFAULT_PICKUP_LOCATION_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
+  { field: "pickupLocationId", headerName: "Location ID", type: "number" },
+  { field: "locationName", headerName: "Location Name", type: "string" },
+  { field: "facilityType", headerName: "Facility Type", type: "string" },
+  { field: "city", headerName: "City", type: "string", parentField: "address", nestedPath: "city" },
+  { field: "state", headerName: "State", type: "string", parentField: "address", nestedPath: "state" },
+  { field: "country", headerName: "Country", type: "string", parentField: "address", nestedPath: "country" },
+  { field: "contactName", headerName: "Contact Name", type: "string" },
+  { field: "externalIds", headerName: "External IDs", type: "string" },
+  { field: "createdAt", headerName: "Created At", type: "dateTime" },
+];
 
 export interface PickupLocationGridDisplayConfig {
   locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
@@ -134,6 +162,14 @@ export interface PickupLocationGridProps extends EntityGridProps {
   onStockChange?: (nextStock: Record<string, PickupLocationStockEntry>) => void;
   /** Disables inline stock quantity and restock date editing. */
   stockReadOnly?: boolean;
+  /** Built-in header CTA for adding a fulfillment center. */
+  onAddLocation?: () => void;
+  addLocationLabel?: string;
+  /** Built-in header CTA for importing fulfillment centers. */
+  onImportLocations?: () => void;
+  importLocationsLabel?: string;
+  /** Emits the unified server query payload whenever page, sort, filter, view, or includeDeleted changes. */
+  onServerRequest?: (request: PickupLocationGridServerRequest) => void;
 }
 
 interface SelectedInventoryLocation {
@@ -259,6 +295,17 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       stockMap: suppliedStockMap,
       onStockChange: suppliedOnStockChange,
       stockReadOnly: suppliedStockReadOnly = false,
+      onAddLocation,
+      addLocationLabel = "Add Location",
+      onImportLocations,
+      importLocationsLabel = "Import Locations",
+      onServerRequest,
+      labels = DEFAULT_SUPER_DATA_GRID_LABELS,
+      imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+      filterFields = [...DEFAULT_PICKUP_LOCATION_FILTER_FIELDS],
+      defaultViewsOpen = true,
+      dataTestId = "opscards-pickup-locations-grid",
+      style,
       rows,
       ...props
     },
@@ -266,7 +313,8 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
   ) {
     const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
     const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
-    const locationDetailsLabels = display?.locationDetailsLabels ?? suppliedLocationDetailsLabels;
+    const locationDetailsLabels =
+      display?.locationDetailsLabels ?? suppliedLocationDetailsLabels ?? DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS;
     const externalIdentifierOptions = display?.externalIdentifierOptions ?? suppliedExternalIdentifierOptions;
     const inventoryDialog = inventory?.dialog ?? suppliedInventoryDialog;
     const inventoryEndpoints = inventory?.endpoints ?? suppliedInventoryEndpoints;
@@ -279,6 +327,30 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
     const stockMap = stock?.stockMap ?? suppliedStockMap;
     const onStockChange = stock?.onStockChange ?? suppliedOnStockChange;
     const stockReadOnly = stock?.readOnly ?? suppliedStockReadOnly;
+
+    const serverGrid = useServerGridController({
+      rows,
+      rowCount: props.rowCount,
+      loading: props.loading,
+      defaultPageSize: props.gridPreferenceDefaultPageSize ?? 10,
+      paginationModel: props.paginationModel,
+      onPaginationModelChange: props.onPaginationModelChange,
+      filterModel: props.filterModel,
+      onFilterModelChange: props.onFilterModelChange,
+      sortModel: props.sortModel,
+      onSortModelChange: props.onSortModelChange,
+      includeDeleted: props.includeDeleted,
+      onIncludeDeletedChange: props.onIncludeDeletedChange,
+      selectedViewId: props.selectedViewId,
+      onSelectedViewChange: props.onSelectedViewChange,
+      paginationMode: props.paginationMode,
+      filterMode: props.filterMode,
+      sortingMode: props.sortingMode,
+      fetchData: props.fetchData,
+      endpoints: props.endpoints,
+      dataSource: props.dataSource,
+      onServerRequest,
+    });
 
     const [selectedInventoryLocation, setSelectedInventoryLocation] = useState<SelectedInventoryLocation | null>(null);
     const [activeInventoryTab, setActiveInventoryTab] = useState("products");
@@ -311,10 +383,11 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             .concat(additionalColumns ?? [])
         : (builtInStockColumns.length || additionalColumns?.length ? allDefaultColumns : undefined);
 
+    const activeSourceRows = serverGrid.rows;
     const resolvedRows = useMemo(
       () =>
-        (effectiveShowStock || effectiveShowRestock) && stockMap && rows
-          ? rows.map((location) => {
+        (effectiveShowStock || effectiveShowRestock) && stockMap && activeSourceRows.length > 0
+          ? activeSourceRows.map((location) => {
               const locationId = String(location.pickupLocationId ?? location.id);
               const locationStock = stockMap[locationId] ?? {};
               const resolvedQuantity = Number(locationStock.quantity ?? location[stockQuantityField] ?? 0);
@@ -331,11 +404,11 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
                   }),
               };
             })
-          : rows,
-      [effectiveShowStock, effectiveShowRestock, stockMap, rows, stockQuantityField, restockDateField, stockReadOnly, onStockChange],
+          : activeSourceRows,
+      [effectiveShowStock, effectiveShowRestock, stockMap, activeSourceRows, stockQuantityField, restockDateField, stockReadOnly, onStockChange],
     );
 
-    if (locationDetailsLabels && !cellComponents?.locationName) {
+    if (!cellComponents?.locationName) {
       const LocationDetailsCell: SuperDataGridCellComponent<GridValidRowModel> = ({ row }) => (
         <FulfillmentCenterDetailsCard
           location={getLocationDetails(row)}
@@ -386,8 +459,8 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       if (tab === "products") {
         const productEndpoint = inventoryEndpoints?.products;
         const { rows: rowsSource, ...options } = inventoryDialog?.productGrid ?? {
-          labels: props.labels,
-          imageGalleryLabels: props.imageGalleryLabels,
+          labels,
+          imageGalleryLabels,
           visibleColumns: productEndpoint?.columns,
           dataTestId: productEndpoint?.dataTestId,
           endpoints: productEndpoint?.fetchData ? { fetchData: productEndpoint.fetchData } : undefined,
@@ -417,8 +490,8 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
 
       const packageEndpoint = inventoryEndpoints?.packages;
       const { rows: rowsSource, ...options } = inventoryDialog?.packageGrid ?? {
-        labels: props.labels,
-        imageGalleryLabels: props.imageGalleryLabels,
+        labels,
+        imageGalleryLabels,
         visibleColumns: packageEndpoint?.columns,
         dataTestId: packageEndpoint?.dataTestId,
         endpoints: packageEndpoint?.fetchData ? { fetchData: packageEndpoint.fetchData } : undefined,
@@ -446,12 +519,44 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
       );
     };
 
+    const defaultHeaderActions = buildGridHeaderActions({
+      dataTestId,
+      onAdd: onAddLocation,
+      addLabel: addLocationLabel,
+      addTestIdSuffix: "add-location",
+      onImport: onImportLocations,
+      importLabel: importLocationsLabel,
+      importTestIdSuffix: "import-locations",
+    });
+
     return (
-      <>
+      <div style={{ width: "100%", minWidth: 0, ...style }}>
         <PickupLocationGridBase
           {...props}
-          rows={resolvedRows}
           ref={ref}
+          rows={resolvedRows}
+          fetchData={undefined}
+          endpoints={serverGrid.endpoints}
+          rowCount={serverGrid.rowCount}
+          loading={serverGrid.loading}
+          paginationMode={serverGrid.paginationMode}
+          filterMode={serverGrid.filterMode}
+          sortingMode={serverGrid.sortingMode}
+          paginationModel={serverGrid.paginationModel}
+          onPaginationModelChange={serverGrid.onPaginationModelChange}
+          filterModel={serverGrid.filterModel}
+          onFilterModelChange={serverGrid.onFilterModelChange}
+          sortModel={serverGrid.sortModel}
+          onSortModelChange={serverGrid.onSortModelChange}
+          includeDeleted={serverGrid.includeDeleted}
+          onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
+          onSelectedViewChange={serverGrid.onSelectedViewChange}
+          cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+          labels={labels}
+          imageGalleryLabels={imageGalleryLabels}
+          filterFields={filterFields}
+          defaultViewsOpen={defaultViewsOpen}
+          dataTestId={dataTestId}
           columns={resolvedGridColumns}
           cellComponents={resolvedCellComponents}
           columnTypes={{
@@ -505,7 +610,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             open
             onClose={() => setSelectedInventoryLocation(null)}
             labels={{
-              ...(inventoryDialog?.productGrid.imageGalleryLabels ?? props.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS),
+              ...(inventoryDialog?.productGrid.imageGalleryLabels ?? imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS),
               modalTabsAriaLabel: resolvedDialogLabels.tabsAriaLabel,
               closeModalLabel: resolvedDialogLabels.closeButtonLabel,
             }}
@@ -554,7 +659,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
             className="pickup-location-inventory-modal-content"
           />
         )}
-      </>
+      </div>
     );
   },
 );

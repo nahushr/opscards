@@ -18,7 +18,8 @@ import {
   type PurchaseOrderResourcesDialogOptions,
 } from "@simplishelf/opscards";
 import { ServerGridPreview } from "./ServerGridPreview";
-import { pickupLocationExternalIdentifierOptions, productGridLabels, tableGridLabels, tableGridPreviewLabels, tableSamples } from "./data";
+import { mockProductService } from "../../services";
+import { pickupLocationExternalIdentifierOptions, productGridLabels, tableGridLabels, tableGridPreviewLabels, tableSamples } from "./entityGridData";
 import { sampleProductImageGalleryLabels } from "../Products/data";
 import { sampleFulfillmentCenterDetailsCardLabels, sampleProductStockLocationLabels } from "../FulfillmentCenters/data";
 import { sampleOrderSummaryLabels } from "../OrderAndShipments/data";
@@ -299,7 +300,7 @@ export function ${name}Example() {
 }
 
 export const productGridDoc: ComponentDoc = {
-  ...gridDoc("product-grid", "ProductGrid", "Product catalog grid with expandable variant details, product terms, audit information, and selectable rows.", ProductGrid, tableSamples.products, true, ["Catalog", "Products", "Variants", "OpsCards cells"]),
+  ...gridDoc("product-grid", "ProductGrid", "Product catalog grid with expandable variant details, product terms, audit information, and selectable rows.", ProductGrid, mockProductService.getAllRowsSnapshot().slice(0, 12), true, ["Catalog", "Products", "Variants", "OpsCards cells"]),
   category: "Product",
 };
 

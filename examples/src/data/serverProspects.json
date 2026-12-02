@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "prospect-900",
+    "prospectId": 900,
+    "title": "Apex Logistics",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "180 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-01T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-901",
+    "prospectId": 901,
+    "title": "Cascade Outfitters",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "192 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-02T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-902",
+    "prospectId": 902,
+    "title": "Harbor Home & Living",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "204 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-03T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-903",
+    "prospectId": 903,
+    "title": "Ridge Line Gear",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "216 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-04T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-904",
+    "prospectId": 904,
+    "title": "Highland Supply Co",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "228 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-05T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-905",
+    "prospectId": 905,
+    "title": "Northstar Retail Group",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "240 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-11-06T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-906",
+    "prospectId": 906,
+    "title": "Apex Logistics Depot 2",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "252 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-07T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-907",
+    "prospectId": 907,
+    "title": "Cascade Outfitters Depot 2",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "264 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-08T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-908",
+    "prospectId": 908,
+    "title": "Harbor Home & Living Depot 2",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "276 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-09T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-909",
+    "prospectId": 909,
+    "title": "Ridge Line Gear Depot 2",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "288 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-10T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-910",
+    "prospectId": 910,
+    "title": "Highland Supply Co Depot 2",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "300 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-10-11T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-911",
+    "prospectId": 911,
+    "title": "Northstar Retail Group Depot 2",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "312 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-12T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-912",
+    "prospectId": 912,
+    "title": "Apex Logistics Depot 3",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "324 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-13T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-913",
+    "prospectId": 913,
+    "title": "Cascade Outfitters Depot 3",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "336 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-14T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-914",
+    "prospectId": 914,
+    "title": "Harbor Home & Living Depot 3",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "348 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-15T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-915",
+    "prospectId": 915,
+    "title": "Ridge Line Gear Depot 3",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "360 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-16T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-916",
+    "prospectId": 916,
+    "title": "Highland Supply Co Depot 3",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "372 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": true,
+    "createdAt": "2026-10-17T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-917",
+    "prospectId": 917,
+    "title": "Northstar Retail Group Depot 3",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "384 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-18T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-918",
+    "prospectId": 918,
+    "title": "Apex Logistics Depot 4",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "396 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-19T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-919",
+    "prospectId": 919,
+    "title": "Cascade Outfitters Depot 4",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "408 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-20T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-920",
+    "prospectId": 920,
+    "title": "Harbor Home & Living Depot 4",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "420 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-11-21T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-921",
+    "prospectId": 921,
+    "title": "Ridge Line Gear Depot 4",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "432 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-22T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-922",
+    "prospectId": 922,
+    "title": "Highland Supply Co Depot 4",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "444 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-23T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-923",
+    "prospectId": 923,
+    "title": "Northstar Retail Group Depot 4",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "456 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-24T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-924",
+    "prospectId": 924,
+    "title": "Apex Logistics Depot 5",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "468 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-25T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-925",
+    "prospectId": 925,
+    "title": "Cascade Outfitters Depot 5",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "480 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-10-26T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-926",
+    "prospectId": 926,
+    "title": "Harbor Home & Living Depot 5",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "492 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-01T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-927",
+    "prospectId": 927,
+    "title": "Ridge Line Gear Depot 5",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "504 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-02T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-928",
+    "prospectId": 928,
+    "title": "Highland Supply Co Depot 5",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "516 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-03T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-929",
+    "prospectId": 929,
+    "title": "Northstar Retail Group Depot 5",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "528 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-04T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-930",
+    "prospectId": 930,
+    "title": "Apex Logistics Depot 6",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "540 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-05T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-931",
+    "prospectId": 931,
+    "title": "Cascade Outfitters Depot 6",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "552 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-06T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-932",
+    "prospectId": 932,
+    "title": "Harbor Home & Living Depot 6",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "564 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-07T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-933",
+    "prospectId": 933,
+    "title": "Ridge Line Gear Depot 6",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "576 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": true,
+    "createdAt": "2026-09-08T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-934",
+    "prospectId": 934,
+    "title": "Highland Supply Co Depot 6",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "588 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-09T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-935",
+    "prospectId": 935,
+    "title": "Northstar Retail Group Depot 6",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "600 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-11-10T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-936",
+    "prospectId": 936,
+    "title": "Apex Logistics Depot 7",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "612 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-11T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-937",
+    "prospectId": 937,
+    "title": "Cascade Outfitters Depot 7",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "624 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-12T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-938",
+    "prospectId": 938,
+    "title": "Harbor Home & Living Depot 7",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "636 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-13T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-939",
+    "prospectId": 939,
+    "title": "Ridge Line Gear Depot 7",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "648 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-14T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-940",
+    "prospectId": 940,
+    "title": "Highland Supply Co Depot 7",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "660 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-10-15T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-941",
+    "prospectId": 941,
+    "title": "Northstar Retail Group Depot 7",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "672 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-16T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-942",
+    "prospectId": 942,
+    "title": "Apex Logistics Depot 8",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "684 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-17T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-943",
+    "prospectId": 943,
+    "title": "Cascade Outfitters Depot 8",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "696 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-18T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-944",
+    "prospectId": 944,
+    "title": "Harbor Home & Living Depot 8",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "708 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-19T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-945",
+    "prospectId": 945,
+    "title": "Ridge Line Gear Depot 8",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "720 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-20T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-946",
+    "prospectId": 946,
+    "title": "Highland Supply Co Depot 8",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "732 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-21T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-947",
+    "prospectId": 947,
+    "title": "Northstar Retail Group Depot 8",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "744 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-22T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-948",
+    "prospectId": 948,
+    "title": "Apex Logistics Depot 9",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "756 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-23T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-949",
+    "prospectId": 949,
+    "title": "Cascade Outfitters Depot 9",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "768 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-24T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-950",
+    "prospectId": 950,
+    "title": "Harbor Home & Living Depot 9",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "780 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": true,
+    "createdAt": "2026-11-25T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-951",
+    "prospectId": 951,
+    "title": "Ridge Line Gear Depot 9",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "792 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-26T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-952",
+    "prospectId": 952,
+    "title": "Highland Supply Co Depot 9",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "804 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-01T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-953",
+    "prospectId": 953,
+    "title": "Northstar Retail Group Depot 9",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "816 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-02T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-954",
+    "prospectId": 954,
+    "title": "Apex Logistics Depot 10",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "828 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-03T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-955",
+    "prospectId": 955,
+    "title": "Cascade Outfitters Depot 10",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "840 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-10-04T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-956",
+    "prospectId": 956,
+    "title": "Harbor Home & Living Depot 10",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "852 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-05T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-957",
+    "prospectId": 957,
+    "title": "Ridge Line Gear Depot 10",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "864 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-06T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-958",
+    "prospectId": 958,
+    "title": "Highland Supply Co Depot 10",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "876 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-07T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-959",
+    "prospectId": 959,
+    "title": "Northstar Retail Group Depot 10",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "888 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-08T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-960",
+    "prospectId": 960,
+    "title": "Apex Logistics Depot 11",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "900 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-09T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-961",
+    "prospectId": 961,
+    "title": "Cascade Outfitters Depot 11",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "912 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-10T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-962",
+    "prospectId": 962,
+    "title": "Harbor Home & Living Depot 11",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "924 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-11T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-963",
+    "prospectId": 963,
+    "title": "Ridge Line Gear Depot 11",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "936 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-12T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-964",
+    "prospectId": 964,
+    "title": "Highland Supply Co Depot 11",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "948 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-13T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-965",
+    "prospectId": 965,
+    "title": "Northstar Retail Group Depot 11",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "960 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-11-14T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-966",
+    "prospectId": 966,
+    "title": "Apex Logistics Depot 12",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "972 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-15T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-967",
+    "prospectId": 967,
+    "title": "Cascade Outfitters Depot 12",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "984 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": true,
+    "createdAt": "2026-10-16T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-968",
+    "prospectId": 968,
+    "title": "Harbor Home & Living Depot 12",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "996 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-17T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-969",
+    "prospectId": 969,
+    "title": "Ridge Line Gear Depot 12",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "1008 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-18T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-970",
+    "prospectId": 970,
+    "title": "Highland Supply Co Depot 12",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "1020 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-10-19T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-971",
+    "prospectId": 971,
+    "title": "Northstar Retail Group Depot 12",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "1032 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-20T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-972",
+    "prospectId": 972,
+    "title": "Apex Logistics Depot 13",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "1044 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-21T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-973",
+    "prospectId": 973,
+    "title": "Cascade Outfitters Depot 13",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "1056 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-22T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-974",
+    "prospectId": 974,
+    "title": "Harbor Home & Living Depot 13",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "1068 Commerce Pkwy",
+      "city": "Denver",
+      "state": "CO",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-23T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-975",
+    "prospectId": 975,
+    "title": "Ridge Line Gear Depot 13",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "1080 Commerce Pkwy",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.6,
+    "status": "Contacted",
+    "isDeleted": false,
+    "createdAt": "2026-09-24T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-976",
+    "prospectId": 976,
+    "title": "Highland Supply Co Depot 13",
+    "description": "Outdoor & Apparel Retail",
+    "industry": "Retail",
+    "address": {
+      "streetAddress": "1092 Commerce Pkwy",
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 3.9,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-25T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-977",
+    "prospectId": 977,
+    "title": "Northstar Retail Group Depot 13",
+    "description": "Regional Freight Hub",
+    "industry": "Outdoor goods",
+    "address": {
+      "streetAddress": "1104 Commerce Pkwy",
+      "city": "Atlanta",
+      "state": "GA",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.2,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-11-26T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-978",
+    "prospectId": 978,
+    "title": "Apex Logistics Depot 14",
+    "description": "3PL Warehouse",
+    "industry": "Wholesale",
+    "address": {
+      "streetAddress": "1116 Commerce Pkwy",
+      "city": "Austin",
+      "state": "TX",
+      "country": "United States"
+    },
+    "contacted": "Yes",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.5,
+    "status": "New",
+    "isDeleted": false,
+    "createdAt": "2026-09-01T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "prospect-979",
+    "prospectId": 979,
+    "title": "Cascade Outfitters Depot 14",
+    "description": "Wholesale Supply",
+    "industry": "Logistics",
+    "address": {
+      "streetAddress": "1128 Commerce Pkwy",
+      "city": "Chicago",
+      "state": "IL",
+      "country": "United States"
+    },
+    "contacted": "No",
+    "socialProfiles": "Website · LinkedIn",
+    "totalScore": 4.8,
+    "status": "Qualified",
+    "isDeleted": false,
+    "createdAt": "2026-10-02T14:00:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  }
+]

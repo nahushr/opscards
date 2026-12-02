@@ -3,6 +3,7 @@ import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { AppAvatar } from "../Primitives";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 import styles from "../../styles/fulfillmentCenters.module.scss";
@@ -25,9 +26,9 @@ export interface FulfillmentCenterLocationData {
   estimatedDistance?: boolean;
 }
 
-export interface FulfillmentCenterDetailsCardProps {
+export interface FulfillmentCenterDetailsCardProps extends OpsBaseComponentProps {
   location: FulfillmentCenterLocationData | any;
-  labels: FulfillmentCenterDetailsCardLabels;
+  labels?: Partial<FulfillmentCenterDetailsCardLabels>;
   proximityLabel?: string;
   /** Whether to render the bordered, padded card frame. */
   showCard?: boolean;
@@ -36,10 +37,24 @@ export interface FulfillmentCenterDetailsCardProps {
   showFacilityTag?: boolean;
   avatarUrl?: string;
   tag?: string;
-  className?: string;
-  testId?: string;
   children?: ReactNode;
 }
+
+export const DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS: FulfillmentCenterDetailsCardLabels = {
+  rootAriaLabelTemplate: "Fulfillment center details for {name}",
+  locationFallbackTemplate: "Pickup location {locationId}",
+  fallbackInitials: "FC",
+  fallbackContactName: "Facility manager",
+  fallbackRole: "Operations",
+  fallbackTag: "Fulfillment Center",
+  distanceTemplate: "{distance} {unit} away",
+  approximateDistanceTemplate: "~{distance} {unit} away",
+  distanceUnit: "mi",
+  defaultPhoneCountry: "US",
+  emailTitleTemplate: "Email {email}",
+  phoneTitleTemplate: "Call {phone}",
+  countryFallbackLabel: "United States",
+};
 
 export interface FulfillmentCenterDetailsCardLabels {
   rootAriaLabelTemplate: string;
@@ -90,7 +105,7 @@ export function getFulfillmentCenterLabel(location: {
  */
 export function FulfillmentCenterDetailsCard({
   location,
-  labels,
+  labels: labelsInput,
   proximityLabel,
   showCard = true,
   showLocationName = true,
@@ -98,9 +113,14 @@ export function FulfillmentCenterDetailsCard({
   avatarUrl,
   tag,
   className,
+  style,
   testId = "fulfillment-center-details-card",
   children,
 }: FulfillmentCenterDetailsCardProps): JSX.Element {
+  const labels: FulfillmentCenterDetailsCardLabels = {
+    ...DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS,
+    ...labelsInput,
+  };
   const name = getFulfillmentCenterLabel(location, labels);
   const address = location.address;
 
@@ -151,7 +171,9 @@ export function FulfillmentCenterDetailsCard({
         !showCard && styles.fulfillmentCardUnframed,
         className,
       ].filter(Boolean).join(" ")}
+      style={style}
       data-testid={testId}
+      data-test-id={testId}
     >
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>

@@ -15,7 +15,7 @@ import {
 import { queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
-import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Tables/data";
+import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Grid/entityGridData";
 import { packageCardImageGalleryLabels } from "../data/packagecard-data";
 
 type PackagePickupStockRow = GridValidRowModel & {

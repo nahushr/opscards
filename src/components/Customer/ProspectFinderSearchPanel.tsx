@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import type { OpsBaseComponentProps } from "../../models";
 import { AppBox, AppPaper } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
 import {
@@ -29,25 +30,59 @@ export interface ProspectFinderSearchPanelLabels {
   searchError: string;
 }
 
-export interface ProspectFinderSearchPanelProps {
+export const DEFAULT_PROSPECT_FINDER_SEARCH_LABELS: ProspectFinderSearchPanelLabels = {
+  title: "Find prospects",
+  submitAction: "Find prospects",
+  submittingAction: "Starting…",
+  searchString: "Search string",
+  searchStringPlaceholder: "e.g., Outdoor retailers in Austin, TX",
+  maxPlaces: "Max places to crawl",
+  fieldsTitle: "Fields to return",
+  emptySearchError: "Please enter a search query.",
+  searchError: "Unable to execute search.",
+};
+
+export const DEFAULT_PROSPECT_FINDER_FIELD_OPTIONS = [
+  { value: "title", label: "Title" },
+  { value: "categoryName", label: "Category name" },
+  { value: "address", label: "Address" },
+  { value: "street", label: "Street" },
+  { value: "city", label: "City" },
+  { value: "state", label: "State" },
+  { value: "phone", label: "Phone" },
+  { value: "website", label: "Website" },
+  { value: "emails", label: "Emails" },
+] as const;
+
+export const DEFAULT_PROSPECT_FINDER_INITIAL_VALUES: ProspectFinderSearchValues = {
+  searchString: "",
+  maxPlaces: 50,
+  fields: ["title", "categoryName", "address", "city", "state", "phone", "website", "emails"],
+};
+
+export interface ProspectFinderSearchPanelProps extends OpsBaseComponentProps {
   onSearch: (values: ProspectFinderSearchValues) => Promise<void> | void;
-  labels: ProspectFinderSearchPanelLabels;
-  fieldOptions: readonly { value: string; label: string }[];
-  initialValues: ProspectFinderSearchValues;
-  placeRange: { minimum: number; maximum: number };
+  labels?: Partial<ProspectFinderSearchPanelLabels>;
+  fieldOptions?: readonly { value: string; label: string }[];
+  initialValues?: ProspectFinderSearchValues;
+  placeRange?: { minimum: number; maximum: number };
   disabled?: boolean;
   isSubmitting?: boolean;
 }
 
 export const ProspectFinderSearchPanel = ({
   onSearch,
-  labels,
-  fieldOptions,
-  initialValues,
-  placeRange,
+  labels: suppliedLabels,
+  fieldOptions = DEFAULT_PROSPECT_FINDER_FIELD_OPTIONS,
+  initialValues = DEFAULT_PROSPECT_FINDER_INITIAL_VALUES,
+  placeRange = { minimum: 1, maximum: 500 },
   disabled = false,
   isSubmitting = false,
+  className,
+  style,
+  testId = "prospect-finder-search-form",
 }: ProspectFinderSearchPanelProps): JSX.Element => {
+  const labels: ProspectFinderSearchPanelLabels = { ...DEFAULT_PROSPECT_FINDER_SEARCH_LABELS, ...suppliedLabels };
   const [localSubmitting, setLocalSubmitting] = useState(false);
   const submitting = isSubmitting || localSubmitting;
 
@@ -91,8 +126,10 @@ export const ProspectFinderSearchPanel = ({
     <AppPaper
       elevation={0}
       component="form"
-      className={styles.panel}
-      data-test-id="prospect-finder-search-form"
+      className={`${styles.panel} ${className ?? ""}`.trim()}
+      style={style}
+      data-testid={testId}
+      data-test-id={testId}
       noValidate
       onSubmit={handleSubmit}
     >

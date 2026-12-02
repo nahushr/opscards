@@ -1,3 +1,4 @@
+import type { OpsBaseComponentProps } from "../../models";
 import {
   HorizontalOrderSummaryCard,
   type OrderSummaryLine,
@@ -9,8 +10,8 @@ import { PolyFormActionButton } from "../Content/PolyFormCards";
 import { formatOpsCurrency } from "../../utils/formatters";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 
-export interface GrandTotalSummaryProps {
-  labels: GrandTotalSummaryLabels;
+export interface GrandTotalSummaryProps extends OpsBaseComponentProps {
+  labels?: Partial<GrandTotalSummaryLabels>;
   grandTotals: {
     grossSubtotal: number;
     subtotal: number;
@@ -66,6 +67,36 @@ export interface GrandTotalSummaryLabels {
   savingsPrefix: string;
 }
 
+export const DEFAULT_GRAND_TOTAL_SUMMARY_LABELS: GrandTotalSummaryLabels = {
+  serviceFeePlaceholder: "0.00",
+  serviceFeeAriaLabel: "Service fee",
+  productsSubtotal: "Products subtotal",
+  beforeDiscounts: "Before discounts",
+  productDiscounts: "Product discounts",
+  packaging: "Packaging",
+  shipping: "Shipping",
+  serviceFee: "Service fee",
+  fulfilmentPendingNote: "Packaging and shipping are calculated once carrier rates are selected.",
+  subtotalBeforeTax: "Subtotal before tax",
+  tax: "Estimated tax",
+  pending: "Pending",
+  calculatingTax: "Calculating…",
+  taxUnsupported: "Unsupported",
+  taxUnavailable: "Unavailable",
+  taxNeedsAddress: "Needs address",
+  includesTaxAndFulfilmentTemplate: "Includes {tax} tax, packaging and shipping.",
+  includesTaxWithoutFulfilmentTemplate: "Includes {tax} tax. Packaging and shipping pending.",
+  orderTitle: "Order summary",
+  grandTotal: "Grand total",
+  calculateShipping: "Calculate shipping",
+  recalculateShipping: "Recalculate shipping",
+  calculatingShipping: "Calculating shipping…",
+  productCountSingular: "product",
+  productCountPlural: "products",
+  costBreakdownHeading: "Cost breakdown",
+  savingsPrefix: "You saved ",
+};
+
 const roundAmount = (value: number): number =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -73,7 +104,7 @@ const getLocale = (): string =>
   typeof navigator === "undefined" ? "en-US" : navigator.language;
 
 export const GrandTotalSummary = ({
-  labels,
+  labels: suppliedLabels,
   grandTotals,
   totalPackagingCost,
   totalShippingCost,
@@ -90,7 +121,11 @@ export const GrandTotalSummary = ({
   onCalculateShipping,
   canCalculateShipping = false,
   shippingLoading = false,
+  className,
+  style,
+  testId = "grand-total-summary",
 }: GrandTotalSummaryProps): JSX.Element => {
+  const labels: GrandTotalSummaryLabels = { ...DEFAULT_GRAND_TOTAL_SUMMARY_LABELS, ...suppliedLabels };
   const formatAmount = (value: number): string =>
     formatOpsCurrency(value, { currency, locale: getLocale() });
 
@@ -227,6 +262,9 @@ export const GrandTotalSummary = ({
       totalDetail={totalDetail}
       currency={currency}
       action={action}
+      className={className}
+      style={style}
+      testId={testId}
     />
   );
 };

@@ -1,14 +1,47 @@
 import { forwardRef, useMemo } from "react";
+import type { OpsGridColumnsConfig } from "../../models";
+import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
+import {
+  buildGridHeaderActions,
+  useServerGridController,
+  type GridServerRequestPayload,
+} from "../Tables/grids/useServerGridController";
 import { GridPaymentDetailsCell } from "../Grid/GridPaymentDetailsCell";
 import { GridPaymentCustomerSourceCell } from "../Grid/GridPaymentCustomerSourceCell";
 import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
+import type { SuperDataGridFilterField } from "../Tables/types";
+
+export const PAYMENTS_GRID_COLUMNS = {
+  PAYMENT_DETAILS: "paymentDetails",
+  CUSTOMER_SOURCE: "customerSource",
+  CREATED_BY: "createdBy",
+  ACTIONS: "actions",
+} as const;
+
+export type PaymentsGridColumn = typeof PAYMENTS_GRID_COLUMNS[keyof typeof PAYMENTS_GRID_COLUMNS];
+export type PaymentsGridColumnsConfig = OpsGridColumnsConfig<PaymentsGridColumn>;
+export type PaymentsGridServerRequest = GridServerRequestPayload;
+
+/** Canonical payment filter fields supporting flat and nested filterQuery trees. */
+export const DEFAULT_PAYMENT_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
+  { field: "paymentId", headerName: "Payment ID", type: "number" },
+  { field: "paymentStatus", headerName: "Payment Status", type: "string" },
+  { field: "paymentGateway", headerName: "Gateway", type: "string" },
+  { field: "paymentMethod", headerName: "Method", type: "string" },
+  { field: "amountPaid", headerName: "Amount Paid", type: "number" },
+  { field: "refundCount", headerName: "Refund Count", type: "number" },
+  { field: "invoiceId", headerName: "Invoice ID", type: "string" },
+  { field: "customerName", headerName: "Customer Name", type: "string" },
+  { field: "customerEmail", headerName: "Customer Email", type: "string" },
+  { field: "paymentDate", headerName: "Payment Date", type: "dateTime" },
+];
 
 export interface PaymentsGridColumnHandlers {
   onView?: (paymentId: string | number) => void;
@@ -20,9 +53,19 @@ export interface PaymentsGridColumnHandlers {
 }
 
 export interface PaymentsGridProps extends EntityGridProps, PaymentsGridColumnHandlers {
+  /** Subset or extend the canonical PaymentsGrid columns. */
+  columnsConfig?: PaymentsGridColumnsConfig;
   embedded?: boolean;
   embeddedFrame?: boolean;
   workspacePadding?: "default" | "none";
+  /** Built-in header CTA for recording a payment. */
+  onAddPayment?: () => void;
+  addPaymentLabel?: string;
+  /** Built-in header CTA for exporting ledger / settlements. */
+  onExportSettlements?: () => void;
+  exportSettlementsLabel?: string;
+  /** Emits `{ viewId, filterModel, paginationModel, sortModel, includeDeleted }` when server query state changes. */
+  onServerRequest?: (request: PaymentsGridServerRequest) => void;
 }
 
 /**
@@ -144,6 +187,7 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
     {
       rows = [],
       columns,
+      columnsConfig,
       checkboxSelection = false,
       gridKey,
       minHeight = 470,
@@ -151,21 +195,55 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
       columnTypes,
       columnOptions,
       filterFieldsMode = "merge",
+      filterFields = [...DEFAULT_PAYMENT_FILTER_FIELDS],
+      labels = DEFAULT_SUPER_DATA_GRID_LABELS,
+      imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+      defaultViewsOpen = true,
       showToolbar = true,
       showActionsColumn = true,
-      dataTestId,
+      dataTestId = "opscards-payments-grid",
       getRowHeight,
       getEstimatedRowHeight,
       onView,
       onRefund,
       onShare,
+      onAddPayment,
+      addPaymentLabel = "Add Payment",
+      onExportSettlements,
+      exportSettlementsLabel = "Export Ledger",
+      onServerRequest,
       canView = true,
       canRefund = true,
       canShare = true,
+      style,
       ...props
     },
     ref,
   ) {
+    const serverGrid = useServerGridController({
+      rows,
+      rowCount: props.rowCount,
+      loading: props.loading,
+      defaultPageSize: props.gridPreferenceDefaultPageSize ?? 10,
+      paginationModel: props.paginationModel,
+      onPaginationModelChange: props.onPaginationModelChange,
+      filterModel: props.filterModel,
+      onFilterModelChange: props.onFilterModelChange,
+      sortModel: props.sortModel,
+      onSortModelChange: props.onSortModelChange,
+      includeDeleted: props.includeDeleted,
+      onIncludeDeletedChange: props.onIncludeDeletedChange,
+      selectedViewId: props.selectedViewId,
+      onSelectedViewChange: props.onSelectedViewChange,
+      paginationMode: props.paginationMode,
+      filterMode: props.filterMode,
+      sortingMode: props.sortingMode,
+      fetchData: props.fetchData,
+      endpoints: props.endpoints,
+      dataSource: props.dataSource,
+      onServerRequest,
+    });
+
     const defaultCols = useMemo(
       () =>
         getPaymentsGridColumns({
@@ -179,25 +257,73 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
       [onView, onRefund, onShare, canView, canRefund, canShare],
     );
 
+    const visibleColumns = columnsConfig?.visibleColumns;
+    const additionalColumns = columnsConfig?.additionalColumns;
+    const baseCols = !columns && visibleColumns?.length
+      ? visibleColumns
+          .map((field) => defaultCols.find((col) => col.field === field))
+          .filter((col): col is GridColDef => Boolean(col))
+      : (columns ?? defaultCols);
+    const resolvedCols = additionalColumns?.length
+      ? [
+          ...baseCols.filter((c) => c.field !== "actions"),
+          ...additionalColumns,
+          ...baseCols.filter((c) => c.field === "actions"),
+        ]
+      : baseCols;
+
+    const defaultHeaderActions = buildGridHeaderActions({
+      dataTestId,
+      onAdd: onAddPayment,
+      addLabel: addPaymentLabel,
+      addTestIdSuffix: "add-payment",
+      onImport: onExportSettlements,
+      importLabel: exportSettlementsLabel,
+      importTestIdSuffix: "export-ledger",
+    });
+
     return (
-      <StyledDataGrid
-        {...props}
-        ref={ref}
-        rows={rows}
-        columns={columns ?? defaultCols}
-        checkboxSelection={checkboxSelection}
-        gridKey={gridKey ?? "opscards-tables-payments"}
-        minHeight={minHeight}
-        height={height}
-        columnTypes={columnTypes}
-        columnOptions={columnOptions}
-        filterFieldsMode={filterFieldsMode}
-        showToolbar={showToolbar}
-        showActionsColumn={showActionsColumn}
-        getRowHeight={getRowHeight ?? (() => "auto")}
-        getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 195)}
-        dataTestId={dataTestId ?? "opscards-payments-grid"}
-      />
+      <div style={{ width: "100%", minWidth: 0, ...style }}>
+        <StyledDataGrid
+          {...props}
+          ref={ref}
+          rows={serverGrid.rows}
+          columns={resolvedCols}
+          checkboxSelection={checkboxSelection}
+          gridKey={gridKey ?? "opscards-tables-payments"}
+          minHeight={minHeight}
+          height={height}
+          columnTypes={columnTypes}
+          columnOptions={columnOptions}
+          filterFieldsMode={filterFieldsMode}
+          filterFields={filterFields}
+          labels={labels}
+          imageGalleryLabels={imageGalleryLabels}
+          defaultViewsOpen={defaultViewsOpen}
+          fetchData={undefined}
+          endpoints={serverGrid.endpoints}
+          rowCount={serverGrid.rowCount}
+          loading={serverGrid.loading}
+          paginationMode={serverGrid.paginationMode}
+          filterMode={serverGrid.filterMode}
+          sortingMode={serverGrid.sortingMode}
+          paginationModel={serverGrid.paginationModel}
+          onPaginationModelChange={serverGrid.onPaginationModelChange}
+          filterModel={serverGrid.filterModel}
+          onFilterModelChange={serverGrid.onFilterModelChange}
+          sortModel={serverGrid.sortModel}
+          onSortModelChange={serverGrid.onSortModelChange}
+          includeDeleted={serverGrid.includeDeleted}
+          onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
+          onSelectedViewChange={serverGrid.onSelectedViewChange}
+          cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+          showToolbar={showToolbar}
+          showActionsColumn={showActionsColumn}
+          getRowHeight={getRowHeight ?? (() => "auto")}
+          getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 195)}
+          dataTestId={dataTestId}
+        />
+      </div>
     );
   },
 );

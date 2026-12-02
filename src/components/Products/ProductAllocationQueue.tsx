@@ -302,6 +302,7 @@ export function ProductAllocationQueue({
                 >
                   <GridProductDetailsCell
                     imageGalleryLabels={imageGalleryLabels}
+                    framed={false}
                     density="compact"
                     imageSize={42}
                     imageInteractive={false}

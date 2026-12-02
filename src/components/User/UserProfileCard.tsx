@@ -43,10 +43,11 @@ export interface UserProfileCardProps extends Omit<HTMLAttributes<HTMLElement>, 
   addresses?: readonly GridShippingAddressData[];
   title?: string;
   subtitle?: string;
-  labels: UserProfileCardLabels;
+  labels?: Partial<UserProfileCardLabels>;
   customFields?: readonly UserProfileCardCustomField[];
   fieldLayout?: Partial<Record<UserProfileCardFieldId, UserProfileCardFieldPlacement>>;
   columns?: number;
+  testId?: string;
 }
 
 export interface UserProfileCardLabels {
@@ -63,6 +64,27 @@ export interface UserProfileCardLabels {
   invalidDate: string;
   address: GridShippingAddressCellLabels;
 }
+
+export const DEFAULT_USER_PROFILE_CARD_LABELS: UserProfileCardLabels = {
+  profileAriaSuffix: "profile",
+  firstName: "First name",
+  lastName: "Last name",
+  email: "Email",
+  phone: "Phone",
+  dateOfBirth: "Date of birth",
+  role: "Role",
+  addressesSection: "Saved addresses",
+  noAddresses: "No addresses on file",
+  addressTitleTemplate: "Address {index}",
+  invalidDate: "Invalid date",
+  address: {
+    addressTitle: "Address",
+    primary: "Primary",
+    email: "Email",
+    phone: "Phone",
+    emptyText: "—",
+  },
+};
 
 type ProfileFactProps = {
   icon: ReactNode;
@@ -172,13 +194,23 @@ export function UserProfileCard({
   addresses,
   title,
   subtitle,
-  labels,
+  labels: providedLabels,
   customFields,
   fieldLayout,
   columns,
   className,
+  style,
+  testId = "user-profile-card",
   ...rootProps
 }: UserProfileCardProps) {
+  const labels: UserProfileCardLabels = {
+    ...DEFAULT_USER_PROFILE_CARD_LABELS,
+    ...providedLabels,
+    address: {
+      ...DEFAULT_USER_PROFILE_CARD_LABELS.address,
+      ...providedLabels?.address,
+    },
+  };
   const first = clean(firstName);
   const last = clean(lastName);
   const fullName = [first, last].filter(Boolean).join(" ");
@@ -263,9 +295,12 @@ export function UserProfileCard({
     <article
       {...rootProps}
       className={classes}
+      style={style}
+      data-testid={testId}
+      data-test-id={testId}
       aria-label={fullName ? `${fullName} ${labels.profileAriaSuffix}` : title}
     >
-      <header className="ops-user-profile-card__header">
+      <header className="ops-user-profile-card__header" data-testid={`${testId}-header`}>
         <span className="ops-user-profile-card__avatar" aria-hidden="true">
           {profilePicture ? (
             <img src={profilePicture} alt="" />

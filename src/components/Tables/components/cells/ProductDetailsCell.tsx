@@ -73,6 +73,7 @@ export default function ProductDetailsCell({
   return (
     <GridProductDetailsCell
       data={data}
+      framed={false}
       imageGalleryLabels={imageGalleryLabels}
       imageSize={options?.imageSize}
       categoryColor={options?.categoryColor}

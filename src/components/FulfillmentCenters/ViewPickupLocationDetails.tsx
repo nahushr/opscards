@@ -2,14 +2,20 @@ import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
-import { InventoryLocationCard, type InventoryLocationCardLabels } from "./InventoryLocationCard";
+import {
+  DEFAULT_INVENTORY_LOCATION_CARD_LABELS,
+  InventoryLocationCard,
+  type InventoryLocationCardLabels,
+} from "./InventoryLocationCard";
 import { PickupLocationInventoryGrid } from "./PickupLocationInventoryGrid";
 import type { InventoryLocationCardData } from "../../types";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import type { PickupLocationInventoryPackageGridOptions, PickupLocationInventoryProductGridOptions } from "./PickupLocationInventoryGrid";
+import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
 
@@ -123,15 +129,37 @@ export interface ViewPickupLocationIcons {
   audit?: OpsIconValue;
 }
 
-export interface ViewPickupLocationDetailsProps {
+export const DEFAULT_VIEW_PICKUP_LOCATION_LABELS: ViewPickupLocationLabels = {
+  title: "Fulfillment center details",
+  subtitle: "Facility profile, carrier location identifiers, and operating status.",
+  addressTitle: "Facility inventory & address",
+  addressSubtitle: "Physical address, stock posture, and live logistics capacity.",
+  notesTitle: "Operating notes",
+  notesSubtitle: "Dispatch instructions, dock hours, and special handling notes.",
+  productsTitle: "Products at this location",
+  productsSubtitle: "Inventory allocations currently stocked at this facility.",
+  packagesTitle: "Packages at this location",
+  packagesSubtitle: "Cartons, mailers, and packaging inventory stocked on site.",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  inventoryLocationCard: DEFAULT_INVENTORY_LOCATION_CARD_LABELS,
+  locationName: "Location name",
+  facilityType: "Facility type",
+  status: "Status",
+  shipRocketId: "Shiprocket pickup ID",
+  shippoId: "Shippo address ID",
+  country: "Country",
+  currency: "Currency",
+  empty: "—",
+};
+
+export interface ViewPickupLocationDetailsProps extends OpsBaseComponentProps {
   data: ViewPickupLocationData;
-  labels: ViewPickupLocationLabels;
+  labels?: Partial<ViewPickupLocationLabels>;
   icons?: ViewPickupLocationIcons;
   /** Shared ProductGrid labels, columns, and cell options. Row selectors and Views are disabled in this view. */
-  productGrid: ViewPickupLocationProductGridOptions;
+  productGrid?: ViewPickupLocationProductGridOptions;
   /** Shared PackageGrid labels, columns, and cell options. Row selectors and Views are disabled in this view. */
-  packageGrid: ViewPickupLocationPackageGridOptions;
-  className?: string;
+  packageGrid?: ViewPickupLocationPackageGridOptions;
 }
 
 /**
@@ -141,12 +169,23 @@ export interface ViewPickupLocationDetailsProps {
  */
 export function ViewPickupLocationDetails({
   data,
-  labels,
+  labels: suppliedLabels,
   icons,
   productGrid,
   packageGrid,
   className,
+  style,
+  testId = "view-pickup-location-details",
 }: Readonly<ViewPickupLocationDetailsProps>): JSX.Element {
+  const labels: ViewPickupLocationLabels = {
+    ...DEFAULT_VIEW_PICKUP_LOCATION_LABELS,
+    ...suppliedLabels,
+    audit: { ...DEFAULT_VIEW_PICKUP_LOCATION_LABELS.audit, ...suppliedLabels?.audit },
+    inventoryLocationCard: {
+      ...DEFAULT_VIEW_PICKUP_LOCATION_LABELS.inventoryLocationCard,
+      ...suppliedLabels?.inventoryLocationCard,
+    },
+  };
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
 
@@ -184,11 +223,11 @@ export function ViewPickupLocationDetails({
     contactEmail: data.inventory?.contactEmail ?? data.contactEmail ?? address?.emailOnAddress,
     contactPhone: inventoryContactPhone == null ? undefined : String(inventoryContactPhone),
   };
-  const productRows = productGrid.rows ?? (data.products ?? []).map((product, index) => ({
+  const productRows = productGrid?.rows ?? (data.products ?? []).map((product, index) => ({
     ...product,
     id: `${data.pickupLocationId ?? data.locationName}-product-${product.sku || index}`,
   }));
-  const packageRows = packageGrid.rows ?? (data.packages ?? []).map((pkg, index) => {
+  const packageRows = packageGrid?.rows ?? (data.packages ?? []).map((pkg, index) => {
     const dimensions = (pkg.dimensions ?? "").match(/[\d.]+/g)?.map(Number) ?? [];
     return {
       id: `${data.pickupLocationId ?? data.locationName}-package-${index}`,
@@ -213,10 +252,12 @@ export function ViewPickupLocationDetails({
   return (
     <div
       className={`${styles.root} ${className ?? ""}`.trim()}
-      data-test-id="view-pickup-location-details"
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
     >
       {/* Master Card 1: Location Details */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.details, <WarehouseOutlinedIcon />)} {labels.title}
@@ -240,7 +281,7 @@ export function ViewPickupLocationDetails({
       </section>
 
       {/* Master Card 2: Inventory location summary */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-inventory-card`} data-test-id={`${testId}-inventory-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.address, <WarehouseOutlinedIcon />)} {labels.addressTitle}
@@ -256,13 +297,13 @@ export function ViewPickupLocationDetails({
           data={locationInventory}
           labels={labels.inventoryLocationCard}
           layout="horizontal"
-          testId="view-pickup-location-inventory"
+          testId={`${testId}-inventory`}
         />
       </section>
 
       {/* Master Card 3: Products at this location */}
       {productRows.length > 0 && (
-        <section className={`${styles.card} ${styles.gridCard}`}>
+        <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-products-card`} data-test-id={`${testId}-products-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
               {resolveOpsIcon(icons?.products, <ShoppingCartOutlinedIcon />)} {labels.productsTitle}
@@ -279,13 +320,14 @@ export function ViewPickupLocationDetails({
             rows={productRows}
             options={productGrid}
             toolbarTopPadding={16}
+            testId={`${testId}-products-grid`}
           />
         </section>
       )}
 
       {/* Master Card 4: Packages at this location */}
       {packageRows.length > 0 && (
-        <section className={`${styles.card} ${styles.gridCard}`}>
+        <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-packages-card`} data-test-id={`${testId}-packages-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
               {resolveOpsIcon(icons?.packages, <AllInboxOutlinedIcon />)} {labels.packagesTitle}
@@ -302,12 +344,13 @@ export function ViewPickupLocationDetails({
             rows={packageRows}
             options={packageGrid}
             toolbarTopPadding={16}
+            testId={`${testId}-packages-grid`}
           />
         </section>
       )}
 
       {/* Master Card 5: Notes & Operating Instructions */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-notes-card`} data-test-id={`${testId}-notes-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle}
@@ -329,7 +372,7 @@ export function ViewPickupLocationDetails({
         modifiedAt={data.modifiedAt}
         labels={labels.audit}
         icon={resolveOpsIcon(icons?.audit)}
-        testId="view-pickup-location-audit"
+        testId={`${testId}-audit`}
       />
     </div>
   );

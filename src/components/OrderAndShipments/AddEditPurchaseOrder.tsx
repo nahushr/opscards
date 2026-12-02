@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { type Path } from "react-hook-form";
 import type { UseFormReturn, UseFormSetError } from "react-hook-form";
 import { FieldType, type PolyFormProps } from "@simplishelf/polyform";
@@ -54,6 +54,8 @@ export interface AddEditPurchaseOrderProps {
   cancelLabel?: string;
   testData?: Partial<AddEditPurchaseOrderValues>;
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const defaults = (): AddEditPurchaseOrderValues => ({
@@ -230,7 +232,7 @@ function mapSchemaCards(
   }));
 }
 
-export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData = purchaseOrderFormTestData, testId = "add-edit-purchase-order" }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
+export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData = purchaseOrderFormTestData, testId = "add-edit-purchase-order", className, style }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
   const [summaryContainer, setSummaryContainer] = useState<HTMLDivElement | null>(null);
   const onSummaryContainerRef = useCallback((node: HTMLDivElement | null) => {
     setSummaryContainer((prev) => (prev === node ? prev : node));
@@ -238,20 +240,22 @@ export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIn
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...purchaseOrderFormTestData, ...testData }), [testData]);
   return (
-    <OpsEntityEditor
-      mode={mode}
-      initialValues={normalized}
-      cards={(form, formDisabled) => schemaCards && schemaCards.length > 0
-        ? mapSchemaCards(schemaCards, form, formDisabled, catalog, itemsIntegration, summaryContainer, onSummaryContainerRef, onFieldChange)
-        : cards(form, formDisabled, catalog, itemsIntegration, summaryContainer, onSummaryContainerRef)}
-      validate={validate}
-      onSubmit={onSubmit}
-      disabled={disabled}
-      submitLabel={submitLabel}
-      testData={normalizedTestData}
-      successMessage={mode === "edit" ? "Purchase order changes saved." : "Purchase order created successfully."}
-      testId={testId}
-    />
+    <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
+      <OpsEntityEditor
+        mode={mode}
+        initialValues={normalized}
+        cards={(form, formDisabled) => schemaCards && schemaCards.length > 0
+          ? mapSchemaCards(schemaCards, form, formDisabled, catalog, itemsIntegration, summaryContainer, onSummaryContainerRef, onFieldChange)
+          : cards(form, formDisabled, catalog, itemsIntegration, summaryContainer, onSummaryContainerRef)}
+        validate={validate}
+        onSubmit={onSubmit}
+        disabled={disabled}
+        submitLabel={submitLabel}
+        testData={normalizedTestData}
+        successMessage={mode === "edit" ? "Purchase order changes saved." : "Purchase order created successfully."}
+        testId={testId}
+      />
+    </div>
   );
 }
 

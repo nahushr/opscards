@@ -398,7 +398,7 @@ export function PackageAccordionList({
 
   if (packages.length === 0) {
     return (
-      <div className={`ops-shipment-package-list ${className}`.trim()} style={style} data-testid={testId}>
+      <div className={`ops-shipment-package-list ${className}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
         <OpsText kind="body" component="p" className="ops-shipment-empty">
           {labels.emptyState}
         </OpsText>
@@ -411,6 +411,7 @@ export function PackageAccordionList({
       className={`ops-shipment-package-list ${className}`.trim()}
       style={style}
       data-testid={testId}
+      data-test-id={testId}
     >
       {packages.map((box, boxIndex) => {
         const info = box.packageInfo;

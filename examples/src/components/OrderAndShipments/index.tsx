@@ -16,20 +16,21 @@ import {
   viewPurchaseOrderDetailsApiDoc,
 } from "./apiDoc";
 
+import { mockOrderService, mockPurchaseOrderService } from "../../services";
 import {
+  ORDER_GRID_API_ENDPOINTS,
+  PURCHASE_ORDER_GRID_API_ENDPOINTS,
   addEditPurchaseOrderData,
   allocationPreviewProducts,
   sampleAvailableCouriers,
   sampleGridOrder,
   sampleGridPurchaseOrder,
   sampleOrderDetailsData,
-  sampleOrderGridPreviewRows,
   sampleOrderLines,
   samplePurchaseOrderDetailsData,
   sampleShipmentPlans,
   sampleStorefrontOrderSummaryValues,
 } from "./data";
-import { tableSamples } from "../Tables/data";
 
 import AddEditPurchaseOrderExample from "./components/AddEditPurchaseOrderExample";
 import PurchaseOrderGridExample from "./components/PurchaseOrderGridExample";
@@ -69,9 +70,9 @@ export const orderComponents: ComponentDoc[] = [
     ...purchaseOrderGridApiDoc,
     category: "Order",
     dataPreview: {
-      endpoint: "/api/v1/purchase-orders",
-      viewsEndpoint: "/api/v1/purchase-orders/views",
-      sampleRows: tableSamples.purchaseOrders.slice(0, 3),
+      endpoints: PURCHASE_ORDER_GRID_API_ENDPOINTS,
+      activeViews: mockPurchaseOrderService.getInitialViews(),
+      samplePurchaseOrderRow: mockPurchaseOrderService.getAllRowsSnapshot()[0],
     },
     code: purchaseOrderGridCode,
     render: () => <PurchaseOrderGridExample />,
@@ -80,9 +81,9 @@ export const orderComponents: ComponentDoc[] = [
     ...orderGridApiDoc,
     category: "Order",
     dataPreview: {
-      endpoint: "/api/v1/orders",
-      viewsEndpoint: "/api/v1/orders/views",
-      sampleRows: sampleOrderGridPreviewRows.slice(0, 3),
+      endpoints: ORDER_GRID_API_ENDPOINTS,
+      activeViews: mockOrderService.getInitialViews(),
+      sampleOrderRow: mockOrderService.getAllRowsSnapshot()[0],
     },
     code: orderGridCode,
     render: () => <OrderGridExample />,

@@ -14,7 +14,7 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   /** Optional brand promise or supporting copy displayed under the logo. */
   tagline?: ReactNode;
   /** Main form heading. */
-  title: ReactNode;
+  title?: ReactNode;
   /** Supporting line under the heading. */
   subtitle?: ReactNode;
   /** Current email value. Omit to let the card manage its own field state. */
@@ -37,14 +37,14 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   onForgotPassword?: () => void;
   emailError?: string;
   passwordError?: string;
-  emailLabel: string;
-  passwordLabel: string;
-  emailPlaceholder: string;
-  passwordPlaceholder: string;
-  rememberMeLabel: string;
-  forgotPasswordLabel: string;
-  submitLabel: string;
-  submittingLabel: string;
+  emailLabel?: string;
+  passwordLabel?: string;
+  emailPlaceholder?: string;
+  passwordPlaceholder?: string;
+  rememberMeLabel?: string;
+  forgotPasswordLabel?: string;
+  submitLabel?: string;
+  submittingLabel?: string;
   isSubmitting?: boolean;
   /** Optional content shown after the primary action, for example a security check. */
   formFooter?: ReactNode;
@@ -53,13 +53,14 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   rememberMeTestId?: string;
   forgotPasswordTestId?: string;
   submitTestId?: string;
+  testId?: string;
 }
 
 /** Responsive sign-in card. Form fields and actions are PolyForm controls. */
 export function LoginOpsCard({
   logo,
   tagline,
-  title,
+  title = "Sign in",
   subtitle,
   email: controlledEmail,
   defaultEmail = "",
@@ -74,14 +75,14 @@ export function LoginOpsCard({
   onForgotPassword,
   emailError,
   passwordError,
-  emailLabel,
-  passwordLabel,
-  emailPlaceholder,
-  passwordPlaceholder,
-  rememberMeLabel,
-  forgotPasswordLabel,
-  submitLabel,
-  submittingLabel,
+  emailLabel = "Email",
+  passwordLabel = "Password",
+  emailPlaceholder = "you@company.com",
+  passwordPlaceholder = "Enter your password",
+  rememberMeLabel = "Remember me",
+  forgotPasswordLabel = "Forgot password?",
+  submitLabel = "Sign in",
+  submittingLabel = "Signing in…",
   isSubmitting = false,
   formFooter,
   emailInputTestId = "opscards-login-email-input",
@@ -90,6 +91,7 @@ export function LoginOpsCard({
   forgotPasswordTestId = "opscards-login-forgot-password-link",
   submitTestId = "opscards-login-submit-button",
   className,
+  testId = "login-ops-card",
   ...rootProps
 }: Readonly<LoginOpsCardProps>): JSX.Element {
   const [localEmail, setLocalEmail] = useState(defaultEmail);
@@ -121,7 +123,7 @@ export function LoginOpsCard({
   };
 
   return (
-    <article {...rootProps} className={classes}>
+    <article data-testid={testId} data-test-id={testId} {...rootProps} className={classes}>
       {logo && <div className="ops-login-card__logo">{logo}</div>}
       {tagline && <OpsText kind="secondary" className="ops-login-card__tagline">{tagline}</OpsText>}
 

@@ -31,7 +31,8 @@ export interface OpsOption<TValue = string | number> {
 
 /** Caller-controlled pill chip rendered via GridChip. */
 export interface OpsChipSpec {
-  label: string;
+  text?: string;
+  label?: string;
   color?: string;
   tone?: GridChipTone;
   variant?: GridChipVariant;
@@ -120,4 +121,27 @@ export interface OpsSearchRequestOptions {
 /** Props shared by components displaying optional header/custom icon overrides. */
 export interface OpsIconOverridesProps {
   icons?: Partial<Record<string, ReactNode | string>>;
+}
+
+/** Shared postal/fulfillment/billing address model reused across Customer, Orders, Payments, PickupLocations, and User modules. */
+export interface OpsAddress {
+  addressId?: number | string;
+  nickName?: string;
+  nameOnAddress?: string;
+  streetAddress?: string;
+  streetAddress2?: string;
+  streetAddress3?: string;
+  landmark?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  phoneOnAddress?: string;
+  emailOnAddress?: string;
+  addressType?: string;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  isDefault?: boolean;
+  isPrimary?: boolean;
+  isActive?: boolean;
 }

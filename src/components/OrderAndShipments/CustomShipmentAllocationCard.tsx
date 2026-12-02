@@ -1194,6 +1194,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
           <div className={styles.active}>
             <GridProductDetailsCell
               imageGalleryLabels={imageGalleryLabels}
+              framed={false}
               density="compact"
               imageSize={76}
               showCategories={false}

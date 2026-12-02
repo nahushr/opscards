@@ -1,9 +1,6 @@
 import { FulfillmentCenterDetailsCard } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import {
-  sampleFulfillmentCenterDetailsCardLabels,
-  sampleFulfillmentCenterLocation,
-} from "../data/fulfillmentcenterdetailscard-data";
+import { sampleFulfillmentCenterLocation } from "../data/fulfillmentcenterdetailscard-data";
 
 export default function FulfillmentCenterDetailsCardExample(): JSX.Element {
   return (
@@ -16,9 +13,9 @@ export default function FulfillmentCenterDetailsCardExample(): JSX.Element {
     >
       <FulfillmentCenterDetailsCard
         location={sampleFulfillmentCenterLocation}
-        labels={sampleFulfillmentCenterDetailsCardLabels}
         showCard
         showFacilityTag
+        testId="fulfillment-center-details-card-example"
       />
     </div>
   );

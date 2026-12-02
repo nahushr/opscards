@@ -1,0 +1,43 @@
+import type { ViewPromotionData } from "@simplishelf/opscards";
+
+export const samplePromotionData: ViewPromotionData = {
+  promoId: 532,
+  name: "Fall Outdoor Essentials 20% Off",
+  promoCode: "FALL20-2026",
+  description:
+    "Special seasonal discount campaign offering 20% off all technical outerwear, fleece layers, and mountaineering packs for verified members and newsletter subscribers.",
+  discountValue: 20,
+  isPercent: true,
+  currency: "USD",
+  usageLimit: 500,
+  redemptionCount: 184,
+  refundGeneratedVoucher: false,
+  startDate: "2026-09-01T00:00:00Z",
+  expiryDate: "2026-11-30T23:59:59Z",
+  status: "Active",
+  isActive: true,
+  isDeleted: false,
+  scope: {
+    channels: ["Online Storefront", "Mobile Application", "B2B Wholesale Portal", "Retail Showrooms"],
+    customerGroups: ["All Registered Customers", "Verified Trade Members", "Regional Store Leads"],
+    applicableCategories: ["Outerwear & Shells", "Insulated Midlayers", "Mountaineering Packs", "Alpine Pants"],
+    excludedCategories: ["Gift Cards", "Clearance Blowout", "Repair Services"],
+    minimumPurchaseAmount: 50,
+    maximumDiscountCap: 150,
+    perCustomerLimit: 2,
+  },
+  notes:
+    "Campaign budget authorized under Q3 Marketing Initiative #MKT-2026-FALL. Applicable across US and Canadian fulfillment centers. Excludes shipping surcharges and oversize freight handling fees.",
+  createdBy: {
+    name: "Elena Rostova",
+    email: "elena.rostova@simplishelf.example",
+    avatarUrl: "/avatars/sofia-bennett.svg",
+  },
+  createdAt: "2026-08-15T11:20:00Z",
+  modifiedBy: {
+    name: "Marcus Vance",
+    email: "marcus.vance@simplishelf.example",
+    avatarUrl: "/avatars/sofia-bennett.svg",
+  },
+  modifiedAt: "2026-10-01T09:15:00Z",
+};

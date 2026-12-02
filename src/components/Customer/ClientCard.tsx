@@ -4,10 +4,22 @@ import type { ClientCardData, OpsCardProps } from "../../types";
 import { formatOpsCompactNumber, getInitials } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
 
+export interface ClientCardLabels {
+  openWorkspace: string;
+  cardAriaTemplate: string;
+  selectedAriaSuffix: string;
+}
+
+export const DEFAULT_CLIENT_CARD_LABELS: ClientCardLabels = {
+  openWorkspace: "Open workspace",
+  cardAriaTemplate: "{name}{selectedSuffix}",
+  selectedAriaSuffix: ", selected",
+};
+
 export type ClientCardProps = Omit<OpsCardProps<ClientCardData>, "data"> & {
   /** A single client record or a list of client records to render. */
   data: ClientCardData | readonly ClientCardData[];
-  labels: ClientCardLabels;
+  labels?: Partial<ClientCardLabels>;
   /** Marks a single client card as the current selection. */
   selected?: boolean;
   /** Marks the matching card as selected when data is an array. */
@@ -16,13 +28,8 @@ export type ClientCardProps = Omit<OpsCardProps<ClientCardData>, "data"> & {
   compact?: boolean;
   /** Optional test selector for the client name heading. Array items append their ID or index. */
   nameTestId?: string;
+  testId?: string;
 };
-
-export interface ClientCardLabels {
-  openWorkspace: string;
-  cardAriaTemplate: string;
-  selectedAriaSuffix: string;
-}
 
 type ClientCardItemProps = Omit<ClientCardProps, "data"> & {
   data: ClientCardData;
@@ -32,15 +39,17 @@ const isClientList = (data: ClientCardData | readonly ClientCardData[]): data is
 
 function ClientCardItem({
   data,
-  labels,
+  labels: suppliedLabels,
   className,
   style: customStyle,
   selected = false,
   compact = false,
   nameTestId,
+  testId,
   onClick,
   onHover,
 }: ClientCardItemProps): ReactElement {
+  const labels: ClientCardLabels = { ...DEFAULT_CLIENT_CARD_LABELS, ...suppliedLabels };
   const style = {
     ...customStyle,
     "--ops-client-accent": data.accentColor ?? "#4d805d",
@@ -56,6 +65,8 @@ function ClientCardItem({
       className={cardClassName}
       style={style}
       ariaLabel={labels.cardAriaTemplate.replace("{name}", data.name).replace("{selectedSuffix}", selected ? labels.selectedAriaSuffix : "")}
+      data-testid={testId}
+      data-test-id={testId}
       onClick={onClick}
       onHover={onHover}
     >
@@ -112,14 +123,20 @@ export function ClientCard({
   style,
   selected = false,
   selectedClientId,
+  testId = "client-card",
   ...itemProps
 }: ClientCardProps): ReactElement {
   if (!isClientList(data)) {
-    return <ClientCardItem {...itemProps} data={data} className={className} style={style} selected={selected} />;
+    return <ClientCardItem {...itemProps} data={data} className={className} style={style} selected={selected} testId={testId} />;
   }
 
   return (
-    <div className={["ops-client-card-grid", className].filter(Boolean).join(" ")} style={style}>
+    <div
+      className={["ops-client-card-grid", className].filter(Boolean).join(" ")}
+      style={style}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {data.map((client, index) => (
         <ClientCardItem
           {...itemProps}
@@ -127,6 +144,7 @@ export function ClientCard({
           data={client}
           selected={selectedClientId ? client.id === selectedClientId : false}
           nameTestId={itemProps.nameTestId ? `${itemProps.nameTestId}-${client.id ?? index}` : undefined}
+          testId={`${testId}-${client.id ?? index}`}
         />
       ))}
     </div>

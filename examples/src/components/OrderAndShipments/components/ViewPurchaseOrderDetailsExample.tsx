@@ -3,12 +3,8 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "../../Tables/pickupLocationInventoryGridOptions";
-import {
-  samplePurchaseOrderDetailsData,
-  samplePurchaseOrderDetailsLabels,
-  samplePurchaseOrderShipmentLabels,
-} from "../data/viewpurchaseorderdetails-data";
+} from "../../Grid/pickupLocationInventoryGridOptions";
+import { samplePurchaseOrderDetailsData } from "../data/viewpurchaseorderdetails-data";
 
 export default function ViewPurchaseOrderDetailsExample(): JSX.Element {
   return (
@@ -21,7 +17,6 @@ export default function ViewPurchaseOrderDetailsExample(): JSX.Element {
     >
       <ViewPurchaseOrderDetails
         data={samplePurchaseOrderDetailsData}
-        labels={samplePurchaseOrderDetailsLabels}
         icons={{
           details: "inventory",
           delivery: "location",
@@ -37,7 +32,7 @@ export default function ViewPurchaseOrderDetailsExample(): JSX.Element {
           ...pickupLocationInventoryProductGridOptions,
           rows: pickupLocationInventoryProductRows,
         }}
-        shipmentLabels={samplePurchaseOrderShipmentLabels}
+        testId="view-purchase-order-details-example"
       />
     </div>
   );

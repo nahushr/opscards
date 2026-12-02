@@ -16,7 +16,7 @@ import {
 } from "@simplishelf/opscards";
 import { fetchPickupLocations, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
-import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Tables/data";
+import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Grid/entityGridData";
 import { sampleProductImageGalleryLabels } from "./productimagegallery-data";
 
 /** Fetches sample product form values from mockProductService (serverProducts.json + serverProductVariants.json). */

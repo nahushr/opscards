@@ -10,10 +10,11 @@ import {
   viewPickupLocationDetailsApiDoc,
 } from "./apiDoc";
 
+import { mockPickupLocationService } from "../../services";
 import {
+  PICKUP_LOCATION_GRID_API_ENDPOINTS,
   sampleFulfillmentCenterLocation,
   sampleInventoryHub,
-  samplePickupLocationGridPreviewRows,
   sampleStockLocations,
   sampleViewPickupLocationData,
 } from "./data";
@@ -64,7 +65,11 @@ export const fulfillmentCentersComponents: ComponentDoc[] = [
   {
     ...pickupLocationGridApiDoc,
     category: "FulfillmentCenters",
-    dataPreview: { endpoint: "/api/v1/pickup-locations", viewsEndpoint: "/api/v1/pickup-locations/views", sampleRows: samplePickupLocationGridPreviewRows.slice(0, 3) },
+    dataPreview: {
+      endpoints: PICKUP_LOCATION_GRID_API_ENDPOINTS,
+      activeViews: mockPickupLocationService.getInitialViews(),
+      samplePickupLocationRow: mockPickupLocationService.getAllRowsSnapshot()[0],
+    },
     code: pickupLocationGridCode,
     render: () => <PickupLocationGridExample />,
   },

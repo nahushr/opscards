@@ -13,6 +13,7 @@ export const storefrontCheckoutPageApiDoc: Omit<ComponentDoc, "category" | "code
     { name: "onPlaceOrder", type: "(payload) => void | Promise<void>", required: false, description: "Receives verified contact, addresses, shipping speed, payment method, and computed total." },
     { name: "expressCheckout", type: "ExpressCheckoutProps", required: false, description: "Controls saved cards and gateway options (Google Pay, PayPal, Razorpay)." },
     { name: "onBackToCart", type: "() => void", required: false, description: "Navigation handler back to the shopping cart." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
     name: "StorefrontCheckoutPageProps",
@@ -25,6 +26,9 @@ export const storefrontCheckoutPageApiDoc: Omit<ComponentDoc, "category" | "code
   expressCheckout?: ExpressCheckoutProps;
   onPlaceOrder?: (order: unknown) => void | Promise<void>;
   onBackToCart?: () => void;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
 }`,
     fields: [
       { name: "items[] / shippingMethods[]", type: "arrays", required: false, description: "Cart items and carrier speed options." },

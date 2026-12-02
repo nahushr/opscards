@@ -1,9 +1,17 @@
 import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
 
+export interface UserGroupCardLabels {
+  memberCountTemplate: string;
+}
+
+export const DEFAULT_USER_GROUP_CARD_LABELS: UserGroupCardLabels = {
+  memberCountTemplate: "{count} members",
+};
+
 export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
   /** Caller-owned member count copy when metadata is not supplied. */
-  labels: UserGroupCardLabels;
+  labels?: Partial<UserGroupCardLabels>;
   /** Group display name. */
   name: ReactNode;
   /** Optional group description. */
@@ -24,10 +32,7 @@ export interface UserGroupCardProps extends HTMLAttributes<HTMLElement> {
   descriptionClassName?: string;
   /** Override the metadata row styling. */
   metadataClassName?: string;
-}
-
-export interface UserGroupCardLabels {
-  memberCountTemplate: string;
+  testId?: string;
 }
 
 const joinClasses = (...classes: Array<string | undefined | false>): string =>
@@ -35,7 +40,7 @@ const joinClasses = (...classes: Array<string | undefined | false>): string =>
 
 /** A reusable user-group card for membership summaries and access dialogs. */
 export function UserGroupCard({
-  labels,
+  labels: suppliedLabels,
   name,
   description,
   icon,
@@ -47,14 +52,16 @@ export function UserGroupCard({
   nameClassName,
   descriptionClassName,
   metadataClassName,
+  testId = "user-group-card",
   ...rootProps
 }: UserGroupCardProps) {
+  const labels: UserGroupCardLabels = { ...DEFAULT_USER_GROUP_CARD_LABELS, ...suppliedLabels };
   const metaContent = metadata ?? (
     memberCount != null ? <OpsText kind="inherit" component="span">{labels.memberCountTemplate.replace("{count}", String(memberCount))}</OpsText> : null
   );
 
   return (
-    <article {...rootProps} className={joinClasses("ops-user-group-card", className)}>
+    <article data-testid={testId} data-test-id={testId} {...rootProps} className={joinClasses("ops-user-group-card", className)}>
       <div className="ops-user-group-card__heading">
         {icon != null ? (
           <OpsText kind="inherit" component="span" className={joinClasses("ops-user-group-card__icon", iconClassName)}>

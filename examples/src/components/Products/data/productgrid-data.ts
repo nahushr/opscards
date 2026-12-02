@@ -1,140 +1,156 @@
-import type {
-  GridProductItemCellLabels,
-  ProductGridVariantOptions,
-  ProductImageGalleryLabels,
-  ProductStockLocationListLabels,
+import type { GridValidRowModel } from "@mui/x-data-grid";
+import {
+  DEFAULT_PRODUCT_FILTER_FIELDS,
+  toast,
+  type ProductGridProps,
+  type ProductGridServerRequest,
+  type SuperDataGridDataRequest,
+  type SuperDataGridFilterModel,
+  type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { productGridLabels, tableSamples } from "../../Tables/data";
-
-export const productGridImageGalleryLabels: ProductImageGalleryLabels = {
-  galleryTitle: "Product photos",
-  variantInspectorTitle: "Product variant inspector",
-  variantInspectorSubtitleTemplate: "Variant and package photo inspector · {count} combinations",
-  emptyVariantsMessage: "No variants are available.",
-  unprovidedAttributeLabel: "Not specified",
-  singleUnitPackageLabel: "Single unit",
-  packageQuantityTemplate: "{quantity}-Pack",
-  colorSelectorLabel: "Color",
-  sizeSelectorLabel: "Size",
-  packagingSelectorLabel: "Packaging",
-  selectPlaceholder: "Select an option",
-  noSearchResultsTemplate: "No matches for ‘{query}’",
-  optionCountTemplate: "{count} options",
-  availableLabel: "Available",
-  noMatchLabel: "No match",
-  packageUnitBadgeTemplate: "{count} units",
-  packageSearchTemplate: "Search {count} package types…",
-  colorSearchTemplate: "Search {count} colors…",
-  sizeSearchTemplate: "Search {count} sizes…",
-  skuSearchPlaceholder: "Jump to SKU or UPC…",
-  clearSkuSearchAriaLabel: "Clear SKU search",
-  noPhotographyTemplate: "No photos provided for variant {variantLabel}.",
-  productFallbackLabel: "Product",
-  modalTabsAriaLabel: "Product image variants",
-  photoTemplate: "Photo {index}",
-  fallbackTabLabel: "Default",
-  fallbackTabInitial: "D",
-  closeModalLabel: "Close image modal",
-  productFallbackInitial: "P",
-  noImagesMessage: "No variant images provided",
-  imageUnavailableTemplate: "{productLabel} image unavailable",
-  productImagesAriaTemplate: "{productLabel} product images",
-  openGalleryAriaTemplate: "Open {productLabel} image gallery",
-  closeGalleryAriaTemplate: "Close {productLabel} image gallery",
-  previousImageAriaLabel: "Previous product image",
-  nextImageAriaLabel: "Next product image",
-  thumbnailsAriaLabel: "Product image thumbnails",
-  chooseImageAriaLabel: "Choose product image",
-  showImageAriaTemplate: "Show {imageLabel} image",
-  imageAltTemplate: "{productLabel} {imageLabel}",
-  imageCountTemplate: "Image {current} of {total}",
-  imageCollectionCountTemplate: "{count} images",
-  openGalleryLabel: "Open gallery",
-  openImageAriaTemplate: "Open {imageLabel} image in gallery",
-  viewFullGalleryLabel: "View full gallery",
-  additionalImageTemplate: "Additional {index}",
-  imageTypeLabels: {
-    main: "Main", top: "Top", bottom: "Bottom", front: "Front", back: "Back",
-    right: "Right", left: "Left", details: "Details", defect: "Defect",
-    additional1: "Additional 1", additional2: "Additional 2", additional3: "Additional 3",
-  },
-  keyboardNavigationHint: "Use ← → to browse",
-  variantGalleryTitleTemplate: "Photos for {variantLabel}",
-  variantPhotoPickerLabel: "Photos by variant",
-};
-
-
-const productGridItemLabels: GridProductItemCellLabels = {
-  emptyValue: "—",
-  defaultCurrency: "USD",
-  dateLocale: "en-US",
-  variantTemplate: "Variant {index}",
-  skuTemplate: "SKU: {sku}",
-  skuLabel: "SKU",
-  upcLabel: "UPC",
-  dimensionsTemplate: "{length} × {breadth} × {height} {unit}",
-  dimensionsUnit: "cm",
-  weightTemplate: "{weight} {unit}",
-  weightUnit: "kg",
-  hsCodeLabel: "HS code",
-  hazardousLabel: "Hazardous",
-  alcoholLabel: "Alcohol",
-  modifiedLabel: "Modified",
-  standardConditionLabel: "Standard",
-  pricingTitle: "Pricing",
-  discountPercentTemplate: "{percent}% off",
-  discountAmountTemplate: "{amount} off",
-  availabilityTitle: "Availability",
-  availableLabel: "Available:",
-  expiryLabel: "Expiry:",
-  stockTitle: "Stock",
-  notStockedPlaceholder: "Not stocked",
-  unitSingular: "unit",
-  unitPlural: "units",
-  quantityTemplate: "{quantity} {unit}",
-  locationNameTemplate: "Location {locationId}",
-  imageFallbackInitial: "V",
-  conditionLabels: {
-    NEW: "New",
-    NEW_WITH_TAGS: "New with tags",
-    LIKE_NEW: "Like new",
-    USED_WITH_DEFECTS: "Used with defects",
-  },
-};
-
-
-const productGridStockLocationLabels: ProductStockLocationListLabels = {
-  title: "Inventory",
-  locationSingular: "location",
-  locationPlural: "locations",
-  productSingular: "product",
-  productPlural: "products",
-  packageSingular: "package",
-  packagePlural: "packages",
-  productsLabel: "Products",
-  packagesLabel: "Packages",
-  unavailableProductSummary: "Product count unavailable",
-  incompletePackageSummary: "Package count incomplete",
-  unknownCount: "—",
-  emptyText: "No locations assigned",
-  summarySeparator: " · ",
-  inventoryAriaLabel: "Inventory",
-  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
-  productCountAtLocationAriaLabel: "{count} products at {location}",
-  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
-  packageCountAtLocationAriaLabel: "{count} packages at {location}",
-};
-
-
-export const productGridLabelsConfig = productGridLabels;
-
-export const productGridVariantOptions: ProductGridVariantOptions = {
-  productItemLabels: productGridItemLabels,
-  locationLabels: productGridStockLocationLabels,
-  expandLabelTemplate: "Expand variants for {product}",
-  collapseLabelTemplate: "Collapse variants for {product}",
-};
-
-export const sampleProductGridRows = tableSamples.products;
+import { filterModelToServerQuery, mockProductService } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const productGridTestId = "product-grid";
+
+/** API endpoints emulated by `productGridEndpoints` for server pagination, nested filtering, sorting, and views CRUD. */
+export const PRODUCT_GRID_API_ENDPOINTS = {
+  searchUrl: "/api/v1/products/search",
+  getViewsUrl: "/api/v1/views?gridType=products",
+  saveViewUrl: "/api/v1/views",
+  deleteViewUrl: "/api/v1/views",
+} as const;
+
+/**
+ * Prop-driven server endpoints for `ProductGrid`.
+ * Swap the `mockProductService.*` calls below with `fetch(...)` POST/GET/DELETE requests
+ * to integrate `ProductGrid` with your backend (`ProductFilterQueryBuilder` / `EntityView` API).
+ */
+export const productGridEndpoints: NonNullable<ProductGridProps["endpoints"]> = {
+  fetchData: async (request: SuperDataGridDataRequest) => {
+    const postPayload = {
+      gridType: "products",
+      page: request.page,
+      pageSize: request.pageSize,
+      viewId: request.viewId ?? null,
+      includeDeleted: Boolean(request.includeDeleted),
+      sortModel: request.sortModel ?? [],
+      filterModel: request.viewId ? null : request.filterModel ?? null,
+      query: request.viewId ? null : filterModelToServerQuery(request.filterModel),
+    };
+    logToShowcaseConsole(
+      `[ProductGrid] POST ${PRODUCT_GRID_API_ENDPOINTS.searchUrl} body=${JSON.stringify(postPayload)}`,
+    );
+    // Production replacement:
+    // const res = await fetch(PRODUCT_GRID_API_ENDPOINTS.searchUrl, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(postPayload),
+    // });
+    // return res.json();
+    const response = await mockProductService.fetchData(request);
+    logToShowcaseConsole(
+      `[ProductGrid] 200 OK rows=${response.rows.length}/${response.rowCount} sql="${response.translatedQuery.whereClause}"`,
+    );
+    return response;
+  },
+
+  getViews: async () => {
+    logToShowcaseConsole(`[ProductGrid] GET ${PRODUCT_GRID_API_ENDPOINTS.getViewsUrl}`);
+    // Production replacement:
+    // return fetch(PRODUCT_GRID_API_ENDPOINTS.getViewsUrl).then((res) => res.json());
+    const views = await mockProductService.getViews();
+    logToShowcaseConsole(`[ProductGrid] 200 OK loaded ${views.length} active views from views.json`);
+    return views;
+  },
+
+  addEditView: async (payload: SuperDataGridSaveViewPayload) => {
+    const postPayload = {
+      ...(payload.viewId ? { id: payload.viewId } : {}),
+      gridType: "products",
+      name: payload.name,
+      description: payload.notes ?? "",
+      isActive: true,
+      query: filterModelToServerQuery(payload.filterModel),
+    };
+    logToShowcaseConsole(
+      `[ProductGrid] POST ${PRODUCT_GRID_API_ENDPOINTS.saveViewUrl} body=${JSON.stringify(postPayload)}`,
+    );
+    // Production replacement:
+    // return fetch(PRODUCT_GRID_API_ENDPOINTS.saveViewUrl, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(postPayload),
+    // }).then((res) => res.json());
+    return mockProductService.addEditView(payload);
+  },
+
+  deleteView: async (viewId: string) => {
+    logToShowcaseConsole(`[ProductGrid] DELETE ${PRODUCT_GRID_API_ENDPOINTS.deleteViewUrl}/${viewId}`);
+    // Production replacement:
+    // await fetch(`${PRODUCT_GRID_API_ENDPOINTS.deleteViewUrl}/${encodeURIComponent(viewId)}`, { method: "DELETE" });
+    await mockProductService.deleteView(viewId);
+  },
+};
+
+/**
+ * Complete prop-driven configuration for `ProductGrid`.
+ * Copy or customize this props object with your API endpoints and action handlers.
+ */
+export const productGridProps: ProductGridProps = {
+  dataTestId: productGridTestId,
+  gridKey: "products-showcase-product-grid",
+  endpoints: productGridEndpoints,
+  filterFields: DEFAULT_PRODUCT_FILTER_FIELDS,
+  showAllView: true,
+  defaultViewsOpen: true,
+  filterMode: "server",
+  paginationMode: "server",
+  sortingMode: "server",
+  pageSizeOptions: [5, 10, 20, 50],
+  gridPreferenceDefaultPageSize: 5,
+  checkboxSelection: true,
+  minHeight: 440,
+  height: 900,
+  onPaginationModelChange: (model) => {
+    logToShowcaseConsole(`[ProductGrid] onPaginationModelChange: ${JSON.stringify(model)}`);
+  },
+  onFilterModelChange: (model: SuperDataGridFilterModel) => {
+    logToShowcaseConsole(
+      `[ProductGrid] onFilterModelChange: ${JSON.stringify({
+        logicOperator: model.logicOperator,
+        items: model.items,
+        query: filterModelToServerQuery(model),
+      })}`,
+    );
+  },
+  onSortModelChange: (model) => {
+    logToShowcaseConsole(`[ProductGrid] onSortModelChange: ${JSON.stringify(model)}`);
+  },
+  onSelectedViewChange: (viewId) => {
+    logToShowcaseConsole(`[ProductGrid] onSelectedViewChange: ${JSON.stringify({ viewId })}`);
+  },
+  onIncludeDeletedChange: (includeDeleted) => {
+    logToShowcaseConsole(`[ProductGrid] onIncludeDeletedChange: ${JSON.stringify({ includeDeleted })}`);
+  },
+  onExpandedProductIdsChange: (expandedProductIds) => {
+    logToShowcaseConsole(`[ProductGrid] onExpandedProductIdsChange: ${JSON.stringify(expandedProductIds)}`);
+  },
+  onServerRequest: (request: ProductGridServerRequest) => {
+    logToShowcaseConsole(`[ProductGrid] onServerRequest: ${JSON.stringify(request)}`);
+  },
+  onAddProduct: () => {
+    logToShowcaseConsole("[ProductGrid] headerAction: Add Product");
+    toast.info("Add Product clicked");
+  },
+  onImportProducts: () => {
+    logToShowcaseConsole("[ProductGrid] headerAction: Import Products");
+    toast.info("Import Products clicked");
+  },
+  onAction: ({ action, row }: { action: string; row: GridValidRowModel }) => {
+    logToShowcaseConsole(
+      `[ProductGrid] rowAction: ${JSON.stringify({ action, rowId: row.id, productId: row.productId })}`,
+    );
+    toast.info(`Product action "${action}" on #${String(row.productId ?? row.id)}`);
+  },
+};

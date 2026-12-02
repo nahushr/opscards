@@ -3,25 +3,31 @@ import type { ComponentDoc } from "../../../types";
 export const packageGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "package-grid",
   name: "PackageGrid",
-  description: "Enterprise packaging administration grid with server pagination, multi-filter column mapping, saved views CRUD endpoints, and embedded warehouse stock chips.",
-  tags: ["Packages", "DataGrid", "Inventory", "Saved Views"],
+  description: "Prop-driven enterprise packaging administration grid extending EntityGridProps with server pagination, nested filterQuery support, saved views CRUD from views.json, and built-in Add/Import header actions.",
+  tags: ["Packages", "DataGrid", "Inventory", "Saved Views", "Nested Filtering"],
   props: [
-    { name: "endpoints / fetchData", type: "SuperDataGridEndpoints / callback", required: false, description: "Server query endpoint handling viewId-first filtering, DB column translation, sorting, and pagination." },
-    { name: "getViews / addEditView / deleteView", type: "View CRUD callbacks", required: false, description: "Saved view list, upsert (by viewId), and deletion endpoints." },
-    { name: "rows", type: "GridValidRowModel[]", required: false, description: "Package rows displayed in controlled or client mode." },
-    { name: "labels / imageGalleryLabels", type: "SuperDataGridLabels / ProductImageGalleryLabels", required: true, description: "Required toolbar, dialog, filter, and gallery labels." },
-    { name: "onAction", type: "(payload: { action: string; row: GridValidRowModel }) => void", required: false, description: "Row action handler (view, edit, share, delete)." },
-    { name: "cardHeaderActions", type: "ReactNode", required: false, description: "Custom toolbar buttons rendered in the header bar." },
+    { name: "endpoints / fetchData", type: "SuperDataGridEndpoints / callback", required: false, description: "Async server endpoints (`fetchData` receiving POST JSON query, plus `getViews`, `addEditView`, `deleteView`)." },
+    { name: "filterFields", type: "readonly SuperDataGridFilterField[]", required: false, default: "DEFAULT_PACKAGE_FILTER_FIELDS", description: "Package, metric, pickup location, and audit fields exposed in the filter & view builder." },
+    { name: "columnsConfig / visibleColumns / additionalColumns", type: "PackageGridColumnsConfig / PackageGridColumn[] / GridColDef[]", required: false, description: "Column visibility selection (`packageDetails`, `packageMetrics`, `pickupLocations`, `createdByUserInfo`, `actions`) and custom columns." },
+    { name: "filterMode / paginationMode / sortingMode", type: "'server' | 'client'", required: false, default: "'server' with endpoints.fetchData", description: "Controls server-side vs client-side pagination, filtering, and sorting." },
+    { name: "onAddPackage / onImportPackages / onServerRequest / onAction", type: "callbacks", required: false, description: "Teal header action buttons (`+ Add Package`, `Import Packages`), serialized request snapshot, and row action handlers." },
+    { name: "labels / imageGalleryLabels", type: "SuperDataGridLabels / ProductImageGalleryLabels", required: false, description: "Optional localization overrides (built-in English defaults used when omitted)." },
+    { name: "className / style / dataTestId", type: "string / CSSProperties / string", required: false, default: 'dataTestId: "opscards-packages-grid"', description: "Standard layout and testability attributes forwarded to toolbar, buttons, and cells." },
   ],
   dataSchema: {
     name: "PackageGrid Endpoints & Row Schema",
-    description: "500-item mock package database schema and View CRUD contract.",
+    description: "500-item mock package database schema (`serverPackages500.json`), `views.json` (`gridType: \"packages\"`), and POST request contract.",
     typescriptInterface: `export interface PackageGridProps extends EntityGridProps {
+  columnsConfig?: PackageGridColumnsConfig;
+  visibleColumns?: readonly PackageGridColumn[];
   additionalColumns?: GridColDef[];
+  onServerRequest?: (request: PackageGridServerRequest) => void;
+  onAddPackage?: () => void;
+  onImportPackages?: () => void;
 }`,
     fields: [
-      { name: "fetchData(request)", type: "Promise<{ rows, totalCount }>", required: false, description: "Returns paginated package rows respecting active viewId or filterModel." },
-      { name: "getViews / addEditView / deleteView", type: "callbacks", required: false, description: "Persist saved views against the package backend service." },
+      { name: "fetchData(request)", type: "Promise<{ rows, rowCount }>", required: false, description: "POST endpoint returning paginated package rows respecting active viewId or nested filterModel." },
+      { name: "getViews / addEditView / deleteView", type: "callbacks", required: false, description: "CRUD endpoints seeded from `views.json` (`gridType: \"packages\"`)." },
     ],
   },
 };

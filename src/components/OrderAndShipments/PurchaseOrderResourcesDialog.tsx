@@ -11,9 +11,16 @@ import {
   type PickupLocationInventoryProductGridOptions,
   type PickupLocationInventoryRowsSource,
 } from "../FulfillmentCenters/PickupLocationInventoryGrid";
-import { FulfillmentShipmentCard } from "./FulfillmentShipmentCard";
+import {
+  DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+  FulfillmentShipmentCard,
+} from "./FulfillmentShipmentCard";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
-import { OrderSummaryCard, type OrderSummaryLine } from "./OrderSummaryCard";
+import {
+  DEFAULT_ORDER_SUMMARY_CARD_LABELS,
+  OrderSummaryCard,
+  type OrderSummaryLine,
+} from "./OrderSummaryCard";
 import type { OrderSummaryCardLabels } from "./OrderSummaryCard";
 import type { FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
 import { AttachmentCards } from "../Grid/AttachmentCard";
@@ -67,9 +74,31 @@ function resolveInventoryRows(
   return [...rows];
 }
 
+export const DEFAULT_PURCHASE_ORDER_RESOURCES_DIALOG_LABELS: PurchaseOrderResourcesDialogLabels = {
+  titleTemplate: "Purchase order · {purchaseOrderNumber}",
+  tabsAriaLabel: "Purchase order resources",
+  productsTab: "Products",
+  shipmentsTab: "Shipments",
+  financialsTab: "Financials",
+  paymentsTab: "Payments",
+  attachmentsTab: "Attachments",
+  closeButtonLabel: "Close",
+  noProducts: "No products attached to this order.",
+  noShipments: "No shipments allocated to this order.",
+  noFinancials: "Financial summary unavailable.",
+  noPayments: "No payment records found.",
+  noAttachments: "No attachments uploaded.",
+  attachmentFallbackName: "Attachment",
+  downloadAttachment: "Download",
+  paymentReference: "Reference",
+  paymentMethod: "Method",
+  paymentDate: "Date",
+  financials: DEFAULT_ORDER_SUMMARY_CARD_LABELS,
+};
+
 export interface PurchaseOrderResourcesDialogOptions {
-  labels: PurchaseOrderResourcesDialogLabels;
-  shipmentLabels: FulfillmentShipmentCardLabels;
+  labels?: Partial<PurchaseOrderResourcesDialogLabels>;
+  shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
   productGrid?: PurchaseOrderResourcesProductGridOptions;
   paymentGrid?: PurchaseOrderResourcesPaymentGridOptions;
   maxWidth?: "xs" | "sm" | "md" | "lg" | "xl";
@@ -425,12 +454,7 @@ const titleLabel = (label: string, icon: ReactNode): ReactNode => (
   </span>
 );
 
-const defaultFinancialLabels: OrderSummaryCardLabels = {
-  costBreakdownHeading: "Cost breakdown",
-  productCountSingular: "product",
-  productCountPlural: "products",
-  savingsPrefix: "You saved ",
-};
+const defaultFinancialLabels: OrderSummaryCardLabels = DEFAULT_ORDER_SUMMARY_CARD_LABELS;
 
 export function PurchaseOrderResourcesDialog({
   open,
@@ -442,6 +466,14 @@ export function PurchaseOrderResourcesDialog({
   gridLabels,
   imageGalleryLabels,
 }: Readonly<PurchaseOrderResourcesDialogProps>): JSX.Element {
+  const resolvedLabels: PurchaseOrderResourcesDialogLabels = {
+    ...DEFAULT_PURCHASE_ORDER_RESOURCES_DIALOG_LABELS,
+    ...options.labels,
+  };
+  const resolvedShipmentLabels: FulfillmentShipmentCardLabels = {
+    ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+    ...options.shipmentLabels,
+  };
   const record = row as Record<string, unknown>;
   const summary = asRecord(record.orderSummary) ?? {};
   const orderNumber = text(asRecord(record.purchaseOrderDetails), ["purchaseOrderNumber"])
@@ -471,7 +503,7 @@ export function PurchaseOrderResourcesDialog({
   const receipt = text(record, ["purchaseOrderReceipt", "orderReceipt"]);
   const attachmentRows = attachments.length > 0
     ? attachments
-    : receipt ? [{ fileName: receipt.split(/[\\/]/u).pop() || options.labels.attachmentFallbackName, url: receipt }] : [];
+    : receipt ? [{ fileName: receipt.split(/[\\/]/u).pop() || resolvedLabels.attachmentFallbackName, url: receipt }] : [];
   const locale = "en-US";
   const candidateLines: OrderSummaryLine[] = [
     { id: "products", label: "🛍️ Products", value: money(summary.productsSubtotal, currency, locale) },
@@ -492,9 +524,9 @@ export function PurchaseOrderResourcesDialog({
     return number(field) !== undefined;
   });
   const lines = candidateLines;
-  const financialLabels = options.labels.financials ?? defaultFinancialLabels;
+  const financialLabels = resolvedLabels.financials ?? defaultFinancialLabels;
   const tabs: OpsModalWithTabsTab[] = [
-    { id: "products", label: titleLabel(options.labels.productsTab, <Inventory2OutlinedIcon fontSize="small" />), content: products.length ? (
+    { id: "products", label: titleLabel(resolvedLabels.productsTab, <Inventory2OutlinedIcon fontSize="small" />), content: products.length ? (
       <PickupLocationInventoryGrid
         variant="products"
         rows={products}
@@ -507,24 +539,24 @@ export function PurchaseOrderResourcesDialog({
         } as Omit<PickupLocationInventoryProductGridOptions, "rows">}
         fillHeight
       />
-    ) : <div className={styles.purchaseOrderResourceEmpty}>{options.labels.noProducts}</div> },
-    { id: "shipments", label: titleLabel(options.labels.shipmentsTab, <LocalShippingOutlinedIcon fontSize="small" />), content: shipments.length ? (
+    ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noProducts}</div> },
+    { id: "shipments", label: titleLabel(resolvedLabels.shipmentsTab, <LocalShippingOutlinedIcon fontSize="small" />), content: shipments.length ? (
       <div className={styles.purchaseOrderResourceShipments}>
         <FulfillmentShipmentCard
           shipments={shipments}
           selectedCouriers={couriers}
           onSelectCourier={() => undefined}
           currency={currency}
-          labels={options.shipmentLabels}
+          labels={resolvedShipmentLabels}
           readOnly
           defaultExpanded={false}
         />
       </div>
-    ) : <div className={styles.purchaseOrderResourceEmpty}>{options.labels.noShipments}</div> },
-    { id: "financials", label: titleLabel(options.labels.financialsTab, <AccountBalanceWalletOutlinedIcon fontSize="small" />), content: number(summary.grandTotal ?? record.grandTotal) !== undefined ? (
+    ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noShipments}</div> },
+    { id: "financials", label: titleLabel(resolvedLabels.financialsTab, <AccountBalanceWalletOutlinedIcon fontSize="small" />), content: number(summary.grandTotal ?? record.grandTotal) !== undefined ? (
       <OrderSummaryCard
         labels={financialLabels}
-        ariaLabel={options.labels.financialsTab}
+        ariaLabel={resolvedLabels.financialsTab}
         className={styles.purchaseOrderResourceFinancials}
         lines={lines}
         totalLabel="💳 Order total"
@@ -532,8 +564,8 @@ export function PurchaseOrderResourcesDialog({
         totalDetail={number(summary.pendingAmount) !== undefined ? `Pending payment: ${money(summary.pendingAmount, currency, locale)}` : undefined}
         savings={number(summary.totalDiscount) ? money(summary.totalDiscount, currency, locale) : undefined}
       />
-    ) : <div className={styles.purchaseOrderResourceEmpty}>{options.labels.noFinancials}</div> },
-    { id: "payments", label: titleLabel(options.labels.paymentsTab, <CreditCardOutlinedIcon fontSize="small" />), content: (
+    ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noFinancials}</div> },
+    { id: "payments", label: titleLabel(resolvedLabels.paymentsTab, <CreditCardOutlinedIcon fontSize="small" />), content: (
       <div className={styles.purchaseOrderResourcePayments}>
         <PaymentsGrid
           {...paymentGridOptions}
@@ -552,19 +584,19 @@ export function PurchaseOrderResourcesDialog({
         />
       </div>
     ) },
-    { id: "attachments", label: titleLabel(options.labels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />), content: attachmentRows.length ? (
+    { id: "attachments", label: titleLabel(resolvedLabels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />), content: attachmentRows.length ? (
       <AttachmentCards
         attachments={attachmentRows}
-        labels={{ fallbackName: options.labels.attachmentFallbackName, download: options.labels.downloadAttachment }}
+        labels={{ fallbackName: resolvedLabels.attachmentFallbackName, download: resolvedLabels.downloadAttachment }}
         locale={locale}
       />
-    ) : <div className={styles.purchaseOrderResourceEmpty}>{options.labels.noAttachments}</div> },
+    ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noAttachments}</div> },
   ];
 
   const modalLabels: OpsModalWithTabsLabels = {
     ...imageGalleryLabels,
-    modalTabsAriaLabel: options.labels.tabsAriaLabel,
-    closeModalLabel: options.labels.closeButtonLabel,
+    modalTabsAriaLabel: resolvedLabels.tabsAriaLabel,
+    closeModalLabel: resolvedLabels.closeButtonLabel,
   };
 
   return (
@@ -574,16 +606,16 @@ export function PurchaseOrderResourcesDialog({
       labels={modalLabels}
       title={
         isOrder
-          ? interpolate(options.labels.titleTemplate, {
+          ? interpolate(resolvedLabels.titleTemplate, {
               purchaseOrderNumber: orderNumber,
               orderNumber,
             }).replace(/^Purchase order · /i, "Order · ")
-          : interpolate(options.labels.titleTemplate, {
+          : interpolate(resolvedLabels.titleTemplate, {
               purchaseOrderNumber: orderNumber,
               orderNumber,
             })
       }
-      closeButtonLabel={options.labels.closeButtonLabel}
+      closeButtonLabel={resolvedLabels.closeButtonLabel}
       tabs={tabs}
       activeTabId={activeTab}
       onTabChange={(tab) => onTabChange(tab as PurchaseOrderResourceDialogTab)}

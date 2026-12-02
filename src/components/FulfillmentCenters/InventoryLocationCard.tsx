@@ -61,8 +61,52 @@ export interface InventoryLocationCardLabels {
   returnsInTransitTitleTemplate: string;
 }
 
+export const DEFAULT_INVENTORY_LOCATION_CARD_LABELS: InventoryLocationCardLabels = {
+  rootAriaLabelTemplate: "Inventory location {name}{interactiveHint}",
+  interactiveHint: ", click to inspect location inventory",
+  criticalStock: "Critical stock",
+  reorderSoon: "Reorder soon",
+  healthyStock: "Healthy stock",
+  missingValue: "—",
+  uniqueProductsTitleTemplate: "{count} unique {noun} stocked here",
+  uniquePackagesTitleTemplate: "{count} unique {noun} stocked here",
+  uniqueProductLabelTemplate: "{count} unique {noun}",
+  uniquePackageLabelTemplate: "{count} unique {noun}",
+  uniqueProductSingular: "product",
+  uniqueProductsPlural: "products",
+  uniquePackageSingular: "package",
+  uniquePackagesPlural: "packages",
+  productsOnHand: "Products on hand",
+  productsInStock: "Products in stock",
+  productStockValue: "Product value",
+  packagesOnHand: "Packages on hand",
+  packagesInStock: "Packages in stock",
+  packageStockValue: "Package value",
+  storageCapacity: "Storage capacity",
+  maximumSuffix: "max",
+  capacityValueTemplate: "{count} / {max} {unit}",
+  productCapacityAriaLabelTemplate: "Product storage capacity {percent}%",
+  packageCapacityAriaLabelTemplate: "Package storage capacity {percent}%",
+  reorderThreshold: "Reorder threshold",
+  maximumThreshold: "Maximum level",
+  productUnitSingular: "unit",
+  productUnitPlural: "units",
+  packageUnitSingular: "unit",
+  packageUnitPlural: "units",
+  thresholdTitleTemplate: "{label}: {count} {unit}",
+  lastRestockedTitleTemplate: "Last restocked on {date}",
+  restockedTemplate: "Restocked {date}",
+  ordersAndLogistics: "Orders & logistics",
+  pendingPickup: "Pending pickup",
+  pendingPickupTitleTemplate: "{count} orders pending pickup",
+  inTransit: "In transit",
+  inTransitTitleTemplate: "{count} shipments in transit",
+  returnsInTransit: "Returns in transit",
+  returnsInTransitTitleTemplate: "{count} returns in transit",
+};
+
 export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData> & {
-  labels: InventoryLocationCardLabels;
+  labels?: Partial<InventoryLocationCardLabels>;
   /** Controls the card composition. Horizontal places location identity beside its stock cards. */
   layout?: "horizontal" | "vertical";
   testId?: string;
@@ -74,7 +118,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 
 export function InventoryLocationCard({
   data,
-  labels,
+  labels: suppliedLabels,
   className = "",
   style,
   onClick,
@@ -82,6 +126,7 @@ export function InventoryLocationCard({
   layout = "vertical",
   testId = "inventory-location-card",
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
+  const labels: InventoryLocationCardLabels = { ...DEFAULT_INVENTORY_LOCATION_CARD_LABELS, ...suppliedLabels };
   const packageOnHand = data.packageOnHand;
   const packageReorderPoint = data.packageReorderPoint != null && Number.isFinite(data.packageReorderPoint)
     ? data.packageReorderPoint
@@ -195,6 +240,7 @@ export function InventoryLocationCard({
     <article
       className={`ops-inventory-location-card ops-inventory-location-card--${layout} ops-card ops-card--inventory ${hasLogisticsActivity ? "ops-inventory-location-card--has-logistics-activity" : ""} ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
       style={style}
+      data-testid={testId}
       data-test-id={testId}
       aria-label={interpolate(labels.rootAriaLabelTemplate, { name: data.name, interactiveHint: isClickable ? labels.interactiveHint : "" })}
       tabIndex={isClickable ? 0 : undefined}

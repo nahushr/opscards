@@ -81,6 +81,10 @@ function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
       color: firstVariant.color,
       packageType: firstVariant.packageType ?? "Single Unit",
       images,
+      chips: [
+        { text: "Requires shipping", color: "#15803d" },
+        { text: "Fast mover", color: "#1d4ed8" },
+      ],
     },
     imageGalleryLabels: cellImageGalleryLabels,
     price: `$${firstVariant.price.toFixed(2)}`,
@@ -88,10 +92,6 @@ function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
     discountLabel: firstVariant.discount ? `${firstVariant.discount}% OFF` : undefined,
     availabilityLabel: `In stock · ${firstVariant.availableQuantity} units`,
     availabilityTone: "success",
-    chips: [
-      { label: "Requires shipping", color: "#15803d" },
-      { label: "Fast mover", color: "#1d4ed8" },
-    ],
   };
 }
 

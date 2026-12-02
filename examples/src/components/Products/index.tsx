@@ -18,9 +18,9 @@ import {
 } from "./apiDoc";
 
 import {
+  PRODUCT_GRID_API_ENDPOINTS,
   addEditProductDataExample,
   addEditProductTestData,
-  productGridVariantOptions,
   sampleDetailsPhotos,
   sampleDetailsPhotoVariant,
   sampleGalleryImageVariants,
@@ -40,6 +40,7 @@ import ProductCardExample from "./components/ProductCardExample";
 import ProductItemCardExample from "./components/ProductItemCardExample";
 import ProductPickerCardExample from "./components/ProductPickerCardExample";
 import ProductSearchCardExample from "./components/ProductSearchCardExample";
+import { mockProductService } from "../../services";
 import ProductAllocationQueueExample from "./components/ProductAllocationQueueExample";
 import ProductVariantGridDetailsExample from "./components/ProductVariantGridDetailsExample";
 import StorefrontFavouriteProductCardExample from "./components/StorefrontFavouriteProductCardExample";
@@ -189,9 +190,9 @@ export const productComponents: ComponentDoc[] = [
     ...productGridApiDoc,
     category: "Product",
     dataPreview: {
-      endpoint: "/api/v1/products",
-      viewsEndpoint: "/api/v1/products/views",
-      variantDetails: productGridVariantOptions,
+      endpoints: PRODUCT_GRID_API_ENDPOINTS,
+      activeViews: mockProductService.getInitialViews(),
+      sampleProductRow: mockProductService.getAllRowsSnapshot()[0],
     },
     code: productGridCode,
     render: () => <ProductGridExample />,

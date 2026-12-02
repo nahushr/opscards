@@ -1,0 +1,2962 @@
+[
+  {
+    "id": "lead-2400",
+    "leadId": 2400,
+    "company": "Northstar Retail Group",
+    "title": "Operations Director",
+    "companySize": 40,
+    "annualRevenue": 450000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group",
+      "title": "Operations Director",
+      "companySize": 40,
+      "annualRevenue": 450000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2100",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-01T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2401",
+    "leadId": 2401,
+    "company": "Apex Logistics",
+    "title": "VP Retail",
+    "companySize": 58,
+    "annualRevenue": 535000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics",
+      "title": "VP Retail",
+      "companySize": 58,
+      "annualRevenue": 535000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2101",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-02T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2402",
+    "leadId": 2402,
+    "company": "Cascade Outfitters",
+    "title": "Logistics Lead",
+    "companySize": 76,
+    "annualRevenue": 620000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters",
+      "title": "Logistics Lead",
+      "companySize": 76,
+      "annualRevenue": 620000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2102",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-03T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2403",
+    "leadId": 2403,
+    "company": "Harbor Home & Living",
+    "title": "Head of Purchasing",
+    "companySize": 94,
+    "annualRevenue": 705000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living",
+      "title": "Head of Purchasing",
+      "companySize": 94,
+      "annualRevenue": 705000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2103",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-04T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2404",
+    "leadId": 2404,
+    "company": "Ridge Line Gear",
+    "title": "Operations Director",
+    "companySize": 112,
+    "annualRevenue": 790000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear",
+      "title": "Operations Director",
+      "companySize": 112,
+      "annualRevenue": 790000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2104",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-05T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2405",
+    "leadId": 2405,
+    "company": "Highland Supply Co",
+    "title": "VP Retail",
+    "companySize": 130,
+    "annualRevenue": 875000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co",
+      "title": "VP Retail",
+      "companySize": 130,
+      "annualRevenue": 875000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2105",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-06T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2406",
+    "leadId": 2406,
+    "company": "Northstar Retail Group #2",
+    "title": "Logistics Lead",
+    "companySize": 148,
+    "annualRevenue": 960000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #2",
+      "title": "Logistics Lead",
+      "companySize": 148,
+      "annualRevenue": 960000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2106",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-07T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2407",
+    "leadId": 2407,
+    "company": "Apex Logistics #2",
+    "title": "Head of Purchasing",
+    "companySize": 166,
+    "annualRevenue": 1045000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #2",
+      "title": "Head of Purchasing",
+      "companySize": 166,
+      "annualRevenue": 1045000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2107",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-08T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2408",
+    "leadId": 2408,
+    "company": "Cascade Outfitters #2",
+    "title": "Operations Director",
+    "companySize": 184,
+    "annualRevenue": 1130000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #2",
+      "title": "Operations Director",
+      "companySize": 184,
+      "annualRevenue": 1130000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2108",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-09T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2409",
+    "leadId": 2409,
+    "company": "Harbor Home & Living #2",
+    "title": "VP Retail",
+    "companySize": 202,
+    "annualRevenue": 1215000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #2",
+      "title": "VP Retail",
+      "companySize": 202,
+      "annualRevenue": 1215000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2109",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-10T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2410",
+    "leadId": 2410,
+    "company": "Ridge Line Gear #2",
+    "title": "Logistics Lead",
+    "companySize": 220,
+    "annualRevenue": 1300000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #2",
+      "title": "Logistics Lead",
+      "companySize": 220,
+      "annualRevenue": 1300000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2110",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-11T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2411",
+    "leadId": 2411,
+    "company": "Highland Supply Co #2",
+    "title": "Head of Purchasing",
+    "companySize": 238,
+    "annualRevenue": 1385000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #2",
+      "title": "Head of Purchasing",
+      "companySize": 238,
+      "annualRevenue": 1385000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2111",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-12T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2412",
+    "leadId": 2412,
+    "company": "Northstar Retail Group #3",
+    "title": "Operations Director",
+    "companySize": 256,
+    "annualRevenue": 1470000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #3",
+      "title": "Operations Director",
+      "companySize": 256,
+      "annualRevenue": 1470000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2112",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-13T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2413",
+    "leadId": 2413,
+    "company": "Apex Logistics #3",
+    "title": "VP Retail",
+    "companySize": 274,
+    "annualRevenue": 1555000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #3",
+      "title": "VP Retail",
+      "companySize": 274,
+      "annualRevenue": 1555000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2113",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-14T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2414",
+    "leadId": 2414,
+    "company": "Cascade Outfitters #3",
+    "title": "Logistics Lead",
+    "companySize": 292,
+    "annualRevenue": 1640000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": true,
+    "companyDetails": {
+      "company": "Cascade Outfitters #3",
+      "title": "Logistics Lead",
+      "companySize": 292,
+      "annualRevenue": 1640000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2114",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-15T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2415",
+    "leadId": 2415,
+    "company": "Harbor Home & Living #3",
+    "title": "Head of Purchasing",
+    "companySize": 310,
+    "annualRevenue": 1725000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #3",
+      "title": "Head of Purchasing",
+      "companySize": 310,
+      "annualRevenue": 1725000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2115",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-16T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2416",
+    "leadId": 2416,
+    "company": "Ridge Line Gear #3",
+    "title": "Operations Director",
+    "companySize": 328,
+    "annualRevenue": 1810000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #3",
+      "title": "Operations Director",
+      "companySize": 328,
+      "annualRevenue": 1810000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2116",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-17T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2417",
+    "leadId": 2417,
+    "company": "Highland Supply Co #3",
+    "title": "VP Retail",
+    "companySize": 346,
+    "annualRevenue": 1895000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #3",
+      "title": "VP Retail",
+      "companySize": 346,
+      "annualRevenue": 1895000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2117",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-18T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2418",
+    "leadId": 2418,
+    "company": "Northstar Retail Group #4",
+    "title": "Logistics Lead",
+    "companySize": 364,
+    "annualRevenue": 1980000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #4",
+      "title": "Logistics Lead",
+      "companySize": 364,
+      "annualRevenue": 1980000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2118",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-19T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2419",
+    "leadId": 2419,
+    "company": "Apex Logistics #4",
+    "title": "Head of Purchasing",
+    "companySize": 382,
+    "annualRevenue": 2065000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #4",
+      "title": "Head of Purchasing",
+      "companySize": 382,
+      "annualRevenue": 2065000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2119",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-20T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2420",
+    "leadId": 2420,
+    "company": "Cascade Outfitters #4",
+    "title": "Operations Director",
+    "companySize": 400,
+    "annualRevenue": 2150000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #4",
+      "title": "Operations Director",
+      "companySize": 400,
+      "annualRevenue": 2150000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2120",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-21T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2421",
+    "leadId": 2421,
+    "company": "Harbor Home & Living #4",
+    "title": "VP Retail",
+    "companySize": 418,
+    "annualRevenue": 2235000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #4",
+      "title": "VP Retail",
+      "companySize": 418,
+      "annualRevenue": 2235000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2121",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-22T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2422",
+    "leadId": 2422,
+    "company": "Ridge Line Gear #4",
+    "title": "Logistics Lead",
+    "companySize": 436,
+    "annualRevenue": 2320000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #4",
+      "title": "Logistics Lead",
+      "companySize": 436,
+      "annualRevenue": 2320000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2122",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-23T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2423",
+    "leadId": 2423,
+    "company": "Highland Supply Co #4",
+    "title": "Head of Purchasing",
+    "companySize": 454,
+    "annualRevenue": 2405000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #4",
+      "title": "Head of Purchasing",
+      "companySize": 454,
+      "annualRevenue": 2405000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2123",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-24T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2424",
+    "leadId": 2424,
+    "company": "Northstar Retail Group #5",
+    "title": "Operations Director",
+    "companySize": 472,
+    "annualRevenue": 2490000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #5",
+      "title": "Operations Director",
+      "companySize": 472,
+      "annualRevenue": 2490000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2124",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-25T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2425",
+    "leadId": 2425,
+    "company": "Apex Logistics #5",
+    "title": "VP Retail",
+    "companySize": 490,
+    "annualRevenue": 2575000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #5",
+      "title": "VP Retail",
+      "companySize": 490,
+      "annualRevenue": 2575000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2125",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-26T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2426",
+    "leadId": 2426,
+    "company": "Cascade Outfitters #5",
+    "title": "Logistics Lead",
+    "companySize": 508,
+    "annualRevenue": 2660000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #5",
+      "title": "Logistics Lead",
+      "companySize": 508,
+      "annualRevenue": 2660000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2126",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-27T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2427",
+    "leadId": 2427,
+    "company": "Harbor Home & Living #5",
+    "title": "Head of Purchasing",
+    "companySize": 526,
+    "annualRevenue": 2745000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #5",
+      "title": "Head of Purchasing",
+      "companySize": 526,
+      "annualRevenue": 2745000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2127",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-01T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2428",
+    "leadId": 2428,
+    "company": "Ridge Line Gear #5",
+    "title": "Operations Director",
+    "companySize": 544,
+    "annualRevenue": 2830000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #5",
+      "title": "Operations Director",
+      "companySize": 544,
+      "annualRevenue": 2830000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2128",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-02T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2429",
+    "leadId": 2429,
+    "company": "Highland Supply Co #5",
+    "title": "VP Retail",
+    "companySize": 562,
+    "annualRevenue": 2915000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": true,
+    "companyDetails": {
+      "company": "Highland Supply Co #5",
+      "title": "VP Retail",
+      "companySize": 562,
+      "annualRevenue": 2915000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2129",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-03T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2430",
+    "leadId": 2430,
+    "company": "Northstar Retail Group #6",
+    "title": "Logistics Lead",
+    "companySize": 580,
+    "annualRevenue": 3000000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #6",
+      "title": "Logistics Lead",
+      "companySize": 580,
+      "annualRevenue": 3000000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2130",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-04T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2431",
+    "leadId": 2431,
+    "company": "Apex Logistics #6",
+    "title": "Head of Purchasing",
+    "companySize": 598,
+    "annualRevenue": 3085000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #6",
+      "title": "Head of Purchasing",
+      "companySize": 598,
+      "annualRevenue": 3085000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2131",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-05T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2432",
+    "leadId": 2432,
+    "company": "Cascade Outfitters #6",
+    "title": "Operations Director",
+    "companySize": 616,
+    "annualRevenue": 3170000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #6",
+      "title": "Operations Director",
+      "companySize": 616,
+      "annualRevenue": 3170000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2132",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-06T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2433",
+    "leadId": 2433,
+    "company": "Harbor Home & Living #6",
+    "title": "VP Retail",
+    "companySize": 634,
+    "annualRevenue": 3255000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #6",
+      "title": "VP Retail",
+      "companySize": 634,
+      "annualRevenue": 3255000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2133",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-07T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2434",
+    "leadId": 2434,
+    "company": "Ridge Line Gear #6",
+    "title": "Logistics Lead",
+    "companySize": 652,
+    "annualRevenue": 3340000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #6",
+      "title": "Logistics Lead",
+      "companySize": 652,
+      "annualRevenue": 3340000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2134",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-08T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2435",
+    "leadId": 2435,
+    "company": "Highland Supply Co #6",
+    "title": "Head of Purchasing",
+    "companySize": 670,
+    "annualRevenue": 3425000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #6",
+      "title": "Head of Purchasing",
+      "companySize": 670,
+      "annualRevenue": 3425000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2135",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-09T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2436",
+    "leadId": 2436,
+    "company": "Northstar Retail Group #7",
+    "title": "Operations Director",
+    "companySize": 688,
+    "annualRevenue": 3510000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #7",
+      "title": "Operations Director",
+      "companySize": 688,
+      "annualRevenue": 3510000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2136",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-10T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2437",
+    "leadId": 2437,
+    "company": "Apex Logistics #7",
+    "title": "VP Retail",
+    "companySize": 706,
+    "annualRevenue": 3595000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #7",
+      "title": "VP Retail",
+      "companySize": 706,
+      "annualRevenue": 3595000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2137",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-11T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2438",
+    "leadId": 2438,
+    "company": "Cascade Outfitters #7",
+    "title": "Logistics Lead",
+    "companySize": 724,
+    "annualRevenue": 3680000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #7",
+      "title": "Logistics Lead",
+      "companySize": 724,
+      "annualRevenue": 3680000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2138",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-12T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2439",
+    "leadId": 2439,
+    "company": "Harbor Home & Living #7",
+    "title": "Head of Purchasing",
+    "companySize": 742,
+    "annualRevenue": 3765000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #7",
+      "title": "Head of Purchasing",
+      "companySize": 742,
+      "annualRevenue": 3765000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2139",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-13T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2440",
+    "leadId": 2440,
+    "company": "Ridge Line Gear #7",
+    "title": "Operations Director",
+    "companySize": 760,
+    "annualRevenue": 3850000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #7",
+      "title": "Operations Director",
+      "companySize": 760,
+      "annualRevenue": 3850000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2140",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-14T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2441",
+    "leadId": 2441,
+    "company": "Highland Supply Co #7",
+    "title": "VP Retail",
+    "companySize": 778,
+    "annualRevenue": 3935000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #7",
+      "title": "VP Retail",
+      "companySize": 778,
+      "annualRevenue": 3935000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2141",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-15T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2442",
+    "leadId": 2442,
+    "company": "Northstar Retail Group #8",
+    "title": "Logistics Lead",
+    "companySize": 796,
+    "annualRevenue": 4020000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #8",
+      "title": "Logistics Lead",
+      "companySize": 796,
+      "annualRevenue": 4020000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2142",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-16T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2443",
+    "leadId": 2443,
+    "company": "Apex Logistics #8",
+    "title": "Head of Purchasing",
+    "companySize": 814,
+    "annualRevenue": 4105000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #8",
+      "title": "Head of Purchasing",
+      "companySize": 814,
+      "annualRevenue": 4105000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2143",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-17T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2444",
+    "leadId": 2444,
+    "company": "Cascade Outfitters #8",
+    "title": "Operations Director",
+    "companySize": 832,
+    "annualRevenue": 4190000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": true,
+    "companyDetails": {
+      "company": "Cascade Outfitters #8",
+      "title": "Operations Director",
+      "companySize": 832,
+      "annualRevenue": 4190000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2144",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-18T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2445",
+    "leadId": 2445,
+    "company": "Harbor Home & Living #8",
+    "title": "VP Retail",
+    "companySize": 850,
+    "annualRevenue": 4275000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #8",
+      "title": "VP Retail",
+      "companySize": 850,
+      "annualRevenue": 4275000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2145",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-19T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2446",
+    "leadId": 2446,
+    "company": "Ridge Line Gear #8",
+    "title": "Logistics Lead",
+    "companySize": 868,
+    "annualRevenue": 4360000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #8",
+      "title": "Logistics Lead",
+      "companySize": 868,
+      "annualRevenue": 4360000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2146",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-20T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2447",
+    "leadId": 2447,
+    "company": "Highland Supply Co #8",
+    "title": "Head of Purchasing",
+    "companySize": 886,
+    "annualRevenue": 4445000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #8",
+      "title": "Head of Purchasing",
+      "companySize": 886,
+      "annualRevenue": 4445000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2147",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-21T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2448",
+    "leadId": 2448,
+    "company": "Northstar Retail Group #9",
+    "title": "Operations Director",
+    "companySize": 904,
+    "annualRevenue": 4530000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #9",
+      "title": "Operations Director",
+      "companySize": 904,
+      "annualRevenue": 4530000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2148",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-22T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2449",
+    "leadId": 2449,
+    "company": "Apex Logistics #9",
+    "title": "VP Retail",
+    "companySize": 922,
+    "annualRevenue": 4615000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #9",
+      "title": "VP Retail",
+      "companySize": 922,
+      "annualRevenue": 4615000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2149",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-23T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2450",
+    "leadId": 2450,
+    "company": "Cascade Outfitters #9",
+    "title": "Logistics Lead",
+    "companySize": 940,
+    "annualRevenue": 4700000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #9",
+      "title": "Logistics Lead",
+      "companySize": 940,
+      "annualRevenue": 4700000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2150",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-24T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2451",
+    "leadId": 2451,
+    "company": "Harbor Home & Living #9",
+    "title": "Head of Purchasing",
+    "companySize": 958,
+    "annualRevenue": 4785000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #9",
+      "title": "Head of Purchasing",
+      "companySize": 958,
+      "annualRevenue": 4785000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2151",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-25T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2452",
+    "leadId": 2452,
+    "company": "Ridge Line Gear #9",
+    "title": "Operations Director",
+    "companySize": 976,
+    "annualRevenue": 4870000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #9",
+      "title": "Operations Director",
+      "companySize": 976,
+      "annualRevenue": 4870000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2152",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-26T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2453",
+    "leadId": 2453,
+    "company": "Highland Supply Co #9",
+    "title": "VP Retail",
+    "companySize": 994,
+    "annualRevenue": 4955000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #9",
+      "title": "VP Retail",
+      "companySize": 994,
+      "annualRevenue": 4955000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2153",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-27T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2454",
+    "leadId": 2454,
+    "company": "Northstar Retail Group #10",
+    "title": "Logistics Lead",
+    "companySize": 1012,
+    "annualRevenue": 5040000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #10",
+      "title": "Logistics Lead",
+      "companySize": 1012,
+      "annualRevenue": 5040000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2154",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-01T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2455",
+    "leadId": 2455,
+    "company": "Apex Logistics #10",
+    "title": "Head of Purchasing",
+    "companySize": 1030,
+    "annualRevenue": 5125000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #10",
+      "title": "Head of Purchasing",
+      "companySize": 1030,
+      "annualRevenue": 5125000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2155",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-02T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2456",
+    "leadId": 2456,
+    "company": "Cascade Outfitters #10",
+    "title": "Operations Director",
+    "companySize": 1048,
+    "annualRevenue": 5210000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #10",
+      "title": "Operations Director",
+      "companySize": 1048,
+      "annualRevenue": 5210000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2156",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-03T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2457",
+    "leadId": 2457,
+    "company": "Harbor Home & Living #10",
+    "title": "VP Retail",
+    "companySize": 1066,
+    "annualRevenue": 5295000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #10",
+      "title": "VP Retail",
+      "companySize": 1066,
+      "annualRevenue": 5295000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2157",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-04T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2458",
+    "leadId": 2458,
+    "company": "Ridge Line Gear #10",
+    "title": "Logistics Lead",
+    "companySize": 1084,
+    "annualRevenue": 5380000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #10",
+      "title": "Logistics Lead",
+      "companySize": 1084,
+      "annualRevenue": 5380000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2158",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-05T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2459",
+    "leadId": 2459,
+    "company": "Highland Supply Co #10",
+    "title": "Head of Purchasing",
+    "companySize": 1102,
+    "annualRevenue": 5465000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": true,
+    "companyDetails": {
+      "company": "Highland Supply Co #10",
+      "title": "Head of Purchasing",
+      "companySize": 1102,
+      "annualRevenue": 5465000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2159",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-06T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2460",
+    "leadId": 2460,
+    "company": "Northstar Retail Group #11",
+    "title": "Operations Director",
+    "companySize": 1120,
+    "annualRevenue": 5550000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #11",
+      "title": "Operations Director",
+      "companySize": 1120,
+      "annualRevenue": 5550000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2160",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-07T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2461",
+    "leadId": 2461,
+    "company": "Apex Logistics #11",
+    "title": "VP Retail",
+    "companySize": 1138,
+    "annualRevenue": 5635000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #11",
+      "title": "VP Retail",
+      "companySize": 1138,
+      "annualRevenue": 5635000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2161",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-08T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2462",
+    "leadId": 2462,
+    "company": "Cascade Outfitters #11",
+    "title": "Logistics Lead",
+    "companySize": 1156,
+    "annualRevenue": 5720000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #11",
+      "title": "Logistics Lead",
+      "companySize": 1156,
+      "annualRevenue": 5720000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2162",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-09T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2463",
+    "leadId": 2463,
+    "company": "Harbor Home & Living #11",
+    "title": "Head of Purchasing",
+    "companySize": 1174,
+    "annualRevenue": 5805000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #11",
+      "title": "Head of Purchasing",
+      "companySize": 1174,
+      "annualRevenue": 5805000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2163",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-10T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2464",
+    "leadId": 2464,
+    "company": "Ridge Line Gear #11",
+    "title": "Operations Director",
+    "companySize": 1192,
+    "annualRevenue": 5890000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #11",
+      "title": "Operations Director",
+      "companySize": 1192,
+      "annualRevenue": 5890000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2164",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-11T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2465",
+    "leadId": 2465,
+    "company": "Highland Supply Co #11",
+    "title": "VP Retail",
+    "companySize": 1210,
+    "annualRevenue": 5975000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #11",
+      "title": "VP Retail",
+      "companySize": 1210,
+      "annualRevenue": 5975000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2165",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-12T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2466",
+    "leadId": 2466,
+    "company": "Northstar Retail Group #12",
+    "title": "Logistics Lead",
+    "companySize": 1228,
+    "annualRevenue": 6060000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #12",
+      "title": "Logistics Lead",
+      "companySize": 1228,
+      "annualRevenue": 6060000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2166",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-13T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2467",
+    "leadId": 2467,
+    "company": "Apex Logistics #12",
+    "title": "Head of Purchasing",
+    "companySize": 1246,
+    "annualRevenue": 6145000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #12",
+      "title": "Head of Purchasing",
+      "companySize": 1246,
+      "annualRevenue": 6145000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2167",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-14T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2468",
+    "leadId": 2468,
+    "company": "Cascade Outfitters #12",
+    "title": "Operations Director",
+    "companySize": 1264,
+    "annualRevenue": 6230000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Cascade Outfitters #12",
+      "title": "Operations Director",
+      "companySize": 1264,
+      "annualRevenue": 6230000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2168",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-15T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2469",
+    "leadId": 2469,
+    "company": "Harbor Home & Living #12",
+    "title": "VP Retail",
+    "companySize": 1282,
+    "annualRevenue": 6315000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #12",
+      "title": "VP Retail",
+      "companySize": 1282,
+      "annualRevenue": 6315000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2169",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-16T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2470",
+    "leadId": 2470,
+    "company": "Ridge Line Gear #12",
+    "title": "Logistics Lead",
+    "companySize": 1300,
+    "annualRevenue": 6400000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #12",
+      "title": "Logistics Lead",
+      "companySize": 1300,
+      "annualRevenue": 6400000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2170",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-17T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2471",
+    "leadId": 2471,
+    "company": "Highland Supply Co #12",
+    "title": "Head of Purchasing",
+    "companySize": 1318,
+    "annualRevenue": 6485000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #12",
+      "title": "Head of Purchasing",
+      "companySize": 1318,
+      "annualRevenue": 6485000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2171",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-18T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2472",
+    "leadId": 2472,
+    "company": "Northstar Retail Group #13",
+    "title": "Operations Director",
+    "companySize": 1336,
+    "annualRevenue": 6570000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #13",
+      "title": "Operations Director",
+      "companySize": 1336,
+      "annualRevenue": 6570000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2172",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-19T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2473",
+    "leadId": 2473,
+    "company": "Apex Logistics #13",
+    "title": "VP Retail",
+    "companySize": 1354,
+    "annualRevenue": 6655000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #13",
+      "title": "VP Retail",
+      "companySize": 1354,
+      "annualRevenue": 6655000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2173",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-20T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2474",
+    "leadId": 2474,
+    "company": "Cascade Outfitters #13",
+    "title": "Logistics Lead",
+    "companySize": 1372,
+    "annualRevenue": 6740000,
+    "email": "jordan.rivera@cascadeoutfitters.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": true,
+    "companyDetails": {
+      "company": "Cascade Outfitters #13",
+      "title": "Logistics Lead",
+      "companySize": 1372,
+      "annualRevenue": 6740000
+    },
+    "contact": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@cascadeoutfitters.example",
+      "phone": "+1 (312) 555-2174",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-21T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2475",
+    "leadId": 2475,
+    "company": "Harbor Home & Living #13",
+    "title": "Head of Purchasing",
+    "companySize": 1390,
+    "annualRevenue": 6825000,
+    "email": "avery.chen@harborhomeliving.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Harbor Home & Living #13",
+      "title": "Head of Purchasing",
+      "companySize": 1390,
+      "annualRevenue": 6825000
+    },
+    "contact": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@harborhomeliving.example",
+      "phone": "+1 (312) 555-2175",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-22T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2476",
+    "leadId": 2476,
+    "company": "Ridge Line Gear #13",
+    "title": "Operations Director",
+    "companySize": 1408,
+    "annualRevenue": 6910000,
+    "email": "elena.patel@ridgelinegear.example",
+    "source": "Trade show",
+    "stage": "Qualified",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Ridge Line Gear #13",
+      "title": "Operations Director",
+      "companySize": 1408,
+      "annualRevenue": 6910000
+    },
+    "contact": {
+      "firstName": "Elena",
+      "lastName": "Patel",
+      "email": "elena.patel@ridgelinegear.example",
+      "phone": "+1 (312) 555-2176",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-08-23T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2477",
+    "leadId": 2477,
+    "company": "Highland Supply Co #13",
+    "title": "VP Retail",
+    "companySize": 1426,
+    "annualRevenue": 6995000,
+    "email": "noah.kim@highlandsupplyco.example",
+    "source": "Referral",
+    "stage": "New",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Highland Supply Co #13",
+      "title": "VP Retail",
+      "companySize": 1426,
+      "annualRevenue": 6995000
+    },
+    "contact": {
+      "firstName": "Noah",
+      "lastName": "Kim",
+      "email": "noah.kim@highlandsupplyco.example",
+      "phone": "+1 (312) 555-2177",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-09-24T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2478",
+    "leadId": 2478,
+    "company": "Northstar Retail Group #14",
+    "title": "Logistics Lead",
+    "companySize": 1444,
+    "annualRevenue": 7080000,
+    "email": "marcus.vance@northstarretailgroup.example",
+    "source": "Website",
+    "stage": "Discovery",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Northstar Retail Group #14",
+      "title": "Logistics Lead",
+      "companySize": 1444,
+      "annualRevenue": 7080000
+    },
+    "contact": {
+      "firstName": "Marcus",
+      "lastName": "Vance",
+      "email": "marcus.vance@northstarretailgroup.example",
+      "phone": "+1 (312) 555-2178",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Jordan",
+      "lastName": "Rivera",
+      "email": "jordan.rivera@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-10-25T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": "lead-2479",
+    "leadId": 2479,
+    "company": "Apex Logistics #14",
+    "title": "Head of Purchasing",
+    "companySize": 1462,
+    "annualRevenue": 7165000,
+    "email": "sofia.bennett@apexlogistics.example",
+    "source": "Outbound",
+    "stage": "Proposal",
+    "isDeleted": false,
+    "companyDetails": {
+      "company": "Apex Logistics #14",
+      "title": "Head of Purchasing",
+      "companySize": 1462,
+      "annualRevenue": 7165000
+    },
+    "contact": {
+      "firstName": "Sofia",
+      "lastName": "Bennett",
+      "email": "sofia.bennett@apexlogistics.example",
+      "phone": "+1 (312) 555-2179",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "assignedTo": {
+      "firstName": "Avery",
+      "lastName": "Chen",
+      "email": "avery.chen@simplishelf.com",
+      "avatarUrl": "/avatars/sofia-bennett.svg"
+    },
+    "createdAt": "2026-11-26T10:15:00.000Z",
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  }
+]

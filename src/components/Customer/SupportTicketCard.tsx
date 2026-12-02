@@ -5,12 +5,6 @@ import type { OpsCardProps, SupportTicketCardData } from "../../types";
 import { formatOpsDateTime, formatOpsPhoneDisplay } from "../../utils/formatters";
 import { Avatar, CardFrame, Eyebrow, Icon, Pill, getStatusTone } from "../Content/shared";
 
-export type SupportTicketCardProps = OpsCardProps<SupportTicketCardData> & {
-  labels: SupportTicketCardLabels;
-  /** Custom icon rendered in the support request header. Defaults to a headset. */
-  icon?: ReactNode;
-};
-
 export interface SupportTicketCardLabels {
   supportRequest: string;
   priorityTemplate: string;
@@ -23,10 +17,30 @@ export interface SupportTicketCardLabels {
   unassigned: string;
 }
 
+export const DEFAULT_SUPPORT_TICKET_CARD_LABELS: SupportTicketCardLabels = {
+  supportRequest: "Support request",
+  priorityTemplate: "{priority} priority",
+  ticketAriaTemplate: "Ticket {ticketNumber}: {summary}",
+  fallbackRequester: "Customer",
+  callAriaTemplate: "Call {value}",
+  countryFlagAriaTemplate: "{countryCode} flag",
+  emailAriaTemplate: "Email {value}",
+  assignedToTemplate: "Assigned to {assignee}",
+  unassigned: "Unassigned",
+};
+
+export type SupportTicketCardProps = OpsCardProps<SupportTicketCardData> & {
+  labels?: Partial<SupportTicketCardLabels>;
+  /** Custom icon rendered in the support request header. Defaults to a headset. */
+  icon?: ReactNode;
+  testId?: string;
+};
+
 const interpolate = (template: string, values: Record<string, string>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 
-export function SupportTicketCard({ data, labels, icon, className, style, ...props }: SupportTicketCardProps) {
+export function SupportTicketCard({ data, labels: suppliedLabels, icon, className, style, testId = "support-ticket-card", ...props }: SupportTicketCardProps) {
+  const labels: SupportTicketCardLabels = { ...DEFAULT_SUPPORT_TICKET_CARD_LABELS, ...suppliedLabels };
   const status = data.status.replace(/-/g, " ");
   const priorityTone = data.priority?.toLowerCase() === "urgent" ? "red" : data.priority?.toLowerCase() === "high" ? "amber" : "neutral";
   const requesterPhone = data.requester?.phone?.trim();
@@ -43,6 +57,8 @@ export function SupportTicketCard({ data, labels, icon, className, style, ...pro
       className={`ops-ticket-card ${className ?? ""}`.trim()}
       style={{ ...style, display: "flex", flexDirection: "column" }}
       ariaLabel={interpolate(labels.ticketAriaTemplate, { ticketNumber: data.ticketNumber, summary: data.summary })}
+      data-testid={testId}
+      data-test-id={testId}
       allowNestedInteractions
     >
       <div className="ops-ticket-card__header">

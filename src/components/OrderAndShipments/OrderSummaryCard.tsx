@@ -1,5 +1,6 @@
-import { OpsText } from "../Primitives/typography";
 import type { HTMLAttributes, ReactNode } from "react";
+import type { OpsBaseComponentProps } from "../../models";
+import { OpsText } from "../Primitives/typography";
 import { Icon } from "../Content/shared";
 
 export interface OrderSummaryLine {
@@ -14,9 +15,25 @@ export interface OrderSummaryLine {
   pending?: boolean;
 }
 
-export interface OrderSummaryCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
+export interface OrderSummaryCardLabels {
+  costBreakdownHeading: string;
+  productCountSingular: string;
+  productCountPlural: string;
+  savingsPrefix: string;
+}
+
+export const DEFAULT_ORDER_SUMMARY_CARD_LABELS: OrderSummaryCardLabels = {
+  costBreakdownHeading: "Cost breakdown",
+  productCountSingular: "product",
+  productCountPlural: "products",
+  savingsPrefix: "You saved ",
+};
+
+export interface OrderSummaryCardProps
+  extends Omit<HTMLAttributes<HTMLElement>, "title">,
+    Pick<OpsBaseComponentProps, "testId"> {
   /** All visible copy owned by the summary layout. */
-  labels: OrderSummaryCardLabels;
+  labels?: Partial<OrderSummaryCardLabels>;
   title?: ReactNode;
   ariaLabel?: string;
   description?: ReactNode;
@@ -33,13 +50,6 @@ export interface OrderSummaryCardProps extends Omit<HTMLAttributes<HTMLElement>,
   actionDetail?: ReactNode;
 }
 
-export interface OrderSummaryCardLabels {
-  costBreakdownHeading: string;
-  productCountSingular: string;
-  productCountPlural: string;
-  savingsPrefix: string;
-}
-
 interface OrderSummaryLayoutProps extends OrderSummaryCardProps {
   orientation: "horizontal" | "vertical";
 }
@@ -48,7 +58,7 @@ const joinClasses = (...classes: Array<string | undefined | false>): string =>
   classes.filter(Boolean).join(" ");
 
 function OrderSummaryLayout({
-  labels,
+  labels: suppliedLabels,
   title,
   ariaLabel,
   description,
@@ -63,8 +73,10 @@ function OrderSummaryLayout({
   actionDetail,
   orientation,
   className,
+  testId = "order-summary-card",
   ...rootProps
 }: OrderSummaryLayoutProps) {
+  const labels: OrderSummaryCardLabels = { ...DEFAULT_ORDER_SUMMARY_CARD_LABELS, ...suppliedLabels };
   const actionContent = action ? (
     <div className="ops-summary__action">
       {action}
@@ -74,6 +86,8 @@ function OrderSummaryLayout({
 
   return (
     <section
+      data-testid={testId}
+      data-test-id={testId}
       {...rootProps}
       className={joinClasses("ops-summary", `ops-summary--${orientation}`, className)}
       aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}

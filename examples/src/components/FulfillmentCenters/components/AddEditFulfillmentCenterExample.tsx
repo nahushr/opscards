@@ -24,7 +24,7 @@ import {
   pickupLocationInventoryPackageRows,
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "../../Tables/pickupLocationInventoryGridOptions";
+} from "../../Grid/pickupLocationInventoryGridOptions";
 
 const todayString = (): string => {
   const date = new Date();

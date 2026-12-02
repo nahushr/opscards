@@ -2,17 +2,22 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import type { OpsAuditMetadata, OpsBaseComponentProps } from "../../models";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
-import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
 import { ProductDetailsPhotoGallery } from "../Products/ProductDetailsPhotoGallery";
 import { ProductStockLocationList, type ProductStockLocation, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import type { ProductGalleryImageSource, ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import {
+  DEFAULT_AUDIT_TRAIL_LABELS,
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+} from "../Tables/defaultGridLabels";
 import styles from "../../styles/viewProductDetails.module.scss";
 
-export interface ViewPackageDetailsData {
+export interface ViewPackageDetailsData extends OpsAuditMetadata {
   name: string;
   type: string;
   length?: number;
@@ -24,10 +29,6 @@ export interface ViewPackageDetailsData {
   currency?: string;
   pricePerUnit?: number;
   notes?: string;
-  createdBy?: GridAuditActor | string | null;
-  createdAt?: string | number | Date | null;
-  modifiedBy?: GridAuditActor | string | null;
-  modifiedAt?: string | number | Date | null;
   images?: ProductGalleryImageSource;
   locations?: readonly ProductStockLocation[];
 }
@@ -56,6 +57,29 @@ export interface ViewPackageDetailsLabels {
   empty: string;
 }
 
+export const DEFAULT_VIEW_PACKAGE_DETAILS_LABELS: ViewPackageDetailsLabels = {
+  title: "Package specifications",
+  packageSubtitle: "Dimensions, capacity, weight limits, and unit pricing",
+  notesTitle: "Package notes",
+  notesSubtitle: "Handling instructions and warehouse guidance",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  images: "Package photos",
+  imagesSubtitle: "Visual inspection and container photography",
+  locations: "Inventory by location",
+  locationsSubtitle: "Stock distribution across pickup and fulfillment centers",
+  name: "Package name",
+  type: "Package type",
+  length: "Length",
+  breadth: "Breadth",
+  height: "Height",
+  maxWeight: "Max weight",
+  capacity: "Capacity",
+  packingWeightLimit: "Packing weight limit",
+  currency: "Currency",
+  pricePerUnit: "Price per unit",
+  empty: "—",
+};
+
 export interface ViewPackageDetailsIcons {
   details?: OpsIconValue;
   images?: OpsIconValue;
@@ -64,31 +88,37 @@ export interface ViewPackageDetailsIcons {
   audit?: OpsIconValue;
 }
 
-export interface ViewPackageDetailsProps {
+export interface ViewPackageDetailsProps extends OpsBaseComponentProps {
   data: ViewPackageDetailsData;
-  labels: ViewPackageDetailsLabels;
+  labels?: ViewPackageDetailsLabels;
   icons?: ViewPackageDetailsIcons;
-  imageGalleryLabels: ProductImageGalleryLabels;
-  locationLabels: ProductStockLocationListLabels;
-  className?: string;
+  imageGalleryLabels?: ProductImageGalleryLabels;
+  locationLabels?: ProductStockLocationListLabels;
 }
 
 /** Read-only package specifications, images, and inventory by location arranged in master cards. */
 export function ViewPackageDetails({
   data,
-  labels,
+  labels = DEFAULT_VIEW_PACKAGE_DETAILS_LABELS,
   icons,
-  imageGalleryLabels,
-  locationLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+  locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
   className,
+  style,
+  testId = "view-package-details",
 }: Readonly<ViewPackageDetailsProps>): JSX.Element {
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
 
-  const fields = (values: readonly [string, unknown][]) => (
+  const fields = (values: readonly [string, string, unknown][]) => (
     <dl className={styles.fields}>
-      {values.map(([label, value], index) => (
-        <div className={styles.field} key={`${label}-${index}`}>
+      {values.map(([key, label, value], index) => (
+        <div
+          className={styles.field}
+          key={`${key}-${index}`}
+          data-testid={`${testId}-field-${key}`}
+          data-test-id={`${testId}-field-${key}`}
+        >
           <dt>{label}</dt>
           <dd>{format(value)}</dd>
         </div>
@@ -96,7 +126,6 @@ export function ViewPackageDetails({
     </dl>
   );
 
-  // Filter out any legacy "Package specifications and inventory" text
   const subtitle =
     labels.packageSubtitle ??
     (labels.description &&
@@ -107,10 +136,12 @@ export function ViewPackageDetails({
   return (
     <div
       className={`${styles.root} ${className ?? ""}`.trim()}
-      data-test-id="view-package-details"
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-test-id={testId}
+      data-testid={testId}
     >
       {/* Master Card 1: Package Specifications */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-details`} data-test-id={`${testId}-details`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.details, <Inventory2OutlinedIcon />)} {labels.title}
@@ -123,19 +154,19 @@ export function ViewPackageDetails({
         </header>
 
         {fields([
-          [labels.name, data.name],
-          [labels.type, data.type],
-          [labels.length, data.length != null ? `${data.length} cm` : undefined],
-          [labels.breadth, data.breadth != null ? `${data.breadth} cm` : undefined],
-          [labels.height, data.height != null ? `${data.height} cm` : undefined],
-          [labels.maxWeight, data.maxWeight != null ? `${data.maxWeight} kg` : undefined],
-          [labels.capacity, data.capacity != null ? `${data.capacity} items` : undefined],
-          [labels.packingWeightLimit, data.packingWeightLimit != null ? `${data.packingWeightLimit} kg` : undefined],
-          [labels.currency, data.currency],
-          [labels.pricePerUnit, data.pricePerUnit != null ? `${data.currency === "USD" ? "$" : ""}${data.pricePerUnit}` : undefined],
+          ["name", labels.name, data.name],
+          ["type", labels.type, data.type],
+          ["length", labels.length, data.length != null ? `${data.length} cm` : undefined],
+          ["breadth", labels.breadth, data.breadth != null ? `${data.breadth} cm` : undefined],
+          ["height", labels.height, data.height != null ? `${data.height} cm` : undefined],
+          ["maxWeight", labels.maxWeight, data.maxWeight != null ? `${data.maxWeight} kg` : undefined],
+          ["capacity", labels.capacity, data.capacity != null ? `${data.capacity} items` : undefined],
+          ["packingWeightLimit", labels.packingWeightLimit, data.packingWeightLimit != null ? `${data.packingWeightLimit} kg` : undefined],
+          ["currency", labels.currency, data.currency],
+          ["pricePerUnit", labels.pricePerUnit, data.pricePerUnit != null ? `${data.currency === "USD" ? "$" : ""}${data.pricePerUnit}` : undefined],
         ])}
 
-        <div className={styles.flags}>
+        <div className={styles.flags} data-testid={`${testId}-flags`} data-test-id={`${testId}-flags`}>
           <GridChip
             label={data.type}
             tone={data.type.toLowerCase().includes("fragile") ? "rose" : "teal"}
@@ -155,7 +186,7 @@ export function ViewPackageDetails({
 
       {/* Master Card 2: Package Images */}
       {data.images && (
-        <section className={styles.card}>
+        <section className={styles.card} data-testid={`${testId}-images`} data-test-id={`${testId}-images`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
               {resolveOpsIcon(icons?.images, <PhotoLibraryOutlinedIcon />)} {labels.images}
@@ -170,13 +201,15 @@ export function ViewPackageDetails({
             labels={imageGalleryLabels}
             images={data.images}
             packageType={data.type}
+            style={{ padding: 0, border: 0, borderRadius: 0, background: "transparent" }}
+            testId={`${testId}-photo-gallery`}
           />
         </section>
       )}
 
       {/* Master Card 3: Stock Locations & Inventory */}
       {data.locations && (
-        <section className={styles.card}>
+        <section className={styles.card} data-testid={`${testId}-locations`} data-test-id={`${testId}-locations`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
               {resolveOpsIcon(icons?.locations, <WarehouseOutlinedIcon />)} {labels.locations}
@@ -192,12 +225,13 @@ export function ViewPackageDetails({
             locations={data.locations}
             maxHeight={280}
             showTitle={false}
+            testId={`${testId}-stock-locations`}
           />
         </section>
       )}
 
       {/* Master Card 4: Notes */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-notes`} data-test-id={`${testId}-notes`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle}
@@ -218,7 +252,7 @@ export function ViewPackageDetails({
         modifiedAt={data.modifiedAt}
         labels={labels.audit}
         icon={resolveOpsIcon(icons?.audit)}
-        testId="view-package-audit"
+        testId={`${testId}-audit`}
       />
     </div>
   );

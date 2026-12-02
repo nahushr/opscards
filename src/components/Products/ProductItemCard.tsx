@@ -676,6 +676,7 @@ function SingleProductItemCard({
           </div>
           <GridProductDetailsCell
             imageGalleryLabels={labels.imageGalleryLabels}
+            framed={false}
             data={{
               productId: item.productId,
               title: productTitle,
@@ -855,6 +856,7 @@ function SingleProductItemCard({
               <div className="ops-line-item__details-content">
                 <div className="product-item-card__expanded">
                   <ProductSubDetailsComponent
+                    framed={false}
                     labels={productDetailsLabels}
                     chips={chips}
                     onWarrantyClick={(w) => {

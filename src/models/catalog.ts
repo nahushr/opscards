@@ -1,5 +1,5 @@
 import type { RegionFormat } from "../types";
-import type { CurrencyOptionsList, OpsGalleryImageSource, OpsGalleryVariantBase } from "./common";
+import type { CurrencyOptionsList, OpsChipSpec, OpsGalleryImageSource, OpsGalleryVariantBase } from "./common";
 
 /** Shared catalog pricing, discount, and currency formatting fields. */
 export interface CatalogPricingInfo {
@@ -109,6 +109,7 @@ export interface CatalogItemSummary {
   variantLabel?: string | null;
   images?: OpsGalleryImageSource;
   imageVariants?: readonly OpsGalleryVariantBase[];
+  chips?: readonly OpsChipSpec[];
 }
 
 /** Autocomplete suggestion item returned by catalog search endpoints. */

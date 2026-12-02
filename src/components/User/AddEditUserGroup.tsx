@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { UseFormSetError, UseFormReturn } from "react-hook-form";
 import { FieldType } from "@simplishelf/polyform";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
@@ -29,6 +29,8 @@ export interface AddEditUserGroupProps {
   cancelLabel?: string;
   testData?: Partial<AddEditUserGroupValues>;
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const defaultMembers = ["Sofia Bennett", "Marcus Vance", "Jordan Rivera", "Elena Rostova", "Maya Patel"];
@@ -66,7 +68,7 @@ function cards(_form: UseFormReturn<AddEditUserGroupValues, any, AddEditUserGrou
   ];
 }
 
-export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = defaultMembers, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user group" : "Create user group", testData, testId = "add-edit-user-group" }: Readonly<AddEditUserGroupProps>): JSX.Element {
+export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = defaultMembers, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user group" : "Create user group", testData, testId = "add-edit-user-group", className, style }: Readonly<AddEditUserGroupProps>): JSX.Element {
   const normalized = useMemo(() => {
     const values = normalize(initialValues);
     values.memberCount = values.memberNames.length || values.memberCount || 0;
@@ -80,7 +82,11 @@ export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = 
     ...testData,
   }), [memberOptions, permissionOptions, testData]);
   const buildCards = (form: UseFormReturn<AddEditUserGroupValues, any, AddEditUserGroupValues>) => cards(form, memberOptions, permissionOptions);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={(values) => onSubmit?.({ ...values, memberCount: values.memberNames.length })} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User group changes saved." : "User group created successfully."} testId={testId} />;
+  return (
+    <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
+      <OpsEntityEditor mode={mode} initialValues={normalized} cards={buildCards} validate={validate} onSubmit={(values) => onSubmit?.({ ...values, memberCount: values.memberNames.length })} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "User group changes saved." : "User group created successfully."} testId={testId} />
+    </div>
+  );
 }
 
 export default AddEditUserGroup;

@@ -1,15 +1,11 @@
 import { responsiveMetrics, StorefrontOrderSummary, StorefrontPressable } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import {
-  sampleStorefrontOrderSummaryLabels,
-  sampleStorefrontOrderSummaryValues,
-} from "../data/storefrontordersummary-data";
+import { sampleStorefrontOrderSummaryValues } from "../data/storefrontordersummary-data";
 
 export default function StorefrontOrderSummaryExample(): JSX.Element {
   return (
     <div style={{ width: "100%", maxWidth: 520 }}>
       <StorefrontOrderSummary
-        labels={sampleStorefrontOrderSummaryLabels}
         metrics={responsiveMetrics(false, false, 520)}
         products={sampleStorefrontOrderSummaryValues.products}
         discounts={sampleStorefrontOrderSummaryValues.discounts}
@@ -18,6 +14,7 @@ export default function StorefrontOrderSummaryExample(): JSX.Element {
         insurance={sampleStorefrontOrderSummaryValues.insurance}
         salesTax={sampleStorefrontOrderSummaryValues.salesTax}
         total={sampleStorefrontOrderSummaryValues.total}
+        testId="storefront-order-summary-example"
         footerContent={
           <StorefrontPressable
             className="ops-storefront-order-summary__checkout-button"

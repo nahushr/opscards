@@ -9,7 +9,7 @@ import type {
 } from "../../types";
 import { formatOpsCurrency } from "../../utils/formatters";
 import { CardFrame, Eyebrow, Icon, Pill, type IconName } from "../Content/shared";
-import type { OpsChipConfig } from "../Content/OpsViewSchemaRenderer";
+import type { OpsChipSpec, OpsImageClickPayload } from "../../models";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "./ProductImageGallery";
 import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { GridChip } from "../Grid/GridChip";
@@ -37,13 +37,13 @@ interface ProductCardCallbacks extends Omit<OpsCardProps<ProductCardData>, "data
   /** Called when a shopper selects a package quantity option. */
   onPackageQuantityChange?: (packageQuantity: string | number, variant: ProductCardVariantData, data: ProductCardData) => void;
   /** Called when a product image or gallery thumbnail is clicked. */
-  onProductImageClick?: (image: { key: string; label: string; url: string; index: number }, data: ProductCardData, variant?: ProductCardVariantData) => void;
+  onProductImageClick?: (image: OpsImageClickPayload, data: ProductCardData, variant?: ProductCardVariantData) => void;
   /** Shows the add-to-cart button and receives the selected variant when clicked. */
   onAddToCart?: (data: ProductCardData, variant?: ProductCardVariantData) => void;
   /** Receives quantity updates for the selected variant; zero removes it. */
   onQuantityChange?: (quantity: number, data: ProductCardData, variant?: ProductCardVariantData) => void;
   /** Optional custom OpsCard chips (color + text) rendered via GridChip. */
-  chips?: readonly OpsChipConfig[];
+  chips?: readonly OpsChipSpec[];
   /** Optional custom icon for the Add to Cart button (button color is not customizable). */
   addToCartIcon?: ReactNode;
   /** Optional custom text for the Add to Cart button. */

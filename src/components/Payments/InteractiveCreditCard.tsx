@@ -10,6 +10,7 @@ export interface InteractiveCreditCardProps {
   cvv?: string;
   className?: string;
   style?: React.CSSProperties;
+  testId?: string;
 }
 
 /**
@@ -61,6 +62,7 @@ export const InteractiveCreditCard: React.FC<InteractiveCreditCardProps> = ({
   cvv = "",
   className = "",
   style,
+  testId = "interactive-credit-card",
 }) => {
   const network = useMemo(() => detectCardNetwork(cardNumber), [cardNumber]);
   const formattedNumber = useMemo(() => formatCardDisplayNumber(cardNumber, network), [cardNumber, network]);
@@ -81,7 +83,7 @@ export const InteractiveCreditCard: React.FC<InteractiveCreditCardProps> = ({
   }, [network]);
 
   return (
-    <div className={`${styles.cardWrapper} ${className}`.trim()} style={style}>
+    <div className={`${styles.cardWrapper} ${className}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
       <div className={`${styles.cardContainer} ${themeClass}`}>
         {/* Top Header Row: EMV Chip + NFC Symbol on Left, CVV badge on Right */}
         <div className={styles.topRow}>

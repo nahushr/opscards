@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { OrderSummaryCard, PolyFormActionButton } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleOrderLines, sampleOrderSummaryLabels } from "../data/ordersummarycard-data";
+import { sampleOrderLines } from "../data/ordersummarycard-data";
 
 export default function OrderSummaryCardExample(): JSX.Element {
   const [shippingCalculated, setShippingCalculated] = useState(false);
@@ -14,7 +14,6 @@ export default function OrderSummaryCardExample(): JSX.Element {
   return (
     <div style={{ width: "100%" }}>
       <OrderSummaryCard
-        labels={sampleOrderSummaryLabels}
         title="Purchase Order Summary"
         description="PO-2026-8819 · SimpliShelf Distribution"
         itemCount={3}
@@ -27,6 +26,7 @@ export default function OrderSummaryCardExample(): JSX.Element {
             : "Includes $81.78 tax. Packaging and shipping are not included yet."
         }
         savings="$20.00"
+        testId="order-summary-card-example"
         action={
           <PolyFormActionButton
             appearance="teal"

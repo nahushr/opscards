@@ -33,6 +33,15 @@ export interface PermissionCategoryCardLabels {
   emptyPermissionsLabel: string;
 }
 
+export const DEFAULT_PERMISSION_CATEGORY_CARD_LABELS: PermissionCategoryCardLabels = {
+  permissionSingularLabel: "permission",
+  permissionPluralLabel: "permissions",
+  permissionSummaryTemplate: "{count} {unit}",
+  permissionSummaryAriaLabelTemplate: "{count} {unit} in {category}",
+  permissionsListAriaLabelTemplate: "{category} permissions",
+  emptyPermissionsLabel: "No permissions assigned in this category.",
+};
+
 interface PermissionCategoryCardBaseProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** Optional heading when rendering caller-provided permission rows. */
   title?: ReactNode;
@@ -40,13 +49,14 @@ interface PermissionCategoryCardBaseProps extends Omit<HTMLAttributes<HTMLElemen
   titleClassName?: string;
   /** Override the granted permissions list styling in each category. */
   contentClassName?: string;
+  testId?: string;
 }
 
 export type PermissionCategoryCardProps =
   | (PermissionCategoryCardBaseProps & {
       /** Render multiple category panels. */
       categories: readonly PermissionCategoryData[];
-      labels: PermissionCategoryCardLabels;
+      labels?: Partial<PermissionCategoryCardLabels>;
       category?: never;
       permissions?: never;
       description?: never;
@@ -55,7 +65,7 @@ export type PermissionCategoryCardProps =
   | (PermissionCategoryCardBaseProps & {
       /** Render one category panel. */
       categories?: never;
-      labels: PermissionCategoryCardLabels;
+      labels?: Partial<PermissionCategoryCardLabels>;
       /** Main permission category, such as Catalog & Inventory. */
       category: string;
       /** Permissions the user has in this category. */
@@ -179,9 +189,15 @@ function PermissionCategoryPanel({
 /** Render one category panel or an array of category panels for a user's granted permissions. */
 export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
   if (props.categories) {
-    const { categories, labels, className, titleClassName, contentClassName, ...rootProps } = props;
+    const { categories, labels: suppliedLabels, className, titleClassName, contentClassName, testId = "permission-category-card-list", ...rootProps } = props;
+    const labels: PermissionCategoryCardLabels = { ...DEFAULT_PERMISSION_CATEGORY_CARD_LABELS, ...suppliedLabels };
     return (
-      <div {...rootProps} className={joinClasses("ops-permission-category-card-list", className)}>
+      <div
+        data-testid={testId}
+        data-test-id={testId}
+        {...rootProps}
+        className={joinClasses("ops-permission-category-card-list", className)}
+      >
         {categories.map((category) => (
           <PermissionCategoryPanel
             key={category.id ?? category.category}
@@ -196,9 +212,9 @@ export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
   }
 
   if ("title" in props && props.title !== undefined) {
-    const { title, children, className, titleClassName, contentClassName, ...rootProps } = props;
+    const { title, children, className, titleClassName, contentClassName, testId = "permission-category-card", ...rootProps } = props;
     return (
-      <section {...rootProps} className={joinClasses("ops-permission-category-card", className)}>
+      <section data-testid={testId} data-test-id={testId} {...rootProps} className={joinClasses("ops-permission-category-card", className)}>
         <header className="ops-permission-category-card__header">
           <div className="ops-permission-category-card__heading">
             <OpsText
@@ -222,12 +238,14 @@ export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
     category,
     permissions,
     description,
-    labels,
+    labels: suppliedLabels,
     className,
     titleClassName,
     contentClassName,
+    testId = "permission-category-card",
     ...rootProps
   } = props as Extract<PermissionCategoryCardProps, { category: string }>;
+  const labels: PermissionCategoryCardLabels = { ...DEFAULT_PERMISSION_CATEGORY_CARD_LABELS, ...suppliedLabels };
   return (
     <PermissionCategoryPanel
       category={category}
@@ -237,7 +255,7 @@ export function PermissionCategoryCard(props: PermissionCategoryCardProps) {
       className={className}
       titleClassName={titleClassName}
       contentClassName={contentClassName}
-      rootProps={rootProps}
+      rootProps={{ ...rootProps, "data-testid": testId, "data-test-id": testId } as HTMLAttributes<HTMLElement>}
     />
   );
 }

@@ -1,0 +1,635 @@
+[
+  {
+    "id": "prd-view-outerwear",
+    "gridType": "products",
+    "name": "Outerwear & Jackets",
+    "description": "Products categorized under Outerwear & Jackets",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        {
+          "id": "prd-r-outerwear-1",
+          "field": "productDetails.category",
+          "operator": "contains",
+          "value": "Outerwear"
+        }
+      ]
+    },
+    "createdUser": "admin@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "admin@simplishelf.io",
+    "updatedAt": "2026-10-12T15:20:00Z"
+  },
+  {
+    "id": "prd-view-standard-tax",
+    "gridType": "products",
+    "name": "Standard Tax",
+    "description": "Products taxed under Standard rate with shipping enabled",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        {
+          "id": "prd-r-tax-1",
+          "field": "taxCategory",
+          "operator": "equals",
+          "value": "Standard"
+        },
+        {
+          "id": "prd-r-tax-2",
+          "field": "requiresShipping",
+          "operator": "is",
+          "value": true
+        }
+      ]
+    },
+    "createdUser": "admin@simplishelf.io",
+    "createdAt": "2026-10-02T09:15:00Z",
+    "modifiedUser": "admin@simplishelf.io",
+    "updatedAt": "2026-10-14T11:45:00Z"
+  },
+  {
+    "id": "prd-view-large-variant-deals",
+    "gridType": "products",
+    "name": "Large Variants Under $160",
+    "description": "Nested variant-scoped filter: (Size is Large OR Size is Medium) AND Variant Current Price <= 160 AND Total Pickup Stock > 0",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        {
+          "combinator": "or",
+          "rules": [
+            {
+              "id": "prd-r-var-size-l",
+              "field": "variants.sizeLabel",
+              "operator": "equals",
+              "value": "Large"
+            },
+            {
+              "id": "prd-r-var-size-m",
+              "field": "variants.sizeLabel",
+              "operator": "equals",
+              "value": "Medium"
+            }
+          ]
+        },
+        {
+          "id": "prd-r-var-price",
+          "field": "variants.currentPrice",
+          "operator": "<=",
+          "value": 160
+        },
+        {
+          "id": "prd-r-var-stock",
+          "field": "variants.totalPickupStock",
+          "operator": ">",
+          "value": 0
+        }
+      ]
+    },
+    "createdUser": "merchandising@simplishelf.io",
+    "createdAt": "2026-10-05T13:00:00Z",
+    "modifiedUser": "merchandising@simplishelf.io",
+    "updatedAt": "2026-10-20T16:10:00Z"
+  },
+  {
+    "id": "prd-view-special-handling",
+    "gridType": "products",
+    "name": "Fragile or Hazardous Stock",
+    "description": "Nested handling view: (Fragile = true OR Variant Hazardous = true) AND Return Window >= 30 days",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        {
+          "combinator": "or",
+          "rules": [
+            {
+              "id": "prd-r-fragile",
+              "field": "isFragile",
+              "operator": "is",
+              "value": true
+            },
+            {
+              "id": "prd-r-hazard",
+              "field": "variants.isHazardous",
+              "operator": "is",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "prd-r-ret-days",
+          "field": "returnWindowDays",
+          "operator": ">=",
+          "value": 30
+        }
+      ]
+    },
+    "createdUser": "compliance@simplishelf.io",
+    "createdAt": "2026-10-08T08:30:00Z",
+    "modifiedUser": "compliance@simplishelf.io",
+    "updatedAt": "2026-10-21T09:00:00Z"
+  },
+  {
+    "id": "prd-view-inactive-archive",
+    "gridType": "products",
+    "name": "Archived Q1 Legacy Filter",
+    "description": "Inactive historical view (excluded when isActive = false)",
+    "isActive": false,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        {
+          "id": "prd-r-old",
+          "field": "title",
+          "operator": "contains",
+          "value": "2024"
+        }
+      ]
+    },
+    "createdUser": "admin@simplishelf.io",
+    "createdAt": "2026-01-10T10:00:00Z",
+    "modifiedUser": "admin@simplishelf.io",
+    "updatedAt": "2026-03-01T10:00:00Z"
+  },
+  {
+    "id": "pkg-view-fragile",
+    "gridType": "packages",
+    "name": "Fragile",
+    "description": "Packages marked for fragile cushioning or handling",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pkg-r-1", "field": "packageType", "operator": "equals", "value": "FRAGILE" }
+      ]
+    },
+    "createdUser": "ops@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "ops@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pkg-view-heavy-duty",
+    "gridType": "packages",
+    "name": "Heavy Weight (> 15kg)",
+    "description": "High-capacity packages rated above 15 kg",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pkg-r-2", "field": "maxWeight", "operator": ">", "value": 15 }
+      ]
+    },
+    "createdUser": "ops@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "ops@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "ord-view-paid",
+    "gridType": "orders",
+    "name": "Paid Orders",
+    "description": "Storefront orders with settled PAID status",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "ord-r-1", "field": "orderStatus", "operator": "equals", "value": "PAID" }
+      ]
+    },
+    "createdUser": "fulfillment@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "fulfillment@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "ord-view-pending",
+    "gridType": "orders",
+    "name": "Pending Payment",
+    "description": "Orders awaiting customer payment authorization",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "ord-r-2", "field": "orderStatus", "operator": "equals", "value": "PENDING_PAYMENT" }
+      ]
+    },
+    "createdUser": "fulfillment@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "fulfillment@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "ord-view-high-value",
+    "gridType": "orders",
+    "name": "High Value (> $300)",
+    "description": "High-value orders above $300 grand total",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "ord-r-3", "field": "grandTotal", "operator": ">", "value": 300 }
+      ]
+    },
+    "createdUser": "fulfillment@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "fulfillment@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "po-view-pending-approval",
+    "gridType": "purchaseOrders",
+    "name": "Pending Approval",
+    "description": "Supplier purchase orders awaiting sign-off",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "po-r-1", "field": "purchaseOrderStatus", "operator": "contains", "value": "Pending" }
+      ]
+    },
+    "createdUser": "procurement@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "procurement@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "po-view-approved",
+    "gridType": "purchaseOrders",
+    "name": "Approved",
+    "description": "Approved purchase orders ready for fulfillment",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "po-r-2", "field": "purchaseOrderStatus", "operator": "equals", "value": "Approved" }
+      ]
+    },
+    "createdUser": "procurement@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "procurement@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "po-view-high-priority",
+    "gridType": "purchaseOrders",
+    "name": "High Priority",
+    "description": "High-priority vendor purchase orders",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "po-r-3", "field": "priority", "operator": "equals", "value": "High" }
+      ]
+    },
+    "createdUser": "procurement@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "procurement@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-captured",
+    "gridType": "payments",
+    "name": "Captured",
+    "description": "Successfully captured payments across gateways",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-1", "field": "paymentStatus", "operator": "equals", "value": "CAPTURED" }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-refunded",
+    "gridType": "payments",
+    "name": "Refunded",
+    "description": "Payments with full or partial refunds",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-2", "field": "paymentStatus", "operator": "contains", "value": "REFUNDED" }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-stripe",
+    "gridType": "payments",
+    "name": "Stripe Payments",
+    "description": "Transactions processed through Stripe",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-3", "field": "paymentGateway", "operator": "equals", "value": "STRIPE" }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-pending",
+    "gridType": "payments",
+    "name": "Pending",
+    "description": "Payments awaiting gateway capture",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-4", "field": "paymentStatus", "operator": "equals", "value": "PENDING" }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-high-value",
+    "gridType": "payments",
+    "name": "High Value (> $300)",
+    "description": "Payments above $300 paid amount",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-5", "field": "amountPaid", "operator": ">", "value": 300 }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pay-view-refund-activity",
+    "gridType": "payments",
+    "name": "Refund Activity",
+    "description": "Payments with one or more recorded refunds",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pay-r-6", "field": "refundCount", "operator": ">", "value": 0 }
+      ]
+    },
+    "createdUser": "finance@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "finance@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "loc-view-active-hubs",
+    "gridType": "pickupLocations",
+    "name": "Active Hubs",
+    "description": "Operational pickup facilities currently marked Open",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "loc-r-active", "field": "status", "operator": "equals", "value": "Open" }
+      ]
+    },
+    "createdUser": "logistics@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "logistics@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "loc-view-us",
+    "gridType": "pickupLocations",
+    "name": "US Fulfillment",
+    "description": "Fulfillment locations within the United States",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "loc-r-us", "field": "country", "operator": "contains", "value": "United States" }
+      ]
+    },
+    "createdUser": "logistics@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "logistics@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "loc-view-high-inventory",
+    "gridType": "pickupLocations",
+    "name": "High Inventory (> 300)",
+    "description": "Locations holding more than 300 distinct product SKUs",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "loc-r-high-inv", "field": "productCount", "operator": ">", "value": 300 }
+      ]
+    },
+    "createdUser": "logistics@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "logistics@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "usr-view-active",
+    "gridType": "users",
+    "name": "Active Users",
+    "description": "Enabled user accounts with Active status",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "usr-r-1", "field": "status", "operator": "equals", "value": "Active" }
+      ]
+    },
+    "createdUser": "security@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "security@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "ug-view-active",
+    "gridType": "userGroups",
+    "name": "Active Teams",
+    "description": "Operational user groups currently active",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "ug-r-1", "field": "status", "operator": "equals", "value": "Active" }
+      ]
+    },
+    "createdUser": "security@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "security@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "prm-view-percent",
+    "gridType": "promos",
+    "name": "Percentage Promotions",
+    "description": "Percentage-off promotional campaigns",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "prm-r-1", "field": "isDiscountPercent", "operator": "is", "value": true }
+      ]
+    },
+    "createdUser": "marketing@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "marketing@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "lead-view-qualified",
+    "gridType": "leads",
+    "name": "Qualified Enterprise Leads",
+    "description": "Pipeline leads in Qualified stage",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "lead-r-1", "field": "stage", "operator": "equals", "value": "Qualified" }
+      ]
+    },
+    "createdUser": "sales@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "sales@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "pf-view-top-rated",
+    "gridType": "prospectFinds",
+    "name": "High-Rated Prospects (>= 4.5)",
+    "description": "Prospects with review score 4.5 or higher",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "pf-r-1", "field": "totalScore", "operator": ">=", "value": 4.5 }
+      ]
+    },
+    "createdUser": "growth@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "growth@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "msg-view-email",
+    "gridType": "messages",
+    "name": "Email Broadcasts",
+    "description": "Messages configured to send via email",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "and",
+      "rules": [
+        { "id": "msg-r-1", "field": "sendAsEmail", "operator": "is", "value": true }
+      ]
+    },
+    "createdUser": "comms@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "comms@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "sup-view-open",
+    "gridType": "support",
+    "name": "Open Tickets",
+    "description": "Support tickets currently open or in progress",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "or",
+      "rules": [
+        { "id": "sup-r-1", "field": "state", "operator": "equals", "value": "Open" },
+        { "id": "sup-r-2", "field": "state", "operator": "equals", "value": "In Progress" }
+      ]
+    },
+    "createdUser": "support@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "support@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "perm-view-security",
+    "gridType": "permissions",
+    "name": "Security & Identity Policies",
+    "description": "Permissions under USER_MANAGEMENT or SYSTEM_ADMIN categories",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "or",
+      "rules": [
+        { "id": "perm-r-1", "field": "category", "operator": "equals", "value": "USER_MANAGEMENT" },
+        { "id": "perm-r-2", "field": "category", "operator": "equals", "value": "SYSTEM_ADMIN" }
+      ]
+    },
+    "createdUser": "security@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "security@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  },
+  {
+    "id": "log-view-security",
+    "gridType": "userLogs",
+    "name": "Security & Warnings",
+    "description": "High-severity audit events (SECURITY or ERROR or WARN)",
+    "isActive": true,
+    "isDeleted": false,
+    "query": {
+      "combinator": "or",
+      "rules": [
+        { "id": "log-r-1", "field": "logLevel", "operator": "equals", "value": "SECURITY" },
+        { "id": "log-r-2", "field": "logLevel", "operator": "equals", "value": "ERROR" },
+        { "id": "log-r-3", "field": "logLevel", "operator": "equals", "value": "WARN" }
+      ]
+    },
+    "createdUser": "security@simplishelf.io",
+    "createdAt": "2026-10-01T10:00:00Z",
+    "modifiedUser": "security@simplishelf.io",
+    "updatedAt": "2026-10-01T10:00:00Z"
+  }
+]

@@ -1,9 +1,6 @@
 import { ProductStockLocationList } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import {
-  sampleProductStockLocationLabels,
-  sampleStockLocations,
-} from "../data/productstocklocationlist-data";
+import { sampleStockLocations } from "../data/productstocklocationlist-data";
 
 export default function ProductStockLocationListExample(): JSX.Element {
   return (
@@ -15,7 +12,6 @@ export default function ProductStockLocationListExample(): JSX.Element {
       }}
     >
       <ProductStockLocationList
-        labels={sampleProductStockLocationLabels}
         locations={sampleStockLocations}
         maxHeight={280}
         showQuantity

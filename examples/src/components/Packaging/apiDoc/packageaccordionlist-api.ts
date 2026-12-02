@@ -12,6 +12,7 @@ export const packageAccordionListApiDoc: Omit<ComponentDoc, "category" | "code" 
     { name: "defaultExpanded", type: "boolean | number | string | readonly (number | string)[]", required: false, description: "Controls which carton accordions start expanded." },
     { name: "accordionMode", type: "boolean", required: false, default: "false", description: "Closes other cartons when expanding a new carton." },
     { name: "onToggle", type: "(item: PackageAccordionItem, index: number, isOpen: boolean) => void", required: false, description: "Callback fired when expanding or collapsing any carton." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "package-accordion-list"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     name: "PackageAccordionListProps",

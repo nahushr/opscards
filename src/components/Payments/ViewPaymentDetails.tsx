@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import type { OpsBaseComponentProps } from "../../models";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
@@ -52,7 +54,11 @@ export interface ViewPaymentDetailsIcons {
   audit?: OpsIconValue;
 }
 
-export interface ViewPaymentDetailsProps { data: ViewPaymentData; icons?: ViewPaymentDetailsIcons; className?: string; locale?: string; }
+export interface ViewPaymentDetailsProps extends OpsBaseComponentProps {
+  data: ViewPaymentData;
+  icons?: ViewPaymentDetailsIcons;
+  locale?: string;
+}
 type Field = { label: string; value?: unknown };
 
 function display(value: unknown): string {
@@ -93,7 +99,7 @@ function Section({ icon, title, subtitle, children }: { icon: React.ReactNode; t
 }
 
 /** Read-only payment detail view, using the same fields supplied to PaymentsGrid. */
-export function ViewPaymentDetails({ data, icons, className, locale = "en-US" }: Readonly<ViewPaymentDetailsProps>): JSX.Element {
+export function ViewPaymentDetails({ data, icons, className, style, testId = "view-payment-details", locale = "en-US" }: Readonly<ViewPaymentDetailsProps>): JSX.Element {
   const money = (value?: number, minor?: number) => amount(value, minor, data.currency, locale);
   const isRefund = data.isRefund === true || /^(REFUND|PARTIAL_REFUND)$/i.test(data.paymentType ?? "");
   const when = (value?: string | Date) => date(value, locale);
@@ -121,7 +127,7 @@ export function ViewPaymentDetails({ data, icons, className, locale = "en-US" }:
     ...(data.razorpayFee != null || data.razorpayFeePaise != null ? [{ key: "fee", label: "💳 Gateway fee", value: money(data.razorpayFee, data.razorpayFeePaise) }] : []),
     ...(data.razorpayTax != null || data.razorpayTaxPaise != null ? [{ key: "tax", label: "🧾 Gateway tax", value: money(data.razorpayTax, data.razorpayTaxPaise) }] : []),
   ];
-  return <article className={[styles.root, paymentStyles.paymentDetails, className].filter(Boolean).join(" ")} data-testid="view-payment-details">
+  return <article className={[styles.root, paymentStyles.paymentDetails, className].filter(Boolean).join(" ")} style={{ width: "100%", minWidth: 0, ...style } as CSSProperties} data-testid={testId} data-test-id={testId}>
     <Section icon={resolveOpsIcon(icons?.payment, <ReceiptLongOutlinedIcon />)} title={`${isRefund ? "Refund" : "Payment"}${data.paymentId != null ? ` #${data.paymentId}` : " details"}`} subtitle={data.description || "Payment status, source and transaction details"}>
       <div className={paymentStyles.highlights}>
         <div><span>Status</span><strong data-status={(isRefund ? data.refundStatus ?? data.paymentStatus : data.paymentStatus)?.toLowerCase()}>{display(isRefund ? data.refundStatus ?? data.paymentStatus : data.paymentStatus)}</strong></div>

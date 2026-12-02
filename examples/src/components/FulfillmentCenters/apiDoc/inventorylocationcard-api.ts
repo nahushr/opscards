@@ -3,20 +3,20 @@ import type { ComponentDoc } from "../../../types";
 export const inventoryLocationCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "inventory-location-card",
   name: "InventoryLocationCard",
-  description: "Warehouse stock card with caller-controlled horizontal or vertical composition, inventory thresholds, status copy, valuations, and logistics throughput metrics.",
+  description: "Warehouse stock card with horizontal or vertical composition, inventory thresholds, defaultable status copy, valuations, and logistics throughput metrics.",
   tags: ["Inventory", "Warehouse", "Reorder Thresholds", "Throughput"],
   props: [
     { name: "data", type: "InventoryLocationCardData", required: true, description: "Facility identity, product & package stock thresholds, restock dates, valuations, and throughput counts." },
-    { name: "labels", type: "InventoryLocationCardLabels", required: true, description: "Caller-owned localized status labels, metric titles, and accessibility templates." },
+    { name: "labels", type: "Partial<InventoryLocationCardLabels>", required: false, description: "Optional overrides for status labels, metric titles, and accessibility templates (English defaults built in)." },
     { name: "layout", type: '"horizontal" | "vertical"', required: false, default: '"vertical"', description: "Horizontal places facility identity beside its stock cards." },
     { name: "onClick / onHover", type: "(data: InventoryLocationCardData) => void", required: false, description: "Card interaction callbacks." },
-    { name: "testId", type: "string", required: false, description: "Optional root test ID." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
     name: "InventoryLocationCardProps",
-    description: "Typed warehouse stock metrics, capacity limits, and required display labels.",
+    description: "Typed warehouse stock metrics, capacity limits, and optional display label overrides.",
     typescriptInterface: `export type InventoryLocationCardProps = OpsCardProps<InventoryLocationCardData> & {
-  labels: InventoryLocationCardLabels;
+  labels?: Partial<InventoryLocationCardLabels>;
   layout?: "horizontal" | "vertical";
   testId?: string;
 };`,

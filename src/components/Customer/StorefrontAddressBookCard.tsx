@@ -54,8 +54,29 @@ export interface StorefrontAddressBookCardLabels {
   removeAriaTemplate: string;
 }
 
+export const DEFAULT_STOREFRONT_ADDRESS_BOOK_LABELS: StorefrontAddressBookCardLabels = {
+  savedAddress: "Saved address",
+  primary: "Default",
+  recipient: "Recipient",
+  fallbackAddressType: "Address",
+  addressAriaTemplate: "{label}{primarySuffix}",
+  primaryAriaSuffix: " (Default)",
+  countryFlagAriaTemplate: "{countryCode} flag",
+  callAriaTemplate: "Call {phone}",
+  emailAriaTemplate: "Email {email}",
+  editAction: "Edit",
+  editAriaTemplate: "Edit {label}",
+  defaultAction: "Default",
+  setDefaultAction: "Set default",
+  defaultAriaTemplate: "{label} is your default address",
+  setDefaultAriaTemplate: "Set {label} as default address",
+  removingAction: "Removing…",
+  removeAction: "Remove",
+  removeAriaTemplate: "Remove {label}",
+};
+
 export type StorefrontAddressBookCardProps = {
-  labels: StorefrontAddressBookCardLabels;
+  labels?: Partial<StorefrontAddressBookCardLabels>;
   addresses?: readonly StorefrontAddressBookCardData[];
   /** @deprecated Pass addresses instead. */
   address?: StorefrontAddressBookCardData;
@@ -76,11 +97,14 @@ export type StorefrontAddressBookCardProps = {
   onRemove?: (address: StorefrontAddressBookCardData) => void;
   onSelect?: (address: StorefrontAddressBookCardData) => void;
   PressableComponent?: any;
+  className?: string;
   styles?: any;
+  testId?: string;
 };
 
 type StorefrontAddressBookCardItemProps = Omit<StorefrontAddressBookCardProps, "addresses" | "address"> & {
   address: StorefrontAddressBookCardData;
+  labels: StorefrontAddressBookCardLabels;
 };
 
 const getAddressValue = (value: StorefrontAddressValue, address: StorefrontAddressBookCardData): string | null | undefined =>
@@ -332,19 +356,23 @@ const StorefrontAddressBookCardItem = ({
 export const StorefrontAddressBookCard = ({
   addresses,
   address,
+  labels: suppliedLabels,
+  className,
   styles: customStyle,
+  testId = "storefront-address-book-card",
   ...props
 }: StorefrontAddressBookCardProps): React.JSX.Element => {
+  const labels: StorefrontAddressBookCardLabels = { ...DEFAULT_STOREFRONT_ADDRESS_BOOK_LABELS, ...suppliedLabels };
   const addressRecords = addresses ?? (address ? [address] : []);
 
   const content = addressRecords.map((record) => (
-    <StorefrontAddressBookCardItem key={record.addressId} address={record} {...props} />
+    <StorefrontAddressBookCardItem key={record.addressId} address={record} labels={labels} {...props} />
   ));
 
   if (Platform.OS === "web") {
     return (
       <div
-        className="ops-storefront-address-book-cards"
+        className={`ops-storefront-address-book-cards ${className ?? ""}`.trim()}
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
@@ -354,6 +382,8 @@ export const StorefrontAddressBookCard = ({
           justifyContent: "stretch",
           ...customStyle,
         }}
+        data-testid={testId}
+        data-test-id={testId}
       >
         {content}
       </div>
@@ -361,7 +391,7 @@ export const StorefrontAddressBookCard = ({
   }
 
   return (
-    <View className="ops-storefront-address-book-cards">
+    <View className={`ops-storefront-address-book-cards ${className ?? ""}`.trim()} testID={testId}>
       {content}
     </View>
   );

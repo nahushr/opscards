@@ -8,7 +8,6 @@ import {
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   sampleFulfillmentCarrierConfiguration,
-  sampleFulfillmentShipmentLabels,
   sampleShipmentPlans,
 } from "../data/fulfillmentshipmentcard-data";
 
@@ -25,7 +24,6 @@ export default function FulfillmentShipmentCardExample(): JSX.Element {
       <FulfillmentShipmentCard
         shipments={sampleShipmentPlans as FulfillmentShipment[]}
         currency="USD"
-        labels={sampleFulfillmentShipmentLabels}
         selectedCouriers={selectedCouriers}
         carrierConfiguration={carrierConfiguration}
         onCarrierConfigurationChange={(next) => {
@@ -33,6 +31,7 @@ export default function FulfillmentShipmentCardExample(): JSX.Element {
           logToShowcaseConsole(`[FulfillmentShipmentCard] carrierConfigChange: tokenLength=${String(next.shippoApiToken ?? "").length}`);
         }}
         showCarrierConfiguration
+        testId="fulfillment-shipment-card-example"
         onGetCarriers={async (shipment) => {
           logToShowcaseConsole(`[FulfillmentShipmentCard] onGetCarriers: location=${shipment.pickupLocation?.addressNickName ?? String(shipment.pickupLocation?.pickupLocationId ?? "")}`);
           return shipment.availableCouriers;

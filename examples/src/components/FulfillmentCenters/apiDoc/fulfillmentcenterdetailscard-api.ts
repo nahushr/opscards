@@ -7,24 +7,23 @@ export const fulfillmentCenterDetailsCardApiDoc: Omit<ComponentDoc, "category" |
   tags: ["Fulfillment", "Warehouses", "Contacts", "Locations"],
   props: [
     { name: "location", type: "FulfillmentCenterLocationData", required: true, description: "Facility title, facility type tag, street address, distance, and on-site contact details." },
-    { name: "labels", type: "FulfillmentCenterDetailsCardLabels", required: true, description: "Caller-owned fallback copy, distance unit, and phone/email templates." },
+    { name: "labels", type: "Partial<FulfillmentCenterDetailsCardLabels>", required: false, description: "Optional overrides for fallback copy, distance unit, and phone/email templates." },
     { name: "showCard / showLocationName / showFacilityTag", type: "boolean", required: false, default: "true", description: "Controls outer card frame, heading, and facility badge visibility." },
     { name: "proximityLabel / tag / avatarUrl", type: "string", required: false, description: "Optional proximity override, tag override, and contact avatar URL." },
-    { name: "testId", type: "string", required: false, description: "Optional root test ID." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard `OpsBaseComponentProps` (`data-testid` and `data-test-id`)." },
   ],
   dataSchema: {
     name: "FulfillmentCenterDetailsCardProps",
-    description: "Warehouse contact & address data plus required localization labels.",
-    typescriptInterface: `export interface FulfillmentCenterDetailsCardProps {
+    description: "Warehouse contact & address data plus optional localization label overrides.",
+    typescriptInterface: `export interface FulfillmentCenterDetailsCardProps extends OpsBaseComponentProps {
   location: FulfillmentCenterLocationData;
-  labels: FulfillmentCenterDetailsCardLabels;
+  labels?: Partial<FulfillmentCenterDetailsCardLabels>;
   proximityLabel?: string;
   showCard?: boolean;
   showLocationName?: boolean;
   showFacilityTag?: boolean;
   avatarUrl?: string;
   tag?: string;
-  testId?: string;
 }`,
     fields: [
       { name: "location.locationName / facilityType / address", type: "string / object", required: false, description: "Warehouse identity and shipping address." },

@@ -7,9 +7,11 @@ import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
+import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/viewProductDetails.module.scss";
 
@@ -90,10 +92,41 @@ export interface ViewLeadLabels {
   empty: string;
 }
 
-export interface ViewLeadDetailsProps {
+export const DEFAULT_VIEW_LEAD_LABELS: ViewLeadLabels = {
+  title: "Lead identity & contact",
+  subtitle: "Contact profile, acquisition channel, and pipeline stage.",
+  leadId: "Lead ID",
+  contactName: "Contact name",
+  jobTitle: "Job title",
+  email: "Email address",
+  phone: "Direct phone",
+  stage: "Lead stage",
+  source: "Acquisition source",
+  assignedAgent: "Assigned representative",
+  labels: "Labels & tags",
+  companyTitle: "Company profile",
+  companySubtitle: "Organization size, revenue, and corporate links.",
+  companyName: "Company name",
+  companySize: "Company size",
+  annualRevenue: "Annual revenue",
+  website: "Website",
+  fax: "Fax",
+  addressTitle: "Primary business address",
+  addressSubtitle: "Headquarters location and operating region.",
+  streetAddress: "Street address",
+  city: "City",
+  state: "State / Province",
+  postalCode: "Postal code",
+  country: "Country",
+  notesTitle: "Qualification notes",
+  notesSubtitle: "Discovery notes, procurement context, and next steps.",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  empty: "—",
+};
+
+export interface ViewLeadDetailsProps extends OpsBaseComponentProps {
   data: ViewLeadData;
-  labels: ViewLeadLabels;
-  className?: string;
+  labels?: Partial<ViewLeadLabels>;
 }
 
 const stageTone = (stage: string): GridChipTone => {
@@ -112,9 +145,16 @@ const stageTone = (stage: string): GridChipTone => {
  */
 export function ViewLeadDetails({
   data,
-  labels,
+  labels: suppliedLabels,
   className,
+  style,
+  testId = "view-lead-details",
 }: Readonly<ViewLeadDetailsProps>): JSX.Element {
+  const labels: ViewLeadLabels = {
+    ...DEFAULT_VIEW_LEAD_LABELS,
+    ...suppliedLabels,
+    audit: { ...DEFAULT_VIEW_LEAD_LABELS.audit, ...suppliedLabels?.audit },
+  };
   const rootClass = className ? `${styles.root} ${className}` : styles.root;
   const fullName = data.fullName ?? `${data.firstName || ""} ${data.lastName || ""}`.trim();
 
@@ -139,9 +179,14 @@ export function ViewLeadDetails({
   const primaryAddress = data.address || (data.addresses && data.addresses[0]);
 
   return (
-    <article className={rootClass} data-testid="view-lead-details">
+    <article
+      className={rootClass}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Master Card 1: Lead Details & Contact */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-contact-card`} data-test-id={`${testId}-contact-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             <PersonOutlineOutlinedIcon /> {labels.title}
@@ -430,6 +475,7 @@ export function ViewLeadDetails({
         createdAt={data.createdAt}
         modifiedBy={data.modifiedBy}
         modifiedAt={data.modifiedAt}
+        testId={`${testId}-audit`}
       />
     </article>
   );

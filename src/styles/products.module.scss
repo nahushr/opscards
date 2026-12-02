@@ -1778,6 +1778,7 @@
 
 :global(.ops-product-variant-grid-details) {
   container: product-variant-grid / inline-size;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }

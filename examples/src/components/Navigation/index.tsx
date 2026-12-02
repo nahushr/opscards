@@ -14,7 +14,7 @@ import {
   type SuperDataGridView,
 } from "@simplishelf/opscards";
 import { GridLogicOperator } from "@mui/x-data-grid";
-import { tableGridLabels } from "../Tables/data";
+import { tableGridLabels } from "../Grid/entityGridData";
 
 const ultimateSections: NavigationSection[] = [
   { id: "workspace", label: "Workspace", entries: [

@@ -8,17 +8,18 @@ export const packageCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
   props: [
     { name: "data", type: "PackageCardData", required: false, description: "Direct package specification, dimensions, stock locations, and imagery." },
     { name: "mapping", type: "PackageMappingItem", required: false, description: "Alternative shipment mapping item shape." },
-    { name: "labels", type: "PackageCardLabels", required: true, description: "All visible and accessible captions and templates for the package card." },
-    { name: "stockLocationLabels", type: "ProductStockLocationListLabels", required: true, description: "Labels for the embedded pickup location stock list." },
+    { name: "labels", type: "Partial<PackageCardLabels>", required: false, description: "Optional captions and template overrides (built-in English defaults used when omitted)." },
+    { name: "stockLocationLabels", type: "ProductStockLocationListLabels", required: false, description: "Optional labels for the embedded pickup location stock list (defaults built in)." },
     { name: "onClick", type: "(data: PackageCardData) => void", required: false, description: "Triggered when clicking or pressing Enter on the card." },
     { name: "inventoryChipColor / stockLocationMaxHeight / showInventoryTitle", type: "string / number / boolean", required: false, description: "Embedded inventory list appearance overrides." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "package-card"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     name: "PackageCardProps",
-    description: "Package container record with location stock allocation and localized labels.",
+    description: "Package container record with location stock allocation and optional localized labels.",
     typescriptInterface: `export type PackageCardProps = OpsCardProps<PackageCardData> & {
-  labels: PackageCardLabels;
-  stockLocationLabels: ProductStockLocationListLabels;
+  labels?: Partial<PackageCardLabels>;
+  stockLocationLabels?: ProductStockLocationListLabels;
   inventoryChipColor?: string;
   stockLocationMaxHeight?: number;
 };`,

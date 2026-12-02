@@ -8,11 +8,12 @@ export const expressCheckoutApiDoc: Omit<ComponentDoc, "category" | "code" | "re
   props: [
     { name: "visible", type: "boolean", required: false, default: "true", description: "Show or hide express checkout." },
     { name: "savedPaymentMethods", type: "StorefrontSavedPaymentMethodCardData[]", required: false, description: "Saved wallet cards offered for quick selection." },
-    { name: "savedPaymentMethodLabels", type: "StorefrontSavedPaymentMethodCardLabels", required: false, description: "Labels for saved card rows." },
+    { name: "savedPaymentMethodLabels", type: "StorefrontSavedPaymentMethodCardLabels", required: false, description: "Optional label overrides for saved card rows." },
     { name: "selectedSavedPaymentMethodId", type: "number | string | null", required: false, description: "Controlled selected saved card ID; null selects new card entry." },
     { name: "onSelectSavedPaymentMethod", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Callback fired when choosing a saved card." },
     { name: "paymentAndBilling", type: "StorefrontPaymentAndBillingProps", required: false, description: "Controlled card & billing address state when entering a new card." },
     { name: "onPaymentMethodChange", type: "(method | null) => void", required: false, description: "Receives selected card or null when switching to new card." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
     name: "ExpressCheckoutProps",
@@ -24,6 +25,9 @@ export const expressCheckoutApiDoc: Omit<ComponentDoc, "category" | "code" | "re
   selectedSavedPaymentMethodId?: number | string | null;
   onSelectSavedPaymentMethod?: (method: StorefrontSavedPaymentMethodCardData) => void;
   paymentAndBilling?: StorefrontPaymentAndBillingProps;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
 }`,
     fields: [
       { name: "savedPaymentMethods", type: "StorefrontSavedPaymentMethodCardData[]", required: false, description: "List of saved payment instruments." },

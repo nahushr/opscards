@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import { GooglePayButton, PayPalButton, RazorpayButton, PaymentWalletGroup } from "@simplishelf/polyform";
 import { getGooglePayConfigurationErrors, getPayPalConfigurationErrors, getRazorpayConfigurationErrors, type GooglePayConfiguration, type PayPalConfiguration, type RazorpayConfiguration } from "../../thirdPartyIntegrations";
@@ -26,9 +26,9 @@ export function usePaymentGatewayConfiguration(options?: PaymentGatewayOptions):
   }, [provided]);
   return [configuration, setConfiguration];
 }
-export interface PaymentGatewaySetupProps { configuration: ExpressCheckoutConfiguration; onChange: (value: ExpressCheckoutConfiguration) => void; showGooglePay?: boolean; showPaypal?: boolean; showRazorpay?: boolean; }
+export interface PaymentGatewaySetupProps { configuration: ExpressCheckoutConfiguration; onChange: (value: ExpressCheckoutConfiguration) => void; showGooglePay?: boolean; showPaypal?: boolean; showRazorpay?: boolean; className?: string; style?: CSSProperties; testId?: string; }
 /** Controlled gateway settings shared by checkout and purchase order approval. */
-export function PaymentGatewaySetup({ configuration, onChange, showGooglePay = true, showPaypal = true, showRazorpay = true }: PaymentGatewaySetupProps): JSX.Element {
+export function PaymentGatewaySetup({ configuration, onChange, showGooglePay = true, showPaypal = true, showRazorpay = true, className, style, testId = "payment-gateway-setup" }: PaymentGatewaySetupProps): JSX.Element {
   const { googlePay: google, paypal: paypalCredentials, razorpay: razorpayCredentials } = configuration;
   const setGoogle = (googlePay: GooglePayConfiguration) => onChange({ ...configuration, googlePay });
   const setPaypalCredentials = (paypal: PayPalConfiguration) => onChange({ ...configuration, paypal });
@@ -37,7 +37,7 @@ export function PaymentGatewaySetup({ configuration, onChange, showGooglePay = t
   const paypalErrors = getPayPalConfigurationErrors(paypalCredentials, true);
   const razorpayErrors = getRazorpayConfigurationErrors(razorpayCredentials, true);
   return (
-        <section className={`${styles.card} ${styles.gatewaySetupCard}`} data-testid="payment-gateway-setup">
+        <section className={`${styles.card} ${styles.gatewaySetupCard} ${className ?? ""}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
           <header className={styles.cardHeader}>
             <h3 className={styles.cardTitle}><AccountBalanceWalletOutlinedIcon /> Gateway setup · QA</h3>
             <p className={styles.cardSubtitle}>

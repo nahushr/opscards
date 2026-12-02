@@ -91,24 +91,8 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<TabType>("preview");
   const [viewport, setViewport] = useState<ViewportMode>("desktop");
 
-  const topFiveCategorySet = new Set([
-    "product",
-    "products",
-    "packaging",
-    "fulfillment",
-    "fulfillmentcenters",
-    "fulfillment centers",
-    "order",
-    "orders",
-    "order & shipments",
-    "payments",
-  ]);
-  const isStorefrontCheckout =
-    component.id === "storefront-checkout-page" ||
-    component.id === "storefront-checkout" ||
-    component.name.toLowerCase().includes("storefrontcheckout");
-  const hasPayloadConsole = component.id === "add-edit-purchase-order" || component.id === "add-edit-product" || component.id === "add-edit-package" || component.id === "add-edit-fulfillment-center";
-  const hasShowcaseConsole = isStorefrontCheckout || hasPayloadConsole || topFiveCategorySet.has((component.category ?? "").toLowerCase());
+  const hasPayloadConsole = true;
+  const hasShowcaseConsole = true;
   const hasDataPreview = component.dataPreview !== undefined;
 
   useEffect(() => {

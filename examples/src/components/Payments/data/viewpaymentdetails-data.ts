@@ -1,5 +1,5 @@
 import type { ViewPaymentData } from "@simplishelf/opscards";
-import { tableSamples } from "../../Tables/data";
+import { tableSamples } from "../../Grid/entityGridData";
 
 export const sampleViewPaymentRecord: ViewPaymentData = {
   ...(tableSamples.payments[6] as ViewPaymentData),

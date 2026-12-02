@@ -5,11 +5,8 @@ import {
   pickupLocationInventoryPackageRows,
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "../../Tables/pickupLocationInventoryGridOptions";
-import {
-  sampleViewPickupLocationData,
-  sampleViewPickupLocationLabels,
-} from "../data/viewpickuplocationdetails-data";
+} from "../../Grid/pickupLocationInventoryGridOptions";
+import { sampleViewPickupLocationData } from "../data/viewpickuplocationdetails-data";
 
 export default function ViewPickupLocationDetailsExample(): JSX.Element {
   return (
@@ -22,7 +19,6 @@ export default function ViewPickupLocationDetailsExample(): JSX.Element {
     >
       <ViewPickupLocationDetails
         data={sampleViewPickupLocationData}
-        labels={sampleViewPickupLocationLabels}
         icons={{
           details: "warehouse",
           address: "location",
@@ -39,6 +35,7 @@ export default function ViewPickupLocationDetailsExample(): JSX.Element {
           ...pickupLocationInventoryPackageGridOptions,
           rows: pickupLocationInventoryPackageRows,
         }}
+        testId="view-pickup-location-details-example"
       />
     </div>
   );

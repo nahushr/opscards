@@ -1,4 +1,3 @@
-import { GridLogicOperator } from "@mui/x-data-grid";
 import type { AddEditProductDataGridQuery, AddEditProductDataGridResult } from "@simplishelf/opscards";
 import serverPickupLocationsData from "../data/serverPickupLocations500.json";
 import { createMockEntityGridService, type DbColumnMappingTable } from "./mockGridQueryHelper";
@@ -16,34 +15,9 @@ export const PICKUP_LOCATION_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
 
 export const mockPickupLocationService = createMockEntityGridService({
   entityName: "pickup-locations",
+  gridType: "pickupLocations",
   initialRows: serverPickupLocationsData as any[],
   columnDbMap: PICKUP_LOCATION_COLUMN_TO_DB_MAP,
-  initialViews: [
-    {
-      id: "active-hubs",
-      name: "Active Hubs",
-      filterModel: {
-        items: [{ id: "active-status", field: "status", operator: "equals", value: "Open" }],
-        logicOperator: GridLogicOperator.And,
-      },
-    },
-    {
-      id: "us-fulfillment",
-      name: "US Fulfillment",
-      filterModel: {
-        items: [{ id: "us-country", field: "country", operator: "contains", value: "United States" }],
-        logicOperator: GridLogicOperator.And,
-      },
-    },
-    {
-      id: "high-inventory",
-      name: "High Inventory",
-      filterModel: {
-        items: [{ id: "high-inv", field: "productCount", operator: "greaterThan", value: 300 }],
-        logicOperator: GridLogicOperator.And,
-      },
-    },
-  ],
 });
 
 /** Embedded form pickup-location query helper backed by the 500-location mock dataset (0 / null stock by default). */

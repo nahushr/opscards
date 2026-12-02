@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { Path, UseFormReturn, UseFormSetError } from "react-hook-form";
 import { FieldType, type PolyFormProps } from "@simplishelf/polyform";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -32,6 +32,8 @@ export interface AddEditLeadProps {
   cancelLabel?: string;
   testData?: Partial<AddEditLeadValues>;
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const defaults = (): AddEditLeadValues => ({
@@ -105,10 +107,14 @@ function cards(_form: UseFormReturn<AddEditLeadValues, any, AddEditLeadValues>):
   ];
 }
 
-export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData = leadFormTestData, testId = "add-edit-lead" }: Readonly<AddEditLeadProps>): JSX.Element {
+export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData = leadFormTestData, testId = "add-edit-lead", className, style }: Readonly<AddEditLeadProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...leadFormTestData, ...testData }), [testData]);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Lead changes saved." : "Lead created successfully."} testId={testId} />;
+  return (
+    <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
+      <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Lead changes saved." : "Lead created successfully."} testId={testId} />
+    </div>
+  );
 }
 
 export default AddEditLead;

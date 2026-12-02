@@ -284,6 +284,7 @@
 
 .gridRoot :global(.MuiDataGrid-columnHeaderTitle) {
   color: #ffffff !important;
+  font-weight: 700 !important;
 }
 
 .gridRoot :global(.MuiDataGrid-columnHeader .MuiDataGrid-sortIcon),
@@ -341,7 +342,7 @@
   white-space: normal !important;
   color: #ffffff !important;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 700 !important;
   letter-spacing: 0.05em;
   line-height: 1.35;
   text-transform: uppercase;

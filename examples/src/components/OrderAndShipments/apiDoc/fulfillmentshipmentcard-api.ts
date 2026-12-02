@@ -3,26 +3,27 @@ import type { ComponentDoc } from "../../../types";
 export const fulfillmentShipmentCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "fulfillment-shipment-card",
   name: "FulfillmentShipmentCard",
-  description: "Compare courier rates across multiple shipments, or show only the selected carrier in a read-only detail view.",
+  description: "Compare courier rates across multiple shipments or show only the selected carrier in read-only detail views with built-in default labels.",
   tags: ["Fulfillment", "Rates", "Shipping Quotes"],
   props: [
     { name: "shipment / shipments", type: "FulfillmentShipment | FulfillmentShipment[]", required: false, description: "Single or multiple shipment records with packed cartons and pickup locations." },
-    { name: "labels", type: "FulfillmentShipmentCardLabels", required: true, description: "Complete localized copy for shipments, cartons, contents, measurements, and carrier totals." },
+    { name: "labels", type: "Partial<FulfillmentShipmentCardLabels>", required: false, description: "Optional overrides for shipments, cartons, contents, measurements, and carrier totals copy." },
     { name: "selectedCourier / selectedCouriers", type: "FulfillmentCourier | Array<FulfillmentCourier | undefined>", required: false, description: "Currently selected courier(s)." },
     { name: "onSelectCourier", type: "(courier: FulfillmentCourier, shipmentIndex: number) => void", required: true, description: "Called when choosing a carrier rate for a shipment." },
-    { name: "currency", type: "string", required: true, description: "ISO 4217 currency code for rates and shipment totals." },
+    { name: "currency", type: "string", required: false, default: '"USD"', description: "ISO 4217 currency code for rates and shipment totals." },
     { name: "carrierConfiguration / onCarrierConfigurationChange", type: "ShippingCarrierConfiguration / callback", required: false, description: "Controlled Shippo carrier integration credentials." },
     { name: "onGetCarriers", type: "(shipment, configuration?) => Promise<FulfillmentCourier[]>", required: false, description: "Async host callback returning courier rate quotes." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard `OpsBaseComponentProps` (`data-testid` / `data-test-id`)." },
   ],
   dataSchema: {
     name: "FulfillmentShipmentCardProps",
     description: "Multi-shipment fulfillment card and courier selection contract.",
-    typescriptInterface: `export interface FulfillmentShipmentCardProps<C extends FulfillmentCourier> {
+    typescriptInterface: `export interface FulfillmentShipmentCardProps<C extends FulfillmentCourier> extends OpsBaseComponentProps {
   shipments?: readonly FulfillmentShipment[];
-  labels: FulfillmentShipmentCardLabels;
+  labels?: Partial<FulfillmentShipmentCardLabels>;
   selectedCouriers?: Array<C | undefined>;
   onSelectCourier: (courier: C, shipmentIndex: number) => void;
-  currency: string;
+  currency?: string;
   onGetCarriers?: (shipment: FulfillmentShipment, configuration?: ShippingCarrierConfiguration) => Promise<readonly C[]>;
 }`,
     fields: [

@@ -1,0 +1,1122 @@
+[
+  {
+    "id": 201,
+    "permissionId": 201,
+    "permissionName": "Manage Product Catalog",
+    "permissionCode": "PRODUCT_CATALOG_WRITE",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 202,
+    "permissionId": 202,
+    "permissionName": "View Inventory Levels",
+    "permissionCode": "INVENTORY_STOCK_READ",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 203,
+    "permissionId": 203,
+    "permissionName": "Identity & Access Control",
+    "permissionCode": "USER_IDENTITY_ADMIN",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 204,
+    "permissionId": 204,
+    "permissionName": "Manage User Groups",
+    "permissionCode": "USER_GROUP_MANAGE",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 205,
+    "permissionId": 205,
+    "permissionName": "Process Order Fulfillment",
+    "permissionCode": "ORDER_FULFILL_DISPATCH",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 206,
+    "permissionId": 206,
+    "permissionName": "Capture & Refund Payments",
+    "permissionCode": "PAYMENT_PROCESS_EXEC",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 207,
+    "permissionId": 207,
+    "permissionName": "Procurement & Purchase Orders",
+    "permissionCode": "PURCHASE_ORDER_WRITE",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 208,
+    "permissionId": 208,
+    "permissionName": "Manage Customer Support",
+    "permissionCode": "SUPPORT_TICKET_MANAGE",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 209,
+    "permissionId": 209,
+    "permissionName": "Manage Pipeline & Leads",
+    "permissionCode": "LEAD_CRM_MANAGE",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 210,
+    "permissionId": 210,
+    "permissionName": "System Settings & Audit",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 211,
+    "permissionId": 211,
+    "permissionName": "Manage Promo Campaigns",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 212,
+    "permissionId": 212,
+    "permissionName": "Configure Billing & Gateways",
+    "permissionCode": "GATEWAY_SECRET_ADMIN",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 213,
+    "permissionId": 213,
+    "permissionName": "Manage Product Catalog · Extended Tier",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_2",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 214,
+    "permissionId": 214,
+    "permissionName": "View Inventory Levels · Extended Tier",
+    "permissionCode": "INVENTORY_STOCK_READ_2",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 215,
+    "permissionId": 215,
+    "permissionName": "Identity & Access Control · Extended Tier",
+    "permissionCode": "USER_IDENTITY_ADMIN_2",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 216,
+    "permissionId": 216,
+    "permissionName": "Manage User Groups · Extended Tier",
+    "permissionCode": "USER_GROUP_MANAGE_2",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 217,
+    "permissionId": 217,
+    "permissionName": "Process Order Fulfillment · Extended Tier",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_2",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 218,
+    "permissionId": 218,
+    "permissionName": "Capture & Refund Payments · Extended Tier",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_2",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 219,
+    "permissionId": 219,
+    "permissionName": "Procurement & Purchase Orders · Extended Tier",
+    "permissionCode": "PURCHASE_ORDER_WRITE_2",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 220,
+    "permissionId": 220,
+    "permissionName": "Manage Customer Support · Extended Tier",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_2",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 221,
+    "permissionId": 221,
+    "permissionName": "Manage Pipeline & Leads · Extended Tier",
+    "permissionCode": "LEAD_CRM_MANAGE_2",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 222,
+    "permissionId": 222,
+    "permissionName": "System Settings & Audit · Extended Tier",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE_2",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 223,
+    "permissionId": 223,
+    "permissionName": "Manage Promo Campaigns · Extended Tier",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE_2",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 224,
+    "permissionId": 224,
+    "permissionName": "Configure Billing & Gateways · Extended Tier",
+    "permissionCode": "GATEWAY_SECRET_ADMIN_2",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 225,
+    "permissionId": 225,
+    "permissionName": "Manage Product Catalog · Regional Scope",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_3",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 226,
+    "permissionId": 226,
+    "permissionName": "View Inventory Levels · Regional Scope",
+    "permissionCode": "INVENTORY_STOCK_READ_3",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 227,
+    "permissionId": 227,
+    "permissionName": "Identity & Access Control · Regional Scope",
+    "permissionCode": "USER_IDENTITY_ADMIN_3",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 228,
+    "permissionId": 228,
+    "permissionName": "Manage User Groups · Regional Scope",
+    "permissionCode": "USER_GROUP_MANAGE_3",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 229,
+    "permissionId": 229,
+    "permissionName": "Process Order Fulfillment · Regional Scope",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_3",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 230,
+    "permissionId": 230,
+    "permissionName": "Capture & Refund Payments · Regional Scope",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_3",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 231,
+    "permissionId": 231,
+    "permissionName": "Procurement & Purchase Orders · Regional Scope",
+    "permissionCode": "PURCHASE_ORDER_WRITE_3",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 232,
+    "permissionId": 232,
+    "permissionName": "Manage Customer Support · Regional Scope",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_3",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 233,
+    "permissionId": 233,
+    "permissionName": "Manage Pipeline & Leads · Regional Scope",
+    "permissionCode": "LEAD_CRM_MANAGE_3",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 234,
+    "permissionId": 234,
+    "permissionName": "System Settings & Audit · Regional Scope",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE_3",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 235,
+    "permissionId": 235,
+    "permissionName": "Manage Promo Campaigns · Regional Scope",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE_3",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 236,
+    "permissionId": 236,
+    "permissionName": "Configure Billing & Gateways · Regional Scope",
+    "permissionCode": "GATEWAY_SECRET_ADMIN_3",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 237,
+    "permissionId": 237,
+    "permissionName": "Manage Product Catalog · Audit Elevated",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_4",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 238,
+    "permissionId": 238,
+    "permissionName": "View Inventory Levels · Audit Elevated",
+    "permissionCode": "INVENTORY_STOCK_READ_4",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 239,
+    "permissionId": 239,
+    "permissionName": "Identity & Access Control · Audit Elevated",
+    "permissionCode": "USER_IDENTITY_ADMIN_4",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 240,
+    "permissionId": 240,
+    "permissionName": "Manage User Groups · Audit Elevated",
+    "permissionCode": "USER_GROUP_MANAGE_4",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 241,
+    "permissionId": 241,
+    "permissionName": "Process Order Fulfillment · Audit Elevated",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_4",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 242,
+    "permissionId": 242,
+    "permissionName": "Capture & Refund Payments · Audit Elevated",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_4",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 243,
+    "permissionId": 243,
+    "permissionName": "Procurement & Purchase Orders · Audit Elevated",
+    "permissionCode": "PURCHASE_ORDER_WRITE_4",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 244,
+    "permissionId": 244,
+    "permissionName": "Manage Customer Support · Audit Elevated",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_4",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 245,
+    "permissionId": 245,
+    "permissionName": "Manage Pipeline & Leads · Audit Elevated",
+    "permissionCode": "LEAD_CRM_MANAGE_4",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 246,
+    "permissionId": 246,
+    "permissionName": "System Settings & Audit · Audit Elevated",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE_4",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 247,
+    "permissionId": 247,
+    "permissionName": "Manage Promo Campaigns · Audit Elevated",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE_4",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 248,
+    "permissionId": 248,
+    "permissionName": "Configure Billing & Gateways · Audit Elevated",
+    "permissionCode": "GATEWAY_SECRET_ADMIN_4",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 249,
+    "permissionId": 249,
+    "permissionName": "Manage Product Catalog · Partner API",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_5",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 250,
+    "permissionId": 250,
+    "permissionName": "View Inventory Levels · Partner API",
+    "permissionCode": "INVENTORY_STOCK_READ_5",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 251,
+    "permissionId": 251,
+    "permissionName": "Identity & Access Control · Partner API",
+    "permissionCode": "USER_IDENTITY_ADMIN_5",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 252,
+    "permissionId": 252,
+    "permissionName": "Manage User Groups · Partner API",
+    "permissionCode": "USER_GROUP_MANAGE_5",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 253,
+    "permissionId": 253,
+    "permissionName": "Process Order Fulfillment · Partner API",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_5",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 254,
+    "permissionId": 254,
+    "permissionName": "Capture & Refund Payments · Partner API",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_5",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 255,
+    "permissionId": 255,
+    "permissionName": "Procurement & Purchase Orders · Partner API",
+    "permissionCode": "PURCHASE_ORDER_WRITE_5",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 256,
+    "permissionId": 256,
+    "permissionName": "Manage Customer Support · Partner API",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_5",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 257,
+    "permissionId": 257,
+    "permissionName": "Manage Pipeline & Leads · Partner API",
+    "permissionCode": "LEAD_CRM_MANAGE_5",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 258,
+    "permissionId": 258,
+    "permissionName": "System Settings & Audit · Partner API",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE_5",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 259,
+    "permissionId": 259,
+    "permissionName": "Manage Promo Campaigns · Partner API",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE_5",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 260,
+    "permissionId": 260,
+    "permissionName": "Configure Billing & Gateways · Partner API",
+    "permissionCode": "GATEWAY_SECRET_ADMIN_5",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 261,
+    "permissionId": 261,
+    "permissionName": "Manage Product Catalog · Enterprise SLA",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_6",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 262,
+    "permissionId": 262,
+    "permissionName": "View Inventory Levels · Enterprise SLA",
+    "permissionCode": "INVENTORY_STOCK_READ_6",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 263,
+    "permissionId": 263,
+    "permissionName": "Identity & Access Control · Enterprise SLA",
+    "permissionCode": "USER_IDENTITY_ADMIN_6",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 264,
+    "permissionId": 264,
+    "permissionName": "Manage User Groups · Enterprise SLA",
+    "permissionCode": "USER_GROUP_MANAGE_6",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 265,
+    "permissionId": 265,
+    "permissionName": "Process Order Fulfillment · Enterprise SLA",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_6",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 266,
+    "permissionId": 266,
+    "permissionName": "Capture & Refund Payments · Enterprise SLA",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_6",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 267,
+    "permissionId": 267,
+    "permissionName": "Procurement & Purchase Orders · Enterprise SLA",
+    "permissionCode": "PURCHASE_ORDER_WRITE_6",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 268,
+    "permissionId": 268,
+    "permissionName": "Manage Customer Support · Enterprise SLA",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_6",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 269,
+    "permissionId": 269,
+    "permissionName": "Manage Pipeline & Leads · Enterprise SLA",
+    "permissionCode": "LEAD_CRM_MANAGE_6",
+    "category": "LEAD_MANAGEMENT",
+    "description": "Qualify inbound prospective enterprise leads, manage stage transitions, and maintain sales rep assignments.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 270,
+    "permissionId": 270,
+    "permissionName": "System Settings & Audit · Enterprise SLA",
+    "permissionCode": "SYSTEM_CONFIG_MANAGE_6",
+    "category": "SYSTEM_ADMIN",
+    "description": "Configure global enterprise tenant settings, integration API webhooks, and review tamper-evident audit logs.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 271,
+    "permissionId": 271,
+    "permissionName": "Manage Promo Campaigns · Enterprise SLA",
+    "permissionCode": "PROMO_CAMPAIGN_WRITE_6",
+    "category": "PROMOTION_MANAGEMENT",
+    "description": "Launch seasonal discounts, stackable coupon rules, and regional promotional pricing.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 272,
+    "permissionId": 272,
+    "permissionName": "Configure Billing & Gateways · Enterprise SLA",
+    "permissionCode": "GATEWAY_SECRET_ADMIN_6",
+    "category": "SYSTEM_ADMIN",
+    "description": "Manage Stripe, Razorpay, and PayPal live webhook secrets and payout schedules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 273,
+    "permissionId": 273,
+    "permissionName": "Manage Product Catalog · Global Admin",
+    "permissionCode": "PRODUCT_CATALOG_WRITE_7",
+    "category": "PRODUCT_MANAGEMENT",
+    "description": "Create, update, archive, and manage product specifications, media assets, SKU hierarchies, and pricing rules.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 274,
+    "permissionId": 274,
+    "permissionName": "View Inventory Levels · Global Admin",
+    "permissionCode": "INVENTORY_STOCK_READ_7",
+    "category": "LOGISTICS",
+    "description": "Monitor stock balances across physical fulfillment warehouses and reserve thresholds.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 275,
+    "permissionId": 275,
+    "permissionName": "Identity & Access Control · Global Admin",
+    "permissionCode": "USER_IDENTITY_ADMIN_7",
+    "category": "USER_MANAGEMENT",
+    "description": "Administer user accounts, security credentials, multi-factor authentication policies, and role-based permissions.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 276,
+    "permissionId": 276,
+    "permissionName": "Manage User Groups · Global Admin",
+    "permissionCode": "USER_GROUP_MANAGE_7",
+    "category": "USER_GROUP_MANAGEMENT",
+    "description": "Define organizational boundaries, assemble department teams, and enforce bulk security policy inheritance.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 277,
+    "permissionId": 277,
+    "permissionName": "Process Order Fulfillment · Global Admin",
+    "permissionCode": "ORDER_FULFILL_DISPATCH_7",
+    "category": "SHIPMENT_MANAGEMENT",
+    "description": "Authorize order fulfillment routing, generate packing slips, assign pickup facilities, and initiate regional courier dispatch.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 278,
+    "permissionId": 278,
+    "permissionName": "Capture & Refund Payments · Global Admin",
+    "permissionCode": "PAYMENT_PROCESS_EXEC_7",
+    "category": "PAYMENT_MANAGEMENT",
+    "description": "Capture authorized customer payments, issue partial or full refunds, and reconcile gateway settlement records.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 279,
+    "permissionId": 279,
+    "permissionName": "Procurement & Purchase Orders · Global Admin",
+    "permissionCode": "PURCHASE_ORDER_WRITE_7",
+    "category": "PURCHASE_MANAGEMENT",
+    "description": "Draft and approve purchase orders, track vendor line items, review receiving manifests, and audit supplier contracts.",
+    "isDeleted": false,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  },
+  {
+    "id": 280,
+    "permissionId": 280,
+    "permissionName": "Manage Customer Support · Global Admin",
+    "permissionCode": "SUPPORT_TICKET_MANAGE_7",
+    "category": "SUPPORT_MANAGEMENT",
+    "description": "Triage inbound customer disputes, update ticket escalation status, and draft resolution correspondence.",
+    "isDeleted": true,
+    "actions": [
+      "view",
+      "edit",
+      "share"
+    ]
+  }
+]

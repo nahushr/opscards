@@ -8,10 +8,10 @@ import {
   pickupLocationInventoryPackageRows,
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "./Tables/pickupLocationInventoryGridOptions";
+} from "./Grid/pickupLocationInventoryGridOptions";
 import { sampleShipmentPlans } from "./OrderAndShipments/data";
 import { sampleFulfillmentShipmentLabels } from "./OrderAndShipments/shipmentLabels";
-import { tableSamples } from "./Tables/data";
+import { tableSamples } from "./Grid/entityGridData";
 
 const pickupLocationData = {
   pickupLocationId: 81,

@@ -1,5 +1,7 @@
 import type { SuperDataGridLabels } from "./types";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 
 export const DEFAULT_SUPER_DATA_GRID_LABELS: SuperDataGridLabels = {
   columns: {
@@ -418,4 +420,34 @@ export const DEFAULT_IMAGE_GALLERY_LABELS: ProductImageGalleryLabels = {
   keyboardNavigationHint: "Use ← → to browse",
   variantGalleryTitleTemplate: "Photos for {variantLabel}",
   variantPhotoPickerLabel: "Photos by variant",
+};
+
+export const DEFAULT_PRODUCT_STOCK_LOCATION_LABELS: ProductStockLocationListLabels = {
+  title: "Inventory",
+  locationSingular: "location",
+  locationPlural: "locations",
+  productSingular: "product",
+  productPlural: "products",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productsLabel: "Products",
+  packagesLabel: "Packages",
+  unavailableProductSummary: "Product count unavailable",
+  incompletePackageSummary: "Package count incomplete",
+  unknownCount: "—",
+  emptyText: "No locations assigned",
+  summarySeparator: " · ",
+  inventoryAriaLabel: "Inventory",
+  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
+  productCountAtLocationAriaLabel: "{count} products at {location}",
+  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
+  packageCountAtLocationAriaLabel: "{count} packages at {location}",
+};
+
+export const DEFAULT_AUDIT_TRAIL_LABELS: AuditTrailCardLabels = {
+  title: "Record activity",
+  createdBy: "Created",
+  modifiedBy: "Last modified",
+  emptyValue: "—",
+  locale: "en-US",
 };

@@ -3,7 +3,7 @@ import type { ComponentDoc } from "../../../types";
 export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "add-edit-fulfillment-center",
   name: "AddEditFulfillmentCenter",
-  description: "Schema-driven fulfillment-center editor. The host supplies every card, section, PolyForm FieldType / OpsCards type, singular DataGrid endpoint, and change handler.",
+  description: "Schema-driven fulfillment-center editor. The host supplies cards, sections, PolyForm FieldType / OpsCards types, DataGrid endpoints, and change handlers.",
   tags: ["Fulfillment", "Pickup Location", "PolyForm", "Create", "Edit", "Address"],
   props: [
     { name: "cards", type: "AddEditProductCardConfig[]", required: false, description: "Caller-owned card and section schema (title, subtitle, icon, sections, fields, and server DataGrid endpoints)." },
@@ -13,7 +13,7 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
     { name: "onSubmit", type: "(values: AddEditFulfillmentCenterValues) => void | Promise<void>", required: false, description: "Receives the validated, schema-shaped API payload." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel action next to Fill test data and Submit." },
     { name: "testData", type: "Partial<AddEditFulfillmentCenterValues>", required: false, description: "Prop-supplied sample data filled across location details, address, notes, and inventory grids." },
-    { name: "disabled / submitLabel / testId", type: "boolean / string / string", required: false, description: "Disables controls, overrides submit label, or sets root data-test-id." },
+    { name: "disabled / submitLabel / className / style / testId", type: "boolean / string / string / CSSProperties / string", required: false, description: "Disables controls, overrides submit label, applies root style, or sets `data-testid`/`data-test-id`." },
   ],
   dataSchema: {
     name: "AddEditFulfillmentCenter Schema & Payload",
@@ -25,6 +25,9 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
   onFieldChange?: (name: string, value: unknown) => void;
   onSubmit?: (values: AddEditFulfillmentCenterValues) => void | Promise<void>;
   testData?: Partial<AddEditFulfillmentCenterValues>;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
 }`,
     fields: [
       { name: "cards[].title / subtitle / icon", type: "ReactNode / ReactNode / string | ReactNode", required: true, description: "Prop-driven card header title, subtitle, and icon." },

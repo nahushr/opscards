@@ -7,10 +7,10 @@ export const productPackageAllocationListApiDoc: Omit<ComponentDoc, "category" |
   tags: ["Packaging", "Allocation", "Fulfillment", "Cartons"],
   props: [
     { name: "packages", type: "readonly ProductPackageAllocationBox[]", required: true, description: "Allocated box records with pickup location, dimensions, weight, and products." },
-    { name: "labels", type: "ProductPackageAllocationLabels", required: true, description: "Required labels and pluralization templates for boxes, products, units, and weights." },
+    { name: "labels", type: "Partial<ProductPackageAllocationLabels>", required: false, description: "Optional labels and pluralization overrides (built-in English defaults used when omitted)." },
     { name: "summary", type: "string", required: false, description: "Optional header summary caption." },
     { name: "productListMaxHeight", type: "number | string", required: false, default: "224", description: "Max height of each carton's scrollable contents list." },
-    { name: "testId", type: "string", required: false, description: "Root data-testid attribute." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "product-package-allocation-list"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     name: "ProductPackageAllocationListProps",

@@ -1,0 +1,1202 @@
+[
+  {
+    "id": 4800,
+    "ticketId": 4800,
+    "number": "#4800",
+    "title": "Order tracking update · #ORD-10000",
+    "state": "Open",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-02T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4801,
+    "ticketId": 4801,
+    "number": "#4801",
+    "title": "Damaged carton replacement · #ORD-10001",
+    "state": "Resolved",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-02T09:30:00.000Z",
+    "updatedAt": "2026-10-04T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4802,
+    "ticketId": 4802,
+    "number": "#4802",
+    "title": "Account MFA reset · #ORD-10002",
+    "state": "In Progress",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-03T09:30:00.000Z",
+    "updatedAt": "2026-11-06T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4803,
+    "ticketId": 4803,
+    "number": "#4803",
+    "title": "RMA label request · #ORD-10003",
+    "state": "Waiting",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-04T09:30:00.000Z",
+    "updatedAt": "2026-09-08T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4804,
+    "ticketId": 4804,
+    "number": "#4804",
+    "title": "Carrier pickup delay · #ORD-10004",
+    "state": "Open",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-05T09:30:00.000Z",
+    "updatedAt": "2026-10-10T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4805,
+    "ticketId": 4805,
+    "number": "#4805",
+    "title": "Order tracking update · #ORD-10005",
+    "state": "Resolved",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-06T09:30:00.000Z",
+    "updatedAt": "2026-11-07T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4806,
+    "ticketId": 4806,
+    "number": "#4806",
+    "title": "Damaged carton replacement · #ORD-10006",
+    "state": "In Progress",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-07T09:30:00.000Z",
+    "updatedAt": "2026-09-09T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4807,
+    "ticketId": 4807,
+    "number": "#4807",
+    "title": "Account MFA reset · #ORD-10007",
+    "state": "Waiting",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-08T09:30:00.000Z",
+    "updatedAt": "2026-10-11T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4808,
+    "ticketId": 4808,
+    "number": "#4808",
+    "title": "RMA label request · #ORD-10008",
+    "state": "Open",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-09T09:30:00.000Z",
+    "updatedAt": "2026-11-13T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4809,
+    "ticketId": 4809,
+    "number": "#4809",
+    "title": "Carrier pickup delay · #ORD-10009",
+    "state": "Resolved",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-10T09:30:00.000Z",
+    "updatedAt": "2026-09-15T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4810,
+    "ticketId": 4810,
+    "number": "#4810",
+    "title": "Order tracking update · #ORD-10010",
+    "state": "In Progress",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-11T09:30:00.000Z",
+    "updatedAt": "2026-10-12T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4811,
+    "ticketId": 4811,
+    "number": "#4811",
+    "title": "Damaged carton replacement · #ORD-10011",
+    "state": "Waiting",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-12T09:30:00.000Z",
+    "updatedAt": "2026-11-14T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4812,
+    "ticketId": 4812,
+    "number": "#4812",
+    "title": "Account MFA reset · #ORD-10012",
+    "state": "Open",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-13T09:30:00.000Z",
+    "updatedAt": "2026-09-16T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4813,
+    "ticketId": 4813,
+    "number": "#4813",
+    "title": "RMA label request · #ORD-10013",
+    "state": "Resolved",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-14T09:30:00.000Z",
+    "updatedAt": "2026-10-18T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4814,
+    "ticketId": 4814,
+    "number": "#4814",
+    "title": "Carrier pickup delay · #ORD-10014",
+    "state": "In Progress",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-15T09:30:00.000Z",
+    "updatedAt": "2026-11-20T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4815,
+    "ticketId": 4815,
+    "number": "#4815",
+    "title": "Order tracking update · #ORD-10015",
+    "state": "Waiting",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-16T09:30:00.000Z",
+    "updatedAt": "2026-09-17T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4816,
+    "ticketId": 4816,
+    "number": "#4816",
+    "title": "Damaged carton replacement · #ORD-10016",
+    "state": "Open",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-17T09:30:00.000Z",
+    "updatedAt": "2026-10-19T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4817,
+    "ticketId": 4817,
+    "number": "#4817",
+    "title": "Account MFA reset · #ORD-10017",
+    "state": "Resolved",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-18T09:30:00.000Z",
+    "updatedAt": "2026-11-21T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4818,
+    "ticketId": 4818,
+    "number": "#4818",
+    "title": "RMA label request · #ORD-10018",
+    "state": "In Progress",
+    "comments": 1,
+    "isDeleted": true,
+    "createdAt": "2026-09-19T09:30:00.000Z",
+    "updatedAt": "2026-09-23T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4819,
+    "ticketId": 4819,
+    "number": "#4819",
+    "title": "Carrier pickup delay · #ORD-10019",
+    "state": "Waiting",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-20T09:30:00.000Z",
+    "updatedAt": "2026-10-25T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4820,
+    "ticketId": 4820,
+    "number": "#4820",
+    "title": "Order tracking update · #ORD-10020",
+    "state": "Open",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-21T09:30:00.000Z",
+    "updatedAt": "2026-11-22T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4821,
+    "ticketId": 4821,
+    "number": "#4821",
+    "title": "Damaged carton replacement · #ORD-10021",
+    "state": "Resolved",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-22T09:30:00.000Z",
+    "updatedAt": "2026-09-24T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4822,
+    "ticketId": 4822,
+    "number": "#4822",
+    "title": "Account MFA reset · #ORD-10022",
+    "state": "In Progress",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-23T09:30:00.000Z",
+    "updatedAt": "2026-10-26T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4823,
+    "ticketId": 4823,
+    "number": "#4823",
+    "title": "RMA label request · #ORD-10023",
+    "state": "Waiting",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-24T09:30:00.000Z",
+    "updatedAt": "2026-11-28T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4824,
+    "ticketId": 4824,
+    "number": "#4824",
+    "title": "Carrier pickup delay · #ORD-10024",
+    "state": "Open",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-25T09:30:00.000Z",
+    "updatedAt": "2026-09-30T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4825,
+    "ticketId": 4825,
+    "number": "#4825",
+    "title": "Order tracking update · #ORD-10025",
+    "state": "Resolved",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-01T09:30:00.000Z",
+    "updatedAt": "2026-10-02T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4826,
+    "ticketId": 4826,
+    "number": "#4826",
+    "title": "Damaged carton replacement · #ORD-10026",
+    "state": "In Progress",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-02T09:30:00.000Z",
+    "updatedAt": "2026-11-04T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4827,
+    "ticketId": 4827,
+    "number": "#4827",
+    "title": "Account MFA reset · #ORD-10027",
+    "state": "Waiting",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-03T09:30:00.000Z",
+    "updatedAt": "2026-09-06T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4828,
+    "ticketId": 4828,
+    "number": "#4828",
+    "title": "RMA label request · #ORD-10028",
+    "state": "Open",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-04T09:30:00.000Z",
+    "updatedAt": "2026-10-08T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4829,
+    "ticketId": 4829,
+    "number": "#4829",
+    "title": "Carrier pickup delay · #ORD-10029",
+    "state": "Resolved",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-05T09:30:00.000Z",
+    "updatedAt": "2026-11-10T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4830,
+    "ticketId": 4830,
+    "number": "#4830",
+    "title": "Order tracking update · #ORD-10030",
+    "state": "In Progress",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-06T09:30:00.000Z",
+    "updatedAt": "2026-09-07T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4831,
+    "ticketId": 4831,
+    "number": "#4831",
+    "title": "Damaged carton replacement · #ORD-10031",
+    "state": "Waiting",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-07T09:30:00.000Z",
+    "updatedAt": "2026-10-09T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4832,
+    "ticketId": 4832,
+    "number": "#4832",
+    "title": "Account MFA reset · #ORD-10032",
+    "state": "Open",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-08T09:30:00.000Z",
+    "updatedAt": "2026-11-11T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4833,
+    "ticketId": 4833,
+    "number": "#4833",
+    "title": "RMA label request · #ORD-10033",
+    "state": "Resolved",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-09T09:30:00.000Z",
+    "updatedAt": "2026-09-13T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4834,
+    "ticketId": 4834,
+    "number": "#4834",
+    "title": "Carrier pickup delay · #ORD-10034",
+    "state": "In Progress",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-10T09:30:00.000Z",
+    "updatedAt": "2026-10-15T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4835,
+    "ticketId": 4835,
+    "number": "#4835",
+    "title": "Order tracking update · #ORD-10035",
+    "state": "Waiting",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-11T09:30:00.000Z",
+    "updatedAt": "2026-11-12T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4836,
+    "ticketId": 4836,
+    "number": "#4836",
+    "title": "Damaged carton replacement · #ORD-10036",
+    "state": "Open",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-12T09:30:00.000Z",
+    "updatedAt": "2026-09-14T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4837,
+    "ticketId": 4837,
+    "number": "#4837",
+    "title": "Account MFA reset · #ORD-10037",
+    "state": "Resolved",
+    "comments": 2,
+    "isDeleted": true,
+    "createdAt": "2026-10-13T09:30:00.000Z",
+    "updatedAt": "2026-10-16T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4838,
+    "ticketId": 4838,
+    "number": "#4838",
+    "title": "RMA label request · #ORD-10038",
+    "state": "In Progress",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-14T09:30:00.000Z",
+    "updatedAt": "2026-11-18T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4839,
+    "ticketId": 4839,
+    "number": "#4839",
+    "title": "Carrier pickup delay · #ORD-10039",
+    "state": "Waiting",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-15T09:30:00.000Z",
+    "updatedAt": "2026-09-20T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4840,
+    "ticketId": 4840,
+    "number": "#4840",
+    "title": "Order tracking update · #ORD-10040",
+    "state": "Open",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-16T09:30:00.000Z",
+    "updatedAt": "2026-10-17T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4841,
+    "ticketId": 4841,
+    "number": "#4841",
+    "title": "Damaged carton replacement · #ORD-10041",
+    "state": "Resolved",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-17T09:30:00.000Z",
+    "updatedAt": "2026-11-19T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4842,
+    "ticketId": 4842,
+    "number": "#4842",
+    "title": "Account MFA reset · #ORD-10042",
+    "state": "In Progress",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-18T09:30:00.000Z",
+    "updatedAt": "2026-09-21T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4843,
+    "ticketId": 4843,
+    "number": "#4843",
+    "title": "RMA label request · #ORD-10043",
+    "state": "Waiting",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-19T09:30:00.000Z",
+    "updatedAt": "2026-10-23T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4844,
+    "ticketId": 4844,
+    "number": "#4844",
+    "title": "Carrier pickup delay · #ORD-10044",
+    "state": "Open",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-20T09:30:00.000Z",
+    "updatedAt": "2026-11-25T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4845,
+    "ticketId": 4845,
+    "number": "#4845",
+    "title": "Order tracking update · #ORD-10045",
+    "state": "Resolved",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-21T09:30:00.000Z",
+    "updatedAt": "2026-09-22T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4846,
+    "ticketId": 4846,
+    "number": "#4846",
+    "title": "Damaged carton replacement · #ORD-10046",
+    "state": "In Progress",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-22T09:30:00.000Z",
+    "updatedAt": "2026-10-24T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4847,
+    "ticketId": 4847,
+    "number": "#4847",
+    "title": "Account MFA reset · #ORD-10047",
+    "state": "Waiting",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-23T09:30:00.000Z",
+    "updatedAt": "2026-11-26T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4848,
+    "ticketId": 4848,
+    "number": "#4848",
+    "title": "RMA label request · #ORD-10048",
+    "state": "Open",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-24T09:30:00.000Z",
+    "updatedAt": "2026-09-28T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4849,
+    "ticketId": 4849,
+    "number": "#4849",
+    "title": "Carrier pickup delay · #ORD-10049",
+    "state": "Resolved",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-25T09:30:00.000Z",
+    "updatedAt": "2026-10-30T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4850,
+    "ticketId": 4850,
+    "number": "#4850",
+    "title": "Order tracking update · #ORD-10050",
+    "state": "In Progress",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-01T09:30:00.000Z",
+    "updatedAt": "2026-11-02T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4851,
+    "ticketId": 4851,
+    "number": "#4851",
+    "title": "Damaged carton replacement · #ORD-10051",
+    "state": "Waiting",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-02T09:30:00.000Z",
+    "updatedAt": "2026-09-04T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4852,
+    "ticketId": 4852,
+    "number": "#4852",
+    "title": "Account MFA reset · #ORD-10052",
+    "state": "Open",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-03T09:30:00.000Z",
+    "updatedAt": "2026-10-06T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4853,
+    "ticketId": 4853,
+    "number": "#4853",
+    "title": "RMA label request · #ORD-10053",
+    "state": "Resolved",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-04T09:30:00.000Z",
+    "updatedAt": "2026-11-08T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4854,
+    "ticketId": 4854,
+    "number": "#4854",
+    "title": "Carrier pickup delay · #ORD-10054",
+    "state": "In Progress",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-05T09:30:00.000Z",
+    "updatedAt": "2026-09-10T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4855,
+    "ticketId": 4855,
+    "number": "#4855",
+    "title": "Order tracking update · #ORD-10055",
+    "state": "Waiting",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-06T09:30:00.000Z",
+    "updatedAt": "2026-10-07T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4856,
+    "ticketId": 4856,
+    "number": "#4856",
+    "title": "Damaged carton replacement · #ORD-10056",
+    "state": "Open",
+    "comments": 3,
+    "isDeleted": true,
+    "createdAt": "2026-11-07T09:30:00.000Z",
+    "updatedAt": "2026-11-09T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4857,
+    "ticketId": 4857,
+    "number": "#4857",
+    "title": "Account MFA reset · #ORD-10057",
+    "state": "Resolved",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-08T09:30:00.000Z",
+    "updatedAt": "2026-09-11T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4858,
+    "ticketId": 4858,
+    "number": "#4858",
+    "title": "RMA label request · #ORD-10058",
+    "state": "In Progress",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-09T09:30:00.000Z",
+    "updatedAt": "2026-10-13T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4859,
+    "ticketId": 4859,
+    "number": "#4859",
+    "title": "Carrier pickup delay · #ORD-10059",
+    "state": "Waiting",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-10T09:30:00.000Z",
+    "updatedAt": "2026-11-15T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4860,
+    "ticketId": 4860,
+    "number": "#4860",
+    "title": "Order tracking update · #ORD-10060",
+    "state": "Open",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-11T09:30:00.000Z",
+    "updatedAt": "2026-09-12T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4861,
+    "ticketId": 4861,
+    "number": "#4861",
+    "title": "Damaged carton replacement · #ORD-10061",
+    "state": "Resolved",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-12T09:30:00.000Z",
+    "updatedAt": "2026-10-14T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4862,
+    "ticketId": 4862,
+    "number": "#4862",
+    "title": "Account MFA reset · #ORD-10062",
+    "state": "In Progress",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-13T09:30:00.000Z",
+    "updatedAt": "2026-11-16T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4863,
+    "ticketId": 4863,
+    "number": "#4863",
+    "title": "RMA label request · #ORD-10063",
+    "state": "Waiting",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-14T09:30:00.000Z",
+    "updatedAt": "2026-09-18T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4864,
+    "ticketId": 4864,
+    "number": "#4864",
+    "title": "Carrier pickup delay · #ORD-10064",
+    "state": "Open",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-15T09:30:00.000Z",
+    "updatedAt": "2026-10-20T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4865,
+    "ticketId": 4865,
+    "number": "#4865",
+    "title": "Order tracking update · #ORD-10065",
+    "state": "Resolved",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-16T09:30:00.000Z",
+    "updatedAt": "2026-11-17T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4866,
+    "ticketId": 4866,
+    "number": "#4866",
+    "title": "Damaged carton replacement · #ORD-10066",
+    "state": "In Progress",
+    "comments": 4,
+    "isDeleted": false,
+    "createdAt": "2026-09-17T09:30:00.000Z",
+    "updatedAt": "2026-09-19T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4867,
+    "ticketId": 4867,
+    "number": "#4867",
+    "title": "Account MFA reset · #ORD-10067",
+    "state": "Waiting",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-18T09:30:00.000Z",
+    "updatedAt": "2026-10-21T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4868,
+    "ticketId": 4868,
+    "number": "#4868",
+    "title": "RMA label request · #ORD-10068",
+    "state": "Open",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-19T09:30:00.000Z",
+    "updatedAt": "2026-11-23T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4869,
+    "ticketId": 4869,
+    "number": "#4869",
+    "title": "Carrier pickup delay · #ORD-10069",
+    "state": "Resolved",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-20T09:30:00.000Z",
+    "updatedAt": "2026-09-25T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4870,
+    "ticketId": 4870,
+    "number": "#4870",
+    "title": "Order tracking update · #ORD-10070",
+    "state": "In Progress",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-21T09:30:00.000Z",
+    "updatedAt": "2026-10-22T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4871,
+    "ticketId": 4871,
+    "number": "#4871",
+    "title": "Damaged carton replacement · #ORD-10071",
+    "state": "Waiting",
+    "comments": 9,
+    "isDeleted": false,
+    "createdAt": "2026-11-22T09:30:00.000Z",
+    "updatedAt": "2026-11-24T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4872,
+    "ticketId": 4872,
+    "number": "#4872",
+    "title": "Account MFA reset · #ORD-10072",
+    "state": "Open",
+    "comments": 1,
+    "isDeleted": false,
+    "createdAt": "2026-09-23T09:30:00.000Z",
+    "updatedAt": "2026-09-26T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4873,
+    "ticketId": 4873,
+    "number": "#4873",
+    "title": "RMA label request · #ORD-10073",
+    "state": "Resolved",
+    "comments": 2,
+    "isDeleted": false,
+    "createdAt": "2026-10-24T09:30:00.000Z",
+    "updatedAt": "2026-10-28T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4874,
+    "ticketId": 4874,
+    "number": "#4874",
+    "title": "Carrier pickup delay · #ORD-10074",
+    "state": "In Progress",
+    "comments": 3,
+    "isDeleted": false,
+    "createdAt": "2026-11-25T09:30:00.000Z",
+    "updatedAt": "2026-11-30T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4875,
+    "ticketId": 4875,
+    "number": "#4875",
+    "title": "Order tracking update · #ORD-10075",
+    "state": "Waiting",
+    "comments": 4,
+    "isDeleted": true,
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-02T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4876,
+    "ticketId": 4876,
+    "number": "#4876",
+    "title": "Damaged carton replacement · #ORD-10076",
+    "state": "Open",
+    "comments": 5,
+    "isDeleted": false,
+    "createdAt": "2026-10-02T09:30:00.000Z",
+    "updatedAt": "2026-10-04T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4877,
+    "ticketId": 4877,
+    "number": "#4877",
+    "title": "Account MFA reset · #ORD-10077",
+    "state": "Resolved",
+    "comments": 6,
+    "isDeleted": false,
+    "createdAt": "2026-11-03T09:30:00.000Z",
+    "updatedAt": "2026-11-06T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4878,
+    "ticketId": 4878,
+    "number": "#4878",
+    "title": "RMA label request · #ORD-10078",
+    "state": "In Progress",
+    "comments": 7,
+    "isDeleted": false,
+    "createdAt": "2026-09-04T09:30:00.000Z",
+    "updatedAt": "2026-09-08T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  },
+  {
+    "id": 4879,
+    "ticketId": 4879,
+    "number": "#4879",
+    "title": "Carrier pickup delay · #ORD-10079",
+    "state": "Waiting",
+    "comments": 8,
+    "isDeleted": false,
+    "createdAt": "2026-10-05T09:30:00.000Z",
+    "updatedAt": "2026-10-10T09:30:00.000Z",
+    "actions": [
+      "view",
+      "edit"
+    ]
+  }
+]

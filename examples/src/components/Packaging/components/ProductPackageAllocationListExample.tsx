@@ -1,9 +1,6 @@
 import { ProductPackageAllocationList } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import {
-  sampleProductPackageAllocationLabels,
-  sampleProductPackageAllocations,
-} from "../data/productpackageallocationlist-data";
+import { sampleProductPackageAllocations } from "../data/productpackageallocationlist-data";
 
 export default function ProductPackageAllocationListExample(): JSX.Element {
   return (
@@ -15,8 +12,8 @@ export default function ProductPackageAllocationListExample(): JSX.Element {
       }}
     >
       <ProductPackageAllocationList
+        testId="product-package-allocation-list-example"
         packages={sampleProductPackageAllocations}
-        labels={sampleProductPackageAllocationLabels}
         summary="10 cartons allocated · scroll inside any carton to inspect packed SKUs"
       />
     </div>

@@ -10,12 +10,12 @@ import {
 } from "@simplishelf/opscards";
 import { messageFormTestData } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../utils/showcaseLogger";
-import { ServerGridPreview } from "../Tables/ServerGridPreview";
+import { ServerGridPreview } from "../Grid/ServerGridPreview";
 import {
   tableGridLabels,
   tableGridPreviewLabels,
   tableSamples,
-} from "../Tables/data";
+} from "../Grid/entityGridData";
 import { sampleProductImageGalleryLabels } from "../Products/data";
 
 const sampleMessages: MessagesListItem[] = [

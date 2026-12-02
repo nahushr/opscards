@@ -1,5 +1,6 @@
 import type { PickupLocationInventoryDialogOptions } from "@simplishelf/opscards";
-import { productGridLabels, tableGridLabels, tableSamples } from "./data";
+import { mockProductService } from "../../services";
+import { productGridLabels, tableGridLabels } from "./entityGridData";
 import { sampleGridProductItemLabels, sampleProductImageGalleryLabels } from "../Products/data";
 import { sampleProductStockLocationLabels } from "../FulfillmentCenters/data";
 
@@ -7,7 +8,7 @@ const packageLocationNames = ["Austin Distribution Center", "Denver Fulfillment 
 const packageCreatorFirstNames = ["Sofia", "Jordan", "Avery", "Maya", "Luca", "Noah", "Priya", "Elliot"];
 const packageCreatorLastNames = ["Bennett", "Lee", "Chen", "Patel", "Vargas", "Kim", "Nair", "Brooks"];
 
-export const pickupLocationInventoryProductRows = tableSamples.products;
+export const pickupLocationInventoryProductRows = mockProductService.getAllRowsSnapshot().slice(0, 12);
 
 export const pickupLocationInventoryPackageRows = Array.from({ length: 20 }, (_, index) => ({
   id: index + 1,

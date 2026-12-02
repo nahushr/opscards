@@ -510,6 +510,7 @@ const StorefrontFavouriteProductCardItem = ({
           {Platform.OS === "web" ? (
             <GridProductDetailsCell
               imageGalleryLabels={imageGalleryLabels}
+              framed={false}
               data={{
                 productId: product.productId,
                 title: product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId)),
@@ -596,6 +597,7 @@ const StorefrontFavouriteProductCardItem = ({
           </OpsPressable>
           {detailsExpanded && (
             <ProductSubDetailsComponent
+              framed={false}
               data={productSubDetails}
               labels={productDetailsLabels}
               chips={chips}

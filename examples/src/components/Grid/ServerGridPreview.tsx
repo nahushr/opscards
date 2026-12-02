@@ -10,7 +10,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { ViewPaymentDetails, type ViewPaymentData } from "@simplishelf/opscards";
 import { GridLogicOperator, type GridPaginationModel, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
 import { AppButton, GridActionButton, toast, filterGridRows, sortGridRows, type SuperDataGridBulkDeleteRequest, type EntityGridProps, type FulfillmentCenterDetailsCardLabels, type GridExternalIdentifiersCellOptions, type PickupLocationInventoryDialogOptions, type ProductGridVariantOptions, type PurchaseOrderResourcesDialogOptions, type PurchaseOrderGridProps, type SuperDataGridFilterModel, type SuperDataGridView } from "@simplishelf/opscards";
-import { pickupLocationExternalIdentifierOptions, tableGridLabels, tableGridPreviewLabels } from "./data";
+import { pickupLocationExternalIdentifierOptions, tableGridLabels, tableGridPreviewLabels } from "./entityGridData";
 import { logToShowcaseConsole } from "../../utils/showcaseLogger";
 import {
   mockProductService,

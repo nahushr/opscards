@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { UseFormSetError, UseFormReturn } from "react-hook-form";
 import { FieldType } from "@simplishelf/polyform";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
@@ -44,6 +44,8 @@ export interface AddEditPromotionProps {
   cancelLabel?: string;
   testData?: Partial<AddEditPromotionValues>;
   testId?: string;
+  className?: string;
+  style?: CSSProperties;
 }
 
 const defaults = (): AddEditPromotionValues => ({
@@ -121,10 +123,14 @@ function cards(_form: UseFormReturn<AddEditPromotionValues, any, AddEditPromotio
   ];
 }
 
-export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData = promotionFormTestData, testId = "add-edit-promotion" }: Readonly<AddEditPromotionProps>): JSX.Element {
+export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData = promotionFormTestData, testId = "add-edit-promotion", className, style }: Readonly<AddEditPromotionProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
   const normalizedTestData = useMemo(() => normalize({ ...promotionFormTestData, ...testData }), [testData]);
-  return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Promotion changes saved." : "Promotion created successfully."} testId={testId} />;
+  return (
+    <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
+      <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Promotion changes saved." : "Promotion created successfully."} testId={testId} />
+    </div>
+  );
 }
 
 export default AddEditPromotion;

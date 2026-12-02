@@ -116,8 +116,6 @@ import {
 } from "../Primitives/inputs";
 import { AppPagination } from "../Primitives/navigation";
 
-const isWideDesktopViewport = (): boolean =>
-  typeof window === "undefined" || window.innerWidth >= 1536;
 const shouldSizeColumnsToContent = (): boolean =>
   typeof window === "undefined" ||
   window.innerWidth < 1280 ||
@@ -1311,8 +1309,7 @@ export function SuperDataGrid<
   const knownFilterFieldsRef = React.useRef<SuperDataGridFilterField[]>([]);
   const [addViewOpen, setAddViewOpen] = useState(false);
   const [editingView, setEditingView] = useState<SuperDataGridView | null>(null);
-  const [viewsOpen, setViewsOpen] = useState(() => defaultViewsOpen ?? isWideDesktopViewport());
-  const wideDesktopViewportRef = React.useRef(isWideDesktopViewport());
+  const [viewsOpen, setViewsOpen] = useState(() => defaultViewsOpen ?? true);
   const [sizeColumnsToContent, setSizeColumnsToContent] = useState(
     () => autoSizeColumns ?? shouldSizeColumnsToContent(),
   );
@@ -1773,12 +1770,6 @@ export function SuperDataGrid<
 
   useEffect(() => {
     const synchronizeViewsBreakpoint = (): void => {
-      const isWideDesktop = window.innerWidth >= 1536;
-      if (isWideDesktop !== wideDesktopViewportRef.current) {
-        wideDesktopViewportRef.current = isWideDesktop;
-        if (defaultViewsOpen == null) setViewsOpen(isWideDesktop);
-      }
-
       const shouldSizeToContent = autoSizeColumns ?? shouldSizeColumnsToContent();
       if (shouldSizeToContent !== sizeColumnsToContentRef.current) {
         sizeColumnsToContentRef.current = shouldSizeToContent;
@@ -2288,16 +2279,16 @@ export function SuperDataGrid<
     );
   }, [selectedViewFilterSignature, selectedViewIdProp, separateViewFilters]);
 
-  const showCardHeaderActionsAboveGrid = hideToolbar && cardHeaderActions != null;
+  const showCardHeaderActionsAboveGrid = effectiveHideToolbar && cardHeaderActions != null;
   const resolvedToolbarActions = useMemo(() => {
-    if (hideToolbar || cardHeaderActions == null) return toolbarActions;
+    if (effectiveHideToolbar || cardHeaderActions == null) return effectiveToolbarActions;
     return <>
       <div className={styles.gridToolbarCardHeaderActions} data-grid-card-header-actions>
         {cardHeaderActions}
       </div>
-      {toolbarActions}
+      {effectiveToolbarActions}
     </>;
-  }, [cardHeaderActions, hideToolbar, toolbarActions]);
+  }, [cardHeaderActions, effectiveHideToolbar, effectiveToolbarActions]);
 
   const contextValue = useMemo(
     () => ({
@@ -2305,7 +2296,7 @@ export function SuperDataGrid<
       columns: gridColumns,
       dataTestId,
       beforeTable,
-      toolbarActions: effectiveToolbarActions,
+      toolbarActions: resolvedToolbarActions,
       toolbarActionsPlacement: effectiveToolbarActionsPlacement,
       onResetToDefault,
       rows,

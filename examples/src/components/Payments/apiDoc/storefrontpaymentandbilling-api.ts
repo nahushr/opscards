@@ -13,6 +13,7 @@ export const storefrontPaymentAndBillingApiDoc: Omit<ComponentDoc, "category" | 
     { name: "saveCard / onSaveCardChange", type: "boolean / (v: boolean) => void", required: false, description: "Controls save-for-future-checkout checkbox." },
     { name: "sameAsShipping / onSameAsShippingChange", type: "boolean / (v: boolean) => void", required: true, description: "Toggles billing address inputs." },
     { name: "billingAddress / onBillingAddressChange", type: "BillingAddressInfo / callback", required: true, description: "Controlled billing address record." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
     name: "StorefrontPaymentAndBillingProps",

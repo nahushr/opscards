@@ -557,6 +557,7 @@ function SingleProductPickerCard({
 
           <GridProductDetailsCell
             imageGalleryLabels={labels.imageGalleryLabels}
+            framed={false}
             data={{
               productId: product.productId,
               title: product.title,

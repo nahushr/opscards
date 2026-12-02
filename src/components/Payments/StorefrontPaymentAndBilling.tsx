@@ -45,6 +45,7 @@ export interface StorefrontPaymentAndBillingProps {
   showSecureBadge?: boolean;
   className?: string;
   style?: React.CSSProperties;
+  testId?: string;
 }
 
 const COUNTRY_OPTIONS = [
@@ -81,6 +82,7 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
   showSecureBadge = false,
   className = "",
   style,
+  testId = "storefront-payment-and-billing",
 }) => {
   const network = useMemo(() => detectCardNetwork(cardNumber), [cardNumber]);
 
@@ -117,7 +119,7 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
   const shouldShowHeader = hasHeaderContent || showSecureBadge;
 
   return (
-    <div className={`${styles.container} ${className}`.trim()} style={style}>
+    <div className={`${styles.container} ${className}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
       <section
         className={cardSectionClassName}
         aria-label={!title ? "Payment details" : undefined}

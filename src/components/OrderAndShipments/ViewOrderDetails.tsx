@@ -8,9 +8,11 @@ import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
+import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import styles from "../../styles/viewProductDetails.module.scss";
@@ -118,11 +120,33 @@ export interface ViewOrderDetailsIcons {
   audit?: OpsIconValue;
 }
 
-export interface ViewOrderDetailsProps {
+export const DEFAULT_VIEW_ORDER_LABELS: ViewOrderLabels = {
+  title: "Order details",
+  subtitle: "Storefront order status, channel context, and customer placement summary.",
+  customerTitle: "Customer & shipping address",
+  customerSubtitle: "Recipient contact info and destination address.",
+  itemsTitle: "Order items",
+  itemsSubtitle: "SKUs, variants, quantities, and unit pricing.",
+  shipmentsTitle: "Shipments",
+  shipmentsSubtitle: "Fulfillment hubs, carrier services, and tracking details.",
+  financialsTitle: "Financial summary",
+  financialsSubtitle: "Subtotals, shipping, taxes, and payment settlement.",
+  notesTitle: "Order notes",
+  notesSubtitle: "Customer instructions and internal handling notes.",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  orderId: "Order ID",
+  client: "Client",
+  storefront: "Storefront",
+  status: "Status",
+  currency: "Currency",
+  placedAt: "Placed at",
+  empty: "—",
+};
+
+export interface ViewOrderDetailsProps extends OpsBaseComponentProps {
   data: ViewOrderData;
-  labels: ViewOrderLabels;
+  labels?: Partial<ViewOrderLabels>;
   icons?: ViewOrderDetailsIcons;
-  className?: string;
 }
 
 const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neutral" => {
@@ -141,10 +165,17 @@ const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neut
  */
 export function ViewOrderDetails({
   data,
-  labels,
+  labels: suppliedLabels,
   icons,
   className,
+  style,
+  testId = "view-order-details",
 }: Readonly<ViewOrderDetailsProps>): JSX.Element {
+  const labels: ViewOrderLabels = {
+    ...DEFAULT_VIEW_ORDER_LABELS,
+    ...suppliedLabels,
+    audit: { ...DEFAULT_VIEW_ORDER_LABELS.audit, ...suppliedLabels?.audit },
+  };
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
 
@@ -159,9 +190,14 @@ export function ViewOrderDetails({
   const payment = data.paymentMethod;
 
   return (
-    <div className={`${styles.root} ${className ?? ""}`.trim()}>
+    <div
+      className={`${styles.root} ${className ?? ""}`.trim()}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Master Card 1: Order Details & Status */}
-      <section className={styles.card}>
+      <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
           <OpsText kind="heading" component="h3">
             {resolveOpsIcon(icons?.details, <ShoppingBagOutlinedIcon />)} {labels.title}
@@ -565,6 +601,7 @@ export function ViewOrderDetails({
         modifiedAt={data.modifiedAt}
         labels={labels.audit}
         icon={resolveOpsIcon(icons?.audit)}
+        testId={`${testId}-audit`}
       />
     </div>
   );

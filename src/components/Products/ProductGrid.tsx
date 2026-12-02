@@ -1,9 +1,11 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import RemoveIcon from "@mui/icons-material/Remove";
 import { GridLogicOperator, type GridColDef, type GridPaginationModel, type GridRowId, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
-import type { SuperDataGridFilterModel } from "../Tables/types";
+import type { SuperDataGridFilterField, SuperDataGridFilterModel } from "../Tables/types";
 import { GridChip } from "../Grid/GridChip";
+import { AppButton } from "../Primitives";
 import { OpsPressable } from "../Primitives/inputs";
 import { ProductVariantGridDetails, type ProductVariantGridInfo } from "./ProductVariantGridDetails";
 import { ProductGridHtmlChip } from "../Tables/components/cells/ProductGridHtmlChip";
@@ -65,7 +67,28 @@ export interface ProductGridProps extends EntityGridProps {
   onExpandedProductIdsChange?: (ids: readonly GridRowId[]) => void;
   /** Receives a serializable snapshot whenever controlled server query state changes. */
   onServerRequest?: (request: ProductGridServerRequest) => void;
+  /** Optional built-in header action callbacks rendered with the standard teal ProductGrid styling. */
+  onAddProduct?: () => void;
+  onImportProducts?: () => void;
+  addProductLabel?: string;
+  importProductsLabel?: string;
 }
+
+const PRODUCT_GRID_ACTION_BUTTON_STYLE = {
+  color: "#087d70",
+  borderColor: "#087d70",
+  borderRadius: 2,
+  boxShadow: "none",
+  textTransform: "none",
+  "&:hover": { backgroundColor: "#eef8f3", borderColor: "#066a60", boxShadow: "none" },
+} as const;
+
+const PRODUCT_GRID_FILLED_ACTION_STYLE = {
+  ...PRODUCT_GRID_ACTION_BUTTON_STYLE,
+  color: "#fff",
+  backgroundColor: "#087d70",
+  "&:hover": { backgroundColor: "#066a60", boxShadow: "none" },
+} as const;
 
 interface DetailRow extends GridValidRowModel {
   id: string;
@@ -156,6 +179,70 @@ const DEFAULT_VARIANT_DETAILS: ProductGridVariantOptions = {
   },
 };
 
+/** Canonical product + nested variant/stock/audit filter fields matching ProductFilterQueryBuilder. */
+export const DEFAULT_PRODUCT_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
+  { field: "productDetails", headerName: "Product Details", type: "string" },
+  { field: "productDetails.title", headerName: "Product Details · Title", type: "string", parentField: "productDetails", nestedPath: "title" },
+  { field: "productDetails.brand", headerName: "Product Details · Brand", type: "string", parentField: "productDetails", nestedPath: "brand" },
+  { field: "productDetails.sku", headerName: "Product Details · SKU", type: "string", parentField: "productDetails", nestedPath: "sku" },
+  { field: "productDetails.category", headerName: "Product Details · Category", type: "string", parentField: "productDetails", nestedPath: "category" },
+  { field: "productId", headerName: "Product ID", type: "number" },
+  { field: "title", headerName: "Title", type: "string" },
+  { field: "brand", headerName: "Brand", type: "string" },
+  { field: "sku", headerName: "SKU", type: "string" },
+  { field: "category", headerName: "Category", type: "string" },
+  { field: "categoryId", headerName: "Category ID", type: "number" },
+  { field: "taxCategory", headerName: "Tax Category", type: "string" },
+  { field: "tags", headerName: "Tags", type: "list" },
+  { field: "isFragile", headerName: "Tags · Fragile", type: "boolean", parentField: "tags", nestedPath: "isFragile" },
+  { field: "requiresShipping", headerName: "Tags · Requires Shipping", type: "boolean", parentField: "tags", nestedPath: "requiresShipping" },
+  { field: "isHazardous", headerName: "Tags · Hazardous", type: "boolean", parentField: "tags", nestedPath: "isHazardous" },
+  { field: "isAlcohol", headerName: "Tags · Alcohol", type: "boolean", parentField: "tags", nestedPath: "isAlcohol" },
+  { field: "orderWarrantyReturns", headerName: "Product Terms", type: "string" },
+  { field: "minOrderQuantity", headerName: "Product Terms · Min Order Qty", type: "number", parentField: "orderWarrantyReturns", nestedPath: "minOrderQuantity" },
+  { field: "maxOrderQuantity", headerName: "Product Terms · Max Order Qty", type: "number", parentField: "orderWarrantyReturns", nestedPath: "maxOrderQuantity" },
+  { field: "returnWindowDays", headerName: "Product Terms · Return Window (days)", type: "number", parentField: "orderWarrantyReturns", nestedPath: "returnWindowDays" },
+  { field: "warrantyInformation", headerName: "Product Terms · Warranty Information", type: "string", parentField: "orderWarrantyReturns", nestedPath: "warrantyInformation" },
+  { field: "returnPolicy", headerName: "Product Terms · Return Policy", type: "string", parentField: "orderWarrantyReturns", nestedPath: "returnPolicy" },
+  { field: "createdByUserInfo", headerName: "Created By", type: "string" },
+  { field: "createdByUserInfo.firstName", headerName: "Created By · First Name", type: "string", parentField: "createdByUserInfo", nestedPath: "firstName" },
+  { field: "createdByUserInfo.lastName", headerName: "Created By · Last Name", type: "string", parentField: "createdByUserInfo", nestedPath: "lastName" },
+  { field: "createdByUserInfo.email", headerName: "Created By · Email", type: "string", parentField: "createdByUserInfo", nestedPath: "email" },
+  { field: "createdAt", headerName: "Created At", type: "dateTime" },
+  { field: "variants.sizeLabel", headerName: "Variant · Size", type: "string", parentField: "variants", nestedPath: "sizeLabel" },
+  { field: "variants.colorLabel", headerName: "Variant · Color Label", type: "string", parentField: "variants", nestedPath: "colorLabel" },
+  { field: "variants.color", headerName: "Variant · Color", type: "string", parentField: "variants", nestedPath: "color" },
+  { field: "variants.packagingLabel", headerName: "Variant · Packaging", type: "string", parentField: "variants", nestedPath: "packagingLabel" },
+  { field: "variants.packageType", headerName: "Variant · Package Type", type: "string", parentField: "variants", nestedPath: "packageType" },
+  { field: "variants.sku", headerName: "Specifications · SKU", type: "string", parentField: "variants", nestedPath: "sku" },
+  { field: "variants.upc", headerName: "Specifications · UPC", type: "string", parentField: "variants", nestedPath: "upc" },
+  { field: "variants.model", headerName: "Specifications · Model", type: "string", parentField: "variants", nestedPath: "model" },
+  { field: "variants.certificate", headerName: "Specifications · Certificate", type: "string", parentField: "variants", nestedPath: "certificate" },
+  { field: "variants.hsCode", headerName: "Specifications · HS Code", type: "string", parentField: "variants", nestedPath: "hsCode" },
+  { field: "variants.countryOfManufacture", headerName: "Specifications · Country", type: "string", parentField: "variants", nestedPath: "countryOfManufacture" },
+  { field: "variants.length", headerName: "Specifications · Length", type: "number", parentField: "variants", nestedPath: "length" },
+  { field: "variants.breadth", headerName: "Specifications · Breadth", type: "number", parentField: "variants", nestedPath: "breadth" },
+  { field: "variants.height", headerName: "Specifications · Height", type: "number", parentField: "variants", nestedPath: "height" },
+  { field: "variants.weightKgs", headerName: "Specifications · Weight (kg)", type: "number", parentField: "variants", nestedPath: "weightKgs" },
+  { field: "variants.price", headerName: "Pricing · List Price", type: "number", parentField: "variants", nestedPath: "price" },
+  { field: "variants.currentPrice", headerName: "Pricing · Current Price", type: "number", parentField: "variants", nestedPath: "currentPrice" },
+  { field: "variants.discount", headerName: "Pricing · Discount", type: "number", parentField: "variants", nestedPath: "discount" },
+  { field: "variants.isDiscountPercent", headerName: "Pricing · Percentage Discount", type: "boolean", parentField: "variants", nestedPath: "isDiscountPercent" },
+  { field: "variants.currency", headerName: "Pricing · Currency", type: "string", parentField: "variants", nestedPath: "currency" },
+  { field: "variants.pickupLocationId", headerName: "Pickup Stock · Location ID", type: "number", parentField: "variants", nestedPath: "pickupLocationId" },
+  { field: "variants.availableStock", headerName: "Pickup Stock · Units at a Location", type: "number", parentField: "variants", nestedPath: "availableStock" },
+  { field: "variants.pickupLocationCount", headerName: "Pickup Stock · Location Count", type: "number", parentField: "variants", nestedPath: "pickupLocationCount" },
+  { field: "variants.totalPickupStock", headerName: "Pickup Stock · Total Units", type: "number", parentField: "variants", nestedPath: "totalPickupStock" },
+  { field: "variants.pickupAddressNickName", headerName: "Pickup Stock · Location Name", type: "string", parentField: "variants", nestedPath: "pickupAddressNickName" },
+  { field: "variants.itemAvailableFrom", headerName: "Availability · Available From", type: "dateTime", parentField: "variants", nestedPath: "itemAvailableFrom" },
+  { field: "variants.expiryDate", headerName: "Availability · Expiry Date", type: "date", parentField: "variants", nestedPath: "expiryDate" },
+  { field: "variants.dateOfManufacture", headerName: "Availability · Date of Manufacture", type: "date", parentField: "variants", nestedPath: "dateOfManufacture" },
+  { field: "variants.condition", headerName: "Compliance · Condition", type: "string", parentField: "variants", nestedPath: "condition" },
+  { field: "variants.itemModified", headerName: "Compliance · Modified Item", type: "boolean", parentField: "variants", nestedPath: "itemModified" },
+  { field: "variants.isAlcohol", headerName: "Compliance · Alcohol", type: "boolean", parentField: "variants", nestedPath: "isAlcohol" },
+  { field: "variants.isHazardous", headerName: "Compliance · Hazardous", type: "boolean", parentField: "variants", nestedPath: "isHazardous" },
+];
+
 /** Product catalog grid with content-sized rows and expandable OpsCards variant details. */
 export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function ProductGrid(
   {
@@ -189,6 +276,10 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     onServerRequest,
     onSelectedViewChange,
     selectedViewId,
+    onAddProduct,
+    onImportProducts,
+    addProductLabel = "Add Product",
+    importProductsLabel = "Import Products",
     className,
     ...props
   },
@@ -203,9 +294,13 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
 
   const [internalExpanded, setInternalExpanded] = useState<readonly GridRowId[]>([]);
   const [internalSelectedViewId, setInternalSelectedViewId] = useState<string | null>(null);
-  const [internalPaginationModel, setInternalPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 25 });
+  const [internalPaginationModel, setInternalPaginationModel] = useState<GridPaginationModel>(() => ({
+    page: 0,
+    pageSize: props.gridPreferenceDefaultPageSize ?? 25,
+  }));
   const [internalFilterModel, setInternalFilterModel] = useState<SuperDataGridFilterModel>({ items: [], logicOperator: GridLogicOperator.And });
   const [internalSortModel, setInternalSortModel] = useState<GridSortModel>([]);
+  const [internalIncludeDeleted, setInternalIncludeDeleted] = useState<boolean>(false);
   const [serverRows, setServerRows] = useState<readonly GridValidRowModel[]>([]);
   const [serverRowCount, setServerRowCount] = useState<number>(0);
   const [serverLoading, setServerLoading] = useState<boolean>(false);
@@ -217,6 +312,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   const effectivePaginationModel = props.paginationModel ?? internalPaginationModel;
   const effectiveFilterModel = props.filterModel ?? internalFilterModel;
   const effectiveSortModel = props.sortModel ?? internalSortModel;
+  const effectiveIncludeDeleted = props.includeDeleted ?? internalIncludeDeleted;
 
   const requestCallback = useRef(onServerRequest);
   requestCallback.current = onServerRequest;
@@ -227,8 +323,8 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     filterModel: effectiveViewId ? null : effectiveFilterModel ?? null,
     paginationModel: effectivePaginationModel ?? null,
     sortModel: effectiveSortModel ?? [],
-    includeDeleted: props.includeDeleted ?? false,
-  }), [effectiveViewId, effectiveFilterModel, effectivePaginationModel, effectiveSortModel, props.includeDeleted]);
+    includeDeleted: effectiveIncludeDeleted,
+  }), [effectiveViewId, effectiveFilterModel, effectivePaginationModel, effectiveSortModel, effectiveIncludeDeleted]);
   useEffect(() => { requestCallback.current?.(request); }, [request]);
 
   useEffect(() => {
@@ -239,10 +335,10 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     void fn({
       page: effectivePaginationModel.page,
       pageSize: effectivePaginationModel.pageSize,
-      filterModel: effectiveFilterModel,
+      filterModel: effectiveViewId ? null : effectiveFilterModel,
       sortModel: effectiveSortModel,
       viewId: effectiveViewId,
-      includeDeleted: props.includeDeleted ?? false,
+      includeDeleted: effectiveIncludeDeleted,
     })
       .then((result) => {
         if (!active) return;
@@ -256,7 +352,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     return () => {
       active = false;
     };
-  }, [hasFetchData, effectivePaginationModel, effectiveFilterModel, effectiveSortModel, effectiveViewId, props.includeDeleted]);
+  }, [hasFetchData, effectivePaginationModel, effectiveFilterModel, effectiveSortModel, effectiveViewId, effectiveIncludeDeleted]);
 
   const expanded = expandedProductIds ?? internalExpanded;
   const expandedSet = useMemo(() => new Set(expanded), [expanded]);
@@ -287,10 +383,10 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
         renderCell: ({ row }) => {
           const terms = row.orderWarrantyReturns as ProductGridTerms | undefined;
           if (!terms) return null;
-          return <div className={styles.terms} data-testid={`${dataTestId ?? "opscards-products-grid"}-terms-${String(row.id)}`}>
+          return <div className={styles.terms} data-testid={`${dataTestId ?? "opscards-products-grid"}-terms-${String(row.id)}`} data-test-id={`${dataTestId ?? "opscards-products-grid"}-terms-${String(row.id)}`}>
             {terms.chips?.length ? <GridChip kind="list" items={terms.chips} /> : null}
             {terms.policies?.length ? <div className={styles.policies}>
-              {terms.policies.map((policy, index) => <ProductGridHtmlChip key={`${policy.label}-${index}`} {...policy} labels={labels.cells.productHtml} testId={`product-policy-${String(row.id)}-${index}`} />)}
+              {terms.policies.map((policy, index) => <ProductGridHtmlChip key={`${policy.label}-${index}`} {...policy} labels={labels.cells.productHtml} testId={`${dataTestId ?? "opscards-products-grid"}-policy-${String(row.id)}-${index}`} />)}
             </div> : null}
           </div>;
         },
@@ -312,18 +408,22 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       renderCell: ({ row }) => {
         if (isDetailRow(row)) {
           const { expandLabelTemplate: _expand, collapseLabelTemplate: _collapse, ...detailsProps } = effectiveVariantDetails;
-          return <div className={`${styles.detailContent} ${checkboxSelection ? styles.detailContentWithSelection : styles.detailContentWithoutSelection}`} data-testid={`${dataTestId ?? "opscards-products-grid"}-variants-${String(resolveProductId(row.parentProduct) ?? "row")}`}>
-            <ProductVariantGridDetails {...detailsProps} testId={`${dataTestId ?? "opscards-products-grid"}-variant-details-${String(resolveProductId(row.parentProduct) ?? "row")}`} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
+          const gridTestId = dataTestId ?? "opscards-products-grid";
+          const parentId = String(resolveProductId(row.parentProduct) ?? "row");
+          return <div className={`${styles.detailContent} ${checkboxSelection ? styles.detailContentWithSelection : styles.detailContentWithoutSelection}`} data-testid={`${gridTestId}-variants-${parentId}`} data-test-id={`${gridTestId}-variants-${parentId}`}>
+            <ProductVariantGridDetails {...detailsProps} testId={`${gridTestId}-variant-details-${parentId}`} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
           </div>;
         }
         const id = resolveProductId(row);
         const isExpanded = expandedSet.has(id);
         const title = getProductTitle(row);
         const label = (isExpanded ? effectiveVariantDetails.collapseLabelTemplate : effectiveVariantDetails.expandLabelTemplate).replace(/\{product\}/g, title);
+        const gridTestId = dataTestId ?? "opscards-products-grid";
         return <OpsPressable
           type="button"
           className={styles.expander}
-          data-testid={`${dataTestId ?? "opscards-products-grid"}-expander-${String(id ?? "row")}`}
+          data-testid={`${gridTestId}-expander-${String(id ?? "row")}`}
+          data-test-id={`${gridTestId}-expander-${String(id ?? "row")}`}
           aria-label={label}
           aria-expanded={isExpanded}
           disabled={id == null || getVariants(row).length === 0}
@@ -341,8 +441,49 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       }
     : undefined;
 
-  return <StyledDataGrid
-    {...props}
+  const gridTestId = dataTestId ?? "opscards-products-grid";
+  const defaultHeaderActions = (onAddProduct || onImportProducts) ? (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} data-testid={`${gridTestId}-header-actions`} data-test-id={`${gridTestId}-header-actions`}>
+      {onAddProduct && (
+        <AppButton
+          variant="contained"
+          size="small"
+          sx={PRODUCT_GRID_FILLED_ACTION_STYLE}
+          startIcon={<AddIcon />}
+          data-testid={`${gridTestId}-add-product`}
+          data-test-id={`${gridTestId}-add-product`}
+          onClick={onAddProduct}
+        >
+          {addProductLabel}
+        </AppButton>
+      )}
+      {onImportProducts && (
+        <AppButton
+          variant="outlined"
+          size="small"
+          sx={PRODUCT_GRID_ACTION_BUTTON_STYLE}
+          startIcon={<FileUploadOutlinedIcon />}
+          data-testid={`${gridTestId}-import-products`}
+          data-test-id={`${gridTestId}-import-products`}
+          onClick={onImportProducts}
+        >
+          {importProductsLabel}
+        </AppButton>
+      )}
+    </div>
+  ) : undefined;
+
+  return (
+    <div style={{ width: "100%", minWidth: 0 }}>
+      <StyledDataGrid
+        {...props}
+        cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+        includeDeleted={effectiveIncludeDeleted}
+        onIncludeDeletedChange={(checked) => {
+          if (props.includeDeleted === undefined) setInternalIncludeDeleted(checked);
+          if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
+          props.onIncludeDeletedChange?.(checked);
+        }}
     ref={ref}
     className={`${styles.productGrid} ${className ?? ""}`.trim()}
     rows={visibleRows}
@@ -381,7 +522,12 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     defaultViewsOpen={defaultViewsOpen}
     autoSizeColumns={autoSizeColumns}
     selectedViewId={selectedViewId}
-    onSelectedViewChange={id => { if (selectedViewId === undefined) setInternalSelectedViewId(id); onSelectedViewChange?.(id); }}
+    onSelectedViewChange={id => {
+      if (selectedViewId === undefined) setInternalSelectedViewId(id);
+      if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
+      onSelectedViewChange?.(id);
+    }}
+    filterFields={props.filterFields ?? DEFAULT_PRODUCT_FILTER_FIELDS}
     columnTypes={{ productDetails: "productDetails", taxCategory: "badge", tags: "badgeList", createdByUserInfo: "audit", actions: "actions", ...columnTypes }}
     columnOptions={{ productDetails: { productDetails: { imageSize: 72, showImage: true, showTitle: true, showCategories: true, showBrand: true } }, createdByUserInfo: { audit: { showAvatar: true } }, ...columnOptions }}
     getRowId={row => isDetailRow(row) ? row.id : resolveProductId(row)}
@@ -398,7 +544,9 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     getRowClassName={params => [isDetailRow(params.row) ? styles.detailRow : "", getRowClassName?.(params) ?? ""].filter(Boolean).join(" ")}
     isRowSelectable={params => !isDetailRow(params.row) && (isRowSelectable?.(params) ?? true)}
     hideCheckboxForUnselectableRows
-  />;
+  />
+    </div>
+  );
 });
 
 ProductGrid.displayName = "ProductGrid";

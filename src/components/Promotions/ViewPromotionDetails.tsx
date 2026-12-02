@@ -4,9 +4,11 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import type { OpsBaseComponentProps } from "../../models";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
+import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/viewProductDetails.module.scss";
 
@@ -60,10 +62,22 @@ export interface ViewPromotionLabels {
   empty: string;
 }
 
-export interface ViewPromotionDetailsProps {
+export const DEFAULT_VIEW_PROMOTION_LABELS: ViewPromotionLabels = {
+  termsTitle: "Offer terms & discount structure",
+  termsSubtitle: "Percentage or monetary reductions and redemption caps.",
+  scheduleTitle: "Campaign lifecycle & redemption schedule",
+  scheduleSubtitle: "Activation window, expiration dates, and redemption velocity.",
+  scopeTitle: "Eligibility & audience scope",
+  scopeSubtitle: "Authorized sales channels, customer tiers, and category rules.",
+  notesTitle: "Administrative guidelines & campaign notes",
+  notesSubtitle: "Budget approvals, cost centers, and campaign guidelines.",
+  audit: DEFAULT_AUDIT_TRAIL_LABELS,
+  empty: "—",
+};
+
+export interface ViewPromotionDetailsProps extends OpsBaseComponentProps {
   data: ViewPromotionData;
-  labels: ViewPromotionLabels;
-  className?: string;
+  labels?: Partial<ViewPromotionLabels>;
 }
 
 const formatCurrencyAmount = (amount?: number, currency = "USD"): string => {
@@ -110,9 +124,16 @@ const DEFAULT_AUDIT_LABELS: AuditTrailCardLabels = {
  */
 export function ViewPromotionDetails({
   data,
-  labels,
+  labels: suppliedLabels,
   className,
+  style,
+  testId = "view-promotion-details",
 }: Readonly<ViewPromotionDetailsProps>): JSX.Element {
+  const labels: ViewPromotionLabels = {
+    ...DEFAULT_VIEW_PROMOTION_LABELS,
+    ...suppliedLabels,
+    audit: { ...DEFAULT_AUDIT_TRAIL_LABELS, ...suppliedLabels?.audit },
+  };
   const rootClass = className ? `${styles.root} ${className}` : styles.root;
 
   const promoCode = data.promoCode || (labels.title ?? "PROMOTION");
@@ -139,7 +160,12 @@ export function ViewPromotionDetails({
   const auditLabels = { ...DEFAULT_AUDIT_LABELS, ...labels.audit };
 
   return (
-    <article className={rootClass} data-test-id="view-promotion-details">
+    <article
+      className={rootClass}
+      style={{ width: "100%", minWidth: 0, ...style }}
+      data-testid={testId}
+      data-test-id={testId}
+    >
       {/* Top Header Card */}
       <header className={styles.header}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", width: "100%" }}>
@@ -382,6 +408,7 @@ export function ViewPromotionDetails({
         createdAt={data.createdAt}
         modifiedBy={data.modifiedBy}
         modifiedAt={data.modifiedAt}
+        testId={`${testId}-audit`}
       />
     </article>
   );

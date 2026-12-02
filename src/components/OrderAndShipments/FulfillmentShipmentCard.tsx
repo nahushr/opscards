@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { OpsBaseComponentProps } from "../../models";
 import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
-import { AvailableCouriersCard, money, dateLabel, transitLabel } from "./AvailableCouriersCard";
+import {
+  AvailableCouriersCard,
+  DEFAULT_AVAILABLE_COURIERS_CARD_LABELS,
+  money,
+  dateLabel,
+  transitLabel,
+} from "./AvailableCouriersCard";
 import type { AvailableCouriersCardLabels } from "./AvailableCouriersCard";
 import { Icon } from "../Content/shared";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 import { PackageAccordionList } from "../Packaging/PackageAccordionList";
 import { ShippingCarrierSetup, type ShippingCarrierConfiguration } from "./ShippingCarrierSetup";
 
-interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> {
-  currency: string;
-  labels: FulfillmentShipmentCardLabels;
+interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> extends OpsBaseComponentProps {
+  currency?: string;
+  labels?: Partial<FulfillmentShipmentCardLabels>;
   selectedCourier?: C;
   selectedCouriers?: Array<C | undefined>;
   onSelectCourier: (courier: C, shipmentIndex: number) => void;
@@ -110,6 +117,58 @@ export interface FulfillmentShipmentCardLabels {
   noSelectedCarrier?: string;
 }
 
+export const DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS: FulfillmentShipmentCardLabels = {
+  combinedShipmentTotalAriaLabel: "Combined shipment total",
+  shipmentOverview: "Shipment overview",
+  shipmentSummaryTemplate: "{shipmentCount} {shipmentLabel} · {packageCount} {packageLabel} · {unitCount} {unitLabel}",
+  shipmentSingular: "shipment",
+  shipmentPlural: "shipments",
+  packageSingular: "package",
+  packagePlural: "packages",
+  unitSingular: "unit",
+  unitPlural: "units",
+  allShipmentsTotal: "All shipments total",
+  pendingCourierSelection: "Select couriers",
+  packagingRateSummaryTemplate: "Packaging {amount} · {selectedCount}/{shipmentCount} couriers selected",
+  noShipments: "No shipments allocated yet.",
+  shipmentTitleTemplate: "Shipment {number}",
+  pickupLocationFallback: "Fulfillment center",
+  reviewPackagesAndChooseCourier: "Review packages & choose courier",
+  arrivesTemplate: "Arrives {date}",
+  summarySeparator: " · ",
+  weightUnit: "kg",
+  dimensionUnit: "cm",
+  shipmentOriginAriaLabel: "Shipment origin details",
+  shipsFrom: "Ships from",
+  contactDetails: "Contact details",
+  phoneFlagTemplate: "{flag} {phone}",
+  packagesAndContentsAriaLabel: "Packages and packed contents",
+  packagesAndContents: "Packages & contents",
+  noPackageAllocation: "No packages assigned to this shipment.",
+  boxSingular: "box",
+  boxPlural: "boxes",
+  dimensions: "Dimensions",
+  weightLimit: "Max weight",
+  packedWeight: "Packed weight",
+  packaging: "Packaging",
+  productHeader: "Product",
+  variantHeader: "Variant",
+  quantityHeader: "Quantity",
+  productIdTemplate: "Product #{id}",
+  defaultVariant: "Standard",
+  packageContentsUnavailable: "Package contents unavailable.",
+  allocationSummaryTemplate: "{unitCount} {unitLabel} packed across {packageCount} {packageLabel}",
+  shipping: "Shipping",
+  selectCarrier: "Select carrier",
+  shipmentTotal: "Shipment total",
+  pendingShipmentTotal: "Pending carrier selection",
+  costNote: "Rates reflect current package dimensions, origin hub, and selected carrier service.",
+  pickupAddressUnavailable: "Origin address unavailable.",
+  courierLabels: DEFAULT_AVAILABLE_COURIERS_CARD_LABELS,
+  selectedCarrier: "Selected carrier",
+  noSelectedCarrier: "No carrier selected",
+};
+
 const interpolate = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 
@@ -150,8 +209,8 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
   shipment: shipmentInput,
   shipments: shipmentsInput,
   index = 0,
-  currency,
-  labels,
+  currency = "USD",
+  labels: suppliedLabels,
   selectedCourier,
   selectedCouriers,
   onSelectCourier,
@@ -164,7 +223,22 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
   showCarrierConfiguration = false,
   onGetCarriers,
   autoFetchCarriers = true,
+  className,
+  style,
+  testId = "fulfillment-shipment-card",
 }: FulfillmentShipmentCardProps<C>): JSX.Element {
+  const labels: FulfillmentShipmentCardLabels = {
+    ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+    ...suppliedLabels,
+    courierLabels: {
+      ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels,
+      ...suppliedLabels?.courierLabels,
+      metadata: {
+        ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels.metadata,
+        ...suppliedLabels?.courierLabels?.metadata,
+      },
+    },
+  };
   const isShipmentCollection = shipmentsInput !== undefined || Array.isArray(shipmentInput);
   const shipments = useMemo(() => shipmentsInput ?? (Array.isArray(shipmentInput)
     ? shipmentInput as readonly FulfillmentShipment<C>[]
@@ -243,7 +317,12 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
     const allCouriersSelected = shipments.length > 0 && selectedCount === shipments.length;
 
     return (
-      <div className="ops-shipment-list" data-test-id="fulfillment-shipments">
+      <div
+        className={`ops-shipment-list ${className ?? ""}`.trim()}
+        style={style}
+        data-testid={testId}
+        data-test-id={testId}
+      >
         {setup}
         <section className="ops-shipment-list__summary" aria-label={labels.combinedShipmentTotalAriaLabel}>
           <div className="ops-shipment-list__summary-meta">
@@ -292,7 +371,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
   const shipment = displayedShipments[0];
   if (!shipment) return <></>;
   return (
-    <>
+    <div className={className} style={style} data-testid={testId} data-test-id={testId}>
       {setup}
       <FulfillmentShipmentCardItem
         shipment={shipment}
@@ -306,7 +385,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
         defaultExpanded={defaultExpanded ?? false}
         loading={loading || fetchingRates}
       />
-    </>
+    </div>
   );
 }
 

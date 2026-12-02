@@ -1,8 +1,14 @@
 import { forwardRef, useCallback, useMemo, useState } from "react";
+import type { OpsGridColumnsConfig } from "../../models";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import type { GridColDef, GridRenderCellParams, GridValidRowModel } from "@mui/x-data-grid";
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
+import {
+  buildGridHeaderActions,
+  useServerGridController,
+  type GridServerRequestPayload,
+} from "../Tables/grids/useServerGridController";
 import { GridPurchaseOrderCell, type GridPurchaseOrderCellData } from "../Grid/GridPurchaseOrderCell";
 import { GridShippingAddressCell } from "../Grid/GridShippingAddressCell";
 import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
@@ -11,7 +17,7 @@ import {
   PurchaseOrderActionsCell,
   type PurchaseOrderApproveEvent,
 } from "../Tables/components/cells/PurchaseOrderActionsCell";
-import type { SuperDataGridPurchaseOrderResourceTab } from "../Tables/types";
+import type { SuperDataGridFilterField, SuperDataGridPurchaseOrderResourceTab } from "../Tables/types";
 import {
   PurchaseOrderResourcesDialog,
   type PurchaseOrderResourceDialogTab,
@@ -22,6 +28,32 @@ import { PurchaseOrderApprovalModal, type PurchaseOrderApprovalModalProps } from
 import { toast } from "../Toast";
 
 export type { PurchaseOrderApproveEvent };
+
+export const PURCHASE_ORDER_GRID_COLUMNS = {
+  PURCHASE_ORDER_DETAILS: "purchaseOrderDetails",
+  ADDRESS: "address",
+  ASSIGNMENT_AND_AUDIT: "assignmentAndAudit",
+  PURCHASE_ORDER_RESOURCES: "purchaseOrderResources",
+  ACTIONS: "actions",
+} as const;
+
+export type PurchaseOrderGridColumn = typeof PURCHASE_ORDER_GRID_COLUMNS[keyof typeof PURCHASE_ORDER_GRID_COLUMNS];
+export type PurchaseOrderGridColumnsConfig = OpsGridColumnsConfig<PurchaseOrderGridColumn>;
+export type PurchaseOrderGridServerRequest = GridServerRequestPayload;
+
+/** Canonical purchase order filter fields supporting flat and nested filterQuery trees. */
+export const DEFAULT_PURCHASE_ORDER_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
+  { field: "purchaseOrderId", headerName: "PO ID", type: "number" },
+  { field: "purchaseOrderNumber", headerName: "PO Number", type: "string" },
+  { field: "vendorName", headerName: "Vendor Name", type: "string" },
+  { field: "vendorNumber", headerName: "Vendor Number", type: "string" },
+  { field: "purchaseOrderStatus", headerName: "Status", type: "string" },
+  { field: "priority", headerName: "Priority", type: "string" },
+  { field: "grandTotal", headerName: "Grand Total", type: "number" },
+  { field: "expectedDeliveryDate", headerName: "Expected Delivery", type: "date" },
+  { field: "city", headerName: "Delivery City", type: "string", parentField: "orderSummary.address", nestedPath: "city" },
+  { field: "createdAt", headerName: "Created At", type: "dateTime" },
+];
 
 export interface PurchaseOrderGridColumnHandlers {
   onTogglePurchaseOrder?: (purchaseOrderId: number) => void;
@@ -36,11 +68,13 @@ export interface PurchaseOrderGridColumnHandlers {
 }
 
 export interface PurchaseOrderGridProps extends EntityGridProps, PurchaseOrderGridColumnHandlers {
+  /** Subset or extend the canonical PurchaseOrderGrid columns. */
+  columnsConfig?: PurchaseOrderGridColumnsConfig;
   /** Purchase orders hide the built-in export control by default; include "export" to restore it. */
   toolbarFeatures?: EntityGridProps["toolbarFeatures"];
   expressCheckout?: PurchaseOrderApprovalModalProps["expressCheckout"];
   onExpressPayment?: PurchaseOrderApprovalModalProps["onExpressPayment"];
-  /** Opens the built-in six-tab resource modal. Supply the shipment card's localized copy. */
+  /** Opens the built-in six-tab resource modal. Defaults labels if omitted. */
   resourceDialog?: PurchaseOrderResourcesDialogOptions;
   /** Whether to prompt with the industry-standard confirmation dialog before rejecting (default true) */
   confirmRejection?: boolean;
@@ -48,6 +82,14 @@ export interface PurchaseOrderGridProps extends EntityGridProps, PurchaseOrderGr
   rejectionReasonOptions?: readonly string[];
   /** Whether to show internal audit notes in the rejection dialog (default true) */
   showRejectionNotes?: boolean;
+  /** Built-in header CTA for creating a purchase order. */
+  onAddPurchaseOrder?: () => void;
+  addPurchaseOrderLabel?: string;
+  /** Built-in header CTA for importing purchase orders. */
+  onImportPurchaseOrders?: () => void;
+  importPurchaseOrdersLabel?: string;
+  /** Emits `{ viewId, filterModel, paginationModel, sortModel, includeDeleted }` when server query state changes. */
+  onServerRequest?: (request: PurchaseOrderGridServerRequest) => void;
 }
 
 const recordOf = (value: unknown): Record<string, unknown> | undefined =>
@@ -296,6 +338,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
     {
       rows = [],
       columns,
+      columnsConfig,
       checkboxSelection = false,
       gridKey,
       minHeight = 470,
@@ -303,10 +346,14 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       columnTypes,
       columnOptions,
       filterFieldsMode = "merge",
+      filterFields = [...DEFAULT_PURCHASE_ORDER_FILTER_FIELDS],
+      labels = DEFAULT_SUPER_DATA_GRID_LABELS,
+      imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
+      defaultViewsOpen = true,
       toolbarFeatures = ["filter", "columns", "density", "reset", "views"],
       showToolbar = true,
       showActionsColumn = true,
-      dataTestId,
+      dataTestId = "opscards-purchase-orders-grid",
       getRowHeight,
       getEstimatedRowHeight,
       onTogglePurchaseOrder,
@@ -315,6 +362,11 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       onView,
       onEdit,
       onResourceClick,
+      onAddPurchaseOrder,
+      addPurchaseOrderLabel = "Create Purchase Order",
+      onImportPurchaseOrders,
+      importPurchaseOrdersLabel = "Import POs",
+      onServerRequest,
       resourceDialog,
       expressCheckout,
       onExpressPayment,
@@ -324,10 +376,35 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       canView = true,
       canUpdate = true,
       canToggle = true,
+      style,
       ...props
     },
     ref,
   ) {
+    const serverGrid = useServerGridController({
+      rows,
+      rowCount: props.rowCount,
+      loading: props.loading,
+      defaultPageSize: props.gridPreferenceDefaultPageSize ?? 10,
+      paginationModel: props.paginationModel,
+      onPaginationModelChange: props.onPaginationModelChange,
+      filterModel: props.filterModel,
+      onFilterModelChange: props.onFilterModelChange,
+      sortModel: props.sortModel,
+      onSortModelChange: props.onSortModelChange,
+      includeDeleted: props.includeDeleted,
+      onIncludeDeletedChange: props.onIncludeDeletedChange,
+      selectedViewId: props.selectedViewId,
+      onSelectedViewChange: props.onSelectedViewChange,
+      paginationMode: props.paginationMode,
+      filterMode: props.filterMode,
+      sortingMode: props.sortingMode,
+      fetchData: props.fetchData,
+      endpoints: props.endpoints,
+      dataSource: props.dataSource,
+      onServerRequest,
+    });
+
     const [rejectTarget, setRejectTarget] = useState<{
       id: number;
       poNumber: string;
@@ -352,7 +429,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
           onRejectPurchaseOrder?.(purchaseOrderId);
           return;
         }
-        const rowList = (rows as GridValidRowModel[]) ?? [];
+        const rowList = serverGrid.rows;
         const row = rowList.find(
           (r) => r.id === purchaseOrderId || r.purchaseOrderId === purchaseOrderId,
         );
@@ -380,7 +457,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
           total: grandTotal !== undefined && grandTotal !== null ? String(grandTotal) : undefined,
         });
       },
-      [rows, confirmRejection, onRejectPurchaseOrder],
+      [serverGrid.rows, confirmRejection, onRejectPurchaseOrder],
     );
 
     const [resourceSelection, setResourceSelection] = useState<{
@@ -417,13 +494,38 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       ],
     );
 
+    const visibleColumns = columnsConfig?.visibleColumns;
+    const additionalColumns = columnsConfig?.additionalColumns;
+    const baseCols = !columns && visibleColumns?.length
+      ? visibleColumns
+          .map((field) => defaultCols.find((col) => col.field === field))
+          .filter((col): col is GridColDef => Boolean(col))
+      : (columns ?? defaultCols);
+    const resolvedCols = additionalColumns?.length
+      ? [
+          ...baseCols.filter((c) => c.field !== "actions"),
+          ...additionalColumns,
+          ...baseCols.filter((c) => c.field === "actions"),
+        ]
+      : baseCols;
+
+    const defaultHeaderActions = buildGridHeaderActions({
+      dataTestId,
+      onAdd: onAddPurchaseOrder,
+      addLabel: addPurchaseOrderLabel,
+      addTestIdSuffix: "add-po",
+      onImport: onImportPurchaseOrders,
+      importLabel: importPurchaseOrdersLabel,
+      importTestIdSuffix: "import-pos",
+    });
+
     return (
-      <>
+      <div style={{ width: "100%", minWidth: 0, ...style }}>
         <StyledDataGrid
           {...props}
           ref={ref}
-          rows={rows}
-          columns={columns ?? defaultCols}
+          rows={serverGrid.rows}
+          columns={resolvedCols}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-purchase-orders"}
           minHeight={minHeight}
@@ -446,12 +548,33 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             ...columnOptions,
           }}
           filterFieldsMode={filterFieldsMode}
+          filterFields={filterFields}
+          labels={labels}
+          imageGalleryLabels={imageGalleryLabels}
+          defaultViewsOpen={defaultViewsOpen}
+          fetchData={undefined}
+          endpoints={serverGrid.endpoints}
+          rowCount={serverGrid.rowCount}
+          loading={serverGrid.loading}
+          paginationMode={serverGrid.paginationMode}
+          filterMode={serverGrid.filterMode}
+          sortingMode={serverGrid.sortingMode}
+          paginationModel={serverGrid.paginationModel}
+          onPaginationModelChange={serverGrid.onPaginationModelChange}
+          filterModel={serverGrid.filterModel}
+          onFilterModelChange={serverGrid.onFilterModelChange}
+          sortModel={serverGrid.sortModel}
+          onSortModelChange={serverGrid.onSortModelChange}
+          includeDeleted={serverGrid.includeDeleted}
+          onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
+          onSelectedViewChange={serverGrid.onSelectedViewChange}
+          cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
           toolbarFeatures={toolbarFeatures}
           showToolbar={showToolbar}
           showActionsColumn={showActionsColumn}
           getRowHeight={getRowHeight ?? (() => "auto")}
           getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 180)}
-          dataTestId={dataTestId ?? "opscards-purchase-orders-grid"}
+          dataTestId={dataTestId}
         />
         {resourceDialog && resourceSelection && (
           <PurchaseOrderResourcesDialog
@@ -461,8 +584,8 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             onClose={() => setResourceSelection(null)}
             onTabChange={(tab) => setResourceSelection((current) => current ? { ...current, tab } : current)}
             options={resourceDialog}
-            gridLabels={props.labels ?? DEFAULT_SUPER_DATA_GRID_LABELS}
-            imageGalleryLabels={props.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS}
+            gridLabels={labels}
+            imageGalleryLabels={imageGalleryLabels}
           />
         )}
         {rejectTarget && (
@@ -529,7 +652,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             testId="po-approve-payment-modal"
           />
         )}
-      </>
+      </div>
     );
   },
 );

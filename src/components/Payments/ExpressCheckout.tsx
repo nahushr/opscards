@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import ExpandMoreOutlinedIcon from "@mui/icons-material/ExpandMoreOutlined";
 import { StorefrontPaymentAndBilling, type StorefrontPaymentAndBillingProps } from "./StorefrontPaymentAndBilling";
@@ -153,6 +153,9 @@ export interface ExpressCheckoutProps {
     provider: ExpressPaymentProvider,
     configuration: ExpressCheckoutConfiguration,
   ) => void | Promise<void>;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
 }
 
 /** Saved payment method selection and the new-card form. */
@@ -166,6 +169,9 @@ export function ExpressCheckout({
   onSelectSavedPaymentMethod,
   onPaymentMethodChange,
   paymentAndBilling,
+  className,
+  style,
+  testId = "express-checkout",
 }: ExpressCheckoutProps): JSX.Element | null {
   const initialDefaultMethod = savedPaymentMethods?.find((method) => method.isDefault) ?? savedPaymentMethods?.[0];
   const [internalSelectedSavedPaymentMethodId, setInternalSelectedSavedPaymentMethodId] = useState<number | string | null | undefined>(
@@ -194,7 +200,7 @@ export function ExpressCheckout({
   };
 
   return (
-    <div className={showCard ? styles.card : undefined}>
+    <div className={`${showCard ? styles.card : ""} ${className ?? ""}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
       <div className={styles.cardHeader}>
         <h3 className={styles.cardTitle}>
           <CreditCardOutlinedIcon /> Express Checkout

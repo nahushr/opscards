@@ -48,6 +48,8 @@ export interface GridProductDetailsCellProps extends OpsBaseComponentProps {
   showSku?: boolean;
   /** Allow title to wrap across up to two lines rather than truncating on one line */
   multilineTitle?: boolean;
+  /** Render the outer card frame (border, padding, shadow). Defaults to true when standalone. */
+  framed?: boolean;
 }
 
 export interface GridProductDetailsCellLabels {
@@ -98,6 +100,7 @@ export function GridProductDetailsCell({
   reserveVariantSpace = false,
   showSku = true,
   multilineTitle = false,
+  framed = true,
   className,
   style,
   testId = "grid-product-details-cell",
@@ -114,6 +117,7 @@ export function GridProductDetailsCell({
   const variantLabel = data.variantLabel?.trim() ?? "";
   const hasVariant = Boolean(sizeLabel || colorLabel || packagingLabel || variantLabel);
   const categories = normalizeCategories(data);
+  const resolvedChips = chips ?? data.chips;
   const resolvedImageSize = imageSize ?? 72;
   const hasPrice = price != null || compareAtPrice != null || Boolean(discountLabel);
 
@@ -126,7 +130,20 @@ export function GridProductDetailsCell({
         onItemClick?.(data);
         emitLog("itemClick", { productId: data.productId, title: data.title, sku: data.sku });
       }}
-      style={onItemClick ? { cursor: "pointer", ...style } : style}
+      style={{
+        ...(framed
+          ? {
+              width: "min(100%, 820px)",
+              padding: 18,
+              border: "1px solid #e2ebe4",
+              borderRadius: 16,
+              background: "#fff",
+              boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+            }
+          : undefined),
+        ...(onItemClick ? { cursor: "pointer" } : undefined),
+        ...style,
+      }}
     >
       {showImage && (
         <ProductImageGallery
@@ -324,28 +341,31 @@ export function GridProductDetailsCell({
             )}
           </div>
         )}
-        {(Boolean(showCategories && categories.length > 0) || Boolean(chips?.length)) && (
+        {(Boolean(showCategories && categories.length > 0) || Boolean(resolvedChips?.length)) && (
           <span
             className={styles.gridProductDetailsChips}
             data-test-id={`${testId}-chips`}
             data-testid={`${testId}-chips`}
           >
-            {chips?.map((chip, index) => (
-              <GridChip
-                key={`custom-${chip.label}-${index}`}
-                label={chip.label}
-                tone={chip.tone ?? "slate"}
-                color={chip.color}
-                variant={chip.variant ?? "soft"}
-                size="small"
-                testId={`${testId}-chip-${index + 1}`}
-                onClick={onChipClick ? (event) => {
-                  event.stopPropagation();
-                  onChipClick(chip, data);
-                  emitLog("chipClick", { productId: data.productId, chip });
-                } : undefined}
-              />
-            ))}
+            {resolvedChips?.map((chip, index) => {
+              const chipText = chip.text ?? chip.label ?? "";
+              return (
+                <GridChip
+                  key={`custom-${chipText}-${index}`}
+                  label={chipText}
+                  tone={chip.tone ?? "slate"}
+                  color={chip.color}
+                  variant={chip.variant ?? "soft"}
+                  size="small"
+                  testId={`${testId}-chip-${index + 1}`}
+                  onClick={onChipClick ? (event) => {
+                    event.stopPropagation();
+                    onChipClick(chip, data);
+                    emitLog("chipClick", { productId: data.productId, chip });
+                  } : undefined}
+                />
+              );
+            })}
             {showCategories && categories.map((category, index) => (
               <GridChip
                 key={`${category}-${index}`}

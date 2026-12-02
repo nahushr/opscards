@@ -10,3 +10,7 @@ export * from "../Customer/StorefrontAddressBookCard";
 export * from "./ViewUserDetails";
 export * from "./AddEditUser";
 export * from "./AddEditUserGroup";
+export * from "./UsersGrid";
+export * from "./UserGroupGrid";
+export * from "./PermissionsGrid";
+export * from "./UserLogsGrid";

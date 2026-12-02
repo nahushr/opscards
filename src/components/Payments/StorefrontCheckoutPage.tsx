@@ -104,6 +104,8 @@ export interface StorefrontCheckoutPageProps {
   onExpressPay?: (provider: "applepay" | "googlepay" | "paypal" | "klarna" | "razorpay") => void;
   expressCheckout?: ExpressCheckoutProps;
   className?: string;
+  style?: React.CSSProperties;
+  testId?: string;
 }
 
 const DEFAULT_SHIPPING_METHODS: readonly CheckoutShippingMethod[] = [
@@ -234,6 +236,8 @@ export function StorefrontCheckoutPage({
   onExpressPay,
   expressCheckout,
   className,
+  style,
+  testId = "storefront-checkout-page",
 }: Readonly<StorefrontCheckoutPageProps>): JSX.Element {
   const [gatewayConfiguration, setGatewayConfiguration] = usePaymentGatewayConfiguration(expressCheckout);
   const initialSaved = expressCheckout?.selectedSavedPaymentMethodId === null ? undefined : expressCheckout?.savedPaymentMethods?.find(method => String(method.savedPaymentMethodId ?? method.id ?? `${method.cardBrand ?? "card"}-${method.last4}`) === String(expressCheckout?.selectedSavedPaymentMethodId ?? expressCheckout?.defaultSavedPaymentMethodId))
@@ -401,7 +405,7 @@ export function StorefrontCheckoutPage({
   }
 
   return (
-    <div className={`${styles.checkoutRoot} ${className ?? ""}`.trim()}>
+    <div className={`${styles.checkoutRoot} ${className ?? ""}`.trim()} style={style} data-testid={testId} data-test-id={testId}>
       <div className={styles.checkoutContainer}>
         <form onSubmit={(e) => void handleSubmit(e)} className={styles.checkoutLayout}>
           {/* Main Checkout Columns */}
