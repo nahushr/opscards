@@ -13,7 +13,7 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
     { name: "onSubmit", type: "(values: AddEditFulfillmentCenterValues) => void | Promise<void>", required: false, description: "Receives the validated, schema-shaped API payload." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel action next to Fill test data and Submit." },
     { name: "testData", type: "Partial<AddEditFulfillmentCenterValues>", required: false, description: "Prop-supplied sample data filled across location details, address, notes, and inventory grids." },
-    { name: "disabled / submitLabel / className / style / testId", type: "boolean / string / string / CSSProperties / string", required: false, description: "Disables controls, overrides submit label, applies root style, or sets `data-testid`/`data-test-id`." },
+    { name: "disabled / disabledBgCard / submitLabel / className / style / testId", type: "boolean / boolean / string / string / CSSProperties / string", required: false, description: "Disables controls, hides outer white background card frames, overrides submit label, applies root style, or sets `data-testid`/`data-test-id`." },
   ],
   dataSchema: {
     name: "AddEditFulfillmentCenter Schema & Payload",
@@ -27,6 +27,7 @@ export const addEditFulfillmentCenterApiDoc: Omit<ComponentDoc, "category" | "co
   testData?: Partial<AddEditFulfillmentCenterValues>;
   className?: string;
   style?: CSSProperties;
+  disabledBgCard?: boolean;
   testId?: string;
 }`,
     fields: [

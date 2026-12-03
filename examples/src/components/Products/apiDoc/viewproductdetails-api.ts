@@ -13,7 +13,7 @@ export const viewProductDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
     { name: "imageGalleryLabels / locationLabels", type: "ProductImageGalleryLabels / ProductStockLocationListLabels", required: false, description: "Optional label overrides forwarded to ProductDetailsPhotoGallery and ProductStockLocationList (English defaults built in)." },
     { name: "expandedVariantIds / onExpandedVariantIdsChange", type: "readonly (string | number)[] / callback", required: false, description: "Controlled variant accordion state." },
     { name: "onImageClick / onChipClick", type: "(image: OpsImageClickPayload) => void / (chip: OpsChipSpec, fieldName: string) => void", required: false, description: "Interaction callbacks for gallery images and status chips." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "view-product-details"', description: "Standard OpsBaseComponentProps layout and testability attributes; testId is forwarded to cards, variant accordions, fields, galleries, locations, and audit trail." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, default: 'testId: "view-product-details"', description: "Hides outer white card frames (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes to cards, variant accordions, fields, galleries, locations, and audit trail." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

@@ -109,7 +109,8 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
             embedded
             embeddedFrame={false}
             workspacePadding="none"
-            autoSizeColumns={props.fillHeight ? false : props.options?.autoSizeColumns}
+            autoSizeColumns={props.fillHeight ? false : (props.options?.autoSizeColumns ?? false)}
+            gridPreferenceDefaultPageSize={props.options?.gridPreferenceDefaultPageSize ?? 5}
             columnHeaderHeight={props.options?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
             height={props.fillHeight ? "100%" : props.options?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
             minHeight={props.fillHeight ? "100%" : props.options?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}
@@ -152,7 +153,8 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
           embedded
           embeddedFrame={false}
           workspacePadding="none"
-          autoSizeColumns={props.fillHeight ? false : props.options?.autoSizeColumns}
+          autoSizeColumns={props.fillHeight ? false : (props.options?.autoSizeColumns ?? false)}
+          gridPreferenceDefaultPageSize={props.options?.gridPreferenceDefaultPageSize ?? 5}
           columnHeaderHeight={props.options?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
           height={props.fillHeight ? "100%" : props.options?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
           minHeight={props.fillHeight ? "100%" : props.options?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}

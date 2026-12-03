@@ -356,6 +356,7 @@ export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function
           ...columnOptions,
         }}
         columns={resolvedColumns}
+        autoSizeColumns={props.autoSizeColumns ?? false}
         getRowHeight={getRowHeight ?? (() => "auto")}
         getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 184)}
       />

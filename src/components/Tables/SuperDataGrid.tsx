@@ -1027,7 +1027,7 @@ function resizeColumnsToRenderedContent(
     const column = api.getColumn(field);
     if (column == null) continue;
 
-    const columnCells = cells.filter((cell) => cell.dataset.field === field);
+    const columnCells = cells.filter((cell) => cell.dataset.field === field).slice(0, 12);
     const cellWidth = columnCells.reduce(
       (widest, cell) => Math.max(widest, cell.scrollWidth),
       0,
@@ -2514,8 +2514,9 @@ export function SuperDataGrid<
             }}
             disableColumnSorting
             disableVirtualization={
-              isAutoSizing ||
-              (shouldMeasureUniformRowHeight && currentUniformHeight === undefined)
+              rows.length <= 20 &&
+              (isAutoSizing ||
+                (shouldMeasureUniformRowHeight && currentUniformHeight === undefined))
             }
             rows={rows}
             columns={dataGridColumns}

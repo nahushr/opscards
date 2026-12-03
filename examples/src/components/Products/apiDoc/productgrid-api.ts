@@ -21,7 +21,7 @@ export const productGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "onAddProduct / onImportProducts / addProductLabel / importProductsLabel", type: "callbacks / strings", required: false, description: "Built-in teal header action buttons rendered automatically when callbacks are supplied." },
     { name: "labels / imageGalleryLabels / variantDetails", type: "SuperDataGridLabels / ProductImageGalleryLabels / ProductGridVariantOptions", required: false, description: "Optional localization and variant-detail overrides (built-in English defaults used when omitted)." },
     { name: "checkboxSelection", type: "boolean", required: false, default: "false", description: "Enables multi-row checkboxes and bulk actions." },
-    { name: "dataTestId", type: "string", required: false, default: '"opscards-products-grid"', description: "Root test id forwarded to toolbar, header actions (`-add-product`, `-import-products`), expanders, terms, policy chips, variant details, and cells." },
+    { name: "disabledBgCard / dataTestId", type: "boolean / string", required: false, default: '"opscards-products-grid"', description: "Hides outer card frame (`disabledBgCard`), and forwards root test id to toolbar, header actions (`-add-product`, `-import-products`), expanders, terms, policy chips, variant details, and cells." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

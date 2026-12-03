@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -242,77 +243,94 @@ export function ViewPickupLocationDetails({
     contactEmail: data.inventory?.contactEmail ?? data.contactEmail ?? address?.emailOnAddress,
     contactPhone: inventoryContactPhone == null ? undefined : String(inventoryContactPhone),
   };
-  const productRows = (productGrid?.rows ?? (data.products ?? []).map((product, index) => ({
-    ...product,
-    id: `${data.pickupLocationId ?? data.locationName}-product-${product.sku || index}`,
-    stockQuantity: product.quantity,
-    lastRestockDate: product.lastRestockDate ?? data.inventory?.restockDate,
-  }))).map((row, index) => {
-    const firstVariant = Array.isArray((row as Record<string, any>).variants) ? (row as Record<string, any>).variants[0] : undefined;
-    return {
-      ...row,
-      stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? firstVariant?.availableQuantity ?? (data.products?.[index]?.quantity ?? 0),
-      lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.restockDate,
-    };
-  });
-  const packageRows = (packageGrid?.rows ?? (data.packages ?? []).map((pkg, index) => {
-    const dimensions = (pkg.dimensions ?? "").match(/[\d.]+/g)?.map(Number) ?? [];
-    return {
-      id: `${data.pickupLocationId ?? data.locationName}-package-${index}`,
-      packageName: pkg.name,
-      packageType: pkg.type,
-      length: dimensions[0],
-      breadth: dimensions[1],
-      height: dimensions[2],
-      maxWeight: pkg.maxWeight,
-      pricePerUnit: pkg.unitPrice,
-      currency: pkg.currency,
-      capacity: pkg.capacity,
-      capacityUnit: pkg.capacityUnit,
-      stockQuantity: pkg.quantity,
-      lastRestockDate: pkg.lastRestockDate ?? data.inventory?.packageRestockDate,
-      pickupLocations: [{
-        id: `${data.pickupLocationId ?? data.locationName}-package-location-${index}`,
-        name: data.locationName,
-        packageQuantity: pkg.quantity,
-      }],
-    };
-  })).map((row, index) => {
-    const rawLocations = (row as Record<string, any>).pickupLocations as Array<{ pickupLocationId?: number | string; id?: number | string; packageQuantity?: number }> | undefined;
-    const matchedLoc = Array.isArray(rawLocations)
-      ? rawLocations.find((loc) => String(loc.pickupLocationId ?? loc.id) === String(data.pickupLocationId)) ?? rawLocations[0]
-      : undefined;
-    return {
-      ...row,
-      stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? matchedLoc?.packageQuantity ?? (data.packages?.[index]?.quantity ?? 0),
-      lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.packageRestockDate,
-    };
-  });
+  const productRows = useMemo(
+    () =>
+      (productGrid?.rows ?? (data.products ?? []).map((product, index) => ({
+        ...product,
+        id: `${data.pickupLocationId ?? data.locationName}-product-${product.sku || index}`,
+        stockQuantity: product.quantity,
+        lastRestockDate: product.lastRestockDate ?? data.inventory?.restockDate,
+      }))).map((row, index) => {
+        const firstVariant = Array.isArray((row as Record<string, any>).variants) ? (row as Record<string, any>).variants[0] : undefined;
+        return {
+          ...row,
+          stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? firstVariant?.availableQuantity ?? (data.products?.[index]?.quantity ?? 0),
+          lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.restockDate,
+        };
+      }),
+    [productGrid?.rows, data.products, data.pickupLocationId, data.locationName, data.inventory?.restockDate],
+  );
+  const packageRows = useMemo(
+    () =>
+      (packageGrid?.rows ?? (data.packages ?? []).map((pkg, index) => {
+        const dimensions = (pkg.dimensions ?? "").match(/[\d.]+/g)?.map(Number) ?? [];
+        return {
+          id: `${data.pickupLocationId ?? data.locationName}-package-${index}`,
+          packageName: pkg.name,
+          packageType: pkg.type,
+          length: dimensions[0],
+          breadth: dimensions[1],
+          height: dimensions[2],
+          maxWeight: pkg.maxWeight,
+          pricePerUnit: pkg.unitPrice,
+          currency: pkg.currency,
+          capacity: pkg.capacity,
+          capacityUnit: pkg.capacityUnit,
+          stockQuantity: pkg.quantity,
+          lastRestockDate: pkg.lastRestockDate ?? data.inventory?.packageRestockDate,
+          pickupLocations: [{
+            id: `${data.pickupLocationId ?? data.locationName}-package-location-${index}`,
+            name: data.locationName,
+            packageQuantity: pkg.quantity,
+          }],
+        };
+      })).map((row, index) => {
+        const rawLocations = (row as Record<string, any>).pickupLocations as Array<{ pickupLocationId?: number | string; id?: number | string; packageQuantity?: number }> | undefined;
+        const matchedLoc = Array.isArray(rawLocations)
+          ? rawLocations.find((loc) => String(loc.pickupLocationId ?? loc.id) === String(data.pickupLocationId)) ?? rawLocations[0]
+          : undefined;
+        return {
+          ...row,
+          stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? matchedLoc?.packageQuantity ?? (data.packages?.[index]?.quantity ?? 0),
+          lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.packageRestockDate,
+        };
+      }),
+    [packageGrid?.rows, data.packages, data.pickupLocationId, data.locationName, data.inventory?.packageRestockDate],
+  );
 
-  const stockColumn: GridColDef = {
-    field: "locationStock",
-    headerName: "Stock & last restocked",
-    width: 240,
-    sortable: false,
-    filterable: false,
-    renderCell: ({ row }) => (
-      <GridLocationStockCell
-        quantity={(row as Record<string, any>).stockQuantity}
-        lastRestockDate={(row as Record<string, any>).lastRestockDate}
-        testId={`${testId}-stock-cell-${String(row.id ?? "row")}`}
-      />
-    ),
-  };
+  const stockColumn = useMemo<GridColDef>(
+    () => ({
+      field: "locationStock",
+      headerName: "Stock & last restocked",
+      width: 240,
+      sortable: false,
+      filterable: false,
+      renderCell: ({ row }) => (
+        <GridLocationStockCell
+          quantity={(row as Record<string, any>).stockQuantity}
+          lastRestockDate={(row as Record<string, any>).lastRestockDate}
+          testId={`${testId}-stock-cell-${String(row.id ?? "row")}`}
+        />
+      ),
+    }),
+    [testId],
+  );
 
-  const resolvedProductGridOptions = {
-    ...productGrid,
-    additionalColumns: [...(productGrid?.additionalColumns ?? []), stockColumn],
-  };
+  const resolvedProductGridOptions = useMemo(
+    () => ({
+      ...productGrid,
+      additionalColumns: [...(productGrid?.additionalColumns ?? []), stockColumn],
+    }),
+    [productGrid, stockColumn],
+  );
 
-  const resolvedPackageGridOptions = {
-    ...packageGrid,
-    additionalColumns: [...(packageGrid?.additionalColumns ?? []), stockColumn],
-  };
+  const resolvedPackageGridOptions = useMemo(
+    () => ({
+      ...packageGrid,
+      additionalColumns: [...(packageGrid?.additionalColumns ?? []), stockColumn],
+    }),
+    [packageGrid, stockColumn],
+  );
 
   return (
     <div
@@ -367,7 +385,7 @@ export function ViewPickupLocationDetails({
       </section>
 
       {/* Master Card 3: Products at this location */}
-      {productRows.length > 0 && (
+      {(productRows.length > 0 || Boolean(productGrid?.endpoints?.fetchData)) && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-products-card`} data-test-id={`${testId}-products-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3" data-testid={`${testId}-products-title`} data-test-id={`${testId}-products-title`}>
@@ -391,7 +409,7 @@ export function ViewPickupLocationDetails({
       )}
 
       {/* Master Card 4: Packages at this location */}
-      {packageRows.length > 0 && (
+      {(packageRows.length > 0 || Boolean(packageGrid?.endpoints?.fetchData)) && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-packages-card`} data-test-id={`${testId}-packages-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3" data-testid={`${testId}-packages-title`} data-test-id={`${testId}-packages-title`}>

@@ -12,7 +12,7 @@ export const packageCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "stockLocationLabels", type: "ProductStockLocationListLabels", required: false, description: "Optional labels for the embedded pickup location stock list (defaults built in)." },
     { name: "onClick", type: "(data: PackageCardData) => void", required: false, description: "Triggered when clicking or pressing Enter on the card." },
     { name: "inventoryChipColor / stockLocationMaxHeight / showInventoryTitle", type: "string / number / boolean", required: false, description: "Embedded inventory list appearance overrides." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "package-card"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, default: 'testId: "package-card"', description: "Hides outer white background card frame (`disabledBgCard`), and passes standard OpsCardProps layout and testability attributes." },
   ],
   dataSchema: {
     name: "PackageCardProps",

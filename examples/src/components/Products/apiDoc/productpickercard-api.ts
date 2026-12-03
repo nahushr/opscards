@@ -11,7 +11,7 @@ export const productPickerCardApiDoc: Omit<ComponentDoc, "category" | "code" | "
     { name: "selectedProductLines", type: "Array<{ productId: number; productVariantId?: number }>", required: false, description: "Currently selected product/variant lines." },
     { name: "onAdd", type: "(productId: number, variantId?: number, quantity?: number, pricePerUnit?: number, packagingType?: string) => void", required: true, description: "Callback when a variant is added." },
     { name: "onPackagingChange / renderImage", type: "callbacks", required: false, description: "Packaging dropdown change handler and optional custom image gallery renderer." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, description: "Hides outer white background card frame (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

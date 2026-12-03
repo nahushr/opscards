@@ -640,6 +640,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
               audit: { showAvatar: true, ...createdColumn?.audit },
             },
           }}
+          autoSizeColumns={props.autoSizeColumns ?? false}
           getRowHeight={getRowHeight ?? (() => "auto")}
           getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 112)}
         />

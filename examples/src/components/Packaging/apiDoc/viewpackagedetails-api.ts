@@ -10,7 +10,7 @@ export const viewPackageDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
     { name: "labels", type: "ViewPackageDetailsLabels", required: false, description: "Optional display copy overrides (built-in English defaults used when omitted)." },
     { name: "icons", type: "ViewPackageDetailsIcons", required: false, description: "Prop-driven icons for details, images, locations, notes, and audit cards." },
     { name: "imageGalleryLabels / locationLabels", type: "ProductImageGalleryLabels / ProductStockLocationListLabels", required: false, description: "Optional gallery and inventory label overrides (built-in English defaults used when omitted)." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "view-package-details"', description: "Standard OpsBaseComponentProps layout and testability attributes across all cards and fields." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, default: 'testId: "view-package-details"', description: "Hides outer white card frames (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes across all cards and fields." },
   ],
   dataSchema: {
     name: "ViewPackageDetailsProps",

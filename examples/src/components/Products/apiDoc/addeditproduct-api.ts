@@ -13,7 +13,7 @@ export const addEditProductApiDoc: Omit<ComponentDoc, "category" | "code" | "ren
     { name: "pickupLocationGridProps", type: "Partial<PickupLocationGridProps>", required: false, description: "Props forwarded to embedded PickupLocationGrid DataGrid fields." },
     { name: "disabled / submitLabel / cancelLabel", type: "boolean / string / string", required: false, description: "Disables fields and overrides action labels." },
     { name: "successMessage / errorMessage / dataPreview", type: "string / string / unknown", required: false, description: "Feedback messages and optional JSON schema preview." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "add-edit-product"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, default: 'testId: "add-edit-product"', description: "Hides outer white background card frames (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

@@ -15,7 +15,7 @@ export const pickupLocationGridApiDoc: Omit<ComponentDoc, "category" | "code" | 
     { name: "locationDetailsLabels / externalIdentifierOptions / inventoryDialog", type: "Facility/Carrier/Inventory configs", required: false, description: "Facility card labels, carrier badge config, and modal inventory preview options." },
     { name: "defaultViewsOpen", type: "boolean", required: false, default: "true", description: "Opens saved views panel by default when views are enabled." },
     { name: "onAction", type: "(payload: { action: string; row: GridValidRowModel }) => void", required: false, description: "Row action handler (view, edit, share, delete)." },
-    { name: "style / dataTestId", type: "CSSProperties / string", required: false, description: "Root wrapper style and grid test ID (`data-testid` / `data-test-id`)." },
+    { name: "disabledBgCard / style / dataTestId", type: "boolean / CSSProperties / string", required: false, description: "Hides outer card frame, sets root wrapper style, and configures grid test ID (`data-testid` / `data-test-id`)." },
   ],
   dataSchema: {
     name: "PickupLocationGrid Endpoints & Data",

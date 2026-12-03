@@ -18,7 +18,7 @@ export const productItemCardApiDoc: Omit<ComponentDoc, "category" | "code" | "re
     { name: "chips", type: "readonly OpsChipSpec[]", required: false, description: "Optional custom pills rendered inside the card." },
     { name: "imageGalleryTrigger / onImageClick", type: "ReactNode / (image: OpsImageClickPayload, item?) => void", required: false, description: "Custom gallery trigger and image click handler." },
     { name: "onWarrantyClick / onReturnPolicyClick / onPolicyClose", type: "callbacks (OpsPolicyCallbacks)", required: false, description: "Warranty and return-policy dialog callbacks." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, description: "Hides outer white background card frame (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

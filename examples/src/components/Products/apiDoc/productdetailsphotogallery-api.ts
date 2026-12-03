@@ -10,7 +10,7 @@ export const productDetailsPhotoGalleryApiDoc: Omit<ComponentDoc, "category" | "
     { name: "labels", type: "ProductImageGalleryLabels", required: false, default: "DEFAULT_IMAGE_GALLERY_LABELS", description: "Gallery title, image names, accessibility copy, and fallback labels." },
     { name: "sizeLabel / colorLabel / color / packageType", type: "string", required: false, description: "Variant Size, Color (+ swatch hex/CSS color), and Packaging displayed in chips above the gallery." },
     { name: "onImageClick", type: "(image: OpsImageClickPayload) => void", required: false, description: "Callback fired when any gallery thumbnail is clicked." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "product-details-photo-gallery"', description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, default: 'testId: "product-details-photo-gallery"', description: "Hides outer white card frame (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":

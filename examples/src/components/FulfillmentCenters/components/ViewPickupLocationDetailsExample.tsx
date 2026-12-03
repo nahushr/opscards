@@ -1,10 +1,9 @@
 import { ViewPickupLocationDetails } from "@simplishelf/opscards";
+import { mockPackageService, mockProductService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   pickupLocationInventoryPackageGridOptions,
-  pickupLocationInventoryPackageRows,
   pickupLocationInventoryProductGridOptions,
-  pickupLocationInventoryProductRows,
 } from "../data/pickuplocationgrid-data";
 import { sampleViewPickupLocationData, viewPickupLocationDetailsTestId } from "../data/viewpickuplocationdetails-data";
 
@@ -29,11 +28,23 @@ export default function ViewPickupLocationDetailsExample(): JSX.Element {
         }}
         productGrid={{
           ...pickupLocationInventoryProductGridOptions,
-          rows: pickupLocationInventoryProductRows,
+          paginationMode: "server",
+          filterMode: "server",
+          sortingMode: "server",
+          gridPreferenceDefaultPageSize: 5,
+          endpoints: {
+            fetchData: (request) => mockProductService.fetchData(request),
+          },
         }}
         packageGrid={{
           ...pickupLocationInventoryPackageGridOptions,
-          rows: pickupLocationInventoryPackageRows,
+          paginationMode: "server",
+          filterMode: "server",
+          sortingMode: "server",
+          gridPreferenceDefaultPageSize: 5,
+          endpoints: {
+            fetchData: (request) => mockPackageService.fetchData(request),
+          },
         }}
         testId={viewPickupLocationDetailsTestId}
       />

@@ -10,6 +10,7 @@ export const inventoryLocationCardApiDoc: Omit<ComponentDoc, "category" | "code"
     { name: "labels", type: "Partial<InventoryLocationCardLabels>", required: false, description: "Optional overrides for status labels, metric titles, and accessibility templates (English defaults built in)." },
     { name: "layout", type: '"horizontal" | "vertical"', required: false, default: '"vertical"', description: "Horizontal places facility identity beside its stock cards." },
     { name: "onClick / onHover", type: "(data: InventoryLocationCardData) => void", required: false, description: "Card interaction callbacks." },
+    { name: "disabledBgCard", type: "boolean", required: false, default: "false", description: "Hides the outer white background card frame." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {

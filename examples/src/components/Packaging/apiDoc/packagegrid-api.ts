@@ -12,7 +12,7 @@ export const packageGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "filterMode / paginationMode / sortingMode", type: "'server' | 'client'", required: false, default: "'server' with endpoints.fetchData", description: "Controls server-side vs client-side pagination, filtering, and sorting." },
     { name: "onAddPackage / onImportPackages / onServerRequest / onAction", type: "callbacks", required: false, description: "Teal header action buttons (`+ Add Package`, `Import Packages`), serialized request snapshot, and row action handlers." },
     { name: "labels / imageGalleryLabels", type: "SuperDataGridLabels / ProductImageGalleryLabels", required: false, description: "Optional localization overrides (built-in English defaults used when omitted)." },
-    { name: "className / style / dataTestId", type: "string / CSSProperties / string", required: false, default: 'dataTestId: "opscards-packages-grid"', description: "Standard layout and testability attributes forwarded to toolbar, buttons, and cells." },
+    { name: "disabledBgCard / className / style / dataTestId", type: "boolean / string / CSSProperties / string", required: false, default: 'dataTestId: "opscards-packages-grid"', description: "Hides outer card frame (`disabledBgCard`), and forwards standard layout and testability attributes to toolbar, buttons, and cells." },
   ],
   dataSchema: {
     name: "PackageGrid Endpoints & Row Schema",

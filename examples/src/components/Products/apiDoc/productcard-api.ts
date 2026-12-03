@@ -16,7 +16,7 @@ export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "onProductImageClick / renderImageGallery", type: "(image: OpsImageClickPayload, data, variant?) => void / custom renderer", required: false, description: "Gallery click handler and optional custom gallery trigger." },
     { name: "chips", type: "readonly OpsChipSpec[]", required: false, description: "Optional caller-controlled pills rendered via GridChip." },
     { name: "addToCartIcon / addToCartLabel", type: "ReactNode / string", required: false, description: "Optional icon and label override for Add to Cart." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard OpsBaseComponentProps layout and testability attributes." },
+    { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, description: "Hides outer white background card frame (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     typescriptInterface: `// Shared base models from "@simplishelf/opscards":
