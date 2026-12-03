@@ -24,6 +24,5 @@ export * from "./ViewPurchaseOrderDetails";
 export * from "./ViewOrderDetails";
 export * from "./AddEditPurchaseOrder";
 export * from "./utils/purchaseOrderFormSchemas";
-export * from "./utils/purchaseOrderFormTestData";
 export * from "./utils/purchaseOrderItemLabels";
 export type { PurchaseOrderItemsIntegration } from "./PurchaseOrderItemsEditor";

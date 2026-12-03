@@ -7,15 +7,10 @@ import {
   type MessagesListCardLabels,
   type MessagesListItem,
   MessagesGrid,
+  DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
 } from "@simplishelf/opscards";
-import { messageFormTestData } from "@simplishelf/opscards";
+import { messageFormTestData } from "./messageFormTestData";
 import { logToShowcaseConsole } from "../../utils/showcaseLogger";
-import { ServerGridPreview } from "../Grid/ServerGridPreview";
-import {
-  tableGridLabels,
-  tableGridPreviewLabels,
-  tableSamples,
-} from "../Grid/entityGridData";
 import { sampleProductImageGalleryLabels } from "../Products/data";
 
 const sampleMessages: MessagesListItem[] = [
@@ -229,15 +224,18 @@ export default function Example() {
   );
 }`,
   render: () => (
-    <ServerGridPreview
-      gridName="Messages"
-      Grid={MessagesGrid}
-      rows={tableSamples.messages}
+    <MessagesGrid
+      rows={sampleMessages.map((msg, idx) => ({
+        id: msg.id,
+        sender: { name: msg.senderName },
+        subject: msg.title,
+        preview: msg.preview,
+        status: msg.unread ? "Unread" : "Read",
+        createdAt: `2026-11-${String(20 - idx).padStart(2, "0")}T10:00:00.000Z`,
+      }))}
       labels={tableGridLabels}
       imageGalleryLabels={sampleProductImageGalleryLabels}
-      copy={tableGridPreviewLabels}
-      responseDelayMs={180}
-      selectors={true}
+      height={800}
     />
   ),
 };

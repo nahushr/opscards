@@ -14,7 +14,7 @@ import {
   type ProductAllocationQueueItem,
   type ProductAllocationQueueLabels,
 } from "../Products/ProductAllocationQueue";
-import type { ProductPackageAllocationLabels } from "../Packaging/ProductPackageAllocationList";
+import type { PackageAccordionLabels } from "../Packaging/PackageAccordionList";
 import { FulfillmentShipmentCard } from "./FulfillmentShipmentCard";
 import type { FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
 import { ShippingCarrierSetup, type ShippingCarrierConfiguration } from "./ShippingCarrierSetup";
@@ -211,7 +211,7 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   /** Required fallback, image, dialog, and accessible copy shared by product thumbnails. */
   imageGalleryLabels: ProductImageGalleryLabels;
   /** Display labels used by the package contents list inside the allocation editor. */
-  packageAllocationLabels: ProductPackageAllocationLabels;
+  packageAllocationLabels?: Partial<PackageAccordionLabels>;
   /** Display copy and formatting defaults used by each pickup location card. */
   fulfillmentCenterLabels: FulfillmentCenterDetailsCardLabels;
   /** Display copy for the shipment and courier review shown after quoting rates. */

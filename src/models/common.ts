@@ -12,6 +12,8 @@ export interface OpsBaseComponentProps {
   className?: string;
   style?: CSSProperties;
   testId?: string;
+  /** Hide the outer white background card frame. */
+  disabledBgCard?: boolean;
 }
 
 /** Standard interaction-state flags for editable or async components. */

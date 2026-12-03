@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import { GridChip, type GridChipTone, type GridChipVariant } from "./GridChip";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
@@ -21,7 +22,7 @@ export interface GridPackageDetailsCellProps {
   images?: ProductGalleryImageSource;
   /** Package variants shown as tabs inside the gallery modal. */
   imageVariants?: readonly ProductGalleryVariantSource[];
-  imageGalleryLabels: ProductImageGalleryLabels;
+  imageGalleryLabels?: ProductImageGalleryLabels;
   /** Package type used for the built-in type chip. */
   type?: string | null;
   /** Optional custom chip, which replaces the built-in type chip. */
@@ -60,6 +61,7 @@ export interface GridPackageDetailsCellProps {
   /** Used only when the caller has no package title. */
   fallbackTitle?: string;
   className?: string;
+  style?: CSSProperties;
   testId?: string;
 }
 
@@ -71,6 +73,14 @@ export interface GridPackageDetailsCellLabels {
   maxWeight?: string;
   pricePerUnit?: string;
 }
+
+export const DEFAULT_GRID_PACKAGE_DETAILS_LABELS: Required<
+  Pick<GridPackageDetailsCellLabels, "price" | "totalWeight" | "capacity">
+> = {
+  price: "Package price",
+  totalWeight: "Total weight",
+  capacity: "Product capacity",
+};
 
 const TYPE_TONES: Readonly<Record<string, GridChipTone>> = {
   STANDARD: "cyan",
@@ -108,7 +118,7 @@ export function GridPackageDetailsCell({
   title,
   images,
   imageVariants,
-  imageGalleryLabels,
+  imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   type,
   typeChip,
   typeColor,
@@ -117,7 +127,7 @@ export function GridPackageDetailsCell({
   dimensions,
   dimensionUnit,
   dimensionLabel,
-  labels,
+  labels: suppliedLabels,
   price,
   currency,
   locale,
@@ -136,8 +146,13 @@ export function GridPackageDetailsCell({
   emptyText,
   fallbackTitle,
   className,
+  style,
   testId = "grid-package-details-cell",
 }: Readonly<GridPackageDetailsCellProps>): JSX.Element | null {
+  const labels = {
+    ...DEFAULT_GRID_PACKAGE_DETAILS_LABELS,
+    ...suppliedLabels,
+  };
   const titleText = title?.trim() ?? "";
   const typeText = formatType(type ?? "");
   const formattedDimensions = formatDimensions(dimensions, dimensionUnit);
@@ -151,7 +166,7 @@ export function GridPackageDetailsCell({
 
   if (!hasContent && !(showImage && hasImages)) {
     return emptyText
-      ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
+      ? <OpsText kind="secondary" component="span" className={className} style={style} data-test-id={testId}>{emptyText}</OpsText>
       : null;
   }
 
@@ -159,15 +174,16 @@ export function GridPackageDetailsCell({
   const galleryTitle = titleText || fallbackTitle;
 
   return (
-    <div className={`${styles.gridPackageDetailsCell} ${className ?? ""}`.trim()} data-test-id={testId}>
+    <div className={`${styles.gridPackageDetailsCell} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
       {showImage && (
         <ProductImageGallery
           labels={imageGalleryLabels}
           images={images}
+          imageVariants={imageVariants}
+          variantModalType="tabs"
           title={galleryTitle}
           displayMode="thumbnail"
           size={imageSize}
-          showImageLabels={false}
           fallbackLabel={fallbackLabel ?? (titleText.slice(0, 1) || undefined)}
           className={styles.gridPackageDetailsGallery}
           testId={`${testId}-gallery`}
@@ -176,7 +192,7 @@ export function GridPackageDetailsCell({
       <span className={styles.gridPackageDetailsContent}>
         {showTitle && titleText && (
           <span className={styles.gridPackageDetailsTitleRow}>
-            <OpsText kind="inherit" component="span" className={styles.gridPackageDetailsTitle} title={titleText}>
+            <OpsText kind="inherit" component="span" className={styles.gridPackageDetailsTitle} title={titleText} data-testid={`${testId}-title`} data-test-id={`${testId}-title`}>
               {titleText}
             </OpsText>
           </span>
@@ -196,19 +212,19 @@ export function GridPackageDetailsCell({
           </span>
         )}
         {showDimensions && formattedDimensions && (
-          <span className={styles.gridPackageDetailsDimensions}>
+          <span className={styles.gridPackageDetailsDimensions} data-testid={`${testId}-dimensions`} data-test-id={`${testId}-dimensions`}>
             <StraightenOutlinedIcon aria-hidden="true" className={styles.gridPackageDetailsDimensionsIcon} />
-            <OpsText kind="secondary" component="span" title={dimensionLabel ? `${dimensionLabel}: ${formattedDimensions}` : formattedDimensions}>
+            <OpsText kind="secondary" component="span" title={dimensionLabel ? `${dimensionLabel}: ${formattedDimensions}` : formattedDimensions} data-testid={`${testId}-dimensions-value`} data-test-id={`${testId}-dimensions-value`}>
               {dimensionLabel ? `${dimensionLabel}: ${formattedDimensions}` : formattedDimensions}
             </OpsText>
           </span>
         )}
         {hasPackageMetrics && (
-          <span className={styles.gridPackageDetailsMetrics}>
+          <span className={styles.gridPackageDetailsMetrics} data-testid={`${testId}-metrics`} data-test-id={`${testId}-metrics`}>
             {price != null && (
-              <span className={styles.gridPackageDetailsMetric}>
-                {labels?.price && <span className={styles.gridPackageDetailsMetricLabel}>{labels.price}</span>}
-                <strong className={`${styles.gridPackageDetailsMetricValue} ${styles.gridPackageDetailsPrice}`}>
+              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-price`} data-test-id={`${testId}-price`}>
+                {labels?.price && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-price-label`} data-test-id={`${testId}-price-label`}>{labels.price}</span>}
+                <strong className={`${styles.gridPackageDetailsMetricValue} ${styles.gridPackageDetailsPrice}`} data-testid={`${testId}-price-value`} data-test-id={`${testId}-price-value`}>
                   {currency
                     ? formatOpsCurrency(price, { locale, currency, amountInMinorUnits, minorUnits })
                     : formatOpsNumber(amountInMinorUnits ? price / 10 ** minorUnits : price, locale)}
@@ -216,17 +232,17 @@ export function GridPackageDetailsCell({
               </span>
             )}
             {weight != null && (
-              <span className={styles.gridPackageDetailsMetric}>
-                {labels?.totalWeight && <span className={styles.gridPackageDetailsMetricLabel}>{labels.totalWeight}</span>}
-                <strong className={styles.gridPackageDetailsMetricValue}>
+              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-weight`} data-test-id={`${testId}-weight`}>
+                {labels?.totalWeight && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-weight-label`} data-test-id={`${testId}-weight-label`}>{labels.totalWeight}</span>}
+                <strong className={styles.gridPackageDetailsMetricValue} data-testid={`${testId}-weight-value`} data-test-id={`${testId}-weight-value`}>
                   {[formatOpsNumber(weight, locale, { maximumFractionDigits: 2 }), weightUnit].filter(Boolean).join(" ")}
                 </strong>
               </span>
             )}
             {capacity != null && (
-              <span className={styles.gridPackageDetailsMetric}>
-                {labels?.capacity && <span className={styles.gridPackageDetailsMetricLabel}>{labels.capacity}</span>}
-                <strong className={styles.gridPackageDetailsMetricValue}>
+              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-capacity`} data-test-id={`${testId}-capacity`}>
+                {labels?.capacity && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-capacity-label`} data-test-id={`${testId}-capacity-label`}>{labels.capacity}</span>}
+                <strong className={styles.gridPackageDetailsMetricValue} data-testid={`${testId}-capacity-value`} data-test-id={`${testId}-capacity-value`}>
                   {formatOpsNumber(capacity, locale)}{capacityUnit ? ` ${capacityUnit}` : ""}
                 </strong>
               </span>

@@ -115,6 +115,7 @@ export function FulfillmentCenterDetailsCard({
   className,
   style,
   testId = "fulfillment-center-details-card",
+  disabledBgCard = false,
   children,
 }: FulfillmentCenterDetailsCardProps): JSX.Element {
   const labels: FulfillmentCenterDetailsCardLabels = {
@@ -168,7 +169,7 @@ export function FulfillmentCenterDetailsCard({
       aria-label={interpolate(labels.rootAriaLabelTemplate, { name }, "Fulfillment center details for {name}")}
       className={[
         styles.fulfillmentCard,
-        !showCard && styles.fulfillmentCardUnframed,
+        (!showCard || disabledBgCard) && styles.fulfillmentCardUnframed,
         className,
       ].filter(Boolean).join(" ")}
       style={style}
@@ -178,13 +179,21 @@ export function FulfillmentCenterDetailsCard({
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
           <StorefrontOutlined className={styles.facilityIcon} aria-hidden="true" />
-          {showLocationName && <strong className={styles.title}>{name}</strong>}
+          {showLocationName && (
+            <strong className={styles.title} data-testid={`${testId}-title`} data-test-id={`${testId}-title`}>
+              {name}
+            </strong>
+          )}
           {showFacilityTag && (
-            <span className={styles.facilityBadge}>{tag || location.facilityType || labels.fallbackTag}</span>
+            <span className={styles.facilityBadge} data-testid={`${testId}-facility-type`} data-test-id={`${testId}-facility-type`}>
+              {tag || location.facilityType || labels.fallbackTag}
+            </span>
           )}
         </div>
         {resolvedProximity && (
-          <span className={styles.proximityBadge}>{resolvedProximity}</span>
+          <span className={styles.proximityBadge} data-testid={`${testId}-proximity`} data-test-id={`${testId}-proximity`}>
+            {resolvedProximity}
+          </span>
         )}
       </div>
 
@@ -207,18 +216,34 @@ export function FulfillmentCenterDetailsCard({
           </AppAvatar>
           <div className={styles.contactInfo}>
             <div className={styles.contactNameRow}>
-              <span className={styles.contactName}>{contactName}</span>
-              <span className={styles.contactRole}>{location.role || labels.fallbackRole}</span>
+              <span className={styles.contactName} data-testid={`${testId}-contact-name`} data-test-id={`${testId}-contact-name`}>
+                {contactName}
+              </span>
+              <span className={styles.contactRole} data-testid={`${testId}-contact-role`} data-test-id={`${testId}-contact-role`}>
+                {location.role || labels.fallbackRole}
+              </span>
             </div>
             <div className={styles.contactLinks}>
               {email && (
-                <a href={`mailto:${email}`} className={styles.contactLink} title={interpolate(labels.emailTitleTemplate, { email }, "Email {email}")}>
+                <a
+                  href={`mailto:${email}`}
+                  className={styles.contactLink}
+                  title={interpolate(labels.emailTitleTemplate, { email }, "Email {email}")}
+                  data-testid={`${testId}-contact-email`}
+                  data-test-id={`${testId}-contact-email`}
+                >
                   <EmailOutlined aria-hidden="true" />
                   <span>{email}</span>
                 </a>
               )}
               {phoneInfo?.display && (
-                <a href={`tel:${rawPhone}`} className={styles.contactLink} title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}")}>
+                <a
+                  href={`tel:${rawPhone}`}
+                  className={styles.contactLink}
+                  title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}")}
+                  data-testid={`${testId}-contact-phone`}
+                  data-test-id={`${testId}-contact-phone`}
+                >
                   <PhoneOutlined aria-hidden="true" />
                   {phoneInfo.flag && (
                     <span className={styles.flagIcon} role="img" aria-label={phoneInfo.countryCode || labels.countryFallbackLabel}>
@@ -233,11 +258,19 @@ export function FulfillmentCenterDetailsCard({
         </div>
 
         {(street || cityStateZipCountry) && (
-          <div className={styles.addressBlock} title={fullAddressTitle}>
+          <div className={styles.addressBlock} title={fullAddressTitle} data-testid={`${testId}-address`} data-test-id={`${testId}-address`}>
             <PlaceOutlined className={styles.addressIcon} aria-hidden="true" />
             <div className={styles.addressText}>
-              {street && <div className={styles.addressLine}>{street}</div>}
-              {cityStateZipCountry && <div className={styles.addressLine}>{cityStateZipCountry}</div>}
+              {street && (
+                <div className={styles.addressLine} data-testid={`${testId}-address-line-1`} data-test-id={`${testId}-address-line-1`}>
+                  {street}
+                </div>
+              )}
+              {cityStateZipCountry && (
+                <div className={styles.addressLine} data-testid={`${testId}-address-line-2`} data-test-id={`${testId}-address-line-2`}>
+                  {cityStateZipCountry}
+                </div>
+              )}
             </div>
           </div>
         )}

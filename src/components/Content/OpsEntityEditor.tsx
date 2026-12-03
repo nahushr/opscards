@@ -133,8 +133,8 @@ export function OpsEntityEditor<T extends FieldValues>({
         noValidate
       >
         <div className={styles.actions}>
-          <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />
-          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-submit`}>
+          {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
+          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-submit`} data-testid={`${testId}-submit`}>
             {submitting ? "Saving…" : submitLabel ?? (mode === "edit" ? "Save changes" : "Create")}
           </PolyFormActionButton>
         </div>

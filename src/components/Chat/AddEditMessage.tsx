@@ -6,7 +6,6 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import AttachFileOutlinedIcon from "@mui/icons-material/AttachFileOutlined";
 import type { OpsEntityEditorCard } from "../Content/OpsEntityEditor";
 import { OpsEntityEditor, validateRequiredFields } from "../Content/OpsEntityEditor";
-import { messageFormTestData } from "./data/messageFormTestData";
 
 export interface AddEditMessageValues {
   messageId: string | number;
@@ -84,9 +83,9 @@ function cards(_form: UseFormReturn<AddEditMessageValues, any, AddEditMessageVal
   ];
 }
 
-export function AddEditMessage({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save message" : "Create message", testData = messageFormTestData, testId = "add-edit-message" }: Readonly<AddEditMessageProps>): JSX.Element {
+export function AddEditMessage({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save message" : "Create message", testData, testId = "add-edit-message" }: Readonly<AddEditMessageProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({ ...messageFormTestData, ...testData }), [testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   return <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Message changes saved." : "Message created successfully."} testId={testId} />;
 }
 

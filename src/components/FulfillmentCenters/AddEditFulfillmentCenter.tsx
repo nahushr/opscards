@@ -16,7 +16,6 @@ import { PackageGrid, type PackageGridProps } from "../Packaging/PackageGrid";
 import { TextFieldInput } from "../Primitives/inputs";
 import type { SuperDataGridCellComponent } from "../Tables/types";
 import { toast } from "../Toast";
-import { fulfillmentCenterFormTestData } from "./utils/fulfillmentCenterFormTestData";
 import styles from "../../styles/addEditOperationalForm.module.scss";
 
 export interface AddEditFulfillmentCenterValues {
@@ -55,6 +54,7 @@ export interface AddEditFulfillmentCenterProps {
   testId?: string;
   className?: string;
   style?: CSSProperties;
+  disabledBgCard?: boolean;
 }
 
 const emptyAddress = (): AddressFormData => ({
@@ -170,7 +170,7 @@ function InventoryGrid({ kind, options, value, onChange, disabled }: {
     columnTypes: { ...options.columnTypes, stockQuantity: "editableNumber" as const, lastRestockDate: "longText" as const },
     columnOptions: { ...options.columnOptions, stockQuantity: { editableNumber: { min: 0, readOnly: disabled, onChange: (quantity: number, row: Readonly<Record<string, unknown>>) => { const id = String(row.stockId); onChange({ ...value, [id]: { ...(value[id] ?? { quantity: 0 }), quantity } }); } } } },
     cellComponents: { ...options.cellComponents, lastRestockDate: RestockCell },
-    embedded: true, embeddedFrame: false, height: "min(650px, 65vh)", minHeight: 0, columnHeaderHeight: 72, workspacePadding: "none" as const, gridClassName: styles.packageLocationGrid,
+    embedded: true, embeddedFrame: false, hideIncludeDeleted: true, hideViews: true, showAllView: false, height: "min(650px, 65vh)", minHeight: 0, columnHeaderHeight: 72, workspacePadding: "none" as const, gridClassName: styles.packageLocationGrid,
     paginationMode: "client" as const, paginationModel, onPaginationModelChange: setPaginationModel,
   };
   return kind === "products" ? <ProductGrid {...(shared as ProductGridProps)} /> : <PackageGrid {...(shared as PackageGridProps)} />;
@@ -198,6 +198,7 @@ export function AddEditFulfillmentCenter(props: Readonly<AddEditFulfillmentCente
         testId={props.testId ?? "add-edit-fulfillment-center"}
         className={props.className}
         style={props.style}
+        disabledBgCard={props.disabledBgCard}
       />
     );
   }
@@ -241,7 +242,7 @@ function LegacyAddEditFulfillmentCenter({
   onSubmit,
   disabled = false,
   submitLabel = mode === "edit" ? "Save location changes" : "Create fulfillment center",
-  testData = fulfillmentCenterFormTestData,
+  testData,
   testId = "add-edit-fulfillment-center",
   className,
   style,
@@ -262,6 +263,7 @@ function LegacyAddEditFulfillmentCenter({
   useEffect(() => reset(defaults), [defaults, reset]);
 
   const fillTestData = (): void => {
+    if (!testData) return;
     const values = normalizeInitialValues(testData);
     values.address.country = testData.address?.country ?? allowedCountries?.[0] ?? values.address.country;
     for (const [field, grid, idField] of [["productStock", productGrid, "productId"], ["packageStock", packageGrid, "packageId"]] as const) {
@@ -348,7 +350,7 @@ function LegacyAddEditFulfillmentCenter({
     >
       <form className={styles.packageForm} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <PolyFormActionRow className={styles.packageFormActions}>
-          <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />
+          {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
           <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="fulfillment-center-submit">
             {submitting ? "Saving…" : submitLabel}
           </PolyFormActionButton>

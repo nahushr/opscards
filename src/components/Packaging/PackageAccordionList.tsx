@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
+import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "../Grid/GridChip";
+import { ProductImageGallery, type ProductGalleryImageSource } from "../Products/ProductImageGallery";
 
 export interface PackageAccordionProductItem {
   productId?: string | number;
@@ -13,7 +16,22 @@ export interface PackageAccordionProductItem {
   variantLabel?: string;
   variant?: string;
   sizeLabel?: string;
+  colorLabel?: string;
+  color?: string;
+  packagingType?: string;
+  packageType?: string;
+  packagingLabel?: string;
   sku?: string;
+  upc?: string;
+  length?: number | string;
+  breadth?: number | string;
+  width?: number | string;
+  height?: number | string;
+  weightKgs?: number | string;
+  weight?: number | string;
+  images?: ProductGalleryImageSource;
+  imageUrl?: string;
+  mainImageUrl?: string;
   quantity?: number;
   allocatedQuantity?: number;
   price?: number;
@@ -44,6 +62,7 @@ export interface PackageAccordionBoxInfo {
   maxWeight?: number | string;
   pricePerUnit?: number;
   cost?: number;
+  images?: ProductGalleryImageSource;
   sku?: string;
   barcode?: string;
 }
@@ -56,6 +75,7 @@ export interface PackageAccordionItem {
   packageType?: string;
   type?: string;
   packageInfo?: PackageAccordionBoxInfo;
+  images?: ProductGalleryImageSource;
   quantityUsed?: number;
   boxCount?: number;
   quantity?: number;
@@ -112,8 +132,8 @@ export const defaultPackageAccordionLabels: PackageAccordionLabels = {
   productHeader: "PRODUCT",
   variantHeader: "VARIANT",
   quantityHeader: "QTY",
-  boxSingular: "box",
-  boxPlural: "boxes",
+  boxSingular: "product",
+  boxPlural: "products",
   unitSingular: "unit",
   unitPlural: "units",
   dimensionUnit: "cm",
@@ -151,6 +171,8 @@ export interface PackageAccordionListProps {
   className?: string;
   /** Custom inline styles */
   style?: React.CSSProperties;
+  /** Hide the outer white background card frame. */
+  disabledBgCard?: boolean;
   /** Custom test ID */
   testId?: string;
   /** Callback fired when an item is expanded or collapsed */
@@ -188,13 +210,24 @@ interface ResolvedProductLine {
   productVariantId?: string | number;
   title: string;
   variant: string;
+  colorLabel?: string;
+  color?: string;
+  packagingType?: string;
   sku?: string;
+  upc?: string;
+  dimensions?: string;
+  weight?: string;
   subtitle: string;
+  images?: ProductGalleryImageSource;
   imageUrl?: string;
   quantity: number;
 }
 
-const buildSubtitle = (variantStr?: string, colorStr?: string, skuStr?: string): string => {
+const buildSubtitle = (
+  variantStr?: string,
+  colorStr?: string,
+  packagingTypeStr?: string,
+): string => {
   const parts: string[] = [];
   if (variantStr && variantStr !== "Default") {
     const subParts = variantStr.split(/\s*[\/|·]\s*/).filter(Boolean);
@@ -203,13 +236,10 @@ const buildSubtitle = (variantStr?: string, colorStr?: string, skuStr?: string):
   if (colorStr && !parts.some((p) => p.toLowerCase() === colorStr.toLowerCase())) {
     parts.push(colorStr);
   }
-  const cleanParts = parts.filter(Boolean);
-  const variantPart = cleanParts.length > 0 ? cleanParts.join(" · ") : "";
-  if (skuStr) {
-    const cleanSku = skuStr.startsWith("SKU:") ? skuStr : `SKU: ${skuStr}`;
-    return variantPart ? `${variantPart} · ${cleanSku}` : cleanSku;
+  if (packagingTypeStr && !parts.some((p) => p.toLowerCase() === packagingTypeStr.toLowerCase())) {
+    parts.push(packagingTypeStr);
   }
-  return variantPart;
+  return parts.filter(Boolean).join(" · ");
 };
 
 const resolveProductLines = (
@@ -244,7 +274,27 @@ const resolveProductLines = (
         labels.defaultVariant;
 
       const colorLabel = match?.variant?.colorLabel || match?.colorLabel;
+      const color = match?.variant?.color || match?.color;
+      const packagingType =
+        match?.variant?.packagingType ||
+        match?.variant?.packageType ||
+        match?.variant?.packagingLabel ||
+        match?.packagingType ||
+        match?.packageType;
       const sku = match?.variant?.sku || match?.sku || (detail as any).sku;
+      const upc = match?.variant?.upc || match?.upc || (detail as any).upc;
+      const dimL = match?.variant?.length ?? match?.length;
+      const dimB = match?.variant?.breadth ?? match?.variant?.width ?? match?.breadth ?? match?.width;
+      const dimH = match?.variant?.height ?? match?.height;
+      const dimensions =
+        dimL != null && dimB != null && dimH != null
+          ? `${dimL} × ${dimB} × ${dimH} ${labels.dimensionUnit}`
+          : undefined;
+      const rawWeight = match?.variant?.weightKgs ?? match?.weightKgs ?? match?.weight;
+      const weight =
+        rawWeight != null
+          ? `${rawWeight}${typeof rawWeight === "number" ? ` ${labels.weightUnit}` : ""}`
+          : undefined;
 
       const imageUrl =
         match?.product?.mainImageUrl ||
@@ -253,8 +303,13 @@ const resolveProductLines = (
         match?.mainImageUrl ||
         match?.imageUrl ||
         match?.image;
+      const images: ProductGalleryImageSource | undefined =
+        match?.variant?.images ||
+        match?.product?.images ||
+        match?.images ||
+        (imageUrl ? [imageUrl] : undefined);
 
-      const subtitle = buildSubtitle(variant, colorLabel, sku);
+      const subtitle = buildSubtitle(variant, colorLabel, packagingType);
 
       return {
         key: `${detail.productId ?? "prod"}-${detail.productVariantId ?? "var"}-${lineIndex}`,
@@ -262,8 +317,15 @@ const resolveProductLines = (
         productVariantId: detail.productVariantId,
         title,
         variant,
+        colorLabel,
+        color,
+        packagingType,
         sku,
+        upc,
+        dimensions,
+        weight,
         subtitle,
+        images,
         imageUrl,
         quantity: detail.quantity,
       };
@@ -297,7 +359,28 @@ const resolveProductLines = (
         labels.defaultVariant;
 
       const colorLabel = variant?.colorLabel || entry.colorLabel;
+      const color = variant?.color || entry.color;
+      const packagingType =
+        variant?.packagingType ||
+        variant?.packageType ||
+        variant?.packagingLabel ||
+        entry.packagingType ||
+        entry.packageType ||
+        entry.packagingLabel;
       const sku = variant?.sku || entry.sku || detail.sku || entry.productSku;
+      const upc = variant?.upc || entry.upc || detail.upc;
+      const dimL = variant?.length ?? entry.length;
+      const dimB = variant?.breadth ?? variant?.width ?? entry.breadth ?? entry.width;
+      const dimH = variant?.height ?? entry.height;
+      const dimensions =
+        dimL != null && dimB != null && dimH != null
+          ? `${dimL} × ${dimB} × ${dimH} ${labels.dimensionUnit}`
+          : undefined;
+      const rawWeight = variant?.weightKgs ?? entry.weightKgs ?? entry.weight;
+      const weight =
+        rawWeight != null
+          ? `${rawWeight}${typeof rawWeight === "number" ? ` ${labels.weightUnit}` : ""}`
+          : undefined;
 
       const imageUrl =
         product?.mainImageUrl ||
@@ -306,8 +389,13 @@ const resolveProductLines = (
         entry.mainImageUrl ||
         entry.imageUrl ||
         entry.image;
+      const images: ProductGalleryImageSource | undefined =
+        variant?.images ||
+        product?.images ||
+        entry.images ||
+        (imageUrl ? [imageUrl] : undefined);
 
-      const subtitle = buildSubtitle(variantLabel, colorLabel, sku);
+      const subtitle = buildSubtitle(variantLabel, colorLabel, packagingType);
       const quantity = Number(detail.quantity ?? entry.quantity ?? entry.allocatedQuantity ?? 0);
 
       return {
@@ -316,8 +404,15 @@ const resolveProductLines = (
         productVariantId: detail.productVariantId,
         title,
         variant: variantLabel,
+        colorLabel,
+        color,
+        packagingType,
         sku,
+        upc,
+        dimensions,
+        weight,
         subtitle,
+        images,
         imageUrl,
         quantity,
       };
@@ -338,6 +433,7 @@ export function PackageAccordionList({
   accordionMode = false,
   className = "",
   style,
+  disabledBgCard = false,
   testId = "package-accordion-list",
   onToggle,
 }: PackageAccordionListProps): JSX.Element {
@@ -409,7 +505,7 @@ export function PackageAccordionList({
   return (
     <div
       className={`ops-shipment-package-list ${className}`.trim()}
-      style={style}
+      style={disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none", ...style } : style}
       data-testid={testId}
       data-test-id={testId}
     >
@@ -455,14 +551,32 @@ export function PackageAccordionList({
             data-testid={`${testId}-item-${boxIndex}`}
           >
             <summary onClick={(e) => handleToggle(box, boxIndex, e)}>
-              <span className="ops-shipment-package__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-                  <path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" />
-                </svg>
-              </span>
+              {(box.images ?? info?.images) ? (
+                <ProductImageGallery
+                  displayMode="thumbnail"
+                  size={44}
+                  images={box.images ?? info?.images}
+                  title={packageName}
+                  showImageCounter={false}
+                  variantModalType="tabs"
+                  testId={`${testId}-package-gallery-${boxIndex}`}
+                />
+              ) : (
+                <span className="ops-shipment-package__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                    <path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9" />
+                  </svg>
+                </span>
+              )}
               <span className="ops-shipment-package__main">
-                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                <OpsText
+                  kind="body"
+                  component="strong"
+                  sx={{ fontWeight: 700 }}
+                  data-testid={`${testId}-package-${boxIndex}-title`}
+                  data-test-id={`${testId}-package-${boxIndex}-title`}
+                >
                   {packageName}
                 </OpsText>
                 <span className="ops-shipment-package__meta">
@@ -473,16 +587,32 @@ export function PackageAccordionList({
                       variant="soft"
                       size="small"
                       title={packageType}
+                      testId={`${testId}-package-${boxIndex}-type`}
                     />
                   )}
-                  <OpsText kind="caption" component="small">
+                  <OpsText
+                    kind="caption"
+                    component="small"
+                    data-testid={`${testId}-package-${boxIndex}-box-count`}
+                    data-test-id={`${testId}-package-${boxIndex}-box-count`}
+                  >
                     {boxCount.toLocaleString()} {boxCount === 1 ? labels.boxSingular : labels.boxPlural}
                   </OpsText>
                 </span>
               </span>
               <span className="ops-shipment-package__totals">
-                <b>{formatMoney(boxCost, currency, locale)}</b>
-                <OpsText kind="caption" component="small">
+                <b
+                  data-testid={`${testId}-package-${boxIndex}-cost`}
+                  data-test-id={`${testId}-package-${boxIndex}-cost`}
+                >
+                  {formatMoney(boxCost, currency, locale)}
+                </b>
+                <OpsText
+                  kind="caption"
+                  component="small"
+                  data-testid={`${testId}-package-${boxIndex}-units`}
+                  data-test-id={`${testId}-package-${boxIndex}-units`}
+                >
                   {packedUnits.toLocaleString()} {packedUnits === 1 ? labels.unitSingular : labels.unitPlural}
                 </OpsText>
               </span>
@@ -493,33 +623,89 @@ export function PackageAccordionList({
             <div className="ops-shipment-package__content">
               <div className="ops-shipment-package__facts">
                 <div className="ops-shipment-package__fact">
-                  <span className="ops-shipment-package__fact-label">{labels.dimensions}</span>
-                  <strong className="ops-shipment-package__fact-value">{dimensionsStr || "—"}</strong>
+                  <span
+                    className="ops-shipment-package__fact-label"
+                    data-testid={`${testId}-package-${boxIndex}-dimensions-label`}
+                    data-test-id={`${testId}-package-${boxIndex}-dimensions-label`}
+                  >
+                    {labels.dimensions}
+                  </span>
+                  <strong
+                    className="ops-shipment-package__fact-value"
+                    data-testid={`${testId}-package-${boxIndex}-dimensions-value`}
+                    data-test-id={`${testId}-package-${boxIndex}-dimensions-value`}
+                  >
+                    {dimensionsStr || "—"}
+                  </strong>
                 </div>
                 <div className="ops-shipment-package__fact">
-                  <span className="ops-shipment-package__fact-label">{labels.weightLimit}</span>
-                  <strong className="ops-shipment-package__fact-value">{weightLimitStr || "—"}</strong>
+                  <span
+                    className="ops-shipment-package__fact-label"
+                    data-testid={`${testId}-package-${boxIndex}-weight-limit-label`}
+                    data-test-id={`${testId}-package-${boxIndex}-weight-limit-label`}
+                  >
+                    {labels.weightLimit}
+                  </span>
+                  <strong
+                    className="ops-shipment-package__fact-value"
+                    data-testid={`${testId}-package-${boxIndex}-weight-limit-value`}
+                    data-test-id={`${testId}-package-${boxIndex}-weight-limit-value`}
+                  >
+                    {weightLimitStr || "—"}
+                  </strong>
                 </div>
                 <div className="ops-shipment-package__fact">
-                  <span className="ops-shipment-package__fact-label">{labels.packedWeight}</span>
-                  <strong className="ops-shipment-package__fact-value">{packedWeightStr || "—"}</strong>
+                  <span
+                    className="ops-shipment-package__fact-label"
+                    data-testid={`${testId}-package-${boxIndex}-packed-weight-label`}
+                    data-test-id={`${testId}-package-${boxIndex}-packed-weight-label`}
+                  >
+                    {labels.packedWeight}
+                  </span>
+                  <strong
+                    className="ops-shipment-package__fact-value"
+                    data-testid={`${testId}-package-${boxIndex}-packed-weight-value`}
+                    data-test-id={`${testId}-package-${boxIndex}-packed-weight-value`}
+                  >
+                    {packedWeightStr || "—"}
+                  </strong>
                 </div>
                 <div className="ops-shipment-package__fact">
-                  <span className="ops-shipment-package__fact-label">{labels.packaging}</span>
-                  <strong className="ops-shipment-package__fact-value">{formatMoney(boxCost, currency, locale)}</strong>
+                  <span
+                    className="ops-shipment-package__fact-label"
+                    data-testid={`${testId}-package-${boxIndex}-packaging-cost-label`}
+                    data-test-id={`${testId}-package-${boxIndex}-packaging-cost-label`}
+                  >
+                    {labels.packaging}
+                  </span>
+                  <strong
+                    className="ops-shipment-package__fact-value"
+                    data-testid={`${testId}-package-${boxIndex}-packaging-cost-value`}
+                    data-test-id={`${testId}-package-${boxIndex}-packaging-cost-value`}
+                  >
+                    {formatMoney(boxCost, currency, locale)}
+                  </strong>
                 </div>
               </div>
               <div className="ops-shipment-package__products">
                 {resolvedLines.length > 0 ? (
                   resolvedLines.map((line) => (
-                    <div key={line.key} className="ops-shipment-package__product-item">
+                    <div
+                      key={line.key}
+                      className="ops-shipment-package__product-item"
+                      data-testid={`${testId}-package-${boxIndex}-product-${line.key}`}
+                      data-test-id={`${testId}-package-${boxIndex}-product-${line.key}`}
+                    >
                       <div className="ops-shipment-package__product-info">
-                        {line.imageUrl ? (
-                          <img
-                            src={line.imageUrl}
-                            alt={line.title}
-                            className="ops-shipment-package__product-thumb"
-                            loading="lazy"
+                        {line.images ? (
+                          <ProductImageGallery
+                            displayMode="thumbnail"
+                            size={44}
+                            images={line.images}
+                            title={line.title}
+                            showImageCounter={false}
+                            variantModalType="tabs"
+                            testId={`${testId}-product-gallery-${line.key}`}
                           />
                         ) : (
                           <span className="ops-shipment-package__product-thumb-placeholder" aria-hidden="true">
@@ -530,23 +716,125 @@ export function PackageAccordionList({
                           </span>
                         )}
                         <div className="ops-shipment-package__product-details">
-                          <span className="ops-shipment-package__product-title" title={line.title}>
+                          <span
+                            className="ops-shipment-package__product-title"
+                            title={line.title}
+                            data-testid={`${testId}-package-${boxIndex}-product-${line.key}-title`}
+                            data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-title`}
+                          >
                             {line.title}
                           </span>
-                          {line.subtitle && (
-                            <span className="ops-shipment-package__product-sub" title={line.subtitle}>
-                              {line.subtitle}
+                          {(line.variant && line.variant !== "Default") || line.colorLabel || line.packagingType ? (
+                            <span
+                              className="ops-shipment-package__product-sub"
+                              title={line.subtitle}
+                              style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "5px" }}
+                            >
+                              {line.variant && line.variant !== "Default" && (
+                                <span
+                                  data-testid={`${testId}-package-${boxIndex}-product-${line.key}-variant`}
+                                  data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-variant`}
+                                >
+                                  {line.variant}
+                                </span>
+                              )}
+                              {line.variant && line.variant !== "Default" && line.colorLabel && <span aria-hidden="true">·</span>}
+                              {line.colorLabel && (
+                                <span
+                                  style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+                                  data-testid={`${testId}-package-${boxIndex}-product-${line.key}-color`}
+                                  data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-color`}
+                                >
+                                  {line.color && (
+                                    <span
+                                      aria-hidden="true"
+                                      style={{
+                                        width: 8,
+                                        height: 8,
+                                        borderRadius: "50%",
+                                        backgroundColor: line.color,
+                                        border: "1px solid rgba(15, 23, 42, 0.18)",
+                                        flexShrink: 0,
+                                      }}
+                                    />
+                                  )}
+                                  <span>{line.colorLabel}</span>
+                                </span>
+                              )}
+                              {(line.colorLabel || (line.variant && line.variant !== "Default")) && line.packagingType && (
+                                <span aria-hidden="true">·</span>
+                              )}
+                              {line.packagingType && (
+                                <span
+                                  data-testid={`${testId}-package-${boxIndex}-product-${line.key}-packaging-type`}
+                                  data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-packaging-type`}
+                                >
+                                  {line.packagingType}
+                                </span>
+                              )}
+                            </span>
+                          ) : null}
+                          {(line.sku || line.upc) && (
+                            <span
+                              className="ops-shipment-package__product-sub"
+                              data-testid={`${testId}-package-${boxIndex}-product-${line.key}-codes`}
+                              data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-codes`}
+                            >
+                              {[
+                                line.sku ? (line.sku.startsWith("SKU:") ? line.sku : `SKU: ${line.sku}`) : null,
+                                line.upc ? (line.upc.startsWith("UPC:") ? line.upc : `UPC: ${line.upc}`) : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          )}
+                          {(line.dimensions || line.weight) && (
+                            <span
+                              className="ops-shipment-package__product-sub"
+                              style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px" }}
+                            >
+                              {line.dimensions && (
+                                <span
+                                  style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                                  title={labels.dimensions}
+                                  data-testid={`${testId}-package-${boxIndex}-product-${line.key}-dimensions`}
+                                  data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-dimensions`}
+                                >
+                                  <StraightenOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
+                                  <span>{line.dimensions}</span>
+                                </span>
+                              )}
+                              {line.dimensions && line.weight && <span aria-hidden="true">·</span>}
+                              {line.weight && (
+                                <span
+                                  style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                                  title="Weight"
+                                  data-testid={`${testId}-package-${boxIndex}-product-${line.key}-weight`}
+                                  data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-weight`}
+                                >
+                                  <ScaleOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
+                                  <span>{line.weight}</span>
+                                </span>
+                              )}
                             </span>
                           )}
                         </div>
                       </div>
-                      <div className="ops-shipment-package__product-qty">
+                      <div
+                        className="ops-shipment-package__product-qty"
+                        data-testid={`${testId}-package-${boxIndex}-product-${line.key}-quantity`}
+                        data-test-id={`${testId}-package-${boxIndex}-product-${line.key}-quantity`}
+                      >
                         {line.quantity.toLocaleString()} {line.quantity === 1 ? labels.unitSingular : labels.unitPlural}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="ops-shipment-package__empty-products">
+                  <div
+                    className="ops-shipment-package__empty-products"
+                    data-testid={`${testId}-package-${boxIndex}-empty`}
+                    data-test-id={`${testId}-package-${boxIndex}-empty`}
+                  >
                     {labels.packageContentsUnavailable}
                   </div>
                 )}

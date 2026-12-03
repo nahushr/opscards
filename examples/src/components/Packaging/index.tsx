@@ -1,4 +1,4 @@
-import { addEditPackageDataExample, addEditPackageTestData } from "@simplishelf/opscards";
+import { addEditPackageDataExample, addEditPackageTestData } from "./data/addeditpackage-data";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -7,7 +7,6 @@ import {
   packageAccordionListApiDoc,
   packageCardApiDoc,
   packageGridApiDoc,
-  productPackageAllocationListApiDoc,
   viewPackageDetailsApiDoc,
 } from "./apiDoc";
 
@@ -17,13 +16,11 @@ import {
   sampleGridPackageDetails,
   samplePackage,
   samplePackageAccordionGroups,
-  sampleProductPackageAllocations,
   sampleViewPackageDetailsData,
 } from "./data";
 
 import AddEditPackageExample from "./components/AddEditPackageExample";
 import PackageAccordionListExample from "./components/PackageAccordionListExample";
-import ProductPackageAllocationListExample from "./components/ProductPackageAllocationListExample";
 import GridPackageDetailsCellExample from "./components/GridPackageDetailsCellExample";
 import PackageCardExample from "./components/PackageCardExample";
 import PackageGridExample from "./components/PackageGridExample";
@@ -31,7 +28,6 @@ import ViewPackageDetailsExample from "./components/ViewPackageDetailsExample";
 
 import addEditPackageCode from "./components/AddEditPackageExample.tsx?raw";
 import packageAccordionListCode from "./components/PackageAccordionListExample.tsx?raw";
-import productPackageAllocationListCode from "./components/ProductPackageAllocationListExample.tsx?raw";
 import gridPackageDetailsCellCode from "./components/GridPackageDetailsCellExample.tsx?raw";
 import packageCardCode from "./components/PackageCardExample.tsx?raw";
 import packageGridCode from "./components/PackageGridExample.tsx?raw";
@@ -51,13 +47,6 @@ export const packagingComponents: ComponentDoc[] = [
     dataPreview: { packages: samplePackageAccordionGroups },
     code: packageAccordionListCode,
     render: () => <PackageAccordionListExample />,
-  },
-  {
-    ...productPackageAllocationListApiDoc,
-    category: "Packaging",
-    dataPreview: { packages: sampleProductPackageAllocations },
-    code: productPackageAllocationListCode,
-    render: () => <ProductPackageAllocationListExample />,
   },
   {
     ...gridPackageDetailsCellApiDoc,

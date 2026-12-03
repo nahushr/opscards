@@ -21,8 +21,12 @@ export function CardFrame<TData>({
   onHover,
   ariaLabel,
   allowNestedInteractions = false,
+  disabledBgCard = false,
 }: CardFrameProps<TData>) {
   const cardClassName = `ops-card ops-card--${variant} ${onClick ? "ops-card--clickable" : ""} ${className}`.trim();
+  const cardStyle = disabledBgCard
+    ? { background: "transparent", border: "none", boxShadow: "none", ...style }
+    : style;
   const handleHover = onHover ? () => onHover(data) : undefined;
   const handleNestedCardKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (!allowNestedInteractions || !onClick || event.target !== event.currentTarget) return;
@@ -37,7 +41,7 @@ export function CardFrame<TData>({
       <OpsPressable
         type="button"
         className={cardClassName}
-        style={{ display: "block", ...style }}
+        style={{ display: "block", ...cardStyle }}
         aria-label={ariaLabel}
         onClick={() => onClick(data)}
         onPointerEnter={handleHover}
@@ -50,7 +54,7 @@ export function CardFrame<TData>({
   return (
     <article
       className={cardClassName}
-      style={style}
+      style={cardStyle}
       aria-label={ariaLabel}
       tabIndex={onClick && allowNestedInteractions ? 0 : undefined}
       aria-keyshortcuts={onClick && allowNestedInteractions ? "Enter Space" : undefined}

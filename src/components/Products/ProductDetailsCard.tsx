@@ -8,6 +8,7 @@ export interface ProductDetailsCardProps {
   icon?: ReactNode;
   children: ReactNode;
   className?: string;
+  disabledBgCard?: boolean;
   testId?: string;
 }
 
@@ -18,11 +19,12 @@ export function ProductDetailsCard({
   icon,
   children,
   className,
+  disabledBgCard = false,
   testId,
 }: Readonly<ProductDetailsCardProps>): JSX.Element {
   return (
     <section
-      className={`${styles.card} ${className ?? ""}`.trim()}
+      className={`${styles.card} ${disabledBgCard ? styles.disabledBgCard : ""} ${className ?? ""}`.trim()}
       data-test-id={testId}
       data-testid={testId}
     >

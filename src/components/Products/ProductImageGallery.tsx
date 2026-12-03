@@ -44,6 +44,8 @@ export interface ProductImageGalleryProps extends OpsBaseComponentProps {
   fallbackLabel?: string;
   /** Whether to show image names/labels in the modal. Defaults to true. */
   showImageLabels?: boolean;
+  /** Whether to show the `1/N` counter badge on thumbnail mode. Defaults to true. */
+  showImageCounter?: boolean;
   /** Show the separate gallery button in details mode. */
   showOpenGalleryButton?: boolean;
   /** Allow the featured details image to open its gallery modal. Defaults to true. */
@@ -158,6 +160,7 @@ export const ProductImageGallery = ({
   size,
   fallbackLabel,
   showImageLabels = true,
+  showImageCounter = true,
   showOpenGalleryButton = true,
   allowGalleryModal = true,
   showViewFullGalleryLabel = true,
@@ -402,7 +405,7 @@ export const ProductImageGallery = ({
             }}
           >
             <img src={selectedImage.url} alt={labels.imageAltTemplate.replace("{productLabel}", productLabel).replace("{imageLabel}", selectedImage.label)} />
-            {galleryImages.length > 0 && !isCarousel && (
+            {showImageCounter && galleryImages.length > 0 && !isCarousel && (
               <OpsText kind="inherit" component="span" className="ops-product-image-gallery__counter" aria-hidden="true">
                 {selectedIndex + 1}/{galleryImages.length}
               </OpsText>

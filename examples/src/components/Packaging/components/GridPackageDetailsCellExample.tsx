@@ -18,7 +18,7 @@ export default function GridPackageDetailsCellExample(): JSX.Element {
         logToShowcaseConsole(`[GridPackageDetailsCell] click: ${target.tagName.toLowerCase()} "${target.textContent?.trim().slice(0, 50) ?? ""}"`);
       }}
     >
-      <GridPackageDetailsCell {...sampleGridPackageDetails} />
+      <GridPackageDetailsCell testId="grid-package-details-cell-example" {...sampleGridPackageDetails} />
     </div>
   );
 }

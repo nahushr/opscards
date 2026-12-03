@@ -1,6 +1,8 @@
 .root { display: grid; width: 100%; min-width: 0; gap: 16px; color: #243b31; font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif); }
 .root, .root * { box-sizing: border-box; }
 .card { min-width: 0; padding: 24px; border: 1px solid #dce9df; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgb(28 56 38 / 5%); }
+.disabledBgCard,
+.rootDisabledBgCard .card { border-color: transparent; background: transparent; box-shadow: none; }
 .gridCard { overflow: hidden; padding: 0; }
 .gridCard .header { padding: 24px 24px 16px; margin: 0; }
 .header { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #e4ece6; }

@@ -21,6 +21,7 @@ export function ProductDetailsPhotoGallery({
   color,
   packageType,
   style,
+  disabledBgCard = false,
   ...props
 }: Readonly<ProductDetailsPhotoGalleryProps>) {
   const labels = props.labels ?? DEFAULT_IMAGE_GALLERY_LABELS;
@@ -29,7 +30,7 @@ export function ProductDetailsPhotoGallery({
 
   return (
     <section
-      className={styles.variantSection}
+      className={`${styles.variantSection} ${disabledBgCard ? styles.disabledBgCard : ""}`.trim()}
       style={style}
       data-test-id={rootTestId}
       data-testid={rootTestId}

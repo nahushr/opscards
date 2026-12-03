@@ -5,6 +5,7 @@ import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import { ALL_COUNTRIES, FieldType } from "@simplishelf/polyform";
 import {
   AddEditProductFieldType,
+  DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
   PACKAGE_GRID_COLUMNS,
   PICKUP_LOCATION_GRID_COLUMNS,
   PRODUCT_GRID_COLUMNS,
@@ -14,9 +15,9 @@ import {
   type PickupLocationGridProps,
   type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
-import { fetchPickupLocations, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchPickupLocations, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
-import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Grid/entityGridData";
+import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleProductImageGalleryLabels } from "./productimagegallery-data";
 
 /** Fetches sample product form values from mockProductService (serverProducts.json + serverProductVariants.json). */
@@ -347,6 +348,8 @@ export const addEditProductPickupLocationGridProps: Partial<PickupLocationGridPr
   imageGalleryLabels: sampleProductImageGalleryLabels,
   locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
+  hideIncludeDeleted: true,
+  inventoryEndpoints: createLocationInventoryEndpoints(),
   showRestockDateColumn: true,
 };
 

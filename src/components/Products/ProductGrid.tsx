@@ -365,6 +365,11 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     onExpandedProductIdsChange?.(next);
   }, [expanded, expandedProductIds, expandedSet, onExpandedProductIdsChange]);
 
+  const expandedSetRef = useRef(expandedSet);
+  expandedSetRef.current = expandedSet;
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+
   const effectiveVariantDetails = showVariantExpander ? (variantDetails ?? DEFAULT_VARIANT_DETAILS) : undefined;
   const sourceRows = resolvedFetchData ? serverRows : rows;
   const visibleRows = useMemo(() => sourceRows.flatMap((row) => {
@@ -415,7 +420,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
           </div>;
         }
         const id = resolveProductId(row);
-        const isExpanded = expandedSet.has(id);
+        const isExpanded = expandedSetRef.current.has(id);
         const title = getProductTitle(row);
         const label = (isExpanded ? effectiveVariantDetails.collapseLabelTemplate : effectiveVariantDetails.expandLabelTemplate).replace(/\{product\}/g, title);
         const gridTestId = dataTestId ?? "opscards-products-grid";
@@ -427,12 +432,12 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
           aria-label={label}
           aria-expanded={isExpanded}
           disabled={id == null || getVariants(row).length === 0}
-          onClick={(event) => { event.stopPropagation(); toggle(id); }}
+          onClick={(event) => { event.stopPropagation(); toggleRef.current(id); }}
         >{isExpanded ? <RemoveIcon fontSize="small" /> : <AddIcon fontSize="small" />}</OpsPressable>;
       },
     };
     return [expander, ...base];
-  }, [additionalColumns, checkboxSelection, columns, visibleColumns, expandedSet, imageGalleryLabels, labels.cells.productHtml, resolveProductId, toggle, effectiveVariantDetails]);
+  }, [additionalColumns, checkboxSelection, columns, visibleColumns, dataTestId, imageGalleryLabels, labels.cells.productHtml, resolveProductId, effectiveVariantDetails]);
 
   const resolvedEndpoints = props.endpoints
     ? {
@@ -477,6 +482,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     <div style={{ width: "100%", minWidth: 0 }}>
       <StyledDataGrid
         {...props}
+        embeddedFrame={props.embeddedFrame ?? (props.disabledBgCard ? false : undefined)}
         cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
         includeDeleted={effectiveIncludeDeleted}
         onIncludeDeletedChange={(checked) => {

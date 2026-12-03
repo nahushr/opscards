@@ -284,8 +284,12 @@ export function OpsViewSchemaRenderer({
         f.type === OpsViewFieldType.Chips,
     );
 
+    const isAuditOnlySection =
+      section.fields.length > 0 &&
+      section.fields.every((f) => f.type === OpsViewFieldType.AuditTrail);
+
     return (
-      <div key={sectionKey} className={styles.variantSection}>
+      <div key={sectionKey} className={isAuditOnlySection ? undefined : styles.variantSection}>
         {section.title && (
           <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
             {resolveOpsIcon(section.icon)}
@@ -363,7 +367,7 @@ export function OpsViewSchemaRenderer({
               quantity: (loc.availableStock as number | undefined) ?? (loc.quantity as number | undefined),
               packageQuantity: loc.packageQuantity as number | null | undefined,
             }));
-            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} />;
+            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} disabledBgCard />;
           }
           if (field.type === OpsViewFieldType.AuditTrail) {
             const auditRecord = (rawValue && typeof rawValue === "object" ? rawValue : record) as Record<string, unknown>;

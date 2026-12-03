@@ -133,6 +133,7 @@ function SingleProductPickerCard({
   onPackagingChange,
   renderImage,
   testId,
+  disabledBgCard = false,
 }: {
   product: ProductPickerProduct;
   labels: ProductPickerCardLabels;
@@ -154,6 +155,7 @@ function SingleProductPickerCard({
     images: Array<{ url: string; label: string }>;
   }) => ReactNode;
   testId?: string;
+  disabledBgCard?: boolean;
 }): JSX.Element | null {
   const emitLog = (_event: string, _payload: unknown) => {
   };
@@ -547,7 +549,7 @@ function SingleProductPickerCard({
 
   return (
     <div className="product-picker-card-wrapper" style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}>
-      <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title} data-test-id={cardTestId} data-testid={cardTestId} style={{ width: "100%", height: "100%" }}>
+      <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title} data-test-id={cardTestId} data-testid={cardTestId} style={{ width: "100%", height: "100%", ...(disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none" } : {}) }}>
         <header className="ops-po-product-card__header">
           <div className="ops-po-product-card__media">
             {galleryTrigger && (
@@ -736,6 +738,7 @@ export const ProductPickerCard = memo(({
   renderImage,
   className,
   testId,
+  disabledBgCard = false,
 }: ProductPickerCardProps): JSX.Element | null => {
   const resolvedLabels: ProductPickerCardLabels = {
     ...sampleProductPickerCardLabels,
@@ -771,6 +774,7 @@ export const ProductPickerCard = memo(({
             onAdd={onAdd}
             onPackagingChange={onPackagingChange}
             renderImage={renderImage}
+            disabledBgCard={disabledBgCard}
             testId={p.testId ?? (testId ? `${testId}-${p.productId}` : undefined)}
           />
         ))}
@@ -790,6 +794,7 @@ export const ProductPickerCard = memo(({
       onAdd={onAdd}
       onPackagingChange={onPackagingChange}
       renderImage={renderImage}
+      disabledBgCard={disabledBgCard}
       testId={product.testId ?? testId}
     />
   );

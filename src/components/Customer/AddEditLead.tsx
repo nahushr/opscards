@@ -7,7 +7,6 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import type { ViewLeadAgent, ViewLeadData } from "./ViewLeadDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
-import { leadFormTestData } from "./data/leadFormTestData";
 
 export interface AddEditLeadValues extends Omit<ViewLeadData, "labels" | "assignedAgent" | "address" | "addresses"> {
   leadId: number | string;
@@ -107,9 +106,9 @@ function cards(_form: UseFormReturn<AddEditLeadValues, any, AddEditLeadValues>):
   ];
 }
 
-export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData = leadFormTestData, testId = "add-edit-lead", className, style }: Readonly<AddEditLeadProps>): JSX.Element {
+export function AddEditLead({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save lead" : "Create lead", testData, testId = "add-edit-lead", className, style }: Readonly<AddEditLeadProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({ ...leadFormTestData, ...testData }), [testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   return (
     <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
       <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Lead changes saved." : "Lead created successfully."} testId={testId} />

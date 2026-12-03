@@ -1,4 +1,6 @@
 import type { ProductStockLocationListLabels } from "@simplishelf/opscards";
+import { mockPickupLocationService } from "../../../services";
+
 export const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
   locationSingular: "location",
@@ -21,8 +23,12 @@ export const sampleProductStockLocationLabels: ProductStockLocationListLabels = 
   packageCountAtLocationAriaLabel: "{count} packages at {location}",
 };
 
-export const sampleStockLocations = [
-  { id: 81, name: "Austin Distribution Center", quantity: 142, packageQuantity: 18 },
-  { id: 82, name: "Toronto North Warehouse", quantity: 64, packageQuantity: 9 },
-  { id: 83, name: "Denver Fulfillment Hub", quantity: 18, packageQuantity: 4 },
-];
+export const sampleStockLocations = mockPickupLocationService
+  .getAllRowsSnapshot()
+  .slice(0, 40)
+  .map((loc) => ({
+    id: loc.pickupLocationId,
+    name: String(loc.locationName),
+    quantity: Number(loc.productCount),
+    packageQuantity: Number(loc.packageCount),
+  }));

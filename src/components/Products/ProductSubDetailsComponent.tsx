@@ -485,6 +485,7 @@ export function ProductSubDetailsComponent({
                   maxHeight={220}
                   showQuantity
                   labels={labels.inventoryListLabels}
+                  disabledBgCard
                   testId={`${testId}-inventory-locations`}
                 />
               </section>

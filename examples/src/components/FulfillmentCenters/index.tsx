@@ -1,4 +1,4 @@
-import { addEditFulfillmentCenterDataExample, addEditFulfillmentCenterTestData } from "@simplishelf/opscards";
+import { addEditFulfillmentCenterDataExample, addEditFulfillmentCenterTestData } from "./data/addeditfulfillmentcenter-data";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {

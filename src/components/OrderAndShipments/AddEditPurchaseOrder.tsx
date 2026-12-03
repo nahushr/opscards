@@ -16,7 +16,6 @@ import { PurchaseOrderItemsEditor, type PurchaseOrderItemsIntegration } from "./
 import type { FormCardConfig } from "@simplishelf/polyform";
 import { getPurchaseOrderLineAmounts, roundPurchaseOrderAmount } from "../Products/ProductItemCard";
 import { AddEditProductFieldType, type AddEditProductCardConfig } from "../Products/AddEditProduct";
-import { purchaseOrderFormTestData } from "./utils/purchaseOrderFormTestData";
 
 export type AddEditPurchaseOrderProduct = ViewPurchaseOrderProduct & EditableLineItem & { itemDetails?: PurchaseOrderProductItemForm; images?: Array<{ url: string; label?: string }> };
 export type AddEditPurchaseOrderValues = Omit<ViewPurchaseOrderData, "products" | "deliveryAddress" | "orderSummary" | "expectedDeliveryDate" | "paymentTerms"> & {
@@ -232,13 +231,13 @@ function mapSchemaCards(
   }));
 }
 
-export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData = purchaseOrderFormTestData, testId = "add-edit-purchase-order", className, style }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
+export function AddEditPurchaseOrder({ cards: schemaCards, catalog = [], itemsIntegration, mode = "add", initialValues, onFieldChange, onSubmit, disabled, submitLabel = mode === "edit" ? "Save purchase order" : "Create purchase order", testData, testId = "add-edit-purchase-order", className, style }: Readonly<AddEditPurchaseOrderProps>): JSX.Element {
   const [summaryContainer, setSummaryContainer] = useState<HTMLDivElement | null>(null);
   const onSummaryContainerRef = useCallback((node: HTMLDivElement | null) => {
     setSummaryContainer((prev) => (prev === node ? prev : node));
   }, []);
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({ ...purchaseOrderFormTestData, ...testData }), [testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   return (
     <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
       <OpsEntityEditor

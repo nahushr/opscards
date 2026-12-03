@@ -5,11 +5,9 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { FieldType } from "@simplishelf/polyform";
-import { purchaseOrderFormTestData } from "./purchaseOrderFormTestData";
 import {
   AddEditProductFieldType,
   type AddEditProductCardConfig,
-  type AddEditProductValues,
 } from "../../Products/AddEditProduct";
 
 const handlePurchaseOrderFieldChange = (_value: unknown, _name: string): void => {};
@@ -159,10 +157,6 @@ export const purchaseOrderFormCards: AddEditProductCardConfig[] = purchaseOrderF
     })),
   })),
 }));
-
-export const addEditPurchaseOrderTestData: AddEditProductValues = {
-  ...purchaseOrderFormTestData,
-};
 
 /** JSON shown in the AddEditPurchaseOrder showcase { } Data tab. */
 export const addEditPurchaseOrderDataExample = {

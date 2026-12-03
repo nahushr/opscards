@@ -1,11 +1,10 @@
 import { ViewPackageDetails } from "@simplishelf/opscards";
-import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleViewPackageDetailsData } from "../data/viewpackagedetails-data";
+import { sampleViewPackageDetailsData, viewPackageDetailsTestId } from "../data/viewpackagedetails-data";
 
 export default function ViewPackageDetailsExample(): JSX.Element {
   return (
     <ViewPackageDetails
-      testId="view-package-details-example"
+      testId={viewPackageDetailsTestId}
       data={sampleViewPackageDetailsData}
       icons={{
         details: "package",

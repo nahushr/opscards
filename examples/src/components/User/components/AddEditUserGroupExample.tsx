@@ -1,4 +1,5 @@
-import { AddEditUserGroup, toast, userGroupFormTestData } from "@simplishelf/opscards";
+import { AddEditUserGroup, toast } from "@simplishelf/opscards";
+import { userGroupFormTestData } from "../data/userFormTestData";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export default function AddEditUserGroupExample() {

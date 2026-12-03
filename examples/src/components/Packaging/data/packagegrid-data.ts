@@ -21,6 +21,11 @@ export const PACKAGE_GRID_API_ENDPOINTS = {
   deleteViewUrl: "/api/v1/views",
 } as const;
 
+/**
+ * Prop-driven server endpoints for `PackageGrid`.
+ * Swap the `mockPackageService.*` calls below with `fetch(...)` POST/GET/DELETE requests
+ * to integrate `PackageGrid` with your backend (`PackageFilterQueryBuilder` / `EntityView` API).
+ */
 export const packageGridEndpoints: NonNullable<PackageGridProps["endpoints"]> = {
   fetchData: async (request: SuperDataGridDataRequest) => {
     const postPayload = {
@@ -34,24 +39,58 @@ export const packageGridEndpoints: NonNullable<PackageGridProps["endpoints"]> = 
       query: request.viewId ? null : filterModelToServerQuery(request.filterModel),
     };
     logToShowcaseConsole(`[PackageGrid] POST ${PACKAGE_GRID_API_ENDPOINTS.searchUrl} body=${JSON.stringify(postPayload)}`);
+    // Production replacement:
+    // const res = await fetch(PACKAGE_GRID_API_ENDPOINTS.searchUrl, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(postPayload),
+    // });
+    // return res.json();
     const response = await mockPackageService.fetchData(request);
     logToShowcaseConsole(`[PackageGrid] 200 OK rows=${response.rows.length}/${response.rowCount} sql="${response.translatedQuery.whereClause}"`);
     return response;
   },
+
   getViews: async () => {
     logToShowcaseConsole(`[PackageGrid] GET ${PACKAGE_GRID_API_ENDPOINTS.getViewsUrl}`);
-    return mockPackageService.getViews();
+    // Production replacement:
+    // return fetch(PACKAGE_GRID_API_ENDPOINTS.getViewsUrl).then((res) => res.json());
+    const views = await mockPackageService.getViews();
+    logToShowcaseConsole(`[PackageGrid] 200 OK loaded ${views.length} active views from views.json`);
+    return views;
   },
+
   addEditView: async (payload: SuperDataGridSaveViewPayload) => {
-    logToShowcaseConsole(`[PackageGrid] POST ${PACKAGE_GRID_API_ENDPOINTS.saveViewUrl} body=${JSON.stringify({ ...payload, gridType: "packages", query: filterModelToServerQuery(payload.filterModel) })}`);
+    const postPayload = {
+      ...(payload.viewId ? { id: payload.viewId } : {}),
+      gridType: "packages",
+      name: payload.name,
+      description: payload.notes ?? "",
+      isActive: true,
+      query: filterModelToServerQuery(payload.filterModel),
+    };
+    logToShowcaseConsole(`[PackageGrid] POST ${PACKAGE_GRID_API_ENDPOINTS.saveViewUrl} body=${JSON.stringify(postPayload)}`);
+    // Production replacement:
+    // return fetch(PACKAGE_GRID_API_ENDPOINTS.saveViewUrl, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(postPayload),
+    // }).then((res) => res.json());
     return mockPackageService.addEditView(payload);
   },
+
   deleteView: async (viewId: string) => {
     logToShowcaseConsole(`[PackageGrid] DELETE ${PACKAGE_GRID_API_ENDPOINTS.deleteViewUrl}/${viewId}`);
+    // Production replacement:
+    // await fetch(`${PACKAGE_GRID_API_ENDPOINTS.deleteViewUrl}/${encodeURIComponent(viewId)}`, { method: "DELETE" });
     await mockPackageService.deleteView(viewId);
   },
 };
 
+/**
+ * Complete prop-driven configuration for `PackageGrid`.
+ * Copy or customize this props object with your API endpoints and action handlers.
+ */
 export const packageGridProps: PackageGridProps = {
   dataTestId: packageGridTestId,
   gridKey: "packaging-showcase-package-grid",
@@ -66,7 +105,7 @@ export const packageGridProps: PackageGridProps = {
   gridPreferenceDefaultPageSize: 5,
   checkboxSelection: true,
   minHeight: 440,
-  height: 760,
+  height: 900,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[PackageGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[PackageGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),
@@ -83,8 +122,8 @@ export const packageGridProps: PackageGridProps = {
     toast.info("Import Packages clicked");
   },
   onAction: ({ action, row }: { action: string; row: GridValidRowModel }) => {
-    logToShowcaseConsole(`[PackageGrid] rowAction: ${JSON.stringify({ action, rowId: row.id })}`);
-    toast.info(`Package action "${action}" on #${String(row.id)}`);
+    logToShowcaseConsole(`[PackageGrid] rowAction: ${JSON.stringify({ action, rowId: row.id, packageId: row.packageId })}`);
+    toast.info(`Package action "${action}" on #${String(row.packageId ?? row.id)}`);
   },
 };
 

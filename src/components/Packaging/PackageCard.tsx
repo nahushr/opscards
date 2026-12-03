@@ -91,6 +91,7 @@ export type PackageCardProps =
       data?: never;
       className?: string;
       style?: React.CSSProperties;
+      disabledBgCard?: boolean;
       testId?: string;
       /** Whether to show the inner "Inventory" title header inside the stock location list. Defaults to false. */
       showInventoryTitle?: boolean;
@@ -254,7 +255,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
   return (
     <article
       className={`ops-package-card ops-card ops-card--package ${isClickable ? "ops-package-card--clickable ops-card--clickable" : ""} ${passThroughClassName}`.trim()}
-      style={passThroughStyle}
+      style={props.disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none", ...passThroughStyle } : passThroughStyle}
       data-test-id={`pickup-location-package-card-${cardData.id ?? testId}`}
       data-testid={testId}
       aria-label={labels.rootAriaLabelTemplate
@@ -272,7 +273,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
           <div className="ops-package-card__icon-tile ops-icon-tile ops-icon-tile--lavender" aria-hidden="true">
             <Inventory2OutlinedIcon sx={{ fontSize: 20 }} />
           </div>
-          <OpsText kind="heading" component="h3" className="ops-package-card__title">
+          <OpsText kind="heading" component="h3" className="ops-package-card__title" data-testid={`${testId}-title`} data-test-id={`${testId}-title`}>
             {cardData.name}
           </OpsText>
         </div>
@@ -292,48 +293,47 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             title={cardData.name}
             displayMode="thumbnail"
             size={68}
-            showImageLabels={false}
             className="ops-package-card__gallery-thumb"
             testId={`${testId}-gallery`}
           />
           {dimensions && (
-            <span className="ops-package-card__dimensions">
+            <span className="ops-package-card__dimensions" data-testid={`${testId}-dimensions`} data-test-id={`${testId}-dimensions`}>
               {dimensions.length} × {dimensions.width} × {dimensions.height}{" "}
               {dimensions.unit && <small>{dimensions.unit}</small>}
             </span>
           )}
         </div>
         {price && (
-          <div className="ops-package-card__price">
-            <OpsText kind="body" component="strong" className="ops-package-card__price-amount" sx={{ fontWeight: 700 }}>
+          <div className="ops-package-card__price" data-testid={`${testId}-price`} data-test-id={`${testId}-price`}>
+            <OpsText kind="body" component="strong" className="ops-package-card__price-amount" sx={{ fontWeight: 700 }} data-testid={`${testId}-price-value`} data-test-id={`${testId}-price-value`}>
               {price}
             </OpsText>
-            <span className="ops-package-card__price-label">{labels.priceUnitLabel}</span>
+            <span className="ops-package-card__price-label" data-testid={`${testId}-price-label`} data-test-id={`${testId}-price-label`}>{labels.priceUnitLabel}</span>
           </div>
         )}
       </div>
 
       {/* Specifications Grid */}
-      <div className="ops-package-card__details">
+      <div className="ops-package-card__details" data-testid={`${testId}-details`} data-test-id={`${testId}-details`}>
         {cardData.quantity != null && (
-          <div className="ops-package-card__stat">
-            <span className="ops-package-card__stat-label">
+          <div className="ops-package-card__stat" data-testid={`${testId}-quantity`} data-test-id={`${testId}-quantity`}>
+            <span className="ops-package-card__stat-label" data-testid={`${testId}-quantity-label`} data-test-id={`${testId}-quantity-label`}>
               <AllInboxOutlinedIcon sx={{ fontSize: 15 }} />
               <span>{labels.quantityLabel}</span>
             </span>
-            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }}>
+            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }} data-testid={`${testId}-quantity-value`} data-test-id={`${testId}-quantity-value`}>
               {formatOpsNumber(cardData.quantity, cardData.locale)}{" "}
               <small>{labels.unitsLabel}</small>
             </OpsText>
           </div>
         )}
         {cardData.weight != null && (
-          <div className="ops-package-card__stat">
-            <span className="ops-package-card__stat-label">
+          <div className="ops-package-card__stat" data-testid={`${testId}-weight`} data-test-id={`${testId}-weight`}>
+            <span className="ops-package-card__stat-label" data-testid={`${testId}-weight-label`} data-test-id={`${testId}-weight-label`}>
               <ScaleOutlinedIcon sx={{ fontSize: 15 }} />
               <span>{labels.weightLabel}</span>
             </span>
-            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }}>
+            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }} data-testid={`${testId}-weight-value`} data-test-id={`${testId}-weight-value`}>
               {formatOpsNumber(cardData.weight, cardData.locale, {
                 maximumFractionDigits: 2,
               })}{" "}
@@ -342,12 +342,12 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
           </div>
         )}
         {cardData.capacity != null && (
-          <div className="ops-package-card__stat">
-            <span className="ops-package-card__stat-label">
+          <div className="ops-package-card__stat" data-testid={`${testId}-capacity`} data-test-id={`${testId}-capacity`}>
+            <span className="ops-package-card__stat-label" data-testid={`${testId}-capacity-label`} data-test-id={`${testId}-capacity-label`}>
               <ViewInArOutlinedIcon sx={{ fontSize: 15 }} />
               <span>{labels.capacityLabel}</span>
             </span>
-            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }}>
+            <OpsText kind="body" component="strong" className="ops-package-card__stat-value" sx={{ fontWeight: 700 }} data-testid={`${testId}-capacity-value`} data-test-id={`${testId}-capacity-value`}>
               {formatOpsNumber(cardData.capacity, cardData.locale)}{" "}
               {cardData.capacityUnit && <small>{cardData.capacityUnit}</small>}
             </OpsText>
@@ -368,7 +368,11 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                 <PlaceOutlinedIcon sx={{ fontSize: 16 }} />
               </span>
               <div className="ops-package-card__location-title-group">
-                <span className="ops-package-card__location-eyebrow">
+                <span
+                  className="ops-package-card__location-eyebrow"
+                  data-testid={`${testId}-location-eyebrow`}
+                  data-test-id={`${testId}-location-eyebrow`}
+                >
                   {rawLocations && rawLocations.length > 1
                     ? labels.stockLocationsInventoryLabel
                     : labels.locationInventoryLabel}
@@ -378,6 +382,8 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                     kind="subtitle"
                     component="h4"
                     className="ops-package-card__location-name"
+                    data-testid={`${testId}-location-name`}
+                    data-test-id={`${testId}-location-name`}
                   >
                     {locationName}
                   </OpsText>
@@ -397,6 +403,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                 showSummary={false}
                 showQuantity={true}
                 maxHeight={props.stockLocationMaxHeight ?? 180}
+                disabledBgCard
                 testId={`${testId}-stock-locations`}
               />
             </div>
@@ -404,13 +411,19 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
 
           {/* Address details */}
           {(!rawLocations || rawLocations.length <= 1) && (addressLines.length > 0 || locality || country) && (
-            <div className="ops-package-card__address-body">
+            <div
+              className="ops-package-card__address-body"
+              data-testid={`${testId}-address`}
+              data-test-id={`${testId}-address`}
+            >
               {addressLines.map((line, idx) => (
                 <OpsText
                   kind="body"
                   component="p"
                   className="ops-package-card__address-line"
                   key={idx}
+                  data-testid={`${testId}-address-line-${idx}`}
+                  data-test-id={`${testId}-address-line-${idx}`}
                 >
                   {line}
                 </OpsText>
@@ -420,6 +433,8 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                   kind="body"
                   component="p"
                   className="ops-package-card__address-locality"
+                  data-testid={`${testId}-address-locality`}
+                  data-test-id={`${testId}-address-locality`}
                 >
                   {locality}
                 </OpsText>
@@ -429,6 +444,8 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
                   kind="body"
                   component="p"
                   className="ops-package-card__address-country"
+                  data-testid={`${testId}-address-country`}
+                  data-test-id={`${testId}-address-country`}
                 >
                   {country}
                 </OpsText>

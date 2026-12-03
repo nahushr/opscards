@@ -13,6 +13,8 @@ export interface OpsCardProps<TData> {
   className?: string;
   /** Inline styles for sizing or positioning the card. */
   style?: CSSProperties;
+  /** Hide the outer white background card frame. */
+  disabledBgCard?: boolean;
 }
 
 export interface RegionFormat {

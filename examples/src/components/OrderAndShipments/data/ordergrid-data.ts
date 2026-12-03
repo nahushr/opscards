@@ -10,7 +10,7 @@ import {
 } from "@simplishelf/opscards";
 import { filterModelToServerQuery, mockOrderService, mockPaymentService, mockProductService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { pickupLocationInventoryProductGridOptions } from "../../Grid/pickupLocationInventoryGridOptions";
+import { pickupLocationInventoryProductGridOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
 export const orderGridTestId = "order-grid";
 

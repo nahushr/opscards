@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
+  DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
   EmailTemplateSidebarNavigation,
   GridViewsPanel,
   OpsCardsSidebarNavigation,
@@ -14,7 +15,6 @@ import {
   type SuperDataGridView,
 } from "@simplishelf/opscards";
 import { GridLogicOperator } from "@mui/x-data-grid";
-import { tableGridLabels } from "../Grid/entityGridData";
 
 const ultimateSections: NavigationSection[] = [
   { id: "workspace", label: "Workspace", entries: [

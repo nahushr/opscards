@@ -1,4 +1,3 @@
-import { leadFormTestData } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { mockLeadService, mockProspectService, mockSupportService } from "../../services";
 import {
@@ -16,6 +15,7 @@ import {
   LEADS_GRID_API_ENDPOINTS,
   PROSPECT_FINDER_GRID_API_ENDPOINTS,
   SUPPORT_GRID_API_ENDPOINTS,
+  leadFormTestData,
   sampleClients,
   sampleLeadDetailsData,
   sampleProspectFinderInitialValues,

@@ -6,9 +6,7 @@ import {
   PackageGrid,
   ProductGrid,
   TextFieldInput,
-  addEditFulfillmentCenterTestData,
   filterGridRows,
-  fulfillmentCenterFormCards,
   sortGridRows,
   type AddEditFulfillmentCenterValues,
   type AddEditProductCardConfig,
@@ -18,13 +16,17 @@ import {
   type SuperDataGridCellComponent,
   type SuperDataGridFilterModel,
 } from "@simplishelf/opscards";
+import {
+  addEditFulfillmentCenterTestData,
+  fulfillmentCenterFormCards,
+} from "../data/addeditfulfillmentcenter-data";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   pickupLocationInventoryPackageGridOptions,
   pickupLocationInventoryPackageRows,
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "../../Grid/pickupLocationInventoryGridOptions";
+} from "../data/pickuplocationgrid-data";
 
 const todayString = (): string => {
   const date = new Date();
@@ -160,12 +162,15 @@ function FulfillmentInventoryGrid({
       onSortModelChange={setSortModel}
       showActionsColumn={false}
       hideViews
+      hideIncludeDeleted
       showAllView={false}
       embedded
       embeddedFrame={false}
-      height={380}
+      height="min(650px, 65vh)"
       minHeight={0}
+      columnHeaderHeight={72}
       workspacePadding="none"
+      dataTestId={kind === "products" ? "fulfillment-center-product-grid" : "fulfillment-center-package-grid"}
     />
   );
 }

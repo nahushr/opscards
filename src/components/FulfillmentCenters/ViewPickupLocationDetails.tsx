@@ -13,7 +13,8 @@ import {
 } from "./InventoryLocationCard";
 import { PickupLocationInventoryGrid } from "./PickupLocationInventoryGrid";
 import type { InventoryLocationCardData } from "../../types";
-import type { GridValidRowModel } from "@mui/x-data-grid";
+import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import { GridLocationStockCell } from "../Grid/GridLocationStockCell";
 import type { PickupLocationInventoryPackageGridOptions, PickupLocationInventoryProductGridOptions } from "./PickupLocationInventoryGrid";
 import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
@@ -26,6 +27,7 @@ export interface ViewPickupLocationProduct {
   category?: string;
   variant?: string;
   quantity: number;
+  lastRestockDate?: string;
   reorderPoint?: number;
   status?: string;
 }
@@ -38,6 +40,7 @@ export interface ViewPickupLocationPackage {
   capacity?: number;
   capacityUnit?: string;
   quantity: number;
+  lastRestockDate?: string;
   unitPrice?: number;
   currency?: string;
 }
@@ -176,6 +179,7 @@ export function ViewPickupLocationDetails({
   className,
   style,
   testId = "view-pickup-location-details",
+  disabledBgCard = false,
 }: Readonly<ViewPickupLocationDetailsProps>): JSX.Element {
   const labels: ViewPickupLocationLabels = {
     ...DEFAULT_VIEW_PICKUP_LOCATION_LABELS,
@@ -189,12 +193,27 @@ export function ViewPickupLocationDetails({
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
 
-  const fields = (values: readonly [string, unknown][]) => (
+  const fields = (values: readonly [string, string, unknown][]) => (
     <dl className={styles.fields}>
-      {values.map(([label, value], index) => (
-        <div className={styles.field} key={`${label}-${index}`}>
-          <dt>{label}</dt>
-          <dd>{format(value)}</dd>
+      {values.map(([key, label, value], index) => (
+        <div
+          className={styles.field}
+          key={`${key}-${index}`}
+          data-testid={`${testId}-field-${key}`}
+          data-test-id={`${testId}-field-${key}`}
+        >
+          <dt
+            data-testid={`${testId}-field-${key}-label`}
+            data-test-id={`${testId}-field-${key}-label`}
+          >
+            {label}
+          </dt>
+          <dd
+            data-testid={`${testId}-field-${key}-value`}
+            data-test-id={`${testId}-field-${key}-value`}
+          >
+            {format(value)}
+          </dd>
         </div>
       ))}
     </dl>
@@ -223,11 +242,20 @@ export function ViewPickupLocationDetails({
     contactEmail: data.inventory?.contactEmail ?? data.contactEmail ?? address?.emailOnAddress,
     contactPhone: inventoryContactPhone == null ? undefined : String(inventoryContactPhone),
   };
-  const productRows = productGrid?.rows ?? (data.products ?? []).map((product, index) => ({
+  const productRows = (productGrid?.rows ?? (data.products ?? []).map((product, index) => ({
     ...product,
     id: `${data.pickupLocationId ?? data.locationName}-product-${product.sku || index}`,
-  }));
-  const packageRows = packageGrid?.rows ?? (data.packages ?? []).map((pkg, index) => {
+    stockQuantity: product.quantity,
+    lastRestockDate: product.lastRestockDate ?? data.inventory?.restockDate,
+  }))).map((row, index) => {
+    const firstVariant = Array.isArray((row as Record<string, any>).variants) ? (row as Record<string, any>).variants[0] : undefined;
+    return {
+      ...row,
+      stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? firstVariant?.availableQuantity ?? (data.products?.[index]?.quantity ?? 0),
+      lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.restockDate,
+    };
+  });
+  const packageRows = (packageGrid?.rows ?? (data.packages ?? []).map((pkg, index) => {
     const dimensions = (pkg.dimensions ?? "").match(/[\d.]+/g)?.map(Number) ?? [];
     return {
       id: `${data.pickupLocationId ?? data.locationName}-package-${index}`,
@@ -241,17 +269,54 @@ export function ViewPickupLocationDetails({
       currency: pkg.currency,
       capacity: pkg.capacity,
       capacityUnit: pkg.capacityUnit,
+      stockQuantity: pkg.quantity,
+      lastRestockDate: pkg.lastRestockDate ?? data.inventory?.packageRestockDate,
       pickupLocations: [{
         id: `${data.pickupLocationId ?? data.locationName}-package-location-${index}`,
         name: data.locationName,
         packageQuantity: pkg.quantity,
       }],
     };
+  })).map((row, index) => {
+    const rawLocations = (row as Record<string, any>).pickupLocations as Array<{ pickupLocationId?: number | string; id?: number | string; packageQuantity?: number }> | undefined;
+    const matchedLoc = Array.isArray(rawLocations)
+      ? rawLocations.find((loc) => String(loc.pickupLocationId ?? loc.id) === String(data.pickupLocationId)) ?? rawLocations[0]
+      : undefined;
+    return {
+      ...row,
+      stockQuantity: (row as Record<string, any>).stockQuantity ?? (row as Record<string, any>).quantity ?? matchedLoc?.packageQuantity ?? (data.packages?.[index]?.quantity ?? 0),
+      lastRestockDate: (row as Record<string, any>).lastRestockDate ?? data.inventory?.packageRestockDate,
+    };
   });
+
+  const stockColumn: GridColDef = {
+    field: "locationStock",
+    headerName: "Stock & last restocked",
+    width: 240,
+    sortable: false,
+    filterable: false,
+    renderCell: ({ row }) => (
+      <GridLocationStockCell
+        quantity={(row as Record<string, any>).stockQuantity}
+        lastRestockDate={(row as Record<string, any>).lastRestockDate}
+        testId={`${testId}-stock-cell-${String(row.id ?? "row")}`}
+      />
+    ),
+  };
+
+  const resolvedProductGridOptions = {
+    ...productGrid,
+    additionalColumns: [...(productGrid?.additionalColumns ?? []), stockColumn],
+  };
+
+  const resolvedPackageGridOptions = {
+    ...packageGrid,
+    additionalColumns: [...(packageGrid?.additionalColumns ?? []), stockColumn],
+  };
 
   return (
     <div
-      className={`${styles.root} ${className ?? ""}`.trim()}
+      className={`${styles.root} ${disabledBgCard ? styles.rootDisabledBgCard : ""} ${className ?? ""}`.trim()}
       style={{ width: "100%", minWidth: 0, ...style }}
       data-testid={testId}
       data-test-id={testId}
@@ -259,35 +324,35 @@ export function ViewPickupLocationDetails({
       {/* Master Card 1: Location Details */}
       <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
+          <OpsText kind="heading" component="h3" data-testid={`${testId}-details-title`} data-test-id={`${testId}-details-title`}>
             {resolveOpsIcon(icons?.details, <WarehouseOutlinedIcon />)} {labels.title}
           </OpsText>
           {labels.subtitle && (
-            <OpsText kind="secondary" component="p">
+            <OpsText kind="secondary" component="p" data-testid={`${testId}-details-subtitle`} data-test-id={`${testId}-details-subtitle`}>
               {labels.subtitle}
             </OpsText>
           )}
         </header>
 
         {fields([
-          [labels.locationName, data.locationName],
-          [labels.facilityType, data.facilityType ?? "Distribution Center"],
-          [labels.status, data.status ?? "Open"],
-          [labels.shipRocketId, data.shipRocketPickupLocationId],
-          [labels.shippoId, data.shippoAddressId],
-          [labels.country, country],
-          [labels.currency, data.currency ?? "USD"],
+          ["locationName", labels.locationName, data.locationName],
+          ["facilityType", labels.facilityType, data.facilityType],
+          ["status", labels.status, data.status],
+          ["shipRocketId", labels.shipRocketId, data.shipRocketPickupLocationId],
+          ["shippoId", labels.shippoId, data.shippoAddressId],
+          ["country", labels.country, country],
+          ["currency", labels.currency, data.currency],
         ])}
       </section>
 
       {/* Master Card 2: Inventory location summary */}
       <section className={styles.card} data-testid={`${testId}-inventory-card`} data-test-id={`${testId}-inventory-card`}>
         <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
+          <OpsText kind="heading" component="h3" data-testid={`${testId}-inventory-title`} data-test-id={`${testId}-inventory-title`}>
             {resolveOpsIcon(icons?.address, <WarehouseOutlinedIcon />)} {labels.addressTitle}
           </OpsText>
           {labels.addressSubtitle && (
-            <OpsText kind="secondary" component="p">
+            <OpsText kind="secondary" component="p" data-testid={`${testId}-inventory-subtitle`} data-test-id={`${testId}-inventory-subtitle`}>
               {labels.addressSubtitle}
             </OpsText>
           )}
@@ -305,11 +370,11 @@ export function ViewPickupLocationDetails({
       {productRows.length > 0 && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-products-card`} data-test-id={`${testId}-products-card`}>
           <header className={styles.header}>
-            <OpsText kind="heading" component="h3">
+            <OpsText kind="heading" component="h3" data-testid={`${testId}-products-title`} data-test-id={`${testId}-products-title`}>
               {resolveOpsIcon(icons?.products, <ShoppingCartOutlinedIcon />)} {labels.productsTitle}
             </OpsText>
             {labels.productsSubtitle && (
-              <OpsText kind="secondary" component="p">
+              <OpsText kind="secondary" component="p" data-testid={`${testId}-products-subtitle`} data-test-id={`${testId}-products-subtitle`}>
                 {labels.productsSubtitle}
               </OpsText>
             )}
@@ -318,7 +383,7 @@ export function ViewPickupLocationDetails({
           <PickupLocationInventoryGrid
             variant="products"
             rows={productRows}
-            options={productGrid}
+            options={resolvedProductGridOptions}
             toolbarTopPadding={16}
             testId={`${testId}-products-grid`}
           />
@@ -329,11 +394,11 @@ export function ViewPickupLocationDetails({
       {packageRows.length > 0 && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-packages-card`} data-test-id={`${testId}-packages-card`}>
           <header className={styles.header}>
-            <OpsText kind="heading" component="h3">
+            <OpsText kind="heading" component="h3" data-testid={`${testId}-packages-title`} data-test-id={`${testId}-packages-title`}>
               {resolveOpsIcon(icons?.packages, <AllInboxOutlinedIcon />)} {labels.packagesTitle}
             </OpsText>
             {labels.packagesSubtitle && (
-              <OpsText kind="secondary" component="p">
+              <OpsText kind="secondary" component="p" data-testid={`${testId}-packages-subtitle`} data-test-id={`${testId}-packages-subtitle`}>
                 {labels.packagesSubtitle}
               </OpsText>
             )}
@@ -342,7 +407,7 @@ export function ViewPickupLocationDetails({
           <PickupLocationInventoryGrid
             variant="packages"
             rows={packageRows}
-            options={packageGrid}
+            options={resolvedPackageGridOptions}
             toolbarTopPadding={16}
             testId={`${testId}-packages-grid`}
           />
@@ -352,16 +417,16 @@ export function ViewPickupLocationDetails({
       {/* Master Card 5: Notes & Operating Instructions */}
       <section className={styles.card} data-testid={`${testId}-notes-card`} data-test-id={`${testId}-notes-card`}>
         <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
+          <OpsText kind="heading" component="h3" data-testid={`${testId}-notes-title`} data-test-id={`${testId}-notes-title`}>
             {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle}
           </OpsText>
           {labels.notesSubtitle && (
-            <OpsText kind="secondary" component="p">
+            <OpsText kind="secondary" component="p" data-testid={`${testId}-notes-subtitle`} data-test-id={`${testId}-notes-subtitle`}>
               {labels.notesSubtitle}
             </OpsText>
           )}
         </header>
-        <p className={styles.notes}>{format(data.notes)}</p>
+        <p className={styles.notes} data-testid={`${testId}-notes-value`} data-test-id={`${testId}-notes-value`}>{format(data.notes)}</p>
       </section>
 
       {/* Master Card 6: Audit Trail */}

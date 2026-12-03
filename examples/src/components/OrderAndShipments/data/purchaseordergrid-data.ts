@@ -9,7 +9,7 @@ import {
 } from "@simplishelf/opscards";
 import { filterModelToServerQuery, mockPaymentService, mockProductService, mockPurchaseOrderService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { pickupLocationInventoryProductGridOptions } from "../../Grid/pickupLocationInventoryGridOptions";
+import { pickupLocationInventoryProductGridOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { sampleOrderSummaryLabels } from "./ordersummarycard-data";
 

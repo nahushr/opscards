@@ -1,66 +1,79 @@
 import type { ViewPickupLocationData, ViewPickupLocationLabels } from "@simplishelf/opscards";
+import { mockPackageService, mockPickupLocationService, mockProductService } from "../../../services";
 import { sampleInventoryLocationCardLabels } from "./inventorylocationcard-data";
 
-export const sampleViewPickupLocationData: ViewPickupLocationData = {
-  pickupLocationId: 81,
-  locationName: "Austin Distribution Center",
-  facilityType: "Regional Fulfillment Hub",
-  status: "Open",
-  country: "United States",
-  currency: "USD",
-  shipRocketPickupLocationId: "SR-78701",
-  shippoAddressId: "SHP-2026-TX",
-  address: {
-    nickname: "Primary Logistics Facility",
-    streetAddress: "1400 Logistics Parkway",
-    streetAddress2: "Receiving Dock Bays 12-18, Level 2",
-    city: "Austin",
-    state: "TX",
-    postalCode: "78701",
-    country: "United States",
-    nameOnAddress: "Elena Rostova",
-    emailOnAddress: "elena.rostova@simplishelf.com",
-    phoneOnAddress: "+1 (512) 555-0184",
-  },
-  contactName: "Elena Rostova",
-  contactEmail: "elena.rostova@simplishelf.com",
-  contactPhone: "+1 (512) 555-0184",
-  inventory: {
-    reorderPoint: 180,
-    criticalStockLevel: 60,
-    maxStockLevel: 420,
-    restockDate: "2026-11-25T10:00:00-05:00",
-    inventoryValue: 68400,
-    packageReorderPoint: 100,
-    packageCriticalStockLevel: 25,
-    packageMaxStockLevel: 320,
-    packageRestockDate: "2026-11-28T08:00:00-05:00",
-    packageInventoryValue: 5320,
-    ordersPendingPickup: 23,
-    ordersInTransit: 64,
-    returnsInTransit: 6,
-    uniqueProductsCount: 5,
-    uniquePackagesCount: 4,
-  },
-  notes: "Standard receiving hours: Mon-Fri 06:00 - 18:00 CST. Inbound freight carriers must check in at Security Gate 4 with bill of lading and scheduled dock appointment. Temperature-controlled staging available at Bays 14-16.",
-  products: [
-    { sku: "ARC-MW-104-L-GRY-17", title: "Merino Wool Thermal Base Layer", brand: "Smartwool", category: "Apparel", variant: "Large · Heather Grey", quantity: 120, status: "In Stock" },
-    { sku: "ARC-TP-35L-GRN-01", title: "All-Weather Technical Pack", brand: "Arc'teryx", category: "Gear", variant: "35L · Forest Green", quantity: 45, status: "In Stock" },
-    { sku: "TNF-SH-MD-BLK-08", title: "Summit Series Hardshell Jacket", brand: "The North Face", category: "Outerwear", variant: "Medium · Black", quantity: 38, status: "In Stock" },
-    { sku: "PAT-PF-XL-FOR-22", title: "Thermal Polar Fleece Pullover", brand: "Patagonia", category: "Fleece", variant: "XL · Deep Forest", quantity: 64, status: "In Stock" },
-    { sku: "BD-HM-OS-WHT-05", title: "High-Altitude Climbing Helmet", brand: "Black Diamond", category: "Climbing", variant: "One Size · Matte White", quantity: 18, status: "Low Stock" },
-  ],
-  packages: [
-    { name: "Heavy-Duty Insulated Shipper", type: "Fragile", dimensions: "60 × 40 × 35 cm", maxWeight: 18, quantity: 40, unitPrice: 24.95 },
-    { name: "Standard Medium Corrugated Box", type: "Standard", dimensions: "45 × 30 × 25 cm", maxWeight: 12, quantity: 85, unitPrice: 8.50 },
-    { name: "Large Apparel Carton", type: "Standard", dimensions: "55 × 35 × 20 cm", maxWeight: 10, quantity: 60, unitPrice: 11.20 },
-    { name: "Extra Large Pallet Shipper", type: "Fragile", dimensions: "80 × 60 × 50 cm", maxWeight: 35, quantity: 25, unitPrice: 38.00 },
-  ],
-  createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com" },
-  createdAt: "2026-08-14T09:30:00.000Z",
-  modifiedBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" },
-  modifiedAt: "2026-10-22T14:45:00.000Z",
-};
+/** Fetches sample view pickup location details from mockPickupLocationService (serverPickupLocations500.json). */
+function getSampleViewPickupLocationData(): ViewPickupLocationData {
+  const loc = mockPickupLocationService.getAllRowsSnapshot()[0];
+  if (!loc) {
+    throw new Error("mockPickupLocationService returned no pickup location records.");
+  }
+
+  const products = mockProductService.getAllRowsSnapshot().slice(0, 5).map((product) => {
+    const firstVariant = Array.isArray(product.variants) ? product.variants[0] : undefined;
+    const quantity = Number(firstVariant?.availableQuantity ?? 0);
+    return {
+      sku: String(firstVariant?.sku ?? product.sku),
+      title: String(product.title),
+      brand: String(product.brand),
+      category: String(product.categoryFullPath),
+      variant: [firstVariant?.sizeLabel, firstVariant?.colorLabel].filter(Boolean).join(" · "),
+      quantity,
+      lastRestockDate: String(loc.inventory.restockDate),
+      status: quantity > 20 ? "In Stock" : "Low Stock",
+    };
+  });
+
+  const packages = mockPackageService.getAllRowsSnapshot().slice(0, 4).map((pkg) => {
+    const matchedLoc = Array.isArray(pkg.pickupLocations)
+      ? pkg.pickupLocations.find(
+          (item: { pickupLocationId?: number | string; id?: number | string }) =>
+            String(item.pickupLocationId ?? item.id) === String(loc.pickupLocationId),
+        ) ?? pkg.pickupLocations[0]
+      : undefined;
+    return {
+      name: String(pkg.packageName),
+      type: String(pkg.packageType),
+      dimensions: `${pkg.length} × ${pkg.breadth} × ${pkg.height} cm`,
+      maxWeight: Number(pkg.maxWeight),
+      capacity: Number(pkg.capacity),
+      capacityUnit: String(pkg.capacityUnit),
+      quantity: Number(matchedLoc?.packageQuantity ?? 0),
+      lastRestockDate: String(loc.inventory.packageRestockDate),
+      unitPrice: Number(pkg.pricePerUnit),
+      currency: String(pkg.currency),
+    };
+  });
+
+  const contactName = [loc.contact?.firstName, loc.contact?.lastName].filter(Boolean).join(" ");
+
+  return {
+    pickupLocationId: loc.pickupLocationId,
+    locationName: String(loc.locationName),
+    facilityType: String(loc.facilityType),
+    status: String(loc.status),
+    country: String(loc.country),
+    currency: String(loc.currency),
+    shipRocketPickupLocationId: String(loc.shipRocketPickupLocationId),
+    shippoAddressId: String(loc.shippoAddressId),
+    address: loc.address,
+    contactName,
+    contactEmail: String(loc.contact.email),
+    contactPhone: String(loc.contact.phone),
+    inventory: loc.inventory,
+    notes: String(loc.notes),
+    products,
+    packages,
+    createdBy: loc.createdByUserInfo,
+    createdAt: String(loc.createdAt),
+    modifiedBy: loc.createdByUserInfo,
+    modifiedAt: String(loc.createdAt),
+  };
+}
+
+export const sampleViewPickupLocationData: ViewPickupLocationData = getSampleViewPickupLocationData();
+
+export const viewPickupLocationDetailsTestId = "view-pickup-location-details";
 
 export const sampleViewPickupLocationLabels: ViewPickupLocationLabels = {
   title: "Location details",

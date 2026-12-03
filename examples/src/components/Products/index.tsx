@@ -192,7 +192,6 @@ export const productComponents: ComponentDoc[] = [
     dataPreview: {
       endpoints: PRODUCT_GRID_API_ENDPOINTS,
       activeViews: mockProductService.getInitialViews(),
-      sampleProductRow: mockProductService.getAllRowsSnapshot()[0],
     },
     code: productGridCode,
     render: () => <ProductGridExample />,

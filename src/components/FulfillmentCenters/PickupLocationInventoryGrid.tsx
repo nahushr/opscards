@@ -101,6 +101,7 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
             showCheckboxes={false}
             showActionsColumn={false}
             disableViews={props.options?.disableViews}
+            hideIncludeDeleted={props.options?.hideIncludeDeleted ?? true}
             showAllView={false}
             showToolbar
             hideFooter={false}
@@ -143,6 +144,7 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
           showCheckboxes={false}
           showActionsColumn={false}
           disableViews={props.options?.disableViews}
+          hideIncludeDeleted={props.options?.hideIncludeDeleted ?? true}
           showAllView={false}
           showToolbar
           hideFooter={false}

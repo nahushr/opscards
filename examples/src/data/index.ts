@@ -11,7 +11,6 @@ import { metricsCategory } from "../components/Metrics";
 import { chartsCategory } from "../components/Charts";
 import { contentCategory } from "../components/Content";
 import { dialogCategory } from "../components/Dialog";
-import { gridCategory } from "../components/Grid";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
@@ -32,7 +31,6 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   chartsCategory,
   contentCategory,
   dialogCategory,
-  gridCategory,
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
@@ -61,7 +59,6 @@ export {
   chartsCategory,
   contentCategory,
   dialogCategory,
-  gridCategory,
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,

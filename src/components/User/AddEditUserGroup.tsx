@@ -6,7 +6,6 @@ import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import type { ViewUserGroupDetailsData } from "./ViewUserDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
-import { userGroupFormTestData } from "./data/userFormTestData";
 
 export interface AddEditUserGroupValues extends Omit<ViewUserGroupDetailsData, "members" | "permissions"> {
   name: string;
@@ -74,13 +73,7 @@ export function AddEditUserGroup({ mode = "add", initialValues, memberOptions = 
     values.memberCount = values.memberNames.length || values.memberCount || 0;
     return values;
   }, [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({
-    ...userGroupFormTestData,
-    memberCount: Math.min(2, memberOptions.length),
-    memberNames: memberOptions.slice(0, 2),
-    permissionCodes: permissionOptions.slice(0, 3).map((item) => item.value),
-    ...testData,
-  }), [memberOptions, permissionOptions, testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   const buildCards = (form: UseFormReturn<AddEditUserGroupValues, any, AddEditUserGroupValues>) => cards(form, memberOptions, permissionOptions);
   return (
     <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>

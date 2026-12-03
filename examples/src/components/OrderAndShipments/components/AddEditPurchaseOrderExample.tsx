@@ -11,7 +11,6 @@ import {
   CurrencyNumberInput,
   addEditPurchaseOrderDataExample,
   purchaseOrderFormCards,
-  purchaseOrderFormTestData,
   type CustomAllocationPackageOption,
   type CustomAllocationPickupLocation,
   type CustomAllocationProduct,
@@ -23,6 +22,7 @@ import {
   type ShippingCarrierConfiguration,
 } from "@simplishelf/opscards";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
+import { purchaseOrderFormTestData } from "../data/purchaseOrderFormTestData";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
 import { sampleProductAllocationQueueLabels } from "../../Products/data/productallocationqueue-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";

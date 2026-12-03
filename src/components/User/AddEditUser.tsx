@@ -7,7 +7,6 @@ import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import type { ViewUserData } from "./ViewUserDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
-import { userFormTestData } from "./data/userFormTestData";
 
 export interface AddEditUserValues extends Omit<ViewUserData, "groups" | "permissions" | "address" | "securityBadges"> {
   firstName: string;
@@ -90,12 +89,7 @@ function cards(form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>, g
 
 export function AddEditUser({ mode = "add", initialValues, groupOptions = defaultGroups, permissionOptions = defaultPermissions, onSubmit, disabled, submitLabel = mode === "edit" ? "Save user" : "Create user", testData, testId = "add-edit-user", className, style }: Readonly<AddEditUserProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({
-    ...userFormTestData,
-    groupNames: groupOptions.slice(0, 2),
-    permissionCodes: permissionOptions.slice(0, 3).map((item) => item.value),
-    ...testData,
-  }), [groupOptions, permissionOptions, testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   const buildCards = (form: UseFormReturn<AddEditUserValues, any, AddEditUserValues>) => cards(form, groupOptions, permissionOptions);
   return (
     <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>

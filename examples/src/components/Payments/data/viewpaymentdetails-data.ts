@@ -1,8 +1,16 @@
 import type { ViewPaymentData } from "@simplishelf/opscards";
-import { tableSamples } from "../../Grid/entityGridData";
+import { mockPaymentService } from "../../../services";
+
+const payments = mockPaymentService.getAllRowsSnapshot();
+const primaryPayment = payments[6] ?? payments[0];
+const refundPayment = payments[9] ?? payments[1] ?? payments[0];
+
+if (!primaryPayment || !refundPayment) {
+  throw new Error("mockPaymentService returned insufficient payment records.");
+}
 
 export const sampleViewPaymentRecord: ViewPaymentData = {
-  ...(tableSamples.payments[6] as ViewPaymentData),
+  ...(primaryPayment as ViewPaymentData),
   shippingAddress: {
     streetAddress: "1100 Congress Avenue",
     city: "Austin",
@@ -13,7 +21,7 @@ export const sampleViewPaymentRecord: ViewPaymentData = {
 };
 
 export const sampleViewRefundRecord: ViewPaymentData = {
-  ...(tableSamples.payments[9] as ViewPaymentData),
+  ...(refundPayment as ViewPaymentData),
   paymentType: "PARTIAL_REFUND",
   isRefund: true,
   shippingAddress: {

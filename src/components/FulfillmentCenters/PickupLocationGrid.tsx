@@ -61,8 +61,24 @@ export const PICKUP_LOCATION_GRID_COLUMNS = {
 export type PickupLocationGridColumn =
   typeof PICKUP_LOCATION_GRID_COLUMNS[keyof typeof PICKUP_LOCATION_GRID_COLUMNS];
 
+export interface PickupLocationInventoryDataRequest extends Record<string, unknown> {
+  page: number;
+  pageSize: number;
+  filterModel?: SuperDataGridEndpoints["fetchData"] extends (req: infer R) => any ? R extends { filterModel?: infer F } ? F : never : never;
+  sortModel?: SuperDataGridEndpoints["fetchData"] extends (req: infer R) => any ? R extends { sortModel?: infer S } ? S : never : never;
+  viewId?: string | null;
+  includeDeleted?: boolean;
+  pickupLocationId?: string | number;
+  location?: GridValidRowModel;
+}
+
 export interface PickupLocationInventoryEndpointConfig<TColumn extends string = string> {
-  fetchData?: SuperDataGridEndpoints["fetchData"];
+  fetchData?: (
+    request: Parameters<NonNullable<SuperDataGridEndpoints["fetchData"]>>[0] & {
+      pickupLocationId?: string | number;
+      location?: GridValidRowModel;
+    },
+  ) => ReturnType<NonNullable<SuperDataGridEndpoints["fetchData"]>>;
   columns?: readonly TColumn[];
   dataTestId?: string;
   disableFilter?: boolean;
@@ -70,6 +86,7 @@ export interface PickupLocationInventoryEndpointConfig<TColumn extends string = 
   disableExport?: boolean;
   disableColumns?: boolean;
   disableViews?: boolean;
+  hideIncludeDeleted?: boolean;
   toolbar?: PickupLocationGridProps["toolbar"];
   actionButtons?: PickupLocationGridProps["actionButtons"];
 }
@@ -455,6 +472,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
     const renderInventoryTab = (tab: "products" | "packages"): JSX.Element | null => {
       if (!selectedInventoryLocation) return null;
       const locationRow = selectedInventoryLocation.location as Record<string, unknown>;
+      const clickedLocationId = (locationRow.pickupLocationId ?? locationRow.id) as string | number | undefined;
 
       if (tab === "products") {
         const productEndpoint = inventoryEndpoints?.products;
@@ -463,12 +481,22 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           imageGalleryLabels,
           visibleColumns: productEndpoint?.columns,
           dataTestId: productEndpoint?.dataTestId,
-          endpoints: productEndpoint?.fetchData ? { fetchData: productEndpoint.fetchData } : undefined,
+          endpoints: productEndpoint?.fetchData
+            ? {
+                fetchData: (request) =>
+                  productEndpoint.fetchData!({
+                    ...request,
+                    pickupLocationId: clickedLocationId,
+                    location: selectedInventoryLocation.location,
+                  }),
+              }
+            : undefined,
           disableFilter: productEndpoint?.disableFilter,
           disableDensity: productEndpoint?.disableDensity,
           disableExport: productEndpoint?.disableExport,
           disableColumns: productEndpoint?.disableColumns,
           disableViews: productEndpoint?.disableViews,
+          hideIncludeDeleted: productEndpoint?.hideIncludeDeleted ?? true,
           toolbar: productEndpoint?.toolbar,
           actionButtons: productEndpoint?.actionButtons,
         };
@@ -494,12 +522,22 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
         imageGalleryLabels,
         visibleColumns: packageEndpoint?.columns,
         dataTestId: packageEndpoint?.dataTestId,
-        endpoints: packageEndpoint?.fetchData ? { fetchData: packageEndpoint.fetchData } : undefined,
+        endpoints: packageEndpoint?.fetchData
+          ? {
+              fetchData: (request) =>
+                packageEndpoint.fetchData!({
+                  ...request,
+                  pickupLocationId: clickedLocationId,
+                  location: selectedInventoryLocation.location,
+                }),
+            }
+          : undefined,
         disableFilter: packageEndpoint?.disableFilter,
         disableDensity: packageEndpoint?.disableDensity,
         disableExport: packageEndpoint?.disableExport,
         disableColumns: packageEndpoint?.disableColumns,
         disableViews: packageEndpoint?.disableViews,
+        hideIncludeDeleted: packageEndpoint?.hideIncludeDeleted ?? true,
         toolbar: packageEndpoint?.toolbar,
         actionButtons: packageEndpoint?.actionButtons,
       };

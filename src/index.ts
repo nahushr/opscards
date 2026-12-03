@@ -30,13 +30,6 @@ export * from "./components/Navigation";
 export * from "./components/Primitives";
 export * from "./components/Toast";
 export * from "./thirdPartyIntegrations";
-export { packageFormTestData } from "./components/Packaging/utils/packageFormTestData";
-export { fulfillmentCenterFormTestData } from "./components/FulfillmentCenters/utils/fulfillmentCenterFormTestData";
-export { purchaseOrderFormTestData, orderFormTestData } from "./components/OrderAndShipments/utils/purchaseOrderFormTestData";
-export { promotionFormTestData } from "./components/Promotions/data/promotionFormTestData";
-export { leadFormTestData } from "./components/Customer/data/leadFormTestData";
-export { userFormTestData, userGroupFormTestData } from "./components/User/data/userFormTestData";
-export { messageFormTestData } from "./components/Chat/data/messageFormTestData";
 
 // Utilities & formatters
 export {
@@ -49,6 +42,12 @@ export {
 export type { OpsPhoneDisplay } from "./utils/formatters";
 
 // Storefront types & utilities
+export { GridLocationStockCell, type GridLocationStockCellProps } from "./components/Grid/GridLocationStockCell";
+export {
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_SUPER_DATA_GRID_LABELS,
+  DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+} from "./components/Tables/defaultGridLabels";
 export * from "./components/Content/storefrontTypes";
 export * from "./components/Metrics/metricsTypes";
 export * from "./components/Content/utils/storefront";

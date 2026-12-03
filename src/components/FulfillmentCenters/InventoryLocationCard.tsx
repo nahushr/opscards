@@ -70,8 +70,8 @@ export const DEFAULT_INVENTORY_LOCATION_CARD_LABELS: InventoryLocationCardLabels
   missingValue: "—",
   uniqueProductsTitleTemplate: "{count} unique {noun} stocked here",
   uniquePackagesTitleTemplate: "{count} unique {noun} stocked here",
-  uniqueProductLabelTemplate: "{count} unique {noun}",
-  uniquePackageLabelTemplate: "{count} unique {noun}",
+  uniqueProductLabelTemplate: "unique {noun}",
+  uniquePackageLabelTemplate: "unique {noun}",
   uniqueProductSingular: "product",
   uniqueProductsPlural: "products",
   uniquePackageSingular: "package",
@@ -125,6 +125,7 @@ export function InventoryLocationCard({
   onHover,
   layout = "vertical",
   testId = "inventory-location-card",
+  disabledBgCard = false,
 }: Readonly<InventoryLocationCardProps>): JSX.Element {
   const labels: InventoryLocationCardLabels = { ...DEFAULT_INVENTORY_LOCATION_CARD_LABELS, ...suppliedLabels };
   const packageOnHand = data.packageOnHand;
@@ -198,14 +199,20 @@ export function InventoryLocationCard({
     value: number | null | undefined,
     singularUnit: string,
     pluralUnit: string,
+    thresholdKey: string,
   ) => {
     const formattedValue = value == null
       ? labels.missingValue
       : `${formatOpsNumber(value, data.locale)} ${value === 1 ? singularUnit : pluralUnit}`;
     return (
-      <span className="ops-inventory-location-card__threshold" title={interpolate(labels.thresholdTitleTemplate, { label, value: formattedValue })}>
-        <strong>{formattedValue}</strong>
-        <span>{label}</span>
+      <span
+        className="ops-inventory-location-card__threshold"
+        title={interpolate(labels.thresholdTitleTemplate, { label, value: formattedValue })}
+        data-testid={`${testId}-${thresholdKey}`}
+        data-test-id={`${testId}-${thresholdKey}`}
+      >
+        <strong data-testid={`${testId}-${thresholdKey}-value`} data-test-id={`${testId}-${thresholdKey}-value`}>{formattedValue}</strong>
+        <span data-testid={`${testId}-${thresholdKey}-label`} data-test-id={`${testId}-${thresholdKey}-label`}>{label}</span>
       </span>
     );
   };
@@ -239,7 +246,7 @@ export function InventoryLocationCard({
   return (
     <article
       className={`ops-inventory-location-card ops-inventory-location-card--${layout} ops-card ops-card--inventory ${hasLogisticsActivity ? "ops-inventory-location-card--has-logistics-activity" : ""} ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
-      style={style}
+      style={disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none", ...style } : style}
       data-testid={testId}
       data-test-id={testId}
       aria-label={interpolate(labels.rootAriaLabelTemplate, { name: data.name, interactiveHint: isClickable ? labels.interactiveHint : "" })}
@@ -257,11 +264,11 @@ export function InventoryLocationCard({
           </div>
           <div className="ops-inventory-location-card__identity">
             {data.code && (
-              <span className="ops-inventory-location-card__eyebrow ops-eyebrow">
+              <span className="ops-inventory-location-card__eyebrow ops-eyebrow" data-testid={`${testId}-code`} data-test-id={`${testId}-code`}>
                 {data.code}
               </span>
             )}
-            <OpsText kind="heading" component="h3" className="ops-inventory-location-card__title">
+            <OpsText kind="heading" component="h3" className="ops-inventory-location-card__title" data-testid={`${testId}-title`} data-test-id={`${testId}-title`}>
               {data.name}
             </OpsText>
           </div>
@@ -275,45 +282,48 @@ export function InventoryLocationCard({
 
       {/* Address */}
       {addressLine && (
-        <OpsText kind="body" component="p" className="ops-inventory-location-card__address ops-inventory-card__address">
+        <OpsText kind="body" component="p" className="ops-inventory-location-card__address ops-inventory-card__address" data-testid={`${testId}-address`} data-test-id={`${testId}-address`}>
           <PlaceOutlinedIcon sx={{ fontSize: 15 }} />
-          <span>{addressLine}</span>
+          <span data-testid={`${testId}-address-value`} data-test-id={`${testId}-address-value`}>{addressLine}</span>
         </OpsText>
       )}
 
       {/* Unique Catalog Indicator */}
       {hasCatalogIndicators && (
-        <div className="ops-inventory-location-card__catalog-indicator" data-test-id={`${testId}-catalog-indicator`}>
+        <div className="ops-inventory-location-card__catalog-indicator" data-testid={`${testId}-catalog-indicator`} data-test-id={`${testId}-catalog-indicator`}>
           {uniqueProducts != null && (
             <span
               className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--products"
               title={interpolate(labels.uniqueProductsTitleTemplate, { count: formatOpsNumber(uniqueProducts, data.locale) })}
+              data-testid={`${testId}-unique-products`}
               data-test-id={`${testId}-unique-products`}
             >
               <Inventory2OutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
-              <strong>{formatOpsNumber(uniqueProducts, data.locale)}</strong>
-              <span>{interpolate(labels.uniqueProductLabelTemplate, { label: uniqueProducts === 1 ? labels.uniqueProductSingular : labels.uniqueProductsPlural })}</span>
+              <strong data-testid={`${testId}-unique-products-value`} data-test-id={`${testId}-unique-products-value`}>{formatOpsNumber(uniqueProducts, data.locale)}</strong>
+              <span data-testid={`${testId}-unique-products-label`} data-test-id={`${testId}-unique-products-label`}>{interpolate(labels.uniqueProductLabelTemplate, { count: "", noun: uniqueProducts === 1 ? labels.uniqueProductSingular : labels.uniqueProductsPlural, label: uniqueProducts === 1 ? labels.uniqueProductSingular : labels.uniqueProductsPlural }).trim()}</span>
             </span>
           )}
           {uniquePackages != null && (
             <span
               className="ops-inventory-location-card__catalog-pill ops-inventory-location-card__catalog-pill--packages"
               title={interpolate(labels.uniquePackagesTitleTemplate, { count: formatOpsNumber(uniquePackages, data.locale) })}
+              data-testid={`${testId}-unique-packages`}
               data-test-id={`${testId}-unique-packages`}
             >
               <AllInboxOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
-              <strong>{formatOpsNumber(uniquePackages, data.locale)}</strong>
-              <span>{interpolate(labels.uniquePackageLabelTemplate, { label: uniquePackages === 1 ? labels.uniquePackageSingular : labels.uniquePackagesPlural })}</span>
+              <strong data-testid={`${testId}-unique-packages-value`} data-test-id={`${testId}-unique-packages-value`}>{formatOpsNumber(uniquePackages, data.locale)}</strong>
+              <span data-testid={`${testId}-unique-packages-label`} data-test-id={`${testId}-unique-packages-label`}>{interpolate(labels.uniquePackageLabelTemplate, { count: "", noun: uniquePackages === 1 ? labels.uniquePackageSingular : labels.uniquePackagesPlural, label: uniquePackages === 1 ? labels.uniquePackageSingular : labels.uniquePackagesPlural }).trim()}</span>
             </span>
           )}
         </div>
       )}
 
       {/* Prominent Dual Stock Cards (Products & Packages) */}
-      <div className="ops-inventory-location-card__stock-cards" data-test-id={`${testId}-stock-cards`}>
+      <div className="ops-inventory-location-card__stock-cards" data-testid={`${testId}-stock-cards`} data-test-id={`${testId}-stock-cards`}>
         {/* Card 1: Products Inventory */}
         <div
           className="ops-inventory-location-card__stock-card ops-inventory-location-card__stock-card--product"
+          data-testid={`${testId}-product-card`}
           data-test-id={`${testId}-product-card`}
         >
           {/* Card Topline: Icon + Label + Status Chip */}
@@ -322,7 +332,7 @@ export function InventoryLocationCard({
               <div className="ops-inventory-location-card__card-icon ops-inventory-location-card__card-icon--product" aria-hidden="true">
                 <Inventory2OutlinedIcon sx={{ fontSize: 16 }} />
               </div>
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }}>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }} data-testid={`${testId}-product-title`} data-test-id={`${testId}-product-title`}>
                 {labels.productsOnHand}
               </OpsText>
             </div>
@@ -339,21 +349,21 @@ export function InventoryLocationCard({
           {/* Hero Row: On Hand + Stock Value */}
           <div className="ops-inventory-location-card__hero-row">
             <div className="ops-inventory-location-card__hero-stat">
-              <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }}>
+              <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number" sx={{ fontWeight: 800 }} data-testid={`${testId}-product-on-hand-value`} data-test-id={`${testId}-product-on-hand-value`}>
                 {formatOpsNumber(data.onHand, data.locale)}
               </OpsText>
-              <span className="ops-inventory-location-card__hero-sub">{labels.productsInStock}</span>
+              <span className="ops-inventory-location-card__hero-sub" data-testid={`${testId}-product-on-hand-label`} data-test-id={`${testId}-product-on-hand-label`}>{labels.productsInStock}</span>
             </div>
             {data.inventoryValue != null && data.currency && (
               <div className="ops-inventory-location-card__hero-value">
-                <span className="ops-inventory-location-card__value-amount">
+                <span className="ops-inventory-location-card__value-amount" data-testid={`${testId}-product-stock-value`} data-test-id={`${testId}-product-stock-value`}>
                   {formatOpsCurrency(data.inventoryValue, {
                     locale: data.locale,
                     currency: data.currency,
                     currencyDisplay: data.currencyDisplay,
                   })}
                 </span>
-                <span className="ops-inventory-location-card__value-label">{labels.productStockValue}</span>
+                <span className="ops-inventory-location-card__value-label" data-testid={`${testId}-product-stock-value-label`} data-test-id={`${testId}-product-stock-value-label`}>{labels.productStockValue}</span>
               </div>
             )}
           </div>
@@ -362,8 +372,8 @@ export function InventoryLocationCard({
           {targetStock != null && (
             <div className="ops-inventory-location-card__card-meter-wrap">
               <div className="ops-inventory-location-card__meter-label-row">
-                <span className="ops-inventory-location-card__meter-label">{labels.storageCapacity}</span>
-                <span className="ops-inventory-location-card__meter-val">{formatCapacity(data.onHand, targetStock, productPercent)}</span>
+                <span className="ops-inventory-location-card__meter-label" data-testid={`${testId}-product-capacity-label`} data-test-id={`${testId}-product-capacity-label`}>{labels.storageCapacity}</span>
+                <span className="ops-inventory-location-card__meter-val" data-testid={`${testId}-product-capacity-value`} data-test-id={`${testId}-product-capacity-value`}>{formatCapacity(data.onHand, targetStock, productPercent)}</span>
               </div>
               <div
                 className={`ops-inventory-location-card__card-meter ${
@@ -379,11 +389,11 @@ export function InventoryLocationCard({
           {/* Thresholds & Restock Footer */}
           <div className="ops-inventory-location-card__card-footer">
             <div className="ops-inventory-location-card__thresholds">
-              {renderThreshold(labels.reorderThreshold, reorderPoint, labels.productUnitSingular, labels.productUnitPlural)}
-              {renderThreshold(labels.maximumThreshold, data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, labels.productUnitSingular, labels.productUnitPlural)}
+              {renderThreshold(labels.reorderThreshold, reorderPoint, labels.productUnitSingular, labels.productUnitPlural, "product-reorder")}
+              {renderThreshold(labels.maximumThreshold, data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, labels.productUnitSingular, labels.productUnitPlural, "product-max")}
             </div>
             {data.restockDate && (
-              <span className="ops-inventory-location-card__restock" title={formatRestocked(data.restockDate).title}>
+              <span className="ops-inventory-location-card__restock" title={formatRestocked(data.restockDate).title} data-testid={`${testId}-product-restock`} data-test-id={`${testId}-product-restock`}>
                 <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
                 <span>{formatRestocked(data.restockDate).text}</span>
               </span>
@@ -395,6 +405,7 @@ export function InventoryLocationCard({
         {hasPackageStock && (
           <div
             className="ops-inventory-location-card__stock-card ops-inventory-location-card__stock-card--package"
+            data-testid={`${testId}-package-card`}
             data-test-id={`${testId}-package-card`}
           >
             {/* Card Topline: Icon + Label + Status Chip */}
@@ -403,7 +414,7 @@ export function InventoryLocationCard({
                 <div className="ops-inventory-location-card__card-icon ops-inventory-location-card__card-icon--package" aria-hidden="true">
                   <AllInboxOutlinedIcon sx={{ fontSize: 16 }} />
                 </div>
-                <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }}>
+                <OpsText kind="body" component="strong" sx={{ fontWeight: 700, fontSize: "13px" }} data-testid={`${testId}-package-title`} data-test-id={`${testId}-package-title`}>
                   {labels.packagesOnHand}
                 </OpsText>
               </div>
@@ -420,21 +431,21 @@ export function InventoryLocationCard({
             {/* Hero Row: On Hand + Package Stock Value */}
             <div className="ops-inventory-location-card__hero-row">
               <div className="ops-inventory-location-card__hero-stat">
-                <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }}>
+                <OpsText kind="heading" component="strong" className="ops-inventory-location-card__stock-number ops-inventory-location-card__stock-number--pkg" sx={{ fontWeight: 800 }} data-testid={`${testId}-package-on-hand-value`} data-test-id={`${testId}-package-on-hand-value`}>
                   {packageOnHand != null ? formatOpsNumber(packageOnHand, data.locale) : labels.missingValue}
                 </OpsText>
-                <span className="ops-inventory-location-card__hero-sub">{labels.packagesInStock}</span>
+                <span className="ops-inventory-location-card__hero-sub" data-testid={`${testId}-package-on-hand-label`} data-test-id={`${testId}-package-on-hand-label`}>{labels.packagesInStock}</span>
               </div>
               {packageStockValue != null && data.currency && (
                 <div className="ops-inventory-location-card__hero-value">
-                  <span className="ops-inventory-location-card__value-amount ops-inventory-location-card__value-amount--pkg">
+                  <span className="ops-inventory-location-card__value-amount ops-inventory-location-card__value-amount--pkg" data-testid={`${testId}-package-stock-value`} data-test-id={`${testId}-package-stock-value`}>
                     {formatOpsCurrency(packageStockValue, {
                       locale: data.locale,
                       currency: data.currency,
                       currencyDisplay: data.currencyDisplay,
                     })}
                   </span>
-                  <span className="ops-inventory-location-card__value-label">{labels.packageStockValue}</span>
+                  <span className="ops-inventory-location-card__value-label" data-testid={`${testId}-package-stock-value-label`} data-test-id={`${testId}-package-stock-value-label`}>{labels.packageStockValue}</span>
                 </div>
               )}
             </div>
@@ -443,8 +454,8 @@ export function InventoryLocationCard({
             {packageTargetStock != null && (
               <div className="ops-inventory-location-card__card-meter-wrap">
                 <div className="ops-inventory-location-card__meter-label-row">
-                  <span className="ops-inventory-location-card__meter-label">{labels.storageCapacity}</span>
-                  <span className="ops-inventory-location-card__meter-val">{formatCapacity(packageOnHand ?? 0, packageTargetStock, packagePercent)}</span>
+                  <span className="ops-inventory-location-card__meter-label" data-testid={`${testId}-package-capacity-label`} data-test-id={`${testId}-package-capacity-label`}>{labels.storageCapacity}</span>
+                  <span className="ops-inventory-location-card__meter-val" data-testid={`${testId}-package-capacity-value`} data-test-id={`${testId}-package-capacity-value`}>{formatCapacity(packageOnHand ?? 0, packageTargetStock, packagePercent)}</span>
                 </div>
                 <div
                   className={`ops-inventory-location-card__card-meter ops-inventory-location-card__card-meter--pkg ${
@@ -460,11 +471,11 @@ export function InventoryLocationCard({
             {/* Thresholds & Restock Footer */}
             <div className="ops-inventory-location-card__card-footer">
               <div className="ops-inventory-location-card__thresholds">
-                {renderThreshold(labels.reorderThreshold, packageReorderPoint, labels.packageUnitSingular, labels.packageUnitPlural)}
-                {renderThreshold(labels.maximumThreshold, packageMaxStockLevel, labels.packageUnitSingular, labels.packageUnitPlural)}
+                {renderThreshold(labels.reorderThreshold, packageReorderPoint, labels.packageUnitSingular, labels.packageUnitPlural, "package-reorder")}
+                {renderThreshold(labels.maximumThreshold, packageMaxStockLevel, labels.packageUnitSingular, labels.packageUnitPlural, "package-max")}
               </div>
               {packageRestockDate && (
-                <span className="ops-inventory-location-card__restock" title={formatRestocked(packageRestockDate).title}>
+                <span className="ops-inventory-location-card__restock" title={formatRestocked(packageRestockDate).title} data-testid={`${testId}-package-restock`} data-test-id={`${testId}-package-restock`}>
                   <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
                   <span>{formatRestocked(packageRestockDate).text}</span>
                 </span>
@@ -476,23 +487,24 @@ export function InventoryLocationCard({
 
       {/* Orders & Logistics Throughput */}
       {hasLogisticsActivity && (
-        <div className="ops-inventory-location-card__activity" data-test-id={`${testId}-activity`}>
+        <div className="ops-inventory-location-card__activity" data-testid={`${testId}-activity`} data-test-id={`${testId}-activity`}>
           <div className="ops-inventory-location-card__activity-header">
-            <span>{labels.ordersAndLogistics}</span>
+            <span data-testid={`${testId}-activity-title`} data-test-id={`${testId}-activity-title`}>{labels.ordersAndLogistics}</span>
           </div>
           <div className="ops-inventory-location-card__activity-grid">
             {pendingPickup != null && (
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--pickup"
                 title={interpolate(labels.pendingPickupTitleTemplate, { count: formatOpsNumber(pendingPickup, data.locale) })}
+                data-testid={`${testId}-pending-pickup`}
                 data-test-id={`${testId}-pending-pickup`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
                   <OutboxOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
-                  <strong>{formatOpsNumber(pendingPickup, data.locale)}</strong>
-                  <span>{labels.pendingPickup}</span>
+                  <strong data-testid={`${testId}-pending-pickup-value`} data-test-id={`${testId}-pending-pickup-value`}>{formatOpsNumber(pendingPickup, data.locale)}</strong>
+                  <span data-testid={`${testId}-pending-pickup-label`} data-test-id={`${testId}-pending-pickup-label`}>{labels.pendingPickup}</span>
                 </div>
               </div>
             )}
@@ -500,14 +512,15 @@ export function InventoryLocationCard({
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--transit"
                 title={interpolate(labels.inTransitTitleTemplate, { count: formatOpsNumber(inTransit, data.locale) })}
+                data-testid={`${testId}-in-transit`}
                 data-test-id={`${testId}-in-transit`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
                   <LocalShippingOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
-                  <strong>{formatOpsNumber(inTransit, data.locale)}</strong>
-                  <span>{labels.inTransit}</span>
+                  <strong data-testid={`${testId}-in-transit-value`} data-test-id={`${testId}-in-transit-value`}>{formatOpsNumber(inTransit, data.locale)}</strong>
+                  <span data-testid={`${testId}-in-transit-label`} data-test-id={`${testId}-in-transit-label`}>{labels.inTransit}</span>
                 </div>
               </div>
             )}
@@ -515,14 +528,15 @@ export function InventoryLocationCard({
               <div
                 className="ops-inventory-location-card__activity-tile ops-inventory-location-card__activity-tile--returns"
                 title={interpolate(labels.returnsInTransitTitleTemplate, { count: formatOpsNumber(returnsInTransit, data.locale) })}
+                data-testid={`${testId}-returns-in-transit`}
                 data-test-id={`${testId}-returns-in-transit`}
               >
                 <div className="ops-inventory-location-card__activity-tile-icon">
                   <AssignmentReturnOutlinedIcon sx={{ fontSize: 16 }} aria-hidden="true" />
                 </div>
                 <div className="ops-inventory-location-card__activity-tile-body">
-                  <strong>{formatOpsNumber(returnsInTransit, data.locale)}</strong>
-                  <span>{labels.returnsInTransit}</span>
+                  <strong data-testid={`${testId}-returns-in-transit-value`} data-test-id={`${testId}-returns-in-transit-value`}>{formatOpsNumber(returnsInTransit, data.locale)}</strong>
+                  <span data-testid={`${testId}-returns-in-transit-label`} data-test-id={`${testId}-returns-in-transit-label`}>{labels.returnsInTransit}</span>
                 </div>
               </div>
             )}

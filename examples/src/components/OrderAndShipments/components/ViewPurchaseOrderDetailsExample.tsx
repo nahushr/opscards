@@ -3,7 +3,7 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import {
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,
-} from "../../Grid/pickupLocationInventoryGridOptions";
+} from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { samplePurchaseOrderDetailsData } from "../data/viewpurchaseorderdetails-data";
 
 export default function ViewPurchaseOrderDetailsExample(): JSX.Element {

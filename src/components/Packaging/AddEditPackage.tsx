@@ -19,7 +19,6 @@ import {
   DEFAULT_SUPER_DATA_GRID_LABELS,
 } from "../Tables/defaultGridLabels";
 import { toast } from "../Toast";
-import { packageFormTestData } from "./utils/packageFormTestData";
 import styles from "../../styles/addEditOperationalForm.module.scss";
 
 export type PackageType =
@@ -115,6 +114,7 @@ export interface AddEditPackageProps {
   testData?: Partial<AddEditPackageValues>;
   className?: string;
   style?: CSSProperties;
+  disabledBgCard?: boolean;
   /** Receives the form payload and interaction type (`fill-test-data` | `submit` | `field-change` | `click` | `cancel`). */
   testId?: string;
 }
@@ -384,6 +384,7 @@ export function AddEditPackage(props: Readonly<AddEditPackageProps>): JSX.Elemen
         className={props.className}
         style={props.style}
         testId={props.testId ?? "add-edit-package"}
+        disabledBgCard={props.disabledBgCard}
       />
     );
   }
@@ -427,7 +428,7 @@ function LegacyAddEditPackage({
   onSubmit,
   disabled = false,
   submitLabel = mode === "edit" ? "Save package changes" : "Create package",
-  testData = packageFormTestData,
+  testData,
   className,
   style,
   testId = "add-edit-package",
@@ -447,6 +448,7 @@ function LegacyAddEditPackage({
   useEffect(() => reset(defaults), [defaults, reset]);
 
   const fillTestData = (): void => {
+    if (!testData) return;
     const suppliedQuantities = testData.pickupLocationQuantities;
     const today = localDateString(new Date());
     const pickupLocationQuantities = {
@@ -568,7 +570,7 @@ function LegacyAddEditPackage({
     <section className={`${styles.root} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
       <form className={styles.packageForm} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <PolyFormActionRow className={styles.packageFormActions}>
-          <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} />
+          {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
           <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="package-submit">
             {submitting ? "Saving…" : submitLabel}
           </PolyFormActionButton>

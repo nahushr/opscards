@@ -106,6 +106,7 @@ export function ViewPackageDetails({
   className,
   style,
   testId = "view-package-details",
+  disabledBgCard = false,
 }: Readonly<ViewPackageDetailsProps>): JSX.Element {
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
@@ -119,8 +120,18 @@ export function ViewPackageDetails({
           data-testid={`${testId}-field-${key}`}
           data-test-id={`${testId}-field-${key}`}
         >
-          <dt>{label}</dt>
-          <dd>{format(value)}</dd>
+          <dt
+            data-testid={`${testId}-field-${key}-label`}
+            data-test-id={`${testId}-field-${key}-label`}
+          >
+            {label}
+          </dt>
+          <dd
+            data-testid={`${testId}-field-${key}-value`}
+            data-test-id={`${testId}-field-${key}-value`}
+          >
+            {format(value)}
+          </dd>
         </div>
       ))}
     </dl>
@@ -135,7 +146,7 @@ export function ViewPackageDetails({
 
   return (
     <div
-      className={`${styles.root} ${className ?? ""}`.trim()}
+      className={`${styles.root} ${disabledBgCard ? styles.rootDisabledBgCard : ""} ${className ?? ""}`.trim()}
       style={{ width: "100%", minWidth: 0, ...style }}
       data-test-id={testId}
       data-testid={testId}
@@ -143,11 +154,21 @@ export function ViewPackageDetails({
       {/* Master Card 1: Package Specifications */}
       <section className={styles.card} data-testid={`${testId}-details`} data-test-id={`${testId}-details`}>
         <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
+          <OpsText
+            kind="heading"
+            component="h3"
+            data-testid={`${testId}-details-title`}
+            data-test-id={`${testId}-details-title`}
+          >
             {resolveOpsIcon(icons?.details, <Inventory2OutlinedIcon />)} {labels.title}
           </OpsText>
           {subtitle && (
-            <OpsText kind="secondary" component="p">
+            <OpsText
+              kind="secondary"
+              component="p"
+              data-testid={`${testId}-details-subtitle`}
+              data-test-id={`${testId}-details-subtitle`}
+            >
               {subtitle}
             </OpsText>
           )}
@@ -171,15 +192,31 @@ export function ViewPackageDetails({
             label={data.type}
             tone={data.type.toLowerCase().includes("fragile") ? "rose" : "teal"}
             size="small"
+            testId={`${testId}-flag-type`}
           />
           {data.maxWeight != null && (
-            <GridChip label={`${labels.maxWeight}: ${data.maxWeight} kg`} tone="slate" size="small" />
+            <GridChip
+              label={`${labels.maxWeight}: ${data.maxWeight} kg`}
+              tone="slate"
+              size="small"
+              testId={`${testId}-flag-max-weight`}
+            />
           )}
           {data.capacity != null && (
-            <GridChip label={`${labels.capacity}: ${data.capacity} items`} tone="slate" size="small" />
+            <GridChip
+              label={`${labels.capacity}: ${data.capacity} items`}
+              tone="slate"
+              size="small"
+              testId={`${testId}-flag-capacity`}
+            />
           )}
           {data.packingWeightLimit != null && (
-            <GridChip label={`${labels.packingWeightLimit}: ${data.packingWeightLimit} kg`} tone="slate" size="small" />
+            <GridChip
+              label={`${labels.packingWeightLimit}: ${data.packingWeightLimit} kg`}
+              tone="slate"
+              size="small"
+              testId={`${testId}-flag-packing-weight-limit`}
+            />
           )}
         </div>
       </section>
@@ -188,11 +225,21 @@ export function ViewPackageDetails({
       {data.images && (
         <section className={styles.card} data-testid={`${testId}-images`} data-test-id={`${testId}-images`}>
           <header className={styles.header}>
-            <OpsText kind="heading" component="h3">
+            <OpsText
+              kind="heading"
+              component="h3"
+              data-testid={`${testId}-images-title`}
+              data-test-id={`${testId}-images-title`}
+            >
               {resolveOpsIcon(icons?.images, <PhotoLibraryOutlinedIcon />)} {labels.images}
             </OpsText>
             {labels.imagesSubtitle && (
-              <OpsText kind="secondary" component="p">
+              <OpsText
+                kind="secondary"
+                component="p"
+                data-testid={`${testId}-images-subtitle`}
+                data-test-id={`${testId}-images-subtitle`}
+              >
                 {labels.imagesSubtitle}
               </OpsText>
             )}
@@ -211,11 +258,21 @@ export function ViewPackageDetails({
       {data.locations && (
         <section className={styles.card} data-testid={`${testId}-locations`} data-test-id={`${testId}-locations`}>
           <header className={styles.header}>
-            <OpsText kind="heading" component="h3">
+            <OpsText
+              kind="heading"
+              component="h3"
+              data-testid={`${testId}-locations-title`}
+              data-test-id={`${testId}-locations-title`}
+            >
               {resolveOpsIcon(icons?.locations, <WarehouseOutlinedIcon />)} {labels.locations}
             </OpsText>
             {labels.locationsSubtitle && (
-              <OpsText kind="secondary" component="p">
+              <OpsText
+                kind="secondary"
+                component="p"
+                data-testid={`${testId}-locations-subtitle`}
+                data-test-id={`${testId}-locations-subtitle`}
+              >
                 {labels.locationsSubtitle}
               </OpsText>
             )}
@@ -225,6 +282,7 @@ export function ViewPackageDetails({
             locations={data.locations}
             maxHeight={280}
             showTitle={false}
+            disabledBgCard
             testId={`${testId}-stock-locations`}
           />
         </section>
@@ -233,16 +291,47 @@ export function ViewPackageDetails({
       {/* Master Card 4: Notes */}
       <section className={styles.card} data-testid={`${testId}-notes`} data-test-id={`${testId}-notes`}>
         <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
+          <OpsText
+            kind="heading"
+            component="h3"
+            data-testid={`${testId}-notes-title`}
+            data-test-id={`${testId}-notes-title`}
+          >
             {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle}
           </OpsText>
           {labels.notesSubtitle && (
-            <OpsText kind="secondary" component="p">
+            <OpsText
+              kind="secondary"
+              component="p"
+              data-testid={`${testId}-notes-subtitle`}
+              data-test-id={`${testId}-notes-subtitle`}
+            >
               {labels.notesSubtitle}
             </OpsText>
           )}
         </header>
-        <p className={styles.notes}>{format(data.notes)}</p>
+        <div className={styles.variantSection}>
+          <dl className={styles.fields}>
+            <div
+              className={styles.field}
+              data-testid={`${testId}-notes-field`}
+              data-test-id={`${testId}-notes-field`}
+            >
+              <dt
+                data-testid={`${testId}-notes-label`}
+                data-test-id={`${testId}-notes-label`}
+              >
+                {labels.notesTitle}
+              </dt>
+              <dd
+                data-testid={`${testId}-notes-value`}
+                data-test-id={`${testId}-notes-value`}
+              >
+                {format(data.notes)}
+              </dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <AuditTrailCard

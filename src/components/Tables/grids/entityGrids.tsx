@@ -10,6 +10,8 @@ export interface EntityGridProps extends Omit<StyledDataGridProps, "rows" | "col
   columns?: GridColDef[];
   /** Set to show or hide MUI's selectable row checkboxes. */
   checkboxSelection?: boolean;
+  /** Hide the outer white background card frame. */
+  disabledBgCard?: boolean;
 }
 
 const filterFieldTypes: Readonly<Record<string, SuperDataGridColumnType>> = {
@@ -58,6 +60,8 @@ export function createEntityGrid(
       showToolbar = true,
       showActionsColumn = true,
       dataTestId,
+      disabledBgCard = false,
+      embeddedFrame,
       ...props
     },
     ref,
@@ -66,6 +70,7 @@ export function createEntityGrid(
       <StyledDataGrid
         {...props}
         ref={ref}
+        embeddedFrame={embeddedFrame ?? (disabledBgCard ? false : undefined)}
         rows={rows}
         columns={(columns ?? defaultColumns).map((column) => ({
           ...column,

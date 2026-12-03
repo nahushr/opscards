@@ -13,3 +13,4 @@ export * from "./mockUserService";
 export * from "./mockUserGroupService";
 export * from "./mockPermissionService";
 export * from "./mockUserLogService";
+export * from "./mockLocationInventoryEndpoints";

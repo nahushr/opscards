@@ -278,6 +278,7 @@ export function ProductCard(props: ProductCardProps) {
             addToCartIcon={props.addToCartIcon}
             addToCartLabel={props.addToCartLabel}
             renderImageGallery={props.renderImageGallery}
+            disabledBgCard={props.disabledBgCard}
             className="ops-product-card-grid__item"
           />
         ))}
@@ -290,6 +291,7 @@ export function ProductCard(props: ProductCardProps) {
     <ProductCardItem
       data={props.data}
       testId={props.testId ?? props.data.testId}
+      disabledBgCard={props.disabledBgCard}
       imageGalleryLabels={props.imageGalleryLabels}
       labels={props.labels}
       isFavorite={props.isFavorite}

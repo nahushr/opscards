@@ -1,4 +1,5 @@
-import { AddEditLead, leadFormTestData } from "@simplishelf/opscards";
+import { AddEditLead } from "@simplishelf/opscards";
+import { leadFormTestData } from "../data/leadFormTestData";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export default function AddEditLeadExample(): JSX.Element {

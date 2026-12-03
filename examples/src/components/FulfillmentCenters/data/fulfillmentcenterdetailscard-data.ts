@@ -1,4 +1,6 @@
 import type { FulfillmentCenterDetailsCardLabels } from "@simplishelf/opscards";
+import { mockPickupLocationService } from "../../../services";
+
 export const sampleFulfillmentCenterDetailsCardLabels: FulfillmentCenterDetailsCardLabels = {
   rootAriaLabelTemplate: "Fulfillment center details for {name}",
   locationFallbackTemplate: "Pickup location {locationId}",
@@ -15,22 +17,27 @@ export const sampleFulfillmentCenterDetailsCardLabels: FulfillmentCenterDetailsC
   countryFallbackLabel: "Country",
 };
 
+const loc = mockPickupLocationService.getAllRowsSnapshot()[0];
+if (!loc) {
+  throw new Error("mockPickupLocationService returned no pickup location records.");
+}
+
 export const sampleFulfillmentCenterLocation = {
-  pickupLocationId: 81,
-  locationName: "Austin Distribution Center",
-  facilityType: "Regional Fulfillment Hub",
-  contactName: "Elena Rostova",
-  contactEmail: "elena.rostova@simplishelf.com",
-  contactPhone: "+1 (512) 555-0184",
-  role: "Hub Operations Lead",
+  pickupLocationId: loc.pickupLocationId,
+  locationName: String(loc.locationName),
+  facilityType: String(loc.facilityType),
+  contactName: [loc.contact?.firstName, loc.contact?.lastName].filter(Boolean).join(" "),
+  contactEmail: String(loc.contact.email),
+  contactPhone: String(loc.contact.phone),
+  role: String(loc.contact.role),
   distanceMiles: 14.2,
   address: {
-    streetAddress: "1400 Logistics Parkway",
-    streetAddress2: "Dock Bays 12-18",
-    city: "Austin",
-    state: "TX",
-    postalCode: "78701",
-    country: "United States",
+    streetAddress: String(loc.address.streetAddress),
+    streetAddress2: String(loc.address.streetAddress2 ?? ""),
+    city: String(loc.address.city),
+    state: String(loc.address.state),
+    postalCode: String(loc.address.postalCode),
+    country: String(loc.address.country),
   },
 };
 

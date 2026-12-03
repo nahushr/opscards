@@ -1,4 +1,3 @@
-import { userFormTestData, userGroupFormTestData } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   mockPermissionService,
@@ -43,6 +42,8 @@ import {
   sampleUserGroup,
   sampleViewUserData,
   sampleViewUserGroupData,
+  userFormTestData,
+  userGroupFormTestData,
 } from "./data";
 
 import UsersGridExample from "./components/UsersGridExample";

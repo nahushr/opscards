@@ -934,6 +934,9 @@ export function AddEditProduct({
   testData,
   pickupLocationGridProps,
   testId = "add-edit-product",
+  className,
+  style,
+  disabledBgCard = false,
 }: Readonly<AddEditProductProps>): JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   const [fillingTestData, setFillingTestData] = useState(false);
@@ -976,7 +979,12 @@ export function AddEditProduct({
   };
 
   return (
-    <section className={styles.root} data-test-id={testId} data-testid={testId}>
+    <section
+      className={`${styles.root} ${disabledBgCard ? `${detailStyles.rootDisabledBgCard} ops-disabled-bg-card` : ""} ${className ?? ""}`.trim()}
+      style={style}
+      data-test-id={testId}
+      data-testid={testId}
+    >
       <form onSubmit={(event) => void handleSubmit(event)} noValidate>
         <div className={styles.topActions}>
           {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}

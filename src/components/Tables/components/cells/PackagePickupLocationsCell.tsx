@@ -45,6 +45,7 @@ export default function PackagePickupLocationsCell({ value, options }: Readonly<
         showQuantity
         chipColor={options.chipColor}
         maxHeight={options.maxHeight ?? 176}
+        disabledBgCard
         testId="package-grid-pickup-locations"
       />
     </div>

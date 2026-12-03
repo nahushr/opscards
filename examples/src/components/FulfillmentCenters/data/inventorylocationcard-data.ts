@@ -1,38 +1,45 @@
 import type { InventoryLocationCardData, InventoryLocationCardLabels, InventoryLocationCardProps } from "@simplishelf/opscards";
+import { mockPickupLocationService } from "../../../services";
+
+const loc = mockPickupLocationService.getAllRowsSnapshot()[0];
+if (!loc) {
+  throw new Error("mockPickupLocationService returned no pickup location records.");
+}
+
 export const sampleInventoryHub: InventoryLocationCardData = {
-  id: "loc-toronto-west",
-  name: "Toronto West Logistics Hub",
-  address: "88 Sterling Road, Building B",
-  city: "Toronto",
-  country: "Canada",
-  onHand: 412,
-  reorderPoint: 150,
-  criticalStockLevel: 38,
-  maxStockLevel: 800,
-  restockDate: "2026-10-18T09:00:00-04:00",
-  inventoryValue: 58940.0,
-  currency: "USD",
-  locale: "en-CA",
-  contactName: "Elena Rostova",
-  contactPhone: "+1 (416) 555-0184",
-  contactCountryCode: "CA",
-  contactEmail: "elena.rostova@simplishelf.com",
+  id: String(loc.pickupLocationId),
+  name: String(loc.locationName),
+  address: [loc.address.streetAddress, loc.address.streetAddress2].filter(Boolean).join(", "),
+  city: String(loc.address.city),
+  country: String(loc.address.country),
+  onHand: Number(loc.inventory.products),
+  reorderPoint: Number(loc.inventory.reorderPoint),
+  criticalStockLevel: Number(loc.inventory.criticalStockLevel),
+  maxStockLevel: Number(loc.inventory.maxStockLevel),
+  restockDate: String(loc.inventory.restockDate),
+  inventoryValue: Number(loc.inventory.inventoryValue),
+  currency: String(loc.currency),
+  locale: "en-US",
+  contactName: [loc.contact?.firstName, loc.contact?.lastName].filter(Boolean).join(" "),
+  contactPhone: String(loc.contact.phone),
+  contactCountryCode: String(loc.address.countryCode),
+  contactEmail: String(loc.contact.email),
 
   // Packaging units on-hand & packaging inventory value
-  packageOnHand: 185,
-  packageReorderPoint: 80,
-  packageCriticalStockLevel: 20,
-  packageMaxStockLevel: 300,
-  packageInventoryValue: 4320.0,
+  packageOnHand: Number(loc.inventory.packages),
+  packageReorderPoint: Number(loc.inventory.packageReorderPoint),
+  packageCriticalStockLevel: Number(loc.inventory.packageCriticalStockLevel),
+  packageMaxStockLevel: Number(loc.inventory.packageMaxStockLevel),
+  packageInventoryValue: Number(loc.inventory.packageInventoryValue),
 
   // Unique products and packaging types held
-  uniqueProductsCount: 142,
-  uniquePackagesCount: 38,
+  uniqueProductsCount: Number(loc.inventory.uniqueProductsCount),
+  uniquePackagesCount: Number(loc.inventory.uniquePackagesCount),
 
   // Operational throughput: orders pending pickup, in transit, returns in transit
-  ordersPendingPickup: 24,
-  ordersInTransit: 68,
-  returnsInTransit: 12,
+  ordersPendingPickup: Number(loc.inventory.ordersPendingPickup),
+  ordersInTransit: Number(loc.inventory.ordersInTransit),
+  returnsInTransit: Number(loc.inventory.returnsInTransit),
 };
 
 export const sampleInventoryLocationCardLabels: InventoryLocationCardLabels = {

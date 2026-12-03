@@ -7,7 +7,6 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import type { PromotionAudienceScope, ViewPromotionData } from "./ViewPromotionDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
-import { promotionFormTestData } from "./data/promotionFormTestData";
 
 export interface AddEditPromotionScope extends Omit<PromotionAudienceScope, "channels" | "customerGroups" | "applicableCategories" | "excludedCategories"> {
   channels: string[];
@@ -123,9 +122,9 @@ function cards(_form: UseFormReturn<AddEditPromotionValues, any, AddEditPromotio
   ];
 }
 
-export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData = promotionFormTestData, testId = "add-edit-promotion", className, style }: Readonly<AddEditPromotionProps>): JSX.Element {
+export function AddEditPromotion({ mode = "add", initialValues, onSubmit, disabled, submitLabel = mode === "edit" ? "Save promotion" : "Create promotion", testData, testId = "add-edit-promotion", className, style }: Readonly<AddEditPromotionProps>): JSX.Element {
   const normalized = useMemo(() => normalize(initialValues), [initialValues]);
-  const normalizedTestData = useMemo(() => normalize({ ...promotionFormTestData, ...testData }), [testData]);
+  const normalizedTestData = useMemo(() => (testData ? normalize(testData) : undefined), [testData]);
   return (
     <div className={className} style={{ width: "100%", minWidth: 0, ...style }}>
       <OpsEntityEditor mode={mode} initialValues={normalized} cards={cards} validate={validate} onSubmit={onSubmit} disabled={disabled} submitLabel={submitLabel} testData={normalizedTestData} successMessage={mode === "edit" ? "Promotion changes saved." : "Promotion created successfully."} testId={testId} />

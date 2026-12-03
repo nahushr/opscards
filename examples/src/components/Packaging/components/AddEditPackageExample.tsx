@@ -3,20 +3,23 @@ import { GridLogicOperator, type GridColDef, type GridPaginationModel, type Grid
 import {
   AddEditPackage,
   AddEditProductFieldType,
+  DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
   PickupLocationGrid,
-  addEditPackageTestData,
-  packageFormCards,
   type AddEditPackageValues,
   type AddEditProductCardConfig,
   type ProductFormFieldContext,
   type SuperDataGridCellComponent,
   type SuperDataGridFilterModel,
 } from "@simplishelf/opscards";
+import {
+  addEditPackagePickupLocationGridProps,
+  addEditPackageTestData,
+  packageFormCards,
+} from "../data/addeditpackage-data";
 import { queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
-import { pickupLocationExternalIdentifierOptions, tableGridLabels } from "../../Grid/entityGridData";
-import { packageCardImageGalleryLabels } from "../data/packagecard-data";
+import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
 type PackagePickupStockRow = GridValidRowModel & {
   packageQuantity: number;
@@ -110,7 +113,6 @@ function PackagePickupLocationGrid({ context }: { context: ProductFormFieldConte
       loading={loading}
       additionalColumns={packageStockColumns}
       labels={tableGridLabels}
-      imageGalleryLabels={packageCardImageGalleryLabels}
       locationDetailsLabels={sampleFulfillmentCenterDetailsCardLabels}
       externalIdentifierOptions={pickupLocationExternalIdentifierOptions}
       columnTypes={{ packageQuantity: "editableNumber", lastRestockDate: "longText" }}
@@ -136,7 +138,9 @@ function PackagePickupLocationGrid({ context }: { context: ProductFormFieldConte
       onSortModelChange={setSortModel}
       showActionsColumn={false}
       hideViews
+      hideIncludeDeleted
       showAllView={false}
+      inventoryEndpoints={addEditPackagePickupLocationGridProps.inventoryEndpoints}
       embedded
       embeddedFrame={false}
       height="min(650px, 65vh)"

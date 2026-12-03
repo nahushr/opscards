@@ -1,10 +1,13 @@
+import { useState, type MouseEvent } from "react";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "../Grid/GridChip";
+import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
+import { PickupLocationInventoryGrid, type PickupLocationInventoryDialogOptions } from "./PickupLocationInventoryGrid";
 import type { OpsBaseComponentProps } from "../../models";
-import { DEFAULT_PRODUCT_STOCK_LOCATION_LABELS } from "../Tables/defaultGridLabels";
+import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_PRODUCT_STOCK_LOCATION_LABELS } from "../Tables/defaultGridLabels";
 import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import styles from "../../styles/grid.module.scss";
 
@@ -53,6 +56,10 @@ export interface ProductStockLocationListProps extends OpsBaseComponentProps {
   showSummary?: boolean;
   /** Show a product-count chip, or a product/package dual chip when packageQuantity is supplied. */
   showQuantity?: boolean;
+  /** Configures the tabbed Products & Packages inventory modal opened when clicking a location chip. */
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
+  /** Optional callback fired when a location's inventory chip is clicked. */
+  onLocationCountsClick?: (location: ProductStockLocation) => void;
 }
 
 const nativeStyles = StyleSheet.create({
@@ -103,7 +110,12 @@ export function ProductStockLocationList({
   testId = "product-stock-location-list",
   className,
   style,
+  disabledBgCard = false,
+  inventoryDialog,
+  onLocationCountsClick,
 }: Readonly<ProductStockLocationListProps>): JSX.Element {
+  const [selectedLocation, setSelectedLocation] = useState<ProductStockLocation | null>(null);
+  const [activeInventoryTab, setActiveInventoryTab] = useState<string>("products");
   const labels: ProductStockLocationListLabels = {
     ...DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
     ...labelsInput,
@@ -141,19 +153,82 @@ export function ProductStockLocationList({
     template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
   const hasTitle = showTitle && Boolean(title);
 
+  const cardStyle = disabledBgCard
+    ? style
+    : {
+        padding: 18,
+        border: "1px solid #e2ebe4",
+        borderRadius: 16,
+        backgroundColor: "#ffffff",
+        boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
+        ...style,
+      };
+
+  const isChipClickable = Boolean(inventoryDialog || onLocationCountsClick);
+
+  const handleChipClick = (location: ProductStockLocation, defaultTab: "products" | "packages") => (event: MouseEvent) => {
+    if (!isChipClickable) return;
+    event.stopPropagation();
+    onLocationCountsClick?.(location);
+    if (inventoryDialog) {
+      setActiveInventoryTab(defaultTab);
+      setSelectedLocation(location);
+    }
+  };
+
+  const renderInventoryTab = (variant: "products" | "packages") => {
+    if (!selectedLocation || !inventoryDialog) return null;
+    const counts = {
+      products: Number(selectedLocation.quantity ?? 0),
+      packages: Number(selectedLocation.packageQuantity ?? 0),
+    };
+    const locationRow = {
+      id: selectedLocation.id ?? selectedLocation.name,
+      pickupLocationId: selectedLocation.id,
+      locationName: selectedLocation.name,
+      name: selectedLocation.name,
+      productCount: counts.products,
+      packageCount: counts.packages,
+    };
+    if (variant === "products") {
+      const { rows: rowsSource, ...options } = inventoryDialog.productGrid;
+      const resolvedRows = typeof rowsSource === "function" ? rowsSource(locationRow, counts) : rowsSource;
+      return (
+        <PickupLocationInventoryGrid
+          variant="products"
+          rows={resolvedRows}
+          options={options}
+          fillHeight
+          testId={`${testId}-inventory-products-grid`}
+        />
+      );
+    }
+    const { rows: rowsSource, ...options } = inventoryDialog.packageGrid;
+    const resolvedRows = typeof rowsSource === "function" ? rowsSource(locationRow, counts) : rowsSource;
+    return (
+      <PickupLocationInventoryGrid
+        variant="packages"
+        rows={resolvedRows}
+        options={options}
+        fillHeight
+        testId={`${testId}-inventory-packages-grid`}
+      />
+    );
+  };
+
   if (Platform.OS === "web") {
     return (
-      <div className={styles.gridProductItemLocationList} style={style}>
+      <div className={styles.gridProductItemLocationList} style={cardStyle}>
         {(hasTitle || showSummary) && (
           <div className={styles.gridProductItemLocationHeader}>
             {hasTitle && (
-              <OpsText kind="subtitle" component="h4" className={styles.gridProductItemLocationTitle}>
+              <OpsText kind="subtitle" component="h4" className={styles.gridProductItemLocationTitle} data-testid={`${testId}-title`} data-test-id={`${testId}-title`}>
                 <PlaceOutlinedIcon aria-hidden="true" />
                 <span>{title}</span>
               </OpsText>
             )}
             {showSummary && (
-              <OpsText kind="caption" component="span" className={styles.gridProductItemLocationSummary}>
+              <OpsText kind="caption" component="span" className={styles.gridProductItemLocationSummary} data-testid={`${testId}-summary`} data-test-id={`${testId}-summary`}>
                 {summaryText}
               </OpsText>
             )}
@@ -174,11 +249,16 @@ export function ProductStockLocationList({
               <div
                 key={id}
                 className={styles.gridProductItemLocationRow}
+                data-testid={`${testId}-location-${id}`}
                 data-test-id={`${testId}-location-${id}`}
                 title={location.name}
                 role="listitem"
               >
-                <span className={styles.gridProductItemLocationName}>
+                <span
+                  className={styles.gridProductItemLocationName}
+                  data-testid={`${testId}-location-${id}-name`}
+                  data-test-id={`${testId}-location-${id}-name`}
+                >
                   <PlaceOutlinedIcon aria-hidden="true" />
                   <OpsText kind="inherit" component="span">{location.name}</OpsText>
                 </span>
@@ -193,6 +273,8 @@ export function ProductStockLocationList({
                       className={styles.gridProductItemLocationDualCount}
                       testId={`${testId}-counts-${id}`}
                       aria-label={ariaText(labels.dualCountAtLocationAriaLabel, { products: location.quantity ?? labels.unknownCount, packages: location.packageQuantity!, location: location.name })}
+                      disabled={!isChipClickable}
+                      onClick={isChipClickable ? handleChipClick(location, "products") : undefined}
                     />
                   ) : location.packageQuantity != null ? (
                     <GridChip
@@ -206,6 +288,8 @@ export function ProductStockLocationList({
                       className={styles.gridProductItemLocationCount}
                       testId={`${testId}-quantity-${id}`}
                       aria-label={ariaText(labels.packageCountAtLocationAriaLabel, { count: location.packageQuantity, location: location.name })}
+                      disabled={!isChipClickable}
+                      onClick={isChipClickable ? handleChipClick(location, "packages") : undefined}
                     />
                   ) : (
                     <GridChip
@@ -220,6 +304,8 @@ export function ProductStockLocationList({
                       aria-label={location.quantity == null
                         ? ariaText(labels.unavailableProductCountAtLocationAriaLabel, { location: location.name })
                         : ariaText(labels.productCountAtLocationAriaLabel, { count: location.quantity, location: location.name })}
+                      disabled={!isChipClickable}
+                      onClick={isChipClickable ? handleChipClick(location, "products") : undefined}
                     />
                   )
                 )}
@@ -227,6 +313,59 @@ export function ProductStockLocationList({
             );
           }) : <OpsText kind="caption" component="span">{labels.emptyText}</OpsText>}
         </div>
+        {selectedLocation && inventoryDialog && (
+          <OpsModalWithTabs
+            open
+            onClose={() => setSelectedLocation(null)}
+            labels={{
+              ...(inventoryDialog.productGrid.imageGalleryLabels ?? DEFAULT_IMAGE_GALLERY_LABELS),
+              modalTabsAriaLabel: inventoryDialog.labels.tabsAriaLabel,
+              closeModalLabel: inventoryDialog.labels.closeButtonLabel,
+            }}
+            title={inventoryDialog.labels.titleTemplate
+              .replace("{location}", selectedLocation.name)
+              .replace("{products}", String(selectedLocation.quantity ?? 0))
+              .replace("{packages}", String(selectedLocation.packageQuantity ?? 0))}
+            closeButtonLabel={inventoryDialog.labels.closeButtonLabel}
+            tabs={[
+              {
+                id: "products",
+                label: (
+                  <span className="product-details-gallery__variant-label">
+                    <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+                      <Inventory2OutlinedIcon fontSize="small" />
+                    </span>
+                    <span className="product-details-gallery__variant-text">
+                      <span className="product-details-gallery__variant-size">{inventoryDialog.labels.productsTab}</span>
+                    </span>
+                  </span>
+                ),
+                content: renderInventoryTab("products"),
+              },
+              {
+                id: "packages",
+                label: (
+                  <span className="product-details-gallery__variant-label">
+                    <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+                      <AllInboxOutlinedIcon fontSize="small" />
+                    </span>
+                    <span className="product-details-gallery__variant-text">
+                      <span className="product-details-gallery__variant-size">{inventoryDialog.labels.packagesTab}</span>
+                    </span>
+                  </span>
+                ),
+                content: renderInventoryTab("packages"),
+              },
+            ]}
+            activeTabId={activeInventoryTab}
+            onTabChange={(tabId) => setActiveInventoryTab(String(tabId))}
+            maxWidth={inventoryDialog.maxWidth ?? "xl"}
+            fullWidth
+            surfaceClassName="pickup-location-inventory-modal-surface"
+            dataTestId={inventoryDialog.dataTestId ?? "pickup-location-inventory-dialog"}
+            className="pickup-location-inventory-modal-content"
+          />
+        )}
       </div>
     );
   }

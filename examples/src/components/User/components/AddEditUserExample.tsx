@@ -1,4 +1,5 @@
-import { AddEditUser, toast, userFormTestData } from "@simplishelf/opscards";
+import { AddEditUser, toast } from "@simplishelf/opscards";
+import { userFormTestData } from "../data/userFormTestData";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export default function AddEditUserExample() {

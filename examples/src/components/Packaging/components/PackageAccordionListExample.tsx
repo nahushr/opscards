@@ -6,6 +6,7 @@ export default function PackageAccordionListExample(): JSX.Element {
   return (
     <div style={{ width: "min(100%, 720px)" }}>
       <PackageAccordionList
+        testId="package-accordion-list-example"
         packages={samplePackageAccordionGroups as never}
         currency="USD"
         locale="en-US"

@@ -79,10 +79,11 @@ export function ViewProductDetails({
   className,
   style,
   testId = "view-product-details",
+  disabledBgCard = false,
 }: Readonly<ViewProductDetailsProps>): JSX.Element {
   if (cards) {
     return (
-      <div style={{ width: "100%", minWidth: 0, ...style }}>
+      <div className={disabledBgCard ? styles.rootDisabledBgCard : undefined} style={{ width: "100%", minWidth: 0, ...style }}>
         <OpsViewSchemaRenderer
           cards={cards}
           data={data as Record<string, unknown>}
@@ -117,11 +118,12 @@ export function ViewProductDetails({
       className={className}
       style={style}
       testId={testId}
+      disabledBgCard={disabledBgCard}
     />
   );
 }
 
-function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, locationLabels, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details" }: Readonly<{
+function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, locationLabels, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false }: Readonly<{
   data: ViewProductDetailsData;
   icons?: Partial<Record<string, ReactNode | string>>;
   labels: ViewProductDetailsLabels;
@@ -132,6 +134,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
   className?: string;
   style?: CSSProperties;
   testId?: string;
+  disabledBgCard?: boolean;
 }>): JSX.Element {
   const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(() => data.variants.length ? [data.variants[0].productVariantId ?? 0] : []);
   const expanded = (expandedVariantIds ?? internalExpanded).slice(0, 1);
@@ -146,7 +149,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
   };
   const f = labels.fields;
 
-  return <div className={`${styles.root} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
+  return <div className={`${styles.root} ${disabledBgCard ? styles.rootDisabledBgCard : ""} ${className ?? ""}`.trim()} style={style} data-test-id={testId} data-testid={testId}>
     <ProductDetailsCard testId={`${testId}-product-details`} title={labels.productTitle} subtitle={labels.productSubtitle} icon={resolveOpsIcon(icons?.["product-details"] ?? icons?.details, <Inventory2OutlinedIcon />)}>
       {fields([[f.title, data.title], [f.brand, data.brand], [f.taxCategory, data.taxCategory], [f.category, data.categoryFullPath], [f.minOrderQuantity, data.minOrderQuantity], [f.maxOrderQuantity, data.maxOrderQuantity], [f.returnWindowDays, data.returnWindowDays]])}
       <div className={styles.flags} data-test-id={`${testId}-flags`} data-testid={`${testId}-flags`}>
@@ -189,7 +192,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><EventAvailableOutlinedIcon aria-hidden="true" /><span>{labels.availabilityTitle}</span></OpsText>
               {fields([[f.itemAvailableFrom, variant.itemAvailableFrom], [f.itemAvailableFromTimezone, variant.itemAvailableFromTimezone]])}
             </section>
-            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} maxHeight={240} /></section>}
+            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} maxHeight={240} disabledBgCard /></section>}
             <ProductDetailsPhotoGallery testId={`${testId}-variant-${id}-gallery`} labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType} />
             <section className={`${styles.variantSection} ${styles.note}`} data-test-id={`${testId}-variant-${id}-notes`} data-testid={`${testId}-variant-${id}-notes`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><NotesOutlinedIcon aria-hidden="true" /><span>{labels.variantNotesTitle}</span></OpsText>

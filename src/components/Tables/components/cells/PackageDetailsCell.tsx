@@ -80,6 +80,16 @@ export default function PackageDetailsCell({
   const width = record.breadth ?? record.width ?? row.breadth ?? row.width;
   const height = record.height ?? row.height;
   const hasDimensions = length != null || width != null || height != null;
+  const rawPrice = record.pricePerUnit ?? record.price ?? row.pricePerUnit ?? row.price;
+  const price = typeof rawPrice === "number" && Number.isFinite(rawPrice) ? rawPrice : undefined;
+  const currency = displayText(record.currency ?? row.currency) || undefined;
+  const locale = displayText(record.locale ?? row.locale) || "en-US";
+  const rawWeight = record.maxWeight ?? record.weight ?? row.maxWeight ?? row.weight;
+  const weight = typeof rawWeight === "number" && Number.isFinite(rawWeight) ? rawWeight : undefined;
+  const weightUnit = displayText(record.weightUnit ?? row.weightUnit) || undefined;
+  const rawCapacity = record.capacity ?? row.capacity;
+  const capacity = typeof rawCapacity === "number" && Number.isFinite(rawCapacity) ? rawCapacity : undefined;
+  const capacityUnit = displayText(record.capacityUnit ?? row.capacityUnit) || undefined;
 
   const images = getImages(record, row);
   const props: GridPackageDetailsCellProps = {
@@ -94,10 +104,17 @@ export default function PackageDetailsCell({
       length: length == null ? undefined : displayText(length),
       width: width == null ? undefined : displayText(width),
       height: height == null ? undefined : displayText(height),
-      unit: options.dimensionUnit,
+      unit: options.dimensionUnit ?? (displayText(record.dimensionUnit ?? row.dimensionUnit) || "cm"),
     } : undefined,
     dimensionLabel: options.dimensionLabel,
     labels: options.labels,
+    price,
+    currency,
+    locale,
+    weight,
+    weightUnit,
+    capacity,
+    capacityUnit,
     fallbackTitle: options.fallbackTitle,
     fallbackLabel: options.fallbackLabel,
     emptyText: options.emptyText,

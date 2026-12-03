@@ -1,27 +1,15 @@
-import type {
-  CustomAllocationPackageOption,
-  CustomAllocationPickupLocation,
-  CustomAllocationProduct,
-  CustomShipmentAllocationLabels,
-  ProductPackageAllocationLabels,
+import {
+  defaultPackageAccordionLabels,
+  type CustomAllocationPackageOption,
+  type CustomAllocationPickupLocation,
+  type CustomAllocationProduct,
+  type CustomShipmentAllocationLabels,
+  type PackageAccordionLabels,
 } from "@simplishelf/opscards";
 import { shippingTestAddresses } from "../shippingTestAddresses";
 
-export const sampleAllocationPackageLabels: ProductPackageAllocationLabels = {
-  title: "Already placed at this location",
-  emptyState: "No package contents are available at this location.",
-  boxNumber: "Box {boxNumber}",
-  boxAriaLabel: "Box {boxNumber}: {packageName}",
-  productsAriaLabel: "Products in box {boxNumber}",
-  unitSingular: "unit",
-  unitPlural: "units",
-  packageSingular: "package",
-  packagePlural: "packages",
-  productLineSingular: "product line",
-  productLinePlural: "product lines",
-  totalWeight: "Total weight: {weight} {unit}",
-  weightUnit: "kg",
-  sku: "SKU: {sku}",
+export const sampleAllocationPackageLabels: PackageAccordionLabels = {
+  ...defaultPackageAccordionLabels,
 };
 
 export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabels = {

@@ -399,6 +399,7 @@ export function GridProductItemCell({
           <ProductStockLocationList
             labels={locationLabels}
             title={locationLabels.title}
+            disabledBgCard
             locations={locations.map((location, index) => {
               const locationId = getLocationId(location);
               return {
