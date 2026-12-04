@@ -1,4 +1,6 @@
-import type { CheckoutCartItem, CheckoutShippingMethod } from "@simplishelf/opscards";
+import { toast, type CheckoutCartItem, type CheckoutShippingMethod, type StorefrontCheckoutPageProps } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "./storefrontsavedpaymentmethodcard-data";
 
 export const sampleCheckoutCartItems: readonly CheckoutCartItem[] = [
   {
@@ -47,3 +49,23 @@ export const sampleCheckoutShippingMethods: readonly CheckoutShippingMethod[] = 
     price: 45.0,
   },
 ];
+
+export const storefrontCheckoutPageProps: StorefrontCheckoutPageProps = {
+  items: sampleCheckoutCartItems,
+  shippingMethods: sampleCheckoutShippingMethods,
+  expressCheckout: {
+    savedPaymentMethods: sampleSavedCards.slice(0, 5),
+    savedPaymentMethodLabels: sampleSavedPaymentMethodLabels,
+    testId: "storefront-checkout-express-checkout",
+    onSelectSavedPaymentMethod: (method) => {
+      logToShowcaseConsole(`[StorefrontCheckoutPage] selectSavedCard: *${method.last4}`);
+      toast.info(`Selected saved card ending in ${method.last4}.`);
+    },
+  },
+  testId: "storefront-checkout-page-example",
+  onPlaceOrder: (order) => {
+    logToShowcaseConsole(order, "[StorefrontCheckoutPage] placeOrder");
+    toast.success(`Order placed successfully · Total: $${order.grandTotal.toFixed(2)}`);
+  },
+  onBackToCart: () => toast.info("Returning to cart view"),
+};

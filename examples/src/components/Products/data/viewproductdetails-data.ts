@@ -1,8 +1,11 @@
 import {
   OpsViewFieldType,
   type OpsViewCardConfig,
+  type ViewProductDetailsProps,
   type ViewProductDetailsData,
 } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 export const viewProductDetailsCards: OpsViewCardConfig[] = [
   {
@@ -78,7 +81,7 @@ export const viewProductDetailsCards: OpsViewCardConfig[] = [
     title: "Product notes",
     subtitle: "Additional information for this product",
     icon: "notes",
-    sections: [{ fields: [{ name: "notes", label: "Product notes", type: OpsViewFieldType.Text }] }],
+    sections: [{ fields: [{ name: "notes", label: "Product notes", hideLabel: true, type: OpsViewFieldType.Text }] }],
   },
   {
     id: "product-audit",
@@ -119,7 +122,6 @@ function getSampleViewProductDetailsData(): ViewProductDetailsData {
       sku: variant.sku,
       color: variant.color,
       colorLabel: variant.colorLabel,
-      packageType: variant.packagingLabel,
       certificate: variant.certificate,
       hsCode: variant.hsCode,
       condition: variant.condition,
@@ -146,3 +148,18 @@ function getSampleViewProductDetailsData(): ViewProductDetailsData {
 export const sampleViewProductDetailsData: ViewProductDetailsData = getSampleViewProductDetailsData();
 
 export const viewProductDetailsTestId = "view-product-details";
+
+export const viewProductDetailsProps: ViewProductDetailsProps = {
+  testId: viewProductDetailsTestId,
+  cards: viewProductDetailsCards,
+  data: sampleViewProductDetailsData,
+  inventoryDialog: pickupLocationInventoryDialog,
+  icons: {
+    "product-details": "inventory",
+    "product-variants": "sell",
+    "product-notes": "notes",
+    "product-audit": "history",
+  },
+  onExpandedVariantIdsChange: (ids) =>
+    logToShowcaseConsole(`[ViewProductDetails] expandedVariantIds: ${JSON.stringify(ids)}`),
+};

@@ -1,14 +1,37 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { StorefrontSurface } from "../Content/StorefrontSurface";
 import type { Metrics } from "../Metrics/metricsTypes";
 import { PaymentGatewayButtons, type PaymentGatewayButtonsProps } from "../Payments/PaymentGatewaySetup";
+import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
+
+export type StorefrontOrderSummaryIconKey =
+  | "products"
+  | "discounts"
+  | "packaging"
+  | "shipping"
+  | "insurance"
+  | "salesTax"
+  | "total";
+
+export type StorefrontOrderSummaryIcons = Partial<Record<StorefrontOrderSummaryIconKey, OpsIconValue>> & {
+  [customRowKey: string]: OpsIconValue | undefined;
+};
 
 export type StorefrontOrderSummaryProps = {
   /** Retained for compatibility with existing storefront page callers. */
   metrics?: Metrics;
   labels?: Partial<StorefrontOrderSummaryLabels>;
+  /** Optional icon overrides for each breakdown row and the total row. */
+  icons?: StorefrontOrderSummaryIcons;
   products: ReactNode;
   discounts: ReactNode;
   packaging: ReactNode;
@@ -57,6 +80,7 @@ const isTextValue = (value: ReactNode): value is string | number =>
 /** Compact storefront checkout summary. */
 export const StorefrontOrderSummary = ({
   labels: suppliedLabels,
+  icons,
   products,
   discounts,
   packaging,
@@ -74,6 +98,15 @@ export const StorefrontOrderSummary = ({
   testId = "storefront-order-summary",
 }: StorefrontOrderSummaryProps): React.JSX.Element => {
   const labels: StorefrontOrderSummaryLabels = { ...DEFAULT_STOREFRONT_ORDER_SUMMARY_LABELS, ...suppliedLabels };
+  const defaultRowIcons: Record<string, ReactNode> = {
+    products: <ShoppingCartOutlinedIcon fontSize="small" aria-hidden="true" />,
+    discounts: <SellOutlinedIcon fontSize="small" aria-hidden="true" />,
+    packaging: <Inventory2OutlinedIcon fontSize="small" aria-hidden="true" />,
+    shipping: <LocalShippingOutlinedIcon fontSize="small" aria-hidden="true" />,
+    insurance: <VerifiedUserOutlinedIcon fontSize="small" aria-hidden="true" />,
+    salesTax: <ReceiptLongOutlinedIcon fontSize="small" aria-hidden="true" />,
+    total: <AccountBalanceWalletOutlinedIcon fontSize="small" aria-hidden="true" />,
+  };
   const renderValue = (value: ReactNode, key: string): ReactNode =>
     isTextValue(value) ? (
       <Text
@@ -134,9 +167,14 @@ export const StorefrontOrderSummary = ({
                 index === 0 ? "pb-1" : ""
               }`}
             >
-              <Text className={`ops-storefront-order-summary__label min-w-0 flex-1 text-sm font-medium text-slate-500 dark:text-slate-400 ${row.key === "discounts" ? "ops-storefront-order-summary__label--discount" : ""}`}>
-                {row.label}
-              </Text>
+              <View className={`ops-storefront-order-summary__label min-w-0 flex-1 flex-row items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 ${row.key === "discounts" ? "ops-storefront-order-summary__label--discount" : ""}`}>
+                <View className="ops-storefront-order-summary__label-icon shrink-0" aria-hidden="true">
+                  {resolveOpsIcon(icons?.[row.key], defaultRowIcons[row.key])}
+                </View>
+                <Text className="ops-storefront-order-summary__label-text min-w-0 flex-1">
+                  {row.label}
+                </Text>
+              </View>
               <View className="ops-storefront-order-summary__value min-w-0 max-w-[62%] items-end">
                 {renderValue(row.value, row.key)}
               </View>
@@ -147,7 +185,12 @@ export const StorefrontOrderSummary = ({
         {additionalContent}
 
         <View className="ops-storefront-order-summary__total flex-row items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-slate-800/70">
-          <Text className="ops-storefront-order-summary__total-label text-base font-bold text-slate-950 dark:text-white">{labels.total}</Text>
+          <View className="ops-storefront-order-summary__total-label flex-row items-center gap-2 text-base font-bold text-slate-950 dark:text-white">
+            <View className="ops-storefront-order-summary__total-icon shrink-0" aria-hidden="true">
+              {resolveOpsIcon(icons?.total, defaultRowIcons.total)}
+            </View>
+            <Text className="ops-storefront-order-summary__total-label-text">{labels.total}</Text>
+          </View>
           <View className="ops-storefront-order-summary__total-value min-w-0 items-end">
             {isTextValue(total) ? (
               <Text className="ops-storefront-order-summary__total-amount text-xl font-bold tracking-tight text-storefront-accent">

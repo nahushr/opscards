@@ -1,3 +1,5 @@
+import type { GridPaymentDetailsCellProps } from "@simplishelf/opscards";
+
 export const samplePaymentDetailsData = {
   paymentStatus: "CAPTURED",
   paymentGateway: "Stripe",
@@ -22,4 +24,10 @@ export const samplePaymentDetailsData = {
     customer: "cus_Nfs0Z28xW1",
     receiptUrl: "https://pay.stripe.com/receipts/acct_123/ch_123/rcpt_123",
   },
+};
+
+export const gridPaymentDetailsCellProps: GridPaymentDetailsCellProps = {
+  data: samplePaymentDetailsData,
+  card: true,
+  testId: "grid-payment-details-cell-example",
 };

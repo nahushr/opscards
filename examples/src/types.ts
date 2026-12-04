@@ -14,12 +14,15 @@ export interface DataFieldDoc {
   required: boolean;
   default?: string;
   description: string;
+  children?: DataFieldDoc[];
 }
 
 export interface DataSchemaDoc {
   name?: string;
   description?: string;
   typescriptInterface?: string;
+  /** Optional exported interface/type to use as the root for the expandable schema tree. */
+  rootType?: string;
   fields?: DataFieldDoc[];
 }
 

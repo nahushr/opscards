@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { GridChip } from "../Grid/GridChip";
 import { ProductStockLocationList } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import { StorefrontPressable } from "../Primitives/StorefrontPressable";
 import { OpsModal } from "../Dialog/OpsModal";
 import { Icon, type IconName } from "../Content/shared";
@@ -40,6 +41,7 @@ import type { OpsBaseComponentProps, OpsChipSpec, OpsPolicyCallbacks } from "../
 export interface ProductSubDetailsComponentProps extends OpsBaseComponentProps, OpsPolicyCallbacks {
   data: ProductSubDetailsComponentData;
   labels: ProductSubDetailsComponentLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   chips?: readonly (OpsChipSpec & { icon?: React.ReactNode })[];
   warrantyIcon?: React.ReactNode;
   returnPolicyIcon?: React.ReactNode;
@@ -197,6 +199,7 @@ function CountryFlag({ country, ariaLabel }: { country: string; ariaLabel: strin
 export function ProductSubDetailsComponent({
   data,
   labels,
+  inventoryDialog,
   chips,
   warrantyIcon,
   returnPolicyIcon,
@@ -477,11 +480,12 @@ export function ProductSubDetailsComponent({
                 <ProductStockLocationList
                   title={labels.inventoryTitle}
                   locations={data.pickupLocations.map((location, index) => ({
-                    id: `${location.name}-${index}`,
+                    id: location.id ?? `${location.name}-${index}`,
                     name: location.name,
                     quantity: location.quantity,
                     packageQuantity: location.packageQuantity,
                   }))}
+                  inventoryDialog={inventoryDialog}
                   maxHeight={220}
                   showQuantity
                   labels={labels.inventoryListLabels}
@@ -679,11 +683,12 @@ export function ProductSubDetailsComponent({
               <ProductStockLocationList
                 title={labels.inventoryTitle}
                 locations={data.pickupLocations.map((location, index) => ({
-                  id: `${location.name}-${index}`,
+                  id: location.id ?? `${location.name}-${index}`,
                   name: location.name,
                   quantity: location.quantity,
                   packageQuantity: location.packageQuantity,
                 }))}
+                inventoryDialog={inventoryDialog}
                 maxHeight={220}
                 showQuantity
                 labels={labels.inventoryListLabels}

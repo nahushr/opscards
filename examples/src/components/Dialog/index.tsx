@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   OpsModal,

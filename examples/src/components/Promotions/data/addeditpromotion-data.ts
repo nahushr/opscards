@@ -1,4 +1,5 @@
-import type { AddEditPromotionValues } from "@simplishelf/opscards";
+import { type AddEditPromotionProps, type AddEditPromotionValues } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const promotionFormTestData: Partial<AddEditPromotionValues> = {
   promoCode: "NORTHSTAR15",
@@ -27,3 +28,10 @@ export const promotionFormTestData: Partial<AddEditPromotionValues> = {
 };
 
 export const addEditPromotionTestData: Partial<AddEditPromotionValues> = promotionFormTestData;
+
+export const addEditPromotionProps: AddEditPromotionProps = {
+  testData: addEditPromotionTestData,
+  testId: "add-edit-promotion-example",
+  onSubmit: (values) =>
+    logToShowcaseConsole(`[AddEditPromotion] submit: ${JSON.stringify({ promoCode: values.promoCode, name: values.name, discountValue: values.discountValue })}`),
+};

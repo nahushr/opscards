@@ -434,6 +434,26 @@ body button.feature-nav-item.active {
   border-radius: 50%;
 }
 
+body button.feature-nav-item.active .feature-reviewed-indicator {
+  box-sizing: border-box;
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  flex: 0 0 16px !important;
+  padding: 0 !important;
+  border-radius: 50%;
+}
+
+body button.feature-nav-item.active .feature-reviewed-indicator svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
 .feature-nav-item:hover .feature-icon {
   color: #334155;
 }
@@ -1944,18 +1964,13 @@ body button.viewport-btn.active {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: 16px 0 28px 0;
+  padding: 8px 0 16px;
 }
 
 .api-section {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.api-section--schema {
-  padding-top: 28px;
-  border-top: 1px dashed var(--border-light);
 }
 
 .api-section-header {
@@ -2091,6 +2106,35 @@ body button.viewport-btn.active {
 
 .props-table tr:hover td {
   background-color: #fcfdfe;
+}
+
+.schema-tree-toggle {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #d8e2dc;
+  border-radius: 4px;
+  background: #f7faf8;
+  color: #315744;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.schema-tree-toggle:hover {
+  border-color: #9bb7a5;
+  background: #eef6f0;
+}
+
+.schema-tree-toggle:focus-visible {
+  outline: 2px solid #16815b;
+  outline-offset: 2px;
+}
+
+.schema-field-name {
+  white-space: nowrap;
 }
 
 .prop-name {

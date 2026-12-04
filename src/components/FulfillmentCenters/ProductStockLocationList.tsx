@@ -6,17 +6,11 @@ import { OpsText } from "../Primitives/typography";
 import { GridChip } from "../Grid/GridChip";
 import { OpsModalWithTabs } from "../Dialog/OpsModalWithTabs";
 import { PickupLocationInventoryGrid, type PickupLocationInventoryDialogOptions } from "./PickupLocationInventoryGrid";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsBaseComponentProps, ProductStockLocation } from "../../models";
+export type { ProductStockLocation } from "../../models";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_PRODUCT_STOCK_LOCATION_LABELS } from "../Tables/defaultGridLabels";
 import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import styles from "../../styles/grid.module.scss";
-
-export interface ProductStockLocation {
-  id?: number | string;
-  name: string;
-  quantity?: number | null;
-  packageQuantity?: number | null;
-}
 
 /** User-facing terms and accessibility templates for the inventory list. */
 export interface ProductStockLocationListLabels {
@@ -362,7 +356,7 @@ export function ProductStockLocationList({
             maxWidth={inventoryDialog.maxWidth ?? "xl"}
             fullWidth
             surfaceClassName="pickup-location-inventory-modal-surface"
-            dataTestId={inventoryDialog.dataTestId ?? "pickup-location-inventory-dialog"}
+            dataTestId={inventoryDialog.dataTestId ?? `${testId}-inventory-dialog`}
             className="pickup-location-inventory-modal-content"
           />
         )}

@@ -1,0 +1,103 @@
+import {
+  DEFAULT_IMAGE_GALLERY_LABELS,
+  DEFAULT_SUPER_DATA_GRID_LABELS,
+  type PickupLocationInventoryDialogOptions,
+  type ProductStockLocationListLabels,
+} from "@simplishelf/opscards";
+import {
+  fetchPackageGridRowsByPickupLocation,
+  fetchProductGridRowsByPickupLocation,
+} from "../../../services";
+
+export const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
+  title: "Inventory",
+  locationSingular: "location",
+  locationPlural: "locations",
+  productSingular: "product",
+  productPlural: "products",
+  packageSingular: "package",
+  packagePlural: "packages",
+  productsLabel: "Products",
+  packagesLabel: "Packages",
+  unavailableProductSummary: "Product count unavailable",
+  incompletePackageSummary: "Package count incomplete",
+  unknownCount: "—",
+  emptyText: "No locations assigned",
+  summarySeparator: " · ",
+  inventoryAriaLabel: "Inventory",
+  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
+  productCountAtLocationAriaLabel: "{count} products at {location}",
+  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
+  packageCountAtLocationAriaLabel: "{count} packages at {location}",
+};
+
+export const pickupLocationInventoryProductGridOptions: Omit<
+  PickupLocationInventoryDialogOptions["productGrid"],
+  "rows"
+> = {
+  labels: DEFAULT_SUPER_DATA_GRID_LABELS,
+  imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
+  disableViews: true,
+  hideIncludeDeleted: true,
+  showAllView: false,
+};
+
+export const pickupLocationInventoryPackageGridOptions: Omit<
+  PickupLocationInventoryDialogOptions["packageGrid"],
+  "rows"
+> = {
+  labels: DEFAULT_SUPER_DATA_GRID_LABELS,
+  imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
+  disableViews: true,
+  hideIncludeDeleted: true,
+  showAllView: false,
+  columnOptions: {
+    packageDetails: {
+      packageDetails: {
+        labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" },
+        dimensionUnit: "cm",
+      },
+    },
+    packageMetrics: {
+      packageDetails: {
+        labels: {
+          maxWeight: "Max weight",
+          pricePerUnit: "Price per unit",
+          capacity: "Total units",
+          capacityUnit: "units",
+        },
+      },
+    },
+    pickupLocations: {
+      packageLocations: {
+        labels: sampleProductStockLocationLabels,
+        maxHeight: 176,
+        chipColor: "#7c3aed",
+      },
+    },
+    createdByUserInfo: { audit: { showAvatar: true } },
+  },
+};
+
+/** Shared showcase configuration; each click resolves rows from that location's stock mappings. */
+export const pickupLocationInventoryDialog: PickupLocationInventoryDialogOptions = {
+  labels: {
+    titleTemplate: "Inventory · {location}",
+    tabsAriaLabel: "Location inventory",
+    productsTab: "Products",
+    packagesTab: "Packages",
+    closeButtonLabel: "Close location inventory",
+  },
+  productGrid: {
+    ...pickupLocationInventoryProductGridOptions,
+    rows: (location) => fetchProductGridRowsByPickupLocation(
+      Number(location.pickupLocationId ?? location.id),
+    ),
+  },
+  packageGrid: {
+    ...pickupLocationInventoryPackageGridOptions,
+    rows: (location) => fetchPackageGridRowsByPickupLocation(
+      Number(location.pickupLocationId ?? location.id),
+    ),
+  },
+};

@@ -1,0 +1,101 @@
+[
+  {
+    "categoryId": 1,
+    "name": "Apparel",
+    "parentId": null,
+    "isEnd": false,
+    "createdAt": "2026-09-01T14:00:00.000Z",
+    "updatedAt": "2026-10-01T16:30:00.000Z",
+    "createdUser": "sofia.bennett@simplishelf.com",
+    "modifiedUser": "sofia.bennett@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 2,
+    "name": "Outerwear & Jackets",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-01T14:00:00.000Z",
+    "updatedAt": "2026-10-01T16:30:00.000Z",
+    "createdUser": "sofia.bennett@simplishelf.com",
+    "modifiedUser": "sofia.bennett@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 3,
+    "name": "Performance Layers",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-02T14:00:00.000Z",
+    "updatedAt": "2026-10-02T16:30:00.000Z",
+    "createdUser": "jordan.rivera@simplishelf.com",
+    "modifiedUser": "jordan.rivera@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 4,
+    "name": "Footwear",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-03T14:00:00.000Z",
+    "updatedAt": "2026-10-03T16:30:00.000Z",
+    "createdUser": "avery.chen@simplishelf.com",
+    "modifiedUser": "avery.chen@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 5,
+    "name": "Backpacks & Luggage",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-04T14:00:00.000Z",
+    "updatedAt": "2026-10-04T16:30:00.000Z",
+    "createdUser": "maya.patel@simplishelf.com",
+    "modifiedUser": "maya.patel@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 6,
+    "name": "Shelter & Sleep",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-05T14:00:00.000Z",
+    "updatedAt": "2026-10-05T16:30:00.000Z",
+    "createdUser": "luca.martin@simplishelf.com",
+    "modifiedUser": "luca.martin@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 7,
+    "name": "Climbing & Hardware",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-06T14:00:00.000Z",
+    "updatedAt": "2026-10-06T16:30:00.000Z",
+    "createdUser": "liam.kim@simplishelf.com",
+    "modifiedUser": "liam.kim@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 8,
+    "name": "Camp Kitchen & Hydration",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-07T14:00:00.000Z",
+    "updatedAt": "2026-10-07T16:30:00.000Z",
+    "createdUser": "noah.walker@simplishelf.com",
+    "modifiedUser": "noah.walker@simplishelf.com",
+    "notes": null
+  },
+  {
+    "categoryId": 9,
+    "name": "Navigation & Lighting",
+    "parentId": 1,
+    "isEnd": true,
+    "createdAt": "2026-09-08T14:00:00.000Z",
+    "updatedAt": "2026-10-08T16:30:00.000Z",
+    "createdUser": "emma.nguyen@simplishelf.com",
+    "modifiedUser": "emma.nguyen@simplishelf.com",
+    "notes": null
+  }
+]

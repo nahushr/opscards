@@ -1,4 +1,4 @@
-import type { ViewPaymentData } from "@simplishelf/opscards";
+import type { ViewPaymentData, ViewPaymentDetailsProps } from "@simplishelf/opscards";
 import { mockPaymentService } from "../../../services";
 
 const payments = mockPaymentService.getAllRowsSnapshot();
@@ -31,4 +31,17 @@ export const sampleViewRefundRecord: ViewPaymentData = {
     postalCode: "60606",
     country: "United States",
   },
+};
+
+export const viewPaymentDetailsProps: ViewPaymentDetailsProps = {
+  data: sampleViewPaymentRecord,
+  icons: {
+    payment: "payment",
+    customer: "person",
+    refund: "receipt",
+    method: "payment",
+    notes: "notes",
+    audit: "history",
+  },
+  testId: "view-payment-details-example",
 };

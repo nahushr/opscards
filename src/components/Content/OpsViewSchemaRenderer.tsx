@@ -11,6 +11,7 @@ import { ProductDetailsCard } from "../Products/ProductDetailsCard";
 import { ProductDetailsPhotoGallery } from "../Products/ProductDetailsPhotoGallery";
 import type { ProductGalleryImageSource, ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import {
   DEFAULT_AUDIT_TRAIL_LABELS,
   DEFAULT_IMAGE_GALLERY_LABELS,
@@ -55,6 +56,7 @@ export interface OpsViewFieldContext {
 export interface OpsViewFieldConfig {
   name: string;
   label?: string;
+  hideLabel?: boolean;
   type: OpsViewFieldType | `${OpsViewFieldType}`;
   icon?: OpsIconValue;
   fullRow?: boolean;
@@ -103,6 +105,7 @@ export interface OpsViewSchemaRendererProps {
   noLabel?: string;
   imageGalleryLabels?: ProductImageGalleryLabels;
   locationLabels?: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   auditLabels?: AuditTrailCardLabels;
   expandedIds?: readonly (string | number)[];
   onExpandedIdsChange?: (ids: readonly (string | number)[]) => void;
@@ -137,6 +140,7 @@ export function OpsViewSchemaRenderer({
   noLabel = "No",
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+  inventoryDialog,
   auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedIds,
   onExpandedIdsChange,
@@ -302,7 +306,7 @@ export function OpsViewSchemaRenderer({
               const rawValue = getValueByPath(data, record, field.name, index);
               return (
                 <div className={styles.field} key={field.name} data-test-id={`${testId}-${sectionKey}-${field.name}`} data-testid={`${testId}-${sectionKey}-${field.name}`}>
-                  <dt>{field.label ?? field.name}</dt>
+                  {!field.hideLabel && <dt>{field.label ?? field.name}</dt>}
                   <dd>
                     {field.type === OpsViewFieldType.Color && typeof rawValue === "string" && rawValue.trim() ? (
                       <span className={styles.colorValue}>
@@ -367,7 +371,7 @@ export function OpsViewSchemaRenderer({
               quantity: (loc.availableStock as number | undefined) ?? (loc.quantity as number | undefined),
               packageQuantity: loc.packageQuantity as number | null | undefined,
             }));
-            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} disabledBgCard />;
+            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} inventoryDialog={inventoryDialog} disabledBgCard />;
           }
           if (field.type === OpsViewFieldType.AuditTrail) {
             const auditRecord = (rawValue && typeof rawValue === "object" ? rawValue : record) as Record<string, unknown>;

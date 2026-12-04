@@ -1,8 +1,10 @@
 import {
   addEditPurchaseOrderDataExample,
   purchaseOrderFormCards,
+  type AddEditPurchaseOrderProps,
   type AddEditProductValues,
 } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { purchaseOrderFormTestData } from "./purchaseOrderFormTestData";
 import { purchaseOrderSampleCatalog } from "../purchaseOrderCatalog";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
@@ -24,4 +26,17 @@ export const addEditPurchaseOrderData = {
   shipmentLabels: sampleFulfillmentShipmentLabels,
   allocationLabels: sampleCustomShipmentAllocationLabels,
   addEditTestData: addEditPurchaseOrderTestData,
+};
+
+export const addEditPurchaseOrderProps: AddEditPurchaseOrderProps = {
+  cards: purchaseOrderFormCards,
+  catalog: purchaseOrderSampleCatalog,
+  mode: "add",
+  testData: purchaseOrderFormTestData,
+  dataPreview: addEditPurchaseOrderDataExample,
+  testId: "add-edit-purchase-order-example",
+  onFieldChange: (name, value) =>
+    logToShowcaseConsole(`[AddEditPurchaseOrder] field-change ${name}: ${JSON.stringify(value)}`),
+  onSubmit: (values) =>
+    logToShowcaseConsole(`[AddEditPurchaseOrder] submit: ${JSON.stringify({ purchaseOrderNumber: values.purchaseOrderNumber, productLines: values.products.length })}`),
 };

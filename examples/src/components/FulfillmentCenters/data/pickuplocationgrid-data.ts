@@ -1,8 +1,6 @@
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import {
-  DEFAULT_IMAGE_GALLERY_LABELS,
   DEFAULT_PICKUP_LOCATION_FILTER_FIELDS,
-  DEFAULT_SUPER_DATA_GRID_LABELS,
   toast,
   type GridExternalIdentifiersCellOptions,
   type PickupLocationGridProps,
@@ -20,7 +18,12 @@ import {
 } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleGridProductItemLabels } from "../../Products/data/productvariantgriddetails-data";
-import { sampleProductStockLocationLabels } from "./productstocklocationlist-data";
+import {
+  pickupLocationInventoryDialog,
+  pickupLocationInventoryPackageGridOptions,
+  pickupLocationInventoryProductGridOptions as baseProductGridOptions,
+  sampleProductStockLocationLabels,
+} from "./pickuplocationinventorydialog-data";
 
 export const pickupLocationExternalIdentifierOptions: GridExternalIdentifiersCellOptions = {
   triggerLabel: "View external IDs",
@@ -48,41 +51,11 @@ export const pickupLocationInventoryProductVariantDetails = {
 };
 
 export const pickupLocationInventoryProductGridOptions: Omit<PickupLocationInventoryDialogOptions["productGrid"], "rows"> = {
-  labels: DEFAULT_SUPER_DATA_GRID_LABELS,
-  imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
+  ...baseProductGridOptions,
   variantDetails: pickupLocationInventoryProductVariantDetails,
 };
 
-export const pickupLocationInventoryPackageGridOptions: Omit<PickupLocationInventoryDialogOptions["packageGrid"], "rows"> = {
-  labels: DEFAULT_SUPER_DATA_GRID_LABELS,
-  imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
-  columnOptions: {
-    packageDetails: {
-      packageDetails: {
-        labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" },
-        dimensionUnit: "cm",
-      },
-    },
-    packageMetrics: {
-      packageDetails: {
-        labels: {
-          maxWeight: "Max weight",
-          pricePerUnit: "Price per unit",
-          capacity: "Total units",
-          capacityUnit: "units",
-        },
-      },
-    },
-    pickupLocations: {
-      packageLocations: {
-        labels: sampleProductStockLocationLabels,
-        maxHeight: 176,
-        chipColor: "#7c3aed",
-      },
-    },
-    createdByUserInfo: { audit: { showAvatar: true } },
-  },
-};
+export { pickupLocationInventoryPackageGridOptions };
 
 export const pickupLocationGridTestId = "pickup-location-grid";
 
@@ -171,15 +144,18 @@ export const pickupLocationGridProps: PickupLocationGridProps = {
   filterFields: DEFAULT_PICKUP_LOCATION_FILTER_FIELDS,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   inventoryDialog: {
-    labels: {
-      titleTemplate: "Inventory · {location}",
-      tabsAriaLabel: "Location inventory",
-      productsTab: "Products",
-      packagesTab: "Packages",
-      closeButtonLabel: "Close location inventory",
+    ...pickupLocationInventoryDialog,
+    dataTestId: "pickup-location-grid-inventory-dialog",
+    productGrid: {
+      ...pickupLocationInventoryProductGridOptions,
+      rows: pickupLocationInventoryDialog.productGrid.rows,
+      dataTestId: "pickup-location-grid-inventory-products-grid",
     },
-    productGrid: { rows: pickupLocationInventoryProductRows, ...pickupLocationInventoryProductGridOptions },
-    packageGrid: { rows: pickupLocationInventoryPackageRows, ...pickupLocationInventoryPackageGridOptions },
+    packageGrid: {
+      ...pickupLocationInventoryPackageGridOptions,
+      rows: pickupLocationInventoryDialog.packageGrid.rows,
+      dataTestId: "pickup-location-grid-inventory-packages-grid",
+    },
   },
   columnOptions: {
     inventory: { inventoryCounts: { ariaLabel: "View products and packages at this location" } },

@@ -21,6 +21,7 @@ import { ProductDetailsPhotoGallery } from "./ProductDetailsPhotoGallery";
 import { OpsViewSchemaRenderer } from "../Content/OpsViewSchemaRenderer";
 import { ProductDetailsCard } from "./ProductDetailsCard";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import {
   DEFAULT_AUDIT_TRAIL_LABELS,
   DEFAULT_IMAGE_GALLERY_LABELS,
@@ -49,6 +50,7 @@ export interface ViewProductDetailsProps
   labels?: ViewProductDetailsLabels;
   imageGalleryLabels?: ProductImageGalleryLabels;
   locationLabels?: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
 }
@@ -71,6 +73,7 @@ export function ViewProductDetails({
   labels,
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+  inventoryDialog,
   auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedVariantIds,
   onExpandedVariantIdsChange,
@@ -93,6 +96,7 @@ export function ViewProductDetails({
           noLabel={labels?.no}
           imageGalleryLabels={imageGalleryLabels}
           locationLabels={locationLabels}
+          inventoryDialog={inventoryDialog}
           auditLabels={auditLabels ?? labels?.audit}
           expandedIds={expandedVariantIds}
           onExpandedIdsChange={onExpandedVariantIdsChange}
@@ -113,6 +117,7 @@ export function ViewProductDetails({
       labels={resolvedLabels}
       imageGalleryLabels={imageGalleryLabels}
       locationLabels={locationLabels}
+      inventoryDialog={inventoryDialog}
       expandedVariantIds={expandedVariantIds}
       onExpandedVariantIdsChange={onExpandedVariantIdsChange}
       className={className}
@@ -123,12 +128,13 @@ export function ViewProductDetails({
   );
 }
 
-function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, locationLabels, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false }: Readonly<{
+function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, locationLabels, inventoryDialog, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false }: Readonly<{
   data: ViewProductDetailsData;
   icons?: Partial<Record<string, ReactNode | string>>;
   labels: ViewProductDetailsLabels;
   imageGalleryLabels: ProductImageGalleryLabels;
   locationLabels: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
   className?: string;
@@ -192,7 +198,7 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><EventAvailableOutlinedIcon aria-hidden="true" /><span>{labels.availabilityTitle}</span></OpsText>
               {fields([[f.itemAvailableFrom, variant.itemAvailableFrom], [f.itemAvailableFromTimezone, variant.itemAvailableFromTimezone]])}
             </section>
-            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} maxHeight={240} disabledBgCard /></section>}
+            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} inventoryDialog={inventoryDialog} maxHeight={240} disabledBgCard /></section>}
             <ProductDetailsPhotoGallery testId={`${testId}-variant-${id}-gallery`} labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType} />
             <section className={`${styles.variantSection} ${styles.note}`} data-test-id={`${testId}-variant-${id}-notes`} data-testid={`${testId}-variant-${id}-notes`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><NotesOutlinedIcon aria-hidden="true" /><span>{labels.variantNotesTitle}</span></OpsText>
@@ -203,7 +209,11 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
       })}
     </ProductDetailsCard>
 
-    <ProductDetailsCard testId={`${testId}-product-notes`} title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}><p className={styles.notes}>{format(data.notes)}</p></ProductDetailsCard>
+    <ProductDetailsCard testId={`${testId}-product-notes`} title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}>
+      <div className={styles.notesCard} data-testid={`${testId}-product-notes-content`} data-test-id={`${testId}-product-notes-content`}>
+        <p className={styles.notes} data-testid={`${testId}-product-notes-value`} data-test-id={`${testId}-product-notes-value`}>{format(data.notes)}</p>
+      </div>
+    </ProductDetailsCard>
     <AuditTrailCard
       createdBy={data.createdBy}
       createdAt={data.createdAt}

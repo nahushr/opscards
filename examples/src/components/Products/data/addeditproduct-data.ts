@@ -10,12 +10,14 @@ import {
   PICKUP_LOCATION_GRID_COLUMNS,
   PRODUCT_GRID_COLUMNS,
   type AddEditProductCardConfig,
+  type AddEditProductProps,
   type AddEditProductValues,
   type FulfillmentCenterDetailsCardLabels,
   type PickupLocationGridProps,
   type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchPickupLocations, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleProductImageGalleryLabels } from "./productimagegallery-data";
@@ -23,18 +25,14 @@ import { sampleProductImageGalleryLabels } from "./productimagegallery-data";
 /** Fetches sample product form values from mockProductService (serverProducts.json + serverProductVariants.json). */
 export function getAddEditProductTestData(): AddEditProductValues {
   const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
-  const allLocations = fetchPickupLocations({ start: 0, end: 500 });
   return {
     title: product.title,
     brand: product.brand,
     taxCategory: product.taxCategory,
     categoryId: product.categoryId,
     categoryFullPath: product.categoryFullPath,
-    descriptionHtml: product.descriptionHtml,
     isFragile: product.isFragile,
     requiresShipping: product.requiresShipping,
-    isHazardous: product.isHazardous,
-    isAlcohol: product.isAlcohol,
     minOrderQuantity: product.minOrderQuantity,
     maxOrderQuantity: product.maxOrderQuantity,
     returnWindowDays: product.returnWindowDays,
@@ -42,18 +40,11 @@ export function getAddEditProductTestData(): AddEditProductValues {
     returnPolicy: product.returnPolicy,
     notes: product.notes,
     variants: product.variants.map((variant) => {
-      const mappedById = new Map(variant.pickupLocations.map((loc) => [loc.pickupLocationId, loc]));
       const pickupLocationQuantities = Object.fromEntries(
-        allLocations.map((loc) => {
-          const mapped = mappedById.get(loc.pickupLocationId);
-          return [
-            loc.pickupLocationId,
-            {
-              quantity: mapped?.availableStock ?? loc.availableStock,
-              lastRestockDate: mapped?.lastRestockDate ?? loc.lastRestockDate ?? null,
-            },
-          ];
-        }),
+        variant.pickupLocations.map((location) => [
+          location.pickupLocationId,
+          { quantity: location.availableStock, lastRestockDate: location.lastRestockDate ?? null },
+        ]),
       );
       return {
         sizeLabel: variant.sizeLabel,
@@ -64,19 +55,15 @@ export function getAddEditProductTestData(): AddEditProductValues {
         discount: variant.discount,
         isDiscountPercent: variant.isDiscountPercent,
         currency: variant.currency,
-        availableQuantity: variant.availableQuantity,
         countryOfManufacture: variant.countryOfManufacture,
         condition: variant.condition,
-        material: variant.material,
         descriptionHtml: variant.descriptionHtml,
         weightKgs: variant.weightKgs,
         length: variant.length,
         breadth: variant.breadth,
         height: variant.height,
-        packageWeightKgs: variant.packageWeightKgs,
-        packageLength: variant.packageLength,
-        packageBreadth: variant.packageBreadth,
-        packageHeight: variant.packageHeight,
+        isAlcohol: variant.isAlcohol,
+        isHazardous: variant.isHazardous,
         images: variant.images,
         pickupLocationQuantities,
       };
@@ -119,9 +106,6 @@ const TAX_OPTIONS: ProductSelectOption[] = [
 const CURRENCY_OPTIONS: ProductSelectOption[] = [
   { value: "USD", label: "USD · US Dollar" },
   { value: "INR", label: "INR · Indian Rupee" },
-  { value: "CAD", label: "CAD · Canadian Dollar" },
-  { value: "EUR", label: "EUR · Euro" },
-  { value: "GBP", label: "GBP · British Pound" },
 ];
 
 const COUNTRY_OPTIONS: ProductSelectOption[] = ALL_COUNTRIES.map((country) => ({
@@ -172,7 +156,6 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
             helperText: "Select a leaf category from the catalog taxonomy.",
             defaultValue: 0,
           },
-          { name: "descriptionHtml", label: "Product description", dataTestId: "product-field-descriptionHtml", labelTestId: "product-field-descriptionHtml-label", inputTestId: "product-field-descriptionHtml-input", type: FieldType.RichText, fullRow: true, placeholder: "Describe the product and its key features", defaultValue: "" },
         ],
       },
       {
@@ -183,8 +166,6 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
           { name: "returnWindowDays", label: "Return window (days)", dataTestId: "product-field-returnWindowDays", labelTestId: "product-field-returnWindowDays-label", inputTestId: "product-field-returnWindowDays-input", required: true, type: FieldType.Number, defaultValue: 30 },
           { name: "requiresShipping", label: "Requires shipping", dataTestId: "product-field-requiresShipping", labelTestId: "product-field-requiresShipping-label", inputTestId: "product-field-requiresShipping-input", type: FieldType.Switch, defaultValue: true },
           { name: "isFragile", label: "Handle as fragile", dataTestId: "product-field-isFragile", labelTestId: "product-field-isFragile-label", inputTestId: "product-field-isFragile-input", type: FieldType.Switch, defaultValue: false },
-          { name: "isHazardous", label: "Contains hazardous material", dataTestId: "product-field-isHazardous", labelTestId: "product-field-isHazardous-label", inputTestId: "product-field-isHazardous-input", type: FieldType.Switch, defaultValue: false },
-          { name: "isAlcohol", label: "Contains alcohol", dataTestId: "product-field-isAlcohol", labelTestId: "product-field-isAlcohol-label", inputTestId: "product-field-isAlcohol-input", type: FieldType.Switch, defaultValue: false },
         ],
       },
       {
@@ -213,6 +194,9 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
           { name: "variants.{index}.sku", label: "SKU", dataTestId: "product-field-variants-{index}-sku", labelTestId: "product-field-variants-{index}-sku-label", inputTestId: "product-field-variants-{index}-sku-input", required: true, type: FieldType.Text, placeholder: "e.g. ARC-TS-089-M-BLK", defaultValue: "" },
           { name: "variants.{index}.condition", label: "Condition", dataTestId: "product-field-variants-{index}-condition", labelTestId: "product-field-variants-{index}-condition-label", inputTestId: "product-field-variants-{index}-condition-input", required: true, type: FieldType.Select, data: [{ value: "New", label: "New" }, { value: "Like New", label: "Like new" }, { value: "Used", label: "Used" }, { value: "Refurbished", label: "Refurbished" }], defaultValue: "New" },
           { name: "variants.{index}.countryOfManufacture", label: "Country of manufacture", dataTestId: "product-field-variants-{index}-countryOfManufacture", labelTestId: "product-field-variants-{index}-countryOfManufacture-label", inputTestId: "product-field-variants-{index}-countryOfManufacture-input", type: FieldType.Select, data: COUNTRY_OPTIONS, defaultValue: "" },
+          { name: "variants.{index}.descriptionHtml", label: "Variant description", dataTestId: "product-field-variants-{index}-descriptionHtml", labelTestId: "product-field-variants-{index}-descriptionHtml-label", inputTestId: "product-field-variants-{index}-descriptionHtml-input", type: FieldType.RichText, fullRow: true, placeholder: "Describe this size or color variant", defaultValue: "" },
+          { name: "variants.{index}.isHazardous", label: "Contains hazardous material", dataTestId: "product-field-variants-{index}-isHazardous", labelTestId: "product-field-variants-{index}-isHazardous-label", inputTestId: "product-field-variants-{index}-isHazardous-input", type: FieldType.Switch, defaultValue: false },
+          { name: "variants.{index}.isAlcohol", label: "Contains alcohol", dataTestId: "product-field-variants-{index}-isAlcohol", labelTestId: "product-field-variants-{index}-isAlcohol-label", inputTestId: "product-field-variants-{index}-isAlcohol-input", type: FieldType.Switch, defaultValue: false },
         ],
       },
       {
@@ -222,13 +206,11 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
           { name: "variants.{index}.price", label: "Price", dataTestId: "product-field-variants-{index}-price", labelTestId: "product-field-variants-{index}-price-label", inputTestId: "product-field-variants-{index}-price-input", required: true, type: FieldType.Number, currencyFieldName: "variants.{index}.currency", preserveEmptyNumber: true, minimum: 0, defaultValue: "" },
           { name: "variants.{index}.discount", label: "Discount", dataTestId: "product-field-variants-{index}-discount", labelTestId: "product-field-variants-{index}-discount-label", inputTestId: "product-field-variants-{index}-discount-input", type: FieldType.Number, currencyFieldName: "variants.{index}.currency", percentToggleFieldName: "variants.{index}.isDiscountPercent", minimum: 0, defaultValue: 0 },
           { name: "variants.{index}.isDiscountPercent", label: "Discount is a percentage", dataTestId: "product-field-variants-{index}-isDiscountPercent", labelTestId: "product-field-variants-{index}-isDiscountPercent-label", inputTestId: "product-field-variants-{index}-isDiscountPercent-input", type: FieldType.Switch, defaultValue: false },
-          { name: "variants.{index}.availableQuantity", label: "Available quantity", dataTestId: "product-field-variants-{index}-availableQuantity", labelTestId: "product-field-variants-{index}-availableQuantity-label", inputTestId: "product-field-variants-{index}-availableQuantity-input", required: true, type: FieldType.Number, preserveEmptyNumber: true, minimum: 0, integer: true, defaultValue: "" },
         ],
       },
       {
         id: "variant-fulfillment-media",
         fields: [
-          { name: "variants.{index}.material", label: "Material", dataTestId: "product-field-variants-{index}-material", labelTestId: "product-field-variants-{index}-material-label", inputTestId: "product-field-variants-{index}-material-input", type: FieldType.Text, fullRow: true, placeholder: "e.g. 100% merino wool", defaultValue: "" },
           { name: "variants.{index}.weightKgs", label: "Item weight (kg)", dataTestId: "product-field-variants-{index}-weightKgs", labelTestId: "product-field-variants-{index}-weightKgs-label", inputTestId: "product-field-variants-{index}-weightKgs-input", required: true, type: FieldType.Number, preserveEmptyNumber: true, minimum: 0, defaultValue: "" },
           { name: "variants.{index}.length", label: "Item length (cm)", dataTestId: "product-field-variants-{index}-length", labelTestId: "product-field-variants-{index}-length-label", inputTestId: "product-field-variants-{index}-length-input", required: true, type: FieldType.Number, preserveEmptyNumber: true, minimum: 0, defaultValue: "" },
           { name: "variants.{index}.breadth", label: "Item breadth (cm)", dataTestId: "product-field-variants-{index}-breadth", labelTestId: "product-field-variants-{index}-breadth-label", inputTestId: "product-field-variants-{index}-breadth-input", required: true, type: FieldType.Number, preserveEmptyNumber: true, minimum: 0, defaultValue: "" },
@@ -248,7 +230,6 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
             maxSizeMB: 5,
             accept: "image/*",
           })),
-          { name: "variants.{index}.descriptionHtml", label: "Variant description", dataTestId: "product-field-variants-{index}-descriptionHtml", labelTestId: "product-field-variants-{index}-descriptionHtml-label", inputTestId: "product-field-variants-{index}-descriptionHtml-input", type: FieldType.RichText, fullRow: true, placeholder: "Describe this size or color variant", defaultValue: "" },
         ],
       },
       {
@@ -351,6 +332,37 @@ export const addEditProductPickupLocationGridProps: Partial<PickupLocationGridPr
   hideIncludeDeleted: true,
   inventoryEndpoints: createLocationInventoryEndpoints(),
   showRestockDateColumn: true,
+};
+
+const productPayloadState: { current: AddEditProductValues } = {
+  current: { ...addEditProductTestData },
+};
+
+const setProductPayloadPath = (target: Record<string, any>, path: string, value: unknown): void => {
+  const keys = path.split(".");
+  let cursor = target;
+  keys.forEach((key, index) => {
+    if (index === keys.length - 1) cursor[key] = value;
+    else {
+      if (cursor[key] == null || typeof cursor[key] !== "object") cursor[key] = {};
+      cursor = cursor[key] as Record<string, any>;
+    }
+  });
+};
+
+export const addEditProductProps: AddEditProductProps = {
+  testId: "add-edit-product",
+  cards: productFormCards,
+  testData: addEditProductTestData,
+  pickupLocationGridProps: addEditProductPickupLocationGridProps,
+  onFieldChange: (name, value) => {
+    setProductPayloadPath(productPayloadState.current as Record<string, any>, name, value);
+  },
+  onSubmit: (values) => {
+    productPayloadState.current = values;
+    logToShowcaseConsole(productPayloadState.current, "Create product API payload");
+    openShowcaseConsole("add-edit-product");
+  },
 };
 
 export const addEditProductData: AddEditProductShowcaseData = {

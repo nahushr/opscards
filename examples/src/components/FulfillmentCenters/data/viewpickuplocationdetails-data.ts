@@ -1,74 +1,18 @@
-import type { ViewPickupLocationData, ViewPickupLocationLabels } from "@simplishelf/opscards";
-import { mockPackageService, mockPickupLocationService, mockProductService } from "../../../services";
+import type { ViewPickupLocationData, ViewPickupLocationDetailsProps, ViewPickupLocationLabels } from "@simplishelf/opscards";
+import { fetchPickupLocations, mockPackageService, mockProductService } from "../../../services";
 import { sampleInventoryLocationCardLabels } from "./inventorylocationcard-data";
+import {
+  pickupLocationInventoryPackageGridOptions,
+  pickupLocationInventoryProductGridOptions,
+} from "./pickuplocationgrid-data";
 
-/** Fetches sample view pickup location details from mockPickupLocationService (serverPickupLocations500.json). */
+/** Fetches the complete view payload from mockPickupLocationService. */
 function getSampleViewPickupLocationData(): ViewPickupLocationData {
-  const loc = mockPickupLocationService.getAllRowsSnapshot()[0];
+  const loc = fetchPickupLocations({ start: 0, end: 1 })[0];
   if (!loc) {
     throw new Error("mockPickupLocationService returned no pickup location records.");
   }
-
-  const products = mockProductService.getAllRowsSnapshot().slice(0, 5).map((product) => {
-    const firstVariant = Array.isArray(product.variants) ? product.variants[0] : undefined;
-    const quantity = Number(firstVariant?.availableQuantity ?? 0);
-    return {
-      sku: String(firstVariant?.sku ?? product.sku),
-      title: String(product.title),
-      brand: String(product.brand),
-      category: String(product.categoryFullPath),
-      variant: [firstVariant?.sizeLabel, firstVariant?.colorLabel].filter(Boolean).join(" · "),
-      quantity,
-      lastRestockDate: String(loc.inventory.restockDate),
-      status: quantity > 20 ? "In Stock" : "Low Stock",
-    };
-  });
-
-  const packages = mockPackageService.getAllRowsSnapshot().slice(0, 4).map((pkg) => {
-    const matchedLoc = Array.isArray(pkg.pickupLocations)
-      ? pkg.pickupLocations.find(
-          (item: { pickupLocationId?: number | string; id?: number | string }) =>
-            String(item.pickupLocationId ?? item.id) === String(loc.pickupLocationId),
-        ) ?? pkg.pickupLocations[0]
-      : undefined;
-    return {
-      name: String(pkg.packageName),
-      type: String(pkg.packageType),
-      dimensions: `${pkg.length} × ${pkg.breadth} × ${pkg.height} cm`,
-      maxWeight: Number(pkg.maxWeight),
-      capacity: Number(pkg.capacity),
-      capacityUnit: String(pkg.capacityUnit),
-      quantity: Number(matchedLoc?.packageQuantity ?? 0),
-      lastRestockDate: String(loc.inventory.packageRestockDate),
-      unitPrice: Number(pkg.pricePerUnit),
-      currency: String(pkg.currency),
-    };
-  });
-
-  const contactName = [loc.contact?.firstName, loc.contact?.lastName].filter(Boolean).join(" ");
-
-  return {
-    pickupLocationId: loc.pickupLocationId,
-    locationName: String(loc.locationName),
-    facilityType: String(loc.facilityType),
-    status: String(loc.status),
-    country: String(loc.country),
-    currency: String(loc.currency),
-    shipRocketPickupLocationId: String(loc.shipRocketPickupLocationId),
-    shippoAddressId: String(loc.shippoAddressId),
-    address: loc.address,
-    contactName,
-    contactEmail: String(loc.contact.email),
-    contactPhone: String(loc.contact.phone),
-    inventory: loc.inventory,
-    notes: String(loc.notes),
-    products,
-    packages,
-    createdBy: loc.createdByUserInfo,
-    createdAt: String(loc.createdAt),
-    modifiedBy: loc.createdByUserInfo,
-    modifiedAt: String(loc.createdAt),
-  };
+  return loc.viewPickupLocationData;
 }
 
 export const sampleViewPickupLocationData: ViewPickupLocationData = getSampleViewPickupLocationData();
@@ -96,4 +40,37 @@ export const sampleViewPickupLocationLabels: ViewPickupLocationLabels = {
   country: "Operating country",
   currency: "Currency",
   empty: "—",
+};
+
+export const viewPickupLocationDetailsProps: ViewPickupLocationDetailsProps = {
+  data: sampleViewPickupLocationData,
+  labels: sampleViewPickupLocationLabels,
+  icons: {
+    details: "warehouse",
+    address: "location",
+    products: "inventory",
+    packages: "package",
+    notes: "notes",
+    audit: "history",
+  },
+  productGrid: {
+    ...pickupLocationInventoryProductGridOptions,
+    paginationMode: "server",
+    filterMode: "server",
+    sortingMode: "server",
+    gridPreferenceDefaultPageSize: 5,
+    dataTestId: "view-pickup-location-products-grid",
+    endpoints: { fetchData: (request) => mockProductService.fetchData(request) },
+  },
+  packageGrid: {
+    ...pickupLocationInventoryPackageGridOptions,
+    paginationMode: "server",
+    filterMode: "server",
+    sortingMode: "server",
+    gridPreferenceDefaultPageSize: 5,
+    dataTestId: "view-pickup-location-packages-grid",
+    endpoints: { fetchData: (request) => mockPackageService.fetchData(request) },
+  },
+  testId: viewPickupLocationDetailsTestId,
+  style: { width: "100%" },
 };

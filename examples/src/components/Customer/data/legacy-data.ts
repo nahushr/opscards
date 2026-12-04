@@ -1,4 +1,5 @@
 import type {
+  ClientCardProps,
   ClientCardData,
   ClientCardLabels,
   ProspectFinderSearchPanelLabels,
@@ -7,7 +8,14 @@ import type {
   StorefrontTemplateCardData,
   SupportTicketCardLabels,
   SupportTicketCardData,
+  SupportTicketCardProps,
+  StorefrontTemplateCardProps,
 } from "@simplishelf/opscards";
+import { createElement } from "react";
+import { toast } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import SupportAgentOutlined from "@mui/icons-material/SupportAgentOutlined";
 
 export const sampleClientCardLabels: ClientCardLabels = {
   openWorkspace: "Open workspace",
@@ -45,6 +53,18 @@ export const sampleProspectFinderLabels: ProspectFinderSearchPanelLabels = {
   fieldsTitle: "Fields to return",
   emptySearchError: "Please enter a search query.",
   searchError: "Unable to execute search.",
+};
+
+export const prospectFinderSearchPanelProps = {
+  initialValues: sampleProspectFinderInitialValues,
+  labels: sampleProspectFinderLabels,
+  fieldOptions: sampleProspectFinderFieldOptions,
+  placeRange: sampleProspectFinderPlaceRange,
+  testId: "prospect-finder-search-panel-example",
+  onSearch: (criteria: ProspectFinderSearchValues) => {
+    logToShowcaseConsole(`[ProspectFinderSearchPanel] search: ${JSON.stringify(criteria)}`);
+    toast.info(`Searching "${criteria.searchString}" (max ${criteria.maxPlaces})`);
+  },
 };
 
 export const sampleStorefrontTemplates: readonly StorefrontTemplateCardData[] = [
@@ -121,6 +141,16 @@ export const sampleClients: readonly ClientCardData[] = [
     ],
   },
 ];
+
+export const clientCardProps: ClientCardProps = {
+  data: sampleClients,
+  selectedClientId: "northstar-retail",
+  testId: "client-card-example",
+  onClick: (client) => {
+    logToShowcaseConsole(`[ClientCard] click: ${client.name} (${client.id})`);
+    toast.info(`Selected client ${client.name}`);
+  },
+};
 
 export const sampleTickets: readonly SupportTicketCardData[] = [
   {
@@ -207,6 +237,33 @@ export const sampleSupportTicketCardLabels: SupportTicketCardLabels = {
   emailAriaTemplate: "Email {value}",
   assignedToTemplate: "Assigned to {assignee}",
   unassigned: "Unassigned",
+};
+
+export const supportTicketCardProps: SupportTicketCardProps = {
+  data: sampleTickets[0],
+  icon: createElement(SupportAgentOutlined),
+  labels: sampleSupportTicketCardLabels,
+  testId: `support-ticket-card-${sampleTickets[0].id}`,
+  onClick: (ticket) => {
+    logToShowcaseConsole(`[SupportTicketCard] click: ${ticket.ticketNumber}`);
+    toast.info(`Ticket ${ticket.ticketNumber}: ${ticket.summary}`);
+  },
+};
+
+const selectedStorefrontTemplate = sampleStorefrontTemplates[0];
+export const storefrontTemplateCardProps: StorefrontTemplateCardProps = {
+  data: {
+    ...selectedStorefrontTemplate,
+    icon: createElement(StorefrontOutlinedIcon),
+    actions: [
+      {
+        key: "open",
+        label: `Open ${selectedStorefrontTemplate.website}`,
+        href: selectedStorefrontTemplate.websiteUrl,
+      },
+    ],
+  },
+  testId: `storefront-template-card-${selectedStorefrontTemplate.id}`,
 };
 
 export const sampleStorefrontAddress: StorefrontAddressBookCardData = {

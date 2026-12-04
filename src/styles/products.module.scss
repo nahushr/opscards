@@ -3436,6 +3436,43 @@
   z-index: 1;
 }
 
+.inputControl {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+
+  :global(.MuiInputBase-root) {
+    height: 40px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    color: #172a22;
+    background: transparent;
+  }
+
+  :global(.MuiInputBase-input) {
+    width: 100%;
+    height: 40px;
+    padding: 0 148px 0 38px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #172a22;
+    background: transparent;
+    box-sizing: border-box;
+  }
+
+  :global(.MuiInputBase-input)::placeholder {
+    color: #7b9487;
+    opacity: 1;
+  }
+
+  :global(.MuiInputBase-input):disabled {
+    background: #f4f7f5;
+    color: #8c9e96;
+    cursor: not-allowed;
+  }
+}
+
 .input {
   width: 100%;
   height: 40px;

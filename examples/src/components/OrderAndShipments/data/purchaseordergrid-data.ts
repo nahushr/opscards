@@ -86,10 +86,10 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
   resourceDialog: {
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
-      rows: () => mockProductService.getAllRowsSnapshot().slice(0, 6),
+      rows: mockProductService.getAllRowsSnapshot().slice(0, 6),
     },
     paymentGrid: {
-      rows: () => mockPaymentService.getAllRowsSnapshot().slice(0, 6),
+      rows: mockPaymentService.getAllRowsSnapshot().slice(0, 6),
     },
     maxWidth: "xl",
   },

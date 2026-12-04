@@ -1,3 +1,5 @@
+import type { GridPaymentCustomerSourceCellProps } from "@simplishelf/opscards";
+
 export const sampleCustomerSourceData = {
   entityType: "STOREFRONT_ORDER",
   entityId: 1042,
@@ -14,4 +16,10 @@ export const sampleCustomerSourceData = {
     postalCode: "94105",
     country: "United States",
   },
+};
+
+export const gridPaymentCustomerSourceCellProps: GridPaymentCustomerSourceCellProps = {
+  data: sampleCustomerSourceData,
+  card: true,
+  testId: "grid-payment-customer-source-cell-example",
 };

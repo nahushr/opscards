@@ -41,6 +41,7 @@ import type {
 } from "./productTypes";
 
 import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload, OpsPolicyCallbacks } from "../../models";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 
 export type StorefrontFavouriteProductCardProps = OpsBaseComponentProps &
   OpsPolicyCallbacks<StorefrontFavouriteProductItem> & {
@@ -50,6 +51,7 @@ export type StorefrontFavouriteProductCardProps = OpsBaseComponentProps &
     items?: readonly StorefrontFavouriteProductItem[];
     labels: StorefrontFavouriteProductCardLabels;
     productDetailsLabels: ProductSubDetailsComponentLabels;
+    inventoryDialog?: PickupLocationInventoryDialogOptions;
     imageUrl?: string | null;
     images?: ProductGalleryImageSource;
     imageVariants?: readonly ProductGalleryVariantSource[];
@@ -229,6 +231,7 @@ const StorefrontFavouriteProductCardItem = ({
   product,
   labels,
   productDetailsLabels,
+  inventoryDialog,
   imageUrl,
   images: imagesProp,
   imageVariants: imageVariantsProp,
@@ -255,6 +258,7 @@ const StorefrontFavouriteProductCardItem = ({
   const emitLog = (_event: string, _payload: unknown) => {
   };
   const isCompact = Platform.OS !== "web";
+  const cardTestId = testId ?? `favourite-product-card-${product.productId}`;
   const isOutOfStock = stockState === "out-of-stock";
   const isAtMaxQuantity = currentInCart >= maxQuantity;
   const moveDisabled = isOutOfStock || isAtMaxQuantity;
@@ -387,11 +391,13 @@ const StorefrontFavouriteProductCardItem = ({
     ? product.pickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
+          id: location.pickupLocationId,
           name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
     : Object.entries(product.pickupLocationQuantities ?? {}).map(([id, quantity]) => ({
+        id,
         name: locationNameById.get(Number(id))?.trim() || labels.pickupLocationIdTemplate.replace("{id}", id),
         quantity: Number(quantity),
       }));
@@ -432,11 +438,12 @@ const StorefrontFavouriteProductCardItem = ({
       productSubDetails.returnPolicy?.trim()
     );
   const moveToCartAction = (
-    <View className="ops-storefront-favourite-product-card__actions" style={styles.actions}>
+    <View className="ops-storefront-favourite-product-card__actions" style={styles.actions} testID={`${cardTestId}-actions`}>
       <Pressable
         className="ops-storefront-favourite-product-card__move-button"
         style={[styles.moveButton, moveDisabled && styles.moveButtonDisabled]}
         disabled={moveDisabled}
+        testID={`${cardTestId}-move-to-cart`}
         onPress={() => {
           onMoveToCart(item);
           onQuantityChange?.(currentInCart + 1, item);
@@ -450,15 +457,14 @@ const StorefrontFavouriteProductCardItem = ({
               : labels.moveToCartActionLabel
         }
       >
-        {!moveDisabled && (moveToCartIcon ?? <Text style={styles.plus}>＋</Text>)}
-        <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]}>
+        {!moveDisabled && (moveToCartIcon ?? <Text style={styles.plus} testID={`${cardTestId}-move-to-cart-icon`}>＋</Text>)}
+        <Text style={[styles.moveText, moveDisabled && styles.moveTextDisabled]} testID={`${cardTestId}-move-to-cart-label`}>
           {isOutOfStock ? labels.outOfStockActionLabel : isAtMaxQuantity ? labels.maximumInCartActionLabel : (moveToCartLabel ?? labels.moveToCartActionLabel)}
         </Text>
       </Pressable>
     </View>
   );
 
-  const cardTestId = testId ?? `favourite-product-card-${product.productId}`;
   const packagingLabel = extendedProduct.packagingLabel ?? (product as { packageType?: string }).packageType;
 
   return (
@@ -466,10 +472,12 @@ const StorefrontFavouriteProductCardItem = ({
       <View
         className="ops-storefront-favourite-product-card__layout"
         style={[styles.layout, isCompact ? styles.layoutCompact : styles.layoutWide]}
+        testID={`${cardTestId}-layout`}
       >
         <View
           className="ops-storefront-favourite-product-card__image-frame"
           style={[styles.imageFrame, isCompact ? styles.imageCompact : styles.imageWide]}
+          testID={`${cardTestId}-image-frame`}
         >
           {Platform.OS === "web" ? (
             <ProductImageGallery
@@ -490,15 +498,15 @@ const StorefrontFavouriteProductCardItem = ({
               testId={`${cardTestId}-gallery`}
             />
           ) : rawImageUrls.length > 0 ? (
-            <Image source={{ uri: rawImageUrls[0] }} style={styles.image} resizeMode="cover" />
+            <Image source={{ uri: rawImageUrls[0] }} style={styles.image} resizeMode="cover" testID={`${cardTestId}-image`} />
           ) : (
-            <View style={styles.placeholder}>
-              <View style={styles.placeholderMark}>
-                <Text style={styles.placeholderLetter}>
+            <View style={styles.placeholder} testID={`${cardTestId}-image-placeholder`}>
+              <View style={styles.placeholderMark} testID={`${cardTestId}-image-placeholder-mark`}>
+                <Text style={styles.placeholderLetter} testID={`${cardTestId}-image-placeholder-initial`}>
                   {(product.brand || product.title || labels.fallbackImageInitial).trim().charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <Text style={styles.placeholderCaption}>{labels.savedImageCaption}</Text>
+              <Text style={styles.placeholderCaption} testID={`${cardTestId}-image-caption`}>{labels.savedImageCaption}</Text>
             </View>
           )}
         </View>
@@ -506,6 +514,7 @@ const StorefrontFavouriteProductCardItem = ({
         <View
           className="ops-storefront-favourite-product-card__details"
           style={[styles.details, isCompact && styles.detailsCompact]}
+          testID={`${cardTestId}-details`}
         >
           {Platform.OS === "web" ? (
             <GridProductDetailsCell
@@ -535,35 +544,35 @@ const StorefrontFavouriteProductCardItem = ({
             />
           ) : (
             <>
-              {Boolean(product.brand) && <Text style={styles.brand}>{product.brand}</Text>}
-              <Text style={styles.title} numberOfLines={2}>
+              {Boolean(product.brand) && <Text style={styles.brand} testID={`${cardTestId}-brand`}>{product.brand}</Text>}
+              <Text style={styles.title} numberOfLines={2} testID={`${cardTestId}-title`}>
                 {product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
               </Text>
               {(product.sizeLabel || product.colorLabel) && (
-                <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary}>
-                  {product.sizeLabel && <Text style={styles.variantText}>{product.sizeLabel}</Text>}
+                <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary} testID={`${cardTestId}-variant-summary`}>
+                  {product.sizeLabel && <Text style={styles.variantText} testID={`${cardTestId}-size`}>{product.sizeLabel}</Text>}
                   {product.colorLabel && (
-                    <View style={styles.variantColor}>
-                      {product.color && <View style={[styles.variantDot, { backgroundColor: product.color }]} />}
-                      <Text style={styles.variantText}>{product.colorLabel}</Text>
+                    <View style={styles.variantColor} testID={`${cardTestId}-color`}>
+                      {product.color && <View style={[styles.variantDot, { backgroundColor: product.color }]} testID={`${cardTestId}-color-swatch`} />}
+                      <Text style={styles.variantText} testID={`${cardTestId}-color-label`}>{product.colorLabel}</Text>
                     </View>
                   )}
                 </View>
               )}
-              <View className="ops-storefront-favourite-product-card__purchase-row" style={styles.purchaseRow}>
-                <View className="ops-storefront-favourite-product-card__price-stack" style={styles.priceStack}>
-                  <View className="ops-storefront-favourite-product-card__price-row" style={styles.priceRow}>
-                    <Text style={styles.price}>{priceLabel}</Text>
-                    {originalPriceLabel && <Text style={styles.originalPrice}>{originalPriceLabel}</Text>}
+              <View className="ops-storefront-favourite-product-card__purchase-row" style={styles.purchaseRow} testID={`${cardTestId}-purchase-row`}>
+                <View className="ops-storefront-favourite-product-card__price-stack" style={styles.priceStack} testID={`${cardTestId}-price-stack`}>
+                  <View className="ops-storefront-favourite-product-card__price-row" style={styles.priceRow} testID={`${cardTestId}-price-row`}>
+                    <Text style={styles.price} testID={`${cardTestId}-price`}>{priceLabel}</Text>
+                    {originalPriceLabel && <Text style={styles.originalPrice} testID={`${cardTestId}-original-price`}>{originalPriceLabel}</Text>}
                     {discountLabel && (
-                      <View style={styles.discountChip} accessibilityLabel={labels.discountAriaLabelTemplate.replace("{discountLabel}", discountLabel)}>
-                        <Text style={styles.discountChipText} numberOfLines={1} ellipsizeMode="tail">{discountLabel}</Text>
+                      <View style={styles.discountChip} accessibilityLabel={labels.discountAriaLabelTemplate.replace("{discountLabel}", discountLabel)} testID={`${cardTestId}-discount`}>
+                        <Text style={styles.discountChipText} numberOfLines={1} ellipsizeMode="tail" testID={`${cardTestId}-discount-label`}>{discountLabel}</Text>
                       </View>
                     )}
                   </View>
-                  <View style={styles.stockRow}>
-                    <View style={[styles.stockBadge, stockBadgeStyle]}>
-                      <Text style={[styles.stockText, stockTextStyle]}>{stockLabel}</Text>
+                  <View style={styles.stockRow} testID={`${cardTestId}-stock-row`}>
+                    <View style={[styles.stockBadge, stockBadgeStyle]} testID={`${cardTestId}-stock-badge`}>
+                      <Text style={[styles.stockText, stockTextStyle]} testID={`${cardTestId}-stock-label`}>{stockLabel}</Text>
                     </View>
                   </View>
                 </View>
@@ -593,13 +602,14 @@ const StorefrontFavouriteProductCardItem = ({
             }}
           >
             <Icon name="chevron-right" size={19} />
-            {detailsExpanded ? labels.detailsExpandedLabel : labels.detailsCollapsedLabel}
+            <Text testID={`${cardTestId}-details-toggle-label`}>{detailsExpanded ? labels.detailsExpandedLabel : labels.detailsCollapsedLabel}</Text>
           </OpsPressable>
           {detailsExpanded && (
             <ProductSubDetailsComponent
               framed={false}
               data={productSubDetails}
               labels={productDetailsLabels}
+              inventoryDialog={inventoryDialog}
               chips={chips}
               onWarrantyClick={(w) => {
                 onWarrantyClick?.(w, item);
@@ -645,6 +655,8 @@ const StorefrontFavouriteProductCardItem = ({
       >
         <span
           className="ops-line-item__remove-icon"
+          data-test-id={`${cardTestId}-remove-icon`}
+          data-testid={`${cardTestId}-remove-icon`}
           style={{
             display: "inline-grid",
             width: 16,
@@ -658,7 +670,7 @@ const StorefrontFavouriteProductCardItem = ({
         >
           <Icon name="trash" size={16} />
         </span>
-        <OpsText kind="inherit" component="span">{labels.removeLabel ?? "Remove"}</OpsText>
+        <OpsText kind="inherit" component="span" data-test-id={`${cardTestId}-remove-label`} data-testid={`${cardTestId}-remove-label`}>{labels.removeLabel ?? "Remove"}</OpsText>
       </OpsPressable>
     </StorefrontSurface>
   );

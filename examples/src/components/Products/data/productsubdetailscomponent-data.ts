@@ -1,4 +1,6 @@
-import type { ProductStockLocationListLabels, ProductSubDetailsComponentData, ProductSubDetailsComponentLabels } from "@simplishelf/opscards";
+import type { ProductStockLocationListLabels, ProductSubDetailsComponentData, ProductSubDetailsComponentLabels, ProductSubDetailsComponentProps } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 const subDetailsLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
@@ -58,56 +60,41 @@ import { fetchProducts } from "../../../services";
 function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
   const product = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
   const variant = product.variants[0];
-  const p = product as typeof product & {
-    categoryName?: string;
-    material?: string;
-  };
-  const v = variant as typeof variant & {
-    material?: string;
-    packageLength?: number;
-    packageBreadth?: number;
-    packageHeight?: number;
-    packageWeightKgs?: number;
-    availableStock?: number;
-  };
-  const variantLabel = [variant.sizeLabel, variant.colorLabel, variant.packageType]
+  const variantLabel = [variant.sizeLabel, variant.colorLabel]
     .filter(Boolean)
     .join(" / ");
-  const pkgLen = v.packageLength ?? (variant.length ? variant.length + 4 : 38);
-  const pkgBreadth = v.packageBreadth ?? (variant.breadth ? variant.breadth + 4 : 30);
-  const pkgHeight = v.packageHeight ?? (variant.height ? variant.height + 2 : 8);
-  const pkgWeight = v.packageWeightKgs ?? Number(((variant.weightKgs ?? 1) + 0.25).toFixed(2));
-
+  const text = (value: unknown): string =>
+    value == null || value === "" ? "—" : String(value);
+  const dimensions = (length?: number, breadth?: number, height?: number): string =>
+    length == null || breadth == null || height == null
+      ? "—"
+      : length + " × " + breadth + " × " + height + " cm";
   return {
     productInformation: [
-      ["Variant ID", String(variant.productVariantId), undefined, "tag"],
-      ["Variant", variantLabel, undefined, "tag"],
-      ["SKU", variant.sku, undefined, "barcode"],
-      ["Brand", product.brand, undefined, "tag"],
-      ["Category", product.categoryFullPath ?? p.categoryName ?? "Apparel & Gear", undefined, "box"],
-      ["Tax category", product.taxCategory ?? "Standard", undefined, "percent"],
-      ["Material", v.material ?? p.material ?? "Ripstop Nylon", undefined, "shirt"],
-      ["Catalog price", `$${Number(variant.price).toFixed(2)}`, "catalogPrice", "currency"],
-      ["Certificate", variant.certificate ?? "ISO-9001", undefined, "shield-check"],
-      ["HS Code", variant.hsCode, undefined, "barcode"],
-      ["Country", variant.countryOfManufacture, "country", "globe"],
-      ["Condition", variant.condition, undefined, "check"],
-      ["Manufactured", variant.dateOfManufacture ?? "2026-01-15", undefined, "calendar"],
-      ["Expiry date", variant.expiryDate ?? "2029-01-15", undefined, "calendar"],
-      ["Available from", variant.itemAvailableFrom ?? "2026-02-01", undefined, "clock"],
-      ["Available qty", String(v.availableStock ?? variant.availableQuantity ?? product.totalAvailableStock ?? 120), undefined, "cube"],
-      ["Min order qty", String(product.minOrderQuantity ?? 1), undefined, "package"],
-      ["Max order qty", String(product.maxOrderQuantity ?? 50), undefined, "package"],
-      ["Return window", `${product.returnWindowDays ?? 30} days`, undefined, "clock"],
+      ["Variant ID", text(variant.productVariantId), undefined, "tag"],
+      ["Variant", text(variantLabel), undefined, "tag"],
+      ["SKU", text(variant.sku), undefined, "barcode"],
+      ["Brand", text(product.brand), undefined, "tag"],
+      ["Category", text(product.categoryFullPath ?? product.category), undefined, "box"],
+      ["Tax category", text(product.taxCategory), undefined, "percent"],
+      ["Catalog price", new Intl.NumberFormat("en-US", { style: "currency", currency: variant.currency }).format(variant.price), "catalogPrice", "currency"],
+      ["Certificate", text(variant.certificate), undefined, "shield-check"],
+      ["HS Code", text(variant.hsCode), undefined, "barcode"],
+      ["Country", text(variant.countryOfManufacture), "country", "globe"],
+      ["Condition", text(variant.condition), undefined, "check"],
+      ["Manufactured", text(variant.dateOfManufacture), undefined, "calendar"],
+      ["Expiry date", text(variant.expiryDate), undefined, "calendar"],
+      ["Available from", text(variant.itemAvailableFrom), undefined, "clock"],
+      ["Available qty", text(variant.availableQuantity), undefined, "cube"],
+      ["Min order qty", text(product.minOrderQuantity), undefined, "package"],
+      ["Max order qty", text(product.maxOrderQuantity), undefined, "package"],
+      ["Return window", product.returnWindowDays + " days", undefined, "clock"],
     ],
     specifications: [
-      ["Dimensions", `${variant.length} × ${variant.breadth} × ${variant.height} cm`, undefined, "ruler"],
-      ["Weight", `${variant.weightKgs} kg`, undefined, "weight"],
-      ["Package dimensions", `${pkgLen} × ${pkgBreadth} × ${pkgHeight} cm`, undefined, "box"],
-      ["Package weight", `${pkgWeight} kg`, undefined, "weight"],
-      ["Packaging type", variant.packageType ?? "Single Unit", undefined, "package"],
-      ["Color value", variant.colorLabel ? `${variant.colorLabel} (${variant.color})` : variant.color, "color", "palette"],
-      ["Model / UPC", `${variant.model} / ${variant.upc}`, undefined, "barcode"],
+      ["Dimensions", dimensions(variant.length, variant.breadth, variant.height), undefined, "ruler"],
+      ["Weight", variant.weightKgs == null ? "—" : variant.weightKgs + " kg", undefined, "weight"],
+      ["Color value", variant.colorLabel ? variant.colorLabel + " (" + text(variant.color) + ")" : text(variant.color), "color", "palette"],
+      ["Model / UPC", [variant.model, variant.upc].filter(Boolean).join(" / ") || "—", undefined, "barcode"],
       ["Modified", variant.itemModified ? "Yes" : "No", undefined, "spark"],
       ["Alcohol", product.isAlcohol ? "Yes" : "No", undefined, "spark"],
       ["Hazardous material", product.isHazardous ? "Yes" : "No", undefined, "shield-check"],
@@ -129,11 +116,12 @@ function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
     ],
     descriptionHtml: variant.descriptionHtml,
     modificationHtml: variant.modificationHtml,
-    notes: variant.notes?.trim() || product.notes?.trim() || "Handle with care; inspect outer carton seal before intake.",
-    pickupLocations: variant.pickupLocations.map((loc) => ({
-      name: loc.locationName,
-      quantity: loc.availableStock,
-      packageQuantity: loc.packageQuantity,
+    notes: variant.notes?.trim() || product.notes?.trim(),
+    pickupLocations: variant.pickupLocations.map((location) => ({
+      id: location.pickupLocationId,
+      name: location.locationName,
+      quantity: location.availableStock,
+      packageQuantity: location.packageQuantity,
     })),
     warrantyInformation: product.warrantyInformation,
     returnPolicy: product.returnPolicy,
@@ -142,3 +130,16 @@ function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
 }
 
 export const sampleProductSubDetailsData: ProductSubDetailsComponentData = getSampleProductSubDetailsData();
+
+export const productSubDetailsComponentProps: ProductSubDetailsComponentProps = {
+  data: sampleProductSubDetailsData,
+  labels: sampleProductSubDetailsLabels,
+  inventoryDialog: pickupLocationInventoryDialog,
+  onWarrantyClick: (warranty) =>
+    logToShowcaseConsole(`[ProductSubDetailsComponent] warrantyClick: ${String(warranty ?? "").slice(0, 80)}`),
+  onReturnPolicyClick: (policy, days) =>
+    logToShowcaseConsole(
+      `[ProductSubDetailsComponent] returnPolicyClick: days=${days}, len=${String(policy ?? "").length}`,
+    ),
+  testId: "product-sub-details-example",
+};

@@ -46,6 +46,7 @@ import type {
 } from "./productTypes";
 
 import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload, OpsPolicyCallbacks } from "../../models";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 
 export interface ProductItemCardProps
   extends OpsBaseComponentProps,
@@ -58,6 +59,7 @@ export interface ProductItemCardProps
   products?: PurchaseOrderLineItemData[];
   labels: ProductItemCardLabels;
   productDetailsLabels: ProductSubDetailsComponentLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   isExpanded?: boolean;
   isView?: boolean;
   disabled?: boolean;
@@ -199,8 +201,10 @@ const getFallbackProductImage = (productId: number, title?: string): { url: stri
  */
 function SingleProductItemCard({
   item,
+  testId: providedTestId,
   labels,
   productDetailsLabels,
+  inventoryDialog,
   isExpanded = false,
   isView = false,
   disabled = false,
@@ -360,18 +364,21 @@ function SingleProductItemCard({
     ? variantPickupLocations
         .filter((location) => location.availableStock != null)
         .map((location, index) => ({
+          id: location.pickupLocationId ?? location.pickupLocation?.pickupLocationId ?? index,
           name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
           packageQuantity: location.packageQuantity,
         }))
     : variantLocationQuantities && Object.keys(variantLocationQuantities).length > 0
       ? Object.entries(variantLocationQuantities).map(([id, quantity]) => ({
+          id,
           name: locationNameById.get(Number(id))?.trim() || formatLabel(labels.pickupLocationIdTemplate, { id }),
           quantity: Number(quantity),
         }))
       : (resolvedProduct?.pickupLocations ?? [])
           .filter((location) => location.availableStock != null)
           .map((location, index) => ({
+            id: location.pickupLocationId ?? location.pickupLocation?.pickupLocationId ?? index,
             name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
             quantity: Number(location.availableStock),
             packageQuantity: location.packageQuantity,
@@ -491,7 +498,7 @@ function SingleProductItemCard({
     resolvedProduct?.returnPolicies?.[resolvedProduct.returnPolicies.length - 1]?.returnPolicy ??
     "";
   const policyTestId = `purchase-order-product-policy-${item.productId}-${item.productVariantId ?? "legacy"}`;
-  const testId = item.testId ?? `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
+  const testId = providedTestId ?? item.testId ?? `purchase-order-line-item-${item.productId}-${item.productVariantId ?? "product"}`;
   const productTitle = item.productTitle ?? item.title ?? item.product?.title ?? formatLabel(labels.fallbackProductTitleTemplate, { productId: item.productId });
   const canEdit = !isView && !disabled && Boolean(onUpdateProduct || onQuantityChange);
   const maxQuantity =
@@ -659,9 +666,10 @@ function SingleProductItemCard({
         data={item}
         variant="order-line"
         ariaLabel={formatLabel(labels.rootAriaLabelTemplate, { productTitle, quantity: item.quantity })}
+        testId={`${testId}-card`}
       >
-        <div className="ops-line-item__top">
-          <div className="ops-line-item__media">
+        <div className="ops-line-item__top" data-test-id={`${testId}-top`} data-testid={`${testId}-top`}>
+          <div className="ops-line-item__media" data-test-id={`${testId}-media`} data-testid={`${testId}-media`}>
             {imageGalleryTrigger ?? (
               <ProductImageGallery
                 labels={labels.imageGalleryLabels}
@@ -670,7 +678,7 @@ function SingleProductItemCard({
                 initialVariantId={item.productVariantId}
                 title={productTitle}
                 variantLabel={variant}
-                testId={`line-item-${item.productVariantId ?? item.productId}`}
+                testId={`${testId}-gallery`}
               />
             )}
           </div>
@@ -699,7 +707,7 @@ function SingleProductItemCard({
             className="ops-line-item__identity"
           />
           {!isView && onRemove && (
-            <div className="ops-line-item__actions">
+            <div className="ops-line-item__actions" data-test-id={`${testId}-actions`} data-testid={`${testId}-actions`}>
               <OpsPressable
                 type="button"
                 className="ops-line-item__remove"
@@ -708,8 +716,8 @@ function SingleProductItemCard({
                 onClick={onRemove}
                 aria-label={labels.removeItemAriaLabel}
               >
-                <span className="ops-line-item__remove-icon"><Icon name="trash" size={25} /></span>
-                <OpsText kind="inherit" component="span">{labels.removeItemLabel}</OpsText>
+                <span className="ops-line-item__remove-icon" data-test-id={`${testId}-remove-icon`} data-testid={`${testId}-remove-icon`}><Icon name="trash" size={25} /></span>
+                <OpsText kind="inherit" component="span" data-test-id={`${testId}-remove-label`} data-testid={`${testId}-remove-label`}>{labels.removeItemLabel}</OpsText>
               </OpsPressable>
             </div>
           )}
@@ -717,16 +725,18 @@ function SingleProductItemCard({
 
         <div className="ops-line-item__rule" />
 
-        <div className="ops-line-item__pricing">
-          <div className="ops-line-item__field">
-            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">{labels.quantityLabel}</OpsText>
+        <div className="ops-line-item__pricing" data-test-id={`${testId}-pricing`} data-testid={`${testId}-pricing`}>
+          <div className="ops-line-item__field" data-test-id={`${testId}-quantity-field`} data-testid={`${testId}-quantity-field`}>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label" data-test-id={`${testId}-quantity-label`} data-testid={`${testId}-quantity-label`}>{labels.quantityLabel}</OpsText>
             {canEdit ? (
-              <div className="ops-line-item__quantity-stepper">
+              <div className="ops-line-item__quantity-stepper" data-test-id={`${testId}-quantity-stepper`} data-testid={`${testId}-quantity-stepper`}>
                 <OpsPressable
                   type="button"
                   aria-label={formatLabel(labels.decreaseQuantityAriaLabelTemplate, { productTitle })}
                   disabled={effectiveQuantity <= 1}
                   onClick={() => stepQuantity(-1)}
+                  data-test-id={`${testId}-quantity-decrease`}
+                  data-testid={`${testId}-quantity-decrease`}
                 >−</OpsPressable>
                 <TextFieldInput
                   className="ops-line-item__quantity-input"
@@ -734,7 +744,8 @@ function SingleProductItemCard({
                   fullWidth={false}
                   value={quantityInput}
                   inputProps={{
-                    "data-test-id": `${testId}-qty`,
+                    "data-test-id": `${testId}-quantity-input`,
+                    "data-testid": `${testId}-quantity-input`,
                     "aria-label": formatLabel(labels.quantityAriaLabelTemplate, { productTitle }),
                     min: 1,
                     max: maxQuantity ?? undefined,
@@ -754,19 +765,21 @@ function SingleProductItemCard({
                   aria-label={formatLabel(labels.increaseQuantityAriaLabelTemplate, { productTitle })}
                   disabled={maxQuantity != null && effectiveQuantity >= maxQuantity}
                   onClick={() => stepQuantity(1)}
+                  data-test-id={`${testId}-quantity-increase`}
+                  data-testid={`${testId}-quantity-increase`}
                 >+</OpsPressable>
               </div>
             ) : (
-              <div className="ops-line-item__value-box">{formatOpsNumber(effectiveQuantity, locale)}</div>
+              <div className="ops-line-item__value-box" data-test-id={`${testId}-quantity-value`} data-testid={`${testId}-quantity-value`}>{formatOpsNumber(effectiveQuantity, locale)}</div>
             )}
           </div>
 
-          <div className="ops-line-item__field">
-            <OpsText kind="inherit" component="span" className="ops-line-item__field-label">{labels.pricePerUnitLabel}</OpsText>
+          <div className="ops-line-item__field" data-test-id={`${testId}-unit-price-field`} data-testid={`${testId}-unit-price-field`}>
+            <OpsText kind="inherit" component="span" className="ops-line-item__field-label" data-test-id={`${testId}-unit-price-label`} data-testid={`${testId}-unit-price-label`}>{labels.pricePerUnitLabel}</OpsText>
             {canEdit ? (
               <div className="product-item-card__field">
                 <CurrencyNumberInput
-                  id={`${testId}-price-input`}
+                  id={`${testId}-unit-price-input`}
                   compact
                   currency={currency}
                   currencyOptions={currencyOptions}
@@ -780,20 +793,21 @@ function SingleProductItemCard({
                   className="product-item-card__input product-item-card__price-input"
                   inputProps={{
                     "aria-label": formatLabel(labels.unitPriceAriaLabelTemplate, { productTitle }),
-                    "data-test-id": `${testId}-price`,
+                    "data-test-id": `${testId}-unit-price-input`,
+                    "data-testid": `${testId}-unit-price-input`,
                     min: 0,
                     step: 0.01,
                   }}
                 />
               </div>
             ) : (
-              <div className="ops-line-item__value-box">{formatOpsCurrency(resolvedPricePerUnit, currencyFormatOptions)}</div>
+              <div className="ops-line-item__value-box" data-test-id={`${testId}-unit-price-value`} data-testid={`${testId}-unit-price-value`}>{formatOpsCurrency(resolvedPricePerUnit, currencyFormatOptions)}</div>
             )}
-            <span className="ops-line-item__unit-discount">
+            <span className="ops-line-item__unit-discount" data-test-id={`${testId}-discount-details`} data-testid={`${testId}-discount-details`}>
               {unitDiscount > 0 ? (
                 <>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <s>{formatLabel(labels.wasPriceTemplate, { price: formatOpsCurrency(originalUnitPrice, currencyFormatOptions) })}</s>
+                    <s data-test-id={`${testId}-original-unit-price`} data-testid={`${testId}-original-unit-price`}>{formatLabel(labels.wasPriceTemplate, { price: formatOpsCurrency(originalUnitPrice, currencyFormatOptions) })}</s>
                     {discountChipLabel && (
                       <GridChip
                         label={discountChipLabel}
@@ -806,31 +820,31 @@ function SingleProductItemCard({
                       />
                     )}
                   </span>
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatLabel(labels.discountAppliedTemplate, { amount: formatOpsCurrency(unitDiscount, currencyFormatOptions) })}</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-discount-applied`} data-testid={`${testId}-discount-applied`}>{formatLabel(labels.discountAppliedTemplate, { amount: formatOpsCurrency(unitDiscount, currencyFormatOptions) })}</OpsText>
                 </>
               ) : (
-                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{labels.noDiscountLabel}</OpsText>
+                <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-no-discount`} data-testid={`${testId}-no-discount`}>{labels.noDiscountLabel}</OpsText>
               )}
             </span>
           </div>
 
-          <div className="ops-line-item__total">
-            <OpsText kind="inherit" component="span" className="ops-line-item__total-heading">{labels.itemTotalLabel}</OpsText>
-            <div className="ops-line-item__total-rows">
-              <span><OpsText kind="inherit" component="span">{labels.subtotalLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</OpsText></span>
+          <div className="ops-line-item__total" data-test-id={`${testId}-totals`} data-testid={`${testId}-totals`}>
+            <OpsText kind="inherit" component="span" className="ops-line-item__total-heading" data-test-id={`${testId}-total-heading`} data-testid={`${testId}-total-heading`}>{labels.itemTotalLabel}</OpsText>
+            <div className="ops-line-item__total-rows" data-test-id={`${testId}-total-rows`} data-testid={`${testId}-total-rows`}>
+              <span data-test-id={`${testId}-subtotal`} data-testid={`${testId}-subtotal`}><OpsText kind="inherit" component="span" data-test-id={`${testId}-subtotal-label`} data-testid={`${testId}-subtotal-label`}>{labels.subtotalLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-subtotal-value`} data-testid={`${testId}-subtotal-value`}>{formatOpsCurrency(grossSubtotal, currencyFormatOptions)}</OpsText></span>
               {(taxAmount != null || taxMessage || taxRatePercent != null || taxPending) && (
-                <span>
-                  <OpsText kind="inherit" component="span">{taxRatePercent != null ? formatLabel(labels.taxRateLabelTemplate, { rate: formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 }) }) : labels.taxLabel}</OpsText>
-                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? labels.taxPendingLabel : (taxRatePercent != null || taxAmount != null) ? formatOpsCurrency(effectiveTax, currencyFormatOptions) : taxMessage}</OpsText>
+                <span data-test-id={`${testId}-tax`} data-testid={`${testId}-tax`}>
+                  <OpsText kind="inherit" component="span" data-test-id={`${testId}-tax-label`} data-testid={`${testId}-tax-label`}>{taxRatePercent != null ? formatLabel(labels.taxRateLabelTemplate, { rate: formatOpsNumber(taxRatePercent, locale, { maximumFractionDigits: 4 }) }) : labels.taxLabel}</OpsText>
+                  <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-tax-value`} data-testid={`${testId}-tax-value`}>{taxPending ? labels.taxPendingLabel : (taxRatePercent != null || taxAmount != null) ? formatOpsCurrency(effectiveTax, currencyFormatOptions) : taxMessage}</OpsText>
                 </span>
               )}
               {discountTotal > 0 && (
-                <span className="is-discount"><OpsText kind="inherit" component="span">{labels.totalDiscountLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</OpsText></span>
+                <span className="is-discount" data-test-id={`${testId}-discount-total`} data-testid={`${testId}-discount-total`}><OpsText kind="inherit" component="span" data-test-id={`${testId}-discount-total-label`} data-testid={`${testId}-discount-total-label`}>{labels.totalDiscountLabel}</OpsText><OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-discount-total-value`} data-testid={`${testId}-discount-total-value`}>−{formatOpsCurrency(discountTotal, currencyFormatOptions)}</OpsText></span>
               )}
             </div>
-            <div className="ops-line-item__final-total">
-              <OpsText kind="inherit" component="span">{labels.totalLabel}</OpsText>
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{taxPending ? labels.taxPendingLabel : formatOpsCurrency(lineTotal, currencyFormatOptions)}</OpsText>
+            <div className="ops-line-item__final-total" data-test-id={`${testId}-final-total`} data-testid={`${testId}-final-total`}>
+              <OpsText kind="inherit" component="span" data-test-id={`${testId}-final-total-label`} data-testid={`${testId}-final-total-label`}>{labels.totalLabel}</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} data-test-id={`${testId}-final-total-value`} data-testid={`${testId}-final-total-value`}>{taxPending ? labels.taxPendingLabel : formatOpsCurrency(lineTotal, currencyFormatOptions)}</OpsText>
             </div>
           </div>
         </div>
@@ -838,7 +852,7 @@ function SingleProductItemCard({
         {(onToggleExpand || isExpanded) && (
           <>
             <div className="ops-line-item__rule ops-line-item__rule--details" />
-            <div className="ops-line-item__details-row">
+            <div className="ops-line-item__details-row" data-test-id={`${testId}-details-row`} data-testid={`${testId}-details-row`}>
               {onToggleExpand ? (
                 <OpsPressable
                   type="button"
@@ -846,18 +860,21 @@ function SingleProductItemCard({
                   style={{ color: "#47675f" }}
                   aria-expanded={isExpanded}
                   onClick={onToggleExpand}
+                  data-test-id={`${testId}-details-toggle`}
+                  data-testid={`${testId}-details-toggle`}
                 >
                   <Icon name="chevron-right" size={19} />
-                  {isExpanded ? labels.hideProductDetailsLabel : labels.showProductDetailsLabel}
+                  <span data-test-id={`${testId}-details-toggle-label`} data-testid={`${testId}-details-toggle-label`}>{isExpanded ? labels.hideProductDetailsLabel : labels.showProductDetailsLabel}</span>
                 </OpsPressable>
               ) : <span />}
             </div>
             {isExpanded && (
-              <div className="ops-line-item__details-content">
-                <div className="product-item-card__expanded">
+              <div className="ops-line-item__details-content" data-test-id={`${testId}-details-content`} data-testid={`${testId}-details-content`}>
+                <div className="product-item-card__expanded" data-test-id={`${testId}-details-panel`} data-testid={`${testId}-details-panel`}>
                   <ProductSubDetailsComponent
                     framed={false}
                     labels={productDetailsLabels}
+                    inventoryDialog={inventoryDialog}
                     chips={chips}
                     onWarrantyClick={(w) => {
                       onWarrantyClick?.(w, item);
@@ -885,7 +902,7 @@ function SingleProductItemCard({
                       returnPolicy,
                       returnWindowDays: returnWindowDays ?? resolvedProduct?.returnWindowDays,
                     }}
-                    testId={`purchase-order-product-details-${item.productId}-${item.productVariantId ?? "legacy"}`}
+                    testId={`${testId}-product-sub-details`}
                     policyTestId={policyTestId}
                   />
                 </div>
@@ -910,6 +927,7 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
     products,
     labels,
     productDetailsLabels,
+    inventoryDialog,
     isExpanded,
     isView = false,
     disabled = false,
@@ -1069,8 +1087,10 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
             <SingleProductItemCard
               key={lineKey}
               item={currentItem}
+              testId={currentItem.testId ?? `${testId ?? "product-item-cards-list"}-item-${currentItem.productId}-${currentItem.productVariantId ?? index}`}
               labels={labels}
               productDetailsLabels={productDetailsLabels}
+              inventoryDialog={inventoryDialog}
               isExpanded={currentExpanded}
               isView={isView}
               disabled={disabled}
@@ -1123,8 +1143,10 @@ export const ProductItemCard = memo((props: ProductItemCardProps): JSX.Element |
   return (
     <SingleProductItemCard
       item={item}
+      testId={testId ?? item.testId}
       labels={labels}
       productDetailsLabels={productDetailsLabels}
+      inventoryDialog={inventoryDialog}
       isExpanded={isExpanded}
       isView={isView}
       disabled={disabled}

@@ -15,7 +15,7 @@ export interface OpsFormCardProps {
 /** OpsCards-owned card frame for PolyForm-backed entity editors. */
 export function OpsFormCard({ title, subtitle, icon, children, testId }: Readonly<OpsFormCardProps>): JSX.Element {
   return (
-    <section className={styles.card} data-test-id={testId}>
+    <section className={styles.card} data-test-id={testId} data-testid={testId}>
       <header className={styles.header}>
         <OpsText kind="heading" component="h3">{icon}{title}</OpsText>
         {subtitle && <OpsText kind="secondary" component="p">{subtitle}</OpsText>}
@@ -68,8 +68,55 @@ function IsolatedPolyFormCardInner<T extends FieldValues>({
   const { errors } = useFormState({ control, name: fieldNames });
 
   const polyCards = useMemo<Array<FormCardConfig<T>>>(
-    () => [{ id: cardId, appearance: "embedded", sections: sections.map((section) => ({ ...section, title: undefined })) }],
-    [cardId, sections],
+    () => [{
+      id: cardId,
+      appearance: "embedded",
+      sections: sections.map((section) => ({
+        ...section,
+        title: undefined,
+        fields: section.fields.map((field) => {
+          if (!("name" in field) || typeof field.name !== "string") return field;
+          const fieldConfig = field as typeof field & {
+            dataTestId?: string;
+            labelTestId?: string;
+            inputTestId?: string;
+          };
+          const fieldPath = field.name.replaceAll(".", "-").replaceAll("{index}", "0");
+          const fieldTestId = fieldConfig.dataTestId ?? `${testId ?? cardId ?? "ops-form"}-${fieldPath}`;
+          const labelTestId = fieldConfig.labelTestId ?? `${fieldTestId}-label`;
+          const inputTestId = fieldConfig.inputTestId ?? `${fieldTestId}-input`;
+          const priorModifyFieldProps = field.modifyFieldProps;
+
+          return {
+            ...field,
+            modifyFieldProps: (original) => {
+              const base = priorModifyFieldProps?.(original) ?? original;
+              const extended = base as typeof base & {
+                inputProps?: Record<string, unknown>;
+                InputLabelProps?: Record<string, unknown>;
+                "data-testid"?: string;
+                "data-test-id"?: string;
+              };
+              return Object.assign({}, extended, {
+                "data-testid": fieldTestId,
+                "data-test-id": fieldTestId,
+                inputProps: {
+                  ...extended.inputProps,
+                  "data-testid": inputTestId,
+                  "data-test-id": inputTestId,
+                },
+                InputLabelProps: {
+                  ...extended.InputLabelProps,
+                  "data-testid": labelTestId,
+                  "data-test-id": labelTestId,
+                },
+              }) as typeof original;
+            },
+          };
+        }),
+      })),
+    }],
+    [cardId, sections, testId],
   );
 
   return (

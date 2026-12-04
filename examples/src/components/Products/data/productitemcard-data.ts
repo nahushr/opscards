@@ -1,4 +1,6 @@
-import type { ProductItemCardLabels, ProductStockLocationListLabels, ProductSubDetailsComponentLabels, PurchaseOrderLineItemData } from "@simplishelf/opscards";
+import type { ProductItemCardLabels, ProductItemCardProps, ProductStockLocationListLabels, ProductSubDetailsComponentLabels, PurchaseOrderLineItemData } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
@@ -57,9 +59,9 @@ export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
 /** Fetches sample line items from mockProductService (serverProducts.json). */
 function getSampleLineItems(): PurchaseOrderLineItemData[] {
   const products = fetchProducts({ start: 0, end: 2, multiVariantOnly: true });
-  return products.map((product, index) => {
+  return products.map((product) => {
     const variant = product.variants[0];
-    const quantity = index === 0 ? 24 : 10;
+    const quantity = product.minOrderQuantity;
     const variantImages = Object.entries(variant.images ?? {})
       .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
       .map(([key, url]) => ({ url: url as string, label: key }));
@@ -77,7 +79,7 @@ function getSampleLineItems(): PurchaseOrderLineItemData[] {
       certificate: variant.certificate,
       condition: variant.condition,
       quantity,
-      mainImageUrl: variant.images.main ?? product.images[0]?.url ?? "/products/quilted-jacket.jpg",
+      mainImageUrl: variant.images.main ?? product.images[0]?.url,
       images: variantImages.length > 0 ? variantImages : product.images,
       pickupLocations: variant.pickupLocations,
       pricing: {
@@ -93,21 +95,11 @@ function getSampleLineItems(): PurchaseOrderLineItemData[] {
         sizeLabel: variant.sizeLabel,
         colorLabel: variant.colorLabel,
         color: variant.color,
-        material: variant.material,
         length: variant.length,
         breadth: variant.breadth,
         height: variant.height,
         weightKgs: variant.weightKgs,
         itemModified: variant.itemModified,
-      },
-      packaging: {
-        packageType: variant.packageType,
-        packageQuantity: variant.packageQuantity,
-        packageUnit: variant.packageUnit,
-        packageLength: variant.packageLength,
-        packageBreadth: variant.packageBreadth,
-        packageHeight: variant.packageHeight,
-        packageWeightKgs: variant.packageWeightKgs,
       },
       availability: {
         totalAvailableStock: variant.availableQuantity,
@@ -191,3 +183,16 @@ export const sampleProductItemCardLabels: ProductItemCardLabels = {
 
 
 export const productItemCardTestId = "product-item-card";
+
+export const productItemCardProps: ProductItemCardProps = {
+  testId: productItemCardTestId,
+  items: sampleLineItems,
+  onItemsChange: (nextItems) => {
+    logToShowcaseConsole(`[ProductItemCard] itemsChange (${nextItems.length} items)`);
+  },
+  labels: sampleProductItemCardLabels,
+  productDetailsLabels: productItemSubDetailsLabels,
+  inventoryDialog: pickupLocationInventoryDialog,
+  isView: false,
+  disabled: false,
+};

@@ -1,4 +1,4 @@
-import type { StorefrontSavedPaymentMethodCardData, StorefrontSavedPaymentMethodCardLabels } from "@simplishelf/opscards";
+import { toast, type StorefrontSavedPaymentMethodCardData, type StorefrontSavedPaymentMethodCardLabels, type StorefrontSavedPaymentMethodCardProps } from "@simplishelf/opscards";
 
 export const sampleSavedPaymentMethodLabels: StorefrontSavedPaymentMethodCardLabels = {
   savedPaymentCard: "Saved payment card",
@@ -158,3 +158,11 @@ export const sampleSavedCards: ExampleSavedPaymentMethod[] = [
 ];
 
 export const sampleSavedCard = sampleSavedCards[0];
+
+export const storefrontSavedPaymentMethodCardProps: StorefrontSavedPaymentMethodCardProps = {
+  labels: sampleSavedPaymentMethodLabels,
+  methods: sampleSavedCards,
+  onEdit: (method) => toast.info(`Edit card ending in ${method.last4}`),
+  onMakeDefault: (method) => toast.info(`Card ending in ${method.last4} selected as default`),
+  onRemove: (method) => toast.info(`Remove card ending in ${method.last4}`),
+};

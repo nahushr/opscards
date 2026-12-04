@@ -1,6 +1,6 @@
 import { ViewUserGroupDetails } from "@simplishelf/opscards";
-import { sampleViewUserGroupData } from "../data";
+import { viewUserGroupDetailsProps } from "../data";
 
 export default function ViewUserGroupDetailsExample() {
-  return <ViewUserGroupDetails data={sampleViewUserGroupData} />;
+  return <ViewUserGroupDetails {...viewUserGroupDetailsProps} />;
 }

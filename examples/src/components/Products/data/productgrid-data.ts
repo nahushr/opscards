@@ -10,6 +10,7 @@ import {
 } from "@simplishelf/opscards";
 import { filterModelToServerQuery, mockProductService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { sampleProductVariantGridProps } from "./productvariantgriddetails-data";
 
 export const productGridTestId = "product-grid";
 
@@ -100,6 +101,13 @@ export const productGridEndpoints: NonNullable<ProductGridProps["endpoints"]> = 
 export const productGridProps: ProductGridProps = {
   dataTestId: productGridTestId,
   gridKey: "products-showcase-product-grid",
+  variantDetails: {
+    productItemLabels: sampleProductVariantGridProps.productItemLabels,
+    locationLabels: sampleProductVariantGridProps.locationLabels,
+    inventoryDialog: sampleProductVariantGridProps.inventoryDialog,
+    expandLabelTemplate: "Expand variants for {product}",
+    collapseLabelTemplate: "Collapse variants for {product}",
+  },
   endpoints: productGridEndpoints,
   filterFields: DEFAULT_PRODUCT_FILTER_FIELDS,
   showAllView: true,

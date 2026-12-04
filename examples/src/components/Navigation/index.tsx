@@ -7,11 +7,8 @@ import {
   OpsCardsSidebarNavigation,
   ProductModalTopNavigationBar,
   UltimateCompanySidebarNavigation,
-  type EmailTemplateSidebarNavigationProps,
   type NavigationSection,
-  type OpsCardsSidebarNavigationProps,
   type ProductModalTopNavigationBarProps,
-  type UltimateCompanySidebarNavigationProps,
   type SuperDataGridView,
 } from "@simplishelf/opscards";
 import { GridLogicOperator } from "@mui/x-data-grid";

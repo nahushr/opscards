@@ -1,5 +1,6 @@
-import type { ProductPickerCardLabels, ProductPickerProduct, ProductSearchCardLabels } from "@simplishelf/opscards";
-import { fetchProducts } from "../../../services";
+import type { ProductPickerCardLabels, ProductPickerProduct, ProductSearchCardLabels, ProductSearchCardProps } from "@simplishelf/opscards";
+import { fetchPackages, fetchProducts, getProductSuggestionsApi, searchProductsServerApi } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const sampleProductSearchCategories: Array<{ id: string; label: string }> = [
   { id: "all", label: "All Categories" },
@@ -39,7 +40,6 @@ export function getSampleProductSearchInitialProducts(): ProductPickerProduct[] 
       sizeLabel: variant.sizeLabel,
       colorLabel: variant.colorLabel,
       color: variant.color,
-      packagingLabel: variant.packagingLabel,
       price: variant.price,
       availableQuantity: variant.availableQuantity,
     })),
@@ -47,5 +47,45 @@ export function getSampleProductSearchInitialProducts(): ProductPickerProduct[] 
 }
 
 export const sampleProductSearchInitialProducts: ProductPickerProduct[] = getSampleProductSearchInitialProducts();
+export const sampleProductSearchPackagingOptions: ProductSearchCardProps["packagingOptions"] = [
+  ...new Map(
+    fetchPackages({ start: 0, end: 30 }).map((pack) => [
+      pack.packageType,
+      { value: pack.packageType, label: pack.packageName },
+    ]),
+  ).values(),
+];
 
 export const productSearchCardTestId = "product-search-card";
+
+export const productSearchCardProps: ProductSearchCardProps = {
+  testId: productSearchCardTestId,
+  variant: "card",
+  pageSize: 6,
+  placeholder: "Search 1,000 products by title, brand, SKU, or category… (press Enter or click Search)",
+  labels: sampleProductSearchLabels,
+  packagingOptions: sampleProductSearchPackagingOptions,
+  selectedProductLines: [],
+  searchApi: async (query, options) => {
+    logToShowcaseConsole(
+      `[ProductSearchCard] searchApi query="${query}" page=${options?.page ?? 1} limit=${options?.limit ?? 6}`,
+    );
+    const response = await searchProductsServerApi(query, options);
+    logToShowcaseConsole(
+      `[ProductSearchCard] received ${response.products.length}/${response.total} matches in ${response.serverTimeMs}ms`,
+    );
+    return {
+      products: response.products,
+      total: response.total,
+      serverTimeMs: response.serverTimeMs,
+    };
+  },
+  suggestionsApi: async (query) => {
+    logToShowcaseConsole(`[ProductSearchCard] suggestionsApi query="${query}"`);
+    return getProductSuggestionsApi(query);
+  },
+  onAddProduct: (product, variantId, quantity, price) =>
+    logToShowcaseConsole(
+      `[ProductSearchCard] onAddProduct: ${product.title} (Variant #${variantId ?? "default"}, Qty: ${quantity}, Price: $${price})`,
+    ),
+};

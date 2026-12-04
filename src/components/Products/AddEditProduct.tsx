@@ -479,7 +479,8 @@ const MemoDataGridField = memo(function MemoDataGridField({
       pickupLocationGridProps={pickupLocationGridProps}
     />
   );
-  return <div className={styles.dataGridField} data-test-id={`product-data-grid-${config.name}`} data-testid={`product-data-grid-${config.name}`}>{content}{error && <div role="alert" className={styles.gridError}>{error}</div>}</div>;
+  const gridTestId = config.dataTestId ?? `product-data-grid-${config.name}`;
+  return <div className={styles.dataGridField} data-test-id={`${gridTestId}-field`} data-testid={`${gridTestId}-field`}>{content}{error && <div role="alert" className={styles.gridError}>{error}</div>}</div>;
 });
 
 const PercentAwarePolyField = memo(function PercentAwarePolyField({
@@ -609,7 +610,11 @@ const SchemaField = memo(function SchemaField({
         name={name as Path<AddEditProductValues>}
         control={control}
         render={({ field }) => (
-          <div className={styles.categoryPicker} data-testid={config.dataTestId ?? `product-field-${name}-category`}>
+          <div
+            className={styles.categoryPicker}
+            data-testid={config.dataTestId ?? `product-field-${name}-category`}
+            data-test-id={config.dataTestId ?? `product-field-${name}-category`}
+          >
             <HierarchicalAutocompleteInput<any>
               value={Number(field.value ?? 0)}
               onChange={(nextId) => {
@@ -639,7 +644,7 @@ const SchemaField = memo(function SchemaField({
               required={config.required}
               error={Boolean(error)}
               helperText={error ?? config.helperText}
-              dataTestIdPrefix={`product-category-${name.replaceAll(".", "-")}`}
+              dataTestIdPrefix={config.inputTestId?.replaceAll("{index}", indexStr) ?? `product-category-${name.replaceAll(".", "-")}`}
             />
           </div>
         )}
@@ -720,12 +725,6 @@ const SchemaField = memo(function SchemaField({
       label: config.label,
       type: polyFormType,
       required: config.required,
-      dataTestId: config.inputTestId?.replaceAll("{index}", String(index ?? 0)) ?? config.dataTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-input`,
-      labelTestId: config.labelTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-label`,
-      inputProps: {
-        ...((mapped as Record<string, any>).inputProps ?? {}),
-        "data-testid": config.inputTestId?.replaceAll("{index}", String(index ?? 0)) ?? config.dataTestId?.replaceAll("{index}", String(index ?? 0)) ?? `${name}-input`,
-      },
       // Outer .schemaField already handles the 12-col span, so the inner PolyForm field should always fill 100% of it.
       gridSize: { xs: 12, sm: 12 },
       ...(resolvedCurrencyFieldName ? { currencyFieldName: resolvedCurrencyFieldName } : {}),
@@ -741,13 +740,31 @@ const SchemaField = memo(function SchemaField({
       modifyFieldProps: (original: ControllerRenderProps<AddEditProductValues, Path<AddEditProductValues>>) => {
         const base = configRef.current.modifyFieldProps?.(original) ?? original;
         const priorOnChange = base.onChange;
+        const currentConfig = configRef.current;
+        const fallbackFieldTestId = currentConfig.dataTestId?.replaceAll("{index}", indexStr) ?? `product-field-${name.replaceAll(".", "-")}`;
+        const inputTestId = currentConfig.inputTestId?.replaceAll("{index}", indexStr) ?? `${fallbackFieldTestId}-input`;
+        const labelTestId = currentConfig.labelTestId?.replaceAll("{index}", indexStr) ?? `${fallbackFieldTestId}-label`;
+        const extended = base as typeof base & {
+          inputProps?: Record<string, unknown>;
+          InputLabelProps?: Record<string, unknown>;
+        };
         return {
           ...base,
           onChange: (...args: any[]) => {
             priorOnChange(...args);
             reportChange(args[0]);
           },
-        };
+          inputProps: {
+            ...extended.inputProps,
+            "data-testid": inputTestId,
+            "data-test-id": inputTestId,
+          },
+          InputLabelProps: {
+            ...extended.InputLabelProps,
+            "data-testid": labelTestId,
+            "data-test-id": labelTestId,
+          },
+        } as typeof base;
       },
       ...(type === AddEditProductFieldType.Image ? {
         onImageChange: (value: string) => {
@@ -989,7 +1006,7 @@ export function AddEditProduct({
         <div className={styles.topActions}>
           {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
           {onCancel && <PolyFormActionButton type="button" appearance="secondary" onClick={onCancel} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-cancel`} data-testid={`${testId}-cancel`}>{cancelLabel}</PolyFormActionButton>}
-          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="product-submit" data-testid={`${testId}-submit`}>{submitting ? "Saving…" : submitLabel}</PolyFormActionButton>
+          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-submit`} data-testid={`${testId}-submit`}>{submitting ? "Saving…" : submitLabel}</PolyFormActionButton>
         </div>
         {cards.map((card) => <ProductCardFields
           key={card.id}

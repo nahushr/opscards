@@ -71,6 +71,9 @@ export type Product = {
   }>;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: Array<{
+    pickupLocationId?: number;
+    locationName?: string;
+    addressNickName?: string;
     pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
     availableStock?: number;
     packageQuantity?: number | null;
@@ -113,6 +116,9 @@ export type ProductVariant = {
   isDiscountPercent?: boolean;
   pickupLocationQuantities?: Record<number, number>;
   pickupLocations?: Array<{
+    pickupLocationId?: number;
+    locationName?: string;
+    addressNickName?: string;
     pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
     availableStock?: number;
     packageQuantity?: number | null;

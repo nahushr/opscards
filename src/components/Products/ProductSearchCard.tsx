@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { OpsText } from "../Primitives/typography";
+import { OpsPressable, TextFieldInput } from "../Primitives/inputs";
 import { CardFrame } from "../Content/shared";
-import { ProductPickerCard, type ProductPickerProduct } from "./ProductPickerCard";
+import { ProductPickerCard, type ProductPickerCardProps, type ProductPickerProduct } from "./ProductPickerCard";
 import type {
   ProductSearchCardLabels,
   ProductSearchRequestOptions,
@@ -99,6 +100,8 @@ export interface ProductSearchCardProps extends OpsBaseComponentProps {
   ) => void;
   /** Selected product lines in order */
   selectedProductLines?: Array<{ productId: number; productVariantId?: number }>;
+  /** Package type choices supplied by the host catalog service. */
+  packagingOptions?: ProductPickerCardProps["packagingOptions"];
 }
 
 export const ProductSearchCard = memo(function ProductSearchCard({
@@ -124,6 +127,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
   testId = "product-search-card",
   onAddProduct,
   selectedProductLines,
+  packagingOptions,
 }: ProductSearchCardProps): JSX.Element {
   const labels: ProductSearchCardLabels = {
     ...defaultProductSearchCardLabels,
@@ -443,7 +447,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
       data-test-id={variant === "bar" ? testId : `${testId}-bar`}
       data-testid={variant === "bar" ? testId : `${testId}-bar`}
     >
-      <form className={styles.searchBar} onSubmit={handleSubmit} role="search">
+      <form className={styles.searchBar} onSubmit={handleSubmit} role="search" data-test-id={`${testId}-form`} data-testid={`${testId}-form`}>
         <div className={styles.inputWrapper}>
           <span className={styles.searchIcon} aria-hidden="true">
             <svg
@@ -461,10 +465,11 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             </svg>
           </span>
 
-          <input
-            ref={inputRef}
+          <TextFieldInput
+            inputRef={inputRef}
             type="text"
-            className={styles.input}
+            variant="standard"
+            className={styles.inputControl}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onFocus={() => {
@@ -476,14 +481,17 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             placeholder={placeholder ?? labels.placeholder}
             disabled={disabled}
             autoFocus={autoFocus}
-            aria-label={labels.searchAriaLabel}
-            aria-autocomplete="list"
-            data-test-id={`${testId}-input`}
-            data-testid={`${testId}-input`}
+            InputProps={{ disableUnderline: true }}
+            inputProps={{
+              "aria-label": labels.searchAriaLabel,
+              "aria-autocomplete": "list",
+              "data-test-id": `${testId}-input`,
+              "data-testid": `${testId}-input`,
+            }}
           />
 
           {draft.length > 0 && (
-            <button
+            <OpsPressable
               type="button"
               className={styles.clearButton}
               onClick={handleClear}
@@ -505,11 +513,11 @@ export const ProductSearchCard = memo(function ProductSearchCard({
               >
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
-            </button>
+            </OpsPressable>
           )}
 
           {/* Search Button — absolutely positioned inside the input field, flush right */}
-          <button
+          <OpsPressable
             type="button"
             className={styles.searchButton}
             onClick={() => executeSearch()}
@@ -539,8 +547,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 <path d="m21 21-4.3-4.3" />
               </svg>
             )}
-            <span className={styles.buttonText}>{labels.searchButton}</span>
-          </button>
+            <span className={styles.buttonText} data-test-id={`${testId}-button-label`} data-testid={`${testId}-button-label`}>{labels.searchButton}</span>
+          </OpsPressable>
 
           {/* Amazon / Walmart Style Typeahead Autocomplete Popover */}
           {suggestionsOpen && suggestions && (
@@ -551,8 +559,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
               data-testid={`${testId}-suggestions`}
             >
               {suggestions.queries.length > 0 && (
-                <div className={styles.suggestionSection}>
-                  <div className={styles.suggestionSectionHeader}>
+                <div className={styles.suggestionSection} data-test-id={`${testId}-suggestions-queries`} data-testid={`${testId}-suggestions-queries`}>
+                  <div className={styles.suggestionSectionHeader} data-test-id={`${testId}-suggestions-queries-heading`} data-testid={`${testId}-suggestions-queries-heading`}>
                     {labels.suggestionsHeading}
                   </div>
                   {suggestions.queries.map((q, idx) => (
@@ -564,6 +572,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                       role="option"
                       aria-selected={highlightedIndex === idx}
                       onClick={() => handleSelectSuggestion(q)}
+                      data-test-id={`${testId}-suggestion-query-${idx}`}
+                      data-testid={`${testId}-suggestion-query-${idx}`}
                     >
                       <svg
                         width={15}
@@ -578,15 +588,15 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
                       </svg>
-                      <span className={styles.suggestionQueryText}>{q}</span>
+                      <span className={styles.suggestionQueryText} data-test-id={`${testId}-suggestion-query-${idx}-value`} data-testid={`${testId}-suggestion-query-${idx}-value`}>{q}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {suggestions.categories.length > 0 && (
-                <div className={styles.suggestionSection}>
-                  <div className={styles.suggestionSectionHeader}>
+                <div className={styles.suggestionSection} data-test-id={`${testId}-suggestions-categories`} data-testid={`${testId}-suggestions-categories`}>
+                  <div className={styles.suggestionSectionHeader} data-test-id={`${testId}-suggestions-categories-heading`} data-testid={`${testId}-suggestions-categories-heading`}>
                     {labels.categoriesHeading}
                   </div>
                   {suggestions.categories.map((cat, idx) => (
@@ -594,6 +604,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                       key={`cat-${idx}`}
                       className={styles.suggestionItem}
                       onClick={() => handleSelectSuggestion(cat)}
+                      data-test-id={`${testId}-suggestion-category-${idx}`}
+                      data-testid={`${testId}-suggestion-category-${idx}`}
                     >
                       <svg
                         width={15}
@@ -605,9 +617,9 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                       >
                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                       </svg>
-                      <span className={styles.suggestionQueryText}>
+                      <span className={styles.suggestionQueryText} data-test-id={`${testId}-suggestion-category-${idx}-label`} data-testid={`${testId}-suggestion-category-${idx}-label`}>
                         Search for “{draft}” in{" "}
-                        <strong style={{ color: "#1b6b47" }}>{cat}</strong>
+                        <strong style={{ color: "#1b6b47" }} data-test-id={`${testId}-suggestion-category-${idx}-value`} data-testid={`${testId}-suggestion-category-${idx}-value`}>{cat}</strong>
                       </span>
                     </div>
                   ))}
@@ -615,8 +627,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
               )}
 
               {suggestions.products.length > 0 && (
-                <div className={styles.suggestionSection}>
-                  <div className={styles.suggestionSectionHeader}>
+                <div className={styles.suggestionSection} data-test-id={`${testId}-suggestions-products`} data-testid={`${testId}-suggestions-products`}>
+                  <div className={styles.suggestionSectionHeader} data-test-id={`${testId}-suggestions-products-heading`} data-testid={`${testId}-suggestions-products-heading`}>
                     {labels.topProductsHeading}
                   </div>
                   {suggestions.products.map((prod) => (
@@ -624,22 +636,26 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                       key={`prod-${prod.productId}`}
                       className={styles.productPreviewRow}
                       onClick={() => handleSelectSuggestion(prod.title)}
+                      data-test-id={`${testId}-suggestion-product-${prod.productId}`}
+                      data-testid={`${testId}-suggestion-product-${prod.productId}`}
                     >
                       {prod.thumbnail && (
                         <img
                           src={prod.thumbnail}
                           alt={prod.title}
                           className={styles.productPreviewThumb}
+                          data-test-id={`${testId}-suggestion-product-${prod.productId}-image`}
+                          data-testid={`${testId}-suggestion-product-${prod.productId}-image`}
                         />
                       )}
                       <div className={styles.productPreviewDetails}>
-                        <div className={styles.productPreviewTitle}>
+                        <div className={styles.productPreviewTitle} data-test-id={`${testId}-suggestion-product-${prod.productId}-title`} data-testid={`${testId}-suggestion-product-${prod.productId}-title`}>
                           {prod.title}
                         </div>
                         <div className={styles.productPreviewMeta}>
-                          {prod.brand && <span>{prod.brand}</span>}
+                          {prod.brand && <span data-test-id={`${testId}-suggestion-product-${prod.productId}-brand`} data-testid={`${testId}-suggestion-product-${prod.productId}-brand`}>{prod.brand}</span>}
                           {prod.price !== undefined && (
-                            <span className={styles.productPreviewPrice}>
+                            <span className={styles.productPreviewPrice} data-test-id={`${testId}-suggestion-product-${prod.productId}-price`} data-testid={`${testId}-suggestion-product-${prod.productId}-price`}>
                               ${prod.price.toFixed(2)}
                             </span>
                           )}
@@ -656,23 +672,25 @@ export const ProductSearchCard = memo(function ProductSearchCard({
       </form>
 
       {/* Status Row */}
-      <div className={styles.statusRow}>
-        <div className={styles.resultCount}>
+      <div className={styles.statusRow} data-test-id={`${testId}-status`} data-testid={`${testId}-status`}>
+        <div className={styles.resultCount} data-test-id={`${testId}-results-count`} data-testid={`${testId}-results-count`}>
           {activeQuery ? (
-            <span className={styles.activeQueryChip}>
+            <span className={styles.activeQueryChip} data-test-id={`${testId}-active-query`} data-testid={`${testId}-active-query`}>
               {resultsCount !== undefined
                 ? labels.resultsCountTemplate
                     .replace("{count}", String(resultsCount))
                     .replace("{query}", activeQuery)
                 : `“${activeQuery}”`}
-              <button
+              <OpsPressable
                 type="button"
                 className={styles.clearLink}
                 onClick={handleClear}
                 aria-label={labels.clearAriaLabel}
+                data-test-id={`${testId}-status-clear`}
+                data-testid={`${testId}-status-clear`}
               >
                 Clear
-              </button>
+              </OpsPressable>
             </span>
           ) : resultsCount !== undefined ? (
             labels.allProductsTemplate.replace("{count}", String(resultsCount))
@@ -681,7 +699,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
           ) : null}
 
           {serverTimeMs !== undefined && (
-            <span className={styles.latencyBadge} title="Replicated Server Response Time">
+            <span className={styles.latencyBadge} title="Replicated Server Response Time" data-test-id={`${testId}-server-response-time`} data-testid={`${testId}-server-response-time`}>
               <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
@@ -710,6 +728,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
               kind="title"
               component="h3"
               style={{ fontSize: 18, fontWeight: 700, margin: 0, color: "#172a22" }}
+              data-test-id={`${testId}-title`}
+              data-testid={`${testId}-title`}
             >
               {labels.title}
             </OpsText>
@@ -718,6 +738,8 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 kind="body"
                 component="p"
                 style={{ fontSize: 13, color: "#557265", margin: "4px 0 0" }}
+                data-test-id={`${testId}-subtitle`}
+                data-testid={`${testId}-subtitle`}
               >
                 {labels.subtitle}
               </OpsText>
@@ -736,23 +758,24 @@ export const ProductSearchCard = memo(function ProductSearchCard({
         >
           {isLoading ? (
             /* 2-Second Simulated Loading State (Requirement 4) */
-            <div className={styles.loadingContainer}>
-              <div className={styles.spinner} />
+            <div className={styles.loadingContainer} data-test-id={`${testId}-loading`} data-testid={`${testId}-loading`}>
+              <div className={styles.spinner} data-test-id={`${testId}-loading-spinner`} data-testid={`${testId}-loading-spinner`} />
               <div style={{ textAlign: "center" }}>
-                <p className={styles.loadingHeading}>{labels.loadingHeading}</p>
-                <p className={styles.loadingSubtext}>{labels.loadingSubtext}</p>
+                <p className={styles.loadingHeading} data-test-id={`${testId}-loading-heading`} data-testid={`${testId}-loading-heading`}>{labels.loadingHeading}</p>
+                <p className={styles.loadingSubtext} data-test-id={`${testId}-loading-description`} data-testid={`${testId}-loading-description`}>{labels.loadingSubtext}</p>
               </div>
-              <div className={styles.loadingProgressBar}>
-                <div className={styles.loadingProgressFill} />
+              <div className={styles.loadingProgressBar} data-test-id={`${testId}-loading-progress`} data-testid={`${testId}-loading-progress`}>
+                <div className={styles.loadingProgressFill} data-test-id={`${testId}-loading-progress-fill`} data-testid={`${testId}-loading-progress-fill`} />
               </div>
             </div>
           ) : renderResults ? (
             renderResults(displayedProducts)
           ) : displayedProducts.length > 0 ? (
-            <div className={styles.resultsGridContainer}>
+            <div className={styles.resultsGridContainer} data-test-id={`${testId}-results-grid`} data-testid={`${testId}-results-grid`}>
               <ProductPickerCard
                 testId={`${testId}-picker`}
                 products={displayedProducts}
+                packagingOptions={packagingOptions}
                 labels={sampleProductPickerCardLabels}
                 selectedProductLines={selectedProductLines}
                 onAdd={(productId, variantId, qty, price) => {
@@ -765,7 +788,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
             </div>
           ) : (
             /* Empty State */
-            <div className={styles.emptyState}>
+            <div className={styles.emptyState} data-test-id={`${testId}-empty-state`} data-testid={`${testId}-empty-state`}>
               <svg
                 width={38}
                 height={38}
@@ -780,27 +803,27 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 <path d="m21 21-4.3-4.3" />
                 <line x1="8" y1="11" x2="14" y2="11" />
               </svg>
-              <h4 className={styles.emptyStateTitle}>
+              <h4 className={styles.emptyStateTitle} data-test-id={`${testId}-empty-state-title`} data-testid={`${testId}-empty-state-title`}>
                 {labels.noResultsTemplate.replace("{query}", activeQuery)}
               </h4>
-              <p className={styles.emptyStateText}>
+              <p className={styles.emptyStateText} data-test-id={`${testId}-empty-state-description`} data-testid={`${testId}-empty-state-description`}>
                 We couldn't find any products matching your search term. Try checking for
                 typos or searching for a general category like “Jackets”, “Merino”, or “Pants”.
               </p>
-              <button
+              <OpsPressable
                 type="button"
                 className={styles.emptyStateBtn}
                 onClick={handleClear}
                 data-test-id={`${testId}-reset`}
                 data-testid={`${testId}-reset`}
               >
-                {labels.resetButton}
-              </button>
+                <span data-test-id={`${testId}-reset-label`} data-testid={`${testId}-reset-label`}>{labels.resetButton}</span>
+              </OpsPressable>
             </div>
           )}
           {canLoadMore && !isLoading && (
-            <div className={styles.loadMoreWrap}>
-              <button
+            <div className={styles.loadMoreWrap} data-test-id={`${testId}-load-more`} data-testid={`${testId}-load-more`}>
+              <OpsPressable
                 type="button"
                 className={styles.loadMoreButton}
                 onClick={() => void handleLoadMore()}
@@ -809,12 +832,12 @@ export const ProductSearchCard = memo(function ProductSearchCard({
                 data-test-id={`${testId}-show-more`}
                 data-testid={`${testId}-show-more`}
               >
-                {isLoadingMore
+                <span data-test-id={`${testId}-show-more-label`} data-testid={`${testId}-show-more-label`}>{isLoadingMore
                   ? labels.loadingMoreProducts ?? defaultProductSearchCardLabels.loadingMoreProducts
-                  : labels.showMoreProducts ?? defaultProductSearchCardLabels.showMoreProducts}
-              </button>
+                  : labels.showMoreProducts ?? defaultProductSearchCardLabels.showMoreProducts}</span>
+              </OpsPressable>
               {totalCount !== undefined && (
-                <span className={styles.loadMoreCount}>
+                <span className={styles.loadMoreCount} data-test-id={`${testId}-load-more-count`} data-testid={`${testId}-load-more-count`}>
                   {displayedProducts.length.toLocaleString()} of {totalCount.toLocaleString()} products
                 </span>
               )}

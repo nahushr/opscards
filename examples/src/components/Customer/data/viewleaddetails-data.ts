@@ -1,4 +1,4 @@
-import type { ViewLeadData } from "@simplishelf/opscards";
+import type { ViewLeadData, ViewLeadDetailsProps } from "@simplishelf/opscards";
 
 export const sampleLeadDetailsData: ViewLeadData = {
   leadId: 2401,
@@ -42,4 +42,9 @@ export const sampleLeadDetailsData: ViewLeadData = {
   createdAt: "2026-10-15T14:22:00.000Z",
   modifiedBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" },
   modifiedAt: "2026-11-20T16:45:00.000Z",
+};
+
+export const viewLeadDetailsProps: ViewLeadDetailsProps = {
+  data: sampleLeadDetailsData,
+  testId: "view-lead-details-example",
 };

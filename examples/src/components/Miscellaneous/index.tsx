@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   CalendarEventFormCard,
   TodoList,
-  type CalendarEventDraft,
   type CalendarEventColorOption,
   type CalendarEventFormCardProps,
   type CalendarEventFormLabels,

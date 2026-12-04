@@ -18,21 +18,20 @@ import {
 } from "./apiDoc";
 
 import {
-  PRODUCT_GRID_API_ENDPOINTS,
-  addEditProductDataExample,
-  addEditProductTestData,
-  sampleDetailsPhotos,
-  sampleDetailsPhotoVariant,
-  sampleGalleryImageVariants,
-  sampleGridProductDetailsProps,
-  sampleLineItem,
-  sampleProductAllocationQueue,
-  sampleProductCards,
-  sampleProductPickerProducts,
-  sampleProductSubDetailsData,
-  sampleProductVariantGridProps,
-  sampleStorefrontProduct,
-  sampleViewProductDetailsData,
+  addEditProductProps,
+  gridProductDetailsCellProps,
+  productAllocationQueueProps,
+  productCardProps,
+  productDetailsPhotoGalleryProps,
+  productGridProps,
+  productImageGalleryProps,
+  productItemCardProps,
+  productPickerCardProps,
+  productSearchCardProps,
+  productSubDetailsComponentProps,
+  productVariantGridDetailsProps,
+  storefrontFavouriteProductCardProps,
+  viewProductDetailsProps,
 } from "./data";
 
 import AddEditProductExample from "./components/AddEditProductExample";
@@ -40,7 +39,6 @@ import ProductCardExample from "./components/ProductCardExample";
 import ProductItemCardExample from "./components/ProductItemCardExample";
 import ProductPickerCardExample from "./components/ProductPickerCardExample";
 import ProductSearchCardExample from "./components/ProductSearchCardExample";
-import { mockProductService } from "../../services";
 import ProductAllocationQueueExample from "./components/ProductAllocationQueueExample";
 import ProductVariantGridDetailsExample from "./components/ProductVariantGridDetailsExample";
 import StorefrontFavouriteProductCardExample from "./components/StorefrontFavouriteProductCardExample";
@@ -68,134 +66,103 @@ import productGridCode from "./components/ProductGridExample.tsx?raw";
 
 export const productComponents: ComponentDoc[] = [
   {
-    ...addEditProductApiDoc,
-    category: "Product",
-    dataPreview: { ...addEditProductDataExample, testData: addEditProductTestData },
-    code: addEditProductCode,
-    render: () => <AddEditProductExample />,
-  },
-  {
-    ...productCardApiDoc,
-    category: "Product",
-    dataPreview: { products: sampleProductCards },
-    code: productCardCode,
-    render: () => <ProductCardExample />,
-  },
-  {
-    ...productItemCardApiDoc,
-    category: "Product",
-    dataPreview: {
-      items: [
-        sampleLineItem,
-        {
-          ...sampleLineItem,
-          productId: 102,
-          productVariantId: 202,
-          title: "Insulated Alpine Gloves",
-          sku: "GLV-ALP-002",
-        },
-      ],
-    },
-    code: productItemCardCode,
-    render: () => <ProductItemCardExample />,
-  },
-  {
-    ...productPickerCardApiDoc,
-    category: "Product",
-    dataPreview: {
-      products: sampleProductPickerProducts,
-    },
-    code: productPickerCardCode,
-    render: () => <ProductPickerCardExample />,
-  },
-  {
-    ...productSearchCardApiDoc,
-    category: "Product",
-    dataPreview: {
-      endpoint: "/api/v1/warehouse/products",
-      suggestionsEndpoint: "/api/v1/warehouse/suggestions",
-      pageSize: 6,
-    },
-    code: productSearchCardCode,
-    render: () => <ProductSearchCardExample />,
-  },
-  {
-    ...productAllocationQueueApiDoc,
-    category: "Product",
-    dataPreview: {
-      items: sampleProductAllocationQueue,
-      filterMode: "server",
-      endpoint: "/api/v1/warehouse/allocation-queue",
-    },
-    code: productAllocationQueueCode,
-    render: () => <ProductAllocationQueueExample />,
-  },
-  {
-    ...productVariantGridDetailsApiDoc,
-    category: "Product",
-    dataPreview: {
-      variants: sampleProductVariantGridProps.variants,
-    },
-    code: productVariantGridDetailsCode,
-    render: () => <ProductVariantGridDetailsExample />,
-  },
-  {
-    ...storefrontFavouriteProductCardApiDoc,
-    category: "Product",
-    dataPreview: { product: sampleStorefrontProduct },
-    code: storefrontFavouriteProductCardCode,
-    render: () => <StorefrontFavouriteProductCardExample />,
-  },
-  {
-    ...productImageGalleryApiDoc,
-    category: "Product",
-    dataPreview: {
-      imageVariants: sampleGalleryImageVariants,
-    },
-    code: productImageGalleryCode,
-    render: () => <ProductImageGalleryExample />,
-  },
-  {
-    ...productDetailsPhotoGalleryApiDoc,
-    category: "Product",
-    dataPreview: {
-      ...sampleDetailsPhotoVariant,
-      images: sampleDetailsPhotos,
-    },
-    code: productDetailsPhotoGalleryCode,
-    render: () => <ProductDetailsPhotoGalleryExample />,
-  },
-  {
-    ...productSubDetailsComponentApiDoc,
-    category: "Product",
-    dataPreview: sampleProductSubDetailsData,
-    code: productSubDetailsComponentCode,
-    render: () => <ProductSubDetailsComponentExample />,
-  },
-  {
     ...gridProductDetailsCellApiDoc,
     category: "Product",
-    dataPreview: sampleGridProductDetailsProps.data,
+    dataPreview: gridProductDetailsCellProps,
     code: gridProductDetailsCellCode,
     render: () => <GridProductDetailsCellExample />,
   },
   {
-    ...viewProductDetailsApiDoc,
+    ...productDetailsPhotoGalleryApiDoc,
     category: "Product",
-    dataPreview: { data: sampleViewProductDetailsData },
-    code: viewProductDetailsCode,
-    render: () => <ViewProductDetailsExample />,
+    dataPreview: productDetailsPhotoGalleryProps,
+    code: productDetailsPhotoGalleryCode,
+    render: () => <ProductDetailsPhotoGalleryExample />,
+  },
+  {
+    ...productImageGalleryApiDoc,
+    category: "Product",
+    dataPreview: productImageGalleryProps,
+    code: productImageGalleryCode,
+    render: () => <ProductImageGalleryExample />,
+  },
+  {
+    ...productSubDetailsComponentApiDoc,
+    category: "Product",
+    dataPreview: productSubDetailsComponentProps,
+    code: productSubDetailsComponentCode,
+    render: () => <ProductSubDetailsComponentExample />,
+  },
+  {
+    ...productVariantGridDetailsApiDoc,
+    category: "Product",
+    dataPreview: productVariantGridDetailsProps,
+    code: productVariantGridDetailsCode,
+    render: () => <ProductVariantGridDetailsExample />,
+  },
+  {
+    ...productCardApiDoc,
+    category: "Product",
+    dataPreview: productCardProps,
+    code: productCardCode,
+    render: () => <ProductCardExample />,
+  },
+  {
+    ...productPickerCardApiDoc,
+    category: "Product",
+    dataPreview: productPickerCardProps,
+    code: productPickerCardCode,
+    render: () => <ProductPickerCardExample />,
+  },
+  {
+    ...productItemCardApiDoc,
+    category: "Product",
+    dataPreview: productItemCardProps,
+    code: productItemCardCode,
+    render: () => <ProductItemCardExample />,
+  },
+  {
+    ...productSearchCardApiDoc,
+    category: "Product",
+    dataPreview: productSearchCardProps,
+    code: productSearchCardCode,
+    render: () => <ProductSearchCardExample />,
+  },
+  {
+    ...storefrontFavouriteProductCardApiDoc,
+    category: "Product",
+    dataPreview: storefrontFavouriteProductCardProps,
+    code: storefrontFavouriteProductCardCode,
+    render: () => <StorefrontFavouriteProductCardExample />,
+  },
+  {
+    ...productAllocationQueueApiDoc,
+    category: "Product",
+    dataPreview: productAllocationQueueProps,
+    code: productAllocationQueueCode,
+    render: () => <ProductAllocationQueueExample />,
   },
   {
     ...productGridApiDoc,
     category: "Product",
-    dataPreview: {
-      endpoints: PRODUCT_GRID_API_ENDPOINTS,
-      activeViews: mockProductService.getInitialViews(),
-    },
+    dataPreview: productGridProps,
     code: productGridCode,
     render: () => <ProductGridExample />,
+  },  {
+    ...addEditProductApiDoc,
+    category: "Product",
+    dataPreview: addEditProductProps,
+    code: addEditProductCode,
+    render: () => <AddEditProductExample />,
   },
+  {
+    ...viewProductDetailsApiDoc,
+    category: "Product",
+    dataPreview: viewProductDetailsProps,
+    code: viewProductDetailsCode,
+    render: () => <ViewProductDetailsExample />,
+  },
+
 ];
 
 export const productCategory: FeatureGroup = {

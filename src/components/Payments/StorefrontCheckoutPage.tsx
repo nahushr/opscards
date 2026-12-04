@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
@@ -208,13 +209,13 @@ const COUNTRY_OPTIONS = [
 const SUMMARY_LABELS: StorefrontOrderSummaryLabels = {
   eyebrow: "Your order",
   title: "Order summary",
-  products: "🛍️ Products",
-  discounts: "🏷️ Discounts",
-  packaging: "📦 Packaging",
-  shipping: "🚚 Shipping",
-  insurance: "🛡️ Insurance",
-  salesTax: "🧾 Sales tax",
-  total: "💳 Order total",
+  products: "Products",
+  discounts: "Discounts",
+  packaging: "Packaging",
+  shipping: "Shipping",
+  insurance: "Insurance",
+  salesTax: "Sales tax",
+  total: "Order total",
 };
 
 /**
@@ -669,7 +670,10 @@ export function StorefrontCheckoutPage({
               gatewayButtons={{ configuration: gatewayConfiguration, onPay: expressCheckout?.onPay ?? onExpressPay, showGooglePay: expressCheckout?.showGooglePay, showPaypal: expressCheckout?.showPaypal, showRazorpay: expressCheckout?.showRazorpay, requireSecrets: expressCheckout?.showConfiguration }}
               footerContent={
                 <button type="submit" disabled={isSubmitting || Boolean(activeSavedCard && activeSavedCard.savedPaymentMethodId == null && activeSavedCard.id == null)} className={`ops-storefront-order-summary__checkout-button ${styles.placeOrderBtn}`}>
-                  {isSubmitting ? "Processing payment..." : "Place order"}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <span>{isSubmitting ? "Processing payment..." : "Place order"}</span>
+                    <ArrowForwardOutlinedIcon fontSize="small" aria-hidden="true" />
+                  </span>
                 </button>
               }
             />

@@ -530,6 +530,7 @@ function SingleProductPickerCard({
     }
   }
 
+  const cardTestId = testId ?? product.testId ?? `product-picker-card-${product.productId}`;
   const galleryTrigger = renderImage?.({
     variant: { id: selectedVariant.productVariantId, label: getVariantSizingLabel(selectedVariant, labels) },
     images: (product.images ?? []).map((img) => ({ url: img.url, label: img.label })),
@@ -541,14 +542,12 @@ function SingleProductPickerCard({
       initialVariantId={selectedVariant.productVariantId}
       title={product.title}
       variantLabel={getVariantSizingLabel(selectedVariant, labels)}
-      testId={`po-gallery-${product.productId}`}
+      testId={`${cardTestId}-gallery`}
     />
   );
 
-  const cardTestId = testId ?? product.testId ?? `product-picker-card-${product.productId}`;
-
   return (
-    <div className="product-picker-card-wrapper" style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}>
+      <div className="product-picker-card-wrapper" style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }} data-testid={`${cardTestId}-wrapper`} data-test-id={`${cardTestId}-wrapper`}>
       <article className="ops-card ops-card--purchase-order-product ops-po-product-card" aria-label={product.title} data-test-id={cardTestId} data-testid={cardTestId} style={{ width: "100%", height: "100%", ...(disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none" } : {}) }}>
         <header className="ops-po-product-card__header">
           <div className="ops-po-product-card__media">
@@ -578,7 +577,7 @@ function SingleProductPickerCard({
             showImage={false}
             showCategories={false}
             reserveVariantSpace
-            testId={`purchase-order-product-details-${product.productId}`}
+            testId={`${cardTestId}-product-details`}
             className="ops-po-product-card__intro"
           />
         </header>
@@ -591,18 +590,20 @@ function SingleProductPickerCard({
                   className={`ops-po-product-card__meta-placeholder ${item.className ?? ""}`}
                   key={`meta-placeholder-${index}`}
                   aria-hidden="true"
+                  data-testid={`${cardTestId}-meta-${index}`}
+                  data-test-id={`${cardTestId}-meta-${index}`}
                 />
               ) : (
-                <div className={`ops-po-product-card__meta-item ${item.className ?? ""}`} key={item.label}>
-                  <dt>{item.label}</dt>
-                  <dd>{item.value || "-"}</dd>
+                <div className={`ops-po-product-card__meta-item ${item.className ?? ""}`} key={item.label} data-testid={`${cardTestId}-meta-${index}`} data-test-id={`${cardTestId}-meta-${index}`}>
+                  <dt data-testid={`${cardTestId}-meta-${index}-label`} data-test-id={`${cardTestId}-meta-${index}-label`}>{item.label}</dt>
+                  <dd data-testid={`${cardTestId}-meta-${index}-value`} data-test-id={`${cardTestId}-meta-${index}-value`}>{item.value || "-"}</dd>
                 </div>
               )
             ))}
           </dl>
 
           <div className="ops-po-product-card__purchase">
-            <div className="ops-po-product-card__variant-options" aria-label="Product options">
+            <div className="ops-po-product-card__variant-options" aria-label="Product options" data-testid={`${cardTestId}-variant-options`} data-test-id={`${cardTestId}-variant-options`}>
                 {selectorFields.map(({ key, label, value, displayValue, isDropdown, options, onChange }) => {
                   const selectOptions = options.map((opt) => ({
                     value: opt.value,
@@ -611,11 +612,12 @@ function SingleProductPickerCard({
                   }));
 
                   return (
-                    <div className="ops-po-product-card__select-wrap" key={key}>
-                      <span className="ops-po-product-card__label" id={`po-lbl-${key}-${product.productId}`}>{label}</span>
+                    <div className="ops-po-product-card__select-wrap" key={key} data-testid={`${cardTestId}-${key}`} data-test-id={`${cardTestId}-${key}`}>
+                      <span className="ops-po-product-card__label" id={`${cardTestId}-${key}-label`} data-testid={`${cardTestId}-${key}-label`} data-test-id={`${cardTestId}-${key}-label`}>{label}</span>
                       {isDropdown ? (
                         <SelectInput
-                          id={`po-${key}-${product.productId}`}
+                          id={`${cardTestId}-${key}-input`}
+                          inputProps={{ "data-testid": `${cardTestId}-${key}-input`, "data-test-id": `${cardTestId}-${key}-input` }}
                           value={value}
                           options={selectOptions}
                           onChange={onChange}
@@ -624,7 +626,7 @@ function SingleProductPickerCard({
                           fullWidth
                         />
                       ) : (
-                        <div className="ops-po-product-card__static-value" aria-labelledby={`po-lbl-${key}-${product.productId}`}>
+                        <div className="ops-po-product-card__static-value" aria-labelledby={`${cardTestId}-${key}-label`} data-testid={`${cardTestId}-${key}-value`} data-test-id={`${cardTestId}-${key}-value`}>
                           {displayValue}
                         </div>
                       )}
@@ -633,21 +635,23 @@ function SingleProductPickerCard({
                 })}
             </div>
 
-            <section className="ops-po-product-card__order-options" aria-label={labels.quantityAndPricing}>
+            <section className="ops-po-product-card__order-options" aria-label={labels.quantityAndPricing} data-testid={`${cardTestId}-order-options`} data-test-id={`${cardTestId}-order-options`}>
               <div className="ops-po-product-card__controls">
-                <div className="ops-po-product-card__quantity-field">
-                  <label className="ops-po-product-card__label" htmlFor={`po-quantity-${product.productId}`}>{labels.quantity}</label>
-                  <div className="ops-po-product-card__stepper">
+                <div className="ops-po-product-card__quantity-field" data-testid={`${cardTestId}-quantity`} data-test-id={`${cardTestId}-quantity`}>
+                  <label className="ops-po-product-card__label" htmlFor={`${cardTestId}-quantity-input`} data-testid={`${cardTestId}-quantity-label`} data-test-id={`${cardTestId}-quantity-label`}>{labels.quantity}</label>
+                  <div className="ops-po-product-card__stepper" data-testid={`${cardTestId}-quantity-stepper`} data-test-id={`${cardTestId}-quantity-stepper`}>
                     <OpsPressable
                       type="button"
                       onClick={() => updateQuantity(quantity - 1)}
+                      data-testid={`${cardTestId}-quantity-decrease`}
+                      data-test-id={`${cardTestId}-quantity-decrease`}
                       disabled={quantity <= 1 || alreadyAdded || outOfStock || stockUnavailable}
                       aria-label={labels.decreaseQuantity}
                     >
                       −
                     </OpsPressable>
                     <TextFieldInput
-                      id={`po-quantity-${product.productId}`}
+                      id={`${cardTestId}-quantity-input`}
                       type="number"
                       value={quantityDraft}
                       onChange={handleQuantityInputChange}
@@ -660,12 +664,15 @@ function SingleProductPickerCard({
                         min: 1,
                         max: maxQuantity ?? undefined,
                         "aria-label": interpolate(labels.productQuantityAriaTemplate, { title: product.title }),
-                        "data-test-id": `purchase-order-qty-${product.productId}`,
+                        "data-testid": `${cardTestId}-quantity-input`,
+                        "data-test-id": `${cardTestId}-quantity-input`,
                       }}
                     />
                     <OpsPressable
                       type="button"
                       onClick={() => updateQuantity(quantity + 1)}
+                      data-testid={`${cardTestId}-quantity-increase`}
+                      data-test-id={`${cardTestId}-quantity-increase`}
                       disabled={(maxQuantity != null && quantity >= maxQuantity) || alreadyAdded || outOfStock || stockUnavailable}
                       aria-label={labels.increaseQuantity}
                     >
@@ -674,10 +681,10 @@ function SingleProductPickerCard({
                   </div>
                 </div>
 
-                <div className="ops-po-product-card__price-field">
-                  <label className="ops-po-product-card__label" htmlFor={`po-price-${product.productId}`}>{labels.pricePerUnit}</label>
+                <div className="ops-po-product-card__price-field" data-testid={`${cardTestId}-price`} data-test-id={`${cardTestId}-price`}>
+                  <label className="ops-po-product-card__label" htmlFor={`${cardTestId}-price-input`} data-testid={`${cardTestId}-price-label`} data-test-id={`${cardTestId}-price-label`}>{labels.pricePerUnit}</label>
                   <CurrencyNumberInput
-                    id={`po-price-${product.productId}`}
+                    id={`${cardTestId}-price-input`}
                     compact
                     currency={currency}
                     currencyOptions={currencyOptions}
@@ -693,26 +700,27 @@ function SingleProductPickerCard({
                       min: 0,
                       step: 0.01,
                       "aria-label": interpolate(labels.productPriceAriaTemplate, { title: product.title }),
-                      "data-test-id": `purchase-order-price-${product.productId}`,
+                      "data-testid": `${cardTestId}-price-input`,
+                      "data-test-id": `${cardTestId}-price-input`,
                     }}
                   />
                 </div>
               </div>
-              <div className="ops-po-product-card__line-total">
-                <OpsText kind="inherit" component="span">{labels.lineTotal}</OpsText>
-                <output>{formatCurrency(lineTotal)}</output>
+              <div className="ops-po-product-card__line-total" data-testid={`${cardTestId}-line-total`} data-test-id={`${cardTestId}-line-total`}>
+                <OpsText kind="inherit" component="span" data-testid={`${cardTestId}-line-total-label`} data-test-id={`${cardTestId}-line-total-label`}>{labels.lineTotal}</OpsText>
+                <output data-testid={`${cardTestId}-line-total-value`} data-test-id={`${cardTestId}-line-total-value`}>{formatCurrency(lineTotal)}</output>
               </div>
             </section>
 
             <OpsPressable
               type="button"
               className="ops-po-product-card__add"
-              data-test-id={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`} data-testid={`purchase-order-add-product-${product.productId}-${selectedVariant.productVariantId}`}
+              data-test-id={`${cardTestId}-add-to-order`} data-testid={`${cardTestId}-add-to-order`}
               onClick={addToOrder}
               disabled={alreadyAdded || outOfStock || stockUnavailable}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l3 12h10l3-9H6" /><circle cx="8" cy="19" r="1" /><circle cx="18" cy="19" r="1" /></svg>
-              <OpsText kind="inherit" component="span">{alreadyAdded ? labels.addedToOrder : outOfStock ? labels.outOfStock : stockUnavailable ? labels.stockUnavailable : labels.addToOrder}</OpsText>
+              <OpsText kind="inherit" component="span" data-testid={`${cardTestId}-add-to-order-label`} data-test-id={`${cardTestId}-add-to-order-label`}>{alreadyAdded ? labels.addedToOrder : outOfStock ? labels.outOfStock : stockUnavailable ? labels.stockUnavailable : labels.addToOrder}</OpsText>
             </OpsPressable>
           </div>
         </div>

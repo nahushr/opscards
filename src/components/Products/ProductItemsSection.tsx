@@ -28,6 +28,7 @@ import {
   type PurchaseOrderLineItemData,
 } from "./ProductItemCard";
 import type { ProductSubDetailsComponentLabels } from "./ProductSubDetailsComponent";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import { toast } from "../Toast";
 import { ProductActionsSection } from "./ProductActionsSection";
 
@@ -190,10 +191,13 @@ export interface SelectedShippingResult {
 }
 
 export interface ProductItemsSectionProps {
+  /** Root test ID prefix propagated to actions, line items, totals, and custom modal renderers. */
+  testId?: string;
   labels: ProductItemsSectionLabels;
   grandTotalLabels: GrandTotalSummaryLabels;
   productItems: any[];
   productDetailsLabels: ProductSubDetailsComponentLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   onProductItemsChange?: (items: any[]) => void;
   embedded?: boolean;
   currency?: string;
@@ -215,6 +219,7 @@ export interface ProductItemsSectionProps {
   renderProductActions?: (props: {
     disabled?: boolean;
     onAddProduct: () => void;
+    testId?: string;
   }) => ReactNode;
   renderProductPickerModal?: (props: {
     open: boolean;
@@ -225,6 +230,7 @@ export interface ProductItemsSectionProps {
       productVariantId?: number;
     }>;
     requiredCurrency?: string;
+    testId?: string;
   }) => ReactNode;
   renderShippingOptimizationModal?: (props: {
     open: boolean;
@@ -232,6 +238,7 @@ export interface ProductItemsSectionProps {
     optimizationResult: any;
     onConfirm: (result: SelectedShippingResult) => void;
     isLoading: boolean;
+    testId?: string;
     productItems: Array<{
       productId: number;
       productVariantId?: number;
@@ -303,9 +310,11 @@ const useLatestGuard = () => {
 export const ProductItemsSection = memo(
   ({
     labels,
+    testId = "product-items-section",
     grandTotalLabels,
     productItems = [],
     productDetailsLabels,
+    inventoryDialog,
     onProductItemsChange,
     embedded = false,
     currency,
@@ -904,12 +913,15 @@ export const ProductItemsSection = memo(
                 currency={orderCurrency}
                 isView={isView}
                 disabled={disabled}
+                testId={`${testId}-totals`}
               />
     );
 
     return (
       <SectionWrapper
         className={embedded ? undefined : "product-items-section"}
+        data-testid={testId}
+        data-test-id={testId}
       >
         {!embedded && (
           <>
@@ -917,6 +929,8 @@ export const ProductItemsSection = memo(
               kind="subheader"
               label={labels.sectionTitle}
               className="product-items-section__section-title"
+              data-testid={`${testId}-title`}
+              data-test-id={`${testId}-title`}
             />
             <AppDivider className="product-items-section__divider" />
           </>
@@ -927,12 +941,14 @@ export const ProductItemsSection = memo(
             renderProductActions({
               disabled,
               onAddProduct: handleOpenPicker,
+              testId: `${testId}-actions`,
             })
           ) : (
             <ProductActionsSection
               disabled={disabled}
               onAddProduct={handleOpenPicker}
               label={labels.addProductLabel}
+              testId={`${testId}-actions`}
             />
           ))}
 
@@ -945,6 +961,7 @@ export const ProductItemsSection = memo(
             productVariantId: item.productVariantId,
           })),
           requiredCurrency,
+          testId: `${testId}-product-picker-modal`,
         })}
 
         {renderShippingOptimizationModal ? renderShippingOptimizationModal({
@@ -953,6 +970,7 @@ export const ProductItemsSection = memo(
           optimizationResult,
           onConfirm: handleShippingConfirm,
           isLoading: shippingLoading,
+          testId: `${testId}-shipping-allocation-modal`,
           productItems: formProductItems.map((item) => ({
             productId: item.productId,
             productVariantId: item.productVariantId,
@@ -1027,10 +1045,12 @@ export const ProductItemsSection = memo(
           />
         )}
 
-        <AppBox className="product-items-section__product-list-container">
+        <AppBox className="product-items-section__product-list-container" data-testid={`${testId}-product-list`} data-test-id={`${testId}-product-list`}>
           {formProductItems.length === 0 ? (
             <AppBox
               className="product-items-section__empty-state"
+              data-testid={`${testId}-empty-state`}
+              data-test-id={`${testId}-empty-state`}
               sx={{
                 display: "flex",
                 flexDirection: "column",
@@ -1050,6 +1070,8 @@ export const ProductItemsSection = memo(
                 kind="body"
                 align="center"
                 sx={{ textAlign: "center", fontWeight: 600, color: "#192b31", mb: 0.5 }}
+                data-testid={`${testId}-empty-title`}
+                data-test-id={`${testId}-empty-title`}
               >
                 {labels.emptyStateTitle}
               </OpsText>
@@ -1058,18 +1080,22 @@ export const ProductItemsSection = memo(
                   kind="secondary"
                   align="center"
                   sx={{ textAlign: "center", color: "#62756d", maxWidth: 460 }}
+                  data-testid={`${testId}-empty-description`}
+                  data-test-id={`${testId}-empty-description`}
                 >
                   {labels.emptyStateDescription}
                 </OpsText>
               )}
             </AppBox>
           ) : (
-            <AppBox className="product-items-section__product-list product-items-section__product-list--spaced">
+            <AppBox className="product-items-section__product-list product-items-section__product-list--spaced" data-testid={`${testId}-line-items`} data-test-id={`${testId}-line-items`}>
               <ProductItemCard
                 items={formProductItems}
+                testId={`${testId}-item-cards`}
                 shippingAddress={deliveryAddress}
                 labels={labels.productItemLabels}
                 productDetailsLabels={productDetailsLabels}
+                inventoryDialog={inventoryDialog}
                 isView={isView}
                 disabled={disabled}
                 onRemoveProduct={handleRemoveProduct}

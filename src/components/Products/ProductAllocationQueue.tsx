@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
-import { SearchInput } from "../Primitives/inputs";
+import { OpsPressable, SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { GridChip } from "../Grid/GridChip";
@@ -257,11 +257,11 @@ export function ProductAllocationQueue({
   return (
     <section ref={rootRef} className={styles.queue} aria-label={labels.queueAriaLabel} data-test-id={testId} data-testid={testId}>
       <div className={styles.header}>
-        <h3>{labels.title}</h3>
+        <h3 data-test-id={`${testId}-title`} data-testid={`${testId}-title`}>{labels.title}</h3>
         {chips && chips.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }} data-test-id={`${testId}-chips`} data-testid={`${testId}-chips`}>
             {chips.map((chip, idx) => (
-              <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" />
+              <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" testId={`${testId}-chip-${idx}`} />
             ))}
           </div>
         )}
@@ -280,8 +280,8 @@ export function ProductAllocationQueue({
       <div ref={listRef} className={styles.list} style={listStyle} data-test-id={`${testId}-items`} data-testid={`${testId}-items`} aria-busy={loading}>
         {loading ? (
           <div className={styles.loading} role="status" aria-live="polite" data-test-id={`${testId}-loading`} data-testid={`${testId}-loading`}>
-            <AppCircularProgress size={20} thickness={4} aria-label={labels.loadingAriaLabel} />
-            <span>{labels.loadingText}</span>
+            <AppCircularProgress size={20} thickness={4} aria-label={labels.loadingAriaLabel} data-test-id={`${testId}-loading-progress`} data-testid={`${testId}-loading-progress`} />
+            <span data-test-id={`${testId}-loading-message`} data-testid={`${testId}-loading-message`}>{labels.loadingText}</span>
           </div>
         ) : (
           <>
@@ -289,13 +289,14 @@ export function ProductAllocationQueue({
               const placement = placementLabel(item, labels);
               const selected = selectedProductId != null && String(selectedProductId) === String(item.id);
               const itemId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, "-");
+              const itemTestId = item.testId ?? `${testId}-product-${itemId}`;
               return (
-                <button
+                <OpsPressable
                   type="button"
                   key={String(item.id)}
                   className={styles.product}
-                  data-test-id={`${testId}-product-${itemId}`}
-                  data-testid={`${testId}-product-${itemId}`}
+                  data-test-id={itemTestId}
+                  data-testid={itemTestId}
                   data-fully-placed={placement.fullyPlaced}
                   aria-pressed={selected}
                   onClick={() => handleSelect(item)}
@@ -312,16 +313,16 @@ export function ProductAllocationQueue({
                     data={item.product}
                     testId={`${testId}-identity-${itemId}`}
                   />
-                  <small className={placement.fullyPlaced ? styles.placedMeta : undefined}>
+                  <small className={placement.fullyPlaced ? styles.placedMeta : undefined} data-test-id={`${testId}-placement-${itemId}`} data-testid={`${testId}-placement-${itemId}`}>
                     {placement.fullyPlaced && <CheckCircleOutline aria-hidden="true" />}
                     {placement.text}
                   </small>
-                </button>
+                </OpsPressable>
               );
             })}
             {canLoadMore && (
               <div className={styles.loadMoreWrap}>
-                <button
+                <OpsPressable
                   type="button"
                   className={styles.loadMoreButton}
                   onClick={() => void handleLoadMore()}
@@ -330,10 +331,10 @@ export function ProductAllocationQueue({
                   data-test-id={`${testId}-show-more`}
                   data-testid={`${testId}-show-more`}
                 >
-                  {loadingMore
+                  <span data-test-id={`${testId}-show-more-label`} data-testid={`${testId}-show-more-label`}>{loadingMore
                     ? labels.loadingMoreProducts ?? "Loading more products…"
-                    : labels.showMoreProducts ?? "Show more products"}
-                </button>
+                    : labels.showMoreProducts ?? "Show more products"}</span>
+                </OpsPressable>
               </div>
             )}
             {filteredItems.length === 0 && (
@@ -345,7 +346,7 @@ export function ProductAllocationQueue({
         )}
       </div>
       <div className={styles.footer} data-test-id={`${testId}-footer`} data-testid={`${testId}-footer`}>
-        <span>
+        <span data-test-id={`${testId}-footer-summary`} data-testid={`${testId}-footer-summary`}>
           {loading
             ? labels.updatingResults
             : filterMode === "server"

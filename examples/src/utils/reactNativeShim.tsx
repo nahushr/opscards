@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import { forwardRef } from "react";
 import { PolyFormPressable } from "@simplishelf/polyform/buttons";
 
 function flattenStyle(style: any): Record<string, any> {

@@ -1,5 +1,6 @@
-import type { ProductCardData, ProductCardLabels, ProductCardVariantData } from "@simplishelf/opscards";
+import type { ProductCardData, ProductCardLabels, ProductCardProps, ProductCardVariantData } from "@simplishelf/opscards";
 import { fetchProducts } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 
 /** Fetches ProductCard showcase items from mockProductService (serverProducts1000.json). */
@@ -9,15 +10,13 @@ function getSampleProductCards(): ProductCardData[] {
     ...fetchProducts({ start: 4, end: 7 }),
   ];
 
-  return catalog.map((product, index): ProductCardData => ({
+  return catalog.map((product): ProductCardData => ({
     id: `PROD-${product.productId}`,
     testId: `product-card-${product.productId}`,
     title: product.title,
     brand: product.brand,
     category: product.category,
-    promoChip: index === 0 ? { label: "Featured", color: "#17191b" } : undefined,
     description: product.descriptionHtml?.replace(/<[^>]+>/g, "") ?? "",
-    badge: index === 0 ? "High Velocity Stock" : undefined,
     variants: product.variants.map((variant): ProductCardVariantData => {
       const variantImages = Object.entries(variant.images ?? {})
         .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
@@ -31,11 +30,10 @@ function getSampleProductCards(): ProductCardData[] {
         color: variant.color,
         colorLabel: variant.colorLabel,
         sizeLabel: variant.sizeLabel,
-        packLabel: variant.packageType,
         sku: variant.sku,
         images: variantImages.length > 0 ? variantImages : undefined,
-        price: variant.price,
-        compareAtPrice: variant.discount ? Number((variant.price * 1.15).toFixed(2)) : undefined,
+        price: variant.currentPrice,
+        compareAtPrice: variant.discount ? variant.price : undefined,
         currency: variant.currency,
         currencyDisplay: "symbol",
         locale: "en-US",
@@ -45,8 +43,7 @@ function getSampleProductCards(): ProductCardData[] {
         itemsAvailable: variant.availableQuantity,
         specs: {
           Category: product.category,
-          Material: variant.material ?? "Technical blend",
-          Condition: variant.condition ?? "New",
+          Condition: variant.condition,
         },
       };
     }),
@@ -98,3 +95,20 @@ export const sampleProductCardLabels: ProductCardLabels = {
 
 
 export const productCardTestId = "product-card";
+
+export const productCardProps: ProductCardProps = {
+  testId: productCardTestId,
+  labels: sampleProductCardLabels,
+  data: sampleProductCards,
+  onFavoriteToggle: (isFavorite, product) =>
+    logToShowcaseConsole(`[ProductCard] favoriteToggle: ${product.title} -> ${isFavorite}`),
+  onVariantChange: (variant, product) =>
+    logToShowcaseConsole(`[ProductCard] variantChange: ${product.title} -> ${variant.sku ?? variant.label ?? "variant"}`),
+  onAddToCart: (product, variant) =>
+    logToShowcaseConsole(`[ProductCard] addToCart: ${product.title} (${variant?.sku ?? "default"})`),
+  onQuantityChange: (quantity, product, variant) =>
+    logToShowcaseConsole(`[ProductCard] quantityChange: ${product.title} (${variant?.sku ?? "default"}) -> ${quantity}`),
+  onClick: (product) =>
+    logToShowcaseConsole(`[ProductCard] click: ${product.title}`),
+  style: { width: "100%" },
+};

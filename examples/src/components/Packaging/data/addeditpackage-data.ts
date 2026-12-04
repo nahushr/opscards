@@ -6,11 +6,19 @@ import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import { FieldType } from "@simplishelf/polyform";
 import {
   AddEditProductFieldType,
+  DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
+  PACKAGE_GRID_COLUMNS,
+  PRODUCT_GRID_COLUMNS,
+  type AddEditPackageProps,
   type AddEditPackageValues,
   type AddEditProductCardConfig,
   type PickupLocationGridProps,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchPickupLocations, mockPackageService } from "../../../services";
+import { createLocationInventoryEndpoints, fetchPackages, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
+import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
+import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
+import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 
 const handlePackageFieldChange = (_value: unknown, _name: string): void => {};
 
@@ -42,38 +50,11 @@ const ATTACHMENT_SLOTS = [
 
 /** Fetches sample package form values from mockPackageService and mockPickupLocationService. */
 export function getAddEditPackageTestData(): Partial<AddEditPackageValues> {
-  const pkg = mockPackageService.getAllRowsSnapshot()[0];
+  const pkg = fetchPackages({ start: 0, end: 1 })[0];
   if (!pkg) {
     throw new Error("mockPackageService returned no package records.");
   }
-  const allLocations = fetchPickupLocations({ start: 0, end: 500 });
-  return {
-    packageName: pkg.packageName,
-    packageType: pkg.packageType as AddEditPackageValues["packageType"],
-    length: pkg.length,
-    breadth: pkg.breadth,
-    height: pkg.height,
-    maxWeight: pkg.maxWeight,
-    standardCapacity: pkg.capacity,
-    packingWeightLimit: pkg.packingWeightLimit,
-    currency: pkg.currency as AddEditPackageValues["currency"],
-    pricePerUnit: pkg.pricePerUnit,
-    notes: pkg.notes,
-    attachment1: pkg.images[0],
-    attachment2: pkg.images[1],
-    attachment3: pkg.images[2],
-    attachment4: pkg.images[3],
-    attachment5: pkg.images[4],
-    pickupLocationQuantities: Object.fromEntries(
-      allLocations.map((loc) => [
-        loc.pickupLocationId,
-        {
-          quantity: loc.packageQuantity,
-          lastRestockDate: loc.lastRestockDate,
-        },
-      ]),
-    ),
-  };
+  return pkg.addEditFormValues;
 }
 
 export const packageFormTestData: Partial<AddEditPackageValues> = getAddEditPackageTestData();
@@ -167,7 +148,35 @@ const packageFormCardDefinitions: AddEditProductCardConfig[] = [
             label: "Package stock by pickup location",
             type: AddEditProductFieldType.DataGrid,
             fullRow: true,
-            defaultValue: {},
+            fetchData: (params) => queryPickupLocationsServerApi("/api/v1/warehouse/pickup-locations", params),
+            dataTestId: "package-pickup-location-grid",
+            disableViews: true,
+            inventoryEndpoints: {
+              products: {
+                fetchData: (request) => mockProductService.fetchData(request),
+                dataTestId: "package-pickup-location-inventory-products-grid",
+                disableViews: true,
+                columns: [
+                  PRODUCT_GRID_COLUMNS.PRODUCT_DETAILS,
+                  PRODUCT_GRID_COLUMNS.TAX_CATEGORY,
+                  PRODUCT_GRID_COLUMNS.TAGS,
+                  PRODUCT_GRID_COLUMNS.ORDER_WARRANTY_RETURNS,
+                  PRODUCT_GRID_COLUMNS.CREATED_BY_USER_INFO,
+                ],
+              },
+              packages: {
+                fetchData: (request) => mockPackageService.fetchData(request),
+                dataTestId: "package-pickup-location-inventory-packages-grid",
+                disableViews: true,
+                columns: [
+                  PACKAGE_GRID_COLUMNS.PACKAGE_DETAILS,
+                  PACKAGE_GRID_COLUMNS.PACKAGE_METRICS,
+                  PACKAGE_GRID_COLUMNS.PICKUP_LOCATIONS,
+                  PACKAGE_GRID_COLUMNS.CREATED_BY_USER_INFO,
+                ],
+              },
+            },
+            defaultValue: addEditPackageTestData.pickupLocationQuantities ?? {},
           },
         ],
       },
@@ -176,16 +185,24 @@ const packageFormCardDefinitions: AddEditProductCardConfig[] = [
 ];
 
 export const packageFormCards: AddEditProductCardConfig[] = packageFormCardDefinitions.map((card) => ({
+  dataTestId: `package-edit-${card.id}-card`,
   ...card,
   sections: card.sections.map((section) => ({
     ...section,
-    fields: section.fields.map((field) => ({
-      required: false,
-      fullRow: false,
-      defaultValue: "",
-      onChange: handlePackageFieldChange,
-      ...field,
-    })),
+    fields: section.fields.map((field) => {
+      const normalizedFieldKey = field.name.replaceAll(".{index}.", "-").replaceAll(".", "-");
+      return {
+        required: false,
+        fullRow: false,
+        defaultValue: "",
+        onChange: handlePackageFieldChange,
+        dataTestId: `package-field-${normalizedFieldKey}`,
+        labelTestId: `package-field-${normalizedFieldKey}-label`,
+        inputTestId: `package-field-${normalizedFieldKey}-input`,
+        ...(field.type === FieldType.Image ? { imageTestId: `package-field-${normalizedFieldKey}-image` } : {}),
+        ...field,
+      };
+    }),
   })),
 }));
 
@@ -196,8 +213,48 @@ export const addEditPackageDataExample = {
 
 export const addEditPackagePickupLocationGridProps: Partial<PickupLocationGridProps> = {
   dataTestId: "package-pickup-location-grid",
+  labels: tableGridLabels,
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
+  externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   hideIncludeDeleted: true,
   inventoryEndpoints: createLocationInventoryEndpoints(),
+  stockQuantityField: "packageQuantity",
+  stockQuantityHeaderName: "Package quantity",
+  showStockQuantityColumn: true,
+  restockDateField: "lastRestockDate",
+  showRestockDateColumn: true,
+};
+
+const packagePayloadState: { current: AddEditPackageValues } = {
+  current: { ...addEditPackageTestData } as AddEditPackageValues,
+};
+
+const setPackagePayloadPath = (target: Record<string, any>, path: string, value: unknown): void => {
+  const keys = path.split(".");
+  let cursor = target;
+  keys.forEach((key, index) => {
+    if (index === keys.length - 1) cursor[key] = value;
+    else {
+      if (cursor[key] == null || typeof cursor[key] !== "object") cursor[key] = {};
+      cursor = cursor[key] as Record<string, any>;
+    }
+  });
+};
+
+export const addEditPackageProps: AddEditPackageProps = {
+  testId: "add-edit-package",
+  cards: packageFormCards,
+  testData: addEditPackageTestData,
+  pickupLocationGridProps: addEditPackagePickupLocationGridProps,
+  onFieldChange: (name, value) => {
+    setPackagePayloadPath(packagePayloadState.current as Record<string, any>, name, value);
+  },
+  onSubmit: (values) => {
+    packagePayloadState.current = values;
+    logToShowcaseConsole(packagePayloadState.current, "Create package API payload");
+    openShowcaseConsole("add-edit-package");
+  },
 };
 
 export const addEditPackageData = {

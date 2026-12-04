@@ -1,5 +1,5 @@
-import type { FulfillmentCenterDetailsCardLabels } from "@simplishelf/opscards";
-import { mockPickupLocationService } from "../../../services";
+import type { FulfillmentCenterDetailsCardLabels, FulfillmentCenterDetailsCardProps } from "@simplishelf/opscards";
+import { fetchPickupLocations } from "../../../services";
 
 export const sampleFulfillmentCenterDetailsCardLabels: FulfillmentCenterDetailsCardLabels = {
   rootAriaLabelTemplate: "Fulfillment center details for {name}",
@@ -17,28 +17,21 @@ export const sampleFulfillmentCenterDetailsCardLabels: FulfillmentCenterDetailsC
   countryFallbackLabel: "Country",
 };
 
-const loc = mockPickupLocationService.getAllRowsSnapshot()[0];
+const loc = fetchPickupLocations({ start: 0, end: 1 })[0];
 if (!loc) {
   throw new Error("mockPickupLocationService returned no pickup location records.");
 }
 
-export const sampleFulfillmentCenterLocation = {
-  pickupLocationId: loc.pickupLocationId,
-  locationName: String(loc.locationName),
-  facilityType: String(loc.facilityType),
-  contactName: [loc.contact?.firstName, loc.contact?.lastName].filter(Boolean).join(" "),
-  contactEmail: String(loc.contact.email),
-  contactPhone: String(loc.contact.phone),
-  role: String(loc.contact.role),
-  distanceMiles: 14.2,
-  address: {
-    streetAddress: String(loc.address.streetAddress),
-    streetAddress2: String(loc.address.streetAddress2 ?? ""),
-    city: String(loc.address.city),
-    state: String(loc.address.state),
-    postalCode: String(loc.address.postalCode),
-    country: String(loc.address.country),
-  },
+export const sampleFulfillmentCenterLocation = loc.fulfillmentCenterLocation;
+
+export const fulfillmentCenterDetailsCardProps: FulfillmentCenterDetailsCardProps = {
+  location: sampleFulfillmentCenterLocation,
+  labels: sampleFulfillmentCenterDetailsCardLabels,
+  showCard: true,
+  showLocationName: true,
+  showFacilityTag: true,
+  testId: "fulfillment-center-details-card-example",
+  style: { width: "min(100%, 520px)" },
 };
 
 

@@ -1,4 +1,3 @@
-import { addEditPurchaseOrderDataExample } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -20,16 +19,18 @@ import { mockOrderService, mockPurchaseOrderService } from "../../services";
 import {
   ORDER_GRID_API_ENDPOINTS,
   PURCHASE_ORDER_GRID_API_ENDPOINTS,
-  addEditPurchaseOrderData,
-  allocationPreviewProducts,
-  sampleAvailableCouriers,
-  sampleGridOrder,
-  sampleGridPurchaseOrder,
-  sampleOrderDetailsData,
-  sampleOrderLines,
-  samplePurchaseOrderDetailsData,
-  sampleShipmentPlans,
-  sampleStorefrontOrderSummaryValues,
+  addEditPurchaseOrderProps,
+  sampleAvailableCouriersProps,
+  customShipmentAllocationCardProps,
+  fulfillmentShipmentCardProps,
+  gridOrderCellProps,
+  gridPurchaseOrderCellProps,
+  orderSummaryCardProps,
+  storefrontOrderSummaryProps,
+  viewOrderDetailsProps,
+  viewPurchaseOrderDetailsProps,
+  orderGridProps,
+  purchaseOrderGridProps,
 } from "./data";
 
 import AddEditPurchaseOrderExample from "./components/AddEditPurchaseOrderExample";
@@ -60,16 +61,66 @@ import gridOrderCellCode from "./components/GridOrderCellExample.tsx?raw";
 
 export const orderComponents: ComponentDoc[] = [
   {
-    ...addEditPurchaseOrderApiDoc,
+    ...gridOrderCellApiDoc,
     category: "Order",
-    dataPreview: { ...addEditPurchaseOrderDataExample, testData: addEditPurchaseOrderData.testData },
-    code: addEditPurchaseOrderCode,
-    render: () => <AddEditPurchaseOrderExample />,
+    dataPreview: { ...gridOrderCellProps },
+    code: gridOrderCellCode,
+    render: () => <GridOrderCellExample />,
+  },
+  {
+    ...gridPurchaseOrderCellApiDoc,
+    category: "Order",
+    dataPreview: { ...gridPurchaseOrderCellProps },
+    code: gridPurchaseOrderCellCode,
+    render: () => <GridPurchaseOrderCellExample />,
+  },
+  {
+    ...orderSummaryCardApiDoc,
+    category: "Order",
+    dataPreview: { ...orderSummaryCardProps },
+    code: orderSummaryCardCode,
+    render: () => <OrderSummaryCardExample />,
+  },
+  {
+    ...availableCouriersCardApiDoc,
+    category: "Order",
+    dataPreview: { ...sampleAvailableCouriersProps },
+    code: availableCouriersCardCode,
+    render: () => <AvailableCouriersCardExample />,
+  },
+  {
+    ...fulfillmentShipmentCardApiDoc,
+    category: "Order",
+    dataPreview: { ...fulfillmentShipmentCardProps },
+    code: fulfillmentShipmentCardCode,
+    render: () => <FulfillmentShipmentCardExample />,
+  },
+  {
+    ...customShipmentAllocationCardApiDoc,
+    category: "Order",
+    dataPreview: { ...customShipmentAllocationCardProps },
+    code: customShipmentAllocationCardCode,
+    render: () => <CustomShipmentAllocationCardExample />,
+  },
+  {
+    ...storefrontOrderSummaryApiDoc,
+    category: "Order",
+    dataPreview: { ...storefrontOrderSummaryProps },
+    code: storefrontOrderSummaryCode,
+    render: () => <StorefrontOrderSummaryExample />,
+  },
+  {
+    ...viewPurchaseOrderDetailsApiDoc,
+    category: "Order",
+    dataPreview: { ...viewPurchaseOrderDetailsProps },
+    code: viewPurchaseOrderDetailsCode,
+    render: () => <ViewPurchaseOrderDetailsExample />,
   },
   {
     ...purchaseOrderGridApiDoc,
     category: "Order",
     dataPreview: {
+      ...purchaseOrderGridProps,
       endpoints: PURCHASE_ORDER_GRID_API_ENDPOINTS,
       activeViews: mockPurchaseOrderService.getInitialViews(),
       samplePurchaseOrderRow: mockPurchaseOrderService.getAllRowsSnapshot()[0],
@@ -81,6 +132,7 @@ export const orderComponents: ComponentDoc[] = [
     ...orderGridApiDoc,
     category: "Order",
     dataPreview: {
+      ...orderGridProps,
       endpoints: ORDER_GRID_API_ENDPOINTS,
       activeViews: mockOrderService.getInitialViews(),
       sampleOrderRow: mockOrderService.getAllRowsSnapshot()[0],
@@ -89,68 +141,20 @@ export const orderComponents: ComponentDoc[] = [
     render: () => <OrderGridExample />,
   },
   {
-    ...viewPurchaseOrderDetailsApiDoc,
+    ...addEditPurchaseOrderApiDoc,
     category: "Order",
-    dataPreview: { data: samplePurchaseOrderDetailsData },
-    code: viewPurchaseOrderDetailsCode,
-    render: () => <ViewPurchaseOrderDetailsExample />,
+    dataPreview: { ...addEditPurchaseOrderProps },
+    code: addEditPurchaseOrderCode,
+    render: () => <AddEditPurchaseOrderExample />,
   },
   {
     ...viewOrderDetailsApiDoc,
     category: "Order",
-    dataPreview: { data: sampleOrderDetailsData },
+    dataPreview: { ...viewOrderDetailsProps },
     code: viewOrderDetailsCode,
     render: () => <ViewOrderDetailsExample />,
   },
-  {
-    ...orderSummaryCardApiDoc,
-    category: "Order",
-    dataPreview: { lines: sampleOrderLines, total: "$407.74" },
-    code: orderSummaryCardCode,
-    render: () => <OrderSummaryCardExample />,
-  },
-  {
-    ...fulfillmentShipmentCardApiDoc,
-    category: "Order",
-    dataPreview: { shipments: sampleShipmentPlans },
-    code: fulfillmentShipmentCardCode,
-    render: () => <FulfillmentShipmentCardExample />,
-  },
-  {
-    ...availableCouriersCardApiDoc,
-    category: "Order",
-    dataPreview: { couriers: sampleAvailableCouriers },
-    code: availableCouriersCardCode,
-    render: () => <AvailableCouriersCardExample />,
-  },
-  {
-    ...customShipmentAllocationCardApiDoc,
-    category: "Order",
-    dataPreview: { shipmentId: "SO-701", products: allocationPreviewProducts.slice(0, 3) },
-    code: customShipmentAllocationCardCode,
-    render: () => <CustomShipmentAllocationCardExample />,
-  },
-  {
-    ...storefrontOrderSummaryApiDoc,
-    category: "Order",
-    dataPreview: sampleStorefrontOrderSummaryValues,
-    code: storefrontOrderSummaryCode,
-    render: () => <StorefrontOrderSummaryExample />,
-  },
-  {
-    ...gridPurchaseOrderCellApiDoc,
-    category: "Order",
-    dataPreview: { data: sampleGridPurchaseOrder },
-    code: gridPurchaseOrderCellCode,
-    render: () => <GridPurchaseOrderCellExample />,
-  },
-  {
-    ...gridOrderCellApiDoc,
-    category: "Order",
-    dataPreview: { data: sampleGridOrder },
-    code: gridOrderCellCode,
-    render: () => <GridOrderCellExample />,
-  },
+
 ];
 
 export const orderCategory: FeatureGroup = {

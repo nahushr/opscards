@@ -1,6 +1,7 @@
-import type { ViewPurchaseOrderData, ViewPurchaseOrderLabels } from "@simplishelf/opscards";
+import type { ViewPurchaseOrderData, ViewPurchaseOrderDetailsProps, ViewPurchaseOrderLabels } from "@simplishelf/opscards";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
+import { pickupLocationInventoryProductGridOptions, pickupLocationInventoryProductRows } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
 export const samplePurchaseOrderAttachments = [
   {
@@ -181,3 +182,23 @@ export const samplePurchaseOrderDetailsLabels: ViewPurchaseOrderLabels = {
 };
 
 export const samplePurchaseOrderShipmentLabels = sampleFulfillmentShipmentLabels;
+
+export const viewPurchaseOrderDetailsProps: ViewPurchaseOrderDetailsProps = {
+  data: samplePurchaseOrderDetailsData,
+  icons: {
+    details: "inventory",
+    delivery: "location",
+    products: "sell",
+    shipments: "shipping",
+    financials: "payment",
+    lead: "person",
+    attachments: "description",
+    notes: "notes",
+    audit: "history",
+  },
+  productGrid: {
+    ...pickupLocationInventoryProductGridOptions,
+    rows: pickupLocationInventoryProductRows,
+  },
+  testId: "view-purchase-order-details-example",
+};

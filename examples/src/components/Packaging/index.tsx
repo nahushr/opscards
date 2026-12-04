@@ -1,4 +1,3 @@
-import { addEditPackageDataExample, addEditPackageTestData } from "./data/addeditpackage-data";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -10,13 +9,13 @@ import {
   viewPackageDetailsApiDoc,
 } from "./apiDoc";
 
-import { mockPackageService } from "../../services";
 import {
-  PACKAGE_GRID_API_ENDPOINTS,
-  sampleGridPackageDetails,
-  samplePackage,
-  samplePackageAccordionGroups,
-  sampleViewPackageDetailsData,
+  addEditPackageProps,
+  gridPackageDetailsCellProps,
+  packageAccordionListProps,
+  packageCardProps,
+  packageGridProps,
+  viewPackageDetailsProps,
 } from "./data";
 
 import AddEditPackageExample from "./components/AddEditPackageExample";
@@ -35,48 +34,44 @@ import viewPackageDetailsCode from "./components/ViewPackageDetailsExample.tsx?r
 
 export const packagingComponents: ComponentDoc[] = [
   {
-    ...addEditPackageApiDoc,
-    category: "Packaging",
-    dataPreview: { ...addEditPackageDataExample, testData: addEditPackageTestData },
-    code: addEditPackageCode,
-    render: () => <AddEditPackageExample />,
-  },
-  {
-    ...packageAccordionListApiDoc,
-    category: "Packaging",
-    dataPreview: { packages: samplePackageAccordionGroups },
-    code: packageAccordionListCode,
-    render: () => <PackageAccordionListExample />,
-  },
-  {
     ...gridPackageDetailsCellApiDoc,
     category: "Packaging",
-    dataPreview: sampleGridPackageDetails,
+    dataPreview: gridPackageDetailsCellProps,
     code: gridPackageDetailsCellCode,
     render: () => <GridPackageDetailsCellExample />,
   },
   {
     ...packageCardApiDoc,
     category: "Packaging",
-    dataPreview: { package: samplePackage },
+    dataPreview: packageCardProps,
     code: packageCardCode,
     render: () => <PackageCardExample />,
   },
   {
+    ...packageAccordionListApiDoc,
+    category: "Packaging",
+    dataPreview: packageAccordionListProps,
+    code: packageAccordionListCode,
+    render: () => <PackageAccordionListExample />,
+  },
+  {
     ...packageGridApiDoc,
     category: "Packaging",
-    dataPreview: {
-      endpoints: PACKAGE_GRID_API_ENDPOINTS,
-      activeViews: mockPackageService.getInitialViews(),
-      samplePackageRow: mockPackageService.getAllRowsSnapshot()[0],
-    },
+    dataPreview: packageGridProps,
     code: packageGridCode,
     render: () => <PackageGridExample />,
   },
   {
+    ...addEditPackageApiDoc,
+    category: "Packaging",
+    dataPreview: addEditPackageProps,
+    code: addEditPackageCode,
+    render: () => <AddEditPackageExample />,
+  },
+  {
     ...viewPackageDetailsApiDoc,
     category: "Packaging",
-    dataPreview: { data: sampleViewPackageDetailsData },
+    dataPreview: viewPackageDetailsProps,
     code: viewPackageDetailsCode,
     render: () => <ViewPackageDetailsExample />,
   },

@@ -1,7 +1,7 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { mockPromoService } from "../../services";
 import { addEditPromotionApiDoc, promoGridApiDoc, viewPromotionDetailsApiDoc } from "./apiDoc";
-import { PROMO_GRID_API_ENDPOINTS, addEditPromotionTestData, samplePromotionData } from "./data";
+import { PROMO_GRID_API_ENDPOINTS, addEditPromotionProps, promoGridProps, viewPromotionDetailsProps } from "./data";
 
 import PromoGridExample from "./components/PromoGridExample";
 import ViewPromotionDetailsExample from "./components/ViewPromotionDetailsExample";
@@ -16,6 +16,7 @@ export const promotionsComponents: ComponentDoc[] = [
     ...promoGridApiDoc,
     category: "Promotions",
     dataPreview: {
+      ...promoGridProps,
       endpoints: PROMO_GRID_API_ENDPOINTS,
       activeViews: mockPromoService.getInitialViews(),
       samplePromoRow: mockPromoService.getAllRowsSnapshot()[0],
@@ -26,14 +27,14 @@ export const promotionsComponents: ComponentDoc[] = [
   {
     ...viewPromotionDetailsApiDoc,
     category: "Promotions",
-    dataPreview: { data: samplePromotionData },
+    dataPreview: { ...viewPromotionDetailsProps },
     code: viewPromotionDetailsCode,
     render: () => <ViewPromotionDetailsExample />,
   },
   {
     ...addEditPromotionApiDoc,
     category: "Promotions",
-    dataPreview: { testData: addEditPromotionTestData },
+    dataPreview: { ...addEditPromotionProps },
     code: addEditPromotionCode,
     render: () => <AddEditPromotionExample />,
   },

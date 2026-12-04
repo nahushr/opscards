@@ -1,0 +1,44 @@
+[
+  {
+    "taxCategory": "general",
+    "displayName": "General",
+    "color": "#F1F5F9",
+    "textColor": "#334155",
+    "sortOrder": 1
+  },
+  {
+    "taxCategory": "clothing",
+    "displayName": "Clothing",
+    "color": "#E0E7FF",
+    "textColor": "#3730A3",
+    "sortOrder": 2
+  },
+  {
+    "taxCategory": "groceries",
+    "displayName": "Groceries",
+    "color": "#DCFCE7",
+    "textColor": "#166534",
+    "sortOrder": 3
+  },
+  {
+    "taxCategory": "prescription_drugs",
+    "displayName": "Prescription Drugs",
+    "color": "#F3E8FF",
+    "textColor": "#6B21A8",
+    "sortOrder": 4
+  },
+  {
+    "taxCategory": "prepared_food",
+    "displayName": "Prepared Food",
+    "color": "#FEF3C7",
+    "textColor": "#92400E",
+    "sortOrder": 5
+  },
+  {
+    "taxCategory": "digital_goods",
+    "displayName": "Digital Goods",
+    "color": "#E0F2FE",
+    "textColor": "#0369A1",
+    "sortOrder": 6
+  }
+]

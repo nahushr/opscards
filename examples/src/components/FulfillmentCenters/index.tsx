@@ -1,4 +1,3 @@
-import { addEditFulfillmentCenterDataExample, addEditFulfillmentCenterTestData } from "./data/addeditfulfillmentcenter-data";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -10,13 +9,13 @@ import {
   viewPickupLocationDetailsApiDoc,
 } from "./apiDoc";
 
-import { mockPickupLocationService } from "../../services";
 import {
-  PICKUP_LOCATION_GRID_API_ENDPOINTS,
-  sampleFulfillmentCenterLocation,
-  sampleInventoryHub,
-  sampleStockLocations,
-  sampleViewPickupLocationData,
+  addEditFulfillmentCenterProps,
+  fulfillmentCenterDetailsCardProps,
+  pickupLocationGridProps,
+  productStockLocationListProps,
+  sampleInventoryLocationCardProps,
+  viewPickupLocationDetailsProps,
 } from "./data";
 
 import AddEditFulfillmentCenterExample from "./components/AddEditFulfillmentCenterExample";
@@ -35,48 +34,44 @@ import viewPickupLocationDetailsCode from "./components/ViewPickupLocationDetail
 
 export const fulfillmentCentersComponents: ComponentDoc[] = [
   {
-    ...addEditFulfillmentCenterApiDoc,
-    category: "FulfillmentCenters",
-    dataPreview: { ...addEditFulfillmentCenterDataExample, testData: addEditFulfillmentCenterTestData },
-    code: addEditFulfillmentCenterCode,
-    render: () => <AddEditFulfillmentCenterExample />,
-  },
-  {
-    ...productStockLocationListApiDoc,
-    category: "FulfillmentCenters",
-    dataPreview: { locations: sampleStockLocations },
-    code: productStockLocationListCode,
-    render: () => <ProductStockLocationListExample />,
-  },
-  {
     ...inventoryLocationCardApiDoc,
     category: "FulfillmentCenters",
-    dataPreview: { data: sampleInventoryHub },
+    dataPreview: sampleInventoryLocationCardProps,
     code: inventoryLocationCardCode,
     render: () => <InventoryLocationCardExample />,
   },
   {
+    ...productStockLocationListApiDoc,
+    category: "FulfillmentCenters",
+    dataPreview: productStockLocationListProps,
+    code: productStockLocationListCode,
+    render: () => <ProductStockLocationListExample />,
+  },
+  {
     ...fulfillmentCenterDetailsCardApiDoc,
     category: "FulfillmentCenters",
-    dataPreview: { location: sampleFulfillmentCenterLocation },
+    dataPreview: fulfillmentCenterDetailsCardProps,
     code: fulfillmentCenterDetailsCardCode,
     render: () => <FulfillmentCenterDetailsCardExample />,
   },
   {
     ...pickupLocationGridApiDoc,
     category: "FulfillmentCenters",
-    dataPreview: {
-      endpoints: PICKUP_LOCATION_GRID_API_ENDPOINTS,
-      activeViews: mockPickupLocationService.getInitialViews(),
-      samplePickupLocationRow: mockPickupLocationService.getAllRowsSnapshot()[0],
-    },
+    dataPreview: pickupLocationGridProps,
     code: pickupLocationGridCode,
     render: () => <PickupLocationGridExample />,
   },
   {
+    ...addEditFulfillmentCenterApiDoc,
+    category: "FulfillmentCenters",
+    dataPreview: addEditFulfillmentCenterProps,
+    code: addEditFulfillmentCenterCode,
+    render: () => <AddEditFulfillmentCenterExample />,
+  },
+  {
     ...viewPickupLocationDetailsApiDoc,
     category: "FulfillmentCenters",
-    dataPreview: { data: sampleViewPickupLocationData },
+    dataPreview: viewPickupLocationDetailsProps,
     code: viewPickupLocationDetailsCode,
     render: () => <ViewPickupLocationDetailsExample />,
   },

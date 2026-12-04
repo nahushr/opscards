@@ -168,6 +168,7 @@ export const sampleViewUserGroupData: ViewUserGroupDetailsData = {
   modifiedAt: "2026-11-18T16:45:00Z",
 };
 
+
 export const profileFieldLayout = {
   firstName: { row: 1, column: 1 },
   lastName: { row: 1, column: 2 },

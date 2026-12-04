@@ -6,6 +6,14 @@ import {
   type CustomShipmentAllocationLabels,
   type PackageAccordionLabels,
 } from "@simplishelf/opscards";
+import type { CustomShipmentAllocationCardProps, FulfillmentCourier } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
+import { sampleProductAllocationQueueLabels } from "../../Products/data/productallocationqueue-data";
+import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
+import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
+import { shippingPreviewCarrierConfiguration } from "../shippingPreviewConfig";
+import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
 import { shippingTestAddresses } from "../shippingTestAddresses";
 
 export const sampleAllocationPackageLabels: PackageAccordionLabels = {
@@ -334,4 +342,33 @@ export const allocationDeliveryAddress = {
   state: shippingTestAddresses[3].state,
   postalCode: shippingTestAddresses[3].postalCode,
   country: shippingTestAddresses[3].country,
+};
+
+export const customShipmentAllocationCardProps: CustomShipmentAllocationCardProps<FulfillmentCourier> = {
+  shipmentId: "SO-701",
+  pickupLocations: allocationPreviewLocations,
+  products: allocationPreviewProducts,
+  packageOptions: allocationPreviewPackages,
+  labels: sampleCustomShipmentAllocationLabels,
+  productQueueLabels: sampleProductAllocationQueueLabels,
+  imageGalleryLabels: sampleProductImageGalleryLabels,
+  packageAllocationLabels: sampleAllocationPackageLabels,
+  fulfillmentCenterLabels: sampleFulfillmentCenterDetailsCardLabels,
+  fulfillmentShipmentLabels: sampleFulfillmentShipmentLabels,
+  deliveryAddress: allocationDeliveryAddress,
+  currency: "USD",
+  initialSelectedProductId: 101,
+  carrierConfiguration: shippingPreviewCarrierConfiguration,
+  showCarrierConfiguration: true,
+  autoSuggest: true,
+  onCarrierConfigurationChange: (configuration) =>
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] carrierConfigUpdated tokenLength=${String(configuration.shippoApiToken ?? "").length}`),
+  onGetCarriers: async (request) => {
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] getCarriers: shipmentId=${String(request.shipmentId)}, weight=${request.totalWeightKgs}kg`);
+    return sampleShipmentPlans[0]?.availableCouriers ?? [];
+  },
+  onAllocationChange: (shipments) =>
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] allocationChange: ${shipments.length} draft shipment(s)`),
+  onSelectCourier: (courier, request) =>
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] selectCourier: ${courier.courierName} for shipment ${String(request.shipmentId)}`),
 };

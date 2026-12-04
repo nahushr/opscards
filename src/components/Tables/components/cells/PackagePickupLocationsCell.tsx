@@ -40,6 +40,7 @@ export default function PackagePickupLocationsCell({ value, options }: Readonly<
       <ProductStockLocationList
         locations={locations}
         labels={options.labels}
+        inventoryDialog={options.inventoryDialog}
         showTitle={false}
         showSummary={false}
         showQuantity

@@ -3,38 +3,40 @@ import type {
   ProductAllocationQueueFetchResult,
   ProductAllocationQueueItem,
   ProductAllocationQueueLabels,
+  ProductAllocationQueueProps,
+  ProductPickerProduct,
 } from "@simplishelf/opscards";
 import { fetchProducts, searchProductsServerApi } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
-/** Fetches product allocation queue items from mockProductService (serverProducts.json). */
+function productToAllocationItem(product: ProductPickerProduct): ProductAllocationQueueItem {
+  const variant = product.variants[0];
+  return {
+    id: product.productId,
+    testId: `product-allocation-queue-item-${product.productId}`,
+    product: {
+      productId: product.productId,
+      title: product.title,
+      brand: product.brand,
+      sku: variant?.sku ?? product.sku,
+      sizeLabel: variant?.sizeLabel,
+      colorLabel: variant?.colorLabel,
+      color: variant?.color,
+      images: product.images,
+    },
+    quantity: Number(variant?.availableQuantity ?? 0),
+    placedQuantity: 0,
+  };
+}
+
+/** Maps catalog stock from the mock product service into unplaced queue entries. */
 function getSampleProductAllocationQueue(): ProductAllocationQueueItem[] {
-  return fetchProducts({ start: 0, end: 25 }).map((product, index) => {
-    const variant = product.variants[0];
-    const quantity = 2 + (index % 6);
-    const placedQuantity = index % 3 === 0 ? quantity : index % 4 === 0 ? 1 : 0;
-    return {
-      id: `alloc-${product.productId}`,
-      product: {
-        productId: product.productId,
-        title: product.title,
-        brand: product.brand,
-        sku: variant?.sku ?? product.sku,
-        sizeLabel: variant?.sizeLabel ?? "Standard",
-        colorLabel: variant?.colorLabel ?? "Default",
-        color: variant?.color ?? "#374151",
-        packagingLabel: variant?.packageType ?? variant?.packagingLabel ?? "Standard Carton",
-        images: product.images,
-      },
-      quantity,
-      placedQuantity,
-      packageCount: placedQuantity > 0 ? Math.max(1, Math.ceil(placedQuantity / 2)) : 0,
-    };
-  });
+  return fetchProducts({ start: 0, end: 25 }).map(productToAllocationItem);
 }
 
 export const sampleProductAllocationQueue: ProductAllocationQueueItem[] = getSampleProductAllocationQueue();
 
-/** Server-side search loader across all 1,000 products for ProductAllocationQueue. */
+/** Server-side product search used to browse stock awaiting placement. */
 export async function fetchAllocationQueueItems({
   query,
   limit,
@@ -42,30 +44,10 @@ export async function fetchAllocationQueueItems({
 }: ProductAllocationQueueFetchParams): Promise<ProductAllocationQueueFetchResult> {
   const page = Math.floor(offset / Math.max(1, limit)) + 1;
   const res = await searchProductsServerApi(query, { page, limit });
-  const items: ProductAllocationQueueItem[] = res.products.map((product, index) => {
-    const variant = product.variants[0];
-    const quantity = 2 + ((offset + index) % 6);
-    const placedQuantity = (offset + index) % 3 === 0 ? quantity : (offset + index) % 4 === 0 ? 1 : 0;
-    return {
-      id: `alloc-${product.productId}`,
-      testId: `product-allocation-queue-item-${product.productId}`,
-      product: {
-        productId: product.productId,
-        title: product.title,
-        brand: product.brand,
-        sku: variant?.sku ?? product.sku,
-        sizeLabel: variant?.sizeLabel ?? "Standard",
-        colorLabel: variant?.colorLabel ?? "Default",
-        color: variant?.color ?? "#374151",
-        packagingLabel: variant?.packageType ?? variant?.packagingLabel ?? "Standard Carton",
-        images: product.images,
-      },
-      quantity,
-      placedQuantity,
-      packageCount: placedQuantity > 0 ? Math.max(1, Math.ceil(placedQuantity / 2)) : 0,
-    };
-  });
-  return { items, total: res.total };
+  return {
+    items: res.products.map(productToAllocationItem),
+    total: res.total,
+  };
 }
 
 export const sampleProductAllocationQueueLabels: ProductAllocationQueueLabels = {
@@ -95,3 +77,15 @@ export const sampleProductAllocationQueueLabels: ProductAllocationQueueLabels = 
 };
 
 export const productAllocationQueueTestId = "product-allocation-queue";
+
+export const productAllocationQueueProps: ProductAllocationQueueProps = {
+  fetchItems: fetchAllocationQueueItems,
+  initialLimit: 25,
+  filterMode: "server",
+  defaultSelectedProductId: sampleProductAllocationQueue[0]?.id,
+  labels: sampleProductAllocationQueueLabels,
+  onSelectProduct: (item) =>
+    logToShowcaseConsole(`[ProductAllocationQueue] selectProduct: ${item.id} (${item.product.title})`),
+  maxListHeight: 360,
+  testId: productAllocationQueueTestId,
+};

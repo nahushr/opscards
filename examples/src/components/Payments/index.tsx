@@ -15,14 +15,15 @@ import {
 import { mockPaymentService } from "../../services";
 import {
   PAYMENTS_GRID_API_ENDPOINTS,
-  sampleCheckoutCartItems,
-  sampleCheckoutShippingMethods,
-  sampleCustomerSourceData,
-  samplePaymentAndBillingInitialState,
-  samplePaymentDetailsData,
-  samplePaymentGatewayConfiguration,
-  sampleSavedCards,
-  sampleViewPaymentRecord,
+  expressCheckoutProps,
+  gridPaymentCustomerSourceCellProps,
+  gridPaymentDetailsCellProps,
+  paymentGatewaySetupProps,
+  paymentsGridProps,
+  storefrontCheckoutPageProps,
+  storefrontPaymentAndBillingProps,
+  storefrontSavedPaymentMethodCardProps,
+  viewPaymentDetailsProps,
 } from "./data";
 
 import PaymentsGridExample from "./components/PaymentsGridExample";
@@ -47,9 +48,51 @@ import storefrontSavedPaymentMethodCardCode from "./components/StorefrontSavedPa
 
 export const paymentsComponents: ComponentDoc[] = [
   {
+    ...gridPaymentDetailsCellApiDoc,
+    category: "Payments",
+    dataPreview: { ...gridPaymentDetailsCellProps },
+    code: gridPaymentDetailsCellCode,
+    render: () => <GridPaymentDetailsCellExample />,
+  },
+  {
+    ...gridPaymentCustomerSourceCellApiDoc,
+    category: "Payments",
+    dataPreview: { ...gridPaymentCustomerSourceCellProps },
+    code: gridPaymentCustomerSourceCellCode,
+    render: () => <GridPaymentCustomerSourceCellExample />,
+  },
+  {
+    ...storefrontSavedPaymentMethodCardApiDoc,
+    category: "Payments",
+    dataPreview: { ...storefrontSavedPaymentMethodCardProps },
+    code: storefrontSavedPaymentMethodCardCode,
+    render: () => <StorefrontSavedPaymentMethodCardExample />,
+  },  {
+    ...expressCheckoutApiDoc,
+    category: "Payments",
+    dataPreview: { ...expressCheckoutProps },
+    code: expressCheckoutCode,
+    render: () => <ExpressCheckoutExample />,
+  },
+  {
+    ...storefrontPaymentAndBillingApiDoc,
+    category: "Payments",
+    dataPreview: { ...storefrontPaymentAndBillingProps },
+    code: storefrontPaymentAndBillingCode,
+    render: () => <StorefrontPaymentAndBillingExample />,
+  },
+  {
+    ...storefrontCheckoutPageApiDoc,
+    category: "Payments",
+    dataPreview: { ...storefrontCheckoutPageProps },
+    code: storefrontCheckoutPageCode,
+    render: () => <StorefrontCheckoutPageExample />,
+  },
+  {
     ...paymentsGridApiDoc,
     category: "Payments",
     dataPreview: {
+      ...paymentsGridProps,
       endpoints: PAYMENTS_GRID_API_ENDPOINTS,
       activeViews: mockPaymentService.getInitialViews(),
       samplePaymentRow: mockPaymentService.getAllRowsSnapshot()[0],
@@ -58,61 +101,20 @@ export const paymentsComponents: ComponentDoc[] = [
     render: () => <PaymentsGridExample />,
   },
   {
-    ...gridPaymentDetailsCellApiDoc,
-    category: "Payments",
-    dataPreview: { data: samplePaymentDetailsData },
-    code: gridPaymentDetailsCellCode,
-    render: () => <GridPaymentDetailsCellExample />,
-  },
-  {
-    ...gridPaymentCustomerSourceCellApiDoc,
-    category: "Payments",
-    dataPreview: { data: sampleCustomerSourceData },
-    code: gridPaymentCustomerSourceCellCode,
-    render: () => <GridPaymentCustomerSourceCellExample />,
-  },
-  {
-    ...viewPaymentDetailsApiDoc,
-    category: "Payments",
-    dataPreview: { data: sampleViewPaymentRecord },
-    code: viewPaymentDetailsCode,
-    render: () => <ViewPaymentDetailsExample />,
-  },
-  {
-    ...storefrontCheckoutPageApiDoc,
-    category: "Payments",
-    dataPreview: { items: sampleCheckoutCartItems, shippingMethods: sampleCheckoutShippingMethods },
-    code: storefrontCheckoutPageCode,
-    render: () => <StorefrontCheckoutPageExample />,
-  },
-  {
     ...paymentGatewaySetupApiDoc,
     category: "Payments",
-    dataPreview: { configuration: samplePaymentGatewayConfiguration },
+    dataPreview: { ...paymentGatewaySetupProps },
     code: paymentGatewaySetupCode,
     render: () => <PaymentGatewaySetupExample />,
   },
   {
-    ...expressCheckoutApiDoc,
+    ...viewPaymentDetailsApiDoc,
     category: "Payments",
-    dataPreview: { savedPaymentMethods: sampleSavedCards.slice(0, 5) },
-    code: expressCheckoutCode,
-    render: () => <ExpressCheckoutExample />,
+    dataPreview: { ...viewPaymentDetailsProps },
+    code: viewPaymentDetailsCode,
+    render: () => <ViewPaymentDetailsExample />,
   },
-  {
-    ...storefrontPaymentAndBillingApiDoc,
-    category: "Payments",
-    dataPreview: samplePaymentAndBillingInitialState,
-    code: storefrontPaymentAndBillingCode,
-    render: () => <StorefrontPaymentAndBillingExample />,
-  },
-  {
-    ...storefrontSavedPaymentMethodCardApiDoc,
-    category: "Payments",
-    dataPreview: { methods: sampleSavedCards },
-    code: storefrontSavedPaymentMethodCardCode,
-    render: () => <StorefrontSavedPaymentMethodCardExample />,
-  },
+
 ];
 
 export const paymentsCategory: FeatureGroup = {

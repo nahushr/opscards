@@ -1,10 +1,13 @@
 import type {
   ProductStockLocationListLabels,
   ProductSubDetailsComponentLabels,
+  StorefrontFavouriteProductCardProps,
   StorefrontFavouriteProductCardLabels,
   StorefrontFavouriteProductItem,
 } from "@simplishelf/opscards";
 import { fetchProducts } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 const favouriteStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",
@@ -60,7 +63,7 @@ export const sampleFavouriteProductSubDetailsLabels: ProductSubDetailsComponentL
 
 /** Fetches storefront favourite items from mockProductService (serverProducts.json). */
 function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
-  return fetchProducts({ start: 0, end: 2, multiVariantOnly: true }).map((product, index) => {
+  return fetchProducts({ start: 0, end: 2, multiVariantOnly: true }).map((product) => {
     const firstVariant = product.variants[0];
     const variantImages = Object.entries(firstVariant.images ?? {})
       .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
@@ -68,9 +71,7 @@ function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
         src: url as string,
         alt: `${product.title} · ${key}`,
       }));
-    const compareAt = firstVariant.discount
-      ? `$${(firstVariant.price * 1.15).toFixed(2)}`
-      : undefined;
+    const compareAt = firstVariant.discount ? firstVariant.price.toFixed(2) : undefined;
 
     return {
       testId: `storefront-favourite-product-card-${product.productId}`,
@@ -78,7 +79,7 @@ function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
         productId: product.productId,
         title: product.title,
         brand: product.brand,
-        price: firstVariant.price,
+        price: firstVariant.currentPrice,
         currency: firstVariant.currency ?? product.currency,
         sku: firstVariant.sku,
         certificate: firstVariant.certificate,
@@ -87,7 +88,6 @@ function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
         sizeLabel: firstVariant.sizeLabel,
         color: firstVariant.color,
         colorLabel: firstVariant.colorLabel,
-        packagingLabel: firstVariant.packageType ?? firstVariant.packagingLabel,
         condition: firstVariant.condition,
         model: firstVariant.model,
         upc: firstVariant.upc,
@@ -117,14 +117,13 @@ function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
         taxCategory: product.taxCategoryLabel ?? product.taxCategory,
         minOrderQuantity: product.minOrderQuantity,
         maxOrderQuantity: product.maxOrderQuantity,
-        material: firstVariant.material,
       } as unknown as StorefrontFavouriteProductItem["product"],
       images: variantImages.length > 0 ? variantImages : product.images.map((img) => ({ src: img.url, alt: img.label })),
-      priceLabel: `$${firstVariant.price.toFixed(2)}`,
+      priceLabel: new Intl.NumberFormat("en-US", { style: "currency", currency: firstVariant.currency ?? product.currency }).format(firstVariant.currentPrice ?? firstVariant.price),
       originalPriceLabel: compareAt,
-      stockState: index === 0 ? "in-stock" : "low-stock",
-      currentInCart: index === 0 ? 0 : 1,
-      maxQuantity: firstVariant.availableQuantity ?? 12,
+      stockState: firstVariant.availableQuantity > 0 ? "in-stock" : "out-of-stock",
+      currentInCart: 0,
+      maxQuantity: firstVariant.availableQuantity,
     };
   });
 }
@@ -192,3 +191,29 @@ export const sampleStorefrontFavouriteProductCardLabels: StorefrontFavouriteProd
 };
 
 export const storefrontFavouriteProductCardTestId = "storefront-favourite-product-card";
+
+export const storefrontFavouriteProductCardProps: StorefrontFavouriteProductCardProps = {
+  testId: storefrontFavouriteProductCardTestId,
+  items: sampleStorefrontFavouriteItems,
+  labels: sampleStorefrontFavouriteProductCardLabels,
+  productDetailsLabels: sampleFavouriteProductSubDetailsLabels,
+  inventoryDialog: pickupLocationInventoryDialog,
+  onMoveToCart: (item) =>
+    logToShowcaseConsole(`[StorefrontFavouriteProductCard] moveToCart: ${item?.product?.title ?? "item"}`),
+  onRemove: (item) =>
+    logToShowcaseConsole(`[StorefrontFavouriteProductCard] remove: ${item?.product?.title ?? "item"}`),
+  onQuantityChange: (quantity, item) =>
+    logToShowcaseConsole(
+      `[StorefrontFavouriteProductCard] quantityChange: ${item?.product?.title ?? "item"} -> ${quantity}`,
+    ),
+  onImageClick: (image, item) =>
+    logToShowcaseConsole(
+      `[StorefrontFavouriteProductCard] imageClick: ${item?.product?.title ?? "item"} (${image.label})`,
+    ),
+  onWarrantyClick: (_warranty, item) =>
+    logToShowcaseConsole(`[StorefrontFavouriteProductCard] warrantyClick: ${item?.product?.title ?? "item"}`),
+  onReturnPolicyClick: (_policy, days, item) =>
+    logToShowcaseConsole(
+      `[StorefrontFavouriteProductCard] returnPolicyClick: ${item?.product?.title ?? "item"} (${days}d)`,
+    ),
+};

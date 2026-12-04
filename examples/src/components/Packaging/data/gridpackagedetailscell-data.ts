@@ -1,25 +1,33 @@
-import { mockPackageService } from "../../../services";
+import type { GridPackageDetailsCellProps } from "@simplishelf/opscards";
+import { fetchPackages } from "../../../services";
 
-const pkg = mockPackageService.getAllRowsSnapshot()[0];
+const pkg = fetchPackages({ start: 0, end: 1 })[0];
 if (!pkg) {
   throw new Error("mockPackageService returned no package records.");
 }
 
-export const sampleGridPackageDetails = {
-  title: String(pkg.packageName),
-  type: String(pkg.packageType),
-  price: Number(pkg.pricePerUnit),
-  currency: String(pkg.currency),
+export const sampleGridPackageDetails: Pick<GridPackageDetailsCellProps,
+  | "title" | "type" | "price" | "currency" | "locale" | "weight" | "weightUnit"
+  | "capacity" | "capacityUnit" | "images" | "dimensions"
+> = {
+  ...pkg.gridPackageDetailsData,
   locale: "en-US",
-  weight: Number(pkg.maxWeight),
-  weightUnit: String(pkg.weightUnit),
-  capacity: Number(pkg.capacity),
-  capacityUnit: String(pkg.capacityUnit),
-  images: pkg.images,
-  dimensions: {
-    length: Number(pkg.length),
-    width: Number(pkg.breadth),
-    height: Number(pkg.height),
-    unit: "cm",
+};
+
+export const gridPackageDetailsCellProps: GridPackageDetailsCellProps = {
+  ...sampleGridPackageDetails,
+  testId: "grid-package-details-cell-example",
+  imageSize: 68,
+  showImage: true,
+  showTitle: true,
+  showType: true,
+  showDimensions: true,
+  style: {
+    width: "min(100%, 520px)",
+    padding: 18,
+    border: "1px solid #e2ebe4",
+    borderRadius: 16,
+    background: "#fff",
+    boxShadow: "0 8px 24px rgb(28 56 38 / 7%)",
   },
 };

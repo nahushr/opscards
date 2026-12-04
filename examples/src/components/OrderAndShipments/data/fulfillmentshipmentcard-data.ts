@@ -1,3 +1,5 @@
+import { type FulfillmentCourier, type FulfillmentShipmentCardProps } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { shippingPreviewCarrierConfiguration } from "../shippingPreviewConfig";
 import { shippingTestAddresses } from "../shippingTestAddresses";
@@ -228,3 +230,15 @@ export const sampleShipmentPlans = [
 ];
 
 export const sampleFulfillmentCarrierConfiguration = shippingPreviewCarrierConfiguration;
+
+export const fulfillmentShipmentCardProps: FulfillmentShipmentCardProps<FulfillmentCourier> = {
+  shipments: sampleShipmentPlans,
+  currency: "USD",
+  testId: "fulfillment-shipment-card-example",
+  onGetCarriers: async (shipment) => {
+    logToShowcaseConsole(`[FulfillmentShipmentCard] getCarriers: pickupLocation=${String(shipment.pickupLocation?.pickupLocationId ?? "unknown")}`);
+    return shipment.availableCouriers;
+  },
+  onSelectCourier: (courier, shipmentIndex) =>
+    logToShowcaseConsole(`[FulfillmentShipmentCard] selectCourier: shipment=${shipmentIndex} courier=${courier.courierName}`),
+};

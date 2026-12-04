@@ -1,4 +1,5 @@
-import type { ProductImageGalleryLabels } from "@simplishelf/opscards";
+import type { ProductDetailsPhotoGalleryProps, ProductImageGalleryLabels } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const sampleDetailsPhotoGalleryLabels: ProductImageGalleryLabels = {
   galleryTitle: "Product photos",
@@ -60,62 +61,35 @@ export const sampleDetailsPhotoGalleryLabels: ProductImageGalleryLabels = {
 
 import { fetchProducts } from "../../../services";
 
-const IMAGE_NAMES = [
-  "Main Front View",
-  "Angled Studio Shot",
-  "Back Profile",
-  "Left Side View",
-  "Right Side View",
-  "Top Down View",
-  "Bottom Base View",
-  "Collar & Stitching Detail",
-  "Zipper Hardware Close-up",
-  "Pocket Interior",
-  "Fabric Texture Macro",
-  "Care & Material Label",
-  "Packaging Box Front",
-  "Packaging Box Side",
-  "6-Pack Master Carton",
-  "Barcode & SKU Label",
-  "Folded Retail View",
-  "Hanging Display",
-  "Outdoor Lifestyle 1",
-  "Outdoor Lifestyle 2",
-  "Water Resistance Test",
-  "Cuff & Hem Detail",
-  "Hood & Lining",
-  "Reflective Trim",
-  "Quality Inspection Tag",
-];
-
 export interface SampleDetailsPhotoItem {
   url: string;
   name: string;
 }
 
+const sampleDetailsProduct = fetchProducts({ start: 0, end: 1, multiVariantOnly: true })[0];
+const sampleDetailsVariant = sampleDetailsProduct.variants[0];
+
 export const sampleDetailsPhotoVariant = {
-  sizeLabel: "Large",
-  colorLabel: "Glacier Blue",
-  color: "#2563EB",
-  packageType: "6-Pack Box",
+  sizeLabel: sampleDetailsVariant.sizeLabel,
+  colorLabel: sampleDetailsVariant.colorLabel,
+  color: sampleDetailsVariant.color,
+  packageType: sampleDetailsVariant.packageType || "6-Pack Box",
 };
 
-/** Fetches 25 photo gallery items ({ url, name }) from mockProductService (serverProducts1000.json). */
-function getSampleDetailsPhotos(): SampleDetailsPhotoItem[] {
-  const products = fetchProducts({ start: 0, end: 15 });
-  const pool = Array.from(
-    new Set(
-      products.flatMap((product) =>
-        product.images.map((img) => img.url).filter(Boolean),
-      ),
-    ),
-  );
-  return IMAGE_NAMES.map((name, index) => ({
-    url: pool[index % pool.length],
-    name,
-  }));
-}
-
-export const sampleDetailsPhotos: SampleDetailsPhotoItem[] = getSampleDetailsPhotos();
+export const sampleDetailsPhotos: SampleDetailsPhotoItem[] = Object.entries(sampleDetailsVariant.images ?? {})
+  .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
+  .map(([name, url]) => ({ url, name }));
 
 export const productDetailsPhotoGalleryTestId = "product-details-photo-gallery";
+
+export const productDetailsPhotoGalleryProps: ProductDetailsPhotoGalleryProps = {
+  testId: productDetailsPhotoGalleryTestId,
+  images: sampleDetailsPhotos,
+  labels: sampleDetailsPhotoGalleryLabels,
+  sizeLabel: sampleDetailsPhotoVariant.sizeLabel,
+  colorLabel: sampleDetailsPhotoVariant.colorLabel,
+  color: sampleDetailsPhotoVariant.color,
+  packageType: sampleDetailsPhotoVariant.packageType,
+  onImageClick: (img) =>
+    logToShowcaseConsole(`[ProductDetailsPhotoGallery] imageClick: ${JSON.stringify(img)}`),
+};

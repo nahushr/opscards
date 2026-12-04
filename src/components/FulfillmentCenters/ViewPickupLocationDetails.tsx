@@ -444,7 +444,9 @@ export function ViewPickupLocationDetails({
             </OpsText>
           )}
         </header>
-        <p className={styles.notes} data-testid={`${testId}-notes-value`} data-test-id={`${testId}-notes-value`}>{format(data.notes)}</p>
+        <div className={styles.notesCard} data-testid={`${testId}-notes-field`} data-test-id={`${testId}-notes-field`}>
+          <p className={styles.notes} data-testid={`${testId}-notes-value`} data-test-id={`${testId}-notes-value`}>{format(data.notes)}</p>
+        </div>
       </section>
 
       {/* Master Card 6: Audit Trail */}

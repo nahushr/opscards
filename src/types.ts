@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { ProductStockLocation } from "./components/FulfillmentCenters/ProductStockLocationList";
+export type { InventoryLocationCardData, ProductStockLocation } from "./models/fulfillmentCenters";
+export type { PackageCardData, PackageLocationAddress } from "./models/package";
 
 /** Shared optional behavior for every OpsCards component. */
 export interface OpsCardProps<TData> {
@@ -112,131 +113,6 @@ export interface ClientCardData extends RegionFormat {
   plan?: string;
   accentColor?: string;
   metrics?: ClientCardMetric[];
-}
-
-export interface InventoryLocationCardData extends RegionFormat {
-  id?: string;
-  name: string;
-  code?: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  onHand: number;
-  reorderPoint?: number | null;
-  /** Explicit critical-stock threshold; critical status is not inferred by the card. */
-  criticalStockLevel?: number | null;
-  maxStockLevel?: number | null;
-  /** @deprecated The card displays product stock in products. */
-  unitLabel?: string;
-  restockDate?: string;
-  contactName?: string;
-  contactPhone?: string;
-  contactPhoneHref?: string;
-  contactCountryCode?: string;
-  contactEmail?: string;
-  inventoryValue?: number;
-  currency?: string;
-  status?: string | null;
-
-  /** Packaging unit on-hand count (e.g. shipping boxes, mailers, crates). */
-  packageOnHand?: number;
-  /** Minimum packaging stock threshold before triggering a restock. */
-  packageReorderPoint?: number | null;
-  /** Explicit critical packaging-stock threshold; critical status is not inferred by the card. */
-  packageCriticalStockLevel?: number | null;
-  /** Maximum packaging stock capacity at this location. */
-  packageMaxStockLevel?: number | null;
-  /** @deprecated The card displays packaging stock in packages. */
-  packageUnitLabel?: string;
-  /** Total asset value of packaging inventory physically in stock. */
-  packageInventoryValue?: number;
-  /** Alias for packageInventoryValue. */
-  packageStockValue?: number;
-  /** Timestamp when packaging was last restocked at this location; defaults to restockDate. */
-  packageRestockDate?: string;
-
-  /** Number of unique product lines / SKUs held at this location. */
-  uniqueProductsCount?: number;
-  /** Alias for uniqueProductsCount. */
-  uniqueProducts?: number;
-  /** Number of unique package types / packaging SKUs held at this location. */
-  uniquePackagesCount?: number;
-  /** Alias for uniquePackagesCount. */
-  uniquePackages?: number;
-
-  /** Number of customer orders packed and currently pending pickup by the carrier. */
-  ordersPendingPickup?: number;
-  /** Alias for ordersPendingPickup. */
-  pendingPickupOrders?: number;
-  /** Alias for ordersPendingPickup. */
-  pendingPickupCount?: number;
-
-  /** Number of outbound customer orders currently in transit from this location. */
-  ordersInTransit?: number;
-  /** Alias for ordersInTransit. */
-  inTransitOrders?: number;
-  /** Alias for ordersInTransit. */
-  inTransitCount?: number;
-
-  /** Number of customer returns currently in transit back to this location. */
-  returnsInTransit?: number;
-  /** Alias for returnsInTransit. */
-  returnsInTransitCount?: number;
-}
-
-export interface PackageLocationAddress {
-  id?: number | string;
-  type?: string;
-  nickname?: string;
-  primary?: boolean;
-  streetAddress?: string;
-  streetAddress2?: string;
-  streetAddress3?: string;
-  city?: string;
-  state?: string;
-  postalCode?: string;
-  country?: string;
-}
-
-export interface PackageCardData extends RegionFormat {
-  id?: string;
-  name: string;
-  code?: string;
-  quantity?: number;
-  dimensions?: {
-    length: number;
-    width: number;
-    height: number;
-    unit?: string;
-  };
-  weight?: number;
-  weightUnit?: string;
-  capacity?: number;
-  capacityUnit?: string;
-  price?: number;
-  currency?: string;
-  amountInMinorUnits?: boolean;
-  minorUnits?: number;
-  featured?: boolean;
-  notes?: string;
-  images?: readonly ProductImage[];
-
-  // Location & Address details
-  /** Stock locations stocking this package. Rendered via ProductStockLocationList. */
-  locations?: readonly ProductStockLocation[];
-  locationName?: string;
-  address?: string | PackageLocationAddress;
-  streetAddress?: string;
-  streetAddress2?: string;
-  streetAddress3?: string;
-  city?: string;
-  state?: string;
-  postalCode?: string;
-  country?: string;
-
-  // Inventory totals at this location
-  totalProducts?: number;
-  totalPackages?: number;
 }
 
 export interface EventAttendee {

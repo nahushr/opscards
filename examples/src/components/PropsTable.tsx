@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import type { PropDoc, DataSchemaDoc } from "../types";
-import { renderHighlightedCode } from "../utils/syntaxHighlighter";
 import { OpsPressable } from "@simplishelf/opscards";
+import type { PropDoc, DataSchemaDoc, DataFieldDoc } from "../types";
+import { buildSchemaTree } from "../utils/schemaTree";
 
 function buildFallbackSchema(componentName: string, props: PropDoc[]): DataSchemaDoc {
   const dataProp = props.find((p) => p && (p.name === "data" || p.name === "item" || p.name?.endsWith("Data")));
@@ -31,92 +31,76 @@ export function PropsTable({
   props = [],
   dataSchema,
 }: PropsTableProps): JSX.Element {
-  const [copiedTs, setCopiedTs] = useState(false);
+  const [expandedSchemaPaths, setExpandedSchemaPaths] = useState<Set<string>>(() => new Set());
   const safeProps = Array.isArray(props) ? props : [];
   const schema = dataSchema ?? buildFallbackSchema(componentName, safeProps);
 
-  const handleCopyTs = (code: string) => {
-    if (!code) return;
-    navigator.clipboard.writeText(code).then(() => {
-      setCopiedTs(true);
-      setTimeout(() => setCopiedTs(false), 2000);
+  const schemaFields = schema ? buildSchemaTree(schema, safeProps) : [];
+
+  const toggleSchemaPath = (path: string): void => {
+    setExpandedSchemaPaths((current) => {
+      const next = new Set(current);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
     });
   };
 
-  const schemaFields = Array.isArray(schema?.fields) ? schema!.fields : [];
+  const renderSchemaRows = (fields: DataFieldDoc[], parentPath = "", depth = 0): React.ReactNode[] =>
+    fields.flatMap((field, index) => {
+      const path = parentPath ? `${parentPath}.${field.name}` : field.name;
+      const children = field.children ?? [];
+      const isExpandable = children.length > 0;
+      const isExpanded = expandedSchemaPaths.has(path);
+      const row = (
+        <tr key={path || index}>
+          <td>
+            <span style={{ display: "inline-flex", alignItems: "center", paddingLeft: depth * 18, gap: 5 }}>
+              {isExpandable ? (
+                <OpsPressable
+                  type="button"
+                  className="schema-tree-toggle"
+                  aria-expanded={isExpanded}
+                  aria-label={`${isExpanded ? "Collapse" : "Expand"} ${path}`}
+                  data-testid={`api-tree-toggle-${path.replaceAll(/[^a-zA-Z0-9_-]/g, "-")}`}
+                  data-test-id={`api-tree-toggle-${path.replaceAll(/[^a-zA-Z0-9_-]/g, "-")}`}
+                  onClick={() => toggleSchemaPath(path)}
+                >
+                  {isExpanded ? "▾" : "▸"}
+                </OpsPressable>
+              ) : <span aria-hidden="true" style={{ width: 18, display: "inline-block" }} />}
+              <code className="prop-name schema-field-name">{field.name}</code>
+            </span>
+          </td>
+          <td><code className="prop-type">{field.type}</code></td>
+          <td>
+            {field.required
+              ? <span className="prop-badge required">Required</span>
+              : <span className="prop-badge optional">Optional</span>}
+          </td>
+          <td><span className="prop-default">{field.default ?? "—"}</span></td>
+          <td className="prop-desc">{field.description || (isExpandable ? "Expand to inspect nested properties." : "—")}</td>
+        </tr>
+      );
+      return isExpandable && isExpanded
+        ? [row, ...renderSchemaRows(children, path, depth + 1)]
+        : [row];
+    });
 
   return (
     <div className="api-doc-container">
-      {/* 1. Component React Props Section */}
-      <section className="api-section">
-        <div className="api-section-header">
-          <div className="api-section-title-wrap">
-            <span className="api-badge props-badge">Component Props</span>
-            <h4 className="api-section-title">&lt;{componentName} /&gt;</h4>
-          </div>
-          <p className="api-section-subtitle">
-            Direct React element attributes, event callbacks, and presentation flags.
-          </p>
-        </div>
-
-        {safeProps.length === 0 ? (
-          <div className="props-empty-state">
-            <p>No additional configurable props required for this component.</p>
-          </div>
-        ) : (
-          <div className="props-table-wrapper">
-            <table className="props-table">
-              <thead>
-                <tr>
-                  <th>Property</th>
-                  <th>Type</th>
-                  <th>Required</th>
-                  <th>Default</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {safeProps.map((p, idx) => (
-                  <tr key={p?.name || idx}>
-                    <td>
-                      <code className="prop-name">{p?.name ?? "prop"}</code>
-                    </td>
-                    <td>
-                      <code className="prop-type">{p?.type ?? "unknown"}</code>
-                    </td>
-                    <td>
-                      {p?.required ? (
-                        <span className="prop-badge required">Required</span>
-                      ) : (
-                        <span className="prop-badge optional">Optional</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className="prop-default">{p?.default ?? "—"}</span>
-                    </td>
-                    <td className="prop-desc">{p?.description ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* 2. Expected Data Structure Schema Section */}
+      {/* Show the full component contract as an expandable tree. */}
       {schema && (
         <section className="api-section api-section--schema">
-          {schema.name && (
-            <div className="api-section-header">
-              <div className="api-section-title-wrap">
-                <span className="api-badge schema-badge">Expected Data Schema</span>
-                <h4 className="api-section-title">{schema.name}</h4>
-              </div>
-              {schema.description && (
-                <p className="api-schema-description">{schema.description}</p>
-              )}
+          <div className="api-section-header">
+            <div className="api-section-title-wrap">
+              <span className="api-badge schema-badge">Expandable API</span>
+              <h4 className="api-section-title">{schema.name || `${componentName} API`}</h4>
             </div>
-          )}
+            {schema.description && (
+              <p className="api-schema-description">{schema.description}</p>
+            )}
+          </div>
 
           {schemaFields.length > 0 && (
             <div className="props-table-wrapper">
@@ -130,51 +114,11 @@ export function PropsTable({
                     <th>Description</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {schemaFields.map((f, idx) => (
-                    <tr key={f?.name || idx}>
-                      <td>
-                        <code className="prop-name schema-field-name">{f?.name ?? "field"}</code>
-                      </td>
-                      <td>
-                        <code className="prop-type">{f?.type ?? "unknown"}</code>
-                      </td>
-                      <td>
-                        {f?.required ? (
-                          <span className="prop-badge required">Required</span>
-                        ) : (
-                          <span className="prop-badge optional">Optional</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className="prop-default">{f?.default ?? "—"}</span>
-                      </td>
-                      <td className="prop-desc">{f?.description ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
+                <tbody>{renderSchemaRows(schemaFields)}</tbody>
               </table>
             </div>
           )}
 
-          {/* TypeScript Interface preview */}
-          {schema.typescriptInterface && (
-            <div className="api-typescript-preview">
-              <div className="api-ts-header">
-                <span className="api-ts-label">TypeScript Interface Definition</span>
-                <OpsPressable
-                  type="button"
-                  className={`copy-code-btn api-ts-copy-btn ${copiedTs ? "copied" : ""}`}
-                  onClick={() => handleCopyTs(schema!.typescriptInterface!)}
-                >
-                  {copiedTs ? "✓ Copied" : "Copy Interface"}
-                </OpsPressable>
-              </div>
-              <pre className="code-block-pre">
-                <code>{renderHighlightedCode(schema.typescriptInterface)}</code>
-              </pre>
-            </div>
-          )}
         </section>
       )}
     </div>

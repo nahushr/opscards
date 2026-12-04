@@ -1,3 +1,6 @@
+import { type AddEditUserGroupProps, type AddEditUserProps, toast } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+
 export const userFormTestData = {
   userId: "USR-2048",
   firstName: "Jordan",
@@ -24,4 +27,22 @@ export const userGroupFormTestData = {
   memberNames: ["Jordan Rivera", "Elena Rostova"],
   permissionCodes: ["ORDER_READ", "ORDER_ALLOCATE", "PURCHASE_ORDER_APPROVE"],
   notes: "Review access membership quarterly.",
+};
+
+export const addEditUserProps: AddEditUserProps = {
+  testData: userFormTestData,
+  testId: "add-edit-user-example",
+  onSubmit: (values) => {
+    logToShowcaseConsole(`[AddEditUser] submit: ${JSON.stringify(values)}`);
+    toast.success(`Saved user ${values.firstName} ${values.lastName}`);
+  },
+};
+
+export const addEditUserGroupProps: AddEditUserGroupProps = {
+  testData: userGroupFormTestData,
+  testId: "add-edit-user-group-example",
+  onSubmit: (values) => {
+    logToShowcaseConsole(`[AddEditUserGroup] submit: ${JSON.stringify(values)}`);
+    toast.success(`Saved group "${values.name}"`);
+  },
 };

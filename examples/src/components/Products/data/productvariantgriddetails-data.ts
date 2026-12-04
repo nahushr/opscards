@@ -1,5 +1,7 @@
 import type { GridProductItemCellLabels, ProductStockLocationListLabels, ProductVariantGridDetailsProps, ProductVariantGridInfo } from "@simplishelf/opscards";
 import { fetchProducts } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 const variantGridItemLabels: GridProductItemCellLabels = {
   emptyValue: "—",
@@ -68,7 +70,32 @@ function getSampleProductVariantGridData() {
   return {
     pickupLocationId: firstLocationId,
     variants: product.variants.map((variant) => ({
-      ...variant,
+      productId: product.productId,
+      productVariantId: variant.productVariantId,
+      sku: variant.sku,
+      upc: variant.upc,
+      sizeLabel: variant.sizeLabel,
+      colorLabel: variant.colorLabel,
+      color: variant.color,
+      price: variant.price,
+      discount: variant.discount,
+      isDiscountPercent: variant.isDiscountPercent,
+      currency: variant.currency,
+      condition: variant.condition,
+      length: variant.length,
+      breadth: variant.breadth,
+      height: variant.height,
+      weightKgs: variant.weightKgs,
+      hsCode: variant.hsCode,
+      isHazardous: variant.isHazardous,
+      isAlcohol: variant.isAlcohol,
+      itemModified: variant.itemModified,
+      itemAvailableFrom: variant.itemAvailableFrom,
+      itemAvailableFromTimezone: variant.itemAvailableFromTimezone,
+      expiryDate: variant.expiryDate,
+      images: variant.images,
+      pickupLocations: variant.pickupLocations,
+      pickupLocationQuantities: variant.pickupLocationQuantities,
       testId: `product-variant-${variant.productVariantId}`,
     })),
   };
@@ -79,6 +106,7 @@ const sampleVariantGridData = getSampleProductVariantGridData();
 export const sampleProductVariantGridProps: ProductVariantGridDetailsProps = {
   productItemLabels: variantGridItemLabels,
   locationLabels: variantGridStockLocationLabels,
+  inventoryDialog: pickupLocationInventoryDialog,
   variants: sampleVariantGridData.variants as unknown as ProductVariantGridInfo[],
   pickupLocationId: sampleVariantGridData.pickupLocationId,
   showZeroWhenUnmapped: true,
@@ -88,3 +116,12 @@ export const sampleProductVariantGridProps: ProductVariantGridDetailsProps = {
 
 export const sampleGridProductItemLabels = variantGridItemLabels;
 export const productVariantGridDetailsTestId = "product-variant-grid-details";
+
+export const productVariantGridDetailsProps: ProductVariantGridDetailsProps = {
+  ...sampleProductVariantGridProps,
+  testId: productVariantGridDetailsTestId,
+  onQuantityChange: (productId, variantId, quantity) =>
+    logToShowcaseConsole(
+      `[ProductVariantGridDetails] quantityChange: product #${productId}, variant #${variantId} -> ${quantity}`,
+    ),
+};

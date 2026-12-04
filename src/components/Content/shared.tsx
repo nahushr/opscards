@@ -9,6 +9,9 @@ type CardFrameProps<TData> = OpsCardProps<TData> & {
   variant: string;
   ariaLabel?: string;
   allowNestedInteractions?: boolean;
+  testId?: string;
+  "data-testid"?: string;
+  "data-test-id"?: string;
 };
 
 export function CardFrame<TData>({
@@ -22,12 +25,16 @@ export function CardFrame<TData>({
   ariaLabel,
   allowNestedInteractions = false,
   disabledBgCard = false,
+  testId,
+  "data-testid": suppliedTestId,
+  "data-test-id": suppliedDataTestId,
 }: CardFrameProps<TData>) {
   const cardClassName = `ops-card ops-card--${variant} ${onClick ? "ops-card--clickable" : ""} ${className}`.trim();
   const cardStyle = disabledBgCard
     ? { background: "transparent", border: "none", boxShadow: "none", ...style }
     : style;
   const handleHover = onHover ? () => onHover(data) : undefined;
+  const resolvedTestId = testId ?? suppliedTestId ?? suppliedDataTestId;
   const handleNestedCardKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (!allowNestedInteractions || !onClick || event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
@@ -43,6 +50,8 @@ export function CardFrame<TData>({
         className={cardClassName}
         style={{ display: "block", ...cardStyle }}
         aria-label={ariaLabel}
+        data-testid={resolvedTestId}
+        data-test-id={resolvedTestId}
         onClick={() => onClick(data)}
         onPointerEnter={handleHover}
       >
@@ -56,6 +65,8 @@ export function CardFrame<TData>({
       className={cardClassName}
       style={cardStyle}
       aria-label={ariaLabel}
+      data-testid={resolvedTestId}
+      data-test-id={resolvedTestId}
       tabIndex={onClick && allowNestedInteractions ? 0 : undefined}
       aria-keyshortcuts={onClick && allowNestedInteractions ? "Enter Space" : undefined}
       onClick={onClick ? () => onClick(data) : undefined}
@@ -148,12 +159,14 @@ export function Pill({
   children,
   tone = "neutral",
   dot = false,
+  testId,
 }: {
   children: ReactNode;
   tone?: "neutral" | "green" | "amber" | "red" | "blue" | "violet";
   dot?: boolean;
+  testId?: string;
 }) {
-  return <OpsText kind="inherit" component="span" className={`ops-pill ops-pill--${tone}`}>{dot && <span className="ops-pill__dot" />}{children}</OpsText>;
+  return <OpsText kind="inherit" component="span" className={`ops-pill ops-pill--${tone}`} data-testid={testId} data-test-id={testId}>{dot && <span className="ops-pill__dot" />}{children}</OpsText>;
 }
 
 export function Avatar({ name, src, size = "normal" }: { name: string; src?: string; size?: "normal" | "small" }) {

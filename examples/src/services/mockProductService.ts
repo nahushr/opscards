@@ -12,7 +12,11 @@ import type {
 } from "@simplishelf/opscards";
 import serverProductsData from "../data/serverProducts.json";
 import serverProductVariantsData from "../data/serverProductVariants.json";
-import stockMappingsData from "../data/productVariantPickupLocationStockMapping.json";
+import serverProductCategoriesData from "../data/serverProductCategories.json";
+import serverProductTaxCategoriesData from "../data/serverProductTaxCategories.json";
+import serverProductReturnPoliciesData from "../data/serverProductReturnPolicies.json";
+import serverProductVariantImagesData from "../data/serverProductVariantImages.json";
+import stockMappingsData from "../data/serverProductVariantPickupLocationMappings.json";
 import {
   createMockEntityGridService,
   evaluateFilterModelWithDbMap,
@@ -24,12 +28,13 @@ import { fetchPickupLocations } from "./mockPickupLocationService";
 import { fetchUsers, type ServerUserRecord } from "./mockUserService";
 
 interface StockMappingRow {
-  id: number;
+  productVariantPickupLocationMappingId: number;
   productVariantId: number;
   pickupLocationId: number;
-  quantity: number;
-  packageQuantity: number;
-  lastRestocked: string;
+  availableStock: number;
+  itemAvailableFrom: string;
+  isActive: boolean;
+  lastStockUpdate: string;
 }
 
 /**
@@ -37,78 +42,76 @@ interface StockMappingRow {
  * `ProductFilterQueryBuilder.java` in UltimateCompany-2 (`SimpliShelf-Api`).
  */
 export const PRODUCT_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
-  productId: { dbColumn: "p.product_id", recordPaths: ["productId"], type: "number" },
-  productDetails: { dbColumn: "p.title", recordPaths: ["productDetails.title", "productDetails.brand", "productDetails.sku", "productDetails.category", "title", "brand", "sku", "category"] },
-  "productDetails.title": { dbColumn: "p.title", recordPaths: ["productDetails.title", "title"] },
-  "productDetails.brand": { dbColumn: "p.brand", recordPaths: ["productDetails.brand", "brand"] },
-  "productDetails.sku": { dbColumn: "p.sku", recordPaths: ["productDetails.sku", "sku", "variants.sku"] },
-  "productDetails.category": { dbColumn: "c.name", recordPaths: ["productDetails.category", "category", "categoryFullPath"] },
-  title: { dbColumn: "p.title", recordPaths: ["title", "productDetails.title"] },
-  brand: { dbColumn: "p.brand", recordPaths: ["brand", "productDetails.brand"] },
-  sku: { dbColumn: "pv.sku", recordPaths: ["sku", "variants.sku", "productDetails.sku"] },
-  category: { dbColumn: "c.name", recordPaths: ["category", "categoryFullPath", "productDetails.category"] },
-  categoryId: { dbColumn: "p.category_id", recordPaths: ["categoryId"], type: "number" },
-  taxCategory: { dbColumn: "p.tax_category", recordPaths: ["taxCategory", "taxCategoryLabel", "taxCategoryCode"] },
-  tags: { dbColumn: "p.tags", recordPaths: ["tags.label"] },
-  isFragile: { dbColumn: "p.is_fragile", recordPaths: ["isFragile"], type: "boolean" },
-  requiresShipping: { dbColumn: "p.requires_shipping", recordPaths: ["requiresShipping"], type: "boolean" },
-  isHazardous: { dbColumn: "pv.is_hazardous", recordPaths: ["isHazardous", "variants.isHazardous"], type: "boolean" },
-  isAlcohol: { dbColumn: "pv.is_alcohol", recordPaths: ["isAlcohol", "variants.isAlcohol"], type: "boolean" },
-  isDeleted: { dbColumn: "p.is_deleted", recordPaths: ["isDeleted"], type: "boolean" },
-  orderWarrantyReturns: { dbColumn: "p.return_policy", recordPaths: ["orderWarrantyReturns.chips.label", "orderWarrantyReturns.policies.label", "orderWarrantyReturns.policies.title", "warrantyInformation", "returnPolicy"] },
-  minOrderQuantity: { dbColumn: "p.min_order_quantity", recordPaths: ["minOrderQuantity"], type: "number" },
-  maxOrderQuantity: { dbColumn: "p.max_order_quantity", recordPaths: ["maxOrderQuantity"], type: "number" },
-  returnWindowDays: { dbColumn: "prp.return_window_days", recordPaths: ["returnWindowDays"], type: "number" },
-  warrantyInformation: { dbColumn: "p.warranty_information", recordPaths: ["warrantyInformation"] },
-  returnPolicy: { dbColumn: "prp.return_policy", recordPaths: ["returnPolicy"] },
-  notes: { dbColumn: "p.notes", recordPaths: ["notes"] },
-  createdByUserInfo: { dbColumn: "p.created_user", recordPaths: ["createdByUserInfo.fullName", "createdByUserInfo.email", "createdByUserInfo.firstName", "createdByUserInfo.lastName", "createdByUserInfo.loginName"] },
-  "createdByUserInfo.fullName": { dbColumn: "u.first_name", recordPaths: ["createdByUserInfo.fullName"] },
-  "createdByUserInfo.firstName": { dbColumn: "u.first_name", recordPaths: ["createdByUserInfo.firstName"] },
-  "createdByUserInfo.lastName": { dbColumn: "u.last_name", recordPaths: ["createdByUserInfo.lastName"] },
-  "createdByUserInfo.email": { dbColumn: "u.email", recordPaths: ["createdByUserInfo.email", "createdByUserInfo.loginName"] },
-  "createdByUserInfo.loginName": { dbColumn: "u.login_name", recordPaths: ["createdByUserInfo.loginName", "createdByUserInfo.email"] },
-  "createdByUserInfo.timestamp": { dbColumn: "p.created_at", recordPaths: ["createdAt"], type: "date" },
-  createdAt: { dbColumn: "p.created_at", recordPaths: ["createdAt"], type: "date" },
-  updatedAt: { dbColumn: "p.updated_at", recordPaths: ["modifiedAt", "updatedAt"], type: "date" },
+  productId: { dbColumn: "Product.productId", recordPaths: ["productId"], type: "number" },
+  productDetails: { dbColumn: "Product.title", recordPaths: ["productDetails.title", "productDetails.brand", "productDetails.sku", "productDetails.category", "title", "brand", "sku", "category"] },
+  "productDetails.title": { dbColumn: "Product.title", recordPaths: ["productDetails.title", "title"] },
+  "productDetails.brand": { dbColumn: "Product.brand", recordPaths: ["productDetails.brand", "brand"] },
+  "productDetails.sku": { dbColumn: "ProductVariant.sku", recordPaths: ["productDetails.sku", "sku", "variants.sku"] },
+  "productDetails.category": { dbColumn: "ProductCategory.name", recordPaths: ["productDetails.category", "category", "categoryFullPath"] },
+  title: { dbColumn: "Product.title", recordPaths: ["title", "productDetails.title"] },
+  brand: { dbColumn: "Product.brand", recordPaths: ["brand", "productDetails.brand"] },
+  sku: { dbColumn: "ProductVariant.sku", recordPaths: ["sku", "variants.sku", "productDetails.sku"] },
+  category: { dbColumn: "ProductCategory.name", recordPaths: ["category", "categoryFullPath", "productDetails.category"] },
+  categoryId: { dbColumn: "Product.categoryId", recordPaths: ["categoryId"], type: "number" },
+  taxCategory: { dbColumn: "Product.taxCategory", recordPaths: ["taxCategory", "taxCategoryLabel", "taxCategoryCode"] },
+  tags: { dbColumn: "Product.requiresShipping", recordPaths: ["tags.label"] },
+  isFragile: { dbColumn: "Product.isFragile", recordPaths: ["isFragile"], type: "boolean" },
+  requiresShipping: { dbColumn: "Product.requiresShipping", recordPaths: ["requiresShipping"], type: "boolean" },
+  isHazardous: { dbColumn: "ProductVariant.isHazardous", recordPaths: ["isHazardous", "variants.isHazardous"], type: "boolean" },
+  isAlcohol: { dbColumn: "ProductVariant.isAlcohol", recordPaths: ["isAlcohol", "variants.isAlcohol"], type: "boolean" },
+  isDeleted: { dbColumn: "Product.isDeleted", recordPaths: ["isDeleted"], type: "boolean" },
+  orderWarrantyReturns: { dbColumn: "ProductReturnPolicy.returnPolicy", recordPaths: ["orderWarrantyReturns.chips.label", "orderWarrantyReturns.policies.label", "orderWarrantyReturns.policies.title", "warrantyInformation", "returnPolicy"] },
+  minOrderQuantity: { dbColumn: "Product.minOrderQuantity", recordPaths: ["minOrderQuantity"], type: "number" },
+  maxOrderQuantity: { dbColumn: "Product.maxOrderQuantity", recordPaths: ["maxOrderQuantity"], type: "number" },
+  returnWindowDays: { dbColumn: "ProductReturnPolicy.returnWindowDays", recordPaths: ["returnWindowDays"], type: "number" },
+  warrantyInformation: { dbColumn: "Product.warrantyInformation", recordPaths: ["warrantyInformation"] },
+  returnPolicy: { dbColumn: "ProductReturnPolicy.returnPolicy", recordPaths: ["returnPolicy"] },
+  notes: { dbColumn: "Product.notes", recordPaths: ["notes"] },
+  createdByUserInfo: { dbColumn: "Product.createdUser", recordPaths: ["createdByUserInfo.fullName", "createdByUserInfo.email", "createdByUserInfo.firstName", "createdByUserInfo.lastName", "createdByUserInfo.loginName"] },
+  "createdByUserInfo.fullName": { dbColumn: "User.firstName", recordPaths: ["createdByUserInfo.fullName"] },
+  "createdByUserInfo.firstName": { dbColumn: "User.firstName", recordPaths: ["createdByUserInfo.firstName"] },
+  "createdByUserInfo.lastName": { dbColumn: "User.lastName", recordPaths: ["createdByUserInfo.lastName"] },
+  "createdByUserInfo.email": { dbColumn: "User.email", recordPaths: ["createdByUserInfo.email", "createdByUserInfo.loginName"] },
+  "createdByUserInfo.loginName": { dbColumn: "User.loginName", recordPaths: ["createdByUserInfo.loginName", "createdByUserInfo.email"] },
+  "createdByUserInfo.timestamp": { dbColumn: "Product.createdAt", recordPaths: ["createdAt"], type: "date" },
+  createdAt: { dbColumn: "Product.createdAt", recordPaths: ["createdAt"], type: "date" },
+  updatedAt: { dbColumn: "Product.updatedAt", recordPaths: ["modifiedAt", "updatedAt"], type: "date" },
 
   // Variant fields mapped to `pv.*` & `pvplm.*`
-  "variants.sizeLabel": { dbColumn: "pv.size_label", recordPaths: ["variants.sizeLabel"] },
-  "variants.colorLabel": { dbColumn: "pv.color_label", recordPaths: ["variants.colorLabel"] },
-  "variants.color": { dbColumn: "pv.color", recordPaths: ["variants.color"] },
-  "variants.packagingLabel": { dbColumn: "pv.packaging_label", recordPaths: ["variants.packagingLabel", "variants.packageType"] },
-  "variants.packageType": { dbColumn: "pv.package_type", recordPaths: ["variants.packageType", "variants.packagingLabel"] },
-  "variants.sku": { dbColumn: "pv.sku", recordPaths: ["variants.sku"] },
-  "variants.upc": { dbColumn: "pv.upc", recordPaths: ["variants.upc"] },
-  "variants.model": { dbColumn: "pv.model", recordPaths: ["variants.model"] },
-  "variants.certificate": { dbColumn: "pv.certificate", recordPaths: ["variants.certificate"] },
-  "variants.hsCode": { dbColumn: "pv.hs_code", recordPaths: ["variants.hsCode"] },
-  "variants.countryOfManufacture": { dbColumn: "pv.country_of_manufacture", recordPaths: ["variants.countryOfManufacture"] },
-  "variants.condition": { dbColumn: "pv.condition", recordPaths: ["variants.condition"] },
-  "variants.length": { dbColumn: "pv.length", recordPaths: ["variants.length"], type: "number" },
-  "variants.breadth": { dbColumn: "pv.breadth", recordPaths: ["variants.breadth"], type: "number" },
-  "variants.height": { dbColumn: "pv.height", recordPaths: ["variants.height"], type: "number" },
-  "variants.weightKgs": { dbColumn: "pv.weight_kgs", recordPaths: ["variants.weightKgs"], type: "number" },
-  "variants.price": { dbColumn: "pv.price", recordPaths: ["variants.price"], type: "number" },
-  "variants.currentPrice": { dbColumn: "pv.current_price", recordPaths: ["variants.currentPrice"], type: "number" },
-  "variants.discount": { dbColumn: "pv.discount", recordPaths: ["variants.discount"], type: "number" },
-  "variants.isDiscountPercent": { dbColumn: "pv.is_discount_percent", recordPaths: ["variants.isDiscountPercent"], type: "boolean" },
-  "variants.currency": { dbColumn: "pv.currency", recordPaths: ["variants.currency"] },
-  "variants.pickupLocationId": { dbColumn: "pvplm.pickup_location_id", recordPaths: ["variants.pickupLocations.pickupLocationId"], type: "number" },
-  "variants.availableStock": { dbColumn: "pvplm.available_stock", recordPaths: ["variants.pickupLocations.availableStock"], type: "number" },
-  "variants.pickupLocationCount": { dbColumn: "pvplm.location_count", recordPaths: ["variants.pickupLocationCount"], type: "number" },
-  "variants.totalPickupStock": { dbColumn: "pvplm.total_stock", recordPaths: ["variants.totalPickupStock"], type: "number" },
-  "variants.pickupAddressNickName": { dbColumn: "pl.address_nick_name", recordPaths: ["variants.pickupLocations.locationName"] },
-  "variants.itemAvailableFrom": { dbColumn: "pv.item_available_from", recordPaths: ["variants.itemAvailableFrom"], type: "date" },
-  "variants.itemAvailableFromTimezone": { dbColumn: "pv.item_available_from_timezone", recordPaths: ["variants.itemAvailableFromTimezone"] },
-  "variants.expiryDate": { dbColumn: "pv.expiry_date", recordPaths: ["variants.expiryDate"], type: "date" },
-  "variants.dateOfManufacture": { dbColumn: "pv.date_of_manufacture", recordPaths: ["variants.dateOfManufacture"], type: "date" },
-  "variants.itemModified": { dbColumn: "pv.item_modified", recordPaths: ["variants.itemModified"], type: "boolean" },
-  "variants.isAlcohol": { dbColumn: "pv.is_alcohol", recordPaths: ["variants.isAlcohol"], type: "boolean" },
-  "variants.isHazardous": { dbColumn: "pv.is_hazardous", recordPaths: ["variants.isHazardous"], type: "boolean" },
-  "variants.descriptionHtml": { dbColumn: "pv.description_html", recordPaths: ["variants.descriptionHtml"] },
-  "variants.modificationHtml": { dbColumn: "pv.modification_html", recordPaths: ["variants.modificationHtml"] },
-  price: { dbColumn: "pv.price", recordPaths: ["price", "variants.price"], type: "number" },
+  "variants.sizeLabel": { dbColumn: "ProductVariant.sizeLabel", recordPaths: ["variants.sizeLabel"] },
+  "variants.colorLabel": { dbColumn: "ProductVariant.colorLabel", recordPaths: ["variants.colorLabel"] },
+  "variants.color": { dbColumn: "ProductVariant.color", recordPaths: ["variants.color"] },
+  "variants.sku": { dbColumn: "ProductVariant.sku", recordPaths: ["variants.sku"] },
+  "variants.upc": { dbColumn: "ProductVariant.upc", recordPaths: ["variants.upc"] },
+  "variants.model": { dbColumn: "ProductVariant.model", recordPaths: ["variants.model"] },
+  "variants.certificate": { dbColumn: "ProductVariant.certificate", recordPaths: ["variants.certificate"] },
+  "variants.hsCode": { dbColumn: "ProductVariant.hsCode", recordPaths: ["variants.hsCode"] },
+  "variants.countryOfManufacture": { dbColumn: "ProductVariant.countryOfManufacture", recordPaths: ["variants.countryOfManufacture"] },
+  "variants.condition": { dbColumn: "ProductVariant.condition", recordPaths: ["variants.condition"] },
+  "variants.length": { dbColumn: "ProductVariant.length", recordPaths: ["variants.length"], type: "number" },
+  "variants.breadth": { dbColumn: "ProductVariant.breadth", recordPaths: ["variants.breadth"], type: "number" },
+  "variants.height": { dbColumn: "ProductVariant.height", recordPaths: ["variants.height"], type: "number" },
+  "variants.weightKgs": { dbColumn: "ProductVariant.weightKgs", recordPaths: ["variants.weightKgs"], type: "number" },
+  "variants.price": { dbColumn: "ProductVariant.price", recordPaths: ["variants.price"], type: "number" },
+  "variants.currentPrice": { dbColumn: "ProductVariant.price", recordPaths: ["variants.currentPrice"], type: "number" },
+  "variants.discount": { dbColumn: "ProductVariant.discount", recordPaths: ["variants.discount"], type: "number" },
+  "variants.isDiscountPercent": { dbColumn: "ProductVariant.isDiscountPercent", recordPaths: ["variants.isDiscountPercent"], type: "boolean" },
+  "variants.currency": { dbColumn: "ProductVariant.currency", recordPaths: ["variants.currency"] },
+  "variants.pickupLocationId": { dbColumn: "ProductVariantPickupLocationMapping.pickupLocationId", recordPaths: ["variants.pickupLocations.pickupLocationId"], type: "number" },
+  "variants.availableStock": { dbColumn: "ProductVariantPickupLocationMapping.availableStock", recordPaths: ["variants.pickupLocations.availableStock"], type: "number" },
+  "variants.pickupLocationCount": { dbColumn: "ProductVariantPickupLocationMapping.pickupLocationId", recordPaths: ["variants.pickupLocationCount"], type: "number" },
+  "variants.totalPickupStock": { dbColumn: "ProductVariantPickupLocationMapping.availableStock", recordPaths: ["variants.totalPickupStock"], type: "number" },
+  "variants.pickupAddressNickName": { dbColumn: "PickupLocation.addressNickName", recordPaths: ["variants.pickupLocations.locationName"] },
+  "variants.itemAvailableFrom": { dbColumn: "ProductVariant.itemAvailableFrom", recordPaths: ["variants.itemAvailableFrom"], type: "date" },
+  "variants.itemAvailableFromTimezone": { dbColumn: "ProductVariant.itemAvailableFromTimezone", recordPaths: ["variants.itemAvailableFromTimezone"] },
+  "variants.expiryDate": { dbColumn: "ProductVariant.expiryDate", recordPaths: ["variants.expiryDate"], type: "date" },
+  "variants.dateOfManufacture": { dbColumn: "ProductVariant.dateOfManufacture", recordPaths: ["variants.dateOfManufacture"], type: "date" },
+  "variants.itemModified": { dbColumn: "ProductVariant.itemModified", recordPaths: ["variants.itemModified"], type: "boolean" },
+  "variants.isAlcohol": { dbColumn: "ProductVariant.isAlcohol", recordPaths: ["variants.isAlcohol"], type: "boolean" },
+  "variants.isHazardous": { dbColumn: "ProductVariant.isHazardous", recordPaths: ["variants.isHazardous"], type: "boolean" },
+  "variants.descriptionHtml": { dbColumn: "ProductVariant.descriptionHtml", recordPaths: ["variants.descriptionHtml"] },
+  "variants.modificationHtml": { dbColumn: "ProductVariant.modificationHtml", recordPaths: ["variants.modificationHtml"] },
+  price: { dbColumn: "ProductVariant.price", recordPaths: ["price", "variants.price"], type: "number" },
 };
 
 const VARIANT_SCOPED_FIELDS = new Set([
@@ -264,15 +267,56 @@ function customProductRuleMatcher(
 
 const productsDatabase = serverProductsData as Array<Record<string, any>>;
 const variantsDatabase = serverProductVariantsData as Array<Record<string, any>>;
+const categoriesDatabase = serverProductCategoriesData as Array<Record<string, any>>;
+const taxCategoriesDatabase = serverProductTaxCategoriesData as Array<Record<string, any>>;
+const returnPoliciesDatabase = serverProductReturnPoliciesData as Array<Record<string, any>>;
+const variantImagesDatabase = serverProductVariantImagesData as Array<Record<string, any>>;
 const stockMappingsDatabase = stockMappingsData as StockMappingRow[];
 
-const usersById = new Map<number, ServerUserRecord>(
-  fetchUsers({ start: 0, end: 500 }).map((user) => [user.userId, user]),
+const users = fetchUsers({ start: 0, end: 500 });
+const usersById = new Map<number, ServerUserRecord>(users.map((user) => [user.userId, user]));
+const usersByEmail = new Map<string, ServerUserRecord>(
+  users.map((user) => [user.email.toLowerCase(), user]),
 );
 
 const locationsById = new Map(
   fetchPickupLocations({ start: 0, end: 500 }).map((loc) => [loc.pickupLocationId, loc]),
 );
+const categoriesById = new Map<number, Record<string, any>>(
+  categoriesDatabase.map((category) => [Number(category.categoryId), category]),
+);
+const taxCategoriesByCode = new Map<string, Record<string, any>>(
+  taxCategoriesDatabase.map((category) => [String(category.taxCategory), category]),
+);
+const latestReturnPolicyByProductId = new Map<number, Record<string, any>>();
+for (const policy of returnPoliciesDatabase) {
+  const productId = Number(policy.productId);
+  const current = latestReturnPolicyByProductId.get(productId);
+  if (!current || String(policy.effectiveDate) > String(current.effectiveDate)) {
+    latestReturnPolicyByProductId.set(productId, policy);
+  }
+}
+
+const categoryFullPath = (categoryId: number): string => {
+  const names: string[] = [];
+  const visited = new Set<number>();
+  let current = categoriesById.get(categoryId);
+  while (current && !visited.has(Number(current.categoryId))) {
+    const id = Number(current.categoryId);
+    visited.add(id);
+    names.unshift(String(current.name));
+    current = current.parentId == null ? undefined : categoriesById.get(Number(current.parentId));
+  }
+  return names.join(" › ");
+};
+
+const variantImagesByVariantId = new Map<number, Array<Record<string, any>>>();
+for (const image of variantImagesDatabase) {
+  const variantId = Number(image.productVariantId);
+  const images = variantImagesByVariantId.get(variantId);
+  if (images) images.push(image);
+  else variantImagesByVariantId.set(variantId, [image]);
+}
 
 const stockByVariantId = new Map<number, StockMappingRow[]>();
 for (const mapping of stockMappingsDatabase) {
@@ -287,52 +331,95 @@ for (const rawVariant of variantsDatabase) {
   const pickupLocations: ProductPickupLocationStock[] = mappings.map((m) => ({
     pickupLocationId: m.pickupLocationId,
     locationName: locationsById.get(m.pickupLocationId)?.locationName ?? `Location #${m.pickupLocationId}`,
-    availableStock: m.quantity,
-    packageQuantity: m.packageQuantity,
-    lastRestockDate: m.lastRestocked,
+    availableStock: Number(m.availableStock),
+    lastRestockDate: m.lastStockUpdate,
   }));
   const pickupLocationQuantities = Object.fromEntries(
-    mappings.map((m) => [m.pickupLocationId, m.quantity]),
+    mappings.map((m) => [m.pickupLocationId, Number(m.availableStock)]),
   );
   const price = Number(rawVariant.price ?? 0);
   const discount = Number(rawVariant.discount ?? 0);
-  const currentPrice =
-    rawVariant.currentPrice ??
-    (rawVariant.isDiscountPercent
-      ? Math.max(0, Number((price * (1 - Math.min(discount, 100) / 100)).toFixed(2)))
-      : Math.max(0, Number((price - discount).toFixed(2))));
+  const currentPrice = Boolean(rawVariant.isDiscountPercent)
+    ? Math.max(0, Number((price * (1 - Math.min(discount, 100) / 100)).toFixed(2)))
+    : Math.max(0, Number((price - discount).toFixed(2)));
   const totalPickupStock = pickupLocations.reduce((sum, l) => sum + Number(l.availableStock ?? 0), 0);
+  const images = Object.fromEntries(
+    (variantImagesByVariantId.get(Number(rawVariant.productVariantId)) ?? [])
+      .sort((left, right) => Number(left.sortOrder) - Number(right.sortOrder))
+      .map((image) => [String(image.imageType), String(image.imageUrl)]),
+  );
 
   const variantRecord = {
     ...rawVariant,
     currentPrice,
+    images,
+    availableQuantity: totalPickupStock,
     pickupLocations,
     pickupLocationQuantities,
     pickupLocationCount: pickupLocations.length,
     totalPickupStock,
-  } as ProductVariantRecord & Record<string, unknown>;
+  } as unknown as ProductVariantRecord & Record<string, unknown>;
   const list = variantsByProductId.get(Number(rawVariant.productId));
   if (list) list.push(variantRecord);
   else variantsByProductId.set(Number(rawVariant.productId), [variantRecord]);
 }
 
-const resolveUser = (userId: number | undefined): ServerUserRecord =>
-  (userId != null ? usersById.get(userId) : undefined) ?? fetchUsers({ start: 0, end: 1 })[0];
+const resolveUser = (userRef: number | string | undefined): ServerUserRecord => {
+  if (typeof userRef === "number") return usersById.get(userRef) ?? users[0];
+  if (typeof userRef === "string") return usersByEmail.get(userRef.toLowerCase()) ?? users[0];
+  return users[0];
+};
 
 const joinedProductsDatabase: ProductRecord[] = productsDatabase.map((p) => {
-  const creator = resolveUser(p.createdByUserId);
-  const modifier = resolveUser(p.modifiedByUserId);
+  const variants = variantsByProductId.get(Number(p.productId)) ?? [];
+  const primaryVariant = variants[0];
+  const policy = latestReturnPolicyByProductId.get(Number(p.productId));
+  const creator = resolveUser(p.createdUser);
+  const modifier = resolveUser(p.modifiedUser);
+  const taxCategory = taxCategoriesByCode.get(String(p.taxCategory));
+  const fullPath = categoryFullPath(Number(p.categoryId));
+  const productImages = Object.entries(primaryVariant?.images ?? {}).map(([label, url]) => ({
+    url,
+    label,
+  }));
   return {
-    ...(p as Omit<ProductRecord, "createdBy" | "modifiedBy" | "variants">),
+    productId: Number(p.productId),
+    title: String(p.title),
+    brand: String(p.brand),
+    sku: String(primaryVariant?.sku ?? ""),
+    currency: String(primaryVariant?.currency ?? "USD"),
+    price: Number(primaryVariant?.price ?? 0),
+    discount: Number(primaryVariant?.discount ?? 0),
+    isDiscountPercent: Boolean(primaryVariant?.isDiscountPercent),
+    category: fullPath.split(" › ").at(-1) ?? "",
+    categoryFullPath: fullPath,
+    categoryId: Number(p.categoryId),
+    taxCategory: String(p.taxCategory),
+    taxCategoryLabel: String(taxCategory?.displayName ?? p.taxCategory),
+    isFragile: Boolean(p.isFragile),
+    requiresShipping: Boolean(p.requiresShipping),
+    isHazardous: variants.some((variant) => Boolean(variant.isHazardous)),
+    isAlcohol: variants.some((variant) => Boolean(variant.isAlcohol)),
+    isDeleted: Boolean(p.isDeleted),
+    minOrderQuantity: Number(p.minOrderQuantity),
+    maxOrderQuantity: Number(p.maxOrderQuantity),
+    returnWindowDays: Number(policy?.returnWindowDays ?? 0),
+    descriptionHtml: String(primaryVariant?.descriptionHtml ?? ""),
+    warrantyInformation: String(p.warrantyInformation ?? ""),
+    returnPolicy: String(policy?.returnPolicy ?? ""),
+    notes: String(p.notes ?? ""),
+    createdAt: String(p.createdAt),
+    modifiedAt: String(p.updatedAt),
+    images: productImages,
     createdBy: { name: creator.name, email: creator.email },
     modifiedBy: { name: modifier.name, email: modifier.email },
-    variants: variantsByProductId.get(Number(p.productId)) ?? [],
+    variants,
   };
 });
 
 const productGridRows: GridValidRowModel[] = joinedProductsDatabase.map((p, index) => {
   const raw = productsDatabase[index];
-  const creator = resolveUser(raw.createdByUserId);
+  const creator = resolveUser(raw.createdUser);
   const isDeleted = Boolean(p.isDeleted);
   return {
     id: `prd-${p.productId}`,
@@ -341,8 +428,8 @@ const productGridRows: GridValidRowModel[] = joinedProductsDatabase.map((p, inde
     brand: p.brand,
     sku: p.sku,
     category: p.category,
-    categoryFullPath: raw.categoryFullPath ?? p.category,
-    categoryId: raw.categoryId,
+    categoryFullPath: p.categoryFullPath,
+    categoryId: p.categoryId,
     price: p.price ?? p.variants[0]?.price ?? 0,
     minOrderQuantity: p.minOrderQuantity,
     maxOrderQuantity: p.maxOrderQuantity,
@@ -355,24 +442,24 @@ const productGridRows: GridValidRowModel[] = joinedProductsDatabase.map((p, inde
     isAlcohol: Boolean(p.isAlcohol),
     notes: p.notes,
     isDeleted,
-    productDetails: raw.productDetails ?? {
+    productDetails: {
       title: p.title,
       brand: p.brand,
       sku: p.sku,
       category: p.category,
-      images: p.images ?? [],
+      images: p.images,
     },
-    taxCategory: p.taxCategoryLabel ?? p.taxCategory,
+    taxCategory: p.taxCategory,
     taxCategoryLabel: p.taxCategoryLabel,
     taxCategoryCode: p.taxCategory,
-    tags: raw.tags ?? [
+    tags: [
       ...(p.requiresShipping ? [{ label: "Requires shipping", color: "#087d70" }] : []),
       ...(p.isFragile ? [{ label: "Fragile", color: "#b7791f" }] : []),
       ...(p.isHazardous ? [{ label: "Hazardous", color: "#c2410c" }] : []),
       ...(p.isAlcohol ? [{ label: "Alcohol", color: "#7e22ce" }] : []),
       ...(isDeleted ? [{ label: "Deleted", color: "#be123c" }] : []),
     ],
-    orderWarrantyReturns: raw.orderWarrantyReturns ?? {
+    orderWarrantyReturns: {
       chips: [
         { label: `Min · ${p.minOrderQuantity}`, tone: "slate" as const },
         { label: `Max · ${p.maxOrderQuantity}`, tone: "slate" as const },
@@ -396,6 +483,41 @@ const productGridRows: GridValidRowModel[] = joinedProductsDatabase.map((p, inde
     actions: isDeleted ? ["activate"] : ["view", "edit", "share", "delete"],
   };
 });
+
+/** ProductGrid rows stocked at one pickup location, with unrelated variants removed. */
+export function fetchProductGridRowsByPickupLocation(
+  pickupLocationId: number | string,
+): GridValidRowModel[] {
+  const locationId = Number(pickupLocationId);
+  if (!Number.isFinite(locationId)) return [];
+
+  return productGridRows.flatMap((row) => {
+    const variants = Array.isArray(row.variants)
+      ? (row.variants as Array<Record<string, unknown>>)
+      : [];
+    const matchingVariants = variants.flatMap((variant) => {
+      const pickupLocations = Array.isArray(variant.pickupLocations)
+        ? (variant.pickupLocations as Array<Record<string, unknown>>)
+        : [];
+      const matchingLocations = pickupLocations.filter(
+        (location) => Number(location.pickupLocationId) === locationId,
+      );
+      if (matchingLocations.length === 0) return [];
+
+      const stock = Number(matchingLocations[0].availableStock ?? 0);
+      return [{
+        ...variant,
+        pickupLocations: matchingLocations,
+        pickupLocationQuantities: { [locationId]: stock },
+        pickupLocationCount: matchingLocations.length,
+        totalPickupStock: stock,
+        availableQuantity: stock,
+      }];
+    });
+
+    return matchingVariants.length > 0 ? [{ ...row, variants: matchingVariants }] : [];
+  });
+}
 
 /**
  * Product-aware server filter engine replicating `ProductFilterQueryBuilder.java`:
@@ -521,12 +643,52 @@ export async function getProductSuggestionsApi(query: string): Promise<ProductSu
   };
 }
 
-/** Single fetch endpoint for serverProducts.json + serverProductVariants.json + productVariantPickupLocationStockMapping.json. */
+/** Joins the Product, variant, category, policy, image, and inventory tables. */
 export function fetchProducts(query: FetchProductsQuery = {}): ProductRecord[] {
-  const source = query.multiVariantOnly
+  let matchingProducts = query.multiVariantOnly
     ? joinedProductsDatabase.filter((p) => p.variants.length >= 3)
     : joinedProductsDatabase;
+  if (query.productId != null) {
+    matchingProducts = matchingProducts.filter((product) => product.productId === Number(query.productId));
+  }
+  if (query.pickupLocationId != null) {
+    const locationId = Number(query.pickupLocationId);
+    matchingProducts = matchingProducts.filter((product) =>
+      product.variants.some((variant) =>
+        variant.pickupLocations.some((location) => location.pickupLocationId === locationId),
+      ),
+    );
+  }
+  if (query.search?.trim()) {
+    const search = query.search.trim().toLowerCase();
+    matchingProducts = matchingProducts.filter((product) =>
+      [product.title, product.brand, product.sku, product.category, ...product.variants.map((variant) => variant.sku)]
+        .some((value) => String(value ?? "").toLowerCase().includes(search)),
+    );
+  }
+  if (query.filterModel) {
+    const matchedRows = filterProductRows(
+      productGridRows.filter((row) => matchingProducts.some((product) => product.productId === Number(row.productId))),
+      query.filterModel,
+      PRODUCT_COLUMN_TO_DB_MAP,
+    );
+    const matchesByProductId = new Map(
+      matchedRows.map((row) => [
+        Number(row.productId),
+        (row as Record<string, any>).variants as Array<Record<string, any>>,
+      ]),
+    );
+    matchingProducts = matchingProducts.flatMap((product) => {
+      const matchedVariants = matchesByProductId.get(product.productId);
+      if (!matchedVariants) return [];
+      const matchedVariantIds = new Set(matchedVariants.map((variant) => Number(variant.productVariantId)));
+      return [{
+        ...product,
+        variants: product.variants.filter((variant) => matchedVariantIds.has(variant.productVariantId)),
+      }];
+    });
+  }
   const start = Math.max(0, query.start ?? 0);
-  const end = Math.min(source.length, query.end ?? start + 10);
-  return source.slice(start, end);
+  const end = Math.min(matchingProducts.length, query.end ?? start + 10);
+  return matchingProducts.slice(start, end);
 }

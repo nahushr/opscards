@@ -10,6 +10,10 @@ import {
 } from "@simplishelf/opscards";
 import { filterModelToServerQuery, mockPackageService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
+import {
+  pickupLocationInventoryDialog,
+  sampleProductStockLocationLabels,
+} from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 export const packageGridTestId = "package-grid";
 
@@ -96,6 +100,16 @@ export const packageGridProps: PackageGridProps = {
   gridKey: "packaging-showcase-package-grid",
   endpoints: packageGridEndpoints,
   filterFields: DEFAULT_PACKAGE_FILTER_FIELDS,
+  columnOptions: {
+    pickupLocations: {
+      packageLocations: {
+        labels: sampleProductStockLocationLabels,
+        inventoryDialog: pickupLocationInventoryDialog,
+        maxHeight: 176,
+        chipColor: "#7c3aed",
+      },
+    },
+  },
   showAllView: true,
   defaultViewsOpen: true,
   filterMode: "server",

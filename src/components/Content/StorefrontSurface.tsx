@@ -35,6 +35,7 @@ export const StorefrontSurface = ({
       role={accessibilityRole as AriaRole | undefined}
       aria-label={accessibilityLabel}
       id={nativeID}
+      data-test-id={testID}
       data-testid={testID}
       style={StyleSheet.flatten(themedStyle) as CSSProperties | undefined}
     >

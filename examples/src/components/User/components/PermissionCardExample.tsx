@@ -1,10 +1,6 @@
 import { PermissionCard } from "@simplishelf/opscards";
-import { samplePermissions } from "../data";
+import { permissionCardProps } from "../data";
 
 export default function PermissionCardExample() {
-  return (
-    <div style={{ width: "100%" }}>
-      <PermissionCard permissions={samplePermissions} />
-    </div>
-  );
+  return <PermissionCard {...permissionCardProps} />;
 }

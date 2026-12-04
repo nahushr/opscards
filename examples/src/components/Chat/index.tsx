@@ -10,7 +10,6 @@ import {
   DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
 } from "@simplishelf/opscards";
 import { messageFormTestData } from "./messageFormTestData";
-import { logToShowcaseConsole } from "../../utils/showcaseLogger";
 import { sampleProductImageGalleryLabels } from "../Products/data";
 
 const sampleMessages: MessagesListItem[] = [

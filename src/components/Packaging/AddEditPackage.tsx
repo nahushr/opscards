@@ -11,7 +11,7 @@ import { PolyFormActionButton, PolyFormActionRow, PolyFormFillTestDataButton } f
 import { IsolatedPolyFormCard } from "../Content/OpsFormCard";
 import { TextFieldInput } from "../Primitives/inputs";
 import { PickupLocationGrid, type PickupLocationGridProps } from "../FulfillmentCenters/PickupLocationGrid";
-import { AddEditProduct, type AddEditProductCardConfig, type AddEditProductValues } from "../Products/AddEditProduct";
+import { AddEditProduct, type AddEditProductCardConfig, type AddEditProductProps, type AddEditProductValues } from "../Products/AddEditProduct";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { SuperDataGridCellComponent, SuperDataGridLabels } from "../Tables/types";
 import {
@@ -112,6 +112,7 @@ export interface AddEditPackageProps {
   submitLabel?: string;
   cancelLabel?: string;
   testData?: Partial<AddEditPackageValues>;
+  pickupLocationGridProps?: AddEditProductProps["pickupLocationGridProps"];
   className?: string;
   style?: CSSProperties;
   disabledBgCard?: boolean;
@@ -234,6 +235,7 @@ interface PackageStockGridRow extends GridValidRowModel {
   address?: string | Record<string, unknown>;
   packageQuantity: number;
   lastRestockDate: string;
+  testId: string;
   disabled: boolean;
   onLastRestockDateChange: (date: string) => void;
 }
@@ -251,6 +253,8 @@ const PackageRestockDateCell: SuperDataGridCellComponent = ({ value, row }) => {
       helperText={value && String(value) > localDateString(new Date()) ? "Choose today or an earlier date." : undefined}
       inputProps={{
         "aria-label": `Last restocked at ${packageRow.locationName}`,
+        "data-testid": `${packageRow.testId}-input`,
+        "data-test-id": `${packageRow.testId}-input`,
         max: localDateString(new Date()),
         onClick: (event) => event.stopPropagation(),
         onKeyDown: (event) => event.stopPropagation(),
@@ -277,6 +281,7 @@ const PackageStockLocationGrid = ({
   labels,
   imageGalleryLabels,
   gridOptions,
+  testId,
 }: {
   locations: readonly PackagePickupLocationOption[];
   value: AddEditPackageValues["pickupLocationQuantities"];
@@ -285,6 +290,7 @@ const PackageStockLocationGrid = ({
   labels: SuperDataGridLabels;
   imageGalleryLabels: ProductImageGalleryLabels;
   gridOptions?: AddEditPackageProps["pickupLocationGridOptions"];
+  testId: string;
 }): JSX.Element => {
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 25 });
   const knownIds = new Set(locations.map((location) => location.pickupLocationId));
@@ -298,7 +304,7 @@ const PackageStockLocationGrid = ({
 
   if (rows.length === 0) {
     return (
-      <p className={styles.emptyState}>
+      <p className={styles.emptyState} data-testid={`${testId}-empty`} data-test-id={`${testId}-empty`}>
         Add pickup locations through the <code>pickupLocations</code> prop to enter package stock by location.
       </p>
     );
@@ -322,6 +328,7 @@ const PackageStockLocationGrid = ({
       address: location.address ?? "",
       packageQuantity: current.quantity,
       lastRestockDate: current.lastRestockDate ?? "",
+      testId: `${testId}-location-${location.pickupLocationId}-restock-date`,
       disabled,
       onLastRestockDateChange: (date) => updateLocation(location.pickupLocationId, { lastRestockDate: date || undefined }),
     };
@@ -356,7 +363,7 @@ const PackageStockLocationGrid = ({
       columnHeaderHeight={72}
       gridClassName={styles.packageLocationGrid}
       workspacePadding="none"
-      dataTestId="package-pickup-location-grid"
+      dataTestId={testId}
       aria-label="Package stock by pickup location"
     />
   );
@@ -380,6 +387,7 @@ export function AddEditPackage(props: Readonly<AddEditPackageProps>): JSX.Elemen
         successMessage={mode === "edit" ? "Package changes saved successfully." : "Package created successfully."}
         errorMessage="Could not save this package. Review the form and try again."
         testData={props.testData as Partial<AddEditProductValues>}
+        pickupLocationGridProps={props.pickupLocationGridProps}
         dataPreview={props.dataPreview}
         className={props.className}
         style={props.style}
@@ -395,10 +403,12 @@ const PackageAttachmentsField = memo(function PackageAttachmentsField({
   control,
   setValue,
   disabled,
+  testId,
 }: {
   control: Control<AddEditPackageValues>;
   setValue: UseFormSetValue<AddEditPackageValues>;
   disabled: boolean;
+  testId: string;
 }): JSX.Element {
   const watchedAttachments = [
     useWatch({ control, name: "attachment1" }),
@@ -409,12 +419,14 @@ const PackageAttachmentsField = memo(function PackageAttachmentsField({
   ].map((value) => value ?? "");
 
   return (
+    <div data-testid={testId} data-test-id={testId}>
     <PackageAttachments
       values={watchedAttachments}
       onChange={(next) => ATTACHMENT_FIELDS.forEach((name, index) => setValue(name, next[index] ?? "", { shouldDirty: true, shouldValidate: true }))}
       disabled={disabled}
       showHeader={false}
     />
+    </div>
   );
 });
 
@@ -512,6 +524,7 @@ function LegacyAddEditPackage({
             control={control}
             setValue={setValue}
             disabled={disabled || submitting || fillingTestData}
+            testId={`${testId}-attachments`}
           />
         ),
       }] }],
@@ -537,6 +550,7 @@ function LegacyAddEditPackage({
                 labels={pickupLocationGridLabels!}
                 imageGalleryLabels={pickupLocationGridImageGalleryLabels!}
                 gridOptions={pickupLocationGridOptions}
+                testId={`${testId}-pickup-location-grid`}
               />
             )}
           />
@@ -571,7 +585,7 @@ function LegacyAddEditPackage({
       <form className={styles.packageForm} onSubmit={(event) => void handleSubmit(event)} noValidate>
         <PolyFormActionRow className={styles.packageFormActions}>
           {testData && <PolyFormFillTestDataButton onClick={fillTestData} onLoadingChange={setFillingTestData} disabled={disabled || submitting} data-test-id={`${testId}-fill-test-data`} data-testid={`${testId}-fill-test-data`} />}
-          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id="package-submit">
+          <PolyFormActionButton type="submit" appearance="green" startIcon={mode === "add" ? <AddIcon /> : undefined} disabled={disabled || submitting || fillingTestData} data-test-id={`${testId}-submit`} data-testid={`${testId}-submit`}>
             {submitting ? "Saving…" : submitLabel}
           </PolyFormActionButton>
         </PolyFormActionRow>

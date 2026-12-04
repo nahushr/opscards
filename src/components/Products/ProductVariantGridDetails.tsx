@@ -6,6 +6,7 @@ import type { OpsBaseComponentProps, OpsChipSpec } from "../../models";
 import type { ProductGalleryVariantSource, ProductImageGalleryLabels } from "./ProductImageGallery";
 import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 
 export type { ProductBadgeColor } from "../Grid/GridProductItemCell";
 export type { SuperDataGridBadgeColor, ProductVariantGridInfo, ProductData } from "./productTypes";
@@ -14,6 +15,7 @@ import type { ProductVariantGridInfo, ProductData } from "./productTypes";
 export interface ProductVariantGridDetailsProps extends OpsBaseComponentProps {
   productItemLabels: GridProductItemCellLabels;
   locationLabels: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   imageGalleryLabels?: ProductImageGalleryLabels;
   productId?: number;
   product?: ProductData;
@@ -85,6 +87,7 @@ function buildImageVariants(variants: ProductVariantGridInfo[], productId: numbe
 export const ProductVariantGridDetails = memo(({
   productItemLabels,
   locationLabels,
+  inventoryDialog,
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   productId: productIdProp,
   product,
@@ -135,7 +138,7 @@ export const ProductVariantGridDetails = memo(({
       {chips && chips.length > 0 && (
         <div data-test-id={`${testId}-chips`} data-testid={`${testId}-chips`} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           {chips.map((chip, idx) => (
-            <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" />
+            <GridChip key={`${chip.label}-${idx}`} label={chip.label} tone={chip.tone ?? "slate"} color={chip.color} size="small" testId={`${testId}-chip-${idx}`} />
           ))}
         </div>
       )}
@@ -154,6 +157,7 @@ export const ProductVariantGridDetails = memo(({
                 data={{ ...variant, productId }}
                 labels={productItemLabels}
                 locationLabels={locationLabels}
+                inventoryDialog={inventoryDialog}
                 imageGalleryLabels={imageGalleryLabels}
                 productId={productId}
                 variantIndex={index}

@@ -3,42 +3,25 @@ import type { ComponentDoc } from "../../../types";
 export const gridPackageDetailsCellApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "grid-package-details-cell",
   name: "GridPackageDetailsCell",
-  description: "Compact package summary with a shared clickable image gallery, type chip, dimensions, price, total weight, and product capacity metrics.",
-  tags: ["Packages", "Grid Cells", "Dimensions", "Images"],
+  description: "Compact package summary cell with a nested image gallery, type chip, dimensions, price, weight, and capacity.",
+  tags: ["Packaging", "Grid Cells", "Dimensions", "Images"],
   props: [
-    { name: "title", type: "string | null", required: false, description: "Package name shown beside its image." },
-    { name: "images / imageVariants", type: "ProductGalleryImageSource / readonly ProductGalleryVariantSource[]", required: false, description: "Gallery images opening the shared OpsCards photo modal." },
-    { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, description: "Optional gallery/modal localization copy (`DEFAULT_IMAGE_GALLERY_LABELS` used when omitted)." },
-    { name: "type / typeChip / typeColor / typeTone / typeVariant", type: "string | null / ReactNode / string / GridChipTone / GridChipVariant", required: false, description: "Package type badge text, custom chip override, hex color, tone, and variant." },
-    { name: "dimensions / dimensionUnit / dimensionLabel", type: "GridPackageDimensions | string | null / string / string", required: false, description: "Package measurements and unit labels." },
-    { name: "price / currency / locale / amountInMinorUnits / minorUnits", type: "number | null / string / string / boolean / number", required: false, description: "Formatted unit or package cost." },
-    { name: "weight / weightUnit / capacity / capacityUnit", type: "number | null / string / number | null / string", required: false, description: "Maximum weight and unit capacity metrics." },
-    { name: "labels", type: "GridPackageDetailsCellLabels", required: false, description: "Optional metric captions (`DEFAULT_GRID_PACKAGE_DETAILS_LABELS` used when omitted)." },
-    { name: "imageSize / showImage / showTitle / showType / showDimensions", type: "number / boolean", required: false, description: "Thumbnail size and section visibility flags." },
-    { name: "fallbackLabel / fallbackTitle / emptyText", type: "string", required: false, description: "Empty-state and fallback text when fields are missing." },
-    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, default: 'testId: "grid-package-details-cell"', description: "Root layout class, inline style override, and `data-testid`/`data-test-id` prefix." },
+    { name: "title / images / imageVariants", type: "string | null / ProductGalleryImageSource / readonly ProductGalleryVariantSource[]", required: false, description: "Package title, image source object/list, and optional variant tabs with their own image sets." },
+    { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, description: "Complete gallery, modal, accessibility, image-type, and variant-picker copy." },
+    { name: "type / typeChip / typeColor / typeTone / typeVariant / typeDot", type: "string | null / ReactNode / string / GridChipTone / GridChipVariant / boolean", required: false, description: "Built-in type-chip text or custom React node, optional style tokens, and deprecated `typeDot` compatibility flag." },
+    { name: "dimensions", type: "GridPackageDimensions | string | null", required: false, description: "Preformatted dimension string or an object with length, width-or-breadth, height, and unit leaves." },
+    { name: "price / currency / locale / amountInMinorUnits / minorUnits", type: "number | null / string / string / boolean / number", required: false, description: "Price formatting inputs. Minor-unit amounts are divided by 10 to `minorUnits` decimal places." },
+    { name: "weight / weightUnit / capacity / capacityUnit", type: "number | null / string / number | null / string", required: false, description: "Maximum weight and product capacity with optional units." },
+    { name: "labels", type: "GridPackageDetailsCellLabels", required: false, description: "Optional price, total weight, capacity, capacity-unit, max-weight, and price-per-unit captions." },
+    { name: "imageSize / fallbackLabel / fallbackTitle / emptyText", type: "number / string / string / string", required: false, description: "Nested gallery size, image fallback, modal title fallback, and empty content." },
+    { name: "showImage / showTitle / showType / showDimensions", type: "boolean", required: false, description: "Controls visibility of each cell region." },
+    { name: "dimensionUnit / dimensionLabel", type: "string", required: false, description: "Fallback measurement unit and optional caption prefix." },
+    { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout and selector prefix. The prefix is applied to title, chip, dimensions, metric labels/values, and gallery controls." },
   ],
   dataSchema: {
-    name: "GridPackageDetailsCellProps",
-    description: "Typed package identity, measurements, metrics, and optional captions down to primitive types.",
-    typescriptInterface: `export interface GridPackageDimensions {
-  length?: string | number | null;
-  width?: string | number | null;
-  breadth?: string | number | null;
-  height?: string | number | null;
-  unit?: string;
-}
-
-export interface GridPackageDetailsCellLabels {
-  price?: string;
-  totalWeight?: string;
-  capacity?: string;
-  capacityUnit?: string;
-  maxWeight?: string;
-  pricePerUnit?: string;
-}
-
-export interface GridPackageDetailsCellProps {
+    name: "GridPackageDetailsCellProps and nested image data",
+    description: "The data tab contains the complete component props object, including CSS layout, root selector, gallery configuration, and all package values. Nested image and variant values are listed down to string, number, boolean, and null leaves.",
+    typescriptInterface: `export interface GridPackageDetailsCellProps {
   title?: string | null;
   images?: ProductGalleryImageSource;
   imageVariants?: readonly ProductGalleryVariantSource[];
@@ -48,6 +31,7 @@ export interface GridPackageDetailsCellProps {
   typeColor?: string;
   typeTone?: GridChipTone;
   typeVariant?: GridChipVariant;
+  typeDot?: boolean;
   dimensions?: GridPackageDimensions | string | null;
   dimensionUnit?: string;
   dimensionLabel?: string;
@@ -70,13 +54,62 @@ export interface GridPackageDetailsCellProps {
   emptyText?: string;
   fallbackTitle?: string;
   className?: string;
-  style?: CSSProperties;
+  style?: { [cssProperty: string]: string | number | boolean | undefined };
   testId?: string;
-}`,
+}
+export interface GridPackageDimensions {
+  length?: string | number | null;
+  width?: string | number | null;
+  breadth?: string | number | null;
+  height?: string | number | null;
+  unit?: string;
+}
+export interface GridPackageDetailsCellLabels {
+  price?: string; totalWeight?: string; capacity?: string;
+  capacityUnit?: string; maxWeight?: string; pricePerUnit?: string;
+}
+export interface ProductGalleryImage {
+  src?: string; url?: string; alt?: string; label?: string; name?: string; key?: string;
+}
+export type ProductGalleryImageSource = Readonly<Record<string, string>> | readonly (string | ProductGalleryImage)[];
+export interface ProductGalleryVariantSource {
+  id: string | number; label: string;
+  sku?: string; upc?: string; sizeLabel?: string; colorLabel?: string; color?: string;
+  packageType?: string; packageQuantity?: number; packageUnit?: string;
+  dimensions?: { length?: number; breadth?: number; height?: number; unit?: string };
+  previewUrl?: string; image?: string; images?: ProductGalleryImageSource;
+  fallbackLabel?: string;
+  pickupLocations?: readonly { pickupLocationId?: number; id?: string | number; locationName?: string; name?: string; quantity?: number; availableStock?: number; packageQuantity?: number | null; lastRestockDate?: string }[];
+  [additionalVariantField: string]: JsonValue | undefined;
+}
+export interface ProductImageGalleryLabels {
+  galleryTitle: string; productFallbackLabel: string; productFallbackInitial: string;
+  noImagesMessage: string; imageUnavailableTemplate: string; productImagesAriaTemplate: string;
+  openGalleryAriaTemplate: string; closeGalleryAriaTemplate: string; previousImageAriaLabel: string;
+  nextImageAriaLabel: string; thumbnailsAriaLabel: string; chooseImageAriaLabel: string;
+  showImageAriaTemplate: string; imageAltTemplate: string; imageCountTemplate: string;
+  imageCollectionCountTemplate: string; openGalleryLabel: string; openImageAriaTemplate: string;
+  viewFullGalleryLabel: string; additionalImageTemplate: string; imageTypeLabels: Readonly<Record<string, string>>;
+  keyboardNavigationHint?: string; variantGalleryTitleTemplate?: string; variantPhotoPickerLabel?: string;
+  modalTabsAriaLabel: string; photoTemplate: string; fallbackTabLabel: string; fallbackTabInitial: string; closeModalLabel: string;
+  variantInspectorTitle: string; variantInspectorSubtitleTemplate: string; emptyVariantsMessage: string;
+  unprovidedAttributeLabel: string; singleUnitPackageLabel: string; packageQuantityTemplate: string;
+  colorSelectorLabel: string; sizeSelectorLabel: string; packagingSelectorLabel: string; selectPlaceholder: string;
+  noSearchResultsTemplate: string; optionCountTemplate: string; availableLabel: string; noMatchLabel: string;
+  packageUnitBadgeTemplate: string; packageSearchTemplate: string; colorSearchTemplate: string; sizeSearchTemplate: string;
+  skuSearchPlaceholder: string; clearSkuSearchAriaLabel: string; noPhotographyTemplate: string;
+}
+export type GridChipTone = "primary" | "info" | "success" | "warning" | "error" | "purple" | "neutral" | "teal" | "cyan" | "indigo" | "orange" | "slate" | "blue" | "green" | "amber" | "rose";
+export type GridChipVariant = "soft" | "outlined" | "solid";
+export type JsonValue = string | number | boolean | null | { readonly [key: string]: JsonValue } | readonly JsonValue[];
+export type ReactNode = string | number | boolean | null | undefined | ReactElement | readonly ReactNode[];
+export interface ReactElement { type: string | Function; props: Readonly<Record<string, unknown>>; key?: string | null; }`,
     fields: [
-      { name: "title / type / dimensions", type: "string / GridPackageDimensions | string", required: false, description: "Core package summary fields." },
-      { name: "price / weight / capacity", type: "number | null", required: false, description: "Numeric cost and physical capacity metrics." },
-      { name: "style / testId", type: "CSSProperties / string", required: false, description: "Inline root style override and test ID prefix for all labels and values." },
+      { name: "images", type: "ProductGalleryImageSource", required: false, description: "Either a readonly image map whose values are URLs or a readonly array of URL strings and image objects." },
+      { name: "imageVariants[]", type: "ProductGalleryVariantSource[]", required: false, description: "Each variant has required string-or-number ID and string label, image sources, variant labels, dimensions, pickup-location stock entries, and JSON-compatible catalog fields." },
+      { name: "dimensions", type: "GridPackageDimensions | string | null", required: false, description: "Object leaves are length, width, breadth, height (string, number, or null) and unit (string)." },
+      { name: "labels", type: "GridPackageDetailsCellLabels", required: false, description: "Six optional string leaves: price, totalWeight, capacity, capacityUnit, maxWeight, pricePerUnit." },
+      { name: "testId", type: "string", required: false, description: "Root selector prefix for the title, package type, dimension value, each metric caption/value, and nested image gallery." },
     ],
   },
 };

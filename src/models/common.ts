@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { GridChipTone, GridChipVariant } from "../components/Grid/GridChip";
 import type { CurrencyNumberInputProps } from "../components/Primitives";
-import type { ProductImageGalleryLabels } from "../components/Products/productTypes";
+import type { ProductImageGalleryLabels } from "./product";
 import type { ProductImage, RegionFormat } from "../types";
 import type { CatalogVariantCore } from "./catalog";
 

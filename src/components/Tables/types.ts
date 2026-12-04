@@ -20,6 +20,7 @@ import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery"
 import type { GridChipAddressLabels } from "../Grid/GridChip";
 import type { GridShippingAddressCellLabels } from "../Grid/GridShippingAddressCell";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 
 /** A row passed to SuperDataGrid. */
 export type SuperDataGridRow = object;
@@ -501,6 +502,7 @@ export interface SuperDataGridPackageDetailsOptions {
 /** Caller-owned labels and scroll sizing for the package-only pickup location list. */
 export interface SuperDataGridPackageLocationsOptions {
   labels: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   maxHeight?: number;
   chipColor?: string;
 }

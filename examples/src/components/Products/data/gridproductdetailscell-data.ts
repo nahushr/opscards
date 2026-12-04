@@ -79,16 +79,17 @@ function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
       sizeLabel: firstVariant.sizeLabel,
       colorLabel: firstVariant.colorLabel,
       color: firstVariant.color,
-      packageType: firstVariant.packageType ?? "Single Unit",
       images,
       chips: [
-        { text: "Requires shipping", color: "#15803d" },
-        { text: "Fast mover", color: "#1d4ed8" },
+        ...(product.requiresShipping ? [{ text: "Requires shipping", color: "#15803d" }] : []),
+        ...(product.isFragile ? [{ text: "Fragile", color: "#b7791f" }] : []),
+        ...(product.isHazardous ? [{ text: "Hazardous", color: "#c2410c" }] : []),
+        ...(product.isAlcohol ? [{ text: "Alcohol", color: "#7e22ce" }] : []),
       ],
     },
     imageGalleryLabels: cellImageGalleryLabels,
-    price: `$${firstVariant.price.toFixed(2)}`,
-    compareAtPrice: `$${(firstVariant.price * 1.15).toFixed(2)}`,
+    price: `$${(firstVariant.currentPrice ?? firstVariant.price).toFixed(2)}`,
+    compareAtPrice: firstVariant.discount ? `$${firstVariant.price.toFixed(2)}` : undefined,
     discountLabel: firstVariant.discount ? `${firstVariant.discount}% OFF` : undefined,
     availabilityLabel: `In stock · ${firstVariant.availableQuantity} units`,
     availabilityTone: "success",
@@ -98,3 +99,8 @@ function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {
 export const sampleGridProductDetailsProps: GridProductDetailsCellProps = getSampleGridProductDetailsProps();
 
 export const gridProductDetailsCellTestId = "grid-product-details-cell";
+
+export const gridProductDetailsCellProps: GridProductDetailsCellProps = {
+  ...sampleGridProductDetailsProps,
+  testId: gridProductDetailsCellTestId,
+};

@@ -5,6 +5,7 @@ import { OpsText } from "../Primitives/typography";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import { GridChip, type GridChipTone } from "./GridChip";
 import type { CatalogVariantCore, OpsGalleryImageSource } from "../../models";
 import styles from "../../styles/grid.module.scss";
@@ -71,6 +72,7 @@ export interface GridProductItemCellProps {
   data: GridProductItemData;
   labels: GridProductItemCellLabels;
   locationLabels: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
   productId?: number;
   variantIndex?: number;
   imageVariants?: readonly ProductGalleryVariantSource[];
@@ -177,6 +179,7 @@ export function GridProductItemCell({
   data,
   labels,
   locationLabels,
+  inventoryDialog,
   productId = data.productId ?? 0,
   variantIndex = 0,
   imageVariants = [],
@@ -398,6 +401,7 @@ export function GridProductItemCell({
         <section className={`${styles.gridProductItemSection} ${styles.gridProductItemStock}`}>
           <ProductStockLocationList
             labels={locationLabels}
+            inventoryDialog={inventoryDialog}
             title={locationLabels.title}
             disabledBgCard
             locations={locations.map((location, index) => {

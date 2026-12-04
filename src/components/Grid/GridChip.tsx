@@ -324,19 +324,23 @@ export function GridChip({
         ? styles.gridChipSolid
         : "";
     const sizeClass = (props.size ?? size) === "medium" ? styles.gridChipMedium : "";
+    const itemTestId = props.testId ?? testId;
     const content = (
       <>
         {(props.leadingIcon ?? leadingIcon) != null && (
-          <OpsText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true">
+          <OpsText kind="inherit" component="span" className={styles.gridChipLeadingIcon} aria-hidden="true" data-test-id={`${itemTestId}-icon`} data-testid={`${itemTestId}-icon`}>
             {props.leadingIcon ?? leadingIcon}
           </OpsText>
         )}
-        {chipLabel}
+        <span data-test-id={`${itemTestId}-label`} data-testid={`${itemTestId}-label`}>
+          {chipLabel}
+        </span>
       </>
     );
     const sharedProps = {
       className: `${styles.listChip} ${toneClass} ${variantClass} ${sizeClass} ${props.className ?? className ?? ""}`.trim(),
-      "data-test-id": props.testId ?? testId,
+      "data-test-id": itemTestId,
+      "data-testid": itemTestId,
       "aria-label": props["aria-label"] ?? ariaLabel,
       "aria-haspopup": props["aria-haspopup"] ?? ariaHasPopup,
       "aria-expanded": props["aria-expanded"] ?? ariaExpanded,
@@ -390,8 +394,8 @@ export function GridChip({
       : noun
         ? (
         <span className={styles.gridChipCount}>
-          <OpsText kind="inherit" component="span">{noun}</OpsText>
-          <OpsText kind="inherit" component="span" className={styles.gridChipCountValue}>{count.toLocaleString()}</OpsText>
+          <OpsText kind="inherit" component="span" data-test-id={`${testId}-count-label`} data-testid={`${testId}-count-label`}>{noun}</OpsText>
+          <OpsText kind="inherit" component="span" className={styles.gridChipCountValue} data-test-id={`${testId}-count-value`} data-testid={`${testId}-count-value`}>{count.toLocaleString()}</OpsText>
         </span>
         )
         : countText;

@@ -9,6 +9,7 @@ import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCar
 import { OpsText } from "../Primitives/typography";
 import { ProductDetailsPhotoGallery } from "../Products/ProductDetailsPhotoGallery";
 import { ProductStockLocationList, type ProductStockLocation, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
+import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import type { ProductGalleryImageSource, ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import {
   DEFAULT_AUDIT_TRAIL_LABELS,
@@ -94,6 +95,7 @@ export interface ViewPackageDetailsProps extends OpsBaseComponentProps {
   icons?: ViewPackageDetailsIcons;
   imageGalleryLabels?: ProductImageGalleryLabels;
   locationLabels?: ProductStockLocationListLabels;
+  inventoryDialog?: PickupLocationInventoryDialogOptions;
 }
 
 /** Read-only package specifications, images, and inventory by location arranged in master cards. */
@@ -103,6 +105,7 @@ export function ViewPackageDetails({
   icons,
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
+  inventoryDialog,
   className,
   style,
   testId = "view-package-details",
@@ -280,6 +283,7 @@ export function ViewPackageDetails({
           <ProductStockLocationList
             labels={locationLabels}
             locations={data.locations}
+            inventoryDialog={inventoryDialog}
             maxHeight={280}
             showTitle={false}
             disabledBgCard
@@ -310,27 +314,10 @@ export function ViewPackageDetails({
             </OpsText>
           )}
         </header>
-        <div className={styles.variantSection}>
-          <dl className={styles.fields}>
-            <div
-              className={styles.field}
-              data-testid={`${testId}-notes-field`}
-              data-test-id={`${testId}-notes-field`}
-            >
-              <dt
-                data-testid={`${testId}-notes-label`}
-                data-test-id={`${testId}-notes-label`}
-              >
-                {labels.notesTitle}
-              </dt>
-              <dd
-                data-testid={`${testId}-notes-value`}
-                data-test-id={`${testId}-notes-value`}
-              >
-                {format(data.notes)}
-              </dd>
-            </div>
-          </dl>
+        <div className={styles.notesCard} data-testid={`${testId}-notes-field`} data-test-id={`${testId}-notes-field`}>
+          <p className={styles.notes} data-testid={`${testId}-notes-value`} data-test-id={`${testId}-notes-value`}>
+            {format(data.notes)}
+          </p>
         </div>
       </section>
 

@@ -1,9 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { fileURLToPath } from "node:url";
-
-const rootDir = fileURLToPath(new URL(".", import.meta.url));
+const rootDir = decodeURIComponent(new URL(".", import.meta.url).pathname);
 
 export default defineConfig({
   root: rootDir,

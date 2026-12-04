@@ -1,10 +1,6 @@
 import { PermissionCategoryCard } from "@simplishelf/opscards";
-import { samplePermissionCategories } from "../data";
+import { permissionCategoryCardProps } from "../data";
 
 export default function PermissionCategoryCardExample() {
-  return (
-    <div style={{ width: "100%" }}>
-      <PermissionCategoryCard categories={samplePermissionCategories} />
-    </div>
-  );
+  return <PermissionCategoryCard {...permissionCategoryCardProps} />;
 }

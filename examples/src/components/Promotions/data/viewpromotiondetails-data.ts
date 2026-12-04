@@ -1,4 +1,4 @@
-import type { ViewPromotionData } from "@simplishelf/opscards";
+import type { ViewPromotionData, ViewPromotionDetailsProps } from "@simplishelf/opscards";
 
 export const samplePromotionData: ViewPromotionData = {
   promoId: 532,
@@ -40,4 +40,9 @@ export const samplePromotionData: ViewPromotionData = {
     avatarUrl: "/avatars/sofia-bennett.svg",
   },
   modifiedAt: "2026-10-01T09:15:00Z",
+};
+
+export const viewPromotionDetailsProps: ViewPromotionDetailsProps = {
+  data: samplePromotionData,
+  testId: "view-promotion-details-example",
 };

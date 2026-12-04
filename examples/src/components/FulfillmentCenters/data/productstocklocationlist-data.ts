@@ -1,34 +1,20 @@
-import type { ProductStockLocationListLabels } from "@simplishelf/opscards";
-import { mockPickupLocationService } from "../../../services";
+import type { ProductStockLocationListProps } from "@simplishelf/opscards";
+import { fetchPickupLocations } from "../../../services";
+import {
+  pickupLocationInventoryDialog,
+  sampleProductStockLocationLabels,
+} from "./pickuplocationinventorydialog-data";
 
-export const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
-  title: "Inventory",
-  locationSingular: "location",
-  locationPlural: "locations",
-  productSingular: "product",
-  productPlural: "products",
-  packageSingular: "package",
-  packagePlural: "packages",
-  productsLabel: "Products",
-  packagesLabel: "Packages",
-  unavailableProductSummary: "Product count unavailable",
-  incompletePackageSummary: "Package count incomplete",
-  unknownCount: "—",
-  emptyText: "No locations assigned",
-  summarySeparator: " · ",
-  inventoryAriaLabel: "Inventory",
-  dualCountAtLocationAriaLabel: "{products} products and {packages} packages at {location}",
-  productCountAtLocationAriaLabel: "{count} products at {location}",
-  unavailableProductCountAtLocationAriaLabel: "Product count unavailable at {location}",
-  packageCountAtLocationAriaLabel: "{count} packages at {location}",
+export const sampleStockLocations = fetchPickupLocations({ start: 0, end: 40 })
+  .map((location) => location.stockLocationData);
+
+export const productStockLocationListProps: ProductStockLocationListProps = {
+  locations: sampleStockLocations,
+  labels: sampleProductStockLocationLabels,
+  maxHeight: 280,
+  showQuantity: true,
+  showSummary: true,
+  inventoryDialog: pickupLocationInventoryDialog,
+  testId: "product-inventory-by-location-example",
+  style: { width: "min(100%, 480px)" },
 };
-
-export const sampleStockLocations = mockPickupLocationService
-  .getAllRowsSnapshot()
-  .slice(0, 40)
-  .map((loc) => ({
-    id: loc.pickupLocationId,
-    name: String(loc.locationName),
-    quantity: Number(loc.productCount),
-    packageQuantity: Number(loc.packageCount),
-  }));

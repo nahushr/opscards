@@ -1,46 +1,19 @@
-import type { PackageAccordionItem } from "@simplishelf/opscards";
-import { mockPackageService, mockProductService } from "../../../services";
+import type { PackageAccordionListProps } from "@simplishelf/opscards";
+import { fetchPackages } from "../../../services";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
-const packages = mockPackageService.getAllRowsSnapshot().slice(0, 2);
-const products = mockProductService.getAllRowsSnapshot().slice(0, 4);
+/** Package inventory is available from the Package tables. Shipment allocation tables are not part of this fixture set. */
+export const samplePackageAccordionGroups = fetchPackages({ start: 0, end: 2 })
+  .map((pkg) => pkg.packageAccordionData);
 
-export const samplePackageAccordionGroups: PackageAccordionItem[] = packages.map((pkg, idx) => {
-  const pkgProducts = idx === 0 ? products.slice(0, 2) : products.slice(2, 3);
-  const boxCount = idx === 0 ? 2 : 1;
-  const packedProducts = pkgProducts.map((product, pIdx) => {
-    const firstVariant = Array.isArray(product.variants) ? product.variants[0] : undefined;
-    return {
-      title: String(product.title),
-      sizeLabel: firstVariant?.sizeLabel,
-      colorLabel: firstVariant?.colorLabel,
-      color: firstVariant?.color,
-      packagingType: firstVariant?.packageType ?? firstVariant?.packagingLabel,
-      sku: String(firstVariant?.sku ?? product.sku),
-      upc: firstVariant?.upc ? String(firstVariant.upc) : undefined,
-      length: firstVariant?.length,
-      breadth: firstVariant?.breadth,
-      height: firstVariant?.height,
-      weightKgs: firstVariant?.weightKgs,
-      images: firstVariant?.images ?? product.images,
-      imageUrl: firstVariant?.images?.main ?? product.mainImageUrl,
-      quantity: idx === 0 ? (pIdx === 0 ? 6 : 2) : 6,
-    };
-  });
-  const totalUnits = packedProducts.reduce((sum, item) => sum + item.quantity, 0);
-  const maxWeight = Number(pkg.maxWeight);
-  const unitPrice = Number(pkg.pricePerUnit);
-
-  return {
-    packageId: Number(pkg.packageId ?? pkg.id),
-    packageName: String(pkg.packageName),
-    packageType: String(pkg.packageType),
-    images: pkg.images,
-    boxCount,
-    totalCost: Number((unitPrice * boxCount).toFixed(2)),
-    totalUnits,
-    dimensions: `${pkg.length} × ${pkg.breadth} × ${pkg.height} cm`,
-    weightLimit: `${maxWeight} ${pkg.weightUnit}`,
-    packedWeight: `${(maxWeight * 0.65).toFixed(1)} ${pkg.weightUnit}`,
-    products: packedProducts,
-  };
-});
+export const packageAccordionListProps: PackageAccordionListProps = {
+  packages: samplePackageAccordionGroups,
+  currency: "USD",
+  locale: "en-US",
+  defaultExpanded: [0],
+  testId: "package-accordion-list-example",
+  style: { width: "min(100%, 720px)" },
+  onToggle: (item, index, isOpen) => logToShowcaseConsole(
+    `[PackageAccordionList] toggle: index=${index}, package="${item.packageName ?? item.name}", isOpen=${isOpen}`,
+  ),
+};

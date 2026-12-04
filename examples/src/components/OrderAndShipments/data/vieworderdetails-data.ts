@@ -1,4 +1,4 @@
-import type { ViewOrderData, ViewOrderLabels } from "@simplishelf/opscards";
+import type { ViewOrderData, ViewOrderDetailsProps, ViewOrderLabels } from "@simplishelf/opscards";
 
 export const sampleOrderDetailsData: ViewOrderData = {
   storefrontOrderId: 90214,
@@ -55,6 +55,19 @@ export const sampleOrderDetailsData: ViewOrderData = {
   createdAt: "2026-11-18T10:14:00.000Z",
   modifiedBy: { name: "System Automation", email: "fulfillment-bot@simplishelf.com" },
   modifiedAt: "2026-11-18T11:05:00.000Z",
+};
+
+export const viewOrderDetailsProps: ViewOrderDetailsProps = {
+  data: sampleOrderDetailsData,
+  icons: {
+    details: "receipt",
+    customer: "person",
+    items: "inventory",
+    shipments: "shipping",
+    financials: "payment",
+    audit: "history",
+  },
+  testId: "view-order-details-example",
 };
 
 export const sampleOrderDetailsLabels: ViewOrderLabels = {
