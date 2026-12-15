@@ -10,7 +10,6 @@ import {
   orderGridApiDoc,
   orderSummaryCardApiDoc,
   purchaseOrderGridApiDoc,
-  storefrontOrderSummaryApiDoc,
   viewOrderDetailsApiDoc,
   viewPurchaseOrderDetailsApiDoc,
 } from "./apiDoc";
@@ -26,7 +25,6 @@ import {
   gridOrderCellProps,
   gridPurchaseOrderCellProps,
   orderSummaryCardProps,
-  storefrontOrderSummaryProps,
   viewOrderDetailsProps,
   viewPurchaseOrderDetailsProps,
   orderGridProps,
@@ -42,7 +40,6 @@ import OrderSummaryCardExample from "./components/OrderSummaryCardExample";
 import FulfillmentShipmentCardExample from "./components/FulfillmentShipmentCardExample";
 import AvailableCouriersCardExample from "./components/AvailableCouriersCardExample";
 import CustomShipmentAllocationCardExample from "./components/CustomShipmentAllocationCardExample";
-import StorefrontOrderSummaryExample from "./components/StorefrontOrderSummaryExample";
 import GridPurchaseOrderCellExample from "./components/GridPurchaseOrderCellExample";
 import GridOrderCellExample from "./components/GridOrderCellExample";
 
@@ -55,7 +52,6 @@ import orderSummaryCardCode from "./components/OrderSummaryCardExample.tsx?raw";
 import fulfillmentShipmentCardCode from "./components/FulfillmentShipmentCardExample.tsx?raw";
 import availableCouriersCardCode from "./components/AvailableCouriersCardExample.tsx?raw";
 import customShipmentAllocationCardCode from "./components/CustomShipmentAllocationCardExample.tsx?raw";
-import storefrontOrderSummaryCode from "./components/StorefrontOrderSummaryExample.tsx?raw";
 import gridPurchaseOrderCellCode from "./components/GridPurchaseOrderCellExample.tsx?raw";
 import gridOrderCellCode from "./components/GridOrderCellExample.tsx?raw";
 
@@ -101,13 +97,6 @@ export const orderComponents: ComponentDoc[] = [
     dataPreview: { ...customShipmentAllocationCardProps },
     code: customShipmentAllocationCardCode,
     render: () => <CustomShipmentAllocationCardExample />,
-  },
-  {
-    ...storefrontOrderSummaryApiDoc,
-    category: "Order",
-    dataPreview: { ...storefrontOrderSummaryProps },
-    code: storefrontOrderSummaryCode,
-    render: () => <StorefrontOrderSummaryExample />,
   },
   {
     ...viewPurchaseOrderDetailsApiDoc,

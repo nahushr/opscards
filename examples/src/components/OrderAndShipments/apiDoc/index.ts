@@ -7,6 +7,5 @@ export * from "./ordersummarycard-api";
 export * from "./fulfillmentshipmentcard-api";
 export * from "./availablecourierscard-api";
 export * from "./customshipmentallocationcard-api";
-export * from "./storefrontordersummary-api";
 export * from "./gridpurchaseordercell-api";
 export * from "./gridordercell-api";

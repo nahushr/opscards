@@ -3387,22 +3387,6 @@ button.copyButton:hover {
   padding-bottom: 16px !important;
 }
 
-.purchaseOrderResourceFinancials.purchaseOrderResourceFinancials {
-  padding: 18px 24px 24px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-
-  :global(.ops-summary__header) {
-    display: none;
-  }
-
-  :global(.ops-summary__layout) {
-    padding-top: 0;
-  }
-}
-
 .purchaseOrderResourceEmpty {
   display: grid;
   min-height: 260px;
@@ -3743,9 +3727,6 @@ button.copyButton:hover {
     padding: 0 16px;
   }
 
-  .purchaseOrderResourceFinancials.purchaseOrderResourceFinancials {
-    padding: 14px 16px 20px;
-  }
 }
 
 .purchaseOrderResourceCard {

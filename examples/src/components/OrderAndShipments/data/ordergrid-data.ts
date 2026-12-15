@@ -59,6 +59,7 @@ export const orderGridProps: OrderGridProps = {
   endpoints: orderGridEndpoints,
   filterFields: DEFAULT_ORDER_FILTER_FIELDS,
   resourceDialog: {
+    financialsCard: false,
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
       rows: mockProductService.getAllRowsSnapshot().slice(0, 6),
@@ -74,10 +75,10 @@ export const orderGridProps: OrderGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 900,
+  height: 1100,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[OrderGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[OrderGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

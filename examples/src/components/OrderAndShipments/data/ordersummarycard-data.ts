@@ -19,6 +19,7 @@ export const sampleOrderLines = [
 ];
 
 export const orderSummaryCardProps: OrderSummaryCardProps = {
+  card: true,
   title: "Purchase Order Summary",
   description: "PO-2026-8819 · SimpliShelf Distribution",
   itemCount: 3,

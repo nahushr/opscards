@@ -43,6 +43,8 @@ export interface ProductAllocationQueueProps extends OpsBaseComponentProps {
   onSearchChange?: (value: string) => void;
   /** Called only when the user submits the current search with Enter or the Search button. */
   onSearchSubmit?: (value: string) => void;
+  /** Renders the submit control as a compact, accessible search icon button. */
+  iconOnlySearchButton?: boolean;
   /** `server` displays the caller-provided or `fetchItems` results without filtering them again in the browser. */
   filterMode?: "local" | "server";
   /** Shows an in-list progress state while the caller is loading results. */
@@ -111,6 +113,7 @@ export function ProductAllocationQueue({
   searchValue,
   onSearchChange,
   onSearchSubmit,
+  iconOnlySearchButton = false,
   filterMode: propFilterMode,
   loading: controlledLoading,
   labels,
@@ -260,7 +263,7 @@ export function ProductAllocationQueue({
           </div>
         )}
       </div>
-      <div className={styles.searchControl} role="search">
+      <div className={`${styles.searchControl}${iconOnlySearchButton ? ` ${styles.searchControlIconButton}` : ""}`} role="search">
         <SearchInput
           value={query}
           onChange={updateSearch}
@@ -270,21 +273,23 @@ export function ProductAllocationQueue({
           testId={`${testId}-search`}
           disabled={loading}
           minCharacters={0}
-          className={styles.searchField}
+          className={`${styles.searchField}${iconOnlySearchButton ? ` ${styles.searchFieldIconButton}` : ""}`}
         />
         <AppButton
           type="button"
           variant="contained"
           color="primary"
           size="small"
-          className={styles.searchButton}
+          className={`${styles.searchButton}${iconOnlySearchButton ? ` ${styles.searchButtonIconOnly}` : ""}`}
           onClick={submitSearch}
           disabled={loading}
+          aria-label={iconOnlySearchButton ? labels.searchButton : undefined}
+          title={iconOnlySearchButton ? labels.searchButton : undefined}
           startIcon={<SearchOutlined fontSize="small" />}
           data-test-id={`${testId}-search-submit`}
           data-testid={`${testId}-search-submit`}
         >
-          {labels.searchButton}
+          {!iconOnlySearchButton && labels.searchButton}
         </AppButton>
       </div>
       <div ref={listRef} className={styles.list} style={listStyle} data-test-id={`${testId}-items`} data-testid={`${testId}-items`} aria-busy={loading}>

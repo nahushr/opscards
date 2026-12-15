@@ -1,7 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { OpsBaseComponentProps } from "../../models";
 import { OpsText } from "../Primitives/typography";
-import { Icon } from "../Content/shared";
 
 export interface OrderSummaryLine {
   id: string;
@@ -36,6 +35,8 @@ export interface OrderSummaryCardProps
   labels?: Partial<OrderSummaryCardLabels>;
   title?: ReactNode;
   ariaLabel?: string;
+  /** Optional override for the summary header icon. */
+  icon?: ReactNode;
   description?: ReactNode;
   itemCount?: number;
   lines: OrderSummaryLine[];
@@ -48,6 +49,8 @@ export interface OrderSummaryCardProps
   /** Supply the host's shared action button so interactions remain app-owned. */
   action?: ReactNode;
   actionDetail?: ReactNode;
+  /** Whether the summary adds its own bordered card surface. Defaults to true. */
+  card?: boolean;
 }
 
 interface OrderSummaryLayoutProps extends OrderSummaryCardProps {
@@ -61,6 +64,7 @@ function OrderSummaryLayout({
   labels: suppliedLabels,
   title,
   ariaLabel,
+  icon,
   description,
   itemCount,
   lines,
@@ -71,6 +75,7 @@ function OrderSummaryLayout({
   savings,
   action,
   actionDetail,
+  card = true,
   orientation,
   className,
   testId = "order-summary-card",
@@ -89,12 +94,17 @@ function OrderSummaryLayout({
       data-testid={testId}
       data-test-id={testId}
       {...rootProps}
-      className={joinClasses("ops-summary", `ops-summary--${orientation}`, className)}
+      className={joinClasses(
+        "ops-summary",
+        `ops-summary--${orientation}`,
+        card ? "ops-summary--card" : "ops-summary--plain",
+        className,
+      )}
       aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
     >
       <header className="ops-summary__header">
-        {orientation === "horizontal" && (
-          <span className="ops-summary__icon" aria-hidden="true"><Icon name="cube" size={32} /></span>
+        {orientation === "horizontal" && icon != null && (
+          <span className="ops-summary__icon" aria-hidden="true">{icon}</span>
         )}
         <div className="ops-summary__heading">
           {title != null && <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>}

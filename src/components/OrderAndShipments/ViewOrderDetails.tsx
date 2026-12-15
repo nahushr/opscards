@@ -6,18 +6,33 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import { PickupLocationInventoryGrid, type PickupLocationInventoryProductGridOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
+import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetails";
+import { OrderSummaryCard, type OrderSummaryLine } from "./OrderSummaryCard";
+import {
+  DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+  FulfillmentShipmentCard,
+  type FulfillmentShipmentCardLabels,
+} from "./FulfillmentShipmentCard";
+import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import type { OpsBaseComponentProps } from "../../models";
+import type { ReactNode } from "react";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
+import { formatOpsPhoneDisplay } from "../../utils/formatters";
 import styles from "../../styles/viewProductDetails.module.scss";
 
 export interface ViewOrderItem {
+  productId?: number;
   sku: string;
   title: string;
   brand?: string;
@@ -26,17 +41,49 @@ export interface ViewOrderItem {
   unitPrice: number;
   lineTotal?: number;
   image?: string;
+  images?: readonly (string | { url?: string; src?: string; label?: string; alt?: string })[];
+  category?: string;
+  variants?: ProductVariantGridInfo[];
 }
 
-export interface ViewOrderShipment {
+export type ViewOrderProductGridOptions = Omit<
+  PickupLocationInventoryProductGridOptions,
+  "rows" | "fetchData" | "endpoints" | "dataSource"
+>;
+
+export interface ViewOrderFinancialLabels {
+  productsSubtotal: string;
+  totalDiscount: string;
+  packagingFee: string;
+  shipping: string;
+  salesTax: string;
+  grandTotal: string;
+}
+
+export const DEFAULT_VIEW_ORDER_FINANCIAL_LABELS: ViewOrderFinancialLabels = {
+  productsSubtotal: "Products subtotal",
+  totalDiscount: "Discount",
+  packagingFee: "Packaging",
+  shipping: "Shipping",
+  salesTax: "Sales tax",
+  grandTotal: "Grand total",
+};
+
+export interface ViewOrderShipment extends Partial<FulfillmentShipment> {
+  shipmentId?: number | string;
   fulfillmentLocationName?: string;
   packageName?: string;
+  packageId?: number;
+  packageType?: string;
   courierName?: string;
   serviceName?: string;
+  shippingCost?: number;
+  estimatedDeliveryDays?: string;
   trackingNumber?: string;
   trackingUrl?: string;
   status?: string;
   estimatedDeliveryDate?: string;
+  selectedCourier?: FulfillmentCourier;
 }
 
 export interface ViewOrderShippingAddress {
@@ -98,6 +145,8 @@ export interface ViewOrderLabels {
   shipmentsSubtitle?: string;
   financialsTitle: string;
   financialsSubtitle?: string;
+  financialBreakdown?: Partial<ViewOrderFinancialLabels>;
+  paymentTitle?: string;
   notesTitle?: string;
   notesSubtitle?: string;
   audit: AuditTrailCardLabels;
@@ -112,12 +161,35 @@ export interface ViewOrderLabels {
 
 export interface ViewOrderDetailsIcons {
   details?: OpsIconValue;
+  orderId?: OpsIconValue;
+  client?: OpsIconValue;
+  storefront?: OpsIconValue;
+  currency?: OpsIconValue;
+  placedAt?: OpsIconValue;
   customer?: OpsIconValue;
   items?: OpsIconValue;
   shipments?: OpsIconValue;
   financials?: OpsIconValue;
+  payment?: OpsIconValue;
   notes?: OpsIconValue;
   audit?: OpsIconValue;
+}
+
+function OrderFieldLabel({
+  label,
+  icon,
+  fallback,
+}: {
+  label: string;
+  icon?: OpsIconValue;
+  fallback: ReactNode;
+}): JSX.Element {
+  return (
+    <span className={styles.fieldLabel}>
+      <span className={styles.fieldLabelIcon} aria-hidden="true">{resolveOpsIcon(icon, fallback)}</span>
+      <span>{label}</span>
+    </span>
+  );
 }
 
 export const DEFAULT_VIEW_ORDER_LABELS: ViewOrderLabels = {
@@ -128,11 +200,13 @@ export const DEFAULT_VIEW_ORDER_LABELS: ViewOrderLabels = {
   itemsTitle: "Order items",
   itemsSubtitle: "SKUs, variants, quantities, and unit pricing.",
   shipmentsTitle: "Shipments",
-  shipmentsSubtitle: "Fulfillment hubs, carrier services, and tracking details.",
+  shipmentsSubtitle: "Packages, pickup locations, and selected carrier services.",
   financialsTitle: "Financial summary",
   financialsSubtitle: "Subtotals, shipping, taxes, and payment settlement.",
-  notesTitle: "Order notes",
-  notesSubtitle: "Customer instructions and internal handling notes.",
+  financialBreakdown: DEFAULT_VIEW_ORDER_FINANCIAL_LABELS,
+  paymentTitle: "Payment method",
+  notesTitle: "Internal notes",
+  notesSubtitle: "Customer delivery instructions and fulfillment context.",
   audit: DEFAULT_AUDIT_TRAIL_LABELS,
   orderId: "Order ID",
   client: "Client",
@@ -147,6 +221,16 @@ export interface ViewOrderDetailsProps extends OpsBaseComponentProps {
   data: ViewOrderData;
   labels?: Partial<ViewOrderLabels>;
   icons?: ViewOrderDetailsIcons;
+  /** Shared ProductGrid configuration for the products present in this order. */
+  productGrid?: ViewOrderProductGridOptions;
+  /** Shared labels for the expandable fulfillment shipment cards. */
+  shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
+  /** Optional action owned by the host and shown in the shared financial summary. */
+  financialsAction?: ReactNode;
+  /** Supporting copy shown beneath the host-provided financial action. */
+  financialsActionDetail?: ReactNode;
+  /** Controls the shared financial summary card surface. Defaults to false. */
+  financialsCard?: boolean;
 }
 
 const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neutral" => {
@@ -167,6 +251,11 @@ export function ViewOrderDetails({
   data,
   labels: suppliedLabels,
   icons,
+  productGrid,
+  shipmentLabels: suppliedShipmentLabels,
+  financialsAction,
+  financialsActionDetail,
+  financialsCard = false,
   className,
   style,
   testId = "view-order-details",
@@ -175,6 +264,18 @@ export function ViewOrderDetails({
     ...DEFAULT_VIEW_ORDER_LABELS,
     ...suppliedLabels,
     audit: { ...DEFAULT_VIEW_ORDER_LABELS.audit, ...suppliedLabels?.audit },
+  };
+  const shipmentLabels: FulfillmentShipmentCardLabels = {
+    ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+    ...suppliedShipmentLabels,
+    courierLabels: {
+      ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels,
+      ...suppliedShipmentLabels?.courierLabels,
+      metadata: {
+        ...DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS.courierLabels.metadata,
+        ...suppliedShipmentLabels?.courierLabels?.metadata,
+      },
+    },
   };
   const format = (value: unknown): string =>
     value == null || value === "" ? labels.empty : String(value);
@@ -188,6 +289,166 @@ export function ViewOrderDetails({
   const customerName = data.customerName ?? [data.customerFirstName, data.customerLastName].filter(Boolean).join(" ");
   const address = data.shippingAddress;
   const payment = data.paymentMethod;
+  const financialLabels = { ...DEFAULT_VIEW_ORDER_FINANCIAL_LABELS, ...labels.financialBreakdown };
+  const customerPhone = data.customerPhone ? formatOpsPhoneDisplay(data.customerPhone) : undefined;
+  const customerPhoneHref = data.customerPhone?.replace(/[^+\d]/gu, "");
+  const orderLines: GridValidRowModel[] = (data.lines ?? []).map((line, index) => {
+    const variantParts = line.variant?.split("·").map((part) => part.trim()) ?? [];
+    const productImages = line.images?.length
+      ? line.images
+      : line.image
+        ? [line.image]
+        : [];
+    const images = productImages.map((image) => typeof image === "string"
+      ? { url: image, label: line.title, alt: line.title }
+      : { ...image, url: image.url ?? image.src, alt: image.alt ?? image.label ?? line.title });
+    return {
+      id: `${line.productId ?? line.sku}-${index}`,
+      productId: line.productId,
+      sku: line.sku,
+      title: line.title,
+      brand: line.brand,
+      category: line.category,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      lineTotal: line.lineTotal ?? line.quantity * line.unitPrice,
+      variant: line.variant,
+      productDetails: {
+        productId: line.productId,
+        title: line.title,
+        brand: line.brand,
+        sku: line.sku,
+        category: line.category,
+        sizeLabel: variantParts[0],
+        colorLabel: variantParts[1],
+        images,
+      },
+      variants: line.variants ?? (line.variant ? [{
+        productId: line.productId,
+        productVariantId: line.productId ?? index + 1,
+        sku: line.sku,
+        sizeLabel: variantParts[0] ?? line.variant,
+        colorLabel: variantParts[1],
+        price: line.unitPrice,
+        currency: data.currency ?? "USD",
+        images: line.image ? { main: line.image } : undefined,
+      } as ProductVariantGridInfo] : []),
+    };
+  });
+  const shipmentEntries = (data.shipments ?? []).map((shipment, shipmentIndex) => {
+    const orderProducts: FulfillmentShipment["products"] = shipment.products ?? (data.shipments?.length === 1
+      ? orderLines.map((line, lineIndex) => {
+        const productId = Number(line.productId ?? lineIndex + 1);
+        const productVariantId = Number(line.variants?.[0]?.productVariantId ?? productId);
+        const image = typeof line.image === "string" ? line.image : undefined;
+        const variantParts = String(line.variant ?? "").split("·").map((part: string) => part.trim());
+        return {
+          product: { productId, title: String(line.title ?? "Order product"), mainImageUrl: image },
+          productVariantId,
+          variant: {
+            productVariantId,
+            sizeLabel: variantParts[0],
+            colorLabel: variantParts[1],
+            sku: String(line.sku ?? ""),
+            price: Number(line.unitPrice ?? 0),
+            currency: data.currency ?? "USD",
+            images: image ? { main: image } : undefined,
+          },
+          allocatedQuantity: Number(line.quantity ?? 0),
+        };
+      })
+      : []);
+    const totalQuantity = shipment.totalQuantity ?? orderProducts.reduce(
+      (sum, product) => sum + product.allocatedQuantity,
+      0,
+    );
+    const productWeight = orderProducts.reduce((sum, product) => {
+      const matchingOrderLine = orderLines.find((line) => Number(line.productId) === product.product.productId);
+      const variant = matchingOrderLine?.variants?.[0] as ProductVariantGridInfo | undefined;
+      return sum + Number(variant?.weightKgs ?? 0.5) * product.allocatedQuantity;
+    }, 0);
+    const totalWeightKgs = shipment.totalWeightKgs ?? productWeight + 0.25 * Math.max(1, shipment.packagesUsed?.length ?? 1);
+    const packagesUsed = shipment.packagesUsed?.length
+      ? shipment.packagesUsed
+      : [{
+        packageInfo: {
+          packageId: shipment.packageId ?? shipmentIndex + 1,
+          packageName: shipment.packageName ?? "Shipment package",
+          packageType: shipment.packageType ?? "Parcel",
+          pricePerUnit: shipment.packagingCost ?? (data.packagingFee ?? 0) / Math.max(1, data.shipments?.length ?? 1),
+        },
+        quantityUsed: 1,
+        totalCost: shipment.packagingCost ?? (data.packagingFee ?? 0) / Math.max(1, data.shipments?.length ?? 1),
+        totalWeightKgs,
+        productDetails: orderProducts.map((product) => ({
+          productId: product.product.productId,
+          productVariantId: product.productVariantId,
+          quantity: product.allocatedQuantity,
+        })),
+      }];
+    const selectedCourier: FulfillmentCourier | undefined = shipment.selectedCourier
+      ?? shipment.availableCouriers?.[0]
+      ?? (shipment.courierName
+        ? {
+          courierCompanyId: shipmentIndex + 1,
+          courierName: shipment.courierName,
+          courierType: shipment.serviceName ?? "Standard",
+          rate: shipment.shippingCost ?? (data.totalShipping ?? 0) / Math.max(1, data.shipments?.length ?? 1),
+          estimatedDeliveryDays: shipment.estimatedDeliveryDays ?? shipment.estimatedDeliveryDate ?? "Not provided",
+          edd: shipment.estimatedDeliveryDate,
+        }
+        : undefined);
+    const fulfillmentShipment: FulfillmentShipment = {
+      pickupLocation: shipment.pickupLocation ?? {
+        pickupLocationId: shipmentIndex + 1,
+        addressNickName: shipment.fulfillmentLocationName,
+      },
+      totalWeightKgs,
+      totalQuantity,
+      products: orderProducts,
+      packagesUsed,
+      packagingCost: shipment.packagingCost ?? packagesUsed.reduce((sum, packageUsed) => sum + packageUsed.totalCost, 0),
+      availableCouriers: shipment.availableCouriers ?? (selectedCourier ? [selectedCourier] : []),
+    };
+    return { shipment: fulfillmentShipment, selectedCourier };
+  });
+  const formatSummaryCurrency = (amount: number | undefined): string =>
+    amount == null ? "—" : formatCurrency(amount);
+  const productsSubtotal = data.productsSubtotal ?? orderLines.reduce((sum, line) => sum + Number(line.lineTotal ?? 0), 0);
+  const financialLines: OrderSummaryLine[] = [
+    { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatSummaryCurrency(productsSubtotal) },
+    ...(data.totalDiscount != null && data.totalDiscount > 0
+      ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(data.totalDiscount)}`, tone: "discount" as const }]
+      : []),
+    ...(data.packagingFee != null
+      ? [{ id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(data.packagingFee) }]
+      : []),
+    ...(data.totalShipping != null
+      ? [{ id: "shipping", label: financialLabels.shipping, value: formatCurrency(data.totalShipping) }]
+      : []),
+    ...(data.salesTax != null
+      ? [{ id: "sales-tax", label: financialLabels.salesTax, value: formatCurrency(data.salesTax) }]
+      : []),
+  ];
+  const defaultProductColumns: GridColDef[] = [
+    { field: "productDetails", headerName: "Product", flex: 2.4, minWidth: 360, sortable: false },
+  ];
+  const defaultProductAdditionalColumns: GridColDef[] = [
+    { field: "quantity", headerName: "Quantity", type: "number", width: 120, align: "right", headerAlign: "right" },
+    { field: "unitPrice", headerName: "Unit price", width: 150, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => formatCurrency(Number(value ?? 0)) },
+    { field: "lineTotal", headerName: "Line total", width: 160, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => formatCurrency(Number(value ?? 0)) },
+  ];
+  const productGridOptions: ViewOrderProductGridOptions = {
+    ...productGrid,
+    columns: productGrid?.columns ?? defaultProductColumns,
+    additionalColumns: productGrid?.additionalColumns ?? defaultProductAdditionalColumns,
+    gridKey: productGrid?.gridKey ?? "view-order-products",
+    dataTestId: productGrid?.dataTestId ?? `${testId}-items-grid`,
+    disableViews: true,
+    hideIncludeDeleted: true,
+    showActionsColumn: false,
+    gridPreferenceDefaultPageSize: productGrid?.gridPreferenceDefaultPageSize ?? 10,
+  };
 
   return (
     <div
@@ -211,25 +472,25 @@ export function ViewOrderDetails({
 
         <dl className={styles.fields}>
           <div className={styles.field}>
-            <dt>{labels.orderId}</dt>
+            <dt><OrderFieldLabel label={labels.orderId} icon={icons?.orderId} fallback={<ReceiptLongOutlinedIcon />} /></dt>
             <dd style={{ color: "#087d70", fontWeight: 700, fontSize: "1.05rem" }}>
               {typeof data.storefrontOrderId === "number" ? `#ORD-${data.storefrontOrderId}` : String(data.storefrontOrderId)}
             </dd>
           </div>
           <div className={styles.field}>
-            <dt>{labels.client}</dt>
+            <dt><OrderFieldLabel label={labels.client} icon={icons?.client} fallback={<BusinessOutlinedIcon />} /></dt>
             <dd style={{ fontWeight: 600 }}>{format(data.clientName ?? (data.clientId ? `Client #${data.clientId}` : "Direct Retail"))}</dd>
           </div>
           <div className={styles.field}>
-            <dt>{labels.storefront}</dt>
+            <dt><OrderFieldLabel label={labels.storefront} icon={icons?.storefront} fallback={<ShoppingBagOutlinedIcon />} /></dt>
             <dd>{format(data.webTemplateName ?? (data.webTemplateId ? `Storefront #${data.webTemplateId}` : "US Online Storefront"))}</dd>
           </div>
           <div className={styles.field}>
-            <dt>{labels.currency}</dt>
+            <dt><OrderFieldLabel label={labels.currency} icon={icons?.currency} fallback={<CurrencyExchangeOutlinedIcon />} /></dt>
             <dd>{format(data.currency ?? "USD")}</dd>
           </div>
           <div className={styles.field}>
-            <dt>{labels.placedAt}</dt>
+            <dt><OrderFieldLabel label={labels.placedAt} icon={icons?.placedAt} fallback={<EventAvailableOutlinedIcon />} /></dt>
             <dd>{data.createdAt ? String(data.createdAt) : labels.empty}</dd>
           </div>
         </dl>
@@ -312,10 +573,22 @@ export function ViewOrderDetails({
             )}
 
             {data.customerPhone && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem", color: "#475569" }}>
-                <PhoneOutlinedIcon fontSize="small" style={{ color: "#64748b" }} />
-                <span>{data.customerPhone}</span>
-              </div>
+              <a
+                className={styles.deliveryPhoneLink}
+                href={`tel:${customerPhoneHref}`}
+                aria-label={`Call ${customerPhone?.display ?? data.customerPhone}`}
+                title={`Call ${customerPhone?.display ?? data.customerPhone}`}
+                data-testid={`${testId}-customer-phone`}
+                data-test-id={`${testId}-customer-phone`}
+              >
+                <PhoneOutlinedIcon fontSize="small" aria-hidden="true" />
+                {customerPhone?.flag && (
+                  <span className={styles.deliveryPhoneFlag} role="img" aria-label={`${customerPhone.countryCode} flag`}>
+                    {customerPhone.flag}
+                  </span>
+                )}
+                <span>{customerPhone?.display ?? data.customerPhone}</span>
+              </a>
             )}
           </div>
 
@@ -362,57 +635,13 @@ export function ViewOrderDetails({
             )}
           </header>
 
-          <div style={{ overflowX: "auto" }}>
-            <table
-              style={{
-                width: "100%",
-                borderCollapse: "separate",
-                borderSpacing: 0,
-                fontSize: "0.88rem",
-              }}
-            >
-              <thead>
-                <tr style={{ backgroundColor: "#f4f8f5", color: "#475569", textAlign: "left" }}>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df", borderRadius: "8px 0 0 8px" }}>SKU</th>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df" }}>Product</th>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df" }}>Variant</th>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df", textAlign: "right" }}>Quantity</th>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df", textAlign: "right" }}>Unit Price</th>
-                  <th style={{ padding: "10px 14px", borderBottom: "1px solid #dce9df", borderRadius: "0 8px 8px 0", textAlign: "right" }}>Line Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.lines.map((line, idx) => {
-                  const lineTotal = line.lineTotal ?? (line.quantity * line.unitPrice);
-                  return (
-                    <tr
-                      key={`${line.sku}-${idx}`}
-                      style={{
-                        borderBottom: "1px solid #eef3ef",
-                        backgroundColor: idx % 2 === 0 ? "#fff" : "#fafcfa",
-                      }}
-                    >
-                      <td style={{ padding: "12px 14px", fontWeight: 600, color: "#087d70" }}>{line.sku}</td>
-                      <td style={{ padding: "12px 14px", fontWeight: 600, color: "#1e293b" }}>
-                        {line.brand && <span style={{ color: "#64748b", fontWeight: 500 }}>{line.brand} · </span>}
-                        {line.title}
-                      </td>
-                      <td style={{ padding: "12px 14px", color: "#475569" }}>{line.variant ?? "—"}</td>
-                      <td style={{ padding: "12px 14px", textAlign: "right", fontWeight: 700, color: "#087d70" }}>
-                        {line.quantity.toLocaleString()}
-                      </td>
-                      <td style={{ padding: "12px 14px", textAlign: "right", color: "#475569" }}>
-                        {formatCurrency(line.unitPrice)}
-                      </td>
-                      <td style={{ padding: "12px 14px", textAlign: "right", fontWeight: 700, color: "#1e293b" }}>
-                        {formatCurrency(lineTotal)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <PickupLocationInventoryGrid
+            variant="products"
+            rows={orderLines}
+            options={productGridOptions}
+            toolbarTopPadding={16}
+            testId={`${testId}-items-grid`}
+          />
         </section>
       )}
 
@@ -430,112 +659,43 @@ export function ViewOrderDetails({
             )}
           </header>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: 16 }}>
-            {data.shipments.map((shipment, idx) => (
-              <div
-                key={`${shipment.fulfillmentLocationName}-${idx}`}
-                style={{
-                  padding: 16,
-                  borderRadius: 12,
-                  border: "1px solid #dce9df",
-                  backgroundColor: "#fff",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ fontWeight: 700, color: "#1e3a2b", fontSize: "0.95rem" }}>
-                    Fulfillment Hub: {shipment.fulfillmentLocationName ?? "Regional Distribution Hub"}
-                  </div>
-                  <GridChip label={shipment.status ?? "Dispatched"} tone="teal" size="small" />
-                </div>
-                <div style={{ fontSize: "0.85rem", color: "#475569", lineHeight: 1.5 }}>
-                  {shipment.packageName && (
-                    <div>
-                      <strong>Packaging:</strong> {shipment.packageName}
-                    </div>
-                  )}
-                  {shipment.courierName && (
-                    <div>
-                      <strong>Carrier Service:</strong> {shipment.courierName} {shipment.serviceName ? `· ${shipment.serviceName}` : ""}
-                    </div>
-                  )}
-                  {shipment.trackingNumber && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <strong>Tracking:</strong>{" "}
-                      <span style={{ fontFamily: "monospace", color: "#087d70", fontWeight: 600 }}>
-                        {shipment.trackingNumber}
-                      </span>
-                      {shipment.trackingUrl && (
-                        <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#087d70" }}>
-                          <OpenInNewOutlinedIcon fontSize="inherit" />
-                        </a>
-                      )}
-                    </div>
-                  )}
-                  {shipment.estimatedDeliveryDate && (
-                    <div>
-                      <strong>Est. Delivery:</strong> {shipment.estimatedDeliveryDate}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <FulfillmentShipmentCard
+            shipments={shipmentEntries.map((entry) => entry.shipment)}
+            selectedCouriers={shipmentEntries.map((entry) => entry.selectedCourier)}
+            onSelectCourier={() => undefined}
+            currency={data.currency ?? "USD"}
+            labels={shipmentLabels}
+            readOnly
+            selectedCourierOnly
+            defaultExpanded={false}
+            testId={`${testId}-shipments`}
+          />
         </section>
       )}
 
       {/* Master Card 5: Financial Breakdown & Payment Wallet Card */}
-      <section className={styles.card}>
-        <header className={styles.header}>
-          <OpsText kind="heading" component="h3">
-            {resolveOpsIcon(icons?.financials, <ReceiptLongOutlinedIcon />)} {labels.financialsTitle}
-          </OpsText>
-          {labels.financialsSubtitle && (
-            <OpsText kind="secondary" component="p">
-              {labels.financialsSubtitle}
+      <OrderSummaryCard
+        card={financialsCard}
+        title={labels.financialsTitle}
+        icon={icons?.financials ? resolveOpsIcon(icons.financials, <ReceiptLongOutlinedIcon />) : undefined}
+        description={labels.financialsSubtitle}
+        ariaLabel={labels.financialsTitle}
+        itemCount={data.lines?.length}
+        lines={financialLines}
+        totalLabel={financialLabels.grandTotal}
+        total={formatCurrency(data.grandTotal)}
+        action={financialsAction}
+        actionDetail={financialsActionDetail}
+        testId={`${testId}-financials-card`}
+      />
+
+      {payment && (
+        <section className={styles.card}>
+          <header className={styles.header}>
+            <OpsText kind="heading" component="h3">
+              {resolveOpsIcon(icons?.payment, <CreditCardOutlinedIcon />)} {labels.paymentTitle ?? "Payment method"}
             </OpsText>
-          )}
-        </header>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-            gap: 16,
-            marginBottom: 18,
-          }}
-        >
-          <div style={{ padding: 14, borderRadius: 10, border: "1px solid #e0ebe2", backgroundColor: "#f8fbf8" }}>
-            <div style={{ fontSize: "0.82rem", color: "#6a7e71", fontWeight: 600 }}>Products Subtotal</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#1e293b", marginTop: 4 }}>
-              {formatCurrency(data.productsSubtotal)}
-            </div>
-          </div>
-          {data.totalDiscount !== undefined && data.totalDiscount > 0 && (
-            <div style={{ padding: 14, borderRadius: 10, border: "1px solid #fed7aa", backgroundColor: "#fffbeb" }}>
-              <div style={{ fontSize: "0.82rem", color: "#b45309", fontWeight: 600 }}>Total Discount</div>
-              <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#b45309", marginTop: 4 }}>
-                -{formatCurrency(data.totalDiscount)}
-              </div>
-            </div>
-          )}
-          <div style={{ padding: 14, borderRadius: 10, border: "1px solid #e0ebe2", backgroundColor: "#f8fbf8" }}>
-            <div style={{ fontSize: "0.82rem", color: "#6a7e71", fontWeight: 600 }}>Shipping & Tax</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#1e293b", marginTop: 4 }}>
-              {formatCurrency((data.totalShipping ?? 0) + (data.salesTax ?? 0) + (data.packagingFee ?? 0))}
-            </div>
-          </div>
-          <div style={{ padding: 14, borderRadius: 10, border: "1px solid #bbf7d0", backgroundColor: "#f0fdf4" }}>
-            <div style={{ fontSize: "0.82rem", color: "#15803d", fontWeight: 600 }}>Grand Total</div>
-            <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#087d70", marginTop: 4 }}>
-              {formatCurrency(data.grandTotal)}
-            </div>
-          </div>
-        </div>
-
-        {payment && (
+          </header>
           <div
             style={{
               padding: 16,
@@ -571,15 +731,15 @@ export function ViewOrderDetails({
               <GridChip label={payment.status ?? "Paid"} tone="green" size="small" />
             </div>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* Master Card 6: Internal Notes (optional) */}
       {data.notes && (
-        <section className={styles.card}>
+        <section className={styles.card} data-testid={`${testId}-internal-notes`} data-test-id={`${testId}-internal-notes`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3">
-              {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle ?? "Order notes"}
+              {resolveOpsIcon(icons?.notes, <NotesOutlinedIcon />)} {labels.notesTitle ?? "Internal notes"}
             </OpsText>
             {labels.notesSubtitle && (
               <OpsText kind="secondary" component="p">
@@ -587,8 +747,8 @@ export function ViewOrderDetails({
               </OpsText>
             )}
           </header>
-          <div className={styles.note}>
-            <p className={styles.notes}>{data.notes}</p>
+          <div className={styles.notesCard} data-testid={`${testId}-internal-notes-content`} data-test-id={`${testId}-internal-notes-content`}>
+            <p className={styles.notes} data-testid={`${testId}-internal-notes-value`} data-test-id={`${testId}-internal-notes-value`}>{data.notes}</p>
           </div>
         </section>
       )}

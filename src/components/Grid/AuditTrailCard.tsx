@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import { GridAuditCell, type GridAuditActor } from "./GridAuditCell";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
@@ -83,7 +82,7 @@ export function AuditTrailCard({
   return (
     <section className={`${styles.auditTrailCard} ${className ?? ""}`.trim()} data-test-id={testId}>
       <header className={styles.auditTrailHeader}>
-        <OpsText kind="heading" component="h3">{icon ?? <HistoryOutlinedIcon aria-hidden="true" />} {labels.title}</OpsText>
+        <OpsText kind="heading" component="h3">{icon != null && <>{icon} </>}{labels.title}</OpsText>
       </header>
       {entriesList}
     </section>

@@ -32,7 +32,7 @@ export const sampleProductStockLocationLabels: ProductStockLocationListLabels = 
   packageCountAtLocationAriaLabel: "{count} packages at {location}",
 };
 
-export const pickupLocationInventoryProductGridOptions: Omit<
+const pickupLocationInventoryProductGridOptions: Omit<
   PickupLocationInventoryDialogOptions["productGrid"],
   "rows"
 > = {
@@ -40,10 +40,9 @@ export const pickupLocationInventoryProductGridOptions: Omit<
   imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
   disableViews: true,
   hideIncludeDeleted: true,
-  showAllView: false,
 };
 
-export const pickupLocationInventoryPackageGridOptions: Omit<
+const pickupLocationInventoryPackageGridOptions: Omit<
   PickupLocationInventoryDialogOptions["packageGrid"],
   "rows"
 > = {
@@ -56,7 +55,6 @@ export const pickupLocationInventoryPackageGridOptions: Omit<
   imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
   disableViews: true,
   hideIncludeDeleted: true,
-  showAllView: false,
   columnOptions: {
     packageDetails: {
       packageDetails: {
@@ -79,6 +77,11 @@ export const pickupLocationInventoryPackageGridOptions: Omit<
     },
     createdByUserInfo: { audit: { showAvatar: true } },
   },
+};
+
+export {
+  pickupLocationInventoryProductGridOptions as pickupLocationInventoryDialogProductGridOptions,
+  pickupLocationInventoryPackageGridOptions as pickupLocationInventoryDialogPackageGridOptions,
 };
 
 /** Shared showcase configuration; each click resolves rows from that location's stock mappings. */

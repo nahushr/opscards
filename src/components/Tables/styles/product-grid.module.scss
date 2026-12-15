@@ -43,6 +43,8 @@
   max-width: none;
   margin-left: 0;
 }
+.detailCollapse { min-width: 0; }
+.detailCollapse :global(.MuiCollapse-wrapperInner) { min-width: 0; }
 .productGrid .detailRow { background: #f1f3f2; }
 .detailRow :global(.MuiDataGrid-cell) {
   align-items: stretch !important;
@@ -59,4 +61,10 @@
   flex: none !important;
   width: 100% !important;
   min-width: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detailCollapse {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -10,6 +10,7 @@ export const productAllocationQueueApiDoc: Omit<ComponentDoc, "category" | "code
     { name: "initialLimit", type: "number", required: false, default: "25", description: "Number of products requested from fetchItems initially and per search." },
     { name: "selectedProductId / defaultSelectedProductId / onSelectProduct", type: "string | number / callback", required: false, description: "Controlled or uncontrolled active selection and row-click handler." },
     { name: "searchValue / onSearchChange / onSearchSubmit / filterMode", type: "string / callbacks / 'local' | 'server'", required: false, description: "Controlled search input and filtering mode. onSearchChange tracks typing; onSearchSubmit runs only after Enter or the Search button." },
+    { name: "iconOnlySearchButton", type: "boolean", required: false, default: "false", description: "Uses a compact icon-only search submit button with an accessible label." },
     { name: "loading", type: "boolean", required: false, default: "false", description: "Shows a progress indicator inside the product list while server results load." },
     { name: "labels", type: "ProductAllocationQueueLabels", required: true, description: "Required queue copy for headings, results, selection, and placement state." },
     { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, description: "Optional gallery labels forwarded to each row." },
@@ -33,6 +34,7 @@ export const productAllocationQueueApiDoc: Omit<ComponentDoc, "category" | "code
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   onSearchSubmit?: (value: string) => void;
+  iconOnlySearchButton?: boolean;
   filterMode?: "local" | "server";
   loading?: boolean;
   labels: ProductAllocationQueueLabels;

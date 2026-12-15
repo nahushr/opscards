@@ -3,7 +3,6 @@ import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   addEditPackageApiDoc,
   gridPackageDetailsCellApiDoc,
-  packageAccordionListApiDoc,
   packageCardApiDoc,
   packageGridApiDoc,
   viewPackageDetailsApiDoc,
@@ -12,21 +11,18 @@ import {
 import {
   addEditPackageProps,
   gridPackageDetailsCellProps,
-  packageAccordionListProps,
   packageCardProps,
   packageGridProps,
   viewPackageDetailsProps,
 } from "./data";
 
 import AddEditPackageExample from "./components/AddEditPackageExample";
-import PackageAccordionListExample from "./components/PackageAccordionListExample";
 import GridPackageDetailsCellExample from "./components/GridPackageDetailsCellExample";
 import PackageCardExample from "./components/PackageCardExample";
 import PackageGridExample from "./components/PackageGridExample";
 import ViewPackageDetailsExample from "./components/ViewPackageDetailsExample";
 
 import addEditPackageCode from "./components/AddEditPackageExample.tsx?raw";
-import packageAccordionListCode from "./components/PackageAccordionListExample.tsx?raw";
 import gridPackageDetailsCellCode from "./components/GridPackageDetailsCellExample.tsx?raw";
 import packageCardCode from "./components/PackageCardExample.tsx?raw";
 import packageGridCode from "./components/PackageGridExample.tsx?raw";
@@ -46,13 +42,6 @@ export const packagingComponents: ComponentDoc[] = [
     dataPreview: packageCardProps,
     code: packageCardCode,
     render: () => <PackageCardExample />,
-  },
-  {
-    ...packageAccordionListApiDoc,
-    category: "Packaging",
-    dataPreview: packageAccordionListProps,
-    code: packageAccordionListCode,
-    render: () => <PackageAccordionListExample />,
   },
   {
     ...packageGridApiDoc,

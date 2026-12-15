@@ -10,11 +10,19 @@ function filterByLocation(
 ): SuperDataGridFilterModel {
   const existingFilter = filterModel?.filterQuery ?? {
     combinator: filterModel?.logicOperator === GridLogicOperator.Or ? "or" : "and",
-    rules: (filterModel?.items ?? []).filter((item) => item.field && item.operator),
+    rules: (filterModel?.items ?? [])
+      .filter((item) => item.field && item.operator)
+      .map((item) => ({
+        ...(item.id == null ? {} : { id: String(item.id) }),
+        field: item.field,
+        operator: item.operator,
+        value: item.value,
+      })),
   };
 
   return {
     ...(filterModel ?? {}),
+    items: filterModel?.items ?? [],
     logicOperator: GridLogicOperator.And,
     filterQuery: {
       combinator: "and",

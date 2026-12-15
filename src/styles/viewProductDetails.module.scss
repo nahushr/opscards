@@ -13,7 +13,14 @@
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px 24px; margin: 0; }
 .field { min-width: 0; }
 .field dt { color: #6a7e71; font-size: 12px; font-weight: 600; }
+.fieldLabel { display: inline-flex; align-items: center; gap: 6px; }
+.fieldLabelIcon { display: inline-flex; flex: 0 0 auto; align-items: center; color: #087d70; }
+.fieldLabelIcon svg { width: 15px; height: 15px; }
 .field dd { margin: 5px 0 0; color: #263b30; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.deliveryPhoneLink { display: inline-flex; align-items: center; gap: 7px; color: #087d70; font-weight: 600; text-decoration: none; }
+.deliveryPhoneLink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.deliveryPhoneLink:focus-visible { border-radius: 3px; outline: 2px solid #087d70; outline-offset: 3px; }
+.deliveryPhoneFlag { line-height: 1; }
 .flags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
 .richGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-top: 22px; }
 .richValue { min-width: 0; overflow-x: auto; padding: 18px; border: 1px solid #e0ebe2; border-radius: 10px; background: #f8fbf8; color: #455e4f; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }

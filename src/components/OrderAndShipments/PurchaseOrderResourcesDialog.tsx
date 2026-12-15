@@ -37,6 +37,7 @@ export interface PurchaseOrderResourcesDialogLabels {
   productsTab: string;
   shipmentsTab: string;
   financialsTab: string;
+  financialsTitle: string;
   paymentsTab: string;
   attachmentsTab: string;
   closeButtonLabel: string;
@@ -80,6 +81,7 @@ export const DEFAULT_PURCHASE_ORDER_RESOURCES_DIALOG_LABELS: PurchaseOrderResour
   productsTab: "Products",
   shipmentsTab: "Shipments",
   financialsTab: "Financials",
+  financialsTitle: "Order summary",
   paymentsTab: "Payments",
   attachmentsTab: "Attachments",
   closeButtonLabel: "Close",
@@ -101,6 +103,12 @@ export interface PurchaseOrderResourcesDialogOptions {
   shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
   productGrid?: PurchaseOrderResourcesProductGridOptions;
   paymentGrid?: PurchaseOrderResourcesPaymentGridOptions;
+  /** Whether the financial OrderSummaryCard uses its own card surface. Defaults to false. */
+  financialsCard?: boolean;
+  /** Optional host-provided action rendered by the shared OrderSummaryCard. */
+  financialsAction?: ReactNode;
+  /** Optional supporting copy below the host-provided financial action. */
+  financialsActionDetail?: ReactNode;
   maxWidth?: "xs" | "sm" | "md" | "lg" | "xl";
   dataTestId?: string;
 }
@@ -555,14 +563,19 @@ export function PurchaseOrderResourcesDialog({
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noShipments}</div> },
     { id: "financials", label: titleLabel(resolvedLabels.financialsTab, <AccountBalanceWalletOutlinedIcon fontSize="small" />), content: number(summary.grandTotal ?? record.grandTotal) !== undefined ? (
       <OrderSummaryCard
+        card={options.financialsCard ?? false}
         labels={financialLabels}
+        title={resolvedLabels.financialsTitle}
+        description={orderNumber}
         ariaLabel={resolvedLabels.financialsTab}
-        className={styles.purchaseOrderResourceFinancials}
+        itemCount={products.length}
         lines={lines}
         totalLabel="💳 Order total"
         total={money(summary.grandTotal ?? record.grandTotal, currency, locale)}
         totalDetail={number(summary.pendingAmount) !== undefined ? `Pending payment: ${money(summary.pendingAmount, currency, locale)}` : undefined}
         savings={number(summary.totalDiscount) ? money(summary.totalDiscount, currency, locale) : undefined}
+        action={options.financialsAction}
+        actionDetail={options.financialsActionDetail}
       />
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noFinancials}</div> },
     { id: "payments", label: titleLabel(resolvedLabels.paymentsTab, <CreditCardOutlinedIcon fontSize="small" />), content: (

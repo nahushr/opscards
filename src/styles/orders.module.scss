@@ -21,6 +21,7 @@
 }
 
 .ops-summary *, .ops-summary *::before, .ops-summary *::after { box-sizing: border-box; }
+.ops-summary.ops-summary--plain { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .ops-summary__header { display: flex; align-items: center; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--ops-summary-rule); }
 .ops-summary__icon { display: grid; flex: 0 0 56px; width: 56px; height: 56px; place-items: center; border-radius: 12px; color: #08796a; background: #e7f5ef; }
 .ops-summary__heading { flex: 1; min-width: 0; }
@@ -3764,6 +3765,42 @@
 .rates { gap: 12px; }
 .panel { gap: 10px; }
 
+.selectProductPlaceholder {
+  min-height: 360px;
+  align-content: center;
+  justify-items: center;
+  padding: 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff, #f8fbf9);
+
+  h3 {
+    margin: 0;
+    color: var(--allocation-ink);
+    font-size: 16px;
+    font-weight: 750;
+  }
+
+  p {
+    max-width: 360px;
+    margin: 0;
+    color: var(--allocation-muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.selectProductPlaceholderIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 15px;
+  background: #eaf6f1;
+  color: var(--allocation-teal);
+
+  svg { width: 26px; height: 26px; }
+}
+
 .summary, .bottom {
   flex-wrap: wrap;
   gap: 10px;
@@ -3954,6 +3991,20 @@
   > svg { flex: 0 0 18px; width: 18px; height: 18px; color: var(--allocation-teal); }
   > span:first-of-type, .choiceBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   strong, small { display: block; overflow-wrap: anywhere; }
+}
+
+.locationResults {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-height: 640px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  margin: -4px;
+
+  > * { min-width: 0; flex-shrink: 0; }
 }
 
 .choiceBody {
@@ -4220,197 +4271,6 @@
   gap: 8px;
 }
 
-.locationPlacedTitleGroup {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.locationPlacedIcon {
-  width: 16px !important;
-  height: 16px !important;
-  color: #087d70;
-  flex-shrink: 0;
-}
-
-.locationPlacedTitle {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #193442;
-  letter-spacing: -0.1px;
-}
-
-.locationPlacedList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.placedPackageCard {
-  display: flex !important;
-  flex-direction: column !important;
-  background: #ffffff !important;
-  border: 1px solid #dce8e2 !important;
-  border-radius: 9px !important;
-  padding: 10px 12px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  font-family: inherit !important;
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  width: 100% !important;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease !important;
-
-  &:hover {
-    border-color: #08776a !important;
-    background: #fafdfb !important;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06) !important;
-  }
-}
-
-.placedPackageHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.placedPackageNameRow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.placedPackageNumber {
-  display: inline-flex;
-  align-items: center;
-  padding: 1.5px 7px;
-  background: #eef8f3;
-  color: #146653;
-  border: 1px solid #b7ded1;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 750;
-  line-height: 1.3;
-}
-
-.placedPackageTitle {
-  font-size: 13px;
-  font-weight: 700;
-  color: #193442;
-}
-
-.placedPackageTotalQty {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #146653;
-  padding: 2px 8px;
-  background: #eef8f3;
-  border-radius: 999px;
-  border: 1px solid #b7ded1;
-}
-
-.placedPackageSpecs {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: #526a61;
-  margin-top: 3px;
-}
-
-.placedPackageDivider {
-  height: 1px;
-  background: #eef3f0;
-  margin: 8px 0;
-  width: 100%;
-}
-
-.placedPackageFooter {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.placedProductRow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  padding: 3px 0;
-}
-
-.placedProductImg {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
-  border: 1px solid #dce8e2;
-  background: #f4f8f6;
-}
-
-.placedProductPlaceholder {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #eef5f1;
-  color: #087d70;
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.placedProductInfo {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-  gap: 1px;
-}
-
-.placedProductTitleRow {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.placedProductTitle {
-  font-size: 12px;
-  font-weight: 650;
-  color: #193442;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.placedProductMeta {
-  font-size: 11px;
-  color: #526a61;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.placedProductQuantity {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #193442;
-  flex-shrink: 0;
-  padding: 2px 8px;
-  background: #f2f7f4;
-  border-radius: 4px;
-  border: 1px solid #dce8e2;
-}
-
 .locationDraftSummary {
   display: flex;
   align-items: flex-start;
@@ -4502,6 +4362,12 @@
   font-weight: 650;
   color: #146653;
   svg { width: 16px; height: 16px; color: #087d70; flex-shrink: 0; }
+}
+
+.locationPlacementList {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 
 .placementList {
@@ -4627,6 +4493,23 @@
   color: #0b5e48;
   font-weight: 650;
   svg { width: 15px; height: 15px; color: #087d70; flex-shrink: 0; }
+}
+
+.packageChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-height: 640px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  margin: -4px;
+
+  > * {
+    min-width: 0;
+    flex-shrink: 0;
+  }
 }
 
 .remainderPending {

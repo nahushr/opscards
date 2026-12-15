@@ -57,6 +57,7 @@ export interface GridPaymentDetailsData {
   paymentDate?: string | Date | null;
   capturedAt?: string | Date | null;
   createdAt?: string | Date | null;
+  referenceNumber?: string | null;
 
   paymentMetadata?: Record<string, unknown> | null;
   responsePayload?: unknown;
@@ -242,6 +243,7 @@ export function GridPaymentDetailsCell({
     textOf(record?.stripeCheckoutSessionId) ||
     textOf(record?.razorpayOrderId) ||
     textOf(record?.paypalOrderId) ||
+    textOf(record?.referenceNumber) ||
     (record?.paymentId ? `PAY-${record.paymentId}` : "");
 
   // Settlement & Refund IDs

@@ -3,7 +3,6 @@ export * from "./ordersummarycard-data";
 export * from "./fulfillmentshipmentcard-data";
 export * from "./availablecourierscard-data";
 export * from "./customshipmentallocationcard-data";
-export * from "./storefrontordersummary-data";
 export * from "./gridpurchaseordercell-data";
 export * from "./gridordercell-data";
 export * from "./purchaseordergrid-data";

@@ -589,7 +589,7 @@ export function getLocationChoices(
     if (effectiveStock <= 0) return [];
 
     const plan = previewPacking(model, draft, line, id, Math.min(effectiveStock, targetQuantity));
-    const packable = plan.quantity > 0 ? plan.quantity : draftUnitsAtLoc > 0 ? draftUnitsAtLoc : Math.min(effectiveStock, targetQuantity);
+    const packable = plan.quantity > 0 ? plan.quantity : draftUnitsAtLoc;
     if (packable <= 0) return [];
 
     return [{

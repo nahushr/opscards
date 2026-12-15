@@ -1,6 +1,6 @@
 export * from "./PackageCard";
 export * from "./ViewPackageDetails";
-export * from "./PackageAccordionList";
+export { defaultPackageAccordionLabels, type PackageAccordionLabels } from "./PackageAccordionList";
 export {
   GridPackageDetailsCell,
   type GridPackageDetailsCellProps,

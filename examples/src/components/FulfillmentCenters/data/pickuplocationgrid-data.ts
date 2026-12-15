@@ -20,8 +20,8 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleGridProductItemLabels } from "../../Products/data/productvariantgriddetails-data";
 import {
   pickupLocationInventoryDialog,
-  pickupLocationInventoryPackageGridOptions,
-  pickupLocationInventoryProductGridOptions as baseProductGridOptions,
+  pickupLocationInventoryDialogPackageGridOptions as pickupLocationInventoryPackageGridOptions,
+  pickupLocationInventoryDialogProductGridOptions as baseProductGridOptions,
   sampleProductStockLocationLabels,
 } from "./pickuplocationinventorydialog-data";
 

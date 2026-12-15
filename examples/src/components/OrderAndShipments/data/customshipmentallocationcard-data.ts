@@ -12,9 +12,8 @@ import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCente
 import { sampleProductAllocationQueueLabels } from "../../Products/data/productallocationqueue-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
-import { shippingPreviewCarrierConfiguration } from "../shippingPreviewConfig";
-import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
 import { shippingTestAddresses } from "../shippingTestAddresses";
+import { fetchShipmentRates } from "../../../services/mockShipmentService";
 
 export const sampleAllocationPackageLabels: PackageAccordionLabels = {
   ...defaultPackageAccordionLabels,
@@ -25,18 +24,17 @@ export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabel
   editorAriaLabel: "Allocation editor",
   draftShipmentsAriaLabel: "Draft shipments",
   courierReviewAriaLabel: "Courier review",
+  selectProductPlaceholderTitle: "Select a product",
+  selectProductPlaceholderDescription: "Choose a product from the list on the left to review its fulfillment centers and packages.",
   productSelectedStep: "Product selected",
   pickupLocationStep: "Pickup location",
   packageQuantityStep: "Package & quantity",
   editingPlacement: "Editing placement",
   placed: "Placed",
   toPlaceTemplate: "{count} {unit} to place",
-  boxesAtLocationTemplate: "Boxes so far at {location} ({packageCount} {package} · {units} {unit})",
-  boxesInDraftTemplate: "Boxes placed so far in draft ({packageCount} {package} · {units} {unit})",
-  clickPackageToEdit: "Click to view or edit this package placement",
+  boxesAtLocationTemplate: "Packages & contents at {location} ({packageCount} {package} · {units} {unit})",
+  boxesInDraftTemplate: "Packages & contents in draft ({packageCount} {package} · {units} {unit})",
   boxNumberTemplate: "Box {boxNumber}",
-  locationNumberTemplate: "Location #{locationId}",
-  totalWeightTemplate: "Total weight: {weight} {unit}",
   weightUnit: "kg",
   dimensionUnit: "cm",
   skuTemplate: "SKU: {sku}",
@@ -102,6 +100,7 @@ export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabel
   quantityUnit: "units",
   noEligiblePackages: "No eligible packages match.",
   placeAndNext: "Place & next",
+  placeOnly: "Place",
   allUnitsAllocatedTemplate: "All {count} {unit} allocated across selected packages",
   unitsRemainingTemplate: "{unit} remaining to place ({allocated} of {total} allocated)",
   overallocatedTemplate: "Overallocated by {count} {unit}. Total cannot exceed {total} units.",
@@ -132,7 +131,6 @@ export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabel
   undoAll: "Undo all",
   placeAllSuggested: "Auto-place all",
   viewShipments: "Review shipments",
-  getCourierRatesForAll: "Get courier rates for all",
   placedUnitsMessageTemplate: "{quantity} {unit} placed{locationSuffix}.{remainingSuffix}",
   suggestedPlacementMessageTemplate: "Placed {quantity} {unit} of {product} across {packageCount} {package}.",
   returnedLineMessageTemplate: "{product} returned to the unplaced queue.",
@@ -216,6 +214,19 @@ export const sampleCustomPackageOptions: CustomAllocationPackageOption[] = [
   },
 ];
 
+const parkaImages = [
+  { url: "/products/quilted-jacket.jpg", label: "Parka front view" },
+  { url: "/products/outerwear-rack.jpg", label: "Parka color range" },
+];
+
+const alpineGloveImages = [
+  { url: "/products/alpine-gloves.svg", label: "Insulated alpine gloves" },
+];
+
+const technicalPackImages = [
+  { url: "/products/technical-pack.svg", label: "All-weather technical pack" },
+];
+
 export const sampleCustomAllocationProducts: CustomAllocationProduct[] = [
   {
     product: {
@@ -223,9 +234,9 @@ export const sampleCustomAllocationProducts: CustomAllocationProduct[] = [
       title: "Thermal Shell Heavyweight Parka",
       brand: "Arc'teryx",
       category: "Outerwear",
-      mainImageUrl: "/products/quilted-jacket.jpg",
+      mainImageUrl: parkaImages[0].url,
       sku: "ARC-TS-089",
-      images: [{ url: "/products/quilted-jacket.jpg", label: "Front studio view" }],
+      images: parkaImages,
     },
     productVariantId: 202,
     variant: { productVariantId: 202, sizeLabel: "XL / Midnight Black", sku: "ARC-TS-089-XL-BLK", price: 289.0 },
@@ -242,9 +253,9 @@ export const sampleCustomAllocationProducts: CustomAllocationProduct[] = [
       title: "Insulated alpine gloves",
       brand: "Arc'teryx",
       category: "Accessories",
-      mainImageUrl: "/products/outerwear-rack.jpg",
+      mainImageUrl: alpineGloveImages[0].url,
       sku: "ARC-IG-032",
-      images: [{ url: "/products/outerwear-rack.jpg", label: "Pair studio view" }],
+      images: alpineGloveImages,
     },
     productVariantId: 203,
     variant: { productVariantId: 203, sizeLabel: "Large / Black", sku: "ARC-IG-032-L-BLK", price: 95.0 },
@@ -261,8 +272,9 @@ export const sampleCustomAllocationProducts: CustomAllocationProduct[] = [
       title: "All-Weather Technical Pack",
       brand: "Arc'teryx",
       category: "Equipment",
-      mainImageUrl: "/products/quilted-jacket.jpg",
+      mainImageUrl: technicalPackImages[0].url,
       sku: "ARC-BP-550",
+      images: technicalPackImages,
     },
     productVariantId: 204,
     variant: { productVariantId: 204, sizeLabel: "35L / Forest Green", sku: "ARC-BP-550-OLV", price: 185.0 },
@@ -299,9 +311,11 @@ export const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({
   const [size, color] = base.variant?.sizeLabel?.split(" / ") ?? [];
   const id = 10000 + index;
   const quantity = 2 + (index % 7);
-  const primary = 701 + (index % 7);
-  const secondary = 701 + ((index + 1) % 7);
-  const tertiary = 701 + ((index + 2) % 7);
+  const primary = 703 + (index % 5);
+  const secondary = 703 + ((index + 1) % 5);
+  const tertiary = 703 + ((index + 2) % 5);
+  // These lines intentionally need stock from two centers to fulfill the order.
+  const needsMultipleCenters = index % 5 === 0;
   return {
     ...base,
     lineId: `line-${index + 1}`,
@@ -312,11 +326,18 @@ export const allocationPreviewProducts: CustomAllocationProduct[] = Array.from({
     productVariantId: id,
     product: { ...base.product, productId: id, sku },
     variant: { ...base.variant, productVariantId: id, sku, sizeLabel: size, colorLabel: color ?? "Black", color: "#36423b" },
-    pickupLocationQuantities: {
-      [primary]: quantity + 25,
-      [secondary]: quantity + 20,
-      [tertiary]: quantity + 15,
-    },
+    pickupLocationQuantities: index === 0
+      ? { 701: quantity, 702: quantity }
+      : needsMultipleCenters
+      ? {
+          [primary]: Math.ceil(quantity / 2),
+          [secondary]: Math.floor(quantity / 2),
+        }
+      : {
+          [primary]: quantity + 25,
+          [secondary]: quantity + 20,
+          [tertiary]: quantity + 15,
+        },
   };
 });
 
@@ -330,8 +351,15 @@ export const allocationPreviewPackages: CustomAllocationPackageOption[] = [
     sampleCustomPackageOptions.map((option) => ({
       ...option,
       pickupLocationId: location.pickupLocationId,
-      availableQuantity: 200,
-      maxUnitsPerBox: option.packageInfo.packageId === 36 ? 8 : 24,
+      availableQuantity: location.pickupLocationId === 701
+        ? option.packageInfo.packageId === 35 ? 1 : 0
+        : location.pickupLocationId === 702
+          ? option.packageInfo.packageId === 34 ? 1 : 0
+          : 200,
+      maxUnitsPerBox: (location.pickupLocationId === 701 && option.packageInfo.packageId === 35) ||
+        (location.pickupLocationId === 702 && option.packageInfo.packageId === 34)
+        ? 1
+        : option.packageInfo.packageId === 36 ? 8 : 24,
     })),
   ),
 ];
@@ -357,15 +385,13 @@ export const customShipmentAllocationCardProps: CustomShipmentAllocationCardProp
   fulfillmentShipmentLabels: sampleFulfillmentShipmentLabels,
   deliveryAddress: allocationDeliveryAddress,
   currency: "USD",
-  initialSelectedProductId: 101,
-  carrierConfiguration: shippingPreviewCarrierConfiguration,
-  showCarrierConfiguration: true,
-  autoSuggest: true,
-  onCarrierConfigurationChange: (configuration) =>
-    logToShowcaseConsole(`[CustomShipmentAllocationCard] carrierConfigUpdated tokenLength=${String(configuration.shippoApiToken ?? "").length}`),
+  initialSelectedProductId: 10000,
+  autoSuggest: false,
   onGetCarriers: async (request) => {
     logToShowcaseConsole(`[CustomShipmentAllocationCard] getCarriers: shipmentId=${String(request.shipmentId)}, weight=${request.totalWeightKgs}kg`);
-    return sampleShipmentPlans[0]?.availableCouriers ?? [];
+    const rates = await fetchShipmentRates(request);
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] shippoRates: shipmentId=${String(request.shipmentId)}, count=${rates.length}`);
+    return rates;
   },
   onAllocationChange: (shipments) =>
     logToShowcaseConsole(`[CustomShipmentAllocationCard] allocationChange: ${shipments.length} draft shipment(s)`),
