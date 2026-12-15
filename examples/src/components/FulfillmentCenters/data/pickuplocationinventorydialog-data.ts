@@ -1,3 +1,4 @@
+import type { GridColDef } from "@mui/x-data-grid";
 import {
   DEFAULT_IMAGE_GALLERY_LABELS,
   DEFAULT_SUPER_DATA_GRID_LABELS,
@@ -46,6 +47,11 @@ export const pickupLocationInventoryPackageGridOptions: Omit<
   PickupLocationInventoryDialogOptions["packageGrid"],
   "rows"
 > = {
+  columns: [
+    { field: "packageDetails", flex: 3.1, minWidth: 680 },
+    { field: "pickupLocations", flex: 1.7, minWidth: 440 },
+    { field: "createdByUserInfo", type: "string", flex: 1.2, minWidth: 360 },
+  ] as GridColDef[],
   labels: DEFAULT_SUPER_DATA_GRID_LABELS,
   imageGalleryLabels: DEFAULT_IMAGE_GALLERY_LABELS,
   disableViews: true,
@@ -54,18 +60,14 @@ export const pickupLocationInventoryPackageGridOptions: Omit<
   columnOptions: {
     packageDetails: {
       packageDetails: {
-        labels: { maxWeight: "Max weight", pricePerUnit: "Price per unit" },
-        dimensionUnit: "cm",
-      },
-    },
-    packageMetrics: {
-      packageDetails: {
         labels: {
           maxWeight: "Max weight",
           pricePerUnit: "Price per unit",
           capacity: "Total units",
           capacityUnit: "units",
         },
+        dimensionUnit: "cm",
+        showMetricCards: true,
       },
     },
     pickupLocations: {

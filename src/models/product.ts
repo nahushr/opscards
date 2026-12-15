@@ -57,6 +57,8 @@ export interface ProductPickupLocationStock {
   pickupLocationId: number;
   locationName: string;
   availableStock: number;
+  productCount?: number;
+  packageCount?: number;
   packageQuantity?: number;
   lastRestockDate?: string;
 }
@@ -305,6 +307,7 @@ export interface ProductAllocationQueueLabels {
   title: string;
   searchPlaceholder: string;
   searchAriaLabel: string;
+  searchButton: string;
   loadingAriaLabel: string;
   loadingText: string;
   updatingResults: string;
@@ -451,6 +454,8 @@ export interface PurchaseOrderLineItemPickupLocation {
     addressNickName?: string;
   };
   availableStock?: number;
+  productCount?: number | null;
+  packageCount?: number | null;
   packageQuantity?: number | null;
 }
 
@@ -750,6 +755,8 @@ export interface ProductSubDetailsLocation {
   id?: number | string;
   name: string;
   quantity: number;
+  productCount?: number | null;
+  packageCount?: number | null;
   packageQuantity?: number | null;
 }
 
@@ -908,6 +915,8 @@ export interface StorefrontFavouriteProductCardLabels {
 export interface ViewProductVariant extends GridProductItemData {
   availableQuantity?: number;
   countryOfManufactureFlag?: string;
+  /** Compatibility alias accepted by detail galleries for host packaging data. */
+  packagingType?: string;
 }
 
 export interface ViewProductDetailsData

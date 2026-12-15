@@ -122,7 +122,7 @@ export interface SuperDataGridViewEndpoints { getViews?: () => Promise<readonly 
 export interface SuperDataGridView { id: string; name: string; notes?: string; filterModel: SuperDataGridFilterModel; }
 export interface SuperDataGridSaveViewPayload { viewId?: string; name: string; notes?: string; filterModel: SuperDataGridFilterModel; }
 export interface PackageGridColumnOptions {
-  packageDetails?: { labels?: Partial<GridPackageDetailsCellLabels>; dimensionUnit?: string };
+  packageDetails?: { labels?: Partial<GridPackageDetailsCellLabels>; dimensionUnit?: string; showMetricCards?: boolean };
   packageMetrics?: { packageDetails?: { labels?: Partial<GridPackageDetailsCellLabels> } };
   packageLocations?: { packageLocations?: { labels?: ProductStockLocationListLabels; inventoryDialog?: PickupLocationInventoryDialogOptions; maxHeight?: number; chipColor?: string } };
   createdByUserInfo?: { audit?: { showAvatar?: boolean } };

@@ -14,7 +14,7 @@ import {
   type AddEditProductCardConfig,
   type PickupLocationGridProps,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchPackages, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchPackages, queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
@@ -59,6 +59,7 @@ export function getAddEditPackageTestData(): Partial<AddEditPackageValues> {
 
 export const packageFormTestData: Partial<AddEditPackageValues> = getAddEditPackageTestData();
 export const addEditPackageTestData: Partial<AddEditPackageValues> = packageFormTestData;
+const packageLocationInventoryEndpoints = createLocationInventoryEndpoints();
 
 /** Caller-owned prop-driven schema for AddEditPackage. */
 const packageFormCardDefinitions: AddEditProductCardConfig[] = [
@@ -153,9 +154,8 @@ const packageFormCardDefinitions: AddEditProductCardConfig[] = [
             disableViews: true,
             inventoryEndpoints: {
               products: {
-                fetchData: (request) => mockProductService.fetchData(request),
+                ...packageLocationInventoryEndpoints.products,
                 dataTestId: "package-pickup-location-inventory-products-grid",
-                disableViews: true,
                 columns: [
                   PRODUCT_GRID_COLUMNS.PRODUCT_DETAILS,
                   PRODUCT_GRID_COLUMNS.TAX_CATEGORY,
@@ -165,9 +165,8 @@ const packageFormCardDefinitions: AddEditProductCardConfig[] = [
                 ],
               },
               packages: {
-                fetchData: (request) => mockPackageService.fetchData(request),
+                ...packageLocationInventoryEndpoints.packages,
                 dataTestId: "package-pickup-location-inventory-packages-grid",
-                disableViews: true,
                 columns: [
                   PACKAGE_GRID_COLUMNS.PACKAGE_DETAILS,
                   PACKAGE_GRID_COLUMNS.PACKAGE_METRICS,
@@ -218,7 +217,7 @@ export const addEditPackagePickupLocationGridProps: Partial<PickupLocationGridPr
   locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   hideIncludeDeleted: true,
-  inventoryEndpoints: createLocationInventoryEndpoints(),
+  inventoryEndpoints: packageLocationInventoryEndpoints,
   stockQuantityField: "packageQuantity",
   stockQuantityHeaderName: "Package quantity",
   showStockQuantityColumn: true,

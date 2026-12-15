@@ -369,9 +369,11 @@ export function OpsViewSchemaRenderer({
                   interpolate(field.locationTemplate ?? "Location {id}", { id: String(loc.pickupLocationId ?? locIdx + 1) }),
               ),
               quantity: (loc.availableStock as number | undefined) ?? (loc.quantity as number | undefined),
+              productCount: loc.productCount as number | null | undefined,
+              packageCount: loc.packageCount as number | null | undefined,
               packageQuantity: loc.packageQuantity as number | null | undefined,
             }));
-            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} inventoryDialog={inventoryDialog} disabledBgCard />;
+            return <ProductStockLocationList key={field.name} testId={`${testId}-${sectionKey}-${field.name}`} locations={mapped} labels={locationLabels} inventoryDialog={inventoryDialog} minHeight={360} maxHeight={420} disabledBgCard />;
           }
           if (field.type === OpsViewFieldType.AuditTrail) {
             const auditRecord = (rawValue && typeof rawValue === "object" ? rawValue : record) as Record<string, unknown>;

@@ -1,4 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
+import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { ProductImageGallery, type ProductGalleryImageSource, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
@@ -57,6 +60,8 @@ export interface GridPackageDetailsCellProps {
   showTitle?: boolean;
   showType?: boolean;
   showDimensions?: boolean;
+  /** Render weight, price, and capacity as metric cards instead of inline text. */
+  showMetricCards?: boolean;
   emptyText?: string;
   /** Used only when the caller has no package title. */
   fallbackTitle?: string;
@@ -143,6 +148,7 @@ export function GridPackageDetailsCell({
   showTitle = true,
   showType = true,
   showDimensions = true,
+  showMetricCards = false,
   emptyText,
   fallbackTitle,
   className,
@@ -220,10 +226,32 @@ export function GridPackageDetailsCell({
           </span>
         )}
         {hasPackageMetrics && (
-          <span className={styles.gridPackageDetailsMetrics} data-testid={`${testId}-metrics`} data-test-id={`${testId}-metrics`}>
+          <span
+            className={`${styles.gridPackageDetailsMetrics} ${showMetricCards ? styles.gridPackageDetailsMetricsCards : ""}`.trim()}
+            data-testid={`${testId}-metrics`}
+            data-test-id={`${testId}-metrics`}
+          >
+            {weight != null && (
+              <span className={`${styles.gridPackageDetailsMetric} ${showMetricCards ? styles.gridPackageDetailsMetricCard : ""}`.trim()} data-testid={`${testId}-weight`} data-test-id={`${testId}-weight`}>
+                <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-weight-label`} data-test-id={`${testId}-weight-label`}>
+                  {showMetricCards && <ScaleOutlinedIcon className={styles.gridPackageDetailsMetricIcon} aria-hidden="true" />}
+                  {showMetricCards
+                    ? suppliedLabels?.maxWeight ?? suppliedLabels?.totalWeight ?? "Max weight"
+                    : labels?.totalWeight}
+                </span>
+                <strong className={styles.gridPackageDetailsMetricValue} data-testid={`${testId}-weight-value`} data-test-id={`${testId}-weight-value`}>
+                  {[formatOpsNumber(weight, locale, { maximumFractionDigits: 2 }), weightUnit].filter(Boolean).join(" ")}
+                </strong>
+              </span>
+            )}
             {price != null && (
-              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-price`} data-test-id={`${testId}-price`}>
-                {labels?.price && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-price-label`} data-test-id={`${testId}-price-label`}>{labels.price}</span>}
+              <span className={`${styles.gridPackageDetailsMetric} ${showMetricCards ? styles.gridPackageDetailsMetricCard : ""}`.trim()} data-testid={`${testId}-price`} data-test-id={`${testId}-price`}>
+                <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-price-label`} data-test-id={`${testId}-price-label`}>
+                  {showMetricCards && <PaymentsOutlinedIcon className={styles.gridPackageDetailsMetricIcon} aria-hidden="true" />}
+                  {showMetricCards
+                    ? suppliedLabels?.pricePerUnit ?? suppliedLabels?.price ?? "Price per unit"
+                    : labels?.price}
+                </span>
                 <strong className={`${styles.gridPackageDetailsMetricValue} ${styles.gridPackageDetailsPrice}`} data-testid={`${testId}-price-value`} data-test-id={`${testId}-price-value`}>
                   {currency
                     ? formatOpsCurrency(price, { locale, currency, amountInMinorUnits, minorUnits })
@@ -231,17 +259,14 @@ export function GridPackageDetailsCell({
                 </strong>
               </span>
             )}
-            {weight != null && (
-              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-weight`} data-test-id={`${testId}-weight`}>
-                {labels?.totalWeight && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-weight-label`} data-test-id={`${testId}-weight-label`}>{labels.totalWeight}</span>}
-                <strong className={styles.gridPackageDetailsMetricValue} data-testid={`${testId}-weight-value`} data-test-id={`${testId}-weight-value`}>
-                  {[formatOpsNumber(weight, locale, { maximumFractionDigits: 2 }), weightUnit].filter(Boolean).join(" ")}
-                </strong>
-              </span>
-            )}
             {capacity != null && (
-              <span className={styles.gridPackageDetailsMetric} data-testid={`${testId}-capacity`} data-test-id={`${testId}-capacity`}>
-                {labels?.capacity && <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-capacity-label`} data-test-id={`${testId}-capacity-label`}>{labels.capacity}</span>}
+              <span className={`${styles.gridPackageDetailsMetric} ${showMetricCards ? styles.gridPackageDetailsMetricCard : ""}`.trim()} data-testid={`${testId}-capacity`} data-test-id={`${testId}-capacity`}>
+                <span className={styles.gridPackageDetailsMetricLabel} data-testid={`${testId}-capacity-label`} data-test-id={`${testId}-capacity-label`}>
+                  {showMetricCards && <AllInboxOutlinedIcon className={styles.gridPackageDetailsMetricIcon} aria-hidden="true" />}
+                  {showMetricCards
+                    ? suppliedLabels?.capacity ?? "Total units"
+                    : labels?.capacity}
+                </span>
                 <strong className={styles.gridPackageDetailsMetricValue} data-testid={`${testId}-capacity-value`} data-test-id={`${testId}-capacity-value`}>
                   {formatOpsNumber(capacity, locale)}{capacityUnit ? ` ${capacityUnit}` : ""}
                 </strong>

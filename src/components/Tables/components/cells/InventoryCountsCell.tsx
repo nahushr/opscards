@@ -3,6 +3,8 @@ import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import { GridChip } from "../../internal";
 import type { SuperDataGridInventoryCountsOptions, SuperDataGridRow } from "../../types";
 import { useSuperDataGridLabels } from "../../context/SuperDataGridContext";
+import { getInventoryCounts } from "../../utils/commonCellData";
+import styles from "../../../../styles/grid.module.scss";
 
 interface InventoryCountsCellProps {
   value: unknown;
@@ -13,20 +15,10 @@ interface InventoryCountsCellProps {
 /** SuperDataGrid adapter using the dual mode on OpsCards' GridChip. */
 export default function InventoryCountsCell({ value, row, options }: Readonly<InventoryCountsCellProps>) {
   const labels = useSuperDataGridLabels().cells.inventoryCounts;
-  const rowRecord = typeof row === "object" && row !== null ? (row as Record<string, unknown>) : {};
-  const record =
-    typeof value === "object" && value !== null
-      ? (value as Record<string, unknown>)
-      : rowRecord.inventory && typeof rowRecord.inventory === "object"
-        ? (rowRecord.inventory as Record<string, unknown>)
-        : {};
+  const resolvedCounts = getInventoryCounts(value, row);
   const counts = {
-    products: Number.isFinite(Number(record.products ?? rowRecord.productCount))
-      ? Number(record.products ?? rowRecord.productCount)
-      : 0,
-    packages: Number.isFinite(Number(record.packages ?? rowRecord.packageCount))
-      ? Number(record.packages ?? rowRecord.packageCount)
-      : 0,
+    products: resolvedCounts.products ?? 0,
+    packages: resolvedCounts.packages ?? 0,
   };
   const productLabel = labels.products ?? "Products";
   const packageLabel = labels.packages ?? "Packages";
@@ -40,9 +32,10 @@ export default function InventoryCountsCell({ value, row, options }: Readonly<In
     <GridChip
       kind="dual"
       segments={[
-        { label: productLabel, value: counts.products, color: "#2563eb", icon: <Inventory2OutlinedIcon /> },
+        { label: productLabel, value: counts.products, color: "#18815b", icon: <Inventory2OutlinedIcon /> },
         { label: packageLabel, value: counts.packages, color: "#7c3aed", icon: <AllInboxOutlinedIcon /> },
       ]}
+      className={styles.gridProductItemLocationDualCount}
       aria-label={ariaLabel}
       testId="grid-inventory-count-chip"
       disabled={!options?.onClick}

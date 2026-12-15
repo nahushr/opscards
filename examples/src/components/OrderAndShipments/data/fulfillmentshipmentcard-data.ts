@@ -56,6 +56,7 @@ export const sampleShipmentPlan = {
       product: {
         productId: 102,
         title: "Insulated alpine gloves",
+        mainImageUrl: "/products/alpine-gloves.svg",
       },
       productVariantId: 203,
       variant: {

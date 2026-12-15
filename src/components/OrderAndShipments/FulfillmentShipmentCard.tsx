@@ -19,7 +19,9 @@ import { ShippingCarrierSetup, type ShippingCarrierConfiguration } from "./Shipp
 interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> extends OpsBaseComponentProps {
   currency?: string;
   labels?: Partial<FulfillmentShipmentCardLabels>;
+  /** Controlled selection. When omitted, the lowest-priced available courier is selected by default. */
   selectedCourier?: C;
+  /** Controlled selections for a shipment list. Omit to auto-select each shipment's lowest-priced courier. */
   selectedCouriers?: Array<C | undefined>;
   onSelectCourier: (courier: C, shipmentIndex: number) => void;
   /** Shows saved rates without implying that the saved shipment can be changed. */
@@ -175,6 +177,11 @@ const interpolate = (template: string, values: Record<string, string | number>):
 const shipmentPackageCount = (shipment: FulfillmentShipment<FulfillmentCourier>): number =>
   shipment.packagesUsed.reduce((total, pack) => total + Math.max(0, Math.floor(pack.quantityUsed || 0)), 0);
 
+const lowestRateCourier = <C extends FulfillmentCourier>(couriers: readonly C[] | undefined): C | undefined =>
+  couriers
+    ?.filter((courier) => courier != null && Number.isFinite(courier.rate) && courier.rate >= 0)
+    .reduce<C | undefined>((lowest, courier) => !lowest || courier.rate < lowest.rate ? courier : lowest, undefined);
+
 const addressText = (address?: FulfillmentShipment<FulfillmentCourier>["pickupLocation"] extends infer L
   ? L extends { address?: infer A } ? A : never : never): string => {
   if (!address) return "";
@@ -245,17 +252,33 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
     : shipmentInput ? [shipmentInput as FulfillmentShipment<C>] : []), [shipmentInput, shipmentsInput]);
   const [fetchedRates, setFetchedRates] = useState<readonly C[][]>();
   const [fetchingRates, setFetchingRates] = useState(false);
+  const [internalCouriers, setInternalCouriers] = useState<Array<C | undefined>>([]);
   const lastAutoFetchSignature = useRef<string>();
-  const couriers = selectedCouriers ?? shipments.map((_, shipmentIndex) =>
-    shipmentIndex === 0 ? selectedCourier : undefined,
+  const isCourierSelectionControlled = selectedCouriers !== undefined || selectedCourier !== undefined;
+  const couriers = selectedCouriers ?? shipments.map((shipment, shipmentIndex) =>
+    (shipmentIndex === 0 ? selectedCourier : undefined) ??
+      internalCouriers[shipmentIndex] ??
+      lowestRateCourier(fetchedRates?.[shipmentIndex] ?? shipment.availableCouriers),
   );
+  const handleCourierSelect = (courier: C, selectionIndex: number, callbackIndex = selectionIndex): void => {
+    if (!isCourierSelectionControlled) {
+      setInternalCouriers((current) => {
+        const next = [...current];
+        next[selectionIndex] = courier;
+        return next;
+      });
+    }
+    onSelectCourier(courier, callbackIndex);
+  };
   const refreshRates = async (): Promise<void> => {
     if (!onGetCarriers || shipments.length === 0) return;
     setFetchingRates(true);
     try {
       const rates = await Promise.all(shipments.map(async shipment => {
         try {
-          return [...await onGetCarriers(shipment, carrierConfiguration)];
+          return [...await onGetCarriers(shipment, carrierConfiguration)]
+            .filter(rate => rate != null && Number.isFinite(rate.rate) && rate.rate >= 0)
+            .sort((first, second) => first.rate - second.rate);
         } catch {
           return [];
         }
@@ -264,7 +287,15 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
       rates.forEach((shipmentRates, shipmentIndex) => {
         if (!shipmentRates.length) return;
         const previousRateId = couriers[shipmentIndex]?.providerRateId;
-        const selected = shipmentRates.find(rate => rate.providerRateId === previousRateId) ?? shipmentRates[0];
+        const selected = shipmentRates.find(rate => rate.providerRateId === previousRateId) ?? lowestRateCourier(shipmentRates);
+        if (!isCourierSelectionControlled && selected) {
+          setInternalCouriers(current => {
+            const next = [...current];
+            next[shipmentIndex] = selected;
+            return next;
+          });
+        }
+        if (!selected) return;
         onSelectCourier(selected, shipmentIndex);
       });
     } finally {
@@ -356,7 +387,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
             currency={currency}
             labels={labels}
             selectedCourier={couriers[shipmentIndex]}
-            onSelectCourier={(courier) => onSelectCourier(courier, shipmentIndex)}
+            onSelectCourier={(courier) => handleCourierSelect(courier, shipmentIndex)}
             readOnly={readOnly}
             selectedCourierOnly={selectedCourierOnly}
             defaultExpanded={defaultExpanded ?? false}
@@ -379,7 +410,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
         currency={currency}
         labels={labels}
         selectedCourier={couriers[0]}
-        onSelectCourier={(courier) => onSelectCourier(courier, index)}
+        onSelectCourier={(courier) => handleCourierSelect(courier, 0, index)}
         readOnly={readOnly}
         selectedCourierOnly={selectedCourierOnly}
         defaultExpanded={defaultExpanded ?? false}
@@ -498,6 +529,7 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
             onSelectCourier={onSelectCourier}
             currency={currency}
             labels={labels.courierLabels}
+            sortByRate
             title={selectedCourierOnly ? labels.selectedCarrier ?? "Selected carrier" : undefined}
             ariaLabel={selectedCourierOnly ? labels.selectedCarrier ?? "Selected carrier" : undefined}
             emptyMessage={selectedCourierOnly ? labels.noSelectedCarrier ?? "No carrier selected" : undefined}

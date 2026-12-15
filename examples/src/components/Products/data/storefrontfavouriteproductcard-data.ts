@@ -88,6 +88,7 @@ function getSampleStorefrontFavouriteItems(): StorefrontFavouriteProductItem[] {
         sizeLabel: firstVariant.sizeLabel,
         color: firstVariant.color,
         colorLabel: firstVariant.colorLabel,
+        packageType: firstVariant.packageType ?? (product.productId === 1000 ? "Standard carton" : "Protective mailer"),
         condition: firstVariant.condition,
         model: firstVariant.model,
         upc: firstVariant.upc,

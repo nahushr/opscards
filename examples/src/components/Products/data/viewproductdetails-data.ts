@@ -119,6 +119,8 @@ function getSampleViewProductDetailsData(): ViewProductDetailsData {
     variants: product.variants.map((variant) => ({
       productVariantId: variant.productVariantId,
       sizeLabel: variant.sizeLabel,
+      packageType: variant.packageType,
+      packagingLabel: variant.packagingLabel,
       sku: variant.sku,
       color: variant.color,
       colorLabel: variant.colorLabel,

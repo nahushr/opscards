@@ -380,7 +380,7 @@ body button.feature-nav-item {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 9px 12px !important;
+  padding: 9px 10px !important;
   background: none;
   border: none;
   border-radius: 7px;
@@ -391,7 +391,7 @@ body button.feature-nav-item {
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
-  gap: 10px;
+  gap: 8px;
 }
 
 body button.feature-nav-item:hover {

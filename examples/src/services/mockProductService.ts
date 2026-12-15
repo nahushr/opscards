@@ -327,11 +327,15 @@ for (const mapping of stockMappingsDatabase) {
 
 const variantsByProductId = new Map<number, Array<ProductVariantRecord & Record<string, unknown>>>();
 for (const rawVariant of variantsDatabase) {
-  const mappings = stockByVariantId.get(Number(rawVariant.productVariantId)) ?? [];
+  const mappings = (stockByVariantId.get(Number(rawVariant.productVariantId)) ?? [])
+    .filter((mapping) => locationsById.has(mapping.pickupLocationId));
   const pickupLocations: ProductPickupLocationStock[] = mappings.map((m) => ({
     pickupLocationId: m.pickupLocationId,
     locationName: locationsById.get(m.pickupLocationId)?.locationName ?? `Location #${m.pickupLocationId}`,
     availableStock: Number(m.availableStock),
+    productCount: Number(locationsById.get(m.pickupLocationId)?.productCount ?? 0),
+    packageCount: Number(locationsById.get(m.pickupLocationId)?.packageCount ?? 0),
+    packageQuantity: Number(locationsById.get(m.pickupLocationId)?.packageQuantity ?? 0),
     lastRestockDate: m.lastStockUpdate,
   }));
   const pickupLocationQuantities = Object.fromEntries(
@@ -342,6 +346,7 @@ for (const rawVariant of variantsDatabase) {
   const currentPrice = Boolean(rawVariant.isDiscountPercent)
     ? Math.max(0, Number((price * (1 - Math.min(discount, 100) / 100)).toFixed(2)))
     : Math.max(0, Number((price - discount).toFixed(2)));
+  const packagingLabel = String(rawVariant.notes ?? "").match(/allocation in ([^(]+) \(/i)?.[1]?.trim();
   const totalPickupStock = pickupLocations.reduce((sum, l) => sum + Number(l.availableStock ?? 0), 0);
   const images = Object.fromEntries(
     (variantImagesByVariantId.get(Number(rawVariant.productVariantId)) ?? [])
@@ -351,6 +356,7 @@ for (const rawVariant of variantsDatabase) {
 
   const variantRecord = {
     ...rawVariant,
+    packagingLabel,
     currentPrice,
     images,
     availableQuantity: totalPickupStock,
@@ -492,6 +498,10 @@ export function fetchProductGridRowsByPickupLocation(
   if (!Number.isFinite(locationId)) return [];
 
   return productGridRows.flatMap((row) => {
+    // Static inventory dialogs hide the include-deleted control, so their data
+    // source must apply the same active-only rule as server-backed product grids.
+    if (Boolean(row.isDeleted)) return [];
+
     const variants = Array.isArray(row.variants)
       ? (row.variants as Array<Record<string, unknown>>)
       : [];

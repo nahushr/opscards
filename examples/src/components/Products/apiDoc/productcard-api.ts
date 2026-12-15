@@ -3,7 +3,7 @@ import type { ComponentDoc } from "../../../types";
 export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "product-card",
   name: "ProductCard",
-  description: "Responsive catalog card extending OpsCardProps<ProductCardData> with multi-pack options, color/size selectors, dynamic pricing, stock states, specs, and add-to-cart actions.",
+  description: "Responsive catalog card with coordinated size, color, and packaging selectors. Selecting an available variant updates its pricing and stock; product-wide fixed attributes render as labels, while unavailable combinations remain visible as crossed-out choices.",
   tags: ["Catalog", "Merchandising", "B2B Storefront", "Multi-Pack", "Amazon Variants"],
   props: [
     { name: "data", type: "ProductCardData | ProductCardData[]", required: true, description: "Required when `products` is omitted; accepts one record or an array." },
@@ -15,13 +15,13 @@ export const productCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render
     { name: "onVariantChange / onSizeChange / onColorChange / onPackageQuantityChange", type: "callbacks", required: false, description: "Variant selector callbacks triggered on size, color, or package selection." },
     { name: "onAddToCart / onQuantityChange / onRemoveFromCart", type: "callbacks", required: false, description: "Cart action and quantity callbacks." },
     { name: "onProductImageClick / renderImageGallery", type: "(image: OpsImageClickPayload, data, variant?) => void / custom renderer", required: false, description: "Gallery click handler and optional custom gallery trigger." },
-    { name: "chips", type: "readonly OpsChipSpec[]", required: false, description: "Optional caller-controlled pills rendered via GridChip." },
+    { name: "chips", type: "readonly OpsChipSpec[]", required: false, description: "Optional caller-controlled promotional chips rendered in a horizontally scrollable row below the product options." },
     { name: "addToCartIcon / addToCartLabel", type: "ReactNode / string", required: false, description: "Optional icon and label override for Add to Cart." },
     { name: "disabledBgCard / className / style / testId", type: "boolean / string / CSSProperties / string", required: false, description: "Hides outer white background card frame (`disabledBgCard`), and forwards standard OpsBaseComponentProps layout and testability attributes." },
   ],
   dataSchema: {
     name: "ProductCard props and catalog data",
-    description: "Root props, every product and variant field, image object, label, chip, callback payload, and primitive type used by ProductCard.",
+    description: "Root props, every product and variant field, image object, label, chip, callback payload, and primitive type used by ProductCard. Size, color, and packaging choices resolve to a compatible variant together; attributes with one product-wide value render as fixed labels.",
     typescriptInterface: `// ReactNode/CSSProperties describe presentation props; callbacks are functions, not JSON values.
 
 export type ProductCardProps = ProductCardCallbacks & (

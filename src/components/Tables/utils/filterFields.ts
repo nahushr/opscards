@@ -258,5 +258,10 @@ export function getFilterFieldValue(
   const values = valuesAtPath(rawValue, field.nestedPath.split("."))
     .filter((value) => value != null)
     .map((value) => value);
-  return values.length === 1 ? values[0] : values;
+  if (values.length > 0) return values.length === 1 ? values[0] : values;
+
+  // Grid rows may already be flattened even when the filter field describes
+  // the nested shape used by its display cell (for example packageName next
+  // to a packageDetails cell). In that case, read the matching root property.
+  return row[field.field];
 }

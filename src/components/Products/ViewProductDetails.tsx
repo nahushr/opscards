@@ -175,6 +175,8 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
           id: location.pickupLocationId ?? location.pickupLocation?.pickupLocationId ?? locationIndex,
           name: location.locationName ?? location.addressNickName ?? location.pickupLocation?.addressNickName ?? interpolate(labels.locationTemplate, { id: location.pickupLocationId ?? locationIndex + 1 }),
           quantity: location.availableStock,
+          productCount: location.productCount,
+          packageCount: location.packageCount,
           packageQuantity: location.packageQuantity,
         })) : Object.entries(variant.pickupLocationQuantities ?? {}).map(([locationId, quantity]) => ({ id: locationId, name: interpolate(labels.locationTemplate, { id: locationId }), quantity }));
         return <section className={`${styles.variant} ${isExpanded ? styles.variantExpanded : ""}`} key={id} data-test-id={`${testId}-variant-${id}`} data-testid={`${testId}-variant-${id}`}>
@@ -198,8 +200,8 @@ function LegacyViewProductDetails({ data, icons, labels, imageGalleryLabels, loc
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><EventAvailableOutlinedIcon aria-hidden="true" /><span>{labels.availabilityTitle}</span></OpsText>
               {fields([[f.itemAvailableFrom, variant.itemAvailableFrom], [f.itemAvailableFromTimezone, variant.itemAvailableFromTimezone]])}
             </section>
-            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} inventoryDialog={inventoryDialog} maxHeight={240} disabledBgCard /></section>}
-            <ProductDetailsPhotoGallery testId={`${testId}-variant-${id}-gallery`} labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType} />
+            {data.requiresShipping !== false && <section className={styles.variantSection}><ProductStockLocationList testId={`${testId}-variant-${id}-locations`} locations={locations} labels={locationLabels} inventoryDialog={inventoryDialog} minHeight={360} maxHeight={420} disabledBgCard /></section>}
+            <ProductDetailsPhotoGallery testId={`${testId}-variant-${id}-gallery`} labels={imageGalleryLabels} images={variant.images} productId={data.productId} variantId={variant.productVariantId} sizeLabel={variant.sizeLabel} colorLabel={variant.colorLabel} color={variant.color} packageType={variant.packageType ?? variant.packagingLabel ?? variant.packagingType} />
             <section className={`${styles.variantSection} ${styles.note}`} data-test-id={`${testId}-variant-${id}-notes`} data-testid={`${testId}-variant-${id}-notes`}>
               <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}><NotesOutlinedIcon aria-hidden="true" /><span>{labels.variantNotesTitle}</span></OpsText>
               <span>{format(variant.notes)}</span>

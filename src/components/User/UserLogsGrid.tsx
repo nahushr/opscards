@@ -182,6 +182,7 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
           defaultViewsOpen={defaultViewsOpen}
           fetchData={undefined}
           endpoints={serverGrid.endpoints}
+          dataSource={serverGrid.dataSource}
           rowCount={serverGrid.rowCount}
           loading={serverGrid.loading}
           paginationMode={serverGrid.paginationMode}

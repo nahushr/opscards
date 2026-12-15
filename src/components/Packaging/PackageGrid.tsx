@@ -1,10 +1,11 @@
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
-import type { GridColDef, GridPaginationModel, GridSortModel, GridValidRowModel } from "@mui/x-data-grid";
+import type { GridColDef, GridPaginationModel, GridSortModel } from "@mui/x-data-grid";
 import type { OpsGridColumnsConfig } from "../../models";
 import { AppButton } from "../Primitives";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
+import { useServerGridController } from "../Tables/grids/useServerGridController";
 import {
   DEFAULT_IMAGE_GALLERY_LABELS,
   DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
@@ -31,8 +32,9 @@ const PACKAGE_GRID_FILLED_ACTION_STYLE = {
 const commonActionColumn: GridColDef = {
   field: "actions",
   type: "string",
-  flex: 1.3,
-  minWidth: 410,
+  width: 250,
+  minWidth: 250,
+  maxWidth: 250,
   sortable: false,
   filterable: false,
 };
@@ -151,82 +153,35 @@ export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function
   const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
   const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
 
-  const [internalSelectedViewId, setInternalSelectedViewId] = useState<string | null>(null);
-  const [internalPaginationModel, setInternalPaginationModel] = useState<GridPaginationModel>(() => ({
-    page: 0,
-    pageSize: props.gridPreferenceDefaultPageSize ?? 10,
-  }));
-  const [internalFilterModel, setInternalFilterModel] = useState<SuperDataGridFilterModel>({ items: [] });
-  const [internalSortModel, setInternalSortModel] = useState<GridSortModel>([]);
-  const [internalIncludeDeleted, setInternalIncludeDeleted] = useState<boolean>(false);
-  const [serverRows, setServerRows] = useState<readonly GridValidRowModel[]>([]);
-  const [serverRowCount, setServerRowCount] = useState<number>(0);
-  const [serverLoading, setServerLoading] = useState<boolean>(false);
-
-  const resolvedFetchData =
-    props.fetchData ??
-    props.endpoints?.fetchData ??
-    props.dataSource?.fetchData ??
-    props.dataSource?.endpoints?.fetchData;
-  const hasFetchData = Boolean(resolvedFetchData);
-  const fetchDataRef = useRef(resolvedFetchData);
-  fetchDataRef.current = resolvedFetchData;
-
-  const effectivePaginationModel = props.paginationModel ?? internalPaginationModel;
-  const effectiveFilterModel = props.filterModel ?? internalFilterModel;
-  const effectiveSortModel = props.sortModel ?? internalSortModel;
-  const effectiveIncludeDeleted = props.includeDeleted ?? internalIncludeDeleted;
-  const effectiveViewId = props.selectedViewId === undefined ? internalSelectedViewId : props.selectedViewId;
-
-  const requestCallback = useRef(onServerRequest);
-  requestCallback.current = onServerRequest;
-  const request = useMemo<PackageGridServerRequest>(
-    () => ({
-      viewId: effectiveViewId,
-      filterModel: effectiveViewId ? null : effectiveFilterModel ?? null,
-      paginationModel: effectivePaginationModel ?? null,
-      sortModel: effectiveSortModel ?? [],
-      includeDeleted: effectiveIncludeDeleted,
+  const serverGrid = useServerGridController({
+    rows: props.rows,
+    rowCount: props.rowCount,
+    loading: props.loading,
+    defaultPageSize: props.gridPreferenceDefaultPageSize ?? 10,
+    paginationModel: props.paginationModel,
+    onPaginationModelChange: props.onPaginationModelChange,
+    filterModel: props.filterModel,
+    onFilterModelChange: props.onFilterModelChange,
+    sortModel: props.sortModel,
+    onSortModelChange: props.onSortModelChange,
+    includeDeleted: props.includeDeleted,
+    onIncludeDeletedChange: props.onIncludeDeletedChange,
+    selectedViewId: props.selectedViewId,
+    onSelectedViewChange: props.onSelectedViewChange,
+    paginationMode: props.paginationMode,
+    filterMode: props.filterMode,
+    sortingMode: props.sortingMode,
+    fetchData: props.fetchData,
+    endpoints: props.endpoints,
+    dataSource: props.dataSource,
+    onServerRequest: (request) => onServerRequest?.({
+      viewId: request.viewId,
+      filterModel: request.filterModel,
+      paginationModel: request.paginationModel,
+      sortModel: request.sortModel,
+      includeDeleted: request.includeDeleted,
     }),
-    [effectiveViewId, effectiveFilterModel, effectivePaginationModel, effectiveSortModel, effectiveIncludeDeleted],
-  );
-  useEffect(() => {
-    requestCallback.current?.(request);
-  }, [request]);
-
-  useEffect(() => {
-    const fn = fetchDataRef.current;
-    if (!hasFetchData || !fn) return undefined;
-    let active = true;
-    setServerLoading(true);
-    void fn({
-      page: effectivePaginationModel.page,
-      pageSize: effectivePaginationModel.pageSize,
-      filterModel: effectiveViewId ? null : effectiveFilterModel,
-      sortModel: effectiveSortModel,
-      viewId: effectiveViewId,
-      includeDeleted: effectiveIncludeDeleted,
-    })
-      .then((result) => {
-        if (!active) return;
-        setServerRows([...result.rows]);
-        setServerRowCount(result.rowCount);
-        setServerLoading(false);
-      })
-      .catch(() => {
-        if (active) setServerLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [
-    hasFetchData,
-    effectivePaginationModel,
-    effectiveFilterModel,
-    effectiveSortModel,
-    effectiveViewId,
-    effectiveIncludeDeleted,
-  ]);
+  });
 
   const defaultPackageColumnOptions: PackageGridProps["columnOptions"] = {
     packageDetails: {
@@ -249,7 +204,6 @@ export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function
       packageLocations: {
         labels: DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
         maxHeight: 176,
-        chipColor: "#7c3aed",
       },
     },
     createdByUserInfo: { audit: { showAvatar: true } },
@@ -269,10 +223,6 @@ export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function
     : visibleColumns?.length
       ? baseColumns
       : columns;
-
-  const resolvedEndpoints = props.endpoints
-    ? { ...props.endpoints, fetchData: undefined }
-    : undefined;
 
   const defaultHeaderActions = (onAddPackage || onImportPackages) ? (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} data-testid={`${dataTestId}-header-actions`} data-test-id={`${dataTestId}-header-actions`}>
@@ -310,41 +260,25 @@ export const PackageGrid = forwardRef<HTMLDivElement, PackageGridProps>(function
       <PackageGridBase
         {...props}
         ref={ref}
-        rows={resolvedFetchData ? [...serverRows] : (props.rows ?? [])}
+        rows={serverGrid.rows}
         fetchData={undefined}
-        endpoints={resolvedEndpoints}
-        rowCount={resolvedFetchData ? serverRowCount : props.rowCount}
-        loading={Boolean(props.loading || (resolvedFetchData && serverLoading))}
-        paginationMode={resolvedFetchData ? "server" : props.paginationMode}
-        filterMode={resolvedFetchData ? "server" : props.filterMode}
-        sortingMode={resolvedFetchData ? "server" : props.sortingMode}
-        paginationModel={resolvedFetchData ? effectivePaginationModel : props.paginationModel}
-        onPaginationModelChange={(model, details) => {
-          if (props.paginationModel === undefined) setInternalPaginationModel(model);
-          props.onPaginationModelChange?.(model, details);
-        }}
-        filterModel={resolvedFetchData ? effectiveFilterModel : props.filterModel}
-        onFilterModelChange={(model, details) => {
-          if (props.filterModel === undefined) setInternalFilterModel(model);
-          if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-          props.onFilterModelChange?.(model, details);
-        }}
-        sortModel={resolvedFetchData ? effectiveSortModel : props.sortModel}
-        onSortModelChange={(model, details) => {
-          if (props.sortModel === undefined) setInternalSortModel(model);
-          props.onSortModelChange?.(model, details);
-        }}
-        includeDeleted={effectiveIncludeDeleted}
-        onIncludeDeletedChange={(checked) => {
-          if (props.includeDeleted === undefined) setInternalIncludeDeleted(checked);
-          if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-          props.onIncludeDeletedChange?.(checked);
-        }}
-        onSelectedViewChange={(id) => {
-          if (props.selectedViewId === undefined) setInternalSelectedViewId(id);
-          if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-          props.onSelectedViewChange?.(id);
-        }}
+        endpoints={serverGrid.endpoints}
+        dataSource={serverGrid.dataSource}
+        rowCount={serverGrid.rowCount}
+        loading={serverGrid.loading}
+        paginationMode={serverGrid.paginationMode}
+        filterMode={serverGrid.filterMode}
+        sortingMode={serverGrid.sortingMode}
+        paginationModel={serverGrid.paginationModel}
+        onPaginationModelChange={serverGrid.onPaginationModelChange}
+        filterModel={serverGrid.filterModel}
+        onFilterModelChange={serverGrid.onFilterModelChange}
+        sortModel={serverGrid.sortModel}
+        onSortModelChange={serverGrid.onSortModelChange}
+        includeDeleted={serverGrid.includeDeleted}
+        onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
+        selectedViewId={serverGrid.selectedViewId}
+        onSelectedViewChange={serverGrid.onSelectedViewChange}
         cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
         labels={labels}
         imageGalleryLabels={imageGalleryLabels}

@@ -223,6 +223,8 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
             id: 1,
             name: locationName,
             quantity: cardData.totalProducts ?? null,
+            productCount: cardData.totalProducts ?? null,
+            packageCount: cardData.totalPackages ?? cardData.quantity ?? null,
             packageQuantity: cardData.totalPackages ?? cardData.quantity ?? null,
           }]
         : []);
@@ -231,6 +233,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
   const packageStockLocations = stockLocations.map((loc) => ({
     id: loc.id,
     name: loc.name,
+    packageCount: loc.packageCount ?? loc.packageQuantity ?? loc.quantity,
     packageQuantity: loc.packageQuantity ?? loc.quantity,
     quantity: null,
   }));
@@ -401,6 +404,7 @@ export function PackageCard(props: Readonly<PackageCardProps>): JSX.Element {
               <ProductStockLocationList
                 labels={stockLocationLabels}
                 inventoryDialog={props.inventoryDialog}
+                inventoryMode="packages"
                 locations={packageStockLocations}
                 showTitle={props.showInventoryTitle ?? false}
                 chipColor={props.inventoryChipColor ?? "#7c3aed"}

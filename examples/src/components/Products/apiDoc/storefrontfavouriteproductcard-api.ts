@@ -68,6 +68,8 @@ export interface StorefrontProduct {
   colorLabel?: string;
   condition?: string;
   sizeLabel?: string;
+  packageType?: string;
+  packagingLabel?: string;
   countryOfManufacture?: string;
   model?: string;
   upc?: string;
@@ -122,6 +124,7 @@ export interface StorefrontProductPickupLocation {
 export interface StorefrontProductCategory { categoryId?: number; name?: string; notes?: string; fullPath?: string; }
 export interface StorefrontProductVariant {
   productVariantId: number; isDeleted?: boolean; productId?: number; sizeLabel?: string; availableQuantity?: number;
+  packageType?: string; packagingLabel?: string;
   descriptionHtml?: string; notes?: string; color?: string; colorLabel?: string; certificate?: string; sku?: string;
   hsCode?: string; expiryDate?: string; dateOfManufacture?: string; condition?: string; countryOfManufacture?: string;
   model?: string; itemModified?: boolean; isAlcohol?: boolean; isHazardous?: boolean; upc?: string; modificationHtml?: string;

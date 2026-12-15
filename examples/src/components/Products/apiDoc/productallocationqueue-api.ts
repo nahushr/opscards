@@ -6,10 +6,10 @@ export const productAllocationQueueApiDoc: Omit<ComponentDoc, "category" | "code
   description: "Searchable fulfillment product queue extending OpsBaseComponentProps with local/server filtering, compact product identity, and placement progress.",
   tags: ["Fulfillment", "Product Search", "Allocation", "Placement Progress"],
   props: [
-    { name: "items / fetchItems", type: "readonly ProductAllocationQueueItem[] / async loader", required: false, description: "Static product lines or async server-side loader called on mount and debounced search." },
+    { name: "items / fetchItems", type: "readonly ProductAllocationQueueItem[] / async loader", required: false, description: "Static product lines or async server-side loader called on mount and on explicit search submission." },
     { name: "initialLimit", type: "number", required: false, default: "25", description: "Number of products requested from fetchItems initially and per search." },
     { name: "selectedProductId / defaultSelectedProductId / onSelectProduct", type: "string | number / callback", required: false, description: "Controlled or uncontrolled active selection and row-click handler." },
-    { name: "searchValue / onSearchChange / filterMode", type: "string / callback / 'local' | 'server'", required: false, description: "Controlled search query and filtering mode." },
+    { name: "searchValue / onSearchChange / onSearchSubmit / filterMode", type: "string / callbacks / 'local' | 'server'", required: false, description: "Controlled search input and filtering mode. onSearchChange tracks typing; onSearchSubmit runs only after Enter or the Search button." },
     { name: "loading", type: "boolean", required: false, default: "false", description: "Shows a progress indicator inside the product list while server results load." },
     { name: "labels", type: "ProductAllocationQueueLabels", required: true, description: "Required queue copy for headings, results, selection, and placement state." },
     { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, description: "Optional gallery labels forwarded to each row." },
@@ -32,6 +32,7 @@ export const productAllocationQueueApiDoc: Omit<ComponentDoc, "category" | "code
   selectedProductId?: string | number;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  onSearchSubmit?: (value: string) => void;
   filterMode?: "local" | "server";
   loading?: boolean;
   labels: ProductAllocationQueueLabels;
@@ -76,7 +77,7 @@ export interface CatalogVariantCore {
 }
 export interface CurrencyOption { value: string; label: string; code: string; symbol: string; name: string; flag: string; }
 export interface ProductAllocationQueueLabels {
-  queueAriaLabel: string; title: string; searchPlaceholder: string; searchAriaLabel: string; loadingAriaLabel: string;
+  queueAriaLabel: string; title: string; searchPlaceholder: string; searchAriaLabel: string; searchButton: string; loadingAriaLabel: string;
   loadingText: string; updatingResults: string; noServerResults: string; noSearchMatches: string; noProducts: string;
   placedStatus: string; partialStatus: string; needsReviewStatus: string; packageSingular: string; packagePlural: string;
   singlePackageTemplate: string; multiplePackagesTemplate: string; placementTemplate: string; resultsTemplate: string;

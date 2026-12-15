@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
-import { OpsPressable, SearchInput } from "../Primitives/inputs";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import { AppButton, OpsPressable, SearchInput } from "../Primitives/inputs";
 import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { GridChip } from "../Grid/GridChip";
@@ -27,19 +28,21 @@ export type ProductAllocationQueueFetchResult =
 
 export interface ProductAllocationQueueProps extends OpsBaseComponentProps {
   items?: readonly ProductAllocationQueueItem[];
-  /** Async server-side loader invoked on mount and debounced search input changes. */
+  /** Async server-side loader invoked on mount and when the search is submitted. */
   fetchItems?: (params: ProductAllocationQueueFetchParams) => Promise<ProductAllocationQueueFetchResult>;
   /** Number of items requested from `fetchItems` initially and per search. Defaults to 25. */
   initialLimit?: number;
   /** Initial selected product id when `selectedProductId` is uncontrolled. */
   defaultSelectedProductId?: string | number;
-  /** Called with the complete item on every card click, or when Enter selects the first search result. */
+  /** Called with the complete item when a product card is selected. */
   onSelectProduct?: (item: ProductAllocationQueueItem) => void;
   imageGalleryLabels?: ProductImageGalleryLabels;
   rootRef?: Ref<HTMLElement>;
   selectedProductId?: string | number;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  /** Called only when the user submits the current search with Enter or the Search button. */
+  onSearchSubmit?: (value: string) => void;
   /** `server` displays the caller-provided or `fetchItems` results without filtering them again in the browser. */
   filterMode?: "local" | "server";
   /** Shows an in-list progress state while the caller is loading results. */
@@ -107,6 +110,7 @@ export function ProductAllocationQueue({
   selectedProductId: controlledSelectedProductId,
   searchValue,
   onSearchChange,
+  onSearchSubmit,
   filterMode: propFilterMode,
   loading: controlledLoading,
   labels,
@@ -118,6 +122,8 @@ export function ProductAllocationQueue({
   };
   const filterMode = propFilterMode ?? (fetchItems ? "server" : "local");
   const [internalSearch, setInternalSearch] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState(searchValue ?? "");
+  const [searchRevision, setSearchRevision] = useState(0);
   const [internalSelectedId, setInternalSelectedId] = useState<string | number | undefined>(defaultSelectedProductId);
   const [fetchedItems, setFetchedItems] = useState<readonly ProductAllocationQueueItem[]>(propItems ?? []);
   const [fetchedTotal, setFetchedTotal] = useState<number | undefined>(undefined);
@@ -125,58 +131,44 @@ export function ProductAllocationQueue({
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const loadingMoreRef = useRef(false);
-  const hasFetchedOnceRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const selectedProductId = controlledSelectedProductId ?? internalSelectedId;
   const loading = controlledLoading ?? internalLoading;
   const items = fetchItems ? fetchedItems : (propItems ?? []);
   const query = searchValue ?? internalSearch;
-  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const normalizedQuery = submittedQuery.trim().toLocaleLowerCase();
 
   useEffect(() => {
     if (!fetchItems) return undefined;
     let active = true;
-    const isInitial = !hasFetchedOnceRef.current;
-    hasFetchedOnceRef.current = true;
-    const runFetch = () => {
-      setInternalLoading(true);
-      void Promise.resolve(fetchItems({ query: query.trim(), limit: initialLimit, offset: 0 }))
-        .then((res) => {
-          if (!active) return;
-          if (Array.isArray(res)) {
-            setFetchedItems(res);
-            setFetchedTotal(undefined);
-            setHasMore(res.length >= initialLimit);
-          } else {
-            const payload = res as { items: readonly ProductAllocationQueueItem[]; total?: number };
-            setFetchedItems(payload.items);
-            setFetchedTotal(payload.total);
-            setHasMore(
-              payload.total !== undefined
-                ? payload.items.length < payload.total
-                : payload.items.length >= initialLimit,
-            );
-          }
-        })
-        .finally(() => {
-          if (active) setInternalLoading(false);
-        });
-    };
+    setInternalLoading(true);
+    void Promise.resolve(fetchItems({ query: submittedQuery.trim(), limit: initialLimit, offset: 0 }))
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res)) {
+          setFetchedItems(res);
+          setFetchedTotal(undefined);
+          setHasMore(res.length >= initialLimit);
+        } else {
+          const payload = res as { items: readonly ProductAllocationQueueItem[]; total?: number };
+          setFetchedItems(payload.items);
+          setFetchedTotal(payload.total);
+          setHasMore(
+            payload.total !== undefined
+              ? payload.items.length < payload.total
+              : payload.items.length >= initialLimit,
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setInternalLoading(false);
+      });
 
-    if (isInitial) {
-      runFetch();
-      return () => {
-        active = false;
-      };
-    }
-
-    const timeout = window.setTimeout(runFetch, 300);
     return () => {
       active = false;
-      window.clearTimeout(timeout);
     };
-  }, [fetchItems, initialLimit, query]);
+  }, [fetchItems, initialLimit, searchRevision, submittedQuery]);
 
   const filteredItems = useMemo(() => {
     if (filterMode === "server" || !normalizedQuery) return [...items];
@@ -208,10 +200,12 @@ export function ProductAllocationQueue({
     emitLog("selectProduct", { id: item.id, title: item.product.title });
   }
 
-  function selectFirstMatch() {
-    if (!loading && filteredItems[0]) {
-      handleSelect(filteredItems[0]);
-    }
+  function submitSearch() {
+    const nextQuery = query.trim();
+    setSubmittedQuery(nextQuery);
+    setSearchRevision((revision) => revision + 1);
+    onSearchSubmit?.(nextQuery);
+    emitLog("search", { query: nextQuery, filterMode });
   }
 
   const canLoadMore = Boolean(
@@ -226,7 +220,7 @@ export function ProductAllocationQueue({
     setLoadingMore(true);
     try {
       const res = await fetchItems({
-        query: query.trim(),
+        query: submittedQuery.trim(),
         limit: initialLimit,
         offset: fetchedItems.length,
       });
@@ -266,17 +260,33 @@ export function ProductAllocationQueue({
           </div>
         )}
       </div>
-      <SearchInput
-        value={query}
-        onChange={updateSearch}
-        onEnter={selectFirstMatch}
-        placeholder={labels.searchPlaceholder}
-        inputAriaLabel={labels.searchAriaLabel}
-        testId={`${testId}-search`}
-        disabled={loading}
-        minCharacters={0}
-        className={styles.searchField}
-      />
+      <div className={styles.searchControl} role="search">
+        <SearchInput
+          value={query}
+          onChange={updateSearch}
+          onEnter={submitSearch}
+          placeholder={labels.searchPlaceholder}
+          inputAriaLabel={labels.searchAriaLabel}
+          testId={`${testId}-search`}
+          disabled={loading}
+          minCharacters={0}
+          className={styles.searchField}
+        />
+        <AppButton
+          type="button"
+          variant="contained"
+          color="primary"
+          size="small"
+          className={styles.searchButton}
+          onClick={submitSearch}
+          disabled={loading}
+          startIcon={<SearchOutlined fontSize="small" />}
+          data-test-id={`${testId}-search-submit`}
+          data-testid={`${testId}-search-submit`}
+        >
+          {labels.searchButton}
+        </AppButton>
+      </div>
       <div ref={listRef} className={styles.list} style={listStyle} data-test-id={`${testId}-items`} data-testid={`${testId}-items`} aria-busy={loading}>
         {loading ? (
           <div className={styles.loading} role="status" aria-live="polite" data-test-id={`${testId}-loading`} data-testid={`${testId}-loading`}>

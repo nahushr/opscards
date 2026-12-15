@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { OpsText } from "../Primitives/typography";
 import { RadioInput, PolyFormButton } from "../Primitives";
+import { TableAsJson, type TableAsJsonLabels } from "../Grid/TableAsJson";
 import type { FulfillmentCourier } from "./utils/FulfillmentTypes";
 
 const interpolateTemplate = (template: string, values: Record<string, string | number>): string =>
@@ -99,6 +100,7 @@ export interface AvailableCouriersCardLabels {
   missingValue: string;
   booleanTrue: string;
   booleanFalse: string;
+  rawMetadataJsonLabels?: Partial<TableAsJsonLabels>;
   metadata: {
     carrier: string;
     service: string;
@@ -217,6 +219,8 @@ export const metadataValue = (value: unknown, labels: AvailableCouriersCardLabel
   return String(value);
 };
 
+type CourierMetadataField = readonly [label: string, value: unknown, icon: string];
+
 function sameCourierService(first: FulfillmentCourier, second: FulfillmentCourier): boolean {
   if (first.courierCompanyId !== second.courierCompanyId) return false;
   if (first.providerRateId || second.providerRateId) return first.providerRateId === second.providerRateId;
@@ -316,23 +320,23 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   const selectedExpectedDelivery = expectedDelivery || dateLabel(currentSelected?.edd);
   const selectedMetadata = currentSelected ? providerMetadata(currentSelected) : {};
 
-  const metadataFields: Array<[string, unknown]> = useMemo(() => {
+  const metadataFields: CourierMetadataField[] = useMemo(() => {
     if (!currentSelected) return [];
-    const fields: Array<[string, unknown]> = [
-      [labels.metadata.carrier, currentSelected.courierName],
-      [labels.metadata.service, currentSelected.courierType],
-      [labels.metadata.rate, money(currentSelected.rate, currency)],
-      [labels.metadata.providerRateId, currentSelected.providerRateId],
-      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels)],
-      [labels.metadata.estimatedDelivery, selectedExpectedDelivery],
-      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`],
-      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air],
-      [labels.metadata.zone, currentSelected.zone],
-      [labels.metadata.rating, currentSelected.rating],
-      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance],
-      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance],
-      [labels.metadata.tracking, currentSelected.realtimeTracking],
-      [labels.metadata.proofOfDelivery, currentSelected.podAvailable],
+    const fields: CourierMetadataField[] = [
+      [labels.metadata.carrier, currentSelected.courierName, "🚚"],
+      [labels.metadata.service, currentSelected.courierType, "🛠️"],
+      [labels.metadata.rate, money(currentSelected.rate, currency), "💵"],
+      [labels.metadata.providerRateId, currentSelected.providerRateId, "🔖"],
+      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels), "⏱️"],
+      [labels.metadata.estimatedDelivery, selectedExpectedDelivery, "📅"],
+      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`, "⚖️"],
+      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air, currentSelected.isSurface ? "🚚" : "✈️"],
+      [labels.metadata.zone, currentSelected.zone, "📍"],
+      [labels.metadata.rating, currentSelected.rating, "⭐"],
+      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance, "📈"],
+      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance, "📦"],
+      [labels.metadata.tracking, currentSelected.realtimeTracking, "📡"],
+      [labels.metadata.proofOfDelivery, currentSelected.podAvailable, "✅"],
     ];
     return fields.filter(([, val]) => val !== undefined && val !== "");
   }, [currentSelected, currency, labels, selectedExpectedDelivery]);
@@ -413,7 +417,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                 {currentSelected.estimatedDeliveryDays ? ` · ${transitLabel(currentSelected.estimatedDeliveryDays, labels)}` : ""}
               </OpsText>
             </span>
-            <OpsText kind="inherit" component="span" className="ops-shipment-rate__price">
+            <OpsText kind="inherit" component="span" className="ops-shipment-rate__price" sx={{ fontWeight: 700 }}>
               {money(currentSelected.rate, currency)}
             </OpsText>
           </div>
@@ -475,7 +479,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                   </OpsText>
                   {isLowest && <em>{labels.lowestPrice}</em>}
                 </span>
-                <OpsText kind="inherit" component="span" className="ops-shipment-rate__price">
+                <OpsText kind="inherit" component="span" className="ops-shipment-rate__price" sx={{ fontWeight: 700 }}>
                   {money(courier.rate, currency)}
                 </OpsText>
               </label>
@@ -548,18 +552,30 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
               </PolyFormButton>
             </div>
             {metadataTab === "overview" ? (
-              <dl className="ops-shipment-metadata__list">
-                {metadataFields.map(([label, value]) => (
-                  <div key={label}>
-                    <OpsText kind="overline" component="dt">{label}</OpsText>
-                    <OpsText kind="body" component="dd">{metadataValue(value, labels)}</OpsText>
+              <div className="ops-shipment-metadata__list">
+                {Array.from({ length: Math.ceil(metadataFields.length / 2) }, (_, rowIndex) => (
+                  <div className="ops-shipment-metadata__row" key={metadataFields[rowIndex * 2]?.[0] ?? rowIndex}>
+                    {metadataFields.slice(rowIndex * 2, rowIndex * 2 + 2).map(([label, value, icon]) => (
+                      <dl className="ops-shipment-metadata__item" key={label}>
+                        <OpsText kind="overline" component="dt">
+                          <span className="ops-shipment-metadata__icon" aria-hidden="true">{icon}</span>
+                          {label}
+                        </OpsText>
+                        <OpsText kind="body" component="dd">{metadataValue(value, labels)}</OpsText>
+                      </dl>
+                    ))}
                   </div>
                 ))}
-              </dl>
+              </div>
             ) : (
-              <pre className="ops-shipment-metadata__raw">
-                {JSON.stringify(selectedMetadata, null, 2) ?? labels.noMetadata}
-              </pre>
+              <TableAsJson
+                data={selectedMetadata}
+                title=""
+                subtitle=""
+                labels={labels.rawMetadataJsonLabels}
+                card={false}
+                showCopyButton
+              />
             )}
           </div>
         </details>

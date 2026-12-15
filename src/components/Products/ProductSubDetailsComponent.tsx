@@ -483,6 +483,8 @@ export function ProductSubDetailsComponent({
                     id: location.id ?? `${location.name}-${index}`,
                     name: location.name,
                     quantity: location.quantity,
+                    productCount: location.productCount,
+                    packageCount: location.packageCount,
                     packageQuantity: location.packageQuantity,
                   }))}
                   inventoryDialog={inventoryDialog}
@@ -686,6 +688,8 @@ export function ProductSubDetailsComponent({
                   id: location.id ?? `${location.name}-${index}`,
                   name: location.name,
                   quantity: location.quantity,
+                  productCount: location.productCount,
+                  packageCount: location.packageCount,
                   packageQuantity: location.packageQuantity,
                 }))}
                 inventoryDialog={inventoryDialog}

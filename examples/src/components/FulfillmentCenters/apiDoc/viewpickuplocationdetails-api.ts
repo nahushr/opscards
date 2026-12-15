@@ -6,7 +6,7 @@ export const viewPickupLocationDetailsApiDoc: Omit<ComponentDoc, "category" | "c
   description: "Read-only fulfillment-center details with address, inventory summary, product/package grids, operating notes, and audit history.",
   tags: ["Fulfillment", "Locations", "Details", "Read-only", "AuditTrail"],
   props: [
-    { name: "data", type: "ViewPickupLocationData", required: true, description: "Location identity, address, inventory, products/packages, notes, and audit values." },
+    { name: "data", type: "ViewPickupLocationData", required: true, description: "Location identity (including the required pickupLocationId used to scope both inventory grids), address, inventory, products/packages, notes, and audit values." },
     { name: "labels", type: "Partial<ViewPickupLocationLabels>", required: false, description: "Optional overrides for all headings, captions, field labels, audit copy, and nested inventory labels." },
     { name: "icons", type: "ViewPickupLocationIcons", required: false, description: "Optional icons for location, address, products, packages, notes, and audit sections." },
     { name: "productGrid / packageGrid", type: "ViewPickupLocationProductGridOptions / ViewPickupLocationPackageGridOptions", required: false, description: "Nested grid props, including columns, labels, endpoints, and their own dataTestId values." },
@@ -28,7 +28,7 @@ export const viewPickupLocationDetailsApiDoc: Omit<ComponentDoc, "category" | "c
 }
 
 export interface ViewPickupLocationData {
-  pickupLocationId?: number | string;
+  pickupLocationId: number | string;
   locationName: string;
   status?: string;
   facilityType?: string;

@@ -1593,7 +1593,7 @@ export function SuperDataGrid<
   const filterModel = filterModelProp ?? internalFilterModel;
   const sortModel = sortModelProp ?? internalSortModel;
   const resolvedPaginationModel =
-    paginationModelProp ?? (embedded
+    paginationModelProp ?? (embedded && effectiveHideFooter
       ? { page: 0, pageSize: Math.max(data.length, 1) }
       : internalPaginationModel);
   const uniformHeightKey = useMemo(
@@ -2555,7 +2555,10 @@ export function SuperDataGrid<
             hideFooterSelectedRowCount={effectiveHideFooterSelectedRowCount}
             showToolbar={!effectiveHideToolbar}
             onDensityChange={handleDensityChange}
-            filterModel={EMPTY_MUI_FILTER_MODEL}
+            // Server rows are already filtered by the endpoint. Client grids
+            // must pass the active model through so MUI filters the supplied
+            // rows locally (including inventory grids inside the modal).
+            filterModel={effectiveFilterMode === "server" ? EMPTY_MUI_FILTER_MODEL : filterModel}
             onFilterModelChange={handleFilterModelChange}
             columnVisibilityModel={dataGridColumnVisibilityModel}
             onColumnVisibilityModelChange={handleColumnVisibilityModelChange}

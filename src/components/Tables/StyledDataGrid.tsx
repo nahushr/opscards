@@ -533,7 +533,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       suppliedPaginationModel ??
       legacyPaginationModel ??
       (preferenceEnabled
-        ? { page: 0, pageSize: preference.pageSize }
+        ? { page: clientPaginationModel.page, pageSize: preference.pageSize }
         : gridKey != null
           ? clientPaginationModel
           : undefined);

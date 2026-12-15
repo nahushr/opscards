@@ -95,9 +95,6 @@ function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
       ["Weight", variant.weightKgs == null ? "—" : variant.weightKgs + " kg", undefined, "weight"],
       ["Color value", variant.colorLabel ? variant.colorLabel + " (" + text(variant.color) + ")" : text(variant.color), "color", "palette"],
       ["Model / UPC", [variant.model, variant.upc].filter(Boolean).join(" / ") || "—", undefined, "barcode"],
-      ["Modified", variant.itemModified ? "Yes" : "No", undefined, "spark"],
-      ["Alcohol", product.isAlcohol ? "Yes" : "No", undefined, "spark"],
-      ["Hazardous material", product.isHazardous ? "Yes" : "No", undefined, "shield-check"],
     ],
     colorValue: variant.color,
     pricing: {
@@ -121,6 +118,8 @@ function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {
       id: location.pickupLocationId,
       name: location.locationName,
       quantity: location.availableStock,
+      productCount: location.productCount,
+      packageCount: location.packageCount,
       packageQuantity: location.packageQuantity,
     })),
     warrantyInformation: product.warrantyInformation,

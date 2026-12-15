@@ -409,6 +409,17 @@
   scrollbar-width: thin;
 }
 
+.pickup-location-inventory-grid--fill-height > div {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.pickup-location-inventory-grid--fill-height .MuiDataGrid-root {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0 !important;
+}
+
 .ops-modal__body.pickup-location-inventory-modal-content .pickup-location-inventory-grid--fill-height {
   display: flex;
   height: auto;
@@ -433,8 +444,21 @@
   min-height: 0;
 }
 
-.pickup-location-inventory-grid--products .MuiDataGrid-root,
-.pickup-location-inventory-grid--packages .MuiDataGrid-root {
+.ops-modal__body.pickup-location-inventory-modal-content .pickup-location-inventory-grid--fill-height > div > * > * {
+  width: 100%;
+  min-width: 0;
+}
+
+.ops-modal__body.pickup-location-inventory-modal-content .pickup-location-inventory-grid--fill-height > div > * > * > .super-data-grid {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.pickup-location-inventory-grid--products:not(.pickup-location-inventory-grid--fill-height) .MuiDataGrid-root {
+  min-width: var(--product-grid-min-width, 1860px) !important;
+}
+
+.pickup-location-inventory-grid--packages:not(.pickup-location-inventory-grid--fill-height) .MuiDataGrid-root {
   min-width: var(--package-grid-min-width, 2000px) !important;
 }
 
@@ -549,8 +573,9 @@
 }
 
 .product-details-gallery__modal-thumbnail--selected {
-  border-color: var(--app-primary, #0e7490);
-  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--app-primary) 18%, transparent);
+  border: 2px solid var(--app-primary, #087d70) !important;
+  background: color-mix(in srgb, var(--app-primary, #087d70) 8%, var(--app-surface));
+  box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--app-primary, #087d70) 20%, transparent);
 }
 
 .product-details-gallery__modal-thumbnail-image {
@@ -2093,6 +2118,12 @@
   font-family: var(--ops-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   text-align: left;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &--unframed {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
 
   &--horizontal {
     max-width: none;
@@ -4026,7 +4057,7 @@
   width: 100%;
 
   :global(.MuiOutlinedInput-root) {
-    min-height: 38px !important;
+    min-height: 44px !important;
     padding-right: 5px;
     border-radius: 9px;
     background: #fff;
@@ -4041,9 +4072,46 @@
   :global(.MuiInputAdornment-positionStart) { color: var(--queue-muted); }
   :global(.MuiInputBase-input) {
     min-width: 0;
-    padding: 6px 1px;
+    padding: 6px 116px 6px 1px;
     color: var(--queue-ink);
     font: inherit;
+  }
+}
+
+.searchControl {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+
+  .searchButton {
+    position: absolute !important;
+    top: 50%;
+    right: 5px;
+    z-index: 1;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 9px 16px !important;
+    border-radius: 6px !important;
+    border: 1px solid var(--app-primary, var(--queue-teal)) !important;
+    background-color: var(--app-primary, var(--queue-teal)) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+    text-transform: none !important;
+    transform: translateY(-50%);
+    white-space: nowrap;
+
+    &:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--app-primary, var(--queue-teal)) 86%, #000) !important;
+      background-color: color-mix(in srgb, var(--app-primary, var(--queue-teal)) 86%, #000) !important;
+    }
+
+    &:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--app-primary, var(--queue-teal)) 30%, transparent) !important;
+      outline-offset: 2px;
+    }
   }
 }
 

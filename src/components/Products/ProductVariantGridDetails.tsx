@@ -75,7 +75,7 @@ function buildImageVariants(variants: ProductVariantGridInfo[], productId: numbe
       colorLabel: color,
       color: variant.color,
       colorHex: variant.color,
-      packageType: variant.packageType,
+      packageType: variant.packageType ?? variant.packagingLabel,
       packageQuantity: variant.packageQuantity,
       packageUnit: variant.packageUnit,
       previewUrl,

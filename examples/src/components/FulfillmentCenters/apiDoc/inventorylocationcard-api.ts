@@ -3,12 +3,12 @@ import type { ComponentDoc } from "../../../types";
 export const inventoryLocationCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "inventory-location-card",
   name: "InventoryLocationCard",
-  description: "Warehouse stock card with product and package thresholds, restock dates, valuations, capacity, and logistics metrics.",
+  description: "Warehouse stock card with product and package reorder and maximum levels, restock dates, valuations, capacity, and logistics metrics. Choose from vertical or horizontal layouts.",
   tags: ["Inventory", "Warehouse", "Reorder Thresholds", "Throughput"],
   props: [
     { name: "data", type: "InventoryLocationCardData", required: true, description: "Location identity, region formats, product/package stocks, contacts, valuation, and throughput counts." },
     { name: "labels", type: "Partial<InventoryLocationCardLabels>", required: false, description: "Optional status, metric, threshold, capacity, and accessibility copy overrides." },
-    { name: "layout", type: '"horizontal" | "vertical"', required: false, default: '"vertical"', description: "Horizontal places location identity beside the stock cards." },
+    { name: "layout", type: '"horizontal" | "vertical"', required: false, default: '"vertical"', description: "Choose vertical stacking or place location identity beside the product and package stock cards." },
     { name: "onClick / onHover", type: "(data: InventoryLocationCardData) => void", required: false, description: "Optional card interaction callbacks receiving the same data object." },
     { name: "className / style", type: "string / CSSProperties", required: false, description: "Root CSS class and inline styles." },
     { name: "testId", type: "string", required: false, description: "Root test ID prefix used for the stock card and descendants." },

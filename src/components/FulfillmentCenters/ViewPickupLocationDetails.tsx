@@ -66,7 +66,8 @@ export interface ViewPickupLocationAddress {
 }
 
 export interface ViewPickupLocationData {
-  pickupLocationId?: number | string;
+  /** Stable location identifier used to scope product and package inventory requests. */
+  pickupLocationId: number | string;
   locationName: string;
   status?: string;
   facilityType?: string;
@@ -331,6 +332,8 @@ export function ViewPickupLocationDetails({
     }),
     [packageGrid, stockColumn],
   );
+  const hasInventoryFetcher = (options: PickupLocationInventoryProductGridOptions | PickupLocationInventoryPackageGridOptions | undefined): boolean =>
+    Boolean(options?.fetchData ?? options?.endpoints?.fetchData ?? options?.dataSource?.fetchData ?? options?.dataSource?.endpoints?.fetchData);
 
   return (
     <div
@@ -381,11 +384,12 @@ export function ViewPickupLocationDetails({
           labels={labels.inventoryLocationCard}
           layout="horizontal"
           testId={`${testId}-inventory`}
+          disabledBgCard
         />
       </section>
 
       {/* Master Card 3: Products at this location */}
-      {(productRows.length > 0 || Boolean(productGrid?.endpoints?.fetchData)) && (
+      {(productRows.length > 0 || hasInventoryFetcher(productGrid)) && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-products-card`} data-test-id={`${testId}-products-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3" data-testid={`${testId}-products-title`} data-test-id={`${testId}-products-title`}>
@@ -400,6 +404,7 @@ export function ViewPickupLocationDetails({
 
           <PickupLocationInventoryGrid
             variant="products"
+            pickupLocationId={data.pickupLocationId}
             rows={productRows}
             options={resolvedProductGridOptions}
             toolbarTopPadding={16}
@@ -409,7 +414,7 @@ export function ViewPickupLocationDetails({
       )}
 
       {/* Master Card 4: Packages at this location */}
-      {(packageRows.length > 0 || Boolean(packageGrid?.endpoints?.fetchData)) && (
+      {(packageRows.length > 0 || hasInventoryFetcher(packageGrid)) && (
         <section className={`${styles.card} ${styles.gridCard}`} data-testid={`${testId}-packages-card`} data-test-id={`${testId}-packages-card`}>
           <header className={styles.header}>
             <OpsText kind="heading" component="h3" data-testid={`${testId}-packages-title`} data-test-id={`${testId}-packages-title`}>
@@ -424,6 +429,7 @@ export function ViewPickupLocationDetails({
 
           <PickupLocationInventoryGrid
             variant="packages"
+            pickupLocationId={data.pickupLocationId}
             rows={packageRows}
             options={resolvedPackageGridOptions}
             toolbarTopPadding={16}

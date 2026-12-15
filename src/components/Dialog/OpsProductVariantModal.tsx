@@ -371,6 +371,7 @@ export function OpsProductVariantModal({
 
   // Active image index within current variant
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const thumbnailStripRef = useRef<HTMLDivElement | null>(null);
 
   // Quick SKU / Barcode search text (exact match on Enter)
   const [skuSearchQuery, setSkuSearchQuery] = useState("");
@@ -533,6 +534,13 @@ export function OpsProductVariantModal({
   const currentImageIdx = Math.min(activeImageIndex, Math.max(0, galleryImages.length - 1));
   const currentImage = galleryImages[currentImageIdx] ?? galleryImages[0];
   const visibleProductLabel = productLabel ?? labels.productFallbackLabel;
+
+  useEffect(() => {
+    if (!open) return;
+    thumbnailStripRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [open, activeId, currentImageIdx]);
 
   const handleImageNav = (direction: -1 | 1): void => {
     if (galleryImages.length < 2) return;
@@ -748,6 +756,7 @@ export function OpsProductVariantModal({
 
             {galleryImages.length > 0 && (
               <AppBox
+                ref={thumbnailStripRef}
                 className="product-details-gallery__modal-thumbnails"
                 role="group"
                 aria-label={labels.chooseImageAriaLabel}

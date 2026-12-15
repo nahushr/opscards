@@ -48,7 +48,9 @@ export interface GridAuditActor {
   profilePicture?: string; profilePictureUrl?: string; photoUrl?: string; imageUrl?: string;
 }
 export interface ProductStockLocation {
-  id?: string | number; name: string; quantity?: number | null; packageQuantity?: number | null;
+  id?: string | number; name: string;
+  productCount?: number | null; packageCount?: number | null;
+  quantity?: number | null; packageQuantity?: number | null;
 }
 export interface ProductGalleryImage {
   src?: string; url?: string; alt?: string; label?: string; name?: string; key?: string;
@@ -103,7 +105,7 @@ export interface ReactElement { type: string | Function; props: Readonly<Record<
     fields: [
       { name: "data", type: "ViewPackageDetailsData", required: true, description: "Object root: name/type strings; measurements, capacity, currency and unit price numbers; notes string; nested images and location rows; created/modified actor and timestamp fields." },
       { name: "data.images", type: "ProductGalleryImageSource", required: false, description: "Either a string-keyed URL map or array of strings/image objects with optional src, url, alt, label, name, and key strings." },
-      { name: "data.locations[]", type: "ProductStockLocation[]", required: false, description: "Location ID (string or number), required name string, nullable product quantity, and nullable package quantity." },
+      { name: "data.locations[]", type: "ProductStockLocation[]", required: false, description: "Location ID and name with optional product/package counts and on-hand quantities. When both counts are supplied, the location renders the shared green Products and purple Packages chips." },
       { name: "data.createdBy / modifiedBy", type: "GridAuditActor | string | null", required: false, description: "Actor string or object with optional string/number ID, names, email/login, and avatar/profile image URL strings." },
       { name: "data.createdAt / modifiedAt", type: "string | number | Date | null", required: false, description: "ISO date string, numeric epoch value, Date object, or null." },
       { name: "labels.audit", type: "AuditTrailCardLabels", required: false, description: "Optional nested override with title, creator/modifier captions, empty value, locale, and time zone strings." },

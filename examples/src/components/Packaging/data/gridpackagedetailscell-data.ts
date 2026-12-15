@@ -22,8 +22,9 @@ export const gridPackageDetailsCellProps: GridPackageDetailsCellProps = {
   showTitle: true,
   showType: true,
   showDimensions: true,
+  showMetricCards: true,
   style: {
-    width: "min(100%, 520px)",
+    width: "min(100%, 720px)",
     padding: 18,
     border: "1px solid #e2ebe4",
     borderRadius: 16,

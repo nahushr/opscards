@@ -9,6 +9,7 @@ export const sampleAvailableCouriersProps: AvailableCouriersCardProps<Fulfillmen
   couriers: sampleAvailableCouriers,
   defaultSelectedCourier: sampleAvailableCouriers[0],
   currency: "USD",
+  style: { width: "min(100%, 1000px)" },
   testId: "available-couriers-card-example",
   onSelectCourier: (courier) => logToShowcaseConsole(`[AvailableCouriersCard] selectCourier: ${courier.courierName} ($${courier.rate})`),
 };

@@ -7,7 +7,7 @@ import type { ComponentDoc } from "./types";
 import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging", "FulfillmentCenters"]);
+const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging", "FulfillmentCenters", "Order"]);
 
 export default function App(): JSX.Element {
   const [zoom, setZoom] = useState<number>(() => {

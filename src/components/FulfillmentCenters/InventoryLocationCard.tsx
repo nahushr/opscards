@@ -245,7 +245,7 @@ export function InventoryLocationCard({
 
   return (
     <article
-      className={`ops-inventory-location-card ops-inventory-location-card--${layout} ops-card ops-card--inventory ${hasLogisticsActivity ? "ops-inventory-location-card--has-logistics-activity" : ""} ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
+      className={`ops-inventory-location-card ops-inventory-location-card--${layout} ${disabledBgCard ? "ops-inventory-location-card--unframed" : ""} ops-card ops-card--inventory ${hasLogisticsActivity ? "ops-inventory-location-card--has-logistics-activity" : ""} ${isClickable ? "ops-inventory-location-card--clickable ops-card--clickable" : ""} ${className}`.trim()}
       style={disabledBgCard ? { background: "transparent", border: "none", boxShadow: "none", ...style } : style}
       data-testid={testId}
       data-test-id={testId}

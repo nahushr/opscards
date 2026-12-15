@@ -335,13 +335,14 @@ const StorefrontFavouriteProductCardItem = ({
     requiresShipping?: boolean;
     isFragile?: boolean;
   };
+  const packagingLabel = product.packagingLabel ?? product.packageType;
   const productInformation = [
     ["Brand", product.brand],
     ["Category", extendedProduct.categoryFullPath ?? extendedProduct.category],
     ["Tax category", extendedProduct.taxCategory],
-    [labels.variantInformationLabel, [product.sizeLabel, product.colorLabel].filter(Boolean).join(labels.variantValuesSeparator) || undefined],
+            [labels.variantInformationLabel, [product.sizeLabel, product.colorLabel].filter(Boolean).join(labels.variantValuesSeparator) || undefined],
     [labels.skuLabel, product.sku],
-    ["Packaging", extendedProduct.packagingLabel],
+    ["Packaging", packagingLabel],
     [labels.certificateLabel, product.certificate],
     [labels.hsCodeLabel, product.hsCode],
     [labels.countryLabel, product.countryOfManufacture, "country"],
@@ -368,9 +369,6 @@ const StorefrontFavouriteProductCardItem = ({
     [labels.modelAndUpcLabel, modelAndUpc || undefined],
     [labels.modifiedLabel, product.itemModified == null ? undefined : product.itemModified ? labels.booleanTrueLabel : labels.booleanFalseLabel],
     ["Fragile", extendedProduct.isFragile == null ? undefined : extendedProduct.isFragile ? labels.booleanTrueLabel : labels.booleanFalseLabel],
-    ["Requires shipping", extendedProduct.requiresShipping == null ? undefined : extendedProduct.requiresShipping ? labels.booleanTrueLabel : labels.booleanFalseLabel],
-    [labels.alcoholLabel, product.isAlcohol == null ? undefined : product.isAlcohol ? labels.booleanTrueLabel : labels.booleanFalseLabel],
-    [labels.hazardousMaterialLabel, product.isHazardous == null ? undefined : product.isHazardous ? labels.booleanTrueLabel : labels.booleanFalseLabel],
   ].filter((entry): entry is ProductSubDetailsRow => Boolean(entry[1]));
   const locationNameById = new Map<number | undefined, string | undefined>(
     (product.pickupLocations ?? []).map((location): [number | undefined, string | undefined] => [
@@ -394,6 +392,8 @@ const StorefrontFavouriteProductCardItem = ({
           id: location.pickupLocationId,
           name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
+          productCount: location.productCount,
+          packageCount: location.packageCount,
           packageQuantity: location.packageQuantity,
         }))
     : Object.entries(product.pickupLocationQuantities ?? {}).map(([id, quantity]) => ({
@@ -464,8 +464,6 @@ const StorefrontFavouriteProductCardItem = ({
       </Pressable>
     </View>
   );
-
-  const packagingLabel = extendedProduct.packagingLabel ?? (product as { packageType?: string }).packageType;
 
   return (
     <StorefrontSurface className="ops-storefront-favourite-product-card" style={[styles.card, { width: "100%" }]} testID={cardTestId}>
@@ -548,7 +546,7 @@ const StorefrontFavouriteProductCardItem = ({
               <Text style={styles.title} numberOfLines={2} testID={`${cardTestId}-title`}>
                 {product.title || labels.fallbackProductTitleTemplate.replace("{productId}", String(product.productId))}
               </Text>
-              {(product.sizeLabel || product.colorLabel) && (
+              {(product.sizeLabel || product.colorLabel || packagingLabel) && (
                 <View className="ops-storefront-favourite-product-card__variant" style={styles.variantSummary} testID={`${cardTestId}-variant-summary`}>
                   {product.sizeLabel && <Text style={styles.variantText} testID={`${cardTestId}-size`}>{product.sizeLabel}</Text>}
                   {product.colorLabel && (
@@ -557,6 +555,7 @@ const StorefrontFavouriteProductCardItem = ({
                       <Text style={styles.variantText} testID={`${cardTestId}-color-label`}>{product.colorLabel}</Text>
                     </View>
                   )}
+                  {packagingLabel && <Text style={styles.variantText} testID={`${cardTestId}-packaging-type`}>{packagingLabel}</Text>}
                 </View>
               )}
               <View className="ops-storefront-favourite-product-card__purchase-row" style={styles.purchaseRow} testID={`${cardTestId}-purchase-row`}>

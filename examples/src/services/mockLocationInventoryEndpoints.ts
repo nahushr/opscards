@@ -1,7 +1,42 @@
 import { GridLogicOperator } from "@mui/x-data-grid";
-import type { PickupLocationInventoryEndpoints } from "@simplishelf/opscards";
+import type { PickupLocationInventoryEndpoints, SuperDataGridFilterModel } from "@simplishelf/opscards";
 import { mockPackageService } from "./mockPackageService";
 import { mockProductService } from "./mockProductService";
+
+function filterByLocation(
+  filterModel: SuperDataGridFilterModel | null | undefined,
+  field: string,
+  locationId: number,
+): SuperDataGridFilterModel {
+  const existingFilter = filterModel?.filterQuery ?? {
+    combinator: filterModel?.logicOperator === GridLogicOperator.Or ? "or" : "and",
+    rules: (filterModel?.items ?? []).filter((item) => item.field && item.operator),
+  };
+
+  return {
+    ...(filterModel ?? {}),
+    logicOperator: GridLogicOperator.And,
+    filterQuery: {
+      combinator: "and",
+      rules: [
+        existingFilter,
+        {
+          id: `pickup-location-${locationId}`,
+          field,
+          operator: "equals",
+          value: locationId,
+        },
+      ],
+    },
+  };
+}
+
+function getLocationId(request: { pickupLocationId?: string | number; location?: Record<string, unknown> }): number | null {
+  const rawId = request.pickupLocationId ?? request.location?.pickupLocationId ?? request.location?.id;
+  if (rawId == null || rawId === "") return null;
+  const locationId = Number(rawId);
+  return Number.isFinite(locationId) ? locationId : null;
+}
 
 /**
  * Builds location-scoped `inventoryEndpoints` for `PickupLocationGrid` so clicking a
@@ -13,28 +48,13 @@ export function createLocationInventoryEndpoints(): PickupLocationInventoryEndpo
       disableViews: true,
       hideIncludeDeleted: true,
       fetchData: async (request) => {
-        const locationId = request.pickupLocationId != null ? Number(request.pickupLocationId) : undefined;
-        const baseItems = request.filterModel?.items ?? [];
-        const scopedFilterModel =
-          locationId != null && Number.isFinite(locationId)
-            ? {
-                ...(request.filterModel ?? { logicOperator: GridLogicOperator.And }),
-                logicOperator: request.filterModel?.logicOperator ?? GridLogicOperator.And,
-                items: [
-                  ...baseItems,
-                  {
-                    id: "location-scope-product",
-                    field: "variants.pickupLocationId",
-                    operator: "equals",
-                    value: locationId,
-                  },
-                ],
-              }
-            : request.filterModel;
+        const locationId = getLocationId(request);
+        if (locationId == null) return { rows: [], rowCount: 0 };
 
         return mockProductService.fetchData({
           ...request,
-          filterModel: scopedFilterModel,
+          viewId: null,
+          filterModel: filterByLocation(request.filterModel, "variants.pickupLocationId", locationId),
           includeDeleted: false,
         });
       },
@@ -43,37 +63,28 @@ export function createLocationInventoryEndpoints(): PickupLocationInventoryEndpo
       disableViews: true,
       hideIncludeDeleted: true,
       fetchData: async (request) => {
-        const locationName = String(request.location?.locationName ?? request.location?.name ?? "");
-        const baseLocationName = locationName.split(" · ")[0].trim().toLowerCase();
-        const locationId = request.pickupLocationId != null ? String(request.pickupLocationId) : "";
+        const locationId = getLocationId(request);
+        if (locationId == null) return { rows: [], rowCount: 0 };
 
         const result = await mockPackageService.fetchData({
           ...request,
-          page: 0,
-          pageSize: 1000,
+          viewId: null,
+          filterModel: filterByLocation(request.filterModel, "pickupLocations.pickupLocationId", locationId),
           includeDeleted: false,
         });
 
-        const matchingRows =
-          baseLocationName || locationId
-            ? result.rows.filter((pkg: Record<string, any>) => {
-                const locs = Array.isArray(pkg.pickupLocations) ? pkg.pickupLocations : [];
-                return locs.some((loc: Record<string, any>) => {
-                  const pkgLocName = String(loc.name ?? "").trim().toLowerCase();
-                  const pkgLocId = String(loc.pickupLocationId ?? loc.id ?? "");
-                  return (
-                    (locationId && pkgLocId === locationId) ||
-                    (baseLocationName && pkgLocName.includes(baseLocationName))
-                  );
-                });
-              })
-            : result.rows;
-
-        const start = request.page * request.pageSize;
         return {
           ...result,
-          rows: matchingRows.slice(start, start + request.pageSize),
-          rowCount: matchingRows.length,
+          rows: result.rows.map((pkg: Record<string, unknown>) => ({
+            ...pkg,
+            pickupLocations: Array.isArray(pkg.pickupLocations)
+              ? pkg.pickupLocations.filter((location) => {
+                  if (!location || typeof location !== "object") return false;
+                  const locationRecord = location as Record<string, unknown>;
+                  return Number(locationRecord.pickupLocationId ?? locationRecord.id) === locationId;
+                })
+              : [],
+          })),
         };
       },
     },

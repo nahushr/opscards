@@ -1,9 +1,9 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import RemoveIcon from "@mui/icons-material/Remove";
-import { GridLogicOperator, type GridColDef, type GridPaginationModel, type GridRowId, type GridSortModel, type GridValidRowModel } from "@mui/x-data-grid";
-import type { SuperDataGridFilterField, SuperDataGridFilterModel } from "../Tables/types";
+import { type GridColDef, type GridRowId, type GridValidRowModel } from "@mui/x-data-grid";
+import type { SuperDataGridFilterField } from "../Tables/types";
 import { GridChip } from "../Grid/GridChip";
 import { AppButton } from "../Primitives";
 import { OpsPressable } from "../Primitives/inputs";
@@ -15,6 +15,7 @@ import {
   DEFAULT_SUPER_DATA_GRID_LABELS,
 } from "../Tables/defaultGridLabels";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
+import { useServerGridController } from "../Tables/grids/useServerGridController";
 import styles from "../Tables/styles/product-grid.module.scss";
 
 export type {
@@ -293,66 +294,35 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   const onExpandedProductIdsChange = variants?.onExpandedIdsChange ?? suppliedOnExpandedProductIdsChange;
 
   const [internalExpanded, setInternalExpanded] = useState<readonly GridRowId[]>([]);
-  const [internalSelectedViewId, setInternalSelectedViewId] = useState<string | null>(null);
-  const [internalPaginationModel, setInternalPaginationModel] = useState<GridPaginationModel>(() => ({
-    page: 0,
-    pageSize: props.gridPreferenceDefaultPageSize ?? 25,
-  }));
-  const [internalFilterModel, setInternalFilterModel] = useState<SuperDataGridFilterModel>({ items: [], logicOperator: GridLogicOperator.And });
-  const [internalSortModel, setInternalSortModel] = useState<GridSortModel>([]);
-  const [internalIncludeDeleted, setInternalIncludeDeleted] = useState<boolean>(false);
-  const [serverRows, setServerRows] = useState<readonly GridValidRowModel[]>([]);
-  const [serverRowCount, setServerRowCount] = useState<number>(0);
-  const [serverLoading, setServerLoading] = useState<boolean>(false);
-
-  const resolvedFetchData = props.fetchData ?? props.endpoints?.fetchData ?? props.dataSource?.fetchData ?? props.dataSource?.endpoints?.fetchData;
-  const hasFetchData = Boolean(resolvedFetchData);
-  const fetchDataRef = useRef(resolvedFetchData);
-  fetchDataRef.current = resolvedFetchData;
-  const effectivePaginationModel = props.paginationModel ?? internalPaginationModel;
-  const effectiveFilterModel = props.filterModel ?? internalFilterModel;
-  const effectiveSortModel = props.sortModel ?? internalSortModel;
-  const effectiveIncludeDeleted = props.includeDeleted ?? internalIncludeDeleted;
-
-  const requestCallback = useRef(onServerRequest);
-  requestCallback.current = onServerRequest;
-  const effectiveViewId = selectedViewId === undefined ? internalSelectedViewId : selectedViewId;
-  const request = useMemo<ProductGridServerRequest>(() => ({
-    viewId: effectiveViewId,
-    // When a viewId is selected, ignore ad-hoc filterModel and filter strictly by the view while keeping pagination.
-    filterModel: effectiveViewId ? null : effectiveFilterModel ?? null,
-    paginationModel: effectivePaginationModel ?? null,
-    sortModel: effectiveSortModel ?? [],
-    includeDeleted: effectiveIncludeDeleted,
-  }), [effectiveViewId, effectiveFilterModel, effectivePaginationModel, effectiveSortModel, effectiveIncludeDeleted]);
-  useEffect(() => { requestCallback.current?.(request); }, [request]);
-
-  useEffect(() => {
-    const fn = fetchDataRef.current;
-    if (!hasFetchData || !fn) return undefined;
-    let active = true;
-    setServerLoading(true);
-    void fn({
-      page: effectivePaginationModel.page,
-      pageSize: effectivePaginationModel.pageSize,
-      filterModel: effectiveViewId ? null : effectiveFilterModel,
-      sortModel: effectiveSortModel,
-      viewId: effectiveViewId,
-      includeDeleted: effectiveIncludeDeleted,
-    })
-      .then((result) => {
-        if (!active) return;
-        setServerRows([...result.rows]);
-        setServerRowCount(result.rowCount);
-        setServerLoading(false);
-      })
-      .catch(() => {
-        if (active) setServerLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [hasFetchData, effectivePaginationModel, effectiveFilterModel, effectiveSortModel, effectiveViewId, effectiveIncludeDeleted]);
+  const serverGrid = useServerGridController({
+    rows,
+    rowCount: props.rowCount,
+    loading: props.loading,
+    defaultPageSize: props.gridPreferenceDefaultPageSize ?? 25,
+    paginationModel: props.paginationModel,
+    onPaginationModelChange: props.onPaginationModelChange,
+    filterModel: props.filterModel,
+    onFilterModelChange: props.onFilterModelChange,
+    sortModel: props.sortModel,
+    onSortModelChange: props.onSortModelChange,
+    includeDeleted: props.includeDeleted,
+    onIncludeDeletedChange: props.onIncludeDeletedChange,
+    selectedViewId,
+    onSelectedViewChange,
+    paginationMode: props.paginationMode,
+    filterMode: props.filterMode,
+    sortingMode: props.sortingMode,
+    fetchData: props.fetchData,
+    endpoints: props.endpoints,
+    dataSource: props.dataSource,
+    onServerRequest: (request) => onServerRequest?.({
+      viewId: request.viewId ?? null,
+      filterModel: request.filterModel ?? null,
+      paginationModel: request.paginationModel ?? null,
+      sortModel: request.sortModel ?? [],
+      includeDeleted: request.includeDeleted ?? false,
+    }),
+  });
 
   const expanded = expandedProductIds ?? internalExpanded;
   const expandedSet = useMemo(() => new Set(expanded), [expanded]);
@@ -371,7 +341,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   toggleRef.current = toggle;
 
   const effectiveVariantDetails = showVariantExpander ? (variantDetails ?? DEFAULT_VARIANT_DETAILS) : undefined;
-  const sourceRows = resolvedFetchData ? serverRows : rows;
+  const sourceRows = serverGrid.rows;
   const visibleRows = useMemo(() => sourceRows.flatMap((row) => {
     const id = resolveProductId(row);
     if (!effectiveVariantDetails || id == null || !expandedSet.has(id) || getVariants(row).length === 0) return [row];
@@ -439,13 +409,6 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     return [expander, ...base];
   }, [additionalColumns, checkboxSelection, columns, visibleColumns, dataTestId, imageGalleryLabels, labels.cells.productHtml, resolveProductId, effectiveVariantDetails]);
 
-  const resolvedEndpoints = props.endpoints
-    ? {
-        ...props.endpoints,
-        fetchData: undefined,
-      }
-    : undefined;
-
   const gridTestId = dataTestId ?? "opscards-products-grid";
   const defaultHeaderActions = (onAddProduct || onImportProducts) ? (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} data-testid={`${gridTestId}-header-actions`} data-test-id={`${gridTestId}-header-actions`}>
@@ -484,38 +447,25 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
         {...props}
         embeddedFrame={props.embeddedFrame ?? (props.disabledBgCard ? false : undefined)}
         cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
-        includeDeleted={effectiveIncludeDeleted}
-        onIncludeDeletedChange={(checked) => {
-          if (props.includeDeleted === undefined) setInternalIncludeDeleted(checked);
-          if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-          props.onIncludeDeletedChange?.(checked);
-        }}
+        includeDeleted={serverGrid.includeDeleted}
+        onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
     ref={ref}
     className={`${styles.productGrid} ${className ?? ""}`.trim()}
     rows={visibleRows}
     fetchData={undefined}
-    endpoints={resolvedEndpoints}
-    rowCount={resolvedFetchData ? serverRowCount : props.rowCount}
-    loading={Boolean(props.loading || (resolvedFetchData && serverLoading))}
-    paginationMode={resolvedFetchData ? "server" : props.paginationMode}
-    filterMode={resolvedFetchData ? "server" : props.filterMode}
-    sortingMode={resolvedFetchData ? "server" : props.sortingMode}
-    paginationModel={resolvedFetchData ? effectivePaginationModel : props.paginationModel}
-    onPaginationModelChange={(model, details) => {
-      if (props.paginationModel === undefined) setInternalPaginationModel(model);
-      props.onPaginationModelChange?.(model, details);
-    }}
-    filterModel={resolvedFetchData ? effectiveFilterModel : props.filterModel}
-    onFilterModelChange={(model, details) => {
-      if (props.filterModel === undefined) setInternalFilterModel(model);
-      if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-      props.onFilterModelChange?.(model, details);
-    }}
-    sortModel={resolvedFetchData ? effectiveSortModel : props.sortModel}
-    onSortModelChange={(model, details) => {
-      if (props.sortModel === undefined) setInternalSortModel(model);
-      props.onSortModelChange?.(model, details);
-    }}
+    endpoints={serverGrid.endpoints}
+    dataSource={serverGrid.dataSource}
+    rowCount={serverGrid.rowCount}
+    loading={serverGrid.loading}
+    paginationMode={serverGrid.paginationMode}
+    filterMode={serverGrid.filterMode}
+    sortingMode={serverGrid.sortingMode}
+    paginationModel={serverGrid.paginationModel}
+    onPaginationModelChange={serverGrid.onPaginationModelChange}
+    filterModel={serverGrid.filterModel}
+    onFilterModelChange={serverGrid.onFilterModelChange}
+    sortModel={serverGrid.sortModel}
+    onSortModelChange={serverGrid.onSortModelChange}
     columns={gridColumns.map(column => ({ ...column, headerName: column.headerName ?? labels.columns[`products.${column.field}`] }))}
     labels={labels}
     imageGalleryLabels={imageGalleryLabels}
@@ -527,12 +477,8 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     dataTestId={dataTestId ?? "opscards-products-grid"}
     defaultViewsOpen={defaultViewsOpen}
     autoSizeColumns={autoSizeColumns}
-    selectedViewId={selectedViewId}
-    onSelectedViewChange={id => {
-      if (selectedViewId === undefined) setInternalSelectedViewId(id);
-      if (props.paginationModel === undefined) setInternalPaginationModel((curr) => ({ ...curr, page: 0 }));
-      onSelectedViewChange?.(id);
-    }}
+    selectedViewId={serverGrid.selectedViewId}
+    onSelectedViewChange={serverGrid.onSelectedViewChange}
     filterFields={props.filterFields ?? DEFAULT_PRODUCT_FILTER_FIELDS}
     columnTypes={{ productDetails: "productDetails", taxCategory: "badge", tags: "badgeList", createdByUserInfo: "audit", actions: "actions", ...columnTypes }}
     columnOptions={{ productDetails: { productDetails: { imageSize: 72, showImage: true, showTitle: true, showCategories: true, showBrand: true } }, createdByUserInfo: { audit: { showAvatar: true } }, ...columnOptions }}

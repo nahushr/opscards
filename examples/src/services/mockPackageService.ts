@@ -3,6 +3,7 @@ import rawPackages from "../data/serverPackages500.json";
 import rawPackageLocations from "../data/serverPackagePickupLocationMappings.json";
 import rawPickupLocations from "../data/serverPickupLocations500.json";
 import rawAddresses from "../data/serverAddresses500.json";
+import { fetchPickupLocations } from "./mockPickupLocationService";
 import {
   createMockEntityGridService,
   evaluateFilterModelWithDbMap,
@@ -21,7 +22,18 @@ const addressesTable = rawAddresses as AddressRow[];
 
 const addressesById = new Map(addressesTable.map((address) => [Number(address.addressId), address]));
 const locationsById = new Map(
-  pickupLocationsTable.map((location) => [Number(location.pickupLocationId), location]),
+  pickupLocationsTable
+    .filter((location) => !Boolean(location.isDeleted))
+    .map((location) => [Number(location.pickupLocationId), location]),
+);
+const inventoryCountsByLocationId = new Map(
+  fetchPickupLocations({ start: 0, end: pickupLocationsTable.length }).map((location) => [
+    Number(location.pickupLocationId),
+    {
+      productCount: Number(location.productCount ?? 0),
+      packageCount: Number(location.packageCount ?? 0),
+    },
+  ]),
 );
 const locationsByPackageId = new Map<number, PackageLocationRow[]>();
 for (const row of packageLocationsTable) {
@@ -40,17 +52,20 @@ const imageColumns = [
 ] as const;
 
 function packageRowFromTables(row: PackageRow): PackageRow {
-  const pickupLocations = (locationsByPackageId.get(Number(row.packageId)) ?? []).map((mapping) => {
+  const pickupLocations = (locationsByPackageId.get(Number(row.packageId)) ?? []).flatMap((mapping) => {
     const location = locationsById.get(Number(mapping.pickupLocationId));
+    if (!location) return [];
     const address = location
       ? addressesById.get(Number(location.pickupLocationAddressId))
       : undefined;
     const name = String(location?.addressNickName ?? `Pickup location ${mapping.pickupLocationId}`);
-    return {
+    return [{
       id: Number(mapping.pickupLocationId),
       pickupLocationId: Number(mapping.pickupLocationId),
       name,
       locationName: name,
+      productCount: inventoryCountsByLocationId.get(Number(mapping.pickupLocationId))?.productCount ?? 0,
+      packageCount: inventoryCountsByLocationId.get(Number(mapping.pickupLocationId))?.packageCount ?? 0,
       packageQuantity: Number(mapping.availableQuantity ?? 0),
       lastRestockDate: mapping.lastRestockDate ?? null,
       address: address
@@ -63,7 +78,7 @@ function packageRowFromTables(row: PackageRow): PackageRow {
             country: address.country,
           }
         : undefined,
-    };
+    }];
   });
   const images = imageColumns
     .map((column) => row[column])
@@ -112,6 +127,8 @@ function packageRowFromTables(row: PackageRow): PackageRow {
     locations: pickupLocations.map((location) => ({
       id: location.pickupLocationId,
       name: location.name,
+      productCount: location.productCount,
+      packageCount: location.packageCount,
       packageQuantity: location.packageQuantity,
     })),
     totalPackages,
@@ -157,6 +174,8 @@ function packageRowFromTables(row: PackageRow): PackageRow {
     locations: pickupLocations.map((location) => ({
       id: location.pickupLocationId,
       name: location.name,
+      productCount: location.productCount,
+      packageCount: location.packageCount,
       packageQuantity: location.packageQuantity,
     })),
   };
@@ -243,6 +262,10 @@ export function fetchPackageGridRowsByPickupLocation(
   if (!Number.isFinite(locationId)) return [];
 
   return packageGridRows.flatMap((row) => {
+    // Static inventory dialogs hide the include-deleted control, so their data
+    // source must apply the same active-only rule as server-backed package grids.
+    if (Boolean(row.isDeleted)) return [];
+
     const locations = Array.isArray(row.pickupLocations)
       ? (row.pickupLocations as PackageRow[])
       : [];
@@ -271,6 +294,11 @@ export const PACKAGE_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
   pickupLocations: {
     dbColumn: "PickupLocation.addressNickName",
     recordPaths: ["pickupLocations.name"],
+  },
+  "pickupLocations.pickupLocationId": {
+    dbColumn: "PackagePickupLocationMapping.pickupLocationId",
+    recordPaths: ["pickupLocations.pickupLocationId"],
+    type: "number",
   },
   createdByUserInfo: { dbColumn: "Package.createdUser", recordPaths: ["createdByUserInfo.email"] },
   createdAt: { dbColumn: "Package.createdAt", recordPaths: ["createdAt"], type: "date" },

@@ -138,18 +138,30 @@ export function useServerGridController(options: ServerGridControllerOptions) {
   const resolvedEndpoints = options.endpoints
     ? { ...options.endpoints, fetchData: undefined }
     : undefined;
+  const resolvedDataSource = options.dataSource
+    ? {
+        ...options.dataSource,
+        fetchData: undefined,
+        endpoints: options.dataSource.endpoints
+          ? { ...options.dataSource.endpoints, fetchData: undefined }
+          : undefined,
+      }
+    : undefined;
 
   return {
     rows: hasFetchData ? [...serverRows] : [...(options.rows ?? [])],
     rowCount: hasFetchData ? serverRowCount : options.rowCount,
     loading: Boolean(options.loading || (hasFetchData && serverLoading)),
     endpoints: resolvedEndpoints,
-    paginationMode: (hasFetchData ? "server" : options.paginationMode) as StyledDataGridProps["paginationMode"],
-    filterMode: (hasFetchData ? "server" : options.filterMode) as StyledDataGridProps["filterMode"],
-    sortingMode: (hasFetchData ? "server" : options.sortingMode) as StyledDataGridProps["sortingMode"],
-    paginationModel: hasFetchData ? effectivePaginationModel : options.paginationModel,
-    filterModel: hasFetchData ? effectiveFilterModel : options.filterModel,
-    sortModel: hasFetchData ? effectiveSortModel : options.sortModel,
+    dataSource: resolvedDataSource,
+    paginationMode: (hasFetchData ? "server" : options.paginationMode ?? "client") as StyledDataGridProps["paginationMode"],
+    filterMode: (hasFetchData ? "server" : options.filterMode ?? "client") as StyledDataGridProps["filterMode"],
+    sortingMode: (hasFetchData ? "server" : options.sortingMode ?? "client") as StyledDataGridProps["sortingMode"],
+    // Keep client grids controlled by this shared controller too, so client and
+    // server grids use the same pagination, filtering, and sorting state path.
+    paginationModel: effectivePaginationModel,
+    filterModel: effectiveFilterModel,
+    sortModel: effectiveSortModel,
     includeDeleted: effectiveIncludeDeleted,
     selectedViewId: effectiveViewId,
     onPaginationModelChange: ((model, details) => {

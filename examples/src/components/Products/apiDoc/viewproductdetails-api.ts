@@ -45,6 +45,7 @@ export interface ViewProductDetailsData {
 }
 export interface ViewProductVariant extends Partial<CatalogVariantCore> {
   productVariantId?: number; productId?: number;
+  packagingType?: string; // Accepted alias for packageType / packagingLabel in image gallery chips.
   descriptionHtml?: string; notes?: string; modificationHtml?: string;
   images?: OpsGalleryImageSource;
   pickupLocationQuantities?: Readonly<Record<number, number>>;

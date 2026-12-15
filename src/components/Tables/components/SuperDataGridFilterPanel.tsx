@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import { Box } from "@mui/material";
 import { OpsModal } from "../internal";
 import { AppButton } from "../../Primitives/inputs";
 import {
   GridLogicOperator,
 } from "@mui/x-data-grid";
+import { DEFAULT_SUPER_DATA_GRID_LABELS } from "../defaultGridLabels";
 import type { SuperDataGridFilterModel, SuperDataGridLabels } from "../types";
 import type { SuperDataGridFilterField } from "../utils/filterFields";
 import SuperDataGridPolyFilterForm, { type SuperDataGridPolyFilterFormHandle } from "./SuperDataGridPolyFilterForm";
@@ -38,6 +40,7 @@ export default function SuperDataGridFilterPanel({
   const [resetModel, setResetModel] = useState<SuperDataGridFilterModel>(filterModel);
   const [resetKey, setResetKey] = useState(0);
   const formRef = useRef<SuperDataGridPolyFilterFormHandle>(null);
+  const applyLabel = labels.apply?.trim() || DEFAULT_SUPER_DATA_GRID_LABELS.filterPanel.apply;
 
   useEffect(() => {
     if (!open) return;
@@ -96,8 +99,9 @@ export default function SuperDataGridFilterPanel({
             onClick={applyFilters}
             variant="contained"
             color="success"
+            startIcon={<CheckOutlinedIcon fontSize="small" />}
           >
-            {labels.apply}
+            {applyLabel}
           </AppButton>
         </>
       )}

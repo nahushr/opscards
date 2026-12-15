@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import MonitorWeightOutlinedIcon from "@mui/icons-material/MonitorWeightOutlined";
+import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { TextFieldInput } from "../Primitives/inputs";
 import { OpsText } from "../Primitives/typography";
 import { ProductImageGallery, type ProductGalleryVariantSource, type ProductImageGalleryLabels } from "../Products/ProductImageGallery";
@@ -19,6 +21,8 @@ export interface GridProductItemLocation {
   addressNickName?: string;
   locationName?: string;
   availableStock?: number;
+  productCount?: number | null;
+  packageCount?: number | null;
   packageQuantity?: number | null;
 }
 
@@ -245,15 +249,38 @@ export function GridProductItemCell({
     />
   ) : null;
   const specifications: ReactNode[] = [];
+  const detailsAfterUpc: ReactNode[] = [];
   if (data.length != null || data.breadth != null || data.height != null) {
-    specifications.push(<SpecValue key="dimensions" value={interpolate(labels.dimensionsTemplate, {
+    const dimensions = interpolate(labels.dimensionsTemplate, {
       length: data.length ?? labels.emptyValue,
       breadth: data.breadth ?? labels.emptyValue,
       height: data.height ?? labels.emptyValue,
       unit: labels.dimensionsUnit,
-    })} />);
+    });
+    if (skuPlacement === "before-upc") {
+      detailsAfterUpc.push(
+        <span key="dimensions" className={styles.gridProductItemAfterUpcItem} data-test-id={`${testId}-dimensions`}>
+          <StraightenOutlinedIcon aria-hidden="true" className={styles.gridProductItemAfterUpcIcon} />
+          <OpsText kind="caption" component="span">{dimensions}</OpsText>
+        </span>,
+      );
+    } else {
+      specifications.push(<SpecValue key="dimensions" value={dimensions} />);
+    }
   }
-  if (data.weightKgs != null) specifications.push(<SpecValue key="weight" value={interpolate(labels.weightTemplate, { weight: data.weightKgs, unit: labels.weightUnit })} />);
+  if (data.weightKgs != null) {
+    const weight = interpolate(labels.weightTemplate, { weight: data.weightKgs, unit: labels.weightUnit });
+    if (skuPlacement === "before-upc") {
+      detailsAfterUpc.push(
+        <span key="weight" className={styles.gridProductItemAfterUpcItem} data-test-id={`${testId}-weight`}>
+          <MonitorWeightOutlinedIcon aria-hidden="true" className={styles.gridProductItemAfterUpcIcon} />
+          <OpsText kind="caption" component="span">{weight}</OpsText>
+        </span>,
+      );
+    } else {
+      specifications.push(<SpecValue key="weight" value={weight} />);
+    }
+  }
   if (data.hsCode) specifications.push(<SpecValue key="hs-code" label={labels.hsCodeLabel} value={data.hsCode} />);
   const hasAdditionalCompliance = data.isHazardous || data.isAlcohol || data.itemModified || !data.condition;
   const complianceChips = visible("compliance") && hasAdditionalCompliance ? (
@@ -307,26 +334,30 @@ export function GridProductItemCell({
                   {data.sku ? interpolate(labels.skuTemplate, { sku: data.sku }) : interpolate(labels.variantTemplate, { index: variantIndex + 1 })}
                 </OpsText>
               )}
-              {sizeLabel && (
-                <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>
-                  {sizeLabel}
-                </OpsText>
-              )}
-              {colorLabel && (
-                <span className={styles.gridProductItemVariantColor}>
-                  <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
-                  <OpsText kind="caption" component="span">{colorLabel}</OpsText>
-                </span>
-              )}
-              {packagingLabel && (
-                <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>
-                  {packagingLabel}
-                </OpsText>
-              )}
-              {!sizeLabel && !colorLabel && !packagingLabel && variantLabel && (
-                <OpsText kind="caption" component="span">
-                  {variantLabel}
-                </OpsText>
+              {skuPlacement === "before-upc" ? (
+                <div className={styles.gridProductItemVariantInline} data-test-id={`${testId}-variant-labels`}>
+                  {sizeLabel && <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize} data-test-id={`${testId}-size`}>{sizeLabel}</OpsText>}
+                  {colorLabel && (
+                    <span className={styles.gridProductItemVariantColor} data-test-id={`${testId}-color`}>
+                      <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
+                      <OpsText kind="caption" component="span">{colorLabel}</OpsText>
+                    </span>
+                  )}
+                  {packagingLabel && <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize} data-test-id={`${testId}-packaging`}>{packagingLabel}</OpsText>}
+                  {!sizeLabel && !colorLabel && !packagingLabel && variantLabel && <OpsText kind="caption" component="span">{variantLabel}</OpsText>}
+                </div>
+              ) : (
+                <>
+                  {sizeLabel && <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>{sizeLabel}</OpsText>}
+                  {colorLabel && (
+                    <span className={styles.gridProductItemVariantColor}>
+                      <span aria-hidden="true" className={styles.gridProductItemSwatch} style={{ backgroundColor: data.color ?? "#64748b" }} />
+                      <OpsText kind="caption" component="span">{colorLabel}</OpsText>
+                    </span>
+                  )}
+                  {packagingLabel && <OpsText kind="caption" component="span" className={styles.gridProductItemVariantSize}>{packagingLabel}</OpsText>}
+                  {!sizeLabel && !colorLabel && !packagingLabel && variantLabel && <OpsText kind="caption" component="span">{variantLabel}</OpsText>}
+                </>
               )}
               <div className={styles.gridProductItemSpecs}>
                 {specifications.map((specification, index) => index === specifications.length - 1 && complianceChips
@@ -344,6 +375,11 @@ export function GridProductItemCell({
           {data.upc && (
             <div className={styles.gridProductItemUpcRow}>
               <SpecValue label={labels.upcLabel} value={data.upc} />
+            </div>
+          )}
+          {detailsAfterUpc.length > 0 && (
+            <div className={styles.gridProductItemAfterUpcDetails} data-test-id={`${testId}-dimensions-weight`}>
+              {detailsAfterUpc}
             </div>
           )}
         </section>
@@ -413,10 +449,12 @@ export function GridProductItemCell({
                   ?? location.locationName
                   ?? interpolate(labels.locationNameTemplate, { locationId: locationId ?? index + 1 }),
                 quantity: location.availableStock,
+                productCount: location.productCount,
+                packageCount: location.packageCount,
                 packageQuantity: location.packageQuantity,
               };
             })}
-            maxHeight={116}
+            maxHeight={176}
             showSummary
             showQuantity
             testId={`${testId}-locations`}

@@ -733,6 +733,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.gridPackageDetailsMetricsCards {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+}
+
 .gridPackageDetailsMetric {
   display: inline-flex;
   min-width: 0;
@@ -741,13 +749,38 @@
   white-space: nowrap;
 }
 
+.gridPackageDetailsMetricCard {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 1px solid #d5e8db;
+  border-radius: 8px;
+  background: #f4faf6;
+}
+
 .gridPackageDetailsMetricLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
   color: #748278;
+  font-size: 0.7rem;
+  line-height: 1.2;
+}
+
+.gridPackageDetailsMetricIcon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  color: #16804a;
 }
 
 .gridPackageDetailsMetricValue {
   color: #33453a;
   font-weight: 700;
+  font-size: 1rem;
 }
 
 .gridPackageDetailsPrice {
@@ -1128,6 +1161,38 @@
   gap: 4px;
 }
 
+.gridProductItemVariantInline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gridProductItemAfterUpcDetails {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gridProductItemAfterUpcItem {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  color: #47584d;
+  white-space: nowrap;
+}
+
+.gridProductItemAfterUpcIcon {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px;
+  color: #728579;
+}
+
 .gridProductItemSpecs {
   display: grid;
   width: 100%;
@@ -1503,7 +1568,7 @@
   .gridProductItemCell {
     grid-template-columns: var(--grid-product-item-responsive-columns) !important;
     gap: 16px;
-    align-items: center;
+    align-items: stretch;
   }
 
   .gridProductItemIdentity {
@@ -1544,6 +1609,18 @@
   .gridProductItemStock {
     grid-column: 3;
     grid-row: auto;
+    min-height: 0;
+  }
+
+  .gridProductItemStock .gridProductItemLocationList {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .gridProductItemStock .gridProductItemLocations {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 176px;
   }
 
   .gridProductItemQuantity {
@@ -1556,7 +1633,7 @@
   }
 
   .gridProductItemLocations {
-    max-height: 116px;
+    max-height: 176px;
   }
 }
 
@@ -2829,6 +2906,8 @@ button.copyButton:hover {
 
 .gridPurchaseOrderCellCard {
   box-sizing: border-box;
+  width: min(100%, 520px);
+  max-width: 520px;
   padding: 18px 20px;
   background: #ffffff;
   border: 1px solid #e2ebe4;
@@ -3022,6 +3101,8 @@ button.copyButton:hover {
 
 .gridOrderCellCard {
   box-sizing: border-box;
+  width: min(100%, 520px);
+  max-width: 520px;
   padding: 18px 20px;
   background: #ffffff;
   border: 1px solid #e2ebe4;
@@ -3223,27 +3304,6 @@ button.copyButton:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.gridOrderContactLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.78rem;
-  color: #475569;
-  text-decoration: none;
-
-  &:hover {
-    color: #087d70;
-    text-decoration: underline;
-  }
-
-  > :global(svg) {
-    flex: 0 0 13px;
-    width: 13px;
-    height: 13px;
-    color: #64748b;
-  }
 }
 
 .purchaseOrderResourcesModalContent {

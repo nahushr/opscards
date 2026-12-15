@@ -123,6 +123,7 @@ export default function PackageDetailsCell({
     showTitle: options.showTitle,
     showType: options.showType,
     showDimensions: options.showDimensions,
+    showMetricCards: options.showMetricCards,
   };
 
   return <GridPackageDetailsCell {...props} />;

@@ -106,7 +106,6 @@ export const packageGridProps: PackageGridProps = {
         labels: sampleProductStockLocationLabels,
         inventoryDialog: pickupLocationInventoryDialog,
         maxHeight: 176,
-        chipColor: "#7c3aed",
       },
     },
   },

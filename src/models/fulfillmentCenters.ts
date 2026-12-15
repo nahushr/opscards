@@ -4,6 +4,11 @@ import type { RegionFormat } from "../types";
 export interface ProductStockLocation {
   id?: number | string;
   name: string;
+  /** Distinct active products assigned to this location. */
+  productCount?: number | null;
+  /** Distinct active packages assigned to this location. */
+  packageCount?: number | null;
+  /** On-hand quantity for a product or package; used when no distinct count is supplied. */
   quantity?: number | null;
   packageQuantity?: number | null;
 }

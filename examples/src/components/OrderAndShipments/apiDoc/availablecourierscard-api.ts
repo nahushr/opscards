@@ -7,7 +7,7 @@ export const availableCouriersCardApiDoc: Omit<ComponentDoc, "category" | "code"
   tags: ["Carrier Rates", "Shipping Quotes", "Couriers", "Fulfillment"],
   props: [
     { name: "couriers / availableCouriers", type: "FulfillmentCourier[]", required: true, description: "List of shipping carrier rate quotes." },
-    { name: "labels", type: "Partial<AvailableCouriersCardLabels>", required: false, description: "Optional overrides for visible, accessible, metadata, loading, and rate labels." },
+    { name: "labels", type: "Partial<AvailableCouriersCardLabels>", required: false, description: "Optional overrides for visible, accessible, metadata, loading, and rate labels, including rawMetadataJsonLabels for the JSON tree and copy controls." },
     { name: "selectedCourier / defaultSelectedCourier", type: "FulfillmentCourier", required: false, description: "Controlled or uncontrolled initial carrier selection." },
     { name: "onSelectCourier", type: "(courier: FulfillmentCourier) => void", required: false, description: "Callback fired when selecting a carrier rate." },
     { name: "currency / card / showMetadata / sortByRate", type: "string / boolean", required: false, description: "Formatting and card presentation options." },

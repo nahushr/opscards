@@ -250,7 +250,6 @@ export function ViewPackageDetails({
           <ProductDetailsPhotoGallery
             labels={imageGalleryLabels}
             images={data.images}
-            packageType={data.type}
             style={{ padding: 0, border: 0, borderRadius: 0, background: "transparent" }}
             testId={`${testId}-photo-gallery`}
           />
@@ -284,7 +283,8 @@ export function ViewPackageDetails({
             labels={locationLabels}
             locations={data.locations}
             inventoryDialog={inventoryDialog}
-            maxHeight={280}
+            minHeight={360}
+            maxHeight={420}
             showTitle={false}
             disabledBgCard
             testId={`${testId}-stock-locations`}

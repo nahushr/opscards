@@ -325,7 +325,13 @@ function SingleProductItemCard({
   const colorValue = displayValue(selectedVariant?.color ?? resolvedProduct?.color);
   const colorLabel = selectedVariant?.colorLabel ?? resolvedProduct?.colorLabel;
   const sizeLabel = selectedVariant?.sizeLabel?.trim();
-  const packagingLabel = selectedVariant?.packageType?.trim() || selectedVariant?.packagingLabel?.trim();
+  const packagingLabel =
+    selectedVariant?.packageType?.trim() ||
+    selectedVariant?.packagingLabel?.trim() ||
+    item.packaging?.packageType?.trim() ||
+    item.packaging?.packagingLabel?.trim() ||
+    resolvedProduct?.packageType?.trim() ||
+    resolvedProduct?.packagingLabel?.trim();
   const variant = [sizeLabel, colorLabel, packagingLabel].filter(Boolean).join(" / ") ||
     (selectedVariant?.sizeLabel ?? item.variantLabel);
   const productAvailableFrom = selectedVariant?.itemAvailableFrom ?? resolvedProduct?.itemAvailableFrom;
@@ -367,6 +373,8 @@ function SingleProductItemCard({
           id: location.pickupLocationId ?? location.pickupLocation?.pickupLocationId ?? index,
           name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
           quantity: Number(location.availableStock),
+          productCount: location.productCount,
+          packageCount: location.packageCount,
           packageQuantity: location.packageQuantity,
         }))
     : variantLocationQuantities && Object.keys(variantLocationQuantities).length > 0
@@ -381,6 +389,8 @@ function SingleProductItemCard({
             id: location.pickupLocationId ?? location.pickupLocation?.pickupLocationId ?? index,
             name: resolveLocationName(location as { pickupLocation?: { addressNickName?: string }; locationName?: string; name?: string }, index),
             quantity: Number(location.availableStock),
+            productCount: location.productCount,
+            packageCount: location.packageCount,
             packageQuantity: location.packageQuantity,
           }));
 
@@ -471,7 +481,7 @@ function SingleProductItemCard({
     : undefined;
   const packageWeightValue = selectedVariant?.packageWeightKgs ?? resolvedProduct?.packageWeightKgs;
   const packageWeightLabel = displayValue(packageWeightValue) ? formatLabel(labels.weightTemplate, { value: packageWeightValue!, unit: labels.weightUnit }) : undefined;
-  const packagingType = selectedVariant?.packagingLabel ?? resolvedProduct?.packagingLabel;
+  const packagingType = packagingLabel;
 
   const specifications: ProductSubDetailsRow[] = [
     [labels.specificationLabels.dimensions, dimensionsLabel, undefined, "ruler"],

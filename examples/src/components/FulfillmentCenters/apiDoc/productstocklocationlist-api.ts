@@ -11,8 +11,10 @@ export const productStockLocationListApiDoc: Omit<ComponentDoc, "category" | "co
     { name: "title", type: "string", required: false, description: "Heading override; defaults to labels.title." },
     { name: "showTitle / showSummary / showQuantity", type: "boolean", required: false, default: "true", description: "Controls the heading, totals, and count chips." },
     { name: "chipColor", type: "string", required: false, description: "Override color for product and package count chips." },
+    { name: "minHeight", type: "number", required: false, description: "Minimum visible list height in pixels." },
     { name: "maxHeight", type: "number", required: false, default: "116", description: "Maximum list height in pixels before scrolling." },
     { name: "inventoryDialog", type: "PickupLocationInventoryDialogOptions", required: false, description: "Tab labels, modal test ID, and complete ProductGrid and PackageGrid options." },
+    { name: "inventoryMode", type: '"auto" | "products" | "packages"', required: false, default: '"auto"', description: "Selects a single inventory grid for the modal, or infers one or both grids from each location's counts." },
     { name: "onLocationCountsClick", type: "(location: ProductStockLocation) => void", required: false, description: "Callback invoked when a location count chip is selected." },
     { name: "disabledBgCard", type: "boolean", required: false, default: "false", description: "Hides the outer white card frame." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root class/style and test ID prefix used to derive the location, count, title, and dialog test IDs." },
@@ -26,10 +28,12 @@ export const productStockLocationListApiDoc: Omit<ComponentDoc, "category" | "co
   title?: string;
   showTitle?: boolean;
   chipColor?: string;
+  minHeight?: number;
   maxHeight?: number;
   showSummary?: boolean;
   showQuantity?: boolean;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
+  inventoryMode?: "auto" | "products" | "packages";
   onLocationCountsClick?: (location: ProductStockLocation) => void;
   className?: string;
   style?: CSSProperties;
@@ -158,7 +162,7 @@ export interface ColumnConfiguration {
 }
 
 export interface PackageColumnOptions {
-  packageDetails?: { labels?: Readonly<Record<string, string>>; dimensionUnit?: string };
+  packageDetails?: { labels?: Readonly<Record<string, string>>; dimensionUnit?: string; showMetricCards?: boolean };
   packageLocations?: { labels?: ProductStockLocationListLabels; maxHeight?: number; chipColor?: string };
   audit?: { showAvatar?: boolean };
 }

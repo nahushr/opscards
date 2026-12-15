@@ -16,7 +16,7 @@ import {
   type PickupLocationGridProps,
   type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchProducts, mockPackageService, mockProductService, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchProducts, queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
@@ -91,6 +91,7 @@ export interface AddEditProductShowcaseData {
 }
 
 export const productFormTestData: AddEditProductValues = getAddEditProductTestData();
+const productLocationInventoryEndpoints = createLocationInventoryEndpoints();
 
 const handleProductFieldChange = (_value: unknown, _name: string): void => {};
 
@@ -252,9 +253,8 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
           ],
           inventoryEndpoints: {
             products: {
-              fetchData: (request) => mockProductService.fetchData(request),
+              ...productLocationInventoryEndpoints.products,
               dataTestId: "product-pickup-location-inventory-products-grid",
-              disableViews: true,
               columns: [
                 PRODUCT_GRID_COLUMNS.PRODUCT_DETAILS,
                 PRODUCT_GRID_COLUMNS.TAX_CATEGORY,
@@ -264,9 +264,8 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
               ],
             },
             packages: {
-              fetchData: (request) => mockPackageService.fetchData(request),
+              ...productLocationInventoryEndpoints.packages,
               dataTestId: "product-pickup-location-inventory-packages-grid",
-              disableViews: true,
               columns: [
                 PACKAGE_GRID_COLUMNS.PACKAGE_DETAILS,
                 PACKAGE_GRID_COLUMNS.PACKAGE_METRICS,
@@ -275,7 +274,7 @@ const productFormCardDefinitions: AddEditProductCardConfig[] = [
               ],
             },
           },
-          defaultValue: productFormTestData.variants?.[0]?.pickupLocationQuantities ?? {},
+          defaultValue: {},
         }],
       },
     ],
@@ -330,7 +329,7 @@ export const addEditProductPickupLocationGridProps: Partial<PickupLocationGridPr
   locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   hideIncludeDeleted: true,
-  inventoryEndpoints: createLocationInventoryEndpoints(),
+  inventoryEndpoints: productLocationInventoryEndpoints,
   showRestockDateColumn: true,
 };
 

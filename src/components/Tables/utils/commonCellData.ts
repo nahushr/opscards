@@ -28,6 +28,49 @@ function toRecord(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
+export interface InventoryCounts {
+  products?: number;
+  packages?: number;
+}
+
+function firstFiniteCount(values: readonly unknown[]): number | undefined {
+  for (const value of values) {
+    if (value == null || (typeof value === "string" && value.trim() === "")) continue;
+    if (typeof value !== "number" && typeof value !== "string") continue;
+    const count = Number(value);
+    if (Number.isFinite(count)) return count;
+  }
+  return undefined;
+}
+
+/** Prefer explicit entity counts over legacy `products`/`packages` stock quantities. */
+export function getInventoryCounts(value: unknown, row?: unknown): InventoryCounts {
+  const record = toRecord(value);
+  const rowRecord = toRecord(row);
+  const rowInventory = toRecord(rowRecord?.inventory);
+
+  return {
+    products: firstFiniteCount([
+      record?.uniqueProductsCount,
+      rowRecord?.uniqueProductsCount,
+      rowInventory?.uniqueProductsCount,
+      rowRecord?.productCount,
+      record?.productCount,
+      record?.products,
+      rowInventory?.products,
+    ]),
+    packages: firstFiniteCount([
+      record?.uniquePackagesCount,
+      rowRecord?.uniquePackagesCount,
+      rowInventory?.uniquePackagesCount,
+      rowRecord?.packageCount,
+      record?.packageCount,
+      record?.packages,
+      rowInventory?.packages,
+    ]),
+  };
+}
+
 function firstText(record: Record<string, unknown>, keys: string[]): string {
   for (const key of keys) {
     const value = record[key];
@@ -300,10 +343,10 @@ export function getCommonCellSearchText(
     case "countChip":
       return toSafeText(value);
     case "inventoryCounts": {
-      const record = toRecord(value);
+      const counts = getInventoryCounts(value, row);
       return [
-        record?.products == null ? "" : `${toSafeText(record.products)} ${labels?.inventoryCounts.products ?? ""}`,
-        record?.packages == null ? "" : `${toSafeText(record.packages)} ${labels?.inventoryCounts.packages ?? ""}`,
+        counts.products == null ? "" : `${toSafeText(counts.products)} ${labels?.inventoryCounts.products ?? ""}`,
+        counts.packages == null ? "" : `${toSafeText(counts.packages)} ${labels?.inventoryCounts.packages ?? ""}`,
       ].filter(Boolean).join(" | ");
     }
     case "audience": {
@@ -490,7 +533,7 @@ export function getCommonCellSearchText(
       if (!Array.isArray(locations)) return "";
       return locations.flatMap((location) => {
         const record = toRecord(location);
-        return record ? [record.name, record.packageQuantity ?? record.packages ?? record.quantity].map(toSafeText) : [];
+        return record ? [record.name, record.productCount ?? record.productQuantity, record.packageQuantity ?? record.packages ?? record.quantity].map(toSafeText) : [];
       }).filter(Boolean).join(" | ");
     }
     case "address":

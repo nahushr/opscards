@@ -491,6 +491,8 @@ export interface SuperDataGridPackageDetailsOptions {
   showTitle?: boolean;
   showType?: boolean;
   showDimensions?: boolean;
+  /** Render package metrics as cards within the details cell. */
+  showMetricCards?: boolean;
   /** Built-in type-chip surface. */
   typeVariant?: "soft" | "outlined" | "solid";
   /** Display labels keyed by normalized package type. */
@@ -504,6 +506,7 @@ export interface SuperDataGridPackageLocationsOptions {
   labels: ProductStockLocationListLabels;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
   maxHeight?: number;
+  /** Color override for single-type count chips; dual product/package chips keep their semantic colors. */
   chipColor?: string;
 }
 

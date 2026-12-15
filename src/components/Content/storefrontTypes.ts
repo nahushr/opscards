@@ -26,6 +26,8 @@ export type Product = {
   colorLabel?: string;
   condition?: string;
   sizeLabel?: string;
+  packageType?: string;
+  packagingLabel?: string;
   countryOfManufacture?: string;
   model?: string;
   upc?: string;
@@ -76,6 +78,8 @@ export type Product = {
     addressNickName?: string;
     pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
     availableStock?: number;
+    productCount?: number | null;
+    packageCount?: number | null;
     packageQuantity?: number | null;
   }>;
   category?: {
@@ -92,6 +96,8 @@ export type ProductVariant = {
   isDeleted?: boolean;
   productId?: number;
   sizeLabel?: string;
+  packageType?: string;
+  packagingLabel?: string;
   availableQuantity?: number;
   descriptionHtml?: string;
   notes?: string;
@@ -121,6 +127,8 @@ export type ProductVariant = {
     addressNickName?: string;
     pickupLocation?: { pickupLocationId?: number; addressNickName?: string };
     availableStock?: number;
+    productCount?: number | null;
+    packageCount?: number | null;
     packageQuantity?: number | null;
   }>;
   length?: number | string;

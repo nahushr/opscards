@@ -14,7 +14,7 @@ export const gridPackageDetailsCellApiDoc: Omit<ComponentDoc, "category" | "code
     { name: "weight / weightUnit / capacity / capacityUnit", type: "number | null / string / number | null / string", required: false, description: "Maximum weight and product capacity with optional units." },
     { name: "labels", type: "GridPackageDetailsCellLabels", required: false, description: "Optional price, total weight, capacity, capacity-unit, max-weight, and price-per-unit captions." },
     { name: "imageSize / fallbackLabel / fallbackTitle / emptyText", type: "number / string / string / string", required: false, description: "Nested gallery size, image fallback, modal title fallback, and empty content." },
-    { name: "showImage / showTitle / showType / showDimensions", type: "boolean", required: false, description: "Controls visibility of each cell region." },
+    { name: "showImage / showTitle / showType / showDimensions / showMetricCards", type: "boolean", required: false, description: "Controls cell regions and whether weight, price, and capacity render as metric cards instead of inline values." },
     { name: "dimensionUnit / dimensionLabel", type: "string", required: false, description: "Fallback measurement unit and optional caption prefix." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout and selector prefix. The prefix is applied to title, chip, dimensions, metric labels/values, and gallery controls." },
   ],
@@ -51,6 +51,7 @@ export const gridPackageDetailsCellApiDoc: Omit<ComponentDoc, "category" | "code
   showTitle?: boolean;
   showType?: boolean;
   showDimensions?: boolean;
+  showMetricCards?: boolean;
   emptyText?: string;
   fallbackTitle?: string;
   className?: string;
@@ -109,6 +110,7 @@ export interface ReactElement { type: string | Function; props: Readonly<Record<
       { name: "imageVariants[]", type: "ProductGalleryVariantSource[]", required: false, description: "Each variant has required string-or-number ID and string label, image sources, variant labels, dimensions, pickup-location stock entries, and JSON-compatible catalog fields." },
       { name: "dimensions", type: "GridPackageDimensions | string | null", required: false, description: "Object leaves are length, width, breadth, height (string, number, or null) and unit (string)." },
       { name: "labels", type: "GridPackageDetailsCellLabels", required: false, description: "Six optional string leaves: price, totalWeight, capacity, capacityUnit, maxWeight, pricePerUnit." },
+      { name: "showMetricCards", type: "boolean", required: false, description: "When true, shows maximum weight, unit price, and capacity in three bordered metric cards." },
       { name: "testId", type: "string", required: false, description: "Root selector prefix for the title, package type, dimension value, each metric caption/value, and nested image gallery." },
     ],
   },

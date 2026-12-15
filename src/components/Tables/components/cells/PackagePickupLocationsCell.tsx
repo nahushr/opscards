@@ -18,19 +18,23 @@ function readLocations(value: unknown): ProductStockLocation[] {
     const location = item as Record<string, unknown>;
     const name = typeof location.name === "string" ? location.name : "";
     if (!name) return [];
-    const rawPackageCount = location.packageQuantity ?? location.packages ?? location.quantity;
+    const rawProductCount = location.productCount ?? location.productQuantity;
+    const productCount = rawProductCount == null ? null : Number(rawProductCount);
+    const rawPackageCount = location.packageCount ?? location.packageQuantity ?? location.packages ?? location.quantity;
     const packageQuantity = rawPackageCount == null ? null : Number(rawPackageCount);
 
     return [{
       id: typeof location.id === "string" || typeof location.id === "number" ? location.id : index,
       name,
-      quantity: null,
+      quantity: productCount != null && Number.isFinite(productCount) ? productCount : null,
+      productCount: productCount != null && Number.isFinite(productCount) ? productCount : null,
+      packageCount: packageQuantity != null && Number.isFinite(packageQuantity) ? packageQuantity : null,
       packageQuantity: packageQuantity != null && Number.isFinite(packageQuantity) ? packageQuantity : null,
     }];
   });
 }
 
-/** Scrollable package-only inventory list using the same OpsCards list and chip as PackageCard. */
+/** Scrollable package inventory list with dual product/package location counts when available. */
 export default function PackagePickupLocationsCell({ value, options }: Readonly<PackagePickupLocationsCellProps>): JSX.Element | null {
   if (!options) return null;
   const locations = readLocations(value);
@@ -41,8 +45,8 @@ export default function PackagePickupLocationsCell({ value, options }: Readonly<
         locations={locations}
         labels={options.labels}
         inventoryDialog={options.inventoryDialog}
-        showTitle={false}
-        showSummary={false}
+        showTitle
+        showSummary
         showQuantity
         chipColor={options.chipColor}
         maxHeight={options.maxHeight ?? 176}

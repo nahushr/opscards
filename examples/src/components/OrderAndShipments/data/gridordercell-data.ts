@@ -9,6 +9,7 @@ export const sampleGridOrder = {
   customerName: "Sofia Bennett",
   customerEmail: "sofia.bennett@example.com",
   customerPhone: "+1 (512) 555-0110",
+  customerPhoneCountryCode: "US",
 };
 
 export const gridOrderCellProps: GridOrderCellProps = {

@@ -20,6 +20,7 @@ type PickupLocationQuery = {
   end?: number;
   filterModel?: SuperDataGridFilterModel | null;
   pickupLocationId?: number | string;
+  includeDeleted?: boolean;
 };
 
 const pickupLocationsTable = rawPickupLocations as TableRow[];
@@ -107,8 +108,15 @@ const userInfoFromEmail = (email: unknown): TableRow => {
 
 function locationRowFromTables(row: TableRow): TableRow {
   const address = addressesById.get(Number(row.pickupLocationAddressId));
-  const productMappings = productStockByLocationId.get(Number(row.pickupLocationId)) ?? [];
-  const packageMappings = packageStockByLocationId.get(Number(row.pickupLocationId)) ?? [];
+  const productMappings = (productStockByLocationId.get(Number(row.pickupLocationId)) ?? []).filter((mapping) => {
+    const variant = variantsById.get(Number(mapping.productVariantId));
+    const product = variant && productsById.get(Number(variant.productId));
+    return Boolean(product) && !Boolean(product?.isDeleted);
+  });
+  const packageMappings = (packageStockByLocationId.get(Number(row.pickupLocationId)) ?? []).filter((mapping) => {
+    const pkg = packagesById.get(Number(mapping.packageId));
+    return Boolean(pkg) && !Boolean(pkg?.isDeleted);
+  });
   const productVariantIds = new Set<number>();
   const productIds = new Set<number>();
   let productQuantity = 0;
@@ -137,6 +145,14 @@ function locationRowFromTables(row: TableRow): TableRow {
 
   const productRestockDate = latestDate(productMappings.map((mapping) => mapping.lastStockUpdate));
   const packageRestockDate = latestDate(packageMappings.map((mapping) => mapping.lastRestockDate));
+  const inventoryThresholds = {
+    reorderPoint: Math.round(productQuantity * 0.75),
+    criticalStockLevel: Math.round(productQuantity * 0.4),
+    maxStockLevel: Math.round(productQuantity * 1.5),
+    packageReorderPoint: Math.round(packageQuantity * 0.75),
+    packageCriticalStockLevel: Math.round(packageQuantity * 0.4),
+    packageMaxStockLevel: Math.round(packageQuantity * 1.5),
+  };
   const name = String(row.addressNickName ?? `Pickup location ${row.pickupLocationId}`);
   const contactName = String(address?.nameOnAddress ?? "Receiving desk");
   const [firstName = "", ...lastNameParts] = contactName.split(" ");
@@ -232,8 +248,12 @@ function locationRowFromTables(row: TableRow): TableRow {
   const createdByUserInfo = userInfoFromEmail(row.createdBy);
   const modifiedByUserInfo = userInfoFromEmail(row.modifiedBy);
   const inventory = {
-    products: productQuantity,
-    packages: packageQuantity,
+    // Chips show distinct entity records; stock quantities and thresholds power the summary card.
+    ...inventoryThresholds,
+    onHand: productQuantity,
+    packageOnHand: packageQuantity,
+    products: productCount,
+    packages: packageCount,
     restockDate: productRestockDate,
     inventoryValue: Number(productValue.toFixed(2)),
     packageRestockDate,
@@ -299,6 +319,7 @@ function locationRowFromTables(row: TableRow): TableRow {
     city: String(address?.city ?? ""),
     country: String(address?.country ?? ""),
     onHand: productQuantity,
+    ...inventoryThresholds,
     restockDate: productRestockDate ?? undefined,
     inventoryValue: Number(productValue.toFixed(2)),
     currency: String(packagesById.get(Number(packageMappings[0]?.packageId))?.currency ?? "USD"),
@@ -322,8 +343,10 @@ function locationRowFromTables(row: TableRow): TableRow {
   const stockLocationData = {
     id: Number(row.pickupLocationId),
     name,
-    quantity: productCount,
-    packageQuantity: packageCount,
+    quantity: productQuantity,
+    productCount,
+    packageCount,
+    packageQuantity,
   };
 
   return {
@@ -426,7 +449,9 @@ export async function queryPickupLocationsServerApi(
 
 /** One queryable pickup-location endpoint joining Address and inventory mapping tables. */
 export function fetchPickupLocations(query: PickupLocationQuery = {}): TableRow[] {
-  let rows = pickupLocationRows;
+  let rows = query.includeDeleted
+    ? pickupLocationRows
+    : pickupLocationRows.filter((row) => !Boolean(row.isDeleted));
   if (query.pickupLocationId != null) {
     rows = rows.filter((row) => Number(row.pickupLocationId) === Number(query.pickupLocationId));
   }

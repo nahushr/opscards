@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { OpsModal, type OpsModalMaxWidth, type OpsModalCloseReason } from "./OpsModal";
 import { AppBox, AppAvatar } from "../Primitives";
 import { OpsPressable } from "../Primitives/inputs";
@@ -190,6 +190,7 @@ export function OpsModalWithTabs({
   children,
 }: OpsModalWithTabsProps): JSX.Element {
   const generatedId = useId().replace(/:/g, "");
+  const thumbnailStripRef = useRef<HTMLDivElement | null>(null);
 
   const effectiveTabs = useMemo(() => {
     if (tabs && tabs.length > 0) return tabs;
@@ -228,6 +229,13 @@ export function OpsModalWithTabs({
       : Math.min(internalImageIndex, Math.max(0, galleryImages.length - 1));
 
   const currentImage = galleryImages[currentImageIdx] ?? galleryImages[0];
+
+  useEffect(() => {
+    if (!open) return;
+    thumbnailStripRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [open, currentImageIdx, currentTabId]);
 
   const handleTabSelect = (id: string | number): void => {
     if (activeTabId === undefined) {
@@ -402,6 +410,7 @@ export function OpsModalWithTabs({
 
                 {galleryImages.length > 1 && (
                   <AppBox
+                    ref={thumbnailStripRef}
                     className={`product-details-gallery__modal-thumbnails ${!showImageLabels ? "product-details-gallery__modal-thumbnails--no-labels" : ""}`.trim()}
                     role="group"
                     aria-label={labels.chooseImageAriaLabel}

@@ -55,6 +55,7 @@ export const sampleProductAllocationQueueLabels: ProductAllocationQueueLabels = 
   title: "Products",
   searchPlaceholder: "Search 1,000 products by title, brand, or SKU",
   searchAriaLabel: "Search by product or SKU",
+  searchButton: "Search",
   loadingAriaLabel: "Loading products",
   loadingText: "Loading products…",
   updatingResults: "Updating results…",

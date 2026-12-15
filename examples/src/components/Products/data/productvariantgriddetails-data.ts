@@ -77,6 +77,8 @@ function getSampleProductVariantGridData() {
       sizeLabel: variant.sizeLabel,
       colorLabel: variant.colorLabel,
       color: variant.color,
+      packageType: variant.packageType,
+      packagingLabel: variant.packagingLabel,
       price: variant.price,
       discount: variant.discount,
       isDiscountPercent: variant.isDiscountPercent,
@@ -110,8 +112,8 @@ export const sampleProductVariantGridProps: ProductVariantGridDetailsProps = {
   variants: sampleVariantGridData.variants as unknown as ProductVariantGridInfo[],
   pickupLocationId: sampleVariantGridData.pickupLocationId,
   showZeroWhenUnmapped: true,
-  quantityVisible: true,
-  quantityEditable: true,
+  quantityVisible: false,
+  quantityEditable: false,
 };
 
 export const sampleGridProductItemLabels = variantGridItemLabels;

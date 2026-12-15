@@ -1,5 +1,8 @@
 import type { ViewPickupLocationData, ViewPickupLocationDetailsProps, ViewPickupLocationLabels } from "@simplishelf/opscards";
-import { fetchPickupLocations, mockPackageService, mockProductService } from "../../../services";
+import {
+  createLocationInventoryEndpoints,
+  fetchPickupLocations,
+} from "../../../services";
 import { sampleInventoryLocationCardLabels } from "./inventorylocationcard-data";
 import {
   pickupLocationInventoryPackageGridOptions,
@@ -16,6 +19,8 @@ function getSampleViewPickupLocationData(): ViewPickupLocationData {
 }
 
 export const sampleViewPickupLocationData: ViewPickupLocationData = getSampleViewPickupLocationData();
+
+const viewLocationInventoryEndpoints = createLocationInventoryEndpoints();
 
 export const viewPickupLocationDetailsTestId = "view-pickup-location-details";
 
@@ -55,21 +60,17 @@ export const viewPickupLocationDetailsProps: ViewPickupLocationDetailsProps = {
   },
   productGrid: {
     ...pickupLocationInventoryProductGridOptions,
-    paginationMode: "server",
-    filterMode: "server",
-    sortingMode: "server",
+    rows: undefined,
+    endpoints: viewLocationInventoryEndpoints.products,
     gridPreferenceDefaultPageSize: 5,
     dataTestId: "view-pickup-location-products-grid",
-    endpoints: { fetchData: (request) => mockProductService.fetchData(request) },
   },
   packageGrid: {
     ...pickupLocationInventoryPackageGridOptions,
-    paginationMode: "server",
-    filterMode: "server",
-    sortingMode: "server",
+    rows: undefined,
+    endpoints: viewLocationInventoryEndpoints.packages,
     gridPreferenceDefaultPageSize: 5,
     dataTestId: "view-pickup-location-packages-grid",
-    endpoints: { fetchData: (request) => mockPackageService.fetchData(request) },
   },
   testId: viewPickupLocationDetailsTestId,
   style: { width: "100%" },

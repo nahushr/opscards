@@ -204,6 +204,24 @@ const getBoxDimensions = (
   return `${length} × ${breadth} × ${height} ${unit}`;
 };
 
+const weightInKilograms = (weight: unknown): number | undefined => {
+  if (typeof weight === "number") return Number.isFinite(weight) && weight >= 0 ? weight : undefined;
+  if (typeof weight !== "string") return undefined;
+
+  const match = weight.trim().match(/^([\d.]+)\s*(kg|kgs|kilograms?|g|grams?|lb|lbs|pounds?)?$/iu);
+  if (!match) return undefined;
+
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount)) return undefined;
+  const unit = match[2]?.toLowerCase();
+  if (unit === "g" || unit?.startsWith("gram")) return amount / 1000;
+  if (unit === "lb" || unit === "lbs" || unit?.startsWith("pound")) return amount * 0.45359237;
+  return amount;
+};
+
+const formatWeight = (weight: number, locale: string, unit: string): string =>
+  `${new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(weight)} ${unit}`;
+
 interface ResolvedProductLine {
   key: string;
   productId?: string | number;
@@ -217,6 +235,7 @@ interface ResolvedProductLine {
   upc?: string;
   dimensions?: string;
   weight?: string;
+  unitWeightKgs?: number;
   subtitle: string;
   images?: ProductGalleryImageSource;
   imageUrl?: string;
@@ -290,7 +309,8 @@ const resolveProductLines = (
         dimL != null && dimB != null && dimH != null
           ? `${dimL} × ${dimB} × ${dimH} ${labels.dimensionUnit}`
           : undefined;
-      const rawWeight = match?.variant?.weightKgs ?? match?.weightKgs ?? match?.weight;
+      const rawWeight = match?.variant?.weightKgs ?? match?.variant?.weight ?? match?.weightKgs ?? match?.weight;
+      const unitWeightKgs = weightInKilograms(rawWeight);
       const weight =
         rawWeight != null
           ? `${rawWeight}${typeof rawWeight === "number" ? ` ${labels.weightUnit}` : ""}`
@@ -324,6 +344,7 @@ const resolveProductLines = (
         upc,
         dimensions,
         weight,
+        unitWeightKgs,
         subtitle,
         images,
         imageUrl,
@@ -376,7 +397,8 @@ const resolveProductLines = (
         dimL != null && dimB != null && dimH != null
           ? `${dimL} × ${dimB} × ${dimH} ${labels.dimensionUnit}`
           : undefined;
-      const rawWeight = variant?.weightKgs ?? entry.weightKgs ?? entry.weight;
+      const rawWeight = variant?.weightKgs ?? variant?.weight ?? entry.weightKgs ?? entry.weight;
+      const unitWeightKgs = weightInKilograms(rawWeight);
       const weight =
         rawWeight != null
           ? `${rawWeight}${typeof rawWeight === "number" ? ` ${labels.weightUnit}` : ""}`
@@ -411,6 +433,7 @@ const resolveProductLines = (
         upc,
         dimensions,
         weight,
+        unitWeightKgs,
         subtitle,
         images,
         imageUrl,
@@ -526,6 +549,9 @@ export function PackageAccordionList({
         const packedUnits =
           box.totalUnits ??
           resolvedLines.reduce((sum, line) => sum + line.quantity, 0);
+        const calculatedPackedWeight = resolvedLines.length > 0 && resolvedLines.every((line) => line.unitWeightKgs != null)
+          ? resolvedLines.reduce((sum, line) => sum + line.quantity * (line.unitWeightKgs ?? 0), 0)
+          : undefined;
         const dimensionsStr = getBoxDimensions(box, labels.dimensionUnit);
         const weightLimitStr =
           box.weightLimit != null
@@ -534,11 +560,13 @@ export function PackageAccordionList({
               ? `${info.maxWeight} ${labels.weightUnit}`
               : undefined;
         const packedWeightStr =
-          box.packedWeight != null
-            ? `${box.packedWeight}${typeof box.packedWeight === "number" ? ` ${labels.weightUnit}` : ""}`
-            : box.totalWeightKgs != null
-              ? `${box.totalWeightKgs} ${labels.weightUnit}`
-              : undefined;
+          calculatedPackedWeight != null
+            ? formatWeight(calculatedPackedWeight, locale, labels.weightUnit)
+            : box.packedWeight != null
+              ? `${box.packedWeight}${typeof box.packedWeight === "number" ? ` ${labels.weightUnit}` : ""}`
+              : box.totalWeightKgs != null
+                ? `${box.totalWeightKgs} ${labels.weightUnit}`
+                : undefined;
 
         const isOpen = openSet.has(boxIndex);
         const itemKey = String(box.id ?? box.packageId ?? info?.packageId ?? boxIndex);
@@ -628,6 +656,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-dimensions-label`}
                     data-test-id={`${testId}-package-${boxIndex}-dimensions-label`}
                   >
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">📐</span>
                     {labels.dimensions}
                   </span>
                   <strong
@@ -644,6 +673,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-weight-limit-label`}
                     data-test-id={`${testId}-package-${boxIndex}-weight-limit-label`}
                   >
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">⚖️</span>
                     {labels.weightLimit}
                   </span>
                   <strong
@@ -660,6 +690,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-packed-weight-label`}
                     data-test-id={`${testId}-package-${boxIndex}-packed-weight-label`}
                   >
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">📦</span>
                     {labels.packedWeight}
                   </span>
                   <strong
@@ -668,22 +699,6 @@ export function PackageAccordionList({
                     data-test-id={`${testId}-package-${boxIndex}-packed-weight-value`}
                   >
                     {packedWeightStr || "—"}
-                  </strong>
-                </div>
-                <div className="ops-shipment-package__fact">
-                  <span
-                    className="ops-shipment-package__fact-label"
-                    data-testid={`${testId}-package-${boxIndex}-packaging-cost-label`}
-                    data-test-id={`${testId}-package-${boxIndex}-packaging-cost-label`}
-                  >
-                    {labels.packaging}
-                  </span>
-                  <strong
-                    className="ops-shipment-package__fact-value"
-                    data-testid={`${testId}-package-${boxIndex}-packaging-cost-value`}
-                    data-test-id={`${testId}-package-${boxIndex}-packaging-cost-value`}
-                  >
-                    {formatMoney(boxCost, currency, locale)}
                   </strong>
                 </div>
               </div>

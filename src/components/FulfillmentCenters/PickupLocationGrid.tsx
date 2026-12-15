@@ -40,6 +40,7 @@ import type {
 export type {
   PickupLocationInventoryDialogLabels,
   PickupLocationInventoryDialogOptions,
+  PickupLocationInventoryGridDataRequest,
   PickupLocationInventoryPackageGridOptions,
   PickupLocationInventoryProductGridOptions,
   PickupLocationInventoryRowsSource,
@@ -219,7 +220,7 @@ const actionColumn: GridColDef = {
 const defaultLocationColumns: GridColDef[] = [
     { field: "locationName", flex: 2.15, minWidth: 520 },
     { field: "externalIds", flex: 0.95, minWidth: 250 },
-    { field: "inventory", flex: 1.05, minWidth: 270, sortable: false, filterable: false },
+    { field: "inventory", flex: 1.3, minWidth: 350, sortable: false, filterable: false },
     { field: "createdAt", type: "dateTime", flex: 1.3, minWidth: 360 },
     actionColumn,
   ];
@@ -407,7 +408,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           ? activeSourceRows.map((location) => {
               const locationId = String(location.pickupLocationId ?? location.id);
               const locationStock = stockMap[locationId] ?? {};
-              const resolvedQuantity = Number(locationStock.quantity ?? location[stockQuantityField] ?? 0);
+              const resolvedQuantity = Number(locationStock.quantity ?? 0);
               const resolvedRestockDate = locationStock.lastRestockDate ?? location[restockDateField] ?? null;
               return {
                 ...location,
@@ -575,6 +576,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           rows={resolvedRows}
           fetchData={undefined}
           endpoints={serverGrid.endpoints}
+          dataSource={serverGrid.dataSource}
           rowCount={serverGrid.rowCount}
           loading={serverGrid.loading}
           paginationMode={serverGrid.paginationMode}

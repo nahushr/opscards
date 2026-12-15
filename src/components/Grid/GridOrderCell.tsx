@@ -4,10 +4,9 @@ import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import LocalPhoneOutlinedIcon from "@mui/icons-material/LocalPhoneOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { GridChip } from "./GridChip";
+import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
 import { AppAvatar } from "../Primitives";
 import styles from "../../styles/grid.module.scss";
@@ -18,6 +17,8 @@ export interface GridOrderCustomerData {
   lastName?: string | null;
   email?: string | null;
   phone?: string | number | null;
+  phoneCountryCode?: string | null;
+  countryCode?: string | null;
   avatarUrl?: string | null;
   profilePicture?: string | null;
   imageUrl?: string | null;
@@ -70,6 +71,8 @@ export interface GridOrderCellData {
   customerLastName?: string | null;
   customerEmail?: string | null;
   customerPhone?: string | number | null;
+  customerPhoneCountryCode?: string | null;
+  customerCountryCode?: string | null;
   customerAvatarUrl?: string | null;
   customer?: GridOrderCustomerData | null;
   customerDetails?: GridOrderCustomerData | null;
@@ -282,6 +285,12 @@ export function GridOrderCell({
     textOf(custRecord?.phone) ||
     "";
 
+  const customerPhoneCountryCode =
+    textOf(record?.customerPhoneCountryCode) ||
+    textOf(custRecord?.phoneCountryCode) ||
+    textOf(record?.customerCountryCode) ||
+    textOf(custRecord?.countryCode);
+
   const customerAvatarUrl =
     textOf(record?.customerAvatarUrl) ||
     textOf(custRecord?.avatarUrl) ||
@@ -409,25 +418,16 @@ export function GridOrderCell({
             )}
           </div>
           <div className={styles.gridOrderCustomerContacts}>
-            {customerEmail && (
-              <a
-                href={`mailto:${customerEmail}`}
-                className={styles.gridOrderContactLink}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <EmailOutlinedIcon aria-hidden="true" />
-                <span>{customerEmail}</span>
-              </a>
-            )}
+            {customerEmail && <GridDataCell type="email" value={customerEmail} wrap testId={`${testId}-email`} />}
             {customerPhone && (
-              <a
-                href={`tel:${customerPhone.replace(/[^+\d]/g, "")}`}
-                className={styles.gridOrderContactLink}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <LocalPhoneOutlinedIcon aria-hidden="true" />
-                <span>{customerPhone}</span>
-              </a>
+              <GridDataCell
+                type="phone"
+                value={customerPhone}
+                countryCode={customerPhoneCountryCode || undefined}
+                showFlag
+                wrap
+                testId={`${testId}-phone`}
+              />
             )}
           </div>
         </div>

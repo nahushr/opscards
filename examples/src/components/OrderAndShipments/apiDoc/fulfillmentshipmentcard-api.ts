@@ -3,12 +3,12 @@ import type { ComponentDoc } from "../../../types";
 export const fulfillmentShipmentCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "fulfillment-shipment-card",
   name: "FulfillmentShipmentCard",
-  description: "Compare courier rates across multiple shipments or show only the selected carrier in read-only detail views with built-in default labels.",
+  description: "Compare courier rates sorted from lowest to highest, with the lowest-priced carrier selected by default when selection is uncontrolled.",
   tags: ["Fulfillment", "Rates", "Shipping Quotes"],
   props: [
     { name: "shipment / shipments", type: "FulfillmentShipment | FulfillmentShipment[]", required: false, description: "Single or multiple shipment records with packed cartons and pickup locations." },
     { name: "labels", type: "Partial<FulfillmentShipmentCardLabels>", required: false, description: "Optional overrides for shipments, cartons, contents, measurements, and carrier totals copy." },
-    { name: "selectedCourier / selectedCouriers", type: "FulfillmentCourier | Array<FulfillmentCourier | undefined>", required: false, description: "Currently selected courier(s)." },
+    { name: "selectedCourier / selectedCouriers", type: "FulfillmentCourier | Array<FulfillmentCourier | undefined>", required: false, description: "Controlled courier selection(s). Omit to select the lowest-priced available courier by default." },
     { name: "onSelectCourier", type: "(courier: FulfillmentCourier, shipmentIndex: number) => void", required: true, description: "Called when choosing a carrier rate for a shipment." },
     { name: "currency", type: "string", required: false, default: '"USD"', description: "ISO 4217 currency code for rates and shipment totals." },
     { name: "carrierConfiguration / onCarrierConfigurationChange", type: "ShippingCarrierConfiguration / callback", required: false, description: "Controlled Shippo carrier integration credentials." },

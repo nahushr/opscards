@@ -59,9 +59,16 @@ export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
 /** Fetches sample line items from mockProductService (serverProducts.json). */
 function getSampleLineItems(): PurchaseOrderLineItemData[] {
   const products = fetchProducts({ start: 0, end: 2, multiVariantOnly: true });
-  return products.map((product) => {
+  return products.map((product, index) => {
     const variant = product.variants[0];
     const quantity = product.minOrderQuantity;
+    const listPrice = Number(variant.price ?? 0);
+    const hasSampleDiscount = index === 0;
+    const discount = hasSampleDiscount ? 15 : variant.discount;
+    const isDiscountPercent = hasSampleDiscount ? true : variant.isDiscountPercent;
+    const pricePerUnit = hasSampleDiscount
+      ? Number((listPrice * 0.85).toFixed(2))
+      : variant.price;
     const variantImages = Object.entries(variant.images ?? {})
       .filter(([, url]) => typeof url === "string" && Boolean(url.trim()))
       .map(([key, url]) => ({ url: url as string, label: key }));
@@ -82,11 +89,14 @@ function getSampleLineItems(): PurchaseOrderLineItemData[] {
       mainImageUrl: variant.images.main ?? product.images[0]?.url,
       images: variantImages.length > 0 ? variantImages : product.images,
       pickupLocations: variant.pickupLocations,
+      packaging: {
+        packageType: index === 0 ? "Standard carton" : "Protective mailer",
+      },
       pricing: {
-        pricePerUnit: variant.price,
-        listPrice: variant.price,
-        discount: variant.discount,
-        isDiscountPercent: variant.isDiscountPercent,
+        pricePerUnit,
+        listPrice,
+        discount,
+        isDiscountPercent,
         currency: product.currency,
         currencyCountryCode: "US",
         locale: "en-US",
