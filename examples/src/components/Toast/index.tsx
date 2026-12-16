@@ -155,7 +155,7 @@ export const toastCategory: FeatureGroup = {
   id: "toast",
   name: "Toast",
   badge: "Notifications",
-  icon: "🔔",
+  icon: "bell",
   description: "Global toast alert system with reactive triggers, animated dismiss timers, multiple screen positions, and operations-styled color schemes.",
   components: toastComponents,
 };

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import { OpsText } from "../Primitives/typography";
@@ -656,7 +657,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-dimensions-label`}
                     data-test-id={`${testId}-package-${boxIndex}-dimensions-label`}
                   >
-                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">📐</span>
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true"><StraightenOutlinedIcon fontSize="small" /></span>
                     {labels.dimensions}
                   </span>
                   <strong
@@ -673,7 +674,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-weight-limit-label`}
                     data-test-id={`${testId}-package-${boxIndex}-weight-limit-label`}
                   >
-                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">⚖️</span>
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true"><ScaleOutlinedIcon fontSize="small" /></span>
                     {labels.weightLimit}
                   </span>
                   <strong
@@ -690,7 +691,7 @@ export function PackageAccordionList({
                     data-testid={`${testId}-package-${boxIndex}-packed-weight-label`}
                     data-test-id={`${testId}-package-${boxIndex}-packed-weight-label`}
                   >
-                    <span className="ops-shipment-package__fact-icon" aria-hidden="true">📦</span>
+                    <span className="ops-shipment-package__fact-icon" aria-hidden="true"><Inventory2OutlinedIcon fontSize="small" /></span>
                     {labels.packedWeight}
                   </span>
                   <strong

@@ -162,7 +162,6 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({ name, size = 18, class
           <line x1="12" y1="22.08" x2="12" y2="12" />
         </svg>
       );
-    case "🔔":
     case "bell":
     case "toast":
       return (

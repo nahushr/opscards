@@ -1,10 +1,11 @@
 import DOMPurify from "dompurify";
-import type { ReactNode } from "react";
 import type { GridValidRowModel } from "@mui/x-data-grid";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
+import { ContactDetailsCard, type ContactDetailsCardData } from "../Grid/ContactDetailsCard";
 import {
   PickupLocationInventoryGrid,
   type PickupLocationInventoryProductGridOptions,
@@ -17,8 +18,10 @@ import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetai
 import { OpsText } from "../Primitives/typography";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
-import { OrderSummaryCard, type OrderSummaryLine } from "./OrderSummaryCard";
-import { PaymentsGrid, PAYMENTS_GRID_COLUMNS } from "../Payments/PaymentsGrid";
+import { OrderSummaryCard, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
+import { PaymentGrid } from "../Payments/PaymentsGrid";
+import type { GridPaymentDetailsData } from "../Grid/GridPaymentDetailsCell";
+import type { GridPaymentCustomerSourceData } from "../Grid/GridPaymentCustomerSourceCell";
 import styles from "../../styles/viewProductDetails.module.scss";
 
 export type ViewPurchaseOrderProductGridOptions = Omit<PickupLocationInventoryProductGridOptions, "rows"> & {
@@ -52,7 +55,7 @@ export interface ViewPurchaseOrderShipment extends FulfillmentShipment {
   selectedCourier?: FulfillmentCourier;
 }
 
-export interface ViewPurchaseOrderPayment {
+export interface ViewPurchaseOrderPayment extends GridPaymentDetailsData, GridPaymentCustomerSourceData {
   paymentId: number | string;
   paymentDate: string;
   paymentMethod: string;
@@ -66,6 +69,8 @@ export interface ViewPurchaseOrderPayment {
   entityId: number | string;
   customerName: string;
   status: string;
+  createdByUser?: GridAuditActor | string | null;
+  createdUser?: string | null;
 }
 
 export interface ViewPurchaseOrderAttachment {
@@ -271,11 +276,12 @@ export interface ViewPurchaseOrderIcons {
   deliveryPhone?: OpsIconValue;
   leadEmail?: OpsIconValue;
   leadPhone?: OpsIconValue;
-  assignedAgentEmail?: OpsIconValue;
   phoneFlags?: Readonly<Record<string, OpsIconValue>>;
   products?: OpsIconValue;
   shipments?: OpsIconValue;
   financials?: OpsIconValue;
+  financialLineIcons?: OrderSummaryLineIcons;
+  financialTotalIcon?: OpsIconValue;
   lead?: OpsIconValue;
   attachments?: OpsIconValue;
   notes?: OpsIconValue;
@@ -292,7 +298,7 @@ export interface ViewPurchaseOrderIcons {
   address?: OpsIconValue;
 }
 
-export interface ViewPurchaseOrderDetailsProps extends OpsBaseComponentProps {
+export interface ViewPurchaseOrderDetailsProps extends OpsViewFieldsProps {
   data: ViewPurchaseOrderData;
   labels: ViewPurchaseOrderLabels;
   icons?: ViewPurchaseOrderIcons;
@@ -300,11 +306,7 @@ export interface ViewPurchaseOrderDetailsProps extends OpsBaseComponentProps {
   productGrid?: ViewPurchaseOrderProductGridOptions;
   /** Shared labels for the reusable fulfillment shipment cards. */
   shipmentLabels: FulfillmentShipmentCardLabels;
-  /** Optional action rendered by the financial OrderSummaryCard. The host owns its behavior and copy. */
-  financialsAction?: ReactNode;
-  /** Optional supporting copy shown beneath the financial action. */
-  financialsActionDetail?: ReactNode;
-  /** Whether the financial OrderSummaryCard renders its own card surface. Defaults to false. */
+  /** Whether the financial OrderSummaryCard renders its own card surface. Defaults to true. */
   financialsCard?: boolean;
 }
 
@@ -352,6 +354,17 @@ function actorEmail(actor?: GridAuditActor | string | null): string | undefined 
   return actor?.email ?? actor?.emailAddress ?? actor?.loginName ?? undefined;
 }
 
+function actorContactData(actor?: GridAuditActor | string | null): ContactDetailsCardData {
+  if (typeof actor === "string") {
+    return actor.includes("@") ? { email: actor } : { name: actor };
+  }
+  return {
+    name: actorName(actor),
+    email: actorEmail(actor),
+    avatarUrl: actor?.avatarUrl ?? actor?.profilePictureUrl ?? actor?.profilePicture ?? actor?.photoUrl ?? actor?.imageUrl,
+  };
+}
+
 const phoneCountryHint = (country?: string): string | undefined => {
   const normalized = country?.trim().toLowerCase() ?? "";
   const aliases: Record<string, string> = {
@@ -394,9 +407,8 @@ export function ViewPurchaseOrderDetails({
   icons,
   productGrid,
   shipmentLabels: suppliedShipmentLabels,
-  financialsAction,
-  financialsActionDetail,
-  financialsCard = false,
+  financialsCard = true,
+  detailFields,
   className,
   style,
   testId = "view-purchase-order-details",
@@ -426,20 +438,20 @@ export function ViewPurchaseOrderDetails({
   const subtotalBeforeTax = summary?.subtotalBeforeTax;
   const grandTotal = summary?.grandTotal;
   const financialLines: OrderSummaryLine[] = summary ? [
-    { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatCurrency(summary.productsSubtotal) },
+    { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatCurrency(summary.productsSubtotal), icon: icons?.financialLineIcons?.productsSubtotal },
     ...(summary.totalDiscount != null && summary.totalDiscount > 0
-      ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(summary.totalDiscount)}`, tone: "discount" as const }]
+      ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(summary.totalDiscount)}`, icon: icons?.financialLineIcons?.totalDiscount, tone: "discount" as const }]
       : []),
-    { id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(summary.packagingFee) },
-    { id: "shipping", label: financialLabels.shipping, value: formatCurrency(summary.totalShipping) },
+    { id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(summary.packagingFee), icon: icons?.financialLineIcons?.packagingFee },
+    { id: "shipping", label: financialLabels.shipping, value: formatCurrency(summary.totalShipping), icon: icons?.financialLineIcons?.shipping },
     ...(summary.serviceFee != null
-      ? [{ id: "service-fee", label: financialLabels.serviceFee, value: formatCurrency(summary.serviceFee) }]
+      ? [{ id: "service-fee", label: financialLabels.serviceFee, value: formatCurrency(summary.serviceFee), icon: icons?.financialLineIcons?.serviceFee }]
       : []),
     ...(subtotalBeforeTax != null
-      ? [{ id: "subtotal-before-tax", label: financialLabels.subtotalBeforeTax, value: formatCurrency(subtotalBeforeTax), tone: "accent" as const, dividerBefore: true }]
+      ? [{ id: "subtotal-before-tax", label: financialLabels.subtotalBeforeTax, value: formatCurrency(subtotalBeforeTax), icon: icons?.financialLineIcons?.subtotalBeforeTax, tone: "accent" as const, dividerBefore: true }]
       : []),
     ...(summary.gstAmount != null
-      ? [{ id: "tax", label: summary.gstPercentage != null ? financialLabels.taxWithRateTemplate.replace("{rate}", String(summary.gstPercentage)) : financialLabels.tax, value: formatCurrency(summary.gstAmount) }]
+      ? [{ id: "tax", label: summary.gstPercentage != null ? financialLabels.taxWithRateTemplate.replace("{rate}", String(summary.gstPercentage)) : financialLabels.tax, value: formatCurrency(summary.gstAmount), icon: icons?.financialLineIcons?.tax }]
       : []),
   ].filter((line) => {
     const amount = line.id === "products-subtotal" ? summary?.productsSubtotal
@@ -486,23 +498,15 @@ export function ViewPurchaseOrderDetails({
   }));
   const productRows = productGrid?.rows ?? mappedProductRows;
   const paymentRows: GridValidRowModel[] = (data.payments ?? []).map((payment) => ({
+    ...payment,
     id: payment.paymentId,
     paymentId: payment.paymentId,
-    paymentType: payment.paymentType,
-    paymentStatus: payment.status,
-    paymentGateway: payment.paymentGateway,
-    currency: payment.currency,
-    orderAmount: payment.amount,
-    amountPaid: payment.amount,
-    paymentMethod: payment.paymentMethod,
-    referenceNumber: payment.referenceNumber,
-    paymentDate: payment.paymentDate,
-    entityType: payment.entityType,
-    entityId: payment.entityId,
+    paymentStatus: payment.paymentStatus ?? payment.status,
+    orderAmount: payment.orderAmount ?? payment.amount,
+    amountPaid: payment.amountPaid ?? payment.amount,
     orderNumber: data.purchaseOrderNumber,
-    customerName: payment.customerName,
-    description: payment.description,
     paymentMetadata: {
+      ...(payment.paymentMetadata ?? {}),
       purchaseOrderNumber: data.purchaseOrderNumber,
       paymentId: payment.paymentId,
       paymentDate: payment.paymentDate,
@@ -521,6 +525,7 @@ export function ViewPurchaseOrderDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Purchase Order Details */}
       <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
@@ -778,12 +783,12 @@ export function ViewPurchaseOrderDetails({
           }}
           lines={financialLines}
           totalLabel={financialLabels.grandTotal}
+          totalIcon={icons?.financialTotalIcon}
           total={formatCurrency(grandTotal)}
+          savings={summary.totalDiscount != null && summary.totalDiscount > 0 ? formatCurrency(summary.totalDiscount) : undefined}
           totalDetail={summary.pendingAmount != null && summary.pendingAmount > 0
             ? financialLabels.pendingPaymentTemplate.replace("{amount}", formatCurrency(summary.pendingAmount))
             : undefined}
-          action={financialsAction}
-          actionDetail={financialsActionDetail}
           testId={`${testId}-financials-card`}
         />
       )}
@@ -877,16 +882,15 @@ export function ViewPurchaseOrderDetails({
                   </dl>
                 )}
                 {lead.assignedAgent && (
-                  <div style={{ marginTop: 16 }}>
-                    <OpsText kind="overline" component="h4" sx={{ margin: "0 0 8px", color: "#6a7e71" }}>{leadLabels.assignedAgent}</OpsText>
-                    {actorName(lead.assignedAgent) && <OpsText kind="body" component="div">{actorName(lead.assignedAgent)}</OpsText>}
-                    {actorEmail(lead.assignedAgent) && (
-                      <a href={`mailto:${actorEmail(lead.assignedAgent)}`} aria-label={labels.emailLinkTemplate.replace("{email}", actorEmail(lead.assignedAgent) ?? "")} title={labels.emailLinkTemplate.replace("{email}", actorEmail(lead.assignedAgent) ?? "")} style={{ color: "#087d70", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 7 }}>
-                        {icons?.assignedAgentEmail != null && resolveOpsIcon(icons.assignedAgentEmail)}
-                        {actorEmail(lead.assignedAgent)}
-                      </a>
-                    )}
-                  </div>
+                  <ContactDetailsCard
+                    title={leadLabels.assignedAgent}
+                    data={actorContactData(lead.assignedAgent)}
+                    showPhone={false}
+                    showAddress={false}
+                    className={styles.assignedAgentCard}
+                    cardTone="green"
+                    testId={`${testId}-assigned-agent`}
+                  />
                 )}
                 {lead.labels && lead.labels.length > 0 && (
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7, marginTop: 16 }}>
@@ -900,8 +904,10 @@ export function ViewPurchaseOrderDetails({
                 )}
                 {lead.notes && (
                   <div style={{ marginTop: 16 }}>
-                    <OpsText kind="overline" component="h4" sx={{ margin: "0 0 6px", color: "#6a7e71" }}>{leadLabels.notes}</OpsText>
-                    <p className={styles.notes} style={{ margin: 0 }}>{lead.notes}</p>
+                    <OpsText kind="overline" component="h4" sx={{ margin: "0 0 8px", color: "#6a7e71" }}>{leadLabels.notes}</OpsText>
+                    <div className={styles.notesCard}>
+                      <p className={styles.notes} style={{ margin: 0 }}>{lead.notes}</p>
+                    </div>
                   </div>
                 )}
               </>
@@ -966,15 +972,11 @@ export function ViewPurchaseOrderDetails({
               </OpsText>
             )}
           </header>
-          <PaymentsGrid
+          <PaymentGrid
             dataTestId={`${testId}-payment-history-grid`}
             gridKey={`${testId}-payment-history-grid`}
             rows={paymentRows}
-            columnsConfig={{
-              visibleColumns: [PAYMENTS_GRID_COLUMNS.PAYMENT_DETAILS, PAYMENTS_GRID_COLUMNS.CUSTOMER_SOURCE],
-            }}
             checkboxSelection={false}
-            showActionsColumn={false}
             hideViews
             defaultViewsOpen={false}
             includeDeleted={false}
@@ -982,7 +984,6 @@ export function ViewPurchaseOrderDetails({
             embedded
             embeddedFrame={false}
             workspacePadding="none"
-            minHeight={320}
           />
         </section>
       )}

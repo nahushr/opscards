@@ -9,6 +9,19 @@ import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opsca
 const INTRODUCTION_ID = "introduction";
 const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging", "FulfillmentCenters", "Order"]);
 
+function scrollToCardAnchor(targetId: string, behavior: ScrollBehavior, attempt = 0): void {
+  const target = document.getElementById(targetId);
+  if (target) {
+    target.scrollIntoView({ behavior, block: "start" });
+    return;
+  }
+
+  // The selected feature may need a render before its card anchor exists.
+  if (attempt < 12) {
+    window.requestAnimationFrame(() => scrollToCardAnchor(targetId, behavior, attempt + 1));
+  }
+}
+
 export default function App(): JSX.Element {
   const [zoom, setZoom] = useState<number>(() => {
     if (typeof window !== "undefined") {
@@ -70,23 +83,24 @@ export default function App(): JSX.Element {
       if (!hash) return;
       const cardId = hash.replace("#card-", "").replace("#", "");
       for (const group of FEATURE_GROUPS) {
-        if (group.components.some(c => c.id === cardId || c.name.toLowerCase() === cardId.toLowerCase())) {
+        const component = group.components.find(
+          (c) => c.id === cardId || c.name.toLowerCase() === cardId.toLowerCase(),
+        );
+        if (component) {
           setSelectedFeatureId(group.id);
+          setSearchQuery("");
+          scrollToCardAnchor(`card-${component.id}`, "auto");
           break;
         }
       }
-      // Stably align hash target without runaway smooth scroll lag
-      const targetId = hash.replace("#", "");
-      requestAnimationFrame(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: "auto", block: "start" });
-        }
-      });
     };
     handleHash();
     window.addEventListener("hashchange", handleHash);
-    return () => window.removeEventListener("hashchange", handleHash);
+    window.addEventListener("popstate", handleHash);
+    return () => {
+      window.removeEventListener("hashchange", handleHash);
+      window.removeEventListener("popstate", handleHash);
+    };
   }, []);
 
   // Ensure anchor position stabilizes once the active feature's components mount
@@ -321,11 +335,10 @@ export default function App(): JSX.Element {
                       className="quick-jump-link"
                       onClick={(e) => {
                         e.preventDefault();
-                        const target = document.getElementById(`card-${comp.id}`);
-                        if (target) {
-                          target.scrollIntoView({ behavior: "smooth", block: "start" });
-                          window.history.pushState(null, "", `#card-${comp.id}`);
-                        }
+                        window.history.pushState(null, "", `#card-${comp.id}`);
+                        setSelectedFeatureId(activeFeature.id);
+                        setSearchQuery("");
+                        scrollToCardAnchor(`card-${comp.id}`, "smooth");
                       }}
                     >
                       {comp.name}

@@ -13,6 +13,8 @@ import {
   type TodoListTask,
 } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { policyCardComponents } from "./policyCards";
+import { contactDetailsCardComponent } from "./contactDetailsCard";
 
 const initialTasks: TodoListTask[] = [
   { todoId: 1, task: "Confirm pickup window with South Bend Depot", isDone: false },
@@ -369,6 +371,8 @@ export default function CreateEvent() {
 };
 
 miscellaneousComponents.push(calendarEventFormComponent);
+miscellaneousComponents.push(...policyCardComponents);
+miscellaneousComponents.push(contactDetailsCardComponent);
 
 export const miscellaneousCategory: FeatureGroup = {
   id: "Miscellaneous",

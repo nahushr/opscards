@@ -3,7 +3,8 @@ import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
@@ -127,6 +128,13 @@ export type ViewPickupLocationPackageGridOptions = Omit<PickupLocationInventoryP
 
 export interface ViewPickupLocationIcons {
   details?: OpsIconValue;
+  locationName?: OpsIconValue;
+  facilityType?: OpsIconValue;
+  status?: OpsIconValue;
+  shipRocketId?: OpsIconValue;
+  shippoId?: OpsIconValue;
+  country?: OpsIconValue;
+  currency?: OpsIconValue;
   address?: OpsIconValue;
   products?: OpsIconValue;
   packages?: OpsIconValue;
@@ -157,7 +165,7 @@ export const DEFAULT_VIEW_PICKUP_LOCATION_LABELS: ViewPickupLocationLabels = {
   empty: "—",
 };
 
-export interface ViewPickupLocationDetailsProps extends OpsBaseComponentProps {
+export interface ViewPickupLocationDetailsProps extends OpsViewFieldsProps {
   data: ViewPickupLocationData;
   labels?: Partial<ViewPickupLocationLabels>;
   icons?: ViewPickupLocationIcons;
@@ -178,6 +186,7 @@ export function ViewPickupLocationDetails({
   icons,
   productGrid,
   packageGrid,
+  detailFields,
   className,
   style,
   testId = "view-pickup-location-details",
@@ -208,7 +217,14 @@ export function ViewPickupLocationDetails({
             data-testid={`${testId}-field-${key}-label`}
             data-test-id={`${testId}-field-${key}-label`}
           >
-            {label}
+            <span className={styles.fieldLabel}>
+              {resolveOpsIcon(icons?.[key as keyof ViewPickupLocationIcons]) != null && (
+                <span className={styles.fieldLabelIcon} aria-hidden="true">
+                  {resolveOpsIcon(icons?.[key as keyof ViewPickupLocationIcons])}
+                </span>
+              )}
+              <span>{label}</span>
+            </span>
           </dt>
           <dd
             data-testid={`${testId}-field-${key}-value`}
@@ -342,6 +358,7 @@ export function ViewPickupLocationDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Location Details */}
       <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>

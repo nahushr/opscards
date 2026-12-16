@@ -85,6 +85,16 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
   endpoints: purchaseOrderGridEndpoints,
   filterFields: DEFAULT_PURCHASE_ORDER_FILTER_FIELDS,
   resourceDialog: {
+    financialIcons: {
+      products: "items",
+      discount: "sell",
+      packaging: "package",
+      shipping: "shipping",
+      "service-fee": "pricing",
+      subtotal: "financials",
+      tax: "financials",
+      total: "financials",
+    },
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
       rows: mockProductService.getAllRowsSnapshot().slice(0, 6),

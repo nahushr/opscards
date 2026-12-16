@@ -9,7 +9,7 @@ import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined
 import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
 import { OpsText } from "../Primitives/typography";
 import { GridChip } from "../Grid/GridChip";
-import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import type { InventoryLocationCardData, OpsCardProps } from "../../types";
 import {
   formatOpsCurrency,
@@ -168,7 +168,8 @@ export function InventoryLocationCard({
       ? 0
       : Math.min(Math.max(packageOnHand, 0) / packageTargetStock, 1);
   const packagePercent = Math.round(packageRatio * 100);
-  const packageRestockDate = data.packageRestockDate ?? data.restockDate;
+  const restockDate = data.restockDate?.trim();
+  const packageRestockDate = data.packageRestockDate?.trim() || restockDate;
 
   const productStatus =
     data.status === null
@@ -392,10 +393,10 @@ export function InventoryLocationCard({
               {renderThreshold(labels.reorderThreshold, reorderPoint, labels.productUnitSingular, labels.productUnitPlural, "product-reorder")}
               {renderThreshold(labels.maximumThreshold, data.maxStockLevel != null && Number.isFinite(data.maxStockLevel) ? data.maxStockLevel : undefined, labels.productUnitSingular, labels.productUnitPlural, "product-max")}
             </div>
-            {data.restockDate && (
-              <span className="ops-inventory-location-card__restock" title={formatRestocked(data.restockDate).title} data-testid={`${testId}-product-restock`} data-test-id={`${testId}-product-restock`}>
+            {restockDate && (
+              <span className="ops-inventory-location-card__restock" title={formatRestocked(restockDate).title} data-testid={`${testId}-product-restock`} data-test-id={`${testId}-product-restock`}>
                 <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} aria-hidden="true" />
-                <span>{formatRestocked(data.restockDate).text}</span>
+                <span>{formatRestocked(restockDate).text}</span>
               </span>
             )}
           </div>
@@ -546,15 +547,15 @@ export function InventoryLocationCard({
 
       {/* Contact Information */}
       {(contactName || contactPhone || contactEmail) && (
-        <div className="ops-inventory-location-card__contact ops-inventory-card__contact">
-          <GridUserDetailsCell
-            user={{
+        <div className="ops-inventory-location-card__contact">
+          <ContactDetailsCard
+            data={{
               name: contactName,
               phone: contactPhone,
               email: contactEmail,
               countryCode: data.contactCountryCode,
             }}
-            showAddress={false}
+            cardTone="green"
             testId={`${testId}-contact`}
           />
         </div>

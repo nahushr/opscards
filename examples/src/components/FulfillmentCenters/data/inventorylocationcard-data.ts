@@ -10,6 +10,9 @@ if (!loc) {
 export const sampleInventoryHub: InventoryLocationCardData = {
   ...loc.inventoryCardData,
   locale: "en-US",
+  contactPhone: "",
+  restockDate: "",
+  packageRestockDate: "",
 };
 
 export const sampleInventoryLocationCardLabels: InventoryLocationCardLabels = {

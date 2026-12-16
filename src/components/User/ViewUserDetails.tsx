@@ -11,7 +11,8 @@ import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import type { UserProfileCardProps } from "./UserProfileCard";
 import type { UserGroupCardLabels } from "./UserGroupCard";
 import styles from "../../styles/viewProductDetails.module.scss";
@@ -169,7 +170,7 @@ export interface ViewUserData {
   modifiedAt?: string | number | Date | null;
 }
 
-export interface ViewUserDetailsProps extends OpsBaseComponentProps {
+export interface ViewUserDetailsProps extends OpsViewFieldsProps {
   data?: ViewUserData;
   profile?: UserProfileCardProps;
   labels?: Partial<ViewIdentityLabels>;
@@ -213,6 +214,7 @@ export function ViewUserDetails({
   data: directData,
   profile,
   labels: providedLabels,
+  detailFields,
   permissions: propPermissions,
   groups: propGroups,
   className,
@@ -275,6 +277,7 @@ export function ViewUserDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: User Profile & Security Status */}
       <section className={styles.card}>
         <header className={styles.header}>
@@ -546,7 +549,7 @@ export interface ViewUserGroupDetailsData {
   modifiedAt?: string | number | Date | null;
 }
 
-export interface ViewUserGroupDetailsProps extends OpsBaseComponentProps {
+export interface ViewUserGroupDetailsProps extends OpsViewFieldsProps {
   data: ViewUserGroupDetailsData;
   labels?: Partial<ViewIdentityLabels>;
 }
@@ -559,6 +562,7 @@ export interface ViewUserGroupDetailsProps extends OpsBaseComponentProps {
 export function ViewUserGroupDetails({
   data,
   labels: providedLabels,
+  detailFields,
   className,
   style,
   testId = "view-user-group-details",
@@ -601,6 +605,7 @@ export function ViewUserGroupDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Group Profile & Purpose */}
       <section className={styles.card}>
         <header className={styles.header}>

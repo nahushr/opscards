@@ -158,7 +158,12 @@ export const productComponents: ComponentDoc[] = [
   {
     ...viewProductDetailsApiDoc,
     category: "Product",
-    dataPreview: viewProductDetailsProps,
+    dataPreview: {
+      data: viewProductDetailsProps.data,
+      cards: viewProductDetailsProps.cards,
+      icons: viewProductDetailsProps.icons,
+      inventoryDialog: viewProductDetailsProps.inventoryDialog,
+    },
     code: viewProductDetailsCode,
     render: () => <ViewProductDetailsExample />,
   },

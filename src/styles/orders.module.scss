@@ -37,6 +37,9 @@
 .ops-summary__line + .ops-summary__line { border-top: 1px solid var(--ops-summary-rule); }
 .ops-summary__line--divided { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--ops-summary-rule); }
 .ops-summary__line-copy { display: grid; min-width: 0; gap: 2px; }
+.ops-summary__label-row { display: inline-flex; align-items: center; gap: 7px; }
+.ops-summary__line-icon, .ops-summary__total-icon { display: inline-flex; flex: 0 0 auto; align-items: center; color: #087d70; }
+.ops-summary__line-icon svg, .ops-summary__total-icon svg { width: 16px; height: 16px; }
 .ops-summary__label { color: var(--ops-summary-ink); font-size: var(--ops-summary-body-size); font-weight: 500; line-height: 1.45; }
 .ops-summary__detail, .ops-summary__line-note { color: var(--ops-summary-muted); font-size: 12px; line-height: 1.5; }
 .ops-summary__value { min-width: 0; max-width: 220px; margin: 0; color: var(--ops-summary-ink); font-size: var(--ops-summary-body-size); font-weight: 550; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -1931,6 +1934,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #087d70;
   font-size: 14px;
   line-height: 1;
 }
@@ -2381,6 +2385,7 @@
   flex: 0 0 18px;
   align-items: center;
   justify-content: center;
+  color: #087d70;
   font-size: 14px;
   line-height: 1;
 }

@@ -3,7 +3,7 @@ import type { OpsViewCardConfig } from "../components/Content/OpsViewSchemaRende
 import type { AuditTrailCardLabels } from "../components/Grid/AuditTrailCard";
 import type { GridAuditActor } from "../components/Grid/GridAuditCell";
 import type { SuperDataGridActionButtonsConfig, SuperDataGridToolbarConfig } from "../components/Tables/types";
-import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload } from "./common";
+import type { OpsBaseComponentProps, OpsChipSpec, OpsImageClickPayload, OpsViewFieldsProps } from "./common";
 import type { OpsDataGridQuery, OpsDataGridResult } from "./dataGrid";
 
 export type OpsAddEditFormMode = "add" | "edit";
@@ -61,7 +61,7 @@ export interface OpsAuditMetadata {
 }
 
 /** Base props shared by schema-driven View Details components across modules. */
-export interface OpsViewDetailsBaseProps<TData = Record<string, unknown>> extends OpsBaseComponentProps {
+export interface OpsViewDetailsBaseProps<TData = Record<string, unknown>> extends OpsViewFieldsProps {
   cards?: readonly OpsViewCardConfig[];
   data: TData;
   icons?: Partial<Record<string, ReactNode | string>>;

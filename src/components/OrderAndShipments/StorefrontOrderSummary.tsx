@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -100,11 +101,14 @@ export const StorefrontOrderSummary = ({
   const labels: StorefrontOrderSummaryLabels = { ...DEFAULT_STOREFRONT_ORDER_SUMMARY_LABELS, ...suppliedLabels };
   const defaultRowIcons: Record<string, ReactNode> = {
     products: <ShoppingCartOutlinedIcon fontSize="small" aria-hidden="true" />,
+    order: <ShoppingCartOutlinedIcon fontSize="small" aria-hidden="true" />,
     discounts: <SellOutlinedIcon fontSize="small" aria-hidden="true" />,
     packaging: <Inventory2OutlinedIcon fontSize="small" aria-hidden="true" />,
     shipping: <LocalShippingOutlinedIcon fontSize="small" aria-hidden="true" />,
     insurance: <VerifiedUserOutlinedIcon fontSize="small" aria-hidden="true" />,
     salesTax: <ReceiptLongOutlinedIcon fontSize="small" aria-hidden="true" />,
+    tax: <ReceiptLongOutlinedIcon fontSize="small" aria-hidden="true" />,
+    fee: <CreditCardOutlinedIcon fontSize="small" aria-hidden="true" />,
     total: <AccountBalanceWalletOutlinedIcon fontSize="small" aria-hidden="true" />,
   };
   const renderValue = (value: ReactNode, key: string): ReactNode =>
@@ -168,7 +172,7 @@ export const StorefrontOrderSummary = ({
               }`}
             >
               <View className={`ops-storefront-order-summary__label min-w-0 flex-1 flex-row items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 ${row.key === "discounts" ? "ops-storefront-order-summary__label--discount" : ""}`}>
-                <View className="ops-storefront-order-summary__label-icon shrink-0" aria-hidden="true">
+                <View className="ops-storefront-order-summary__label-icon shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true">
                   {resolveOpsIcon(icons?.[row.key], defaultRowIcons[row.key])}
                 </View>
                 <Text className="ops-storefront-order-summary__label-text min-w-0 flex-1">
@@ -186,7 +190,7 @@ export const StorefrontOrderSummary = ({
 
         <View className="ops-storefront-order-summary__total flex-row items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-slate-800/70">
           <View className="ops-storefront-order-summary__total-label flex-row items-center gap-2 text-base font-bold text-slate-950 dark:text-white">
-            <View className="ops-storefront-order-summary__total-icon shrink-0" aria-hidden="true">
+            <View className="ops-storefront-order-summary__total-icon shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true">
               {resolveOpsIcon(icons?.total, defaultRowIcons.total)}
             </View>
             <Text className="ops-storefront-order-summary__total-label-text">{labels.total}</Text>

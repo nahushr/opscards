@@ -4,7 +4,8 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
@@ -75,7 +76,7 @@ export const DEFAULT_VIEW_PROMOTION_LABELS: ViewPromotionLabels = {
   empty: "—",
 };
 
-export interface ViewPromotionDetailsProps extends OpsBaseComponentProps {
+export interface ViewPromotionDetailsProps extends OpsViewFieldsProps {
   data: ViewPromotionData;
   labels?: Partial<ViewPromotionLabels>;
 }
@@ -125,6 +126,7 @@ const DEFAULT_AUDIT_LABELS: AuditTrailCardLabels = {
 export function ViewPromotionDetails({
   data,
   labels: suppliedLabels,
+  detailFields,
   className,
   style,
   testId = "view-promotion-details",
@@ -166,6 +168,7 @@ export function ViewPromotionDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Top Header Card */}
       <header className={styles.header}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", width: "100%" }}>

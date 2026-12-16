@@ -103,6 +103,7 @@ export interface PurchaseOrderResourcesDialogOptions {
   shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
   productGrid?: PurchaseOrderResourcesProductGridOptions;
   paymentGrid?: PurchaseOrderResourcesPaymentGridOptions;
+  financialIcons?: Partial<Record<"products" | "discount" | "packaging" | "shipping" | "service-fee" | "subtotal" | "tax" | "total", ReactNode | string>>;
   /** Whether the financial OrderSummaryCard uses its own card surface. Defaults to false. */
   financialsCard?: boolean;
   /** Optional host-provided action rendered by the shared OrderSummaryCard. */
@@ -514,13 +515,13 @@ export function PurchaseOrderResourcesDialog({
     : receipt ? [{ fileName: receipt.split(/[\\/]/u).pop() || resolvedLabels.attachmentFallbackName, url: receipt }] : [];
   const locale = "en-US";
   const candidateLines: OrderSummaryLine[] = [
-    { id: "products", label: "🛍️ Products", value: money(summary.productsSubtotal, currency, locale) },
-    { id: "discount", label: "🏷️ Discounts", value: money(summary.totalDiscount, currency, locale), tone: "discount" as const },
-    { id: "packaging", label: "📦 Packaging", value: money(summary.packagingFee, currency, locale) },
-    { id: "shipping", label: "🚚 Shipping", value: money(summary.totalShipping, currency, locale) },
-    { id: "service-fee", label: "🧾 Service fee", value: money(summary.serviceFee, currency, locale) },
-    { id: "subtotal", label: "Subtotal", value: money(summary.subtotal, currency, locale), dividerBefore: true },
-    { id: "tax", label: `🧾 GST${number(summary.gstPercentage) !== undefined ? ` (${number(summary.gstPercentage)}%)` : ""}`, value: money(summary.gstAmount, currency, locale) },
+    { id: "products", label: "Products", icon: options.financialIcons?.products, value: money(summary.productsSubtotal, currency, locale) },
+    { id: "discount", label: "Discounts", icon: options.financialIcons?.discount, value: money(summary.totalDiscount, currency, locale), tone: "discount" as const },
+    { id: "packaging", label: "Packaging", icon: options.financialIcons?.packaging, value: money(summary.packagingFee, currency, locale) },
+    { id: "shipping", label: "Shipping", icon: options.financialIcons?.shipping, value: money(summary.totalShipping, currency, locale) },
+    { id: "service-fee", label: "Service fee", icon: options.financialIcons?.["service-fee"], value: money(summary.serviceFee, currency, locale) },
+    { id: "subtotal", label: "Subtotal", icon: options.financialIcons?.subtotal, value: money(summary.subtotal, currency, locale), dividerBefore: true },
+    { id: "tax", label: `GST${number(summary.gstPercentage) !== undefined ? ` (${number(summary.gstPercentage)}%)` : ""}`, icon: options.financialIcons?.tax, value: money(summary.gstAmount, currency, locale) },
   ].filter((line) => {
     const field = line.id === "products" ? summary.productsSubtotal
       : line.id === "discount" ? summary.totalDiscount
@@ -570,7 +571,8 @@ export function PurchaseOrderResourcesDialog({
         ariaLabel={resolvedLabels.financialsTab}
         itemCount={products.length}
         lines={lines}
-        totalLabel="💳 Order total"
+        totalLabel="Order total"
+        totalIcon={options.financialIcons?.total}
         total={money(summary.grandTotal ?? record.grandTotal, currency, locale)}
         totalDetail={number(summary.pendingAmount) !== undefined ? `Pending payment: ${money(summary.pendingAmount, currency, locale)}` : undefined}
         savings={number(summary.totalDiscount) ? money(summary.totalDiscount, currency, locale) : undefined}

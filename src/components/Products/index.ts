@@ -10,6 +10,7 @@ export * from "./ProductSubDetailsComponent";
 export * from "./ProductVariantGridDetails";
 export * from "./ViewProductDetails";
 export * from "./ProductDetailsCard";
+export * from "./ProductPolicyCards";
 export * from "./StorefrontFavouriteProductCard";
 export {
   GridProductItemCell,

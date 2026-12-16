@@ -1,5 +1,6 @@
 import { OpsText } from "../Primitives/typography";
 import { AppLink } from "../Primitives/inputs";
+import AttachFileOutlinedIcon from "@mui/icons-material/AttachFileOutlined";
 import type { JSX } from "react";
 import type { ThreadCraftAttachmentInput } from "./types";
 import styles from "../../styles/chat.module.scss";
@@ -53,13 +54,13 @@ export const CommentAttachments = ({ attachments = [], labels }: CommentAttachme
           >
             {file.isImage && <img src={file.url} alt="" loading="lazy" />}
             <OpsText kind="inherit" component="span" className={styles.name}>
-              <OpsText kind="inherit" component="span" aria-hidden="true">📎</OpsText>
+              <AttachFileOutlinedIcon fontSize="small" aria-hidden="true" />
               {file.name}
             </OpsText>
           </AppLink>
         ) : (
           <OpsText kind="inherit" component="span" className={styles.attachment} key={`${file.name}-${index}`}>
-            <OpsText kind="inherit" component="span" aria-hidden="true">📎</OpsText>
+            <AttachFileOutlinedIcon fontSize="small" aria-hidden="true" />
             {file.name}
           </OpsText>
         );

@@ -5,6 +5,7 @@ import AttachFileOutlinedIcon from "@mui/icons-material/AttachFileOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
+import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined";
@@ -23,10 +24,12 @@ import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import PriceChangeOutlinedIcon from "@mui/icons-material/PriceChangeOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
+import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
+import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 
@@ -69,6 +72,12 @@ export function resolveOpsIcon(icon?: OpsIconValue, fallback?: ReactNode): React
       return <InfoOutlinedIcon aria-hidden="true" />;
     case "pricing":
       return <PriceChangeOutlinedIcon aria-hidden="true" />;
+    case "currency":
+      return <CurrencyExchangeOutlinedIcon aria-hidden="true" />;
+    case "dimensions":
+      return <StraightenOutlinedIcon aria-hidden="true" />;
+    case "weight":
+      return <ScaleOutlinedIcon aria-hidden="true" />;
     case "availability":
       return <EventAvailableOutlinedIcon aria-hidden="true" />;
     case "images":

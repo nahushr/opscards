@@ -46,6 +46,7 @@
 
 .attachment:hover { border-color: var(--tc-accent-line, #c9e2d1); background: var(--tc-accent-soft, #e8f5ed); }
 .attachment img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; }
+.attachment svg { flex: 0 0 auto; color: #087d70; }
 .name { display: inline-flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .comment { min-width: 0; }
 

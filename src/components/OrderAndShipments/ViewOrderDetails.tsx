@@ -13,14 +13,15 @@ import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlin
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
 import { PickupLocationInventoryGrid, type PickupLocationInventoryProductGridOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetails";
-import { OrderSummaryCard, type OrderSummaryLine } from "./OrderSummaryCard";
+import { OrderSummaryCard, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
 import {
   DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
   FulfillmentShipmentCard,
   type FulfillmentShipmentCardLabels,
 } from "./FulfillmentShipmentCard";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import type { ReactNode } from "react";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
@@ -145,6 +146,10 @@ export interface ViewOrderLabels {
   shipmentsSubtitle?: string;
   financialsTitle: string;
   financialsSubtitle?: string;
+  costBreakdownHeading: string;
+  productCountSingular: string;
+  productCountPlural: string;
+  savingsPrefix: string;
   financialBreakdown?: Partial<ViewOrderFinancialLabels>;
   paymentTitle?: string;
   notesTitle?: string;
@@ -170,6 +175,8 @@ export interface ViewOrderDetailsIcons {
   items?: OpsIconValue;
   shipments?: OpsIconValue;
   financials?: OpsIconValue;
+  financialLineIcons?: OrderSummaryLineIcons;
+  financialTotalIcon?: OpsIconValue;
   payment?: OpsIconValue;
   notes?: OpsIconValue;
   audit?: OpsIconValue;
@@ -204,6 +211,10 @@ export const DEFAULT_VIEW_ORDER_LABELS: ViewOrderLabels = {
   financialsTitle: "Financial summary",
   financialsSubtitle: "Subtotals, shipping, taxes, and payment settlement.",
   financialBreakdown: DEFAULT_VIEW_ORDER_FINANCIAL_LABELS,
+  costBreakdownHeading: "Cost breakdown",
+  productCountSingular: "product",
+  productCountPlural: "products",
+  savingsPrefix: "You saved ",
   paymentTitle: "Payment method",
   notesTitle: "Internal notes",
   notesSubtitle: "Customer delivery instructions and fulfillment context.",
@@ -217,7 +228,7 @@ export const DEFAULT_VIEW_ORDER_LABELS: ViewOrderLabels = {
   empty: "—",
 };
 
-export interface ViewOrderDetailsProps extends OpsBaseComponentProps {
+export interface ViewOrderDetailsProps extends OpsViewFieldsProps {
   data: ViewOrderData;
   labels?: Partial<ViewOrderLabels>;
   icons?: ViewOrderDetailsIcons;
@@ -225,11 +236,7 @@ export interface ViewOrderDetailsProps extends OpsBaseComponentProps {
   productGrid?: ViewOrderProductGridOptions;
   /** Shared labels for the expandable fulfillment shipment cards. */
   shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
-  /** Optional action owned by the host and shown in the shared financial summary. */
-  financialsAction?: ReactNode;
-  /** Supporting copy shown beneath the host-provided financial action. */
-  financialsActionDetail?: ReactNode;
-  /** Controls the shared financial summary card surface. Defaults to false. */
+  /** Controls the shared financial summary card surface. Defaults to true. */
   financialsCard?: boolean;
 }
 
@@ -253,9 +260,8 @@ export function ViewOrderDetails({
   icons,
   productGrid,
   shipmentLabels: suppliedShipmentLabels,
-  financialsAction,
-  financialsActionDetail,
-  financialsCard = false,
+  financialsCard = true,
+  detailFields,
   className,
   style,
   testId = "view-order-details",
@@ -416,18 +422,18 @@ export function ViewOrderDetails({
     amount == null ? "—" : formatCurrency(amount);
   const productsSubtotal = data.productsSubtotal ?? orderLines.reduce((sum, line) => sum + Number(line.lineTotal ?? 0), 0);
   const financialLines: OrderSummaryLine[] = [
-    { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatSummaryCurrency(productsSubtotal) },
+    { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatSummaryCurrency(productsSubtotal), icon: icons?.financialLineIcons?.productsSubtotal },
     ...(data.totalDiscount != null && data.totalDiscount > 0
-      ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(data.totalDiscount)}`, tone: "discount" as const }]
+      ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(data.totalDiscount)}`, icon: icons?.financialLineIcons?.totalDiscount, tone: "discount" as const }]
       : []),
     ...(data.packagingFee != null
-      ? [{ id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(data.packagingFee) }]
+      ? [{ id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(data.packagingFee), icon: icons?.financialLineIcons?.packagingFee }]
       : []),
     ...(data.totalShipping != null
-      ? [{ id: "shipping", label: financialLabels.shipping, value: formatCurrency(data.totalShipping) }]
+      ? [{ id: "shipping", label: financialLabels.shipping, value: formatCurrency(data.totalShipping), icon: icons?.financialLineIcons?.shipping }]
       : []),
     ...(data.salesTax != null
-      ? [{ id: "sales-tax", label: financialLabels.salesTax, value: formatCurrency(data.salesTax) }]
+      ? [{ id: "sales-tax", label: financialLabels.salesTax, value: formatCurrency(data.salesTax), icon: icons?.financialLineIcons?.salesTax }]
       : []),
   ];
   const defaultProductColumns: GridColDef[] = [
@@ -457,6 +463,7 @@ export function ViewOrderDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Order Details & Status */}
       <section className={styles.card} data-testid={`${testId}-details-card`} data-test-id={`${testId}-details-card`}>
         <header className={styles.header}>
@@ -683,9 +690,15 @@ export function ViewOrderDetails({
         itemCount={data.lines?.length}
         lines={financialLines}
         totalLabel={financialLabels.grandTotal}
+        totalIcon={icons?.financialTotalIcon}
         total={formatCurrency(data.grandTotal)}
-        action={financialsAction}
-        actionDetail={financialsActionDetail}
+        savings={data.totalDiscount != null && data.totalDiscount > 0 ? formatCurrency(data.totalDiscount) : undefined}
+        labels={{
+          costBreakdownHeading: labels.costBreakdownHeading,
+          productCountSingular: labels.productCountSingular,
+          productCountPlural: labels.productCountPlural,
+          savingsPrefix: labels.savingsPrefix,
+        }}
         testId={`${testId}-financials-card`}
       />
 

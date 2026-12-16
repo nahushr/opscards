@@ -933,14 +933,14 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
         continue;
       }
 
-      let attempts = 0;
-      while (progress.remaining > 0 && attempts++ < model.locations.length) {
-        const remainingBefore = progress.remaining;
-        const choices = getLocationChoices(model, currentDraft, line.id, undefined, "");
-        if (!choices.length) break;
+      const attemptedLocations = new Set<number>();
+      while (progress.remaining > 0 && attemptedLocations.size < model.locations.length) {
+        const choices = getLocationChoices(model, currentDraft, line.id);
+        const targetChoice = choices.find(choice => !attemptedLocations.has(choice.location.pickupLocationId));
+        if (!targetChoice) break;
 
-        const targetChoice = choices.find(c => c.recommended) ?? choices[0];
         const locId = targetChoice.location.pickupLocationId;
+        attemptedLocations.add(locId);
         const packableUnits = Math.min(targetChoice.packable, progress.remaining);
         const plan = previewPacking(model, currentDraft, line, locId, packableUnits);
 
@@ -949,7 +949,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
           currentDraft = { ...suggestedDraft, boxes: suggestedDraft.boxes.filter(box => box.quantity > 0) };
         } else {
           const options = getPackageChoices(model, currentDraft, line.id, locId);
-          const best = options.find(option => option.recommended) ?? options.find(option => option.canFit) ?? options[0];
+          const best = options.find(option => option.recommended && option.canFit) ?? options.find(option => option.canFit);
           if (best && best.canFit && best.maxQuantity > 0) {
             const count = Math.min(progress.remaining, best.maxQuantity);
             const result = placeAllocation(model, currentDraft, {
@@ -958,15 +958,14 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
               target: best.target,
               quantity: count,
             });
-            if (result.error) break;
+            if (result.error) continue;
             currentDraft = { ...result.draft, boxes: result.draft.boxes.filter(box => box.quantity > 0) };
           } else {
-            break;
+            continue;
           }
         }
 
         progress = getAllocationProgress(model, currentDraft, line.id);
-        if (progress.remaining >= remainingBefore) break;
       }
 
       if (progress.remaining === 0) {

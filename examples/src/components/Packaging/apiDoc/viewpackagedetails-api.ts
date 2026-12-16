@@ -7,8 +7,9 @@ export const viewPackageDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
   tags: ["Packaging", "Details", "Read-only", "Audit"],
   props: [
     { name: "data", type: "ViewPackageDetailsData", required: true, description: "Package name/type, numeric measurements and price, image sources, location stock rows, notes, and audit actor/timestamp fields." },
+    { name: "detailFields", type: "readonly OpsViewDetailField[]", required: false, description: "Cardless title/value rows supplied by the host, each with an optional semantic icon key or icon node." },
     { name: "labels", type: "ViewPackageDetailsLabels", required: false, description: "Complete detail-section, field, notes, empty-state, and nested audit label object." },
-    { name: "icons", type: "ViewPackageDetailsIcons", required: false, description: "Optional icon value for details, images, locations, notes, and audit sections." },
+    { name: "icons", type: "ViewPackageDetailsIcons", required: false, description: "Optional semantic card and field icons keyed by name, type, length, breadth, height, maxWeight, capacity, packingWeightLimit, currency, and pricePerUnit." },
     { name: "imageGalleryLabels", type: "ProductImageGalleryLabels", required: false, description: "Nested image-gallery labels, modal labels, image-type label map, and variant-picker labels." },
     { name: "locationLabels", type: "ProductStockLocationListLabels", required: false, description: "Nested inventory-by-location labels and accessible count templates." },
     { name: "inventoryDialog", type: "PickupLocationInventoryDialogOptions", required: false, description: "Configures the location-scoped Products and Packages modal opened from package inventory chips." },
@@ -18,6 +19,7 @@ export const viewPackageDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
     name: "ViewPackageDetailsProps and complete data object",
     description: "The data tab contains every prop. The package detail object is expanded from its root fields through nested audit actors, image values, and location rows to primitive leaves.",
     typescriptInterface: `export interface ViewPackageDetailsProps {
+  detailFields?: readonly OpsViewDetailField[];
   data: ViewPackageDetailsData;
   labels?: ViewPackageDetailsLabels;
   icons?: ViewPackageDetailsIcons;
@@ -69,7 +71,11 @@ export interface AuditTrailCardLabels {
   locale?: string; timeZone?: string;
 }
 export interface ViewPackageDetailsIcons {
-  details?: OpsIconValue; images?: OpsIconValue; locations?: OpsIconValue;
+  details?: OpsIconValue; name?: OpsIconValue; type?: OpsIconValue;
+  length?: OpsIconValue; breadth?: OpsIconValue; height?: OpsIconValue;
+  maxWeight?: OpsIconValue; capacity?: OpsIconValue; packingWeightLimit?: OpsIconValue;
+  currency?: OpsIconValue; pricePerUnit?: OpsIconValue;
+  images?: OpsIconValue; locations?: OpsIconValue;
   notes?: OpsIconValue; audit?: OpsIconValue;
 }
 export type OpsIconValue = string | ReactElement;

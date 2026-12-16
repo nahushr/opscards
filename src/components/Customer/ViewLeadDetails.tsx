@@ -7,7 +7,8 @@ import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import type { OpsBaseComponentProps } from "../../models";
+import type { OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
@@ -124,7 +125,7 @@ export const DEFAULT_VIEW_LEAD_LABELS: ViewLeadLabels = {
   empty: "—",
 };
 
-export interface ViewLeadDetailsProps extends OpsBaseComponentProps {
+export interface ViewLeadDetailsProps extends OpsViewFieldsProps {
   data: ViewLeadData;
   labels?: Partial<ViewLeadLabels>;
 }
@@ -146,6 +147,7 @@ const stageTone = (stage: string): GridChipTone => {
 export function ViewLeadDetails({
   data,
   labels: suppliedLabels,
+  detailFields,
   className,
   style,
   testId = "view-lead-details",
@@ -185,6 +187,7 @@ export function ViewLeadDetails({
       data-testid={testId}
       data-test-id={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Lead Details & Contact */}
       <section className={styles.card} data-testid={`${testId}-contact-card`} data-test-id={`${testId}-contact-card`}>
         <header className={styles.header}>

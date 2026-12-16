@@ -515,6 +515,19 @@
   }
 }
 
+.gridUserDetailsCellCardGreen {
+  padding: 16px;
+  background: #f8fbf8;
+  border-color: #e2ebe4;
+  border-radius: 12px;
+  box-shadow: none;
+
+  &:hover {
+    border-color: #e2ebe4;
+    box-shadow: none;
+  }
+}
+
 .gridAuditCell {
   display: flex;
   width: 100%;

@@ -60,6 +60,16 @@ export const orderGridProps: OrderGridProps = {
   filterFields: DEFAULT_ORDER_FILTER_FIELDS,
   resourceDialog: {
     financialsCard: false,
+    financialIcons: {
+      products: "items",
+      discount: "sell",
+      packaging: "package",
+      shipping: "shipping",
+      "service-fee": "pricing",
+      subtotal: "financials",
+      tax: "financials",
+      total: "financials",
+    },
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
       rows: mockProductService.getAllRowsSnapshot().slice(0, 6),

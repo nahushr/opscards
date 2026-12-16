@@ -16,6 +16,7 @@ export * from "./GridPackageDetailsCell";
 export * from "./GridProductDetailsCell";
 export * from "./GridProductItemCell";
 export * from "./GridUserDetailsCell";
+export * from "./ContactDetailsCard";
 export * from "./GridNoRowsOverlay";
 export * from "./GridIdentifierListCell";
 export * from "./GridExternalIdentifiersCell";

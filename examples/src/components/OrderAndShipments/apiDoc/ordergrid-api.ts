@@ -13,7 +13,7 @@ export const orderGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render" 
     { name: "rows", type: "GridValidRowModel[]", required: false, description: "Controlled order rows when not using `endpoints.fetchData`." },
     { name: "labels / imageGalleryLabels / filterFields", type: "Optional (defaulted)", required: false, description: "English grid copy and canonical `DEFAULT_ORDER_FILTER_FIELDS` default automatically." },
     { name: "defaultViewsOpen", type: "boolean", required: false, default: "true", description: "Opens saved views panel initially when views are enabled." },
-    { name: "resourceDialog", type: "PurchaseOrderResourcesDialogOptions", required: false, description: "Five-tab resource inspection modal. Financials uses the shared OrderSummaryCard with optional host-controlled card and action props." },
+    { name: "resourceDialog", type: "PurchaseOrderResourcesDialogOptions", required: false, description: "Five-tab resource inspection modal. Financials uses the shared OrderSummaryCard with host-controlled line icons, card surface, and actions." },
     { name: "gridPreferenceDefaultPageSize / pageSizeOptions", type: "number / number[]", required: false, default: "10 / [5, 10, 20, 50]", description: "Initial rows per page and available page-size choices." },
     { name: "height / minHeight", type: "number | string", required: false, default: "1100 / 900", description: "Grid height and minimum height in pixels." },
     { name: "onView / onEdit / onCancel / onShare / onAction", type: "callbacks", required: false, description: "Row action handlers." },
@@ -35,6 +35,7 @@ export const orderGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render" 
 }`,
     fields: [
       { name: "resourceDialog.financialsCard", type: "boolean", required: false, default: "false", description: "Controls whether the financial OrderSummaryCard adds its own card surface." },
+      { name: "resourceDialog.financialIcons", type: "Partial<Record<FinancialLineId, ReactNode | string>>", required: false, description: "Semantic icon keys or icon nodes for each financial row and the total." },
       { name: "resourceDialog.financialsAction / financialsActionDetail", type: "ReactNode", required: false, description: "Optional host-owned CTA and supporting text rendered by the shared OrderSummaryCard." },
       { name: "resourceDialog.labels.financialsTitle", type: "string", required: false, default: "Order summary", description: "Heading used by the shared OrderSummaryCard in the Financials tab." },
       { name: "fetchData(request)", type: "Promise<{ rows, rowCount }>", required: false, description: "Queries paginated storefront orders with flat & nested `filterModel` and active `viewId`." },

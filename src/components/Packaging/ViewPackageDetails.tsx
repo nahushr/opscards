@@ -2,7 +2,8 @@ import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
-import type { OpsAuditMetadata, OpsBaseComponentProps } from "../../models";
+import type { OpsAuditMetadata, OpsViewFieldsProps } from "../../models";
+import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
@@ -83,13 +84,23 @@ export const DEFAULT_VIEW_PACKAGE_DETAILS_LABELS: ViewPackageDetailsLabels = {
 
 export interface ViewPackageDetailsIcons {
   details?: OpsIconValue;
+  name?: OpsIconValue;
+  type?: OpsIconValue;
+  length?: OpsIconValue;
+  breadth?: OpsIconValue;
+  height?: OpsIconValue;
+  maxWeight?: OpsIconValue;
+  capacity?: OpsIconValue;
+  packingWeightLimit?: OpsIconValue;
+  currency?: OpsIconValue;
+  pricePerUnit?: OpsIconValue;
   images?: OpsIconValue;
   locations?: OpsIconValue;
   notes?: OpsIconValue;
   audit?: OpsIconValue;
 }
 
-export interface ViewPackageDetailsProps extends OpsBaseComponentProps {
+export interface ViewPackageDetailsProps extends OpsViewFieldsProps {
   data: ViewPackageDetailsData;
   labels?: ViewPackageDetailsLabels;
   icons?: ViewPackageDetailsIcons;
@@ -103,6 +114,7 @@ export function ViewPackageDetails({
   data,
   labels = DEFAULT_VIEW_PACKAGE_DETAILS_LABELS,
   icons,
+  detailFields,
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
   inventoryDialog,
@@ -127,7 +139,12 @@ export function ViewPackageDetails({
             data-testid={`${testId}-field-${key}-label`}
             data-test-id={`${testId}-field-${key}-label`}
           >
-            {label}
+            <span className={styles.fieldLabel}>
+              {resolveOpsIcon(icons?.[key as keyof ViewPackageDetailsIcons]) != null && (
+                <span className={styles.fieldLabelIcon} aria-hidden="true">{resolveOpsIcon(icons?.[key as keyof ViewPackageDetailsIcons])}</span>
+              )}
+              <span>{label}</span>
+            </span>
           </dt>
           <dd
             data-testid={`${testId}-field-${key}-value`}
@@ -154,6 +171,7 @@ export function ViewPackageDetails({
       data-test-id={testId}
       data-testid={testId}
     >
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {/* Master Card 1: Package Specifications */}
       <section className={styles.card} data-testid={`${testId}-details`} data-test-id={`${testId}-details`}>
         <header className={styles.header}>

@@ -16,6 +16,20 @@ export interface OpsBaseComponentProps {
   disabledBgCard?: boolean;
 }
 
+/** Prop-driven title/value row used by read-only View* components. */
+export interface OpsViewDetailField {
+  id?: string | number;
+  title: ReactNode;
+  value: ReactNode;
+  /** Optional semantic icon key or custom icon node. */
+  icon?: ReactNode | string;
+}
+
+/** Optional cardless detail rows shared by read-only View* components. */
+export interface OpsViewFieldsProps extends OpsBaseComponentProps {
+  detailFields?: readonly OpsViewDetailField[];
+}
+
 /** Standard interaction-state flags for editable or async components. */
 export interface OpsInteractiveProps {
   disabled?: boolean;

@@ -7,8 +7,9 @@ export const viewPickupLocationDetailsApiDoc: Omit<ComponentDoc, "category" | "c
   tags: ["Fulfillment", "Locations", "Details", "Read-only", "AuditTrail"],
   props: [
     { name: "data", type: "ViewPickupLocationData", required: true, description: "Location identity (including the required pickupLocationId used to scope both inventory grids), address, inventory, products/packages, notes, and audit values." },
+    { name: "detailFields", type: "readonly OpsViewDetailField[]", required: false, description: "Cardless title/value rows supplied by the host, each with an optional semantic icon key or icon node." },
     { name: "labels", type: "Partial<ViewPickupLocationLabels>", required: false, description: "Optional overrides for all headings, captions, field labels, audit copy, and nested inventory labels." },
-    { name: "icons", type: "ViewPickupLocationIcons", required: false, description: "Optional icons for location, address, products, packages, notes, and audit sections." },
+    { name: "icons", type: "ViewPickupLocationIcons", required: false, description: "Optional semantic section and field icons for location name, facility type, status, carrier IDs, operating country, and currency." },
     { name: "productGrid / packageGrid", type: "ViewPickupLocationProductGridOptions / ViewPickupLocationPackageGridOptions", required: false, description: "Nested grid props, including columns, labels, endpoints, and their own dataTestId values." },
     { name: "className / style / testId / disabledBgCard", type: "string / CSSProperties / string / boolean", required: false, description: "Root class/style, root test ID prefix for headings/labels/values/nested grids, and outer card frame setting." },
   ],
@@ -16,6 +17,7 @@ export const viewPickupLocationDetailsApiDoc: Omit<ComponentDoc, "category" | "c
     name: "ViewPickupLocationDetailsProps",
     description: "Expandable location data, field labels, icon values, inventory card metrics, audit values, and nested ProductGrid/PackageGrid options down to their primitive properties.",
     typescriptInterface: `export interface ViewPickupLocationDetailsProps {
+  detailFields?: readonly OpsViewDetailField[];
   data: ViewPickupLocationData;
   labels?: Partial<ViewPickupLocationLabels>;
   icons?: ViewPickupLocationIcons;
@@ -175,6 +177,13 @@ export interface InventoryLocationCardLabels {
 
 export interface ViewPickupLocationIcons {
   details?: OpsIconValue;
+  locationName?: OpsIconValue;
+  facilityType?: OpsIconValue;
+  status?: OpsIconValue;
+  shipRocketId?: OpsIconValue;
+  shippoId?: OpsIconValue;
+  country?: OpsIconValue;
+  currency?: OpsIconValue;
   address?: OpsIconValue;
   products?: OpsIconValue;
   packages?: OpsIconValue;

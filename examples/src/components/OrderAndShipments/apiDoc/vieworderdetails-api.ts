@@ -7,33 +7,32 @@ export const viewOrderDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | "r
   tags: ["Orders", "Checkout", "Details", "Storefront", "AuditTrail"],
   props: [
     { name: "data", type: "ViewOrderData", required: true, description: "Customer order specs, shipping destination, ordered product lines, shipment tracking, reconciled financial values, payment summary, and audit history." },
+    { name: "detailFields", type: "readonly OpsViewDetailField[]", required: false, description: "Cardless title/value rows supplied by the host, each with an optional semantic icon key or icon node." },
     { name: "labels", type: "Partial<ViewOrderLabels>", required: false, description: "Optional overrides for master card titles, field captions, and audit copy (English defaults built in)." },
-    { name: "icons", type: "ViewOrderDetailsIcons", required: false, description: "Prop-driven icons for order details fields (order ID, client, storefront, currency, and placed date) and the customer, items, shipments, financials, payment, notes, and audit sections." },
+    { name: "icons", type: "ViewOrderDetailsIcons", required: false, description: "Prop-driven icons for order details fields (order ID, client, storefront, currency, and placed date), financial line items and total, and the customer, items, shipments, financials, payment, notes, and audit sections." },
     { name: "productGrid", type: "ViewOrderProductGridOptions", required: false, description: "Presentation options for the embedded ProductGrid. Its rows always come from this order's line items." },
     { name: "shipmentLabels", type: "Partial<FulfillmentShipmentCardLabels>", required: false, description: "Optional label overrides for the expandable read-only shipment cards, matching ViewPurchaseOrderDetails." },
-    { name: "financialsAction / financialsActionDetail", type: "ReactNode", required: false, description: "Optional host-owned action and supporting copy rendered by the shared OrderSummaryCard." },
-    { name: "financialsCard", type: "boolean", required: false, description: "Controls whether the shared financial summary renders its own bordered card. Defaults to false." },
+    { name: "financialsCard", type: "boolean", required: false, default: "true", description: "Controls whether the shared financial summary renders its own bordered card. Defaults to true." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard `OpsBaseComponentProps` forwarded to root (`data-testid`/`data-test-id`)." },
   ],
   dataSchema: {
     name: "ViewOrderDetailsProps",
     description: "Read-only storefront customer order view schema and optional label overrides.",
     typescriptInterface: `export interface ViewOrderDetailsProps extends OpsBaseComponentProps {
+  detailFields?: readonly OpsViewDetailField[];
   data: ViewOrderData;
   labels?: Partial<ViewOrderLabels>;
   icons?: ViewOrderDetailsIcons;
   productGrid?: ViewOrderProductGridOptions;
   shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
-  financialsAction?: ReactNode;
-  financialsActionDetail?: ReactNode;
   financialsCard?: boolean;
 }`,
     fields: [
       { name: "data", type: "ViewOrderData", required: true, description: "Storefront order details, ProductGrid line items, fulfillment tracking, reconciled financial values, and audit info." },
       { name: "productGrid", type: "ViewOrderProductGridOptions", required: false, description: "Presentation configuration for the embedded ProductGrid. Rows are derived from order lines." },
       { name: "shipmentLabels", type: "Partial<FulfillmentShipmentCardLabels>", required: false, description: "Optional labels for the shared fulfillment shipment cards." },
-      { name: "financialsCard", type: "boolean", required: false, description: "Controls the shared OrderSummaryCard card surface. Defaults to false." },
-      { name: "icons", type: "ViewOrderDetailsIcons", required: false, description: "Optional card header and order field label icons, including order ID, client, storefront, currency, placed date, and payment." },
+      { name: "financialsCard", type: "boolean", required: false, description: "Controls the shared OrderSummaryCard card surface. Defaults to true." },
+      { name: "icons", type: "ViewOrderDetailsIcons", required: false, description: "Optional card header, financial line and total, order field, and payment icons." },
     ],
   },
 };

@@ -3,6 +3,7 @@ import { OpsText } from "../Primitives/typography";
 import { RadioInput, PolyFormButton } from "../Primitives";
 import { TableAsJson, type TableAsJsonLabels } from "../Grid/TableAsJson";
 import type { FulfillmentCourier } from "./utils/FulfillmentTypes";
+import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 
 const interpolateTemplate = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
@@ -219,7 +220,7 @@ export const metadataValue = (value: unknown, labels: AvailableCouriersCardLabel
   return String(value);
 };
 
-type CourierMetadataField = readonly [label: string, value: unknown, icon: string];
+type CourierMetadataField = readonly [label: string, value: unknown, icon: OpsIconValue];
 
 function sameCourierService(first: FulfillmentCourier, second: FulfillmentCourier): boolean {
   if (first.courierCompanyId !== second.courierCompanyId) return false;
@@ -323,20 +324,20 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   const metadataFields: CourierMetadataField[] = useMemo(() => {
     if (!currentSelected) return [];
     const fields: CourierMetadataField[] = [
-      [labels.metadata.carrier, currentSelected.courierName, "🚚"],
-      [labels.metadata.service, currentSelected.courierType, "🛠️"],
-      [labels.metadata.rate, money(currentSelected.rate, currency), "💵"],
-      [labels.metadata.providerRateId, currentSelected.providerRateId, "🔖"],
-      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels), "⏱️"],
-      [labels.metadata.estimatedDelivery, selectedExpectedDelivery, "📅"],
-      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`, "⚖️"],
-      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air, currentSelected.isSurface ? "🚚" : "✈️"],
-      [labels.metadata.zone, currentSelected.zone, "📍"],
-      [labels.metadata.rating, currentSelected.rating, "⭐"],
-      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance, "📈"],
-      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance, "📦"],
-      [labels.metadata.tracking, currentSelected.realtimeTracking, "📡"],
-      [labels.metadata.proofOfDelivery, currentSelected.podAvailable, "✅"],
+      [labels.metadata.carrier, currentSelected.courierName, "shipping"],
+      [labels.metadata.service, currentSelected.courierType, "metadata"],
+      [labels.metadata.rate, money(currentSelected.rate, currency), "pricing"],
+      [labels.metadata.providerRateId, currentSelected.providerRateId, "metadata"],
+      [labels.metadata.transitEstimate, transitLabel(currentSelected.estimatedDeliveryDays, labels), "timeline"],
+      [labels.metadata.estimatedDelivery, selectedExpectedDelivery, "availability"],
+      [labels.metadata.chargeableWeight, currentSelected.chargeWeight == null ? undefined : `${currentSelected.chargeWeight} ${labels.metadata.weightUnit}`, "weight"],
+      [labels.metadata.serviceMode, currentSelected.isSurface == null ? undefined : currentSelected.isSurface ? labels.metadata.surface : labels.metadata.air, "shipping"],
+      [labels.metadata.zone, currentSelected.zone, "location"],
+      [labels.metadata.rating, currentSelected.rating, "info"],
+      [labels.metadata.deliveryPerformance, currentSelected.deliveryPerformance, "availability"],
+      [labels.metadata.pickupPerformance, currentSelected.pickupPerformance, "warehouse"],
+      [labels.metadata.tracking, currentSelected.realtimeTracking, "shipping"],
+      [labels.metadata.proofOfDelivery, currentSelected.podAvailable, "warranty"],
     ];
     return fields.filter(([, val]) => val !== undefined && val !== "");
   }, [currentSelected, currency, labels, selectedExpectedDelivery]);
@@ -558,7 +559,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                     {metadataFields.slice(rowIndex * 2, rowIndex * 2 + 2).map(([label, value, icon]) => (
                       <dl className="ops-shipment-metadata__item" key={label}>
                         <OpsText kind="overline" component="dt">
-                          <span className="ops-shipment-metadata__icon" aria-hidden="true">{icon}</span>
+                          <span className="ops-shipment-metadata__icon" aria-hidden="true">{resolveOpsIcon(icon)}</span>
                           {label}
                         </OpsText>
                         <OpsText kind="body" component="dd">{metadataValue(value, labels)}</OpsText>

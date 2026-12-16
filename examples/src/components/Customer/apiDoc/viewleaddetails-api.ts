@@ -7,6 +7,7 @@ export const viewLeadDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | "re
   tags: ["CRM", "Leads", "Details", "Pipeline", "Contacts"],
   props: [
     { name: "data", type: "ViewLeadData", required: true, description: "Lead identity, contact information, company metrics, office location, discovery notes, and audit history." },
+    { name: "detailFields", type: "readonly OpsViewDetailField[]", required: false, description: "Cardless title/value rows supplied by the host, each with an optional semantic icon key or icon node." },
     { name: "labels", type: "Partial<ViewLeadLabels>", required: false, description: "Optional overrides for master card titles, field captions, and audit copy (English defaults built in)." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Standard `OpsBaseComponentProps` forwarded to root (`data-testid` / `data-test-id`)." },
   ],
@@ -14,6 +15,7 @@ export const viewLeadDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | "re
     name: "ViewLeadDetailsProps",
     description: "Read-only CRM lead detail contract.",
     typescriptInterface: `export interface ViewLeadDetailsProps extends OpsBaseComponentProps {
+  detailFields?: readonly OpsViewDetailField[];
   data: ViewLeadData;
   labels?: Partial<ViewLeadLabels>;
 }`,

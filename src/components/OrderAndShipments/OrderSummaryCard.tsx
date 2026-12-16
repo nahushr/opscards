@@ -1,17 +1,32 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { OpsBaseComponentProps } from "../../models";
+import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
+import { PolyFormActionButton } from "../Content/PolyFormCards";
 import { OpsText } from "../Primitives/typography";
 
 export interface OrderSummaryLine {
   id: string;
   label: ReactNode;
   value: ReactNode;
+  icon?: OpsIconValue;
   detail?: ReactNode;
   /** A full-width note following this row, for example pending fulfilment costs. */
   after?: ReactNode;
   tone?: "default" | "discount" | "accent";
   dividerBefore?: boolean;
   pending?: boolean;
+}
+
+/** Host-supplied semantic icons for the financial rows shared by order views. */
+export interface OrderSummaryLineIcons {
+  productsSubtotal?: OpsIconValue;
+  totalDiscount?: OpsIconValue;
+  packagingFee?: OpsIconValue;
+  shipping?: OpsIconValue;
+  serviceFee?: OpsIconValue;
+  subtotalBeforeTax?: OpsIconValue;
+  tax?: OpsIconValue;
+  salesTax?: OpsIconValue;
 }
 
 export interface OrderSummaryCardLabels {
@@ -28,6 +43,14 @@ export const DEFAULT_ORDER_SUMMARY_CARD_LABELS: OrderSummaryCardLabels = {
   savingsPrefix: "You saved ",
 };
 
+export interface OrderSummaryActionButtonData {
+  label: ReactNode;
+  icon?: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  testId?: string;
+}
+
 export interface OrderSummaryCardProps
   extends Omit<HTMLAttributes<HTMLElement>, "title">,
     Pick<OpsBaseComponentProps, "testId"> {
@@ -37,6 +60,8 @@ export interface OrderSummaryCardProps
   ariaLabel?: string;
   /** Optional override for the summary header icon. */
   icon?: ReactNode;
+  /** Optional semantic icon key or icon node for the total label. */
+  totalIcon?: OpsIconValue;
   description?: ReactNode;
   itemCount?: number;
   lines: OrderSummaryLine[];
@@ -48,6 +73,8 @@ export interface OrderSummaryCardProps
   savings?: ReactNode;
   /** Supply the host's shared action button so interactions remain app-owned. */
   action?: ReactNode;
+  /** Optional green action button with host-provided label, icon, and behavior. */
+  actionButton?: OrderSummaryActionButtonData;
   actionDetail?: ReactNode;
   /** Whether the summary adds its own bordered card surface. Defaults to true. */
   card?: boolean;
@@ -65,6 +92,7 @@ function OrderSummaryLayout({
   title,
   ariaLabel,
   icon,
+  totalIcon,
   description,
   itemCount,
   lines,
@@ -74,6 +102,7 @@ function OrderSummaryLayout({
   totalDetail,
   savings,
   action,
+  actionButton,
   actionDetail,
   card = true,
   orientation,
@@ -82,9 +111,22 @@ function OrderSummaryLayout({
   ...rootProps
 }: OrderSummaryLayoutProps) {
   const labels: OrderSummaryCardLabels = { ...DEFAULT_ORDER_SUMMARY_CARD_LABELS, ...suppliedLabels };
-  const actionContent = action ? (
+  const actionControl = actionButton ? (
+    <PolyFormActionButton
+      appearance="green"
+      fullWidth
+      startIcon={actionButton.icon}
+      onClick={actionButton.onClick}
+      disabled={actionButton.disabled}
+      data-testid={actionButton.testId}
+      data-test-id={actionButton.testId}
+    >
+      {actionButton.label}
+    </PolyFormActionButton>
+  ) : action;
+  const actionContent = actionControl ? (
     <div className="ops-summary__action">
-      {action}
+      {actionControl}
       {actionDetail != null && <OpsText kind="body" component="p" className="ops-summary__action-detail">{actionDetail}</OpsText>}
     </div>
   ) : null;
@@ -132,7 +174,10 @@ function OrderSummaryLayout({
                 data-summary-line={line.id}
               >
                 <OpsText kind="overline" component="dt" className="ops-summary__line-copy">
-                  <OpsText kind="inherit" component="span" className="ops-summary__label">{line.label}</OpsText>
+                  <OpsText kind="inherit" component="span" className="ops-summary__label-row">
+                    {line.icon != null && <span className="ops-summary__line-icon" aria-hidden="true">{resolveOpsIcon(line.icon)}</span>}
+                    <span className="ops-summary__label">{line.label}</span>
+                  </OpsText>
                   {line.detail != null && <OpsText kind="inherit" component="span" className="ops-summary__detail">{line.detail}</OpsText>}
                 </OpsText>
                 <OpsText kind="body" component="dd" className={joinClasses("ops-summary__value", line.pending && "ops-summary__value--pending")}>
@@ -146,7 +191,10 @@ function OrderSummaryLayout({
 
         <div className="ops-summary__checkout">
           <div className="ops-summary__total">
-            {totalLabel != null && <OpsText kind="inherit" component="span" className="ops-summary__total-label">{totalLabel}</OpsText>}
+            {totalLabel != null && <OpsText kind="inherit" component="span" className="ops-summary__total-label">
+              {totalIcon != null && <span className="ops-summary__total-icon" aria-hidden="true">{resolveOpsIcon(totalIcon)}</span>}
+              {totalLabel}
+            </OpsText>}
             <div className="ops-summary__amount">
               <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }} className="ops-summary__total-value">{total}</OpsText>
               {currency && <OpsText kind="inherit" component="span" className="ops-summary__currency">{currency}</OpsText>}

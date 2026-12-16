@@ -19,6 +19,8 @@ import {
 } from "../Tables/defaultGridLabels";
 import { formatOpsCurrency, formatOpsDateTime } from "../../utils/formatters";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
+import { OpsViewDetailFields } from "./OpsViewDetailFields";
+import type { OpsViewDetailField } from "../../models/common";
 import styles from "../../styles/viewProductDetails.module.scss";
 
 export interface OpsChipConfig {
@@ -75,6 +77,7 @@ export interface OpsViewSectionConfig {
   title?: ReactNode;
   icon?: OpsIconValue;
   layout?: "grid" | "chips" | "rich" | "stack";
+  borderless?: boolean;
   fields: readonly OpsViewFieldConfig[];
 }
 
@@ -98,7 +101,11 @@ export interface OpsViewCardConfig {
 export interface OpsViewSchemaRendererProps {
   cards: readonly OpsViewCardConfig[];
   data: Record<string, unknown>;
-  /** Optional per-card icon overrides keyed by `card.id` (accepts ReactNode or icon key). */
+  /** Cardless caller-provided title/value rows. Matching `id` values hide schema fields with the same name. */
+  detailFields?: readonly OpsViewDetailField[];
+  /** Additional schema field names to render only through `detailFields`. */
+  detailFieldNamesToHide?: readonly string[];
+  /** Optional semantic icon key or icon node overrides keyed by card id or scalar field name. */
   icons?: Partial<Record<string, OpsIconValue>>;
   emptyValue?: string;
   yesLabel?: string;
@@ -134,6 +141,8 @@ function getValueByPath(root: Record<string, unknown>, record: Record<string, un
 export function OpsViewSchemaRenderer({
   cards,
   data,
+  detailFields,
+  detailFieldNamesToHide,
   icons,
   emptyValue = "—",
   yesLabel = "Yes",
@@ -159,6 +168,16 @@ export function OpsViewSchemaRenderer({
 
   const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(initialExpanded);
   const expanded = (expandedIds ?? internalExpanded).slice(0, 1);
+  const detailFieldNames = new Set((detailFields ?? [])
+    .filter((field) => field.id != null)
+    .map((field) => String(field.id)));
+  detailFieldNamesToHide?.forEach((name) => detailFieldNames.add(name));
+  const visibleSections = (card: OpsViewCardConfig) => card.sections
+    .map((section) => ({
+      ...section,
+      fields: section.fields.filter((field) => !detailFieldNames.has(field.name)),
+    }))
+    .filter((section) => section.fields.length > 0);
 
   const emitLog = (_event: string, _payload: unknown) => {
   };
@@ -293,7 +312,14 @@ export function OpsViewSchemaRenderer({
       section.fields.every((f) => f.type === OpsViewFieldType.AuditTrail);
 
     return (
-      <div key={sectionKey} className={isAuditOnlySection ? undefined : styles.variantSection}>
+      <div
+        key={sectionKey}
+        className={
+          isAuditOnlySection
+            ? undefined
+            : `${styles.variantSection}${section.borderless ? ` ${styles.variantSectionBorderless}` : ""}`
+        }
+      >
         {section.title && (
           <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
             {resolveOpsIcon(section.icon)}
@@ -304,9 +330,21 @@ export function OpsViewSchemaRenderer({
           <dl className={styles.fields}>
             {scalarFields.map((field) => {
               const rawValue = getValueByPath(data, record, field.name, index);
+              const labelIcon = resolveOpsIcon(icons?.[field.name] ?? field.icon);
               return (
                 <div className={styles.field} key={field.name} data-test-id={`${testId}-${sectionKey}-${field.name}`} data-testid={`${testId}-${sectionKey}-${field.name}`}>
-                  {!field.hideLabel && <dt>{field.label ?? field.name}</dt>}
+                  {!field.hideLabel && (
+                    <dt>
+                      <span className={styles.fieldLabel}>
+                        {labelIcon != null && (
+                          <span className={styles.fieldLabelIcon} aria-hidden="true">
+                            {labelIcon}
+                          </span>
+                        )}
+                        <span>{field.label ?? field.name}</span>
+                      </span>
+                    </dt>
+                  )}
                   <dd>
                     {field.type === OpsViewFieldType.Color && typeof rawValue === "string" && rawValue.trim() ? (
                       <span className={styles.colorValue}>
@@ -398,11 +436,13 @@ export function OpsViewSchemaRenderer({
 
   return (
     <div className={`${styles.root} ${className ?? ""}`.trim()} data-test-id={testId} data-testid={testId}>
+      <OpsViewDetailFields fields={detailFields ?? []} testId={`${testId}-detail-fields`} />
       {cards.map((card) => {
+        const sections = visibleSections(card);
         const hasOnlyAuditTrail =
           !card.repeatable &&
-          card.sections.length > 0 &&
-          card.sections.every((section) => section.fields.length > 0 && section.fields.every((f) => f.type === OpsViewFieldType.AuditTrail));
+          sections.length > 0 &&
+          sections.every((section) => section.fields.every((f) => f.type === OpsViewFieldType.AuditTrail));
         const cardIcon = resolveOpsIcon(
           icons?.[card.id] ?? card.icon,
           hasOnlyAuditTrail ? resolveOpsIcon("audit") : undefined,
@@ -461,7 +501,7 @@ export function OpsViewSchemaRenderer({
                         data-test-id={`${testId}-variant-content-${itemId}`}
                         data-testid={`${testId}-variant-content-${itemId}`}
                       >
-                        {card.sections.map((section) => renderSection(section, item, idx))}
+                        {sections.map((section) => renderSection(section, item, idx))}
                       </div>
                     )}
                   </section>
@@ -473,7 +513,7 @@ export function OpsViewSchemaRenderer({
 
         return (
           <ProductDetailsCard key={card.id} testId={`${testId}-${card.id}`} title={card.title} subtitle={card.subtitle} icon={cardIcon}>
-            {card.sections.map((section) => renderSection(section, data))}
+            {sections.map((section) => renderSection(section, data))}
           </ProductDetailsCard>
         );
       })}

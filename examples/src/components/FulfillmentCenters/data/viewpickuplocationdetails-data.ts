@@ -52,6 +52,13 @@ export const viewPickupLocationDetailsProps: ViewPickupLocationDetailsProps = {
   labels: sampleViewPickupLocationLabels,
   icons: {
     details: "warehouse",
+    locationName: "location",
+    facilityType: "warehouse",
+    status: "availability",
+    shipRocketId: "shipping",
+    shippoId: "packages",
+    country: "location",
+    currency: "currency",
     address: "location",
     products: "inventory",
     packages: "package",

@@ -56,6 +56,8 @@ export interface GridUserDetailsCellProps {
    * Default: false (for table/grid cell usage).
    */
   card?: boolean;
+  /** Selects the pale green surface used by activity cards. */
+  cardTone?: "default" | "green";
   withCard?: boolean;
   asCard?: boolean;
 }
@@ -98,10 +100,12 @@ export function GridUserDetailsCell({
   avatarClassName,
   testId = "grid-user-details-cell",
   card,
+  cardTone = "default",
   withCard,
   asCard,
 }: Readonly<GridUserDetailsCellProps>): JSX.Element {
   const isCard = Boolean(card ?? withCard ?? asCard);
+  const cardToneClass = isCard && cardTone === "green" ? styles.gridUserDetailsCellCardGreen : "";
   const resolvedEmptyText = emptyText ?? "";
   const input = user ?? value;
   const inputRecord = recordOf(input);
@@ -128,7 +132,7 @@ export function GridUserDetailsCell({
 
   if (!hasDetails && !showEmptyFields) {
     return isCard ? (
-      <div className={`${styles.gridUserDetailsCell} ${styles.gridUserDetailsCellCard} ${className ?? ""}`.trim()} data-test-id={testId}>
+      <div className={`${styles.gridUserDetailsCell} ${styles.gridUserDetailsCellCard} ${cardToneClass} ${className ?? ""}`.trim()} data-test-id={testId}>
         <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
       </div>
     ) : (
@@ -138,7 +142,7 @@ export function GridUserDetailsCell({
 
   return (
     <div
-      className={`${styles.gridUserDetailsCell} ${isCard ? styles.gridUserDetailsCellCard : ""} ${className ?? ""}`.trim()}
+      className={`${styles.gridUserDetailsCell} ${isCard ? styles.gridUserDetailsCellCard : ""} ${cardToneClass} ${className ?? ""}`.trim()}
       data-test-id={testId}
     >
       {(showAvatar || (showNameIcon && name)) && (

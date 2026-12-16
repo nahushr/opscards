@@ -3,7 +3,7 @@ import type { ComponentDoc } from "../../../types";
 export const inventoryLocationCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "inventory-location-card",
   name: "InventoryLocationCard",
-  description: "Warehouse stock card with product and package reorder and maximum levels, restock dates, valuations, capacity, and logistics metrics. Choose from vertical or horizontal layouts.",
+  description: "Warehouse stock card with product and package reorder and maximum levels, restock dates, valuations, capacity, logistics metrics, and a reusable contact identity card. Choose from vertical or horizontal layouts.",
   tags: ["Inventory", "Warehouse", "Reorder Thresholds", "Throughput"],
   props: [
     { name: "data", type: "InventoryLocationCardData", required: true, description: "Location identity, region formats, product/package stocks, contacts, valuation, and throughput counts." },

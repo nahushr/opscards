@@ -15,6 +15,7 @@ export const viewProductDetailsCards: OpsViewCardConfig[] = [
     icon: "inventory",
     sections: [
       {
+        borderless: true,
         fields: [
           { name: "title", label: "Title", type: OpsViewFieldType.Text },
           { name: "brand", label: "Brand", type: OpsViewFieldType.Text },
@@ -161,6 +162,22 @@ export const viewProductDetailsProps: ViewProductDetailsProps = {
     "product-variants": "sell",
     "product-notes": "notes",
     "product-audit": "history",
+    warranty: "warranty",
+    returns: "returns",
+    title: "info",
+    brand: "sell",
+    taxCategory: "info",
+    categoryFullPath: "inventory",
+    minOrderQuantity: "items",
+    maxOrderQuantity: "items",
+    returnWindowDays: "returns",
+    sizeLabel: "info",
+    sku: "inventory",
+    colorLabel: "info",
+    color: "info",
+    hsCode: "metadata",
+    condition: "warranty",
+    price: "pricing",
   },
   onExpandedVariantIdsChange: (ids) =>
     logToShowcaseConsole(`[ViewProductDetails] expandedVariantIds: ${JSON.stringify(ids)}`),

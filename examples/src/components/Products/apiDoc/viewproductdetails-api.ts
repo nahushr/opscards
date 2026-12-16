@@ -8,8 +8,9 @@ export const viewProductDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
   props: [
     { name: "cards", type: "readonly OpsViewCardConfig[]", required: false, description: "Card schemas contain sections, fields, renderer types, and optional repeatable paths into data." },
     { name: "data", type: "ViewProductDetailsData | Record<string, unknown>", required: true, description: "Product scalar fields, audit metadata, and an array of complete variant records." },
+    { name: "detailFields", type: "readonly OpsViewDetailField[]", required: false, description: "Cardless detail rows with caller-controlled title and value plus an optional semantic icon key or icon node. Matching ids hide the corresponding schema fields in the card." },
     { name: "labels / auditLabels", type: "ViewProductDetailsLabels / AuditTrailCardLabels", required: false, description: "Legacy layout copy, field names, audit copy, and empty-value text." },
-    { name: "icons", type: "Partial<Record<string, ReactNode | string>>", required: false, description: "Icon overrides keyed by card id or supported icon name." },
+    { name: "icons", type: "Partial<Record<string, ReactNode | string>>", required: false, description: "Semantic icon key or icon node overrides keyed by card id or field name, including sizeLabel, sku, colorLabel, color, hsCode, condition, and price." },
     { name: "imageGalleryLabels / locationLabels", type: "ProductImageGalleryLabels / ProductStockLocationListLabels", required: false, description: "Full gallery and inventory-location copy forwarded to nested components." },
     { name: "inventoryDialog", type: "PickupLocationInventoryDialogOptions", required: false, description: "Configures the location-scoped Products and Packages modal opened from variant inventory chips." },
     { name: "expandedVariantIds / onExpandedVariantIdsChange", type: "readonly (string | number)[] / callback", required: false, description: "Controlled expanded variant identifier list and state callback." },
@@ -22,6 +23,7 @@ export const viewProductDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
     typescriptInterface: `export interface ViewProductDetailsProps extends OpsBaseComponentProps {
   cards?: readonly OpsViewCardConfig[];
   data: ViewProductDetailsData | Readonly<Record<string, JsonValue>>;
+  detailFields?: readonly OpsViewDetailField[];
   icons?: Partial<Record<string, ReactNode | string>>;
   auditLabels?: AuditTrailCardLabels;
   labels?: ViewProductDetailsLabels;
@@ -32,6 +34,13 @@ export const viewProductDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
   onImageClick?: (image: OpsImageClickPayload) => void;
   onChipClick?: (chip: OpsChipSpec, fieldName: string) => void;
+}
+
+export interface OpsViewDetailField {
+  id?: string | number;
+  title: ReactNode;
+  value: ReactNode;
+  icon?: ReactNode | string;
 }
 
 export interface ViewProductDetailsData {
@@ -97,6 +106,7 @@ export interface OpsViewCardConfig {
 }
 export interface OpsViewSectionConfig {
   id?: string; title?: ReactNode; icon?: OpsIconValue; layout?: "grid" | "chips" | "rich" | "stack";
+  borderless?: boolean;
   fields: readonly OpsViewFieldConfig[];
 }
 export interface OpsViewFieldConfig {
