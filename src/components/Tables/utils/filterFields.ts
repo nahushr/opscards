@@ -165,7 +165,9 @@ export function createFilterFields(
   data: readonly SuperDataGridRow[],
   columnTypes?: Partial<Record<string, SuperDataGridColumnType>>,
 ): SuperDataGridFilterField[] {
-  const rowRecords = data.map((row) => row as Record<string, unknown>);
+  const rowRecords = data
+    .filter((row) => row != null && typeof row === "object" && !(row as Record<string, unknown>).__productGridDetail)
+    .slice(0, 25) as Record<string, unknown>[];
   const fields: SuperDataGridFilterField[] = columns
     .filter((column) => column.filterable !== false)
     .map((column) => {

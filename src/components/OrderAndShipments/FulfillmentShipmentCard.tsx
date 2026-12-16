@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { OpsBaseComponentProps } from "../../models";
 import { OpsText } from "../Primitives/typography";
-import { AppLink } from "../Primitives/inputs";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import {
   AvailableCouriersCard,
@@ -11,7 +10,7 @@ import {
   transitLabel,
 } from "./AvailableCouriersCard";
 import type { AvailableCouriersCardLabels } from "./AvailableCouriersCard";
-import { Icon } from "../Content/shared";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 import { PackageAccordionList } from "../Packaging/PackageAccordionList";
 import { ShippingCarrierSetup, type ShippingCarrierConfiguration } from "./ShippingCarrierSetup";
@@ -468,16 +467,18 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
           {(address?.nameOnAddress || address?.phoneOnAddress || address?.emailOnAddress) && (
             <details className="ops-shipment-contact">
               <summary>{labels.contactDetails}</summary>
-              <div className="ops-shipment-contact__items">
-                {address.nameOnAddress && <span className="ops-shipment-contact__item"><Icon name="user" size={14} /><OpsText kind="inherit" component="span">{address.nameOnAddress}</OpsText></span>}
-                {address.phoneOnAddress && phone && <AppLink className="ops-shipment-contact__item" href={`tel:${phoneHref}`}>
-                  <Icon name="phone" size={14} />
-                  {phone.flag && <OpsText kind="inherit" component="span" className="ops-shipment-contact__flag" role="img" aria-label={interpolate(labels.phoneFlagTemplate, { countryCode: phone.countryCode ?? "" })}>{phone.flag}</OpsText>}
-                  <OpsText kind="inherit" component="span">{phone.display}</OpsText>
-                </AppLink>}
-                {address.emailOnAddress && <AppLink className="ops-shipment-contact__item" href={`mailto:${address.emailOnAddress}`}>
-                  <Icon name="mail" size={14} /><OpsText kind="inherit" component="span">{address.emailOnAddress}</OpsText>
-                </AppLink>}
+              <div className="ops-shipment-contact__popup">
+                <ContactDetailsCard
+                  data={{ name: address.nameOnAddress, phone: address.phoneOnAddress, email: address.emailOnAddress, countryCode: phone?.countryCode }}
+                  phoneDisplay={phone?.display}
+                  phoneHref={phoneHref ? `tel:${phoneHref}` : undefined}
+                  phoneCountryCode={phone?.countryCode}
+                  phoneFlag={phone?.flag}
+                  phoneFlagLabel={phone?.countryCode ? interpolate(labels.phoneFlagTemplate, { countryCode: phone.countryCode }) : undefined}
+                  showAddress={false}
+                  style={{ width: "100%" }}
+                  testId={`fulfillment-shipment-${index}-contact`}
+                />
               </div>
             </details>
           )}

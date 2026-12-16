@@ -1740,32 +1740,16 @@
   cursor: pointer;
 }
 
-.ops-shipment-contact > div {
+.ops-shipment-contact__popup {
   position: absolute;
   z-index: 1;
   top: calc(100% + 7px);
   right: 0;
-  display: grid;
+  display: block;
   min-width: 220px;
   max-width: calc(100vw - 36px);
-  gap: 8px;
-  padding: 10px 12px;
-  color: #536a62;
-  background: #fff;
-  border: 1px solid #dce6df;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px #1428241a;
+  padding: 0;
   overflow-wrap: anywhere;
-}
-
-.ops-shipment-contact__items { display: grid; gap: 8px; }
-.ops-shipment-contact__item { display: flex; min-width: 0; align-items: center; gap: 7px; color: #536a62; text-decoration: none; }
-.ops-shipment-contact__item > svg { flex: 0 0 auto; color: #08776a; }
-.ops-shipment-contact__item > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.ops-shipment-contact__flag { flex: 0 0 auto; }
-
-.ops-shipment-contact a {
-  color: #08776a;
 }
 
 .ops-shipment-card__grid {
@@ -2390,6 +2374,12 @@
   line-height: 1;
 }
 
+.ops-shipment-metadata__icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
 .ops-shipment-metadata__item dd {
   min-width: 0;
   margin: 0;
@@ -2503,7 +2493,7 @@
     margin-left: 38px;
   }
 
-  .ops-shipment-contact > div {
+  .ops-shipment-contact__popup {
     right: auto;
     left: 0;
   }

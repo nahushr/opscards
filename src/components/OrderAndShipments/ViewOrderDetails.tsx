@@ -1,10 +1,9 @@
+import { useMemo } from "react";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
@@ -24,6 +23,7 @@ import type { OpsViewFieldsProps } from "../../models";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import type { ReactNode } from "react";
 import { GridChip } from "../Grid/GridChip";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
@@ -297,50 +297,53 @@ export function ViewOrderDetails({
   const payment = data.paymentMethod;
   const financialLabels = { ...DEFAULT_VIEW_ORDER_FINANCIAL_LABELS, ...labels.financialBreakdown };
   const customerPhone = data.customerPhone ? formatOpsPhoneDisplay(data.customerPhone) : undefined;
-  const customerPhoneHref = data.customerPhone?.replace(/[^+\d]/gu, "");
-  const orderLines: GridValidRowModel[] = (data.lines ?? []).map((line, index) => {
-    const variantParts = line.variant?.split("·").map((part) => part.trim()) ?? [];
-    const productImages = line.images?.length
-      ? line.images
-      : line.image
-        ? [line.image]
-        : [];
-    const images = productImages.map((image) => typeof image === "string"
-      ? { url: image, label: line.title, alt: line.title }
-      : { ...image, url: image.url ?? image.src, alt: image.alt ?? image.label ?? line.title });
-    return {
-      id: `${line.productId ?? line.sku}-${index}`,
-      productId: line.productId,
-      sku: line.sku,
-      title: line.title,
-      brand: line.brand,
-      category: line.category,
-      quantity: line.quantity,
-      unitPrice: line.unitPrice,
-      lineTotal: line.lineTotal ?? line.quantity * line.unitPrice,
-      variant: line.variant,
-      productDetails: {
-        productId: line.productId,
-        title: line.title,
-        brand: line.brand,
-        sku: line.sku,
-        category: line.category,
-        sizeLabel: variantParts[0],
-        colorLabel: variantParts[1],
-        images,
-      },
-      variants: line.variants ?? (line.variant ? [{
-        productId: line.productId,
-        productVariantId: line.productId ?? index + 1,
-        sku: line.sku,
-        sizeLabel: variantParts[0] ?? line.variant,
-        colorLabel: variantParts[1],
-        price: line.unitPrice,
-        currency: data.currency ?? "USD",
-        images: line.image ? { main: line.image } : undefined,
-      } as ProductVariantGridInfo] : []),
-    };
-  });
+  const orderLines = useMemo<GridValidRowModel[]>(
+    () =>
+      (data.lines ?? []).map((line, index) => {
+        const variantParts = line.variant?.split("·").map((part) => part.trim()) ?? [];
+        const productImages = line.images?.length
+          ? line.images
+          : line.image
+            ? [line.image]
+            : [];
+        const images = productImages.map((image) => typeof image === "string"
+          ? { url: image, label: line.title, alt: line.title }
+          : { ...image, url: image.url ?? image.src, alt: image.alt ?? image.label ?? line.title });
+        return {
+          id: `${line.productId ?? line.sku}-${index}`,
+          productId: line.productId,
+          sku: line.sku,
+          title: line.title,
+          brand: line.brand,
+          category: line.category,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          lineTotal: line.lineTotal ?? line.quantity * line.unitPrice,
+          variant: line.variant,
+          productDetails: {
+            productId: line.productId,
+            title: line.title,
+            brand: line.brand,
+            sku: line.sku,
+            category: line.category,
+            sizeLabel: variantParts[0],
+            colorLabel: variantParts[1],
+            images,
+          },
+          variants: line.variants ?? (line.variant ? [{
+            productId: line.productId,
+            productVariantId: line.productId ?? index + 1,
+            sku: line.sku,
+            sizeLabel: variantParts[0] ?? line.variant,
+            colorLabel: variantParts[1],
+            price: line.unitPrice,
+            currency: data.currency ?? "USD",
+            images: line.image ? { main: line.image } : undefined,
+          } as ProductVariantGridInfo] : []),
+        };
+      }),
+    [data.currency, data.lines],
+  );
   const shipmentEntries = (data.shipments ?? []).map((shipment, shipmentIndex) => {
     const orderProducts: FulfillmentShipment["products"] = shipment.products ?? (data.shipments?.length === 1
       ? orderLines.map((line, lineIndex) => {
@@ -436,25 +439,29 @@ export function ViewOrderDetails({
       ? [{ id: "sales-tax", label: financialLabels.salesTax, value: formatCurrency(data.salesTax), icon: icons?.financialLineIcons?.salesTax }]
       : []),
   ];
-  const defaultProductColumns: GridColDef[] = [
-    { field: "productDetails", headerName: "Product", flex: 2.4, minWidth: 360, sortable: false },
-  ];
-  const defaultProductAdditionalColumns: GridColDef[] = [
-    { field: "quantity", headerName: "Quantity", type: "number", width: 120, align: "right", headerAlign: "right" },
-    { field: "unitPrice", headerName: "Unit price", width: 150, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => formatCurrency(Number(value ?? 0)) },
-    { field: "lineTotal", headerName: "Line total", width: 160, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => formatCurrency(Number(value ?? 0)) },
-  ];
-  const productGridOptions: ViewOrderProductGridOptions = {
-    ...productGrid,
-    columns: productGrid?.columns ?? defaultProductColumns,
-    additionalColumns: productGrid?.additionalColumns ?? defaultProductAdditionalColumns,
-    gridKey: productGrid?.gridKey ?? "view-order-products",
-    dataTestId: productGrid?.dataTestId ?? `${testId}-items-grid`,
-    disableViews: true,
-    hideIncludeDeleted: true,
-    showActionsColumn: false,
-    gridPreferenceDefaultPageSize: productGrid?.gridPreferenceDefaultPageSize ?? 10,
-  };
+  const productGridOptions = useMemo<ViewOrderProductGridOptions>(() => {
+    const cur = data.currency ?? "USD";
+    const fmt = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(amount);
+    const defaultProductColumns: GridColDef[] = [
+      { field: "productDetails", headerName: "Product", flex: 2.4, minWidth: 360, sortable: false },
+    ];
+    const defaultProductAdditionalColumns: GridColDef[] = [
+      { field: "quantity", headerName: "Quantity", type: "number", width: 120, align: "right", headerAlign: "right" },
+      { field: "unitPrice", headerName: "Unit price", width: 150, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => fmt(Number(value ?? 0)) },
+      { field: "lineTotal", headerName: "Line total", width: 160, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => fmt(Number(value ?? 0)) },
+    ];
+    return {
+      ...productGrid,
+      columns: productGrid?.columns ?? defaultProductColumns,
+      additionalColumns: productGrid?.additionalColumns ?? defaultProductAdditionalColumns,
+      gridKey: productGrid?.gridKey ?? "view-order-products",
+      dataTestId: productGrid?.dataTestId ?? `${testId}-items-grid`,
+      disableViews: true,
+      hideIncludeDeleted: true,
+      showActionsColumn: false,
+      gridPreferenceDefaultPageSize: productGrid?.gridPreferenceDefaultPageSize ?? 10,
+    };
+  }, [data.currency, productGrid, testId]);
 
   return (
     <div
@@ -527,77 +534,14 @@ export function ViewOrderDetails({
             gap: 16,
           }}
         >
-          {/* Customer Profile Box */}
-          <div
-            style={{
-              padding: 18,
-              borderRadius: 12,
-              border: "1px solid #e0ebe2",
-              backgroundColor: "#fff",
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-            }}
-          >
-            <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#546e5f", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Customer Information
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: "50%",
-                  backgroundColor: "#e8f5ec",
-                  color: "#087d70",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontWeight: 700,
-                  fontSize: "0.95rem",
-                }}
-              >
-                {(customerName[0] ?? "C").toUpperCase()}
-              </div>
-              <div>
-                <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "#243b31" }}>
-                  {format(customerName || "Customer")}
-                </div>
-                <div style={{ fontSize: "0.82rem", color: "#6a7e71" }}>Verified Retail Buyer</div>
-              </div>
-            </div>
-
-            {data.customerEmail && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem", color: "#087d70" }}>
-                <EmailOutlinedIcon fontSize="small" style={{ color: "#087d70" }} />
-                <a
-                  href={`mailto:${data.customerEmail}`}
-                  style={{ color: "#087d70", textDecoration: "none", fontWeight: 600 }}
-                >
-                  {data.customerEmail}
-                </a>
-              </div>
-            )}
-
-            {data.customerPhone && (
-              <a
-                className={styles.deliveryPhoneLink}
-                href={`tel:${customerPhoneHref}`}
-                aria-label={`Call ${customerPhone?.display ?? data.customerPhone}`}
-                title={`Call ${customerPhone?.display ?? data.customerPhone}`}
-                data-testid={`${testId}-customer-phone`}
-                data-test-id={`${testId}-customer-phone`}
-              >
-                <PhoneOutlinedIcon fontSize="small" aria-hidden="true" />
-                {customerPhone?.flag && (
-                  <span className={styles.deliveryPhoneFlag} role="img" aria-label={`${customerPhone.countryCode} flag`}>
-                    {customerPhone.flag}
-                  </span>
-                )}
-                <span>{customerPhone?.display ?? data.customerPhone}</span>
-              </a>
-            )}
-          </div>
+          <ContactDetailsCard
+            data={{ name: customerName, email: data.customerEmail, phone: data.customerPhone, countryCode: customerPhone?.countryCode }}
+            phoneDisplay={customerPhone?.display}
+            phoneFlag={customerPhone?.flag}
+            showNameIcon={false}
+            labels={{ emptyValue: labels.empty }}
+            testId={`${testId}-customer-contact`}
+          />
 
           {/* Delivery Destination Box */}
           <div

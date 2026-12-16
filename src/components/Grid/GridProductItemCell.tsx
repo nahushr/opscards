@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import MonitorWeightOutlinedIcon from "@mui/icons-material/MonitorWeightOutlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
@@ -179,7 +179,7 @@ function SpecValue({ label, value, swatch }: { label?: string; value: ReactNode;
 }
 
 /** Cardless details content for one product variant; parent layouts own any card surface. */
-export function GridProductItemCell({
+export const GridProductItemCell = memo(function GridProductItemCell({
   data,
   labels,
   locationLabels,
@@ -487,6 +487,8 @@ export function GridProductItemCell({
       )}
     </div>
   );
-}
+});
+
+GridProductItemCell.displayName = "GridProductItemCell";
 
 export default GridProductItemCell;

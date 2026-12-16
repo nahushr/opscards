@@ -13,7 +13,7 @@ import { sampleProductAllocationQueueLabels } from "../../Products/data/producta
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { shippingTestAddresses } from "../shippingTestAddresses";
-import { fetchShipmentRates } from "../../../services/mockShipmentService";
+import { fetchShipmentRates } from "../../../services/shippoShipmentService";
 
 export const sampleAllocationPackageLabels: PackageAccordionLabels = {
   ...defaultPackageAccordionLabels,
@@ -22,7 +22,6 @@ export const sampleAllocationPackageLabels: PackageAccordionLabels = {
 export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabels = {
   rootAriaLabel: "Custom shipment allocation",
   editorAriaLabel: "Allocation editor",
-  draftShipmentsAriaLabel: "Draft shipments",
   courierReviewAriaLabel: "Courier review",
   selectProductPlaceholderTitle: "Select a product",
   selectProductPlaceholderDescription: "Choose a product from the list on the left to review its fulfillment centers and packages.",
@@ -104,25 +103,7 @@ export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabel
   allUnitsAllocatedTemplate: "All {count} {unit} allocated across selected packages",
   unitsRemainingTemplate: "{unit} remaining to place ({allocated} of {total} allocated)",
   overallocatedTemplate: "Overallocated by {count} {unit}. Total cannot exceed {total} units.",
-  shipmentsTitle: "Shipments by pickup location",
-  shipmentsDescription: "Review the packed draft. Unplaced units are excluded from quotes.",
-  shipmentSearch: "Find a shipment or pickup location",
-  shipmentSummaryTemplate: "{lines} lines · {units} {unit} · {packages} {package} · {weight} {weightUnit}",
-  hideDetails: "Hide details",
-  details: "Details",
-  shipmentPackageSummaryTemplate: "{packages} {package} · {units} {unit}",
-  shipmentBoxSummaryTemplate: "{count} {unit} · {weight} {weightUnit}{fitSuffix}",
-  productInBoxTemplate: "{product}{variantSuffix} · {count}",
-  removeShipment: "Remove shipment",
-  noShipmentMatches: "No shipments match your search.",
-  noShipmentsYet: "No packed shipments yet. Select a product to get started.",
-  reviewCourierRates: "Review courier rates",
-  quotedShipmentsTemplate: "{quoted} of {total} shipments quoted{suffix}",
-  gettingRatesSuffix: "Getting rates…",
-  retryRequiredTemplate: "{count} need a retry",
-  lowestRateSelected: "Lowest valid rate selected",
   backToAllocation: "Back to allocation",
-  retryFailedQuotes: "Retry failed quotes",
   productSingular: "product",
   productPlural: "products",
   packageShipmentSummaryTemplate: "{products} {product} ({units} {unit}) placed across {packages} {package} in {shipments} {shipment}",
@@ -135,7 +116,6 @@ export const sampleCustomShipmentAllocationLabels: CustomShipmentAllocationLabel
   suggestedPlacementMessageTemplate: "Placed {quantity} {unit} of {product} across {packageCount} {package}.",
   returnedLineMessageTemplate: "{product} returned to the unplaced queue.",
   previousDraftRestored: "Previous draft restored.",
-  removedShipmentMessageTemplate: "Shipment at {location} removed. Its units are back in the queue.",
 };
 
 export const sample500PickupLocations: CustomAllocationPickupLocation[] = Array.from({ length: 500 }, (_, index) => {
@@ -388,10 +368,18 @@ export const customShipmentAllocationCardProps: CustomShipmentAllocationCardProp
   initialSelectedProductId: 10000,
   autoSuggest: false,
   onGetCarriers: async (request) => {
-    logToShowcaseConsole(`[CustomShipmentAllocationCard] getCarriers: shipmentId=${String(request.shipmentId)}, weight=${request.totalWeightKgs}kg`);
-    const rates = await fetchShipmentRates(request);
-    logToShowcaseConsole(`[CustomShipmentAllocationCard] shippoRates: shipmentId=${String(request.shipmentId)}, count=${rates.length}`);
-    return rates;
+    const location = request.pickupLocation;
+    const locationName = location.addressNickName ?? String(location.pickupLocationId);
+    logToShowcaseConsole(`[CustomShipmentAllocationCard] getCarriers: shipmentId=${String(request.shipmentId)}, pickup=${locationName}, weight=${request.totalWeightKgs}kg`);
+    try {
+      const rates = await fetchShipmentRates(request);
+      logToShowcaseConsole(`[CustomShipmentAllocationCard] shippoRates: shipmentId=${String(request.shipmentId)}, pickup=${locationName}, count=${rates.length}`);
+      return rates;
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      logToShowcaseConsole(`[CustomShipmentAllocationCard] shippoError: shipmentId=${String(request.shipmentId)}, pickup=${locationName}, ${reason}`);
+      throw error;
+    }
   },
   onAllocationChange: (shipments) =>
     logToShowcaseConsole(`[CustomShipmentAllocationCard] allocationChange: ${shipments.length} draft shipment(s)`),

@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import styles from "../../styles/products.module.scss";
 import { GridProductItemCell, type GridProductItemCellLabels, type ProductBadgeColor } from "../Grid";
 import { GridChip } from "../Grid/GridChip";
@@ -117,10 +117,10 @@ export const ProductVariantGridDetails = memo(({
   }, [variantsProp, product]);
   const imageVariants = useMemo(() => buildImageVariants(variants, productId), [variants, productId]);
 
-  const handleQtyChange = (variantId: number, quantity: number): void => {
+  const handleQtyChange = useCallback((_productId: number, variantId: number, quantity: number): void => {
     setLocalQuantities((current) => ({ ...current, [variantId]: quantity }));
     onQuantityChange?.(productId, variantId, quantity);
-  };
+  }, [onQuantityChange, productId]);
 
   return (
     <div
@@ -154,7 +154,7 @@ export const ProductVariantGridDetails = memo(({
           return (
             <div className={`${styles.row} ops-product-variant-grid-details__row`} key={variantId} data-test-id={`${testId}-row-${variantId}`} data-testid={`${testId}-row-${variantId}`}>
               <GridProductItemCell
-                data={{ ...variant, productId }}
+                data={variant.productId === productId ? variant : { ...variant, productId }}
                 labels={productItemLabels}
                 locationLabels={locationLabels}
                 inventoryDialog={inventoryDialog}
@@ -169,7 +169,7 @@ export const ProductVariantGridDetails = memo(({
                 quantityEditable={quantityEditable}
                 quantity={currentQuantity}
                 variantModalType={variantModalType}
-                onQuantityChange={(_productId, changedVariantId, quantity) => handleQtyChange(changedVariantId, quantity)}
+                onQuantityChange={handleQtyChange}
                 formatDate={formatDate}
                 getConditionColor={getConditionColor}
                 getConditionLabel={getConditionLabel}

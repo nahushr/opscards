@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { GridAuditCell, type GridAuditActor } from "./GridAuditCell";
+import type { GridAuditActor } from "./GridAuditCell";
+import { ContactDetailsCard, type ContactDetailsCardData } from "./ContactDetailsCard";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
 
@@ -8,6 +9,7 @@ export interface AuditTrailCardLabels {
   createdBy: string;
   modifiedBy: string;
   emptyValue: string;
+  timestamp?: string;
   locale?: string;
   timeZone?: string;
 }
@@ -20,6 +22,7 @@ export interface AuditTrailCardProps {
   additionalEntries?: readonly AuditTrailCardEntry[];
   labels: AuditTrailCardLabels;
   icon?: ReactNode;
+  timestampIcon?: ReactNode;
   /** When true, omits the outer card chrome and duplicate header because a parent details card already wraps it. */
   embedded?: boolean;
   className?: string;
@@ -33,6 +36,19 @@ export interface AuditTrailCardEntry {
   timestamp?: string | number | Date | null;
 }
 
+function contactData(actor?: GridAuditActor | string | null): ContactDetailsCardData {
+  if (typeof actor === "string") {
+    const value = actor.trim();
+    return value.includes("@") ? { email: value } : { name: value };
+  }
+  if (!actor) return {};
+  return {
+    name: actor.name ?? [actor.firstName, actor.lastName].filter(Boolean).join(" "),
+    email: actor.email ?? actor.emailAddress ?? actor.loginName,
+    avatarUrl: actor.avatarUrl ?? actor.profilePictureUrl ?? actor.profilePicture ?? actor.photoUrl ?? actor.imageUrl,
+  };
+}
+
 /** Shared created/modified identity and timestamp card for read-only detail views. */
 export function AuditTrailCard({
   createdBy,
@@ -42,6 +58,7 @@ export function AuditTrailCard({
   additionalEntries = [],
   labels,
   icon,
+  timestampIcon,
   embedded = false,
   className,
   testId = "audit-trail-card",
@@ -55,18 +72,21 @@ export function AuditTrailCard({
   const entriesList = (
     <div className={styles.auditTrailEntries}>
       {entries.map(({ key, label, actor, timestamp }) => (
-        <section className={styles.auditTrailEntry} key={key} aria-label={label}>
-          <OpsText kind="overline" component="h4">{label}</OpsText>
-          <GridAuditCell
-            actor={actor}
+          <ContactDetailsCard
+            key={key}
+            data={contactData(actor)}
+            title={label}
             timestamp={timestamp}
+            showTimestamp
+            timestampIcon={timestampIcon}
             locale={labels.locale}
             timeZone={labels.timeZone}
-            emptyText={labels.emptyValue}
+            labels={{ emptyValue: labels.emptyValue, timestamp: labels.timestamp }}
             showAvatar
+            showPhone={false}
+            showAddress={false}
             testId={`${testId}-${key}`}
           />
-        </section>
       ))}
     </div>
   );

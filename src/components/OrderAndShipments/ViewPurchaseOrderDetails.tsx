@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import DOMPurify from "dompurify";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import type { OpsViewFieldsProps } from "../../models";
@@ -486,37 +487,45 @@ export function ViewPurchaseOrderDetails({
       timestamp: data.rejectedAt ?? data.rejectedDate,
     },
   ].filter(({ actor, timestamp }) => actor != null || timestamp != null);
-  const mappedProductRows: GridValidRowModel[] = (data.products ?? []).map((product, index) => ({
-    ...product,
-    id: product.productId ?? `${product.sku}-${index}`,
-    productDetails: {
-      title: product.title,
-      images: product.image ? [{ url: product.image, alt: product.title, label: product.title }] : [],
-      badges: product.category ? [product.category] : [],
-    },
-    variants: product.variants ?? [],
-  }));
+  const mappedProductRows = useMemo<GridValidRowModel[]>(
+    () =>
+      (data.products ?? []).map((product, index) => ({
+        ...product,
+        id: product.productId ?? `${product.sku}-${index}`,
+        productDetails: {
+          title: product.title,
+          images: product.image ? [{ url: product.image, alt: product.title, label: product.title }] : [],
+          badges: product.category ? [product.category] : [],
+        },
+        variants: product.variants ?? [],
+      })),
+    [data.products],
+  );
   const productRows = productGrid?.rows ?? mappedProductRows;
-  const paymentRows: GridValidRowModel[] = (data.payments ?? []).map((payment) => ({
-    ...payment,
-    id: payment.paymentId,
-    paymentId: payment.paymentId,
-    paymentStatus: payment.paymentStatus ?? payment.status,
-    orderAmount: payment.orderAmount ?? payment.amount,
-    amountPaid: payment.amountPaid ?? payment.amount,
-    orderNumber: data.purchaseOrderNumber,
-    paymentMetadata: {
-      ...(payment.paymentMetadata ?? {}),
-      purchaseOrderNumber: data.purchaseOrderNumber,
-      paymentId: payment.paymentId,
-      paymentDate: payment.paymentDate,
-      paymentMethod: payment.paymentMethod,
-      referenceNumber: payment.referenceNumber,
-      amount: payment.amount,
-      currency: payment.currency,
-      status: payment.status,
-    },
-  }));
+  const paymentRows = useMemo<GridValidRowModel[]>(
+    () =>
+      (data.payments ?? []).map((payment) => ({
+        ...payment,
+        id: payment.paymentId,
+        paymentId: payment.paymentId,
+        paymentStatus: payment.paymentStatus ?? payment.status,
+        orderAmount: payment.orderAmount ?? payment.amount,
+        amountPaid: payment.amountPaid ?? payment.amount,
+        orderNumber: data.purchaseOrderNumber,
+        paymentMetadata: {
+          ...(payment.paymentMetadata ?? {}),
+          purchaseOrderNumber: data.purchaseOrderNumber,
+          paymentId: payment.paymentId,
+          paymentDate: payment.paymentDate,
+          paymentMethod: payment.paymentMethod,
+          referenceNumber: payment.referenceNumber,
+          amount: payment.amount,
+          currency: payment.currency,
+          status: payment.status,
+        },
+      })),
+    [data.payments, data.purchaseOrderNumber],
+  );
 
   return (
     <div
@@ -640,79 +649,34 @@ export function ViewPurchaseOrderDetails({
             </div>
           </div>
 
-          {/* Contact Details */}
-          <div
-            style={{
-              padding: 18,
-              borderRadius: 12,
-              border: "1px solid #e0ebe2",
-              backgroundColor: "#fff",
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
+          <ContactDetailsCard
+            data={{
+              name: address?.nameOnAddress,
+              email: address?.emailOnAddress,
+              phone: address?.phoneOnAddress,
+              countryCode: deliveryPhoneCountryCode,
             }}
-          >
-            <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#546e5f", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              {labels.deliveryContactTitle}
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              {icons?.deliveryContact != null && (
-                <div style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: "50%",
-                  backgroundColor: "#e8f5ec",
-                  color: "#087d70",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontWeight: 700,
-                  fontSize: "0.9rem",
-                }}>
-                  {resolveOpsIcon(icons.deliveryContact)}
-                </div>
-              )}
-              <div>
-                <div style={{ fontSize: "0.92rem", fontWeight: 700, color: "#243b31" }}>
-                  {format(address?.nameOnAddress)}
-                </div>
-                {address?.contactRole && <div style={{ fontSize: "0.82rem", color: "#6a7e71" }}>{address.contactRole}</div>}
-              </div>
-            </div>
-
-            {address?.emailOnAddress && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem", color: "#087d70" }}>
-                {icons?.deliveryEmail != null && resolveOpsIcon(icons.deliveryEmail)}
-                <a
-                  href={`mailto:${address.emailOnAddress}`}
-                  aria-label={labels.emailLinkTemplate.replace("{email}", address.emailOnAddress)}
-                  title={labels.emailLinkTemplate.replace("{email}", address.emailOnAddress)}
-                  style={{ color: "#087d70", textDecoration: "none", fontWeight: 600 }}
-                >
-                  {address.emailOnAddress}
-                </a>
-              </div>
-            )}
-
-            {address?.phoneOnAddress && (
-              <a
-                className={styles.deliveryPhoneLink}
-                href={`tel:${deliveryPhoneHref}`}
-                aria-label={labels.callPhoneTemplate.replace("{phone}", deliveryPhone?.display ?? address.phoneOnAddress)}
-                title={labels.callPhoneTemplate.replace("{phone}", deliveryPhone?.display ?? address.phoneOnAddress)}
-                data-testid={`${testId}-delivery-phone`}
-                data-test-id={`${testId}-delivery-phone`}
-              >
-                {icons?.deliveryPhone != null && resolveOpsIcon(icons.deliveryPhone)}
-                {deliveryPhoneFlag != null && deliveryPhoneCountryCode && (
-                  <span className={styles.deliveryPhoneFlag} role="img" aria-label={labels.phoneFlagTemplate.replace("{countryCode}", deliveryPhoneCountryCode)}>
-                    {deliveryPhoneFlag}
-                  </span>
-                )}
-                <span>{deliveryPhone?.display ?? address.phoneOnAddress}</span>
-              </a>
-            )}
-          </div>
+            title={labels.deliveryContactTitle}
+            icon={resolveOpsIcon(icons?.deliveryContact)}
+            subtitle={address?.contactRole}
+            icons={{
+              email: resolveOpsIcon(icons?.deliveryEmail),
+              phone: resolveOpsIcon(icons?.deliveryPhone),
+            }}
+            emailTitle={address?.emailOnAddress ? labels.emailLinkTemplate.replace("{email}", address.emailOnAddress) : undefined}
+            emailAriaLabel={address?.emailOnAddress ? labels.emailLinkTemplate.replace("{email}", address.emailOnAddress) : undefined}
+            phoneTitle={deliveryPhone?.display || address?.phoneOnAddress ? labels.callPhoneTemplate.replace("{phone}", deliveryPhone?.display ?? address?.phoneOnAddress ?? "") : undefined}
+            phoneHref={deliveryPhoneHref ? `tel:${deliveryPhoneHref}` : undefined}
+            phoneDisplay={deliveryPhone?.display}
+            phoneFlag={deliveryPhoneFlag}
+            phoneFlagLabel={deliveryPhoneCountryCode ? labels.phoneFlagTemplate.replace("{countryCode}", deliveryPhoneCountryCode) : undefined}
+            phoneAriaLabel={deliveryPhone?.display || address?.phoneOnAddress ? labels.callPhoneTemplate.replace("{phone}", deliveryPhone?.display ?? address?.phoneOnAddress ?? "") : undefined}
+            showAvatar={false}
+            showNameIcon={false}
+            labels={{ emptyValue: labels.empty }}
+            className={styles.receivingContactCard}
+            testId={`${testId}-receiving-contact`}
+          />
         </div>
       </section>
 

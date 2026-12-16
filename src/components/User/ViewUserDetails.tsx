@@ -1,14 +1,13 @@
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { OpsText } from "../Primitives/typography";
 import type { OpsViewFieldsProps } from "../../models";
@@ -59,6 +58,9 @@ export interface ViewIdentityLabels {
   membersTitle?: string;
   membersSubtitle?: string;
   name?: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
   groupDescription?: string;
   addressTitle?: string;
   addressSubtitle?: string;
@@ -76,6 +78,9 @@ export const DEFAULT_VIEW_USER_LABELS: Required<
     | "title"
     | "subtitle"
     | "information"
+    | "contactName"
+    | "email"
+    | "phone"
     | "userId"
     | "role"
     | "status"
@@ -95,6 +100,9 @@ export const DEFAULT_VIEW_USER_LABELS: Required<
   title: "User account & identity",
   subtitle: "Account credentials, role assignment, and multi-factor access profile",
   information: "Personal & contact information",
+  contactName: "Full name",
+  email: "Email address",
+  phone: "Phone number",
   userId: "User ID",
   role: "Role",
   status: "Status",
@@ -291,16 +299,19 @@ export function ViewUserDetails({
           )}
         </header>
 
+        <ContactDetailsCard
+          data={{ name: fullName, email, phone }}
+          title={labels.information}
+          labels={{ name: labels.contactName, email: labels.email, phone: labels.phone, emptyValue: labels.empty }}
+          testId={`${testId}-user-contact`}
+        />
+
         <dl className={styles.fields}>
           <div className={styles.field}>
             <dt>{labels.userId ?? "User ID"}</dt>
             <dd style={{ color: "#087d70", fontWeight: 700, fontSize: "1.05rem" }}>
               #{typeof userId === "number" ? `USR-${userId}` : String(userId)}
             </dd>
-          </div>
-          <div className={styles.field}>
-            <dt>Full Name</dt>
-            <dd style={{ fontWeight: 700, fontSize: "1.05rem" }}>{format(fullName)}</dd>
           </div>
           <div className={styles.field}>
             <dt>{labels.role ?? "Role"}</dt>
@@ -312,52 +323,6 @@ export function ViewUserDetails({
             <dt>{labels.status ?? "Account Status"}</dt>
             <dd>
               <GridChip label={status} tone={statusTone(status)} size="medium" />
-            </dd>
-          </div>
-          <div className={styles.field}>
-            <dt>Email Address</dt>
-            <dd>
-              {email ? (
-                <a
-                  href={`mailto:${email}`}
-                  style={{
-                    color: "#087d70",
-                    textDecoration: "none",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <EmailOutlinedIcon style={{ fontSize: 16 }} />
-                  {email}
-                </a>
-              ) : (
-                labels.empty
-              )}
-            </dd>
-          </div>
-          <div className={styles.field}>
-            <dt>Phone Number</dt>
-            <dd>
-              {phone ? (
-                <a
-                  href={`tel:${phone}`}
-                  style={{
-                    color: "#087d70",
-                    textDecoration: "none",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <PhoneOutlinedIcon style={{ fontSize: 16 }} />
-                  {phone}
-                </a>
-              ) : (
-                labels.empty
-              )}
             </dd>
           </div>
           {dateOfBirth && (
@@ -665,40 +630,15 @@ export function ViewUserGroupDetails({
         {members.length > 0 ? (
           <div className={styles.richGrid}>
             {members.map((member, index) => (
-              <div key={member.id ?? index} className={styles.richValue} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: "50%",
-                    backgroundColor: "#e8f5ec",
-                    color: "#087d70",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: 700,
-                    fontSize: "0.95rem",
-                    flexShrink: 0,
-                  }}
-                >
-                  {member.name[0]?.toUpperCase() ?? "U"}
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {member.name}
-                  </div>
-                  {member.email && (
-                    <div style={{ fontSize: 12, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {member.email}
-                    </div>
-                  )}
-                  {member.role && (
-                    <div style={{ marginTop: 4 }}>
-                      <GridChip label={member.role} tone="neutral" size="small" />
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ContactDetailsCard
+                key={member.id ?? index}
+                data={{ name: member.name, email: member.email, avatarUrl: member.avatarUrl }}
+                subtitle={member.role}
+                showPhone={false}
+                showAddress={false}
+                labels={{ emptyValue: labels.empty }}
+                testId={`${testId}-member-${member.id ?? index}`}
+              />
             ))}
           </div>
         ) : (

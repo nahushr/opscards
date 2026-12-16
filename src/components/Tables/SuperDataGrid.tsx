@@ -1099,6 +1099,9 @@ function getAutoSizeDataKey<Row extends SuperDataGridRow>(
       return `${index}:${hashAutoSizeSignature(getAutoSizeValueSignature(row))}`;
     }
     const record = row as Record<string, unknown>;
+    if (record.__productGridDetail) {
+      return "";
+    }
     const rowId = record.id ?? record._id ?? record.userId ?? index;
     const fieldValues = Object.keys(record)
       .sort((left, right) => left.localeCompare(right))
@@ -1381,8 +1384,8 @@ export function SuperDataGrid<
   );
   const autoSizeColumnFieldsKey = autoSizeColumnFields.join("\u0000");
   const autoSizeDataKey = useMemo(
-    () => getAutoSizeDataKey(data),
-    [data],
+    () => (sizeColumnsToContent && autoSizeColumnFields.length > 0 ? getAutoSizeDataKey(data) : ""),
+    [autoSizeColumnFields.length, data, sizeColumnsToContent],
   );
   const autoSizeColumnDefinitionsKey = useMemo(
     () => createUniqueId("columns"),

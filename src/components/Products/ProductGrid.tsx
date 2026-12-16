@@ -1,5 +1,4 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Collapse from "@mui/material/Collapse";
+import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import RemoveIcon from "@mui/icons-material/Remove";
@@ -95,12 +94,7 @@ const PRODUCT_GRID_FILLED_ACTION_STYLE = {
 interface DetailRow extends GridValidRowModel {
   id: string;
   __productGridDetail: true;
-  __productGridClosing: boolean;
   parentProduct: GridValidRowModel;
-}
-
-interface ClosingProductRow {
-  exited: boolean;
 }
 
 export const defaultProductGridMinimumWidth = 1860;
@@ -331,90 +325,46 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
   });
 
   const expanded = expandedProductIds ?? internalExpanded;
+  const expandedRef = useRef(expanded);
+  expandedRef.current = expanded;
   const expandedSet = useMemo(() => new Set(expanded), [expanded]);
+  const expandedSetRef = useRef(expandedSet);
+  expandedSetRef.current = expandedSet;
   const sourceRows = serverGrid.rows;
-  const [closingRows, setClosingRows] = useState<ReadonlyMap<GridRowId, ClosingProductRow>>(() => new Map());
-  const closingRowsRef = useRef(closingRows);
-  closingRowsRef.current = closingRows;
   const resolveProductId = useCallback((row: GridValidRowModel): GridRowId =>
     getRowId?.(row) ?? row.id ?? row.productId ?? row.product?.productId, [getRowId]);
 
   const toggle = useCallback((id: GridRowId) => {
-    const isExpanded = expandedSet.has(id) && !closingRows.has(id);
+    const isExpanded = expandedSetRef.current.has(id);
     const next = isExpanded
-      ? expanded.filter(item => item !== id)
-      : expandedSet.has(id)
-        ? expanded
-        : [...expanded, id];
-
-    if (isExpanded) {
-      const parentProduct = sourceRows.find(row => resolveProductId(row) === id);
-      if (parentProduct) setClosingRows(current => new Map(current).set(id, { exited: false }));
-    } else if (closingRows.has(id)) {
-      setClosingRows(current => {
-        if (!current.has(id)) return current;
-        const nextClosingRows = new Map(current);
-        nextClosingRows.delete(id);
-        return nextClosingRows;
-      });
-    }
+      ? expandedRef.current.filter(item => item !== id)
+      : [...expandedRef.current, id];
 
     if (expandedProductIds == null) setInternalExpanded(next);
     onExpandedProductIdsChange?.(next);
-  }, [closingRows, expanded, expandedProductIds, expandedSet, onExpandedProductIdsChange, resolveProductId, sourceRows]);
-
-  const expandedSetRef = useRef(expandedSet);
-  expandedSetRef.current = expandedSet;
+  }, [expandedProductIds, onExpandedProductIdsChange]);
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
-  const finishClose = useCallback((id: GridRowId) => {
-    setClosingRows(current => {
-      const closingRow = current.get(id);
-      if (!closingRow) return current;
-      const nextClosingRows = new Map(current);
-      if (expandedSetRef.current.has(id)) {
-        nextClosingRows.set(id, { ...closingRow, exited: true });
-      } else {
-        nextClosingRows.delete(id);
-      }
-      return nextClosingRows;
-    });
-  }, []);
-  const finishCloseRef = useRef(finishClose);
-  finishCloseRef.current = finishClose;
-
-  const previousExpandedSetRef = useRef(expandedSet);
-  useEffect(() => {
-    const completedCloseIds = [...closingRows]
-      .filter(([id, closingRow]) => closingRow.exited && !expandedSet.has(id))
-      .map(([id]) => id);
-    const removedIds = [...previousExpandedSetRef.current].filter(id => !expandedSet.has(id) && !closingRows.has(id));
-    previousExpandedSetRef.current = expandedSet;
-    if (!removedIds.length && !completedCloseIds.length) return;
-
-    setClosingRows(current => {
-      const nextClosingRows = new Map(current);
-      completedCloseIds.forEach(id => nextClosingRows.delete(id));
-      removedIds.forEach(id => {
-        const parentProduct = sourceRows.find(row => resolveProductId(row) === id);
-        if (parentProduct) nextClosingRows.set(id, { exited: false });
-      });
-      return nextClosingRows;
-    });
-  }, [closingRows, expandedSet, resolveProductId, sourceRows]);
 
   const effectiveVariantDetails = showVariantExpander ? (variantDetails ?? DEFAULT_VARIANT_DETAILS) : undefined;
-  const visibleRows = useMemo(() => sourceRows.flatMap((row) => {
-    const id = resolveProductId(row);
-    const isClosing = id != null && closingRows.has(id);
-    if (!effectiveVariantDetails || id == null || (!expandedSet.has(id) && !isClosing) || getVariants(row).length === 0) return [row];
-    return [row, {
-      id: `product-variant-details-${String(id)}`,
-      __productGridDetail: true,
-      __productGridClosing: isClosing,
-      parentProduct: row,
-    } as DetailRow];
-  }), [sourceRows, resolveProductId, effectiveVariantDetails, expandedSet, closingRows]);
+  const detailVariantProps = useMemo(() => {
+    if (!effectiveVariantDetails) return undefined;
+    const { expandLabelTemplate: _expand, collapseLabelTemplate: _collapse, ...rest } = effectiveVariantDetails;
+    return rest;
+  }, [effectiveVariantDetails]);
+
+  const visibleRows = useMemo(() => {
+    if (!effectiveVariantDetails || expandedSet.size === 0) return sourceRows;
+    return sourceRows.flatMap((row) => {
+      const id = resolveProductId(row);
+      if (id == null || !expandedSet.has(id) || getVariants(row).length === 0) return [row];
+      return [row, {
+        id: `product-variant-details-${String(id)}`,
+        __productGridDetail: true,
+        parentProduct: row,
+      } as DetailRow];
+    });
+  }, [sourceRows, resolveProductId, effectiveVariantDetails, expandedSet]);
 
   const gridColumns = useMemo<GridColDef[]>(() => {
     const standard: GridColDef[] = columns ?? [
@@ -450,23 +400,15 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       colSpan: (_value, row) => isDetailRow(row) ? base.length + 1 : 1,
       renderCell: ({ row }) => {
         if (isDetailRow(row)) {
-          const { expandLabelTemplate: _expand, collapseLabelTemplate: _collapse, ...detailsProps } = effectiveVariantDetails;
+          if (!detailVariantProps) return null;
           const gridTestId = dataTestId ?? "opscards-products-grid";
           const parentId = String(resolveProductId(row.parentProduct) ?? "row");
           return <div className={`${styles.detailContent} ${checkboxSelection ? styles.detailContentWithSelection : styles.detailContentWithoutSelection}`} data-testid={`${gridTestId}-variants-${parentId}`} data-test-id={`${gridTestId}-variants-${parentId}`}>
-            <Collapse
-              className={styles.detailCollapse}
-              in={!row.__productGridClosing}
-              appear
-              timeout={{ enter: 220, exit: 180 }}
-              onExited={() => finishCloseRef.current(resolveProductId(row.parentProduct) ?? row.id)}
-            >
-              <ProductVariantGridDetails {...detailsProps} testId={`${gridTestId}-variant-details-${parentId}`} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
-            </Collapse>
+            <ProductVariantGridDetails {...detailVariantProps} testId={`${gridTestId}-variant-details-${parentId}`} imageGalleryLabels={imageGalleryLabels} product={row.parentProduct} variants={getVariants(row.parentProduct)} />
           </div>;
         }
         const id = resolveProductId(row);
-        const isExpanded = expandedSetRef.current.has(id) && !closingRowsRef.current.has(id);
+        const isExpanded = expandedSetRef.current.has(id);
         const title = getProductTitle(row);
         const label = (isExpanded ? effectiveVariantDetails.collapseLabelTemplate : effectiveVariantDetails.expandLabelTemplate).replace(/\{product\}/g, title);
         const gridTestId = dataTestId ?? "opscards-products-grid";
@@ -483,7 +425,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
       },
     };
     return [expander, ...base];
-  }, [additionalColumns, checkboxSelection, columns, visibleColumns, dataTestId, imageGalleryLabels, labels.cells.productHtml, resolveProductId, effectiveVariantDetails]);
+  }, [additionalColumns, checkboxSelection, columns, visibleColumns, dataTestId, imageGalleryLabels, labels.cells.productHtml, resolveProductId, effectiveVariantDetails, detailVariantProps]);
 
   const gridTestId = dataTestId ?? "opscards-products-grid";
   const resolvedGridColumns = useMemo(

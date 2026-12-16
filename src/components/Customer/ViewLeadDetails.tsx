@@ -1,8 +1,6 @@
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
@@ -11,6 +9,7 @@ import type { OpsViewFieldsProps } from "../../models";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { GridChip, type GridChipTone } from "../Grid/GridChip";
 import { AuditTrailCard, type AuditTrailCardLabels } from "../Grid/AuditTrailCard";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { DEFAULT_AUDIT_TRAIL_LABELS } from "../Tables/defaultGridLabels";
 import { OpsText } from "../Primitives/typography";
@@ -201,6 +200,12 @@ export function ViewLeadDetails({
           )}
         </header>
 
+        <ContactDetailsCard
+          data={{ name: fullName, email: data.email, phone: data.phone }}
+          labels={{ name: labels.contactName, email: labels.email, phone: labels.phone, emptyValue: labels.empty }}
+          testId={`${testId}-lead-contact`}
+        />
+
         <dl className={styles.fields}>
           <div className={styles.field}>
             <dt>{labels.leadId}</dt>
@@ -209,60 +214,8 @@ export function ViewLeadDetails({
             </dd>
           </div>
           <div className={styles.field}>
-            <dt>{labels.contactName}</dt>
-            <dd style={{ fontWeight: 700, fontSize: "1.05rem" }}>
-              {format(fullName)}
-            </dd>
-          </div>
-          <div className={styles.field}>
             <dt>{labels.jobTitle}</dt>
             <dd style={{ fontWeight: 600 }}>{format(data.title)}</dd>
-          </div>
-          <div className={styles.field}>
-            <dt>{labels.email}</dt>
-            <dd>
-              {data.email ? (
-                <a
-                  href={`mailto:${data.email}`}
-                  style={{
-                    color: "#087d70",
-                    textDecoration: "none",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <EmailOutlinedIcon style={{ fontSize: 16 }} />
-                  {data.email}
-                </a>
-              ) : (
-                labels.empty
-              )}
-            </dd>
-          </div>
-          <div className={styles.field}>
-            <dt>{labels.phone}</dt>
-            <dd>
-              {data.phone ? (
-                <a
-                  href={`tel:${data.phone}`}
-                  style={{
-                    color: "#087d70",
-                    textDecoration: "none",
-                    fontWeight: 600,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                  }}
-                >
-                  <PhoneOutlinedIcon style={{ fontSize: 16 }} />
-                  {data.phone}
-                </a>
-              ) : (
-                labels.empty
-              )}
-            </dd>
           </div>
           <div className={styles.field}>
             <dt>{labels.source}</dt>
@@ -274,42 +227,24 @@ export function ViewLeadDetails({
               <GridChip label={data.stage} tone={stageTone(data.stage)} size="medium" />
             </dd>
           </div>
-          <div className={styles.field}>
-            <dt>{labels.assignedAgent}</dt>
-            <dd>
-              {assignedAgentName ? (
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <div
-                    style={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: "50%",
-                      backgroundColor: "#e8f5ec",
-                      color: "#087d70",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontWeight: 700,
-                      fontSize: 12,
-                    }}
-                  >
-                    {assignedAgentName[0]?.toUpperCase()}
-                  </div>
-                  <div>
-                    <span style={{ fontWeight: 600 }}>{assignedAgentName}</span>
-                    {assignedAgentEmail && (
-                      <span style={{ display: "block", fontSize: 11, color: "#6a7e71" }}>
-                        {assignedAgentEmail}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                labels.empty
-              )}
-            </dd>
-          </div>
         </dl>
+
+        {(assignedAgentName || assignedAgentEmail) && (
+          <ContactDetailsCard
+            data={{
+              name: assignedAgentName,
+              email: assignedAgentEmail,
+              phone: typeof data.assignedAgent === "object" ? data.assignedAgent.phone : undefined,
+              avatarUrl: typeof data.assignedAgent === "object" ? data.assignedAgent.avatarUrl : undefined,
+            }}
+            title={labels.assignedAgent}
+            showPhone={typeof data.assignedAgent === "object"}
+            showAddress={false}
+            labels={{ emptyValue: labels.empty }}
+            className={styles.assignedAgentCard}
+            testId={`${testId}-assigned-agent`}
+          />
+        )}
 
         {data.labels && data.labels.length > 0 && (
           <div className={styles.flags}>

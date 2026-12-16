@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import { getProductGridMinimumWidth, ProductGrid, type ProductGridProps } from "../Products/ProductGrid";
 import { getPackageGridMinimumWidth, PackageGrid, type PackageGridProps } from "../Packaging/PackageGrid";
@@ -134,14 +134,20 @@ function withPickupLocationId<T extends Pick<ProductGridProps, "fetchData" | "en
 /** Renders the same configured, non-selectable inventory grid in dialogs and detail views. */
 export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInventoryGridProps>): JSX.Element {
   const resolvedTestId = props.testId ?? props.options?.dataTestId ?? `pickup-location-inventory-grid-${props.variant}`;
+  const scopedOptions = useMemo(
+    () => withPickupLocationId(props.options as Pick<ProductGridProps, "fetchData" | "endpoints" | "dataSource"> | undefined, props.pickupLocationId),
+    [props.options, props.pickupLocationId],
+  );
+  const stableRows = useMemo(() => (props.rows ? [...props.rows] : []), [props.rows]);
+
   if (props.variant === "products") {
-    const scopedOptions = withPickupLocationId(props.options, props.pickupLocationId);
-    const productGridMinWidth = getProductGridMinimumWidth(scopedOptions?.columns);
+    const productOptions = scopedOptions as Omit<PickupLocationInventoryProductGridOptions, "rows"> | undefined;
+    const productGridMinWidth = getProductGridMinimumWidth(productOptions?.columns);
     const hasEndpoint = Boolean(
-      scopedOptions?.fetchData ??
-      scopedOptions?.endpoints?.fetchData ??
-      scopedOptions?.dataSource?.fetchData ??
-      scopedOptions?.dataSource?.endpoints?.fetchData,
+      productOptions?.fetchData ??
+      productOptions?.endpoints?.fetchData ??
+      productOptions?.dataSource?.fetchData ??
+      productOptions?.dataSource?.endpoints?.fetchData,
     );
 
     return (
@@ -157,16 +163,16 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
       >
         <div style={{ width: "100%", minWidth: props.fillHeight ? 0 : `${productGridMinWidth}px` }}>
           <ProductGrid
-            {...scopedOptions}
-            rows={hasEndpoint ? undefined : [...(props.rows ?? [])]}
+            {...productOptions}
+            rows={hasEndpoint ? undefined : stableRows}
             paginationMode={hasEndpoint ? "server" : "client"}
             filterMode={hasEndpoint ? "server" : "client"}
             sortingMode={hasEndpoint ? "server" : "client"}
             checkboxSelection={false}
             showCheckboxes={false}
             showActionsColumn={false}
-            disableViews={scopedOptions?.disableViews}
-            hideIncludeDeleted={scopedOptions?.hideIncludeDeleted ?? true}
+            disableViews={productOptions?.disableViews}
+            hideIncludeDeleted={productOptions?.hideIncludeDeleted ?? true}
             showAllView={false}
             showToolbar
             hideFooter={false}
@@ -174,25 +180,25 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
             embedded
             embeddedFrame={false}
             workspacePadding="none"
-            autoSizeColumns={props.fillHeight ? false : (scopedOptions?.autoSizeColumns ?? false)}
-            gridPreferenceDefaultPageSize={scopedOptions?.gridPreferenceDefaultPageSize ?? 10}
-            gridKey={scopedOptions?.gridKey ?? "opscards-location-inventory-products"}
-            columnHeaderHeight={scopedOptions?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
-            height={props.fillHeight ? "100%" : scopedOptions?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
-            minHeight={props.fillHeight ? "100%" : scopedOptions?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}
+            autoSizeColumns={props.fillHeight ? false : (productOptions?.autoSizeColumns ?? false)}
+            gridPreferenceDefaultPageSize={productOptions?.gridPreferenceDefaultPageSize ?? 10}
+            gridKey={productOptions?.gridKey ?? "opscards-location-inventory-products"}
+            columnHeaderHeight={productOptions?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
+            height={props.fillHeight ? "100%" : productOptions?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
+            minHeight={props.fillHeight ? "100%" : productOptions?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}
           />
         </div>
       </div>
     );
   }
 
-  const scopedOptions = withPickupLocationId(props.options, props.pickupLocationId);
-  const packageGridMinWidth = getPackageGridMinimumWidth(scopedOptions?.columns);
+  const packageOptions = scopedOptions as Omit<PickupLocationInventoryPackageGridOptions, "rows"> | undefined;
+  const packageGridMinWidth = getPackageGridMinimumWidth(packageOptions?.columns);
   const hasEndpoint = Boolean(
-    scopedOptions?.fetchData ??
-    scopedOptions?.endpoints?.fetchData ??
-    scopedOptions?.dataSource?.fetchData ??
-    scopedOptions?.dataSource?.endpoints?.fetchData,
+    packageOptions?.fetchData ??
+    packageOptions?.endpoints?.fetchData ??
+    packageOptions?.dataSource?.fetchData ??
+    packageOptions?.dataSource?.endpoints?.fetchData,
   );
 
   return (
@@ -208,16 +214,16 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
     >
       <div style={{ width: "100%", minWidth: props.fillHeight ? 0 : `${packageGridMinWidth}px` }}>
         <PackageGrid
-          {...scopedOptions}
-          rows={hasEndpoint ? undefined : [...(props.rows ?? [])]}
+          {...packageOptions}
+          rows={hasEndpoint ? undefined : stableRows}
           paginationMode={hasEndpoint ? "server" : "client"}
           filterMode={hasEndpoint ? "server" : "client"}
           sortingMode={hasEndpoint ? "server" : "client"}
           checkboxSelection={false}
           showCheckboxes={false}
           showActionsColumn={false}
-          disableViews={scopedOptions?.disableViews}
-          hideIncludeDeleted={scopedOptions?.hideIncludeDeleted ?? true}
+          disableViews={packageOptions?.disableViews}
+          hideIncludeDeleted={packageOptions?.hideIncludeDeleted ?? true}
           showAllView={false}
           showToolbar
           hideFooter={false}
@@ -225,12 +231,12 @@ export function PickupLocationInventoryGrid(props: Readonly<PickupLocationInvent
           embedded
           embeddedFrame={false}
           workspacePadding="none"
-          autoSizeColumns={props.fillHeight ? false : (scopedOptions?.autoSizeColumns ?? false)}
-          gridPreferenceDefaultPageSize={scopedOptions?.gridPreferenceDefaultPageSize ?? 10}
-          gridKey={scopedOptions?.gridKey ?? "opscards-location-inventory-packages"}
-          columnHeaderHeight={scopedOptions?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
-          height={props.fillHeight ? "100%" : scopedOptions?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
-          minHeight={props.fillHeight ? "100%" : scopedOptions?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}
+          autoSizeColumns={props.fillHeight ? false : (packageOptions?.autoSizeColumns ?? false)}
+          gridPreferenceDefaultPageSize={packageOptions?.gridPreferenceDefaultPageSize ?? 10}
+          gridKey={packageOptions?.gridKey ?? "opscards-location-inventory-packages"}
+          columnHeaderHeight={packageOptions?.columnHeaderHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.columnHeaderHeight}
+          height={props.fillHeight ? "100%" : packageOptions?.height ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.height}
+          minHeight={props.fillHeight ? "100%" : packageOptions?.minHeight ?? PICKUP_LOCATION_INVENTORY_GRID_LAYOUT.minHeight}
         />
       </div>
     </div>

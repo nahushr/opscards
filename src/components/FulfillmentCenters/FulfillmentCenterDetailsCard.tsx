@@ -1,10 +1,8 @@
 import { type ReactNode } from "react";
 import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
-import EmailOutlined from "@mui/icons-material/EmailOutlined";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import type { OpsBaseComponentProps } from "../../models";
-import { AppAvatar } from "../Primitives";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
 import styles from "../../styles/fulfillmentCenters.module.scss";
 
@@ -74,15 +72,6 @@ export interface FulfillmentCenterDetailsCardLabels {
 
 function interpolate(template: string | undefined, values: Record<string, string | number>, fallbackTemplate = ""): string {
   return (template ?? fallbackTemplate).replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
-}
-
-function getInitials(name: string | undefined, fallback: string): string {
-  if (!name) return fallback;
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
 }
 
 /** Display label for fulfillment center and pickup location details. */
@@ -162,8 +151,6 @@ export function FulfillmentCenterDetailsCard({
       : undefined
   );
 
-  const initials = getInitials(contactName, labels.fallbackInitials);
-
   return (
     <section
       aria-label={interpolate(labels.rootAriaLabelTemplate, { name }, "Fulfillment center details for {name}")}
@@ -198,64 +185,18 @@ export function FulfillmentCenterDetailsCard({
       </div>
 
       <div className={styles.contentGrid}>
-        <div className={styles.contactBlock}>
-          <AppAvatar
-            src={contactAvatar || undefined}
-            alt={contactName}
-            className={styles.contactAvatar}
-            sx={{
-              width: 36,
-              height: 36,
-              fontSize: "0.825rem",
-              fontWeight: 750,
-              bgcolor: "#087d70",
-              color: "#ffffff",
-            }}
-          >
-            {initials}
-          </AppAvatar>
-          <div className={styles.contactInfo}>
-            <div className={styles.contactNameRow}>
-              <span className={styles.contactName} data-testid={`${testId}-contact-name`} data-test-id={`${testId}-contact-name`}>
-                {contactName}
-              </span>
-              <span className={styles.contactRole} data-testid={`${testId}-contact-role`} data-test-id={`${testId}-contact-role`}>
-                {location.role || labels.fallbackRole}
-              </span>
-            </div>
-            <div className={styles.contactLinks}>
-              {email && (
-                <a
-                  href={`mailto:${email}`}
-                  className={styles.contactLink}
-                  title={interpolate(labels.emailTitleTemplate, { email }, "Email {email}")}
-                  data-testid={`${testId}-contact-email`}
-                  data-test-id={`${testId}-contact-email`}
-                >
-                  <EmailOutlined aria-hidden="true" />
-                  <span>{email}</span>
-                </a>
-              )}
-              {phoneInfo?.display && (
-                <a
-                  href={`tel:${rawPhone}`}
-                  className={styles.contactLink}
-                  title={interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}")}
-                  data-testid={`${testId}-contact-phone`}
-                  data-test-id={`${testId}-contact-phone`}
-                >
-                  <PhoneOutlined aria-hidden="true" />
-                  {phoneInfo.flag && (
-                    <span className={styles.flagIcon} role="img" aria-label={phoneInfo.countryCode || labels.countryFallbackLabel}>
-                      {phoneInfo.flag}
-                    </span>
-                  )}
-                  <span>{phoneInfo.display}</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
+        <ContactDetailsCard
+          data={{ name: contactName, email, phone: rawPhone, avatarUrl: contactAvatar, countryCode: phoneInfo?.countryCode }}
+          subtitle={location.role || labels.fallbackRole}
+          phoneDisplay={phoneInfo?.display}
+          phoneCountryCode={phoneInfo?.countryCode}
+          emailTitle={email ? interpolate(labels.emailTitleTemplate, { email }, "Email {email}") : undefined}
+          phoneTitle={phoneInfo?.display ? interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}") : undefined}
+          phoneAriaLabel={phoneInfo?.display ? interpolate(labels.phoneTitleTemplate, { phone: phoneInfo.display }, "Call {phone}") : undefined}
+          showAddress={false}
+          className={styles.contactDetails}
+          testId={`${testId}-contact`}
+        />
 
         {(street || cityStateZipCountry) && (
           <div className={styles.addressBlock} title={fullAddressTitle} data-testid={`${testId}-address`} data-test-id={`${testId}-address`}>

@@ -3,7 +3,7 @@ import type { ComponentDoc } from "../../../types";
 export const customShipmentAllocationCardApiDoc: Omit<ComponentDoc, "category" | "code" | "render" | "dataPreview"> = {
   id: "custom-shipment-allocation-card",
   name: "CustomShipmentAllocationCard",
-  description: "Allocate a large order from a searchable product queue. Review packages by fulfillment center, adjust placements, and quote every packed shipment together.",
+  description: "Allocate order lines across fulfillment centers, adjust package placements, and review courier quotes for every packed shipment.",
   tags: ["Fulfillment", "Custom Allocation", "Carrier Rates"],
   props: [
     { name: "shipmentId", type: "string | number", required: false, description: "Order identifier used in shipment quote requests." },

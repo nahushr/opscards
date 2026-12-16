@@ -8,10 +8,10 @@ import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
 import { GridShippingAddressCell, type GridShippingAddressData } from "../Grid/GridShippingAddressCell";
+import { ContactDetailsCard } from "../Grid/ContactDetailsCard";
 import { TableAsJson } from "../Grid/TableAsJson";
 import { StorefrontOrderSummary } from "../OrderAndShipments/StorefrontOrderSummary";
 import paymentStyles from "../../styles/payments.module.scss";
-import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
 import { AuditTrailCard } from "../Grid/AuditTrailCard";
 import type { GridAuditActor } from "../Grid/GridAuditCell";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
@@ -139,7 +139,7 @@ export function ViewPaymentDetails({ data, icons, detailFields, className, style
       <Fields fields={[{ label: "Source", value: data.entityType }, { label: "Source ID", value: data.entityId }, { label: "Payment ID", value: data.paymentId }, { label: "Currency", value: data.currency }]} />
     </Section>
     <Section icon={resolveOpsIcon(icons?.customer, <PersonOutlineOutlinedIcon />)} title="Customer" subtitle="Customer associated with this payment">
-      <GridUserDetailsCell value={{ name: data.customerName, email: data.customerEmail, phone: data.customerPhone }} showAvatar showPhone showAddress={false} showEmptyFields emptyText="—" />
+      <ContactDetailsCard data={{ name: data.customerName, email: data.customerEmail, phone: data.customerPhone }} labels={{ emptyValue: "—" }} showAddress={false} testId={`${testId}-customer-contact`} />
       {(data.billingAddress || data.shippingAddress) && <div className={paymentStyles.addresses}>
         {data.billingAddress && <GridShippingAddressCell value={data.billingAddress} card addressLabel="Billing address" />}
         {data.shippingAddress && <GridShippingAddressCell value={data.shippingAddress} card addressLabel="Shipping address" />}

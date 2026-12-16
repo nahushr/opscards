@@ -4,7 +4,7 @@ export * from "./mockPackageService";
 export * from "./mockPickupLocationService";
 export * from "./mockOrderService";
 export * from "./mockPurchaseOrderService";
-export * from "./mockShipmentService";
+export * from "./shippoShipmentService";
 export * from "./mockPaymentService";
 export * from "./mockPromoService";
 export * from "./mockLeadService";

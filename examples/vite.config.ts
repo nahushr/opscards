@@ -173,8 +173,18 @@ export default defineConfig(({ mode }) => {
     },
   };
 
+  const shippoEstimateProxy = {
+    "/__shippo_estimates": {
+      target: "https://api.goshippo.com",
+      changeOrigin: true,
+      rewrite: () => "/v2/estimates",
+    },
+  };
+
   return {
     plugins: [react(), tailwindcss(), localPaymentQaConfig],
+    server: { proxy: shippoEstimateProxy },
+    preview: { proxy: shippoEstimateProxy },
     base: "/",
     optimizeDeps: {
       include: [

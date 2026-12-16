@@ -4,9 +4,9 @@ import ArrowForwardOutlined from "@mui/icons-material/ArrowForwardOutlined";
 import AutoModeOutlined from "@mui/icons-material/AutoModeOutlined";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
-import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import PlaceOutlined from "@mui/icons-material/PlaceOutlined";
 import { SearchInput, TextFieldInput } from "../Primitives/inputs";
+import { AppCircularProgress } from "../Primitives/feedback";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import {
@@ -26,7 +26,7 @@ import {
   commitBoxes, createAllocationModel, createSuggestedAllocation, emptyAllocationDraft,
   createAllocationEditBaseline, getAllocationProgress, getAllocationShipments,
   getLocationChoices, getPackageChoices, placeAllocation, previewPacking,
-  removeLineAllocation, removeLocationAllocation,
+  removeLineAllocation,
   type AllocationDraft, type AllocationLine, type AllocationPlacementErrorCode, type PackageFitReason,
 } from "./utils/allocationEngine";
 import { useAllocationQuotes, type AllocationQuoteRequest } from "./utils/useAllocationQuotes";
@@ -99,7 +99,6 @@ export interface CustomShipmentAllocationRequest {
 export interface CustomShipmentAllocationLabels {
   rootAriaLabel: string;
   editorAriaLabel: string;
-  draftShipmentsAriaLabel: string;
   courierReviewAriaLabel: string;
   productSelectedStep: string;
   pickupLocationStep: string;
@@ -166,25 +165,7 @@ export interface CustomShipmentAllocationLabels {
   allUnitsAllocatedTemplate: string;
   unitsRemainingTemplate: string;
   overallocatedTemplate: string;
-  shipmentsTitle: string;
-  shipmentsDescription: string;
-  shipmentSearch: string;
-  shipmentSummaryTemplate: string;
-  hideDetails: string;
-  details: string;
-  shipmentPackageSummaryTemplate: string;
-  productInBoxTemplate: string;
-  shipmentBoxSummaryTemplate: string;
-  removeShipment: string;
-  noShipmentMatches: string;
-  noShipmentsYet: string;
-  reviewCourierRates: string;
-  quotedShipmentsTemplate: string;
-  gettingRatesSuffix: string;
-  retryRequiredTemplate: string;
-  lowestRateSelected: string;
   backToAllocation: string;
-  retryFailedQuotes: string;
   packageShipmentSummaryTemplate: string;
   linesNeedReviewTemplate: string;
   allLinesPlaced: string;
@@ -197,7 +178,6 @@ export interface CustomShipmentAllocationLabels {
   suggestedPlacementMessageTemplate: string;
   returnedLineMessageTemplate: string;
   previousDraftRestored: string;
-  removedShipmentMessageTemplate: string;
 }
 
 export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier = FulfillmentCourier> {
@@ -231,8 +211,6 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   /** Refreshes courier rates automatically while the review view is open and shipment data or configuration changes. */
   autoFetchCarriers?: boolean;
   onSelectCourier?: (courier: C, request: CustomShipmentAllocationRequest) => void;
-  /** Optional callback fired when a shipment origin is removed */
-  onRemoveShipment?: (locationId: number) => void;
   initialPickupLocationId?: number;
   initialSelectedLocationIds?: number[];
   initialSelectedProductId?: number;
@@ -387,7 +365,7 @@ export function CustomShipmentAllocationCard<C extends FulfillmentCourier = Fulf
 
 function AllocationWorkspace<C extends FulfillmentCourier>({
   shipmentId, pickupLocations, products, packageOptions, labels, productQueueLabels, imageGalleryLabels, packageAllocationLabels, fulfillmentCenterLabels, fulfillmentShipmentLabels, currency,
-  couriers, initialCouriers, onGetCarriers, onSelectCourier, onRemoveShipment,
+  couriers, initialCouriers, onGetCarriers, onSelectCourier,
   carrierConfiguration,
   autoFetchCarriers = true,
   initialPickupLocationId, initialSelectedLocationIds, initialSelectedProductId,
@@ -413,7 +391,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     ? undefined
     : model.lines.find(line => line.product.product.productId === initialSelectedProductId)?.id;
   const [activeLineId, setActiveLineId] = useState<string | undefined>(initialSelectedLineId);
-  const [view, setView] = useState<"draft" | "edit" | "rates">(initialSelectedLineId ? "edit" : "draft");
+  const [view, setView] = useState<"edit" | "rates">("edit");
   const [step, setStep] = useState<"pickup" | "package">("pickup");
   const [locationId, setLocationId] = useState<number>();
   const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<number | undefined>();
@@ -422,14 +400,13 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   const packageInstanceSequence = useRef(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState<AllocationPlacementErrorCode | null>(null);
+  const [isAutoPlacing, setIsAutoPlacing] = useState(false);
+  const [isReviewingShipments, setIsReviewingShipments] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [locationSearch, setLocationSearch] = useState("");
   const [locationLimit, setLocationLimit] = useState(PAGE_SIZE);
   const [packageSearch, setPackageSearch] = useState("");
   const [packageLimit, setPackageLimit] = useState(PAGE_SIZE);
-  const [shipmentSearch, setShipmentSearch] = useState("");
-  const [shipmentLimit, setShipmentLimit] = useState(PAGE_SIZE);
-  const [detailsId, setDetailsId] = useState<number>();
   const pendingFocus = useRef<"pickup" | "package" | "queue" | "rates" | undefined>();
   const initialProductRef = useRef(initialSelectedProductId);
 
@@ -626,12 +603,6 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     });
   }, [fulfillmentShipments, quotes, requestByLocation]);
 
-  const quoteCounts = quoteRequests.reduce((counts, request) => {
-    const result = quotes.matchingQuote(request);
-    if (result?.status === "quoted") { counts.quoted++; counts.cost += result.selected.rate; }
-    if (result?.status === "failed") counts.failed++;
-    return counts;
-  }, { quoted: 0, failed: 0, cost: 0 });
   const unitNoun = (quantity: number) => quantity === 1 ? labels.unitSingular : labels.unitPlural;
   const packageNoun = (quantity: number) => quantity === 1 ? labels.packageSingular : labels.packagePlural;
   const productNoun = (count: number) => count === 1 ? (labels.productSingular ?? "product") : (labels.productPlural ?? "products");
@@ -805,10 +776,6 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     if (next) {
       setProductSearch("");
       selectProduct(next, true);
-    } else {
-      setActiveLineId(undefined);
-      setView("draft");
-      pendingFocus.current = "queue";
     }
   }
 
@@ -914,78 +881,83 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     if (next) {
       setProductSearch("");
       selectProduct(next, true);
-    } else {
-      setActiveLineId(undefined);
-      setView("draft");
-      pendingFocus.current = "queue";
     }
   }
 
-  function placeAllSuggested() {
-    remember();
-    let currentDraft = draft;
-    const placedLines: string[] = [];
+  async function placeAllSuggested() {
+    if (isAutoPlacing) return;
+    setIsAutoPlacing(true);
 
-    for (const line of model.lines) {
-      let progress = getAllocationProgress(model, currentDraft, line.id);
-      if (progress.remaining <= 0) {
-        placedLines.push(line.id);
-        continue;
-      }
+    try {
+      await new Promise<void>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())));
+      remember();
+      let currentDraft = draft;
+      const placedLines: string[] = [];
 
-      const attemptedLocations = new Set<number>();
-      while (progress.remaining > 0 && attemptedLocations.size < model.locations.length) {
-        const choices = getLocationChoices(model, currentDraft, line.id);
-        const targetChoice = choices.find(choice => !attemptedLocations.has(choice.location.pickupLocationId));
-        if (!targetChoice) break;
-
-        const locId = targetChoice.location.pickupLocationId;
-        attemptedLocations.add(locId);
-        const packableUnits = Math.min(targetChoice.packable, progress.remaining);
-        const plan = previewPacking(model, currentDraft, line, locId, packableUnits);
-
-        if (plan.quantity > 0 && plan.boxes.length > 0) {
-          const suggestedDraft = commitBoxes(currentDraft, plan.boxes, plan.nextBoxNumber);
-          currentDraft = { ...suggestedDraft, boxes: suggestedDraft.boxes.filter(box => box.quantity > 0) };
-        } else {
-          const options = getPackageChoices(model, currentDraft, line.id, locId);
-          const best = options.find(option => option.recommended && option.canFit) ?? options.find(option => option.canFit);
-          if (best && best.canFit && best.maxQuantity > 0) {
-            const count = Math.min(progress.remaining, best.maxQuantity);
-            const result = placeAllocation(model, currentDraft, {
-              lineId: line.id,
-              locationId: locId,
-              target: best.target,
-              quantity: count,
-            });
-            if (result.error) continue;
-            currentDraft = { ...result.draft, boxes: result.draft.boxes.filter(box => box.quantity > 0) };
-          } else {
-            continue;
-          }
+      for (const line of model.lines) {
+        let progress = getAllocationProgress(model, currentDraft, line.id);
+        if (progress.remaining <= 0) {
+          placedLines.push(line.id);
+          continue;
         }
 
-        progress = getAllocationProgress(model, currentDraft, line.id);
+        const attemptedLocations = new Set<number>();
+        while (progress.remaining > 0 && attemptedLocations.size < model.locations.length) {
+          const choices = getLocationChoices(model, currentDraft, line.id);
+          const targetChoice = choices.find(choice => !attemptedLocations.has(choice.location.pickupLocationId));
+          if (!targetChoice) break;
+
+          const locId = targetChoice.location.pickupLocationId;
+          attemptedLocations.add(locId);
+          const packableUnits = Math.min(targetChoice.packable, progress.remaining);
+          const plan = previewPacking(model, currentDraft, line, locId, packableUnits);
+
+          if (plan.quantity > 0 && plan.boxes.length > 0) {
+            const suggestedDraft = commitBoxes(currentDraft, plan.boxes, plan.nextBoxNumber);
+            currentDraft = { ...suggestedDraft, boxes: suggestedDraft.boxes.filter(box => box.quantity > 0) };
+          } else {
+            const options = getPackageChoices(model, currentDraft, line.id, locId);
+            const best = options.find(option => option.recommended && option.canFit) ?? options.find(option => option.canFit);
+            if (best && best.canFit && best.maxQuantity > 0) {
+              const count = Math.min(progress.remaining, best.maxQuantity);
+              const result = placeAllocation(model, currentDraft, {
+                lineId: line.id,
+                locationId: locId,
+                target: best.target,
+                quantity: count,
+              });
+              if (result.error) continue;
+              currentDraft = { ...result.draft, boxes: result.draft.boxes.filter(box => box.quantity > 0) };
+            } else {
+              continue;
+            }
+          }
+
+          progress = getAllocationProgress(model, currentDraft, line.id);
+        }
+
+        if (progress.remaining === 0) {
+          placedLines.push(line.id);
+        }
       }
 
-      if (progress.remaining === 0) {
-        placedLines.push(line.id);
+      setDraft(currentDraft);
+      setPackageQuantities({});
+      setAdditionalPackageInstances([]);
+      setAccepted(new Set(placedLines));
+
+      const open = model.lines.filter(line => getAllocationProgress(model, currentDraft, line.id).remaining > 0);
+      if (!open.length) {
+        const selectedLine = activeLine ?? model.lines[0];
+        if (selectedLine) selectProduct(selectedLine, true);
+        setView("edit");
+        setMessage(labels.allLinesPlaced);
+      } else {
+        selectProduct(open[0], true);
+        setMessage(labels.noCompatiblePickup);
       }
-    }
-
-    setDraft(currentDraft);
-    setPackageQuantities({});
-    setAdditionalPackageInstances([]);
-    setAccepted(new Set(placedLines));
-
-    const open = model.lines.filter(line => getAllocationProgress(model, currentDraft, line.id).remaining > 0);
-    if (!open.length) {
-      setActiveLineId(undefined);
-      setView("draft");
-      setMessage(labels.allLinesPlaced);
-    } else {
-      selectProduct(open[0], true);
-      setMessage(labels.noCompatiblePickup);
+    } finally {
+      setIsAutoPlacing(false);
     }
   }
 
@@ -1009,35 +981,28 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
     setMessage(labels.previousDraftRestored);
     const previous = model.lines.find(line => line.id === undo.lineId);
     if (previous) selectProduct(previous, true);
-    else setView("draft");
+    else setView("edit");
   }
-
-  function removeShipment(shipment: Shipment) {
-    remember();
-    const id = shipment.location.pickupLocationId;
-    const next = removeLocationAllocation(draft, id);
-    setDraft(next);
-    setAccepted(previous => new Set([...previous].filter(lineId => getAllocationProgress(model, next, lineId).remaining === 0)));
-    setDetailsId(undefined);
-    setMessage(interpolate(labels.removedShipmentMessageTemplate, { location: pickupName(shipment.location) }));
-    onRemoveShipment?.(id);
-  }
-
-  const shipmentQuery = shipmentSearch.trim().toLowerCase();
-  const filteredShipments = shipments.filter(shipment => {
-    const id = shipment.location.pickupLocationId;
-    return !shipmentQuery || [pickupName(shipment.location), shipment.location.address?.city, shipment.location.address?.postalCode, String(id)]
-      .some(value => value?.toLowerCase().includes(shipmentQuery));
-  });
   const matchingPackages = packageChoices.filter(choice => !packageSearch.trim() ||
     choice.option.packageInfo.packageName.toLowerCase().includes(packageSearch.trim().toLowerCase()));
 
-  function startQuotes() {
-    setView("rates");
-    setShipmentSearch("");
-    setShipmentLimit(PAGE_SIZE);
-    pendingFocus.current = "rates";
-    void quotes.run();
+  async function startQuotes() {
+    if (isReviewingShipments || quotes.running) return;
+    setIsReviewingShipments(true);
+    try {
+      await quotes.run();
+      lastAutoQuoteSignature.current = autoQuoteSignature;
+      pendingFocus.current = "rates";
+      setView("rates");
+    } finally {
+      setIsReviewingShipments(false);
+    }
+  }
+
+  function backToAllocation() {
+    const line = activeLine ?? model.lines[0];
+    if (line) selectProduct(line, true);
+    else setView("edit");
   }
 
   function renderLocationPlacedBoxes(targetLocationId: number | undefined) {
@@ -1158,35 +1123,46 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
           })}</strong>
           {subtitleMessage && <p className={allocationFailed ? styles.error : undefined}>{subtitleMessage}</p>}
         </div>
-        {undo && <button type="button" className={styles.secondary} onClick={undoPlacement}>{labels.undoAll}</button>}
-        {(view === "edit" || (view === "draft" && openLines.length > 0)) && (
+        {view === "rates"
+          ? <button type="button" className={styles.secondary} onClick={backToAllocation}>{labels.backToAllocation}</button>
+          : undo && <button type="button" className={styles.secondary} onClick={undoPlacement}>{labels.undoAll}</button>}
+        {view === "edit" && openLines.length > 0 && (
           <button
             type="button"
             className={styles.secondary}
-            disabled={openLines.length === 0}
+            disabled={openLines.length === 0 || isAutoPlacing}
+            aria-busy={isAutoPlacing}
             onClick={placeAllSuggested}
             data-testid="allocation-place-all-suggested"
           >
-            <AutoModeOutlined aria-hidden="true" />
+            {isAutoPlacing
+              ? <AppCircularProgress size={18} thickness={4} color="inherit" aria-hidden="true" />
+              : <AutoModeOutlined aria-hidden="true" />}
             {labels.placeAllSuggested ?? "Auto-place all"}
           </button>
         )}
-        {view === "edit" && <button type="button" className={styles.primary}
-          onClick={() => {
-            setView("draft"); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
-          }} data-testid="allocation-view-shipments"><Inventory2Outlined aria-hidden="true" />{labels.viewShipments}</button>}
-        {view === "draft" && canQuote && <button type="button" className={styles.primary} disabled={!shipments.length || quotes.running}
-          onClick={startQuotes}><Inventory2Outlined aria-hidden="true" />{labels.viewShipments}</button>}
+        {view === "edit" && canQuote && <button
+          type="button"
+          className={styles.primary}
+          disabled={!shipments.length || quotes.running || isReviewingShipments}
+          aria-busy={quotes.running || isReviewingShipments}
+          onClick={startQuotes}
+        >
+          {quotes.running || isReviewingShipments
+            ? <AppCircularProgress size={18} thickness={4} color="inherit" aria-hidden="true" />
+            : <Inventory2Outlined aria-hidden="true" />}
+          {labels.viewShipments}
+        </button>}
       </div>
 
-      {view !== "rates" && <div className={styles.columns}>
+      {view === "edit" && <div className={styles.columns}>
         <ProductAllocationQueue
           rootRef={queueRef}
           items={productQueueItems}
           labels={productQueueLabels}
           imageGalleryLabels={imageGalleryLabels}
           iconOnlySearchButton
-          selectedProductId={view === "edit" ? activeLineId : undefined}
+          selectedProductId={activeLineId}
           searchValue={productSearch}
           onSearchChange={setProductSearch}
           maxListHeight={640}
@@ -1197,7 +1173,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
           }}
         />
 
-        {view === "edit" && activeLine ? <section ref={editorRef} className={styles.panel} aria-label={labels.editorAriaLabel}>
+        {activeLine ? <section ref={editorRef} className={styles.panel} aria-label={labels.editorAriaLabel}>
           <div className={styles.editorHead}>
             <div className={styles.steps} data-testid="allocation-step">
               <span>{labels.productSelectedStep}</span><ArrowForwardOutlined aria-hidden="true" />
@@ -1507,62 +1483,6 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
             </div>
           </>}
           {error && <p className={styles.error} role="alert">{labels.placementErrorMessages[error]}</p>}
-        </section> : activeLine ? <section className={styles.panel} data-testid="allocation-shipments" aria-label={labels.draftShipmentsAriaLabel}>
-          <div className={styles.sectionHead}><div><h3>{labels.shipmentsTitle}</h3>
-            <p>{labels.shipmentsDescription}</p></div></div>
-          <SearchField id="allocation-shipment-search" label={labels.shipmentSearch} value={shipmentSearch}
-            onChange={value => { setShipmentSearch(value); setShipmentLimit(PAGE_SIZE); }} />
-          <div className={styles.results}>
-            {filteredShipments.slice(0, shipmentLimit).map(shipment => {
-              const id = shipment.location.pickupLocationId;
-              return <div key={id} className={styles.shipment} data-testid={`allocation-shipment-${id}`}>
-                <button type="button" className={styles.choice} aria-expanded={detailsId === id}
-                  onClick={() => setDetailsId(detailsId === id ? undefined : id)}>
-                  <PlaceOutlined aria-hidden="true" />
-                  <span><strong>{pickupName(shipment.location)}</strong>
-                    <small>{interpolate(labels.shipmentSummaryTemplate, {
-                      lines: shipment.products.length,
-                      units: shipment.totalQuantity,
-                      packages: shipment.boxes.length,
-                      weight: shipment.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 }),
-                      weightUnit: labels.weightUnit,
-                      unit: unitNoun(shipment.totalQuantity),
-                      package: packageNoun(shipment.boxes.length),
-                    })}</small></span>
-                  <Badge>{detailsId === id ? labels.hideDetails : labels.details}</Badge>
-                </button>
-                {detailsId === id && <div className={styles.detail}>
-                  <FulfillmentCenterDetailsCard location={shipment.location} labels={fulfillmentCenterLabels} testId={`allocation-origin-${id}`} />
-                  <ul>{shipment.boxes.map(box => <li key={box.id}><strong>{box.option.packageInfo.packageName}</strong>
-                    <span>{interpolate(labels.shipmentBoxSummaryTemplate, {
-                      count: box.quantity,
-                      unit: unitNoun(box.quantity),
-                      weight: box.totalWeightKgs.toLocaleString(undefined, { maximumFractionDigits: 3 }),
-                      weightUnit: labels.weightUnit,
-                      fitSuffix: box.fitVerified ? "" : ` · ${labels.fitNeedsConfirmation}`,
-                    })}</span>
-                    <ul>{Object.entries(box.items).map(([lineId, units]) => {
-                      const itemLine = model.lines.find(line => line.id === lineId);
-                      const itemTitle = itemLine?.product.product.title ?? lineId;
-                      const variantDesc = itemLine?.product.variant
-                        ? [itemLine.product.variant.sizeLabel, itemLine.product.variant.colorLabel].filter(Boolean).join(" · ")
-                        : "";
-                      return <li key={lineId}>{interpolate(labels.productInBoxTemplate, {
-                        product: itemTitle,
-                        variantSuffix: variantDesc ? ` (${variantDesc})` : "",
-                        count: units,
-                      })}</li>;
-                    })}</ul>
-                  </li>)}</ul>
-                  <button type="button" className={styles.secondary} onClick={() => removeShipment(shipment)}>{labels.removeShipment}</button>
-                </div>}
-              </div>;
-            })}
-            {!filteredShipments.length && <p className={styles.empty}>{shipmentSearch ? labels.noShipmentMatches : labels.noShipmentsYet}</p>}
-          </div>
-          <MoreRows count={filteredShipments.length} limit={shipmentLimit} noun={labels.shipmentPlural}
-            summaryTemplate={labels.rangeSummaryTemplate} buttonTemplate={labels.showMoreTemplate}
-            increase={() => setShipmentLimit(value => value + PAGE_SIZE)} />
         </section> : <section
           className={`${styles.panel} ${styles.selectProductPlaceholder}`}
           data-testid="allocation-select-product-placeholder"
@@ -1577,23 +1497,6 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
       </div>}
 
       {view === "rates" && <section ref={quoteRef} className={styles.rates} aria-label={labels.courierReviewAriaLabel}>
-        <div className={styles.summary}>
-          <LocalShippingOutlined aria-hidden="true" />
-          <div><strong tabIndex={-1} data-testid="allocation-rate-title">{labels.reviewCourierRates}</strong>
-            <p aria-live="polite">{interpolate(labels.quotedShipmentsTemplate, {
-              quoted: quoteCounts.quoted,
-              total: shipments.length,
-              suffix: quotes.running ? ` · ${labels.gettingRatesSuffix}` : quoteCounts.failed
-                ? ` · ${interpolate(labels.retryRequiredTemplate, { count: quoteCounts.failed })}`
-                : "",
-            })}</p></div>
-          <span><Badge tone="green">{labels.lowestRateSelected}</Badge></span>
-          <button type="button" className={styles.secondary} onClick={() => {
-            setView("draft"); setShipmentSearch(""); setShipmentLimit(PAGE_SIZE);
-          }}>{labels.backToAllocation}</button>
-          {quoteCounts.failed > 0 && <button type="button" className={styles.secondary}
-            disabled={quotes.running} onClick={() => void quotes.run(true)}>{labels.retryFailedQuotes}</button>}
-        </div>
         <FulfillmentShipmentCard
           shipments={fulfillmentShipments}
           currency={currency}
