@@ -7,6 +7,7 @@ export * from "./InteractiveCreditCard";
 export * from "./StorefrontPaymentAndBilling";
 export * from "./ExpressCheckout";
 export * from "./PaymentGatewaySetup";
+export * from "./PaymentCompletedModal";
 export {
   type GooglePayEnvironment,
   type GooglePayConfiguration,

@@ -454,12 +454,13 @@ const normalizePaymentRows = (
   });
 };
 
-const titleLabel = (label: string, icon: ReactNode): ReactNode => (
+const titleLabel = (label: string, icon: ReactNode, count?: number): ReactNode => (
   <span className="product-details-gallery__variant-label">
     <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">{icon}</span>
     <span className="product-details-gallery__variant-text">
       <span className="product-details-gallery__variant-size">{label}</span>
     </span>
+    {count != null && <span className="ops-modal__tab-count">{count}</span>}
   </span>
 );
 
@@ -535,7 +536,7 @@ export function PurchaseOrderResourcesDialog({
   const lines = candidateLines;
   const financialLabels = resolvedLabels.financials ?? defaultFinancialLabels;
   const tabs: OpsModalWithTabsTab[] = [
-    { id: "products", label: titleLabel(resolvedLabels.productsTab, <Inventory2OutlinedIcon fontSize="small" />), content: products.length ? (
+    { id: "products", label: titleLabel(resolvedLabels.productsTab, <Inventory2OutlinedIcon fontSize="small" />, products.length), content: products.length ? (
       <PickupLocationInventoryGrid
         variant="products"
         rows={products}
@@ -544,12 +545,18 @@ export function PurchaseOrderResourcesDialog({
           ...productGridOptions,
           labels: productGridOptions?.labels ?? gridLabels,
           imageGalleryLabels: productGridOptions?.imageGalleryLabels ?? imageGalleryLabels,
-          variantDetails: productGridOptions?.variantDetails,
+          variantDetails: productGridOptions?.variantDetails
+            ? {
+                quantityVisible: true,
+                quantityEditable: false,
+                ...productGridOptions.variantDetails,
+              }
+            : undefined,
         } as Omit<PickupLocationInventoryProductGridOptions, "rows">}
         fillHeight
       />
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noProducts}</div> },
-    { id: "shipments", label: titleLabel(resolvedLabels.shipmentsTab, <LocalShippingOutlinedIcon fontSize="small" />), content: shipments.length ? (
+    { id: "shipments", label: titleLabel(resolvedLabels.shipmentsTab, <LocalShippingOutlinedIcon fontSize="small" />, shipments.length), content: shipments.length ? (
       <div className={styles.purchaseOrderResourceShipments}>
         <FulfillmentShipmentCard
           shipments={shipments}
@@ -563,43 +570,49 @@ export function PurchaseOrderResourcesDialog({
       </div>
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noShipments}</div> },
     { id: "financials", label: titleLabel(resolvedLabels.financialsTab, <AccountBalanceWalletOutlinedIcon fontSize="small" />), content: number(summary.grandTotal ?? record.grandTotal) !== undefined ? (
-      <OrderSummaryCard
-        card={options.financialsCard ?? false}
-        labels={financialLabels}
-        title={resolvedLabels.financialsTitle}
-        description={orderNumber}
-        ariaLabel={resolvedLabels.financialsTab}
-        itemCount={products.length}
-        lines={lines}
-        totalLabel="Order total"
-        totalIcon={options.financialIcons?.total}
-        total={money(summary.grandTotal ?? record.grandTotal, currency, locale)}
-        totalDetail={number(summary.pendingAmount) !== undefined ? `Pending payment: ${money(summary.pendingAmount, currency, locale)}` : undefined}
-        savings={number(summary.totalDiscount) ? money(summary.totalDiscount, currency, locale) : undefined}
-        action={options.financialsAction}
-        actionDetail={options.financialsActionDetail}
-      />
+      <div style={{ padding: 24 }}>
+        <OrderSummaryCard
+          card={options.financialsCard ?? false}
+          labels={financialLabels}
+          title={resolvedLabels.financialsTitle}
+          description={orderNumber}
+          ariaLabel={resolvedLabels.financialsTab}
+          itemCount={products.length}
+          lines={lines}
+          totalLabel="Order total"
+          totalIcon={options.financialIcons?.total}
+          total={money(summary.grandTotal ?? record.grandTotal, currency, locale)}
+          totalDetail={number(summary.pendingAmount) !== undefined ? `Pending payment: ${money(summary.pendingAmount, currency, locale)}` : undefined}
+          savings={number(summary.totalDiscount) ? money(summary.totalDiscount, currency, locale) : undefined}
+          action={options.financialsAction}
+          actionDetail={options.financialsActionDetail}
+        />
+      </div>
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noFinancials}</div> },
-    { id: "payments", label: titleLabel(resolvedLabels.paymentsTab, <CreditCardOutlinedIcon fontSize="small" />), content: (
+    { id: "payments", label: titleLabel(resolvedLabels.paymentsTab, <CreditCardOutlinedIcon fontSize="small" />, paymentRows.length), content: (
       <div className={styles.purchaseOrderResourcePayments}>
         <PaymentsGrid
           {...paymentGridOptions}
           rows={paymentRows}
           labels={paymentGridOptions?.labels ?? gridLabels}
           imageGalleryLabels={paymentGridOptions?.imageGalleryLabels ?? imageGalleryLabels}
+          checkboxSelection={false}
+          hideViews
+          defaultViewsOpen={false}
           minHeight="100%"
           height="100%"
           columnHeaderHeight={72}
           embedded
           embeddedFrame={false}
           autoSizeColumns={false}
+          includeDeleted={false}
+          hideIncludeDeleted
           gridKey={`modal-payments-${orderNumber}`}
           workspacePadding="none"
-          showActionsColumn={false}
         />
       </div>
     ) },
-    { id: "attachments", label: titleLabel(resolvedLabels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />), content: attachmentRows.length ? (
+    { id: "attachments", label: titleLabel(resolvedLabels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />, attachmentRows.length), content: attachmentRows.length ? (
       <AttachmentCards
         attachments={attachmentRows}
         labels={{ fallbackName: resolvedLabels.attachmentFallbackName, download: resolvedLabels.downloadAttachment }}

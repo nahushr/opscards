@@ -13,8 +13,8 @@ import PercentOutlinedIcon from "@mui/icons-material/PercentOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 import { OpsModal, OpsModalContent, OpsModalActions, type OpsModalCloseReason } from "./OpsModal";
 import { ExpressCheckout, type ExpressCheckoutProps, type ExpressPaymentProvider, type ExpressCheckoutConfiguration } from "../Payments/ExpressCheckout";
-import { PaymentGatewaySetup, PaymentGatewayButtons, usePaymentGatewayConfiguration } from "../Payments/PaymentGatewaySetup";
-import { StorefrontPaymentAndBilling, type BillingAddressInfo } from "../Payments/StorefrontPaymentAndBilling";
+import { PaymentGatewayButtons, usePaymentGatewayConfiguration, type PayPalCaptureDetails } from "../Payments/PaymentGatewaySetup";
+import { type BillingAddressInfo } from "../Payments/StorefrontPaymentAndBilling";
 import styles from "../../styles/dialogs.module.scss";
 
 export type PurchaseOrderPaymentType = "full" | "partial";
@@ -35,6 +35,18 @@ export interface PurchaseOrderApprovalSubmitData {
   notes?: string;
   customerName?: string;
   customerEmail?: string;
+}
+
+export interface PurchaseOrderPaymentReceipt {
+  paymentId: string | number;
+  transactionId: string;
+  gatewayOrderId?: string;
+  provider: string;
+  methodLabel?: string;
+  amount: number;
+  currency: string;
+  status: string;
+  processedAt: string;
 }
 
 export interface PurchaseOrderApprovalModalProps {
@@ -65,7 +77,10 @@ export interface PurchaseOrderApprovalModalProps {
   /** Callback invoked on approval and payment confirmation */
   onApproveAndPay: (data: PurchaseOrderApprovalSubmitData) => void | Promise<void>;
   expressCheckout?: ExpressCheckoutProps;
-  onExpressPayment?: (provider: ExpressPaymentProvider, payment: { purchaseOrderId: number; amount: number; currency: string; configuration: ExpressCheckoutConfiguration }) => void;
+  onExpressPayment?: (
+    provider: ExpressPaymentProvider,
+    payment: { purchaseOrderId: number; amount: number; currency: string; configuration: ExpressCheckoutConfiguration; paypalCapture?: PayPalCaptureDetails },
+  ) => void | PurchaseOrderPaymentReceipt | Promise<void | PurchaseOrderPaymentReceipt>;
   closeButtonLabel?: string;
   className?: string;
   style?: CSSProperties;
@@ -120,7 +135,7 @@ export function PurchaseOrderApprovalModal({
   testId = "purchase-order-approval-modal",
 }: Readonly<PurchaseOrderApprovalModalProps>): JSX.Element {
   const descriptionId = useId();
-  const [gatewayConfiguration, setGatewayConfiguration] = usePaymentGatewayConfiguration(expressCheckout);
+  const [gatewayConfiguration] = usePaymentGatewayConfiguration(expressCheckout);
   const poNumber = purchaseOrderNumber || `PO-${purchaseOrderId}`;
 
   // Tabs: Full Payment vs. Partial Payment
@@ -148,8 +163,9 @@ export function PurchaseOrderApprovalModal({
   const [referenceId, setReferenceId] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [expressSubmitting, setExpressSubmitting] = useState<boolean>(false);
 
-  const isPending = loading || submitting;
+  const isPending = loading || submitting || expressSubmitting;
   const effectivePending = Math.max(0, pendingAmount);
 
   // Compute payment amount and remaining balance dynamically
@@ -254,7 +270,7 @@ export function PurchaseOrderApprovalModal({
       open={open}
       onClose={handleModalClose}
       role="dialog"
-      title={`Approve Purchase Order · ${poNumber}`}
+      title={`Complete Payment · ${poNumber}`}
       subtitle={modalSubtitle}
       closeButtonLabel={closeButtonLabel}
       aria-describedby={descriptionId}
@@ -463,33 +479,26 @@ export function PurchaseOrderApprovalModal({
 
           {paymentMode === "online" && (
             <div className={styles.approvalOnlineForm}>
-              {expressCheckout?.showConfiguration !== false && (
-                <PaymentGatewaySetup
-                  configuration={gatewayConfiguration}
-                  onChange={setGatewayConfiguration}
-                  showGooglePay={expressCheckout?.showGooglePay}
-                  showPaypal={expressCheckout?.showPaypal}
-                  showRazorpay={expressCheckout?.showRazorpay}
-                />
-              )}
-              <ExpressCheckout {...expressCheckout} />
-              <StorefrontPaymentAndBilling
-                cardholderName={cardholderName}
-                onCardholderNameChange={setCardholderName}
-                cardNumber={cardNumber}
-                onCardNumberChange={setCardNumber}
-                expiry={expiry}
-                onExpiryChange={setExpiry}
-                cvv={cvv}
-                onCvvChange={setCvv}
-                saveCard={saveCard}
-                onSaveCardChange={setSaveCard}
-                sameAsShipping={sameAsShipping}
-                onSameAsShippingChange={setSameAsShipping}
-                billingAddress={billingAddress}
-                onBillingAddressChange={setBillingAddress}
+              <ExpressCheckout
+                {...expressCheckout}
+                paymentAndBilling={{
+                  cardholderName,
+                  onCardholderNameChange: setCardholderName,
+                  cardNumber,
+                  onCardNumberChange: setCardNumber,
+                  expiry,
+                  onExpiryChange: setExpiry,
+                  cvv,
+                  onCvvChange: setCvv,
+                  saveCard,
+                  onSaveCardChange: setSaveCard,
+                  sameAsShipping,
+                  onSameAsShippingChange: setSameAsShipping,
+                  billingAddress,
+                  onBillingAddressChange: setBillingAddress,
+                  ...expressCheckout?.paymentAndBilling,
+                }}
               />
-              <p>Card payment processing requires a payment provider integration.</p>
             </div>
           )}
 
@@ -550,19 +559,45 @@ export function PurchaseOrderApprovalModal({
           <div className={styles.approvalFooterExpressButtons}>
             <PaymentGatewayButtons
               configuration={gatewayConfiguration}
+              amount={paymentAmount}
+              currency={currency}
               showGooglePay={expressCheckout?.showGooglePay}
               showPaypal={expressCheckout?.showPaypal}
               showRazorpay={expressCheckout?.showRazorpay}
-              requireSecrets={expressCheckout?.showConfiguration !== false}
+              requireSecrets={false}
+              onPayPalSuccess={
+                onExpressPayment && !isPending && !validationError && paymentAmount > 0
+                  ? async (paypalCapture) => {
+                      setExpressSubmitting(true);
+                      try {
+                        await onExpressPayment("paypal", {
+                          purchaseOrderId,
+                          amount: paymentAmount,
+                          currency,
+                          configuration: gatewayConfiguration,
+                          paypalCapture,
+                        });
+                      } finally {
+                        setExpressSubmitting(false);
+                      }
+                    }
+                  : undefined
+              }
               onPay={
-                onExpressPayment && !validationError && paymentAmount > 0
-                  ? (provider, configuration) =>
-                      onExpressPayment(provider, {
-                        purchaseOrderId,
-                        amount: paymentAmount,
-                        currency,
-                        configuration,
-                      })
+                onExpressPayment && !isPending && !validationError && paymentAmount > 0
+                  ? async (provider, configuration) => {
+                      setExpressSubmitting(true);
+                      try {
+                        await onExpressPayment(provider, {
+                          purchaseOrderId,
+                          amount: paymentAmount,
+                          currency,
+                          configuration,
+                        });
+                      } finally {
+                        setExpressSubmitting(false);
+                      }
+                    }
                   : undefined
               }
             />
@@ -579,8 +614,8 @@ export function PurchaseOrderApprovalModal({
           <CheckCircleOutlineOutlinedIcon />
           <span>
             {isPending
-              ? "Recording Approval..."
-              : `Approve & Record ${formatCurrency(paymentAmount, currency, locale)}`}
+              ? "Completing Payment..."
+              : `Complete Payment ${formatCurrency(paymentAmount, currency, locale)}`}
           </span>
         </button>
       </OpsModalActions>

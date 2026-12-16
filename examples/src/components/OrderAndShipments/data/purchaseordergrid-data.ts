@@ -7,9 +7,17 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockPaymentService, mockProductService, mockPurchaseOrderService } from "../../../services";
+import {
+  filterModelToServerQuery,
+  googlePayService,
+  mockPaymentService,
+  mockProductService,
+  mockPurchaseOrderService,
+  paypalService,
+} from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryProductGridOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
+import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "../../Payments/data/storefrontsavedpaymentmethodcard-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { sampleOrderSummaryLabels } from "./ordersummarycard-data";
 
@@ -97,10 +105,45 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
     },
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
-      rows: mockProductService.getAllRowsSnapshot().slice(0, 6),
-    },
-    paymentGrid: {
-      rows: mockPaymentService.getAllRowsSnapshot().slice(0, 6),
+      variantDetails: {
+        ...pickupLocationInventoryProductGridOptions.variantDetails,
+        quantityVisible: true,
+        quantityEditable: false,
+      },
+      rows: (row) => {
+        const allProducts = mockProductService.getAllRowsSnapshot();
+        const poId = Number(row.purchaseOrderId ?? 0);
+        const resources = row.purchaseOrderResources as { productCount?: number } | undefined;
+        const poProducts = Array.isArray(row.products) ? (row.products as Array<Record<string, unknown>>) : [];
+        const count = Number(resources?.productCount ?? poProducts.length);
+        if (count <= 0) return [];
+        const offset = poId % Math.max(1, allProducts.length - count);
+        return allProducts.slice(offset, offset + count).map((catalogRow, itemIdx) => {
+          const poLine = poProducts[itemIdx];
+          const poLinePrice = Number(poLine?.pricePerUnit ?? 0);
+          const poLineQty = Number(poLine?.quantity ?? 0);
+          const rawVariants = Array.isArray(catalogRow.variants) ? catalogRow.variants : [];
+          return {
+            ...catalogRow,
+            variants: rawVariants.map((variant: Record<string, unknown>, vIdx: number) => {
+              const catalogPrice = Number(variant.price ?? 45);
+              // Negotiated PO price & quantity per (purchaseOrderId, productId, variant)
+              const negotiatedPrice = poLinePrice > 0
+                ? Number((poLinePrice + vIdx * 3.5).toFixed(2))
+                : Number((catalogPrice * (0.68 + ((poId + vIdx) % 5) * 0.03)).toFixed(2));
+              const orderedQuantity = poLineQty > 0
+                ? poLineQty + vIdx * 4
+                : 10 + ((poId + itemIdx * 3 + vIdx * 5) % 35);
+              return {
+                ...variant,
+                price: negotiatedPrice,
+                discount: 0,
+                quantity: orderedQuantity,
+              };
+            }),
+          };
+        });
+      },
     },
     maxWidth: "xl",
   },
@@ -138,8 +181,64 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
     toast.info(`Editing PO #${String(id)}`);
   },
   onApprovePurchaseOrder: (data) => {
-    logToShowcaseConsole(`[PurchaseOrderGrid] approve: PO #${data.purchaseOrderId}`);
+    logToShowcaseConsole(`[PurchaseOrderGrid] approve (no payment): PO #${data.purchaseOrderId}`);
     toast.success(`PO #${data.purchaseOrderId} approved!`);
+  },
+  onCompletePayment: async (data) => {
+    logToShowcaseConsole(`[PurchaseOrderGrid] completePayment: PO #${data.purchaseOrderId} amount=$${data.amount.toFixed(2)} mode=${data.paymentMode}`);
+  },
+  expressCheckout: {
+    showGooglePay: true,
+    showPaypal: true,
+    showRazorpay: false,
+    googlePay: googlePayService.getConfiguration(),
+    paypal: paypalService.getConfiguration(),
+    savedPaymentMethods: sampleSavedCards.slice(0, 5),
+    savedPaymentMethodLabels: sampleSavedPaymentMethodLabels,
+  },
+  onExpressPayment: async (provider, payment) => {
+    if (provider === "googlepay") {
+      const result = await googlePayService.processPayment(payment);
+      logToShowcaseConsole(result, `[PurchaseOrderGrid] googlepay test payment`);
+      return {
+        paymentId: result.paymentId,
+        transactionId: result.transactionId,
+        provider: "Google Pay",
+        methodLabel: result.cardSummary ? `Google Pay (${result.cardSummary})` : "Google Pay",
+        amount: result.amount,
+        currency: result.currency,
+        status: result.status,
+        processedAt: result.processedAt,
+      };
+    }
+    const capture = payment.paypalCapture;
+    if (capture) {
+      logToShowcaseConsole(capture, `[PurchaseOrderGrid] paypal sandbox capture`);
+      return {
+        paymentId: capture.captureId,
+        transactionId: capture.captureId,
+        gatewayOrderId: capture.orderId,
+        provider: "PayPal",
+        methodLabel: capture.payerEmail ? `PayPal (${capture.payerEmail})` : "PayPal Sandbox",
+        amount: payment.amount,
+        currency: payment.currency,
+        status: capture.status || "CAPTURED",
+        processedAt: capture.createTime ?? new Date().toISOString(),
+      };
+    }
+    const result = await paypalService.processPayment(payment);
+    logToShowcaseConsole(result, `[PurchaseOrderGrid] paypal test payment`);
+    return {
+      paymentId: result.captureId,
+      transactionId: result.transactionId,
+      gatewayOrderId: result.paypalOrderId,
+      provider: "PayPal",
+      methodLabel: "PayPal Sandbox",
+      amount: result.amount,
+      currency: result.currency,
+      status: result.status,
+      processedAt: result.processedAt,
+    };
   },
   onRejectPurchaseOrder: (id) => {
     logToShowcaseConsole(`[PurchaseOrderGrid] reject: PO #${id}`);

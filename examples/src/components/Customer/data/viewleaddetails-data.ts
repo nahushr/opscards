@@ -25,6 +25,7 @@ export const sampleLeadDetailsData: ViewLeadData = {
     firstName: "Sofia",
     lastName: "Bennett",
     email: "sofia.bennett@simplishelf.com",
+    phone: "+1 (512) 555-0140",
     avatarUrl: "/avatars/sofia-bennett.svg",
   },
   address: {

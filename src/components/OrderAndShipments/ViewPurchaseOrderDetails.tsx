@@ -46,6 +46,7 @@ export interface ViewPurchaseOrderProduct {
   tags?: readonly string[];
   orderWarrantyReturns?: ProductGridTerms;
   createdByUserInfo?: GridAuditActor | string | null;
+  createdAt?: string;
   variants?: ProductVariantGridInfo[];
 }
 
@@ -362,6 +363,8 @@ function actorContactData(actor?: GridAuditActor | string | null): ContactDetail
   return {
     name: actorName(actor),
     email: actorEmail(actor),
+    phone: actor?.phone ?? actor?.phoneNumber ?? actor?.mobile,
+    countryCode: actor?.countryCode,
     avatarUrl: actor?.avatarUrl ?? actor?.profilePictureUrl ?? actor?.profilePicture ?? actor?.photoUrl ?? actor?.imageUrl,
   };
 }
@@ -492,8 +495,11 @@ export function ViewPurchaseOrderDetails({
       (data.products ?? []).map((product, index) => ({
         ...product,
         id: product.productId ?? `${product.sku}-${index}`,
-        productDetails: {
+        productDetails: (product as { productDetails?: unknown }).productDetails ?? {
+          productId: product.productId,
           title: product.title,
+          brand: product.brand,
+          sku: product.sku,
           images: product.image ? [{ url: product.image, alt: product.title, label: product.title }] : [],
           badges: product.category ? [product.category] : [],
         },
@@ -502,6 +508,22 @@ export function ViewPurchaseOrderDetails({
     [data.products],
   );
   const productRows = productGrid?.rows ?? mappedProductRows;
+  const resolvedProductGridOptions = useMemo<ViewPurchaseOrderProductGridOptions | undefined>(
+    () =>
+      productGrid
+        ? {
+            ...productGrid,
+            variantDetails: productGrid.variantDetails
+              ? {
+                  quantityVisible: true,
+                  quantityEditable: false,
+                  ...productGrid.variantDetails,
+                }
+              : undefined,
+          }
+        : undefined,
+    [productGrid],
+  );
   const paymentRows = useMemo<GridValidRowModel[]>(
     () =>
       (data.payments ?? []).map((payment) => ({
@@ -633,11 +655,6 @@ export function ViewPurchaseOrderDetails({
             }}
           >
             <div style={{ fontSize: "0.92rem", color: "#2d4a3a", lineHeight: 1.6 }}>
-              {address?.nameOnAddress && (
-                <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: 2 }}>
-                  {address.nameOnAddress}
-                </div>
-              )}
               {address?.streetAddress && <div>{address.streetAddress}</div>}
               {address?.streetAddress2 && <div style={{ color: "#617d6e" }}>{address.streetAddress2}</div>}
               <div>
@@ -697,7 +714,7 @@ export function ViewPurchaseOrderDetails({
           <PickupLocationInventoryGrid
             variant="products"
             rows={productRows}
-            options={productGrid}
+            options={resolvedProductGridOptions}
             toolbarTopPadding={16}
           />
         </section>
@@ -849,8 +866,12 @@ export function ViewPurchaseOrderDetails({
                   <ContactDetailsCard
                     title={leadLabels.assignedAgent}
                     data={actorContactData(lead.assignedAgent)}
-                    showPhone={false}
                     showAddress={false}
+                    icons={{
+                      email: resolveOpsIcon(icons?.leadEmail),
+                      phone: resolveOpsIcon(icons?.leadPhone),
+                    }}
+                    labels={{ emptyValue: leadLabels.empty, phone: "" }}
                     className={styles.assignedAgentCard}
                     cardTone="green"
                     testId={`${testId}-assigned-agent`}
@@ -926,7 +947,7 @@ export function ViewPurchaseOrderDetails({
       {/* Master Card 9: Payment History */}
       {data.payments && data.payments.length > 0 && (
         <section className={styles.card} data-testid={`${testId}-payment-history`} data-test-id={`${testId}-payment-history`}>
-          <header className={styles.header}>
+          <header className={`${styles.header} ${styles.paymentHistoryHeader}`}>
             <OpsText kind="heading" component="h3">
               {resolveOpsIcon(icons?.payments)} {labels.paymentsTitle}
             </OpsText>
@@ -936,19 +957,24 @@ export function ViewPurchaseOrderDetails({
               </OpsText>
             )}
           </header>
-          <PaymentGrid
-            dataTestId={`${testId}-payment-history-grid`}
-            gridKey={`${testId}-payment-history-grid`}
-            rows={paymentRows}
-            checkboxSelection={false}
-            hideViews
-            defaultViewsOpen={false}
-            includeDeleted={false}
-            hideIncludeDeleted
-            embedded
-            embeddedFrame={false}
-            workspacePadding="none"
-          />
+          <div className={styles.paymentHistoryGrid}>
+            <PaymentGrid
+              dataTestId={`${testId}-payment-history-grid`}
+              gridKey={`${testId}-payment-history-grid`}
+              rows={paymentRows}
+              checkboxSelection={false}
+              hideViews
+              defaultViewsOpen={false}
+              includeDeleted={false}
+              hideIncludeDeleted
+              embedded
+              embeddedFrame={false}
+              height={640}
+              minHeight={640}
+              columnHeaderHeight={72}
+              workspacePadding="none"
+            />
+          </div>
         </section>
       )}
 

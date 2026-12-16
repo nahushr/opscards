@@ -76,6 +76,43 @@ export const samplePurchaseOrderTermsHtml = `
   <p>Deliveries go to Austin Regional Distribution Center, 1400 Logistics Parkway, Austin, TX 78701.</p>
 `.trim();
 
+const purchaseOrderPaymentEvents = [
+  { amount: 2200, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9921481", createdAt: "2026-09-15T15:00:00.000Z", createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" } },
+  { amount: 1000, paymentMethod: "ACH Direct", referenceNumber: "ACH-3391824", createdAt: "2026-09-22T14:45:00.000Z", createdBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" } },
+  { amount: 900, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9922630", createdAt: "2026-09-29T13:20:00.000Z", createdBy: { name: "Maya Chen", email: "maya.chen@simplishelf.com" } },
+  { amount: 1150, paymentMethod: "ACH Direct", referenceNumber: "ACH-3394071", createdAt: "2026-10-04T11:00:00.000Z", createdBy: { name: "Elena Rostova", email: "elena.rostova@simplishelf.com" } },
+  { amount: 850, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9924056", createdAt: "2026-10-09T16:30:00.000Z", createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" } },
+  { amount: 1200, paymentMethod: "ACH Direct", referenceNumber: "ACH-3395830", createdAt: "2026-10-14T14:05:00.000Z", createdBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" } },
+  { amount: 1050, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9926815", createdAt: "2026-10-18T10:00:00.000Z", createdBy: { name: "Maya Chen", email: "maya.chen@simplishelf.com" } },
+  { amount: 950, paymentMethod: "ACH Direct", referenceNumber: "ACH-3397562", createdAt: "2026-10-23T09:20:00.000Z", createdBy: { name: "Elena Rostova", email: "elena.rostova@simplishelf.com" } },
+  { amount: 800, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9928403", createdAt: "2026-10-28T15:15:00.000Z", createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" } },
+  { amount: 1200, paymentMethod: "ACH Direct", referenceNumber: "ACH-3399147", createdAt: "2026-11-03T12:00:00.000Z", createdBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" } },
+  { amount: 1000, paymentMethod: "Wire Transfer", referenceNumber: "WIRE-9930166", createdAt: "2026-11-08T10:30:00.000Z", createdBy: { name: "Maya Chen", email: "maya.chen@simplishelf.com" } },
+  { amount: 1140, paymentMethod: "ACH Direct", referenceNumber: "ACH-3401259", createdAt: "2026-11-12T15:00:00.000Z", createdBy: { name: "Elena Rostova", email: "elena.rostova@simplishelf.com" } },
+] as const;
+
+const samplePurchaseOrderPayments: NonNullable<ViewPurchaseOrderData["payments"]> =
+  purchaseOrderPaymentEvents.map((event, index) => ({
+    paymentId: `PAY-10291-${index + 1}`,
+    entityId: 10291,
+    customerName: "Nike Global Supply Chain",
+    customerEmail: "accounts.payable@nike.example",
+    customerAvatarUrl: "/avatars/nike-global.svg",
+    billingAddress: { streetAddress: "One Bowerman Drive", city: "Beaverton", state: "OR", postalCode: "97005", country: "United States" },
+    paymentDate: event.createdAt.slice(0, 10),
+    createdAt: event.createdAt,
+    createdByUser: { ...event.createdBy, createdAt: event.createdAt },
+    paymentMethod: event.paymentMethod,
+    paymentType: "PAYMENT",
+    entityType: "PURCHASE_ORDER",
+    description: `Purchase order installment ${index + 1}`,
+    referenceNumber: event.referenceNumber,
+    amount: event.amount,
+    currency: "USD",
+    paymentGateway: event.paymentMethod === "Wire Transfer" ? "Bank transfer" : "ACH",
+    status: "Completed",
+  }));
+
 export const samplePurchaseOrderDetailsData: ViewPurchaseOrderData = {
   purchaseOrderId: 10291,
   purchaseOrderNumber: "PO-10291",
@@ -139,6 +176,8 @@ export const samplePurchaseOrderDetailsData: ViewPurchaseOrderData = {
     assignedAgent: {
       name: "Sofia Bennett",
       email: "sofia.bennett@simplishelf.com",
+      phone: "+1 (512) 555-0140",
+      countryCode: "US",
       avatarUrl: "/avatars/sofia-bennett.svg",
     },
     labels: [
@@ -148,58 +187,49 @@ export const samplePurchaseOrderDetailsData: ViewPurchaseOrderData = {
     ],
     notes: "Evaluating warehouse management and automated packaging for three fulfillment hubs.",
   },
-  products: [
-    { sku: "ARC-MW-104-L-GRY-17", title: "Merino Wool Thermal Base Layer", brand: "Smartwool", category: "Apparel", variant: "Large · Heather Grey", quantity: 150, unitPrice: 38.0, lineTotal: 5700.0, status: "Allocated", taxCategory: "Standard", tags: ["Requires shipping", "Cold weather"], orderWarrantyReturns: { chips: [{ label: "Min · 1", tone: "neutral" }, { label: "Max · 24", tone: "neutral" }], policies: [{ label: "Warranty", title: "Warranty details", tone: "green" }, { label: "Return policy", title: "Return policy details", tone: "amber" }] }, createdByUserInfo: { name: "Sofia Bennett", email: "operations@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" }, image: "/products/quilted-jacket.jpg" },
-    { sku: "TNF-SH-MD-BLK-08", title: "Summit Series Hardshell Jacket", brand: "The North Face", category: "Outerwear", variant: "Medium · Black", quantity: 60, unitPrice: 75.0, lineTotal: 4500.0, status: "Allocated", taxCategory: "Standard", tags: ["Requires shipping", "Waterproof"], orderWarrantyReturns: { chips: [{ label: "Min · 1", tone: "neutral" }, { label: "Max · 18", tone: "neutral" }], policies: [{ label: "Warranty", title: "Warranty details", tone: "green" }, { label: "Return policy", title: "Return policy details", tone: "amber" }] }, createdByUserInfo: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" }, image: "/products/outerwear-rack.jpg" },
-  ],
+  products: pickupLocationInventoryProductRows.slice(0, 2).map((row, rowIndex) => {
+    const rawVariants = Array.isArray(row.variants) ? row.variants : [];
+    const poVariants = rawVariants.map((variant: Record<string, unknown>, vIdx: number) => {
+      const basePrice = Number(variant.price ?? 45);
+      const poUnitPrice = Number((basePrice * 0.72).toFixed(2));
+      const poQty = 15 + rowIndex * 10 + vIdx * 5;
+      return {
+        ...variant,
+        price: poUnitPrice,
+        discount: 0,
+        quantity: poQty,
+      };
+    });
+    const firstVariant = poVariants[0] as Record<string, unknown> | undefined;
+    const totalQty = poVariants.reduce((sum, v) => sum + Number((v as { quantity?: number }).quantity ?? 0), 0);
+    const unitPrice = Number(firstVariant?.price ?? 38);
+    return {
+      productId: row.productId,
+      sku: String(firstVariant?.sku ?? row.sku ?? `PO-ITEM-${rowIndex + 1}`),
+      title: String(row.title ?? (row.productDetails as { title?: string } | undefined)?.title ?? "Product"),
+      brand: row.brand as string | undefined,
+      category: row.category as string | undefined,
+      variant: firstVariant ? `${String(firstVariant.sizeLabel ?? "")} · ${String(firstVariant.colorLabel ?? "")}`.replace(/^ · | · $/g, "") : undefined,
+      quantity: totalQty,
+      unitPrice,
+      lineTotal: Number((totalQty * unitPrice).toFixed(2)),
+      status: "Allocated",
+      taxCategory: row.taxCategory as string | undefined,
+      tags: row.tags as string[] | undefined,
+      orderWarrantyReturns: row.orderWarrantyReturns,
+      createdByUserInfo: row.createdByUserInfo,
+      createdAt: row.createdAt,
+      productDetails: row.productDetails,
+      variants: poVariants,
+    };
+  }),
   shipments: sampleShipmentPlans.map((shipment, index) => ({
     ...shipment,
     status: index === 0 ? "Dispatched" : "Planned",
     selectedCourier: shipment.availableCouriers[index === 0 ? 0 : 1],
   })),
   attachments: samplePurchaseOrderAttachments,
-  payments: [
-    {
-      paymentId: "PAY-10291-1",
-      entityId: 10291,
-      customerName: "Nike Global Supply Chain",
-      customerEmail: "accounts.payable@nike.example",
-      customerAvatarUrl: "/avatars/nike-global.svg",
-      billingAddress: { streetAddress: "One Bowerman Drive", city: "Beaverton", state: "OR", postalCode: "97005", country: "United States" },
-      paymentDate: "2026-10-15",
-      createdAt: "2026-10-15T15:00:00.000Z",
-      createdByUser: { name: "Sofia Bennett", email: "operations@simplishelf.com", avatarUrl: "/avatars/sofia-bennett.svg" },
-      paymentMethod: "Wire Transfer",
-      paymentType: "PAYMENT",
-      entityType: "PURCHASE_ORDER",
-      description: "Purchase order deposit",
-      referenceNumber: "WIRE-9921481",
-      amount: 6720.0,
-      currency: "USD",
-      paymentGateway: "Bank transfer",
-      status: "Completed",
-    },
-    {
-      paymentId: "PAY-10291-2",
-      entityId: 10291,
-      customerName: "Nike Global Supply Chain",
-      customerEmail: "accounts.payable@nike.example",
-      customerAvatarUrl: "/avatars/nike-global.svg",
-      billingAddress: { streetAddress: "One Bowerman Drive", city: "Beaverton", state: "OR", postalCode: "97005", country: "United States" },
-      paymentDate: "2026-11-01",
-      createdAt: "2026-11-01T12:30:00.000Z",
-      createdByUser: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com", avatarUrl: "/avatars/jordan-rivera.svg" },
-      paymentMethod: "ACH Direct",
-      paymentType: "PAYMENT",
-      entityType: "PURCHASE_ORDER",
-      description: "Purchase order balance",
-      referenceNumber: "ACH-3391824",
-      amount: 6720.0,
-      currency: "USD",
-      paymentGateway: "ACH",
-      status: "Completed",
-    },
-  ],
+  payments: samplePurchaseOrderPayments,
   createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com" },
   createdAt: "2026-09-12T08:30:00.000Z",
   modifiedBy: { name: "Jordan Rivera", email: "jordan.rivera@simplishelf.com" },
@@ -256,6 +286,7 @@ export const samplePurchaseOrderDetailsLabels: ViewPurchaseOrderLabels = {
     fax: "Fax",
     address: "Business address",
     assignedAgent: "Assigned agent",
+    assignedAgentPhone: "Phone",
     notes: "Lead notes",
     labels: "Lead labels",
     empty: "—",
@@ -341,7 +372,6 @@ export const viewPurchaseOrderDetailsProps: ViewPurchaseOrderDetailsProps = {
   },
   productGrid: {
     ...pickupLocationInventoryProductGridOptions,
-    rows: pickupLocationInventoryProductRows,
   },
   testId: "view-purchase-order-details-example",
 };

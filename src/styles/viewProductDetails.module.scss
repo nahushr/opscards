@@ -6,6 +6,9 @@
 .gridCard { overflow: hidden; padding: 0; }
 .gridCard .header { padding: 24px 24px 16px; margin: 0; }
 .header { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #e4ece6; }
+.paymentHistoryHeader { margin-bottom: 16px; }
+.paymentHistoryGrid { min-width: 0; }
+.paymentHistoryGrid :global([role="toolbar"]) { padding-bottom: 12px; }
 .header h3, .header p { margin: 0; }
 .header h3 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
 .header h3 svg { color: #087d70; font-size: 20px; }

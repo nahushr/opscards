@@ -35,6 +35,10 @@ export interface GridAuditActor {
   email?: string | null;
   emailAddress?: string | null;
   loginName?: string | null;
+  phone?: string | number | null;
+  phoneNumber?: string | number | null;
+  mobile?: string | number | null;
+  countryCode?: string | null;
   avatarUrl?: string | null;
   profilePicture?: string | null;
   profilePictureUrl?: string | null;

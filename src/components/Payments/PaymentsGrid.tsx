@@ -120,12 +120,18 @@ export function getPaymentsGridColumns(handlers: PaymentsGridColumnHandlers = {}
           createdAt: row.createdAt,
         } : null);
 
+        const createdBy = createdUser && typeof createdUser === "object"
+          ? { ...createdUser, createdAt: createdUser.createdAt ?? row.createdAt }
+          : createdUser
+            ? { name: createdUser, createdAt: row.createdAt }
+            : {
+                name: row.customerName || "System Staff",
+                email: row.customerEmail || "ops@simplishelf.com",
+                createdAt: row.createdAt,
+              };
+
         const data = {
-          createdBy: createdUser || {
-            name: row.customerName || "System Staff",
-            email: row.customerEmail || "ops@simplishelf.com",
-            createdAt: row.createdAt,
-          },
+          createdBy,
         };
 
         return (

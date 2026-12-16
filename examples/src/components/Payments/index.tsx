@@ -4,6 +4,7 @@ import {
   expressCheckoutApiDoc,
   gridPaymentCustomerSourceCellApiDoc,
   gridPaymentDetailsCellApiDoc,
+  paymentCompletedModalApiDoc,
   paymentGatewaySetupApiDoc,
   paymentsGridApiDoc,
   storefrontCheckoutPageApiDoc,
@@ -18,6 +19,7 @@ import {
   expressCheckoutProps,
   gridPaymentCustomerSourceCellProps,
   gridPaymentDetailsCellProps,
+  paymentCompletedModalProps,
   paymentGatewaySetupProps,
   paymentsGridProps,
   storefrontCheckoutPageProps,
@@ -32,6 +34,7 @@ import GridPaymentCustomerSourceCellExample from "./components/GridPaymentCustom
 import ViewPaymentDetailsExample from "./components/ViewPaymentDetailsExample";
 import StorefrontCheckoutPageExample from "./components/StorefrontCheckoutPageExample";
 import PaymentGatewaySetupExample from "./components/PaymentGatewaySetupExample";
+import PaymentCompletedModalExample from "./components/PaymentCompletedModalExample";
 import ExpressCheckoutExample from "./components/ExpressCheckoutExample";
 import StorefrontPaymentAndBillingExample from "./components/StorefrontPaymentAndBillingExample";
 import StorefrontSavedPaymentMethodCardExample from "./components/StorefrontSavedPaymentMethodCardExample";
@@ -42,6 +45,7 @@ import gridPaymentCustomerSourceCellCode from "./components/GridPaymentCustomerS
 import viewPaymentDetailsCode from "./components/ViewPaymentDetailsExample.tsx?raw";
 import storefrontCheckoutPageCode from "./components/StorefrontCheckoutPageExample.tsx?raw";
 import paymentGatewaySetupCode from "./components/PaymentGatewaySetupExample.tsx?raw";
+import paymentCompletedModalCode from "./components/PaymentCompletedModalExample.tsx?raw";
 import expressCheckoutCode from "./components/ExpressCheckoutExample.tsx?raw";
 import storefrontPaymentAndBillingCode from "./components/StorefrontPaymentAndBillingExample.tsx?raw";
 import storefrontSavedPaymentMethodCardCode from "./components/StorefrontSavedPaymentMethodCardExample.tsx?raw";
@@ -106,6 +110,13 @@ export const paymentsComponents: ComponentDoc[] = [
     dataPreview: { ...paymentGatewaySetupProps },
     code: paymentGatewaySetupCode,
     render: () => <PaymentGatewaySetupExample />,
+  },
+  {
+    ...paymentCompletedModalApiDoc,
+    category: "Payments",
+    dataPreview: { ...paymentCompletedModalProps },
+    code: paymentCompletedModalCode,
+    render: () => <PaymentCompletedModalExample />,
   },
   {
     ...viewPaymentDetailsApiDoc,

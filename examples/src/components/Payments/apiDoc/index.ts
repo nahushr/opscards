@@ -7,3 +7,4 @@ export * from "./paymentgatewaysetup-api";
 export * from "./expresscheckout-api";
 export * from "./storefrontpaymentandbilling-api";
 export * from "./storefrontsavedpaymentmethodcard-api";
+export * from "./paymentcompletedmodal-api";

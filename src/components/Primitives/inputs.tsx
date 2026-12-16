@@ -188,7 +188,21 @@ export function TextFieldInput(props: Readonly<TextFieldInputProps>): JSX.Elemen
 }
 
 export function SelectInput(props: Readonly<SelectInputProps>): JSX.Element {
-  return <PolyFormSelectInput size="small" variant="outlined" {...props} />;
+  return (
+    <PolyFormSelectInput
+      size="small"
+      variant="outlined"
+      {...props}
+      SelectProps={{
+        MenuProps: {
+          anchorOrigin: { vertical: "bottom", horizontal: "left" },
+          transformOrigin: { vertical: "top", horizontal: "left" },
+          ...props.SelectProps?.MenuProps,
+        },
+        ...props.SelectProps,
+      }}
+    />
+  );
 }
 
 export function RadioInput(props: Readonly<ComponentProps<typeof PolyFormRadioInput>>): JSX.Element {

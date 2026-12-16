@@ -149,7 +149,8 @@ export const ProductVariantGridDetails = memo(({
             ?? getQuantity?.(productId, variantId)
             ?? (pickupLocationId != null
               ? getVariantQuantityAtLocation(variant, pickupLocationId) ?? (showZeroWhenUnmapped ? 0 : undefined)
-              : undefined);
+              : (variant as { quantity?: number; orderedQuantity?: number }).quantity
+                ?? (variant as { orderedQuantity?: number }).orderedQuantity);
 
           return (
             <div className={`${styles.row} ops-product-variant-grid-details__row`} key={variantId} data-test-id={`${testId}-row-${variantId}`} data-testid={`${testId}-row-${variantId}`}>

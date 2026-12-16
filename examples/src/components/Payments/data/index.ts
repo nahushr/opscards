@@ -7,3 +7,4 @@ export * from "./paymentgatewaysetup-data";
 export * from "./expresscheckout-data";
 export * from "./storefrontpaymentandbilling-data";
 export * from "./storefrontsavedpaymentmethodcard-data";
+export * from "./paymentcompletedmodal-data";

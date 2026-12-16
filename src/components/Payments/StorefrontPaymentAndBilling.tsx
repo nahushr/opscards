@@ -1,10 +1,10 @@
-import React, { useMemo } from "react";
+import React from "react";
 import {
   TextFieldInput,
   SelectInput,
   CheckboxInput,
 } from "@simplishelf/polyform";
-import { InteractiveCreditCard, detectCardNetwork } from "./InteractiveCreditCard";
+import { InteractiveCreditCard } from "./InteractiveCreditCard";
 import { formatCardNumber } from "../OrderAndShipments/CardBrand";
 import styles from "../../styles/payments.module.scss";
 
@@ -84,23 +84,6 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
   style,
   testId = "storefront-payment-and-billing",
 }) => {
-  const network = useMemo(() => detectCardNetwork(cardNumber), [cardNumber]);
-
-  const networkLabel = useMemo(() => {
-    switch (network) {
-      case "visa":
-        return "Visa";
-      case "mastercard":
-        return "Mastercard";
-      case "amex":
-        return "Amex";
-      case "discover":
-        return "Discover";
-      default:
-        return "Card";
-    }
-  }, [network]);
-
   const handleCardNumberInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCardNumber(e.target.value);
     onCardNumberChange(formatted);
@@ -198,7 +181,6 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
               onChange={handleCardNumberInput}
               inputProps={{ maxLength: 19 }}
             />
-            <div className={styles.brandIndicator}>{networkLabel}</div>
           </div>
 
           <div className={styles.inputGridRow}>

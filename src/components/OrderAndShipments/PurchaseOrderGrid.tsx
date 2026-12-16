@@ -24,7 +24,12 @@ import {
   type PurchaseOrderResourcesDialogOptions,
 } from "./PurchaseOrderResourcesDialog";
 import { ConfirmationDialog } from "../Dialog/ConfirmationDialog";
-import { PurchaseOrderApprovalModal, type PurchaseOrderApprovalModalProps } from "./PurchaseOrderApprovalModal";
+import {
+  PurchaseOrderApprovalModal,
+  type PurchaseOrderApprovalModalProps,
+  type PurchaseOrderPaymentReceipt,
+} from "../Dialog/PurchaseOrderApprovalModal";
+import { PaymentCompletedModal } from "../Payments/PaymentCompletedModal";
 import { toast } from "../Toast";
 
 export type { PurchaseOrderApproveEvent };
@@ -57,7 +62,8 @@ export const DEFAULT_PURCHASE_ORDER_FILTER_FIELDS: readonly SuperDataGridFilterF
 
 export interface PurchaseOrderGridColumnHandlers {
   onTogglePurchaseOrder?: (purchaseOrderId: number) => void;
-  onApprovePurchaseOrder?: (data: PurchaseOrderApproveEvent) => void;
+  onApprovePurchaseOrder?: (data: PurchaseOrderApproveEvent) => void | Promise<void>;
+  onCompletePayment?: (data: PurchaseOrderApproveEvent) => void;
   onRejectPurchaseOrder?: (purchaseOrderId: number) => void;
   onView?: (purchaseOrderId: number) => void;
   onEdit?: (purchaseOrderId: number) => void;
@@ -67,7 +73,10 @@ export interface PurchaseOrderGridColumnHandlers {
   canToggle?: boolean;
 }
 
-export interface PurchaseOrderGridProps extends EntityGridProps, PurchaseOrderGridColumnHandlers {
+export interface PurchaseOrderGridProps extends EntityGridProps, Omit<PurchaseOrderGridColumnHandlers, "onCompletePayment"> {
+  onCompletePayment?: (
+    data: PurchaseOrderApproveEvent & import("../Dialog/PurchaseOrderApprovalModal").PurchaseOrderApprovalSubmitData,
+  ) => void | PurchaseOrderPaymentReceipt | Promise<void | PurchaseOrderPaymentReceipt>;
   /** Subset or extend the canonical PurchaseOrderGrid columns. */
   columnsConfig?: PurchaseOrderGridColumnsConfig;
   /** Purchase orders hide the built-in export control by default; include "export" to restore it. */
@@ -123,6 +132,7 @@ export function getPurchaseOrderGridColumns(
   const {
     onTogglePurchaseOrder,
     onApprovePurchaseOrder,
+    onCompletePayment,
     onRejectPurchaseOrder,
     onView,
     onEdit,
@@ -297,8 +307,8 @@ export function getPurchaseOrderGridColumns(
     {
       field: "actions",
       headerName: "Actions",
-      flex: 1.5,
-      minWidth: 360,
+      width: 300,
+      minWidth: 295,
       sortable: false,
       filterable: false,
       renderCell: (params: GridRenderCellParams) => (
@@ -311,6 +321,7 @@ export function getPurchaseOrderGridColumns(
           onEdit={onEdit ? () => onEdit(params.row.purchaseOrderId) : undefined}
           onTogglePurchaseOrder={onTogglePurchaseOrder}
           onApprovePurchaseOrder={onApprovePurchaseOrder}
+          onCompletePayment={onCompletePayment}
           onRejectPurchaseOrder={onRejectPurchaseOrder}
           formatDate={(d) =>
             new Date(d).toLocaleDateString("en-US", {
@@ -413,12 +424,59 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
     } | null>(null);
     const [rejectLoading, setRejectLoading] = useState(false);
 
-    const [approvalTarget, setApprovalTarget] = useState<PurchaseOrderApproveEvent | null>(null);
-    const [approvalLoading, setApprovalLoading] = useState(false);
+    const [paymentTarget, setPaymentTarget] = useState<PurchaseOrderApproveEvent | null>(null);
+    const [paymentLoading, setPaymentLoading] = useState(false);
+    const [completedPayment, setCompletedPayment] = useState<(PurchaseOrderPaymentReceipt & {
+      purchaseOrderNumber: string;
+      vendor?: string;
+    }) | null>(null);
+    const [approveConfirmTarget, setApproveConfirmTarget] = useState<{
+      event: PurchaseOrderApproveEvent;
+      poNumber: string;
+      vendor?: string;
+      total?: string;
+    } | null>(null);
+    const [approveConfirmLoading, setApproveConfirmLoading] = useState(false);
+    const [approvedOrderIds, setApprovedOrderIds] = useState<ReadonlySet<number>>(() => new Set());
+    const [rejectedOrderIds, setRejectedOrderIds] = useState<ReadonlySet<number>>(() => new Set());
+    const [pendingOverrides, setPendingOverrides] = useState<ReadonlyMap<number, number>>(() => new Map());
 
     const handleApproveClick = useCallback(
       (data: PurchaseOrderApproveEvent) => {
-        setApprovalTarget(data);
+        const row = serverGrid.rows.find(
+          (r) => r.id === data.purchaseOrderId || r.purchaseOrderId === data.purchaseOrderId,
+        );
+        const details = recordOf(row?.purchaseOrderDetails);
+        const poNumber =
+          details?.purchaseOrderNumber ??
+          row?.purchaseOrderNumber ??
+          `PO-${data.purchaseOrderId}`;
+        const vendor =
+          typeof details?.vendor === "string"
+            ? details.vendor
+            : typeof row?.vendor === "string"
+              ? row.vendor
+              : undefined;
+        const total =
+          data.grandTotal > 0
+            ? new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: data.currency ?? "USD",
+              }).format(data.grandTotal)
+            : undefined;
+        setApproveConfirmTarget({
+          event: data,
+          poNumber: String(poNumber),
+          vendor,
+          total,
+        });
+      },
+      [serverGrid.rows],
+    );
+
+    const handleCompletePaymentClick = useCallback(
+      (data: PurchaseOrderApproveEvent) => {
+        setPaymentTarget(data);
       },
       [],
     );
@@ -473,6 +531,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
         getPurchaseOrderGridColumns({
           onTogglePurchaseOrder,
           onApprovePurchaseOrder: handleApproveClick,
+          onCompletePayment: handleCompletePaymentClick,
           onRejectPurchaseOrder: handleRejectClick,
           onView,
           onEdit,
@@ -524,7 +583,28 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
         <StyledDataGrid
           {...props}
           ref={ref}
-          rows={serverGrid.rows}
+          rows={
+            approvedOrderIds.size > 0 || rejectedOrderIds.size > 0 || pendingOverrides.size > 0
+              ? serverGrid.rows.map((row) => {
+                  const id = Number(row.purchaseOrderId);
+                  let next = row;
+                  if (rejectedOrderIds.has(id)) {
+                    next = { ...next, purchaseOrderStatus: "Rejected", status: "Rejected" };
+                  } else if (approvedOrderIds.has(id)) {
+                    next = { ...next, purchaseOrderStatus: "Approved", status: "Approved" };
+                  }
+                  if (pendingOverrides.has(id)) {
+                    const nextPending = pendingOverrides.get(id)!;
+                    next = {
+                      ...next,
+                      pendingAmount: nextPending,
+                      orderSummary: { ...(next.orderSummary as Record<string, unknown> | undefined), pendingAmount: nextPending },
+                    };
+                  }
+                  return next;
+                })
+              : serverGrid.rows
+          }
           columns={resolvedCols}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-purchase-orders"}
@@ -611,6 +691,17 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
               setRejectLoading(true);
               try {
                 await onRejectPurchaseOrder?.(rejectTarget.id);
+                setRejectedOrderIds((prev) => {
+                  const next = new Set(prev);
+                  next.add(rejectTarget.id);
+                  return next;
+                });
+                setApprovedOrderIds((prev) => {
+                  if (!prev.has(rejectTarget.id)) return prev;
+                  const next = new Set(prev);
+                  next.delete(rejectTarget.id);
+                  return next;
+                });
                 toast.error(`Purchase order ${rejectTarget.poNumber} has been rejected.`);
                 setRejectTarget(null);
               } finally {
@@ -620,37 +711,129 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             testId="po-reject-confirmation-dialog"
           />
         )}
-        {approvalTarget && (
-          <PurchaseOrderApprovalModal
+        {approveConfirmTarget && (
+          <ConfirmationDialog
             open
-            onClose={() => setApprovalTarget(null)}
-            purchaseOrderId={approvalTarget.purchaseOrderId}
-            vendorNumber={approvalTarget.vendorNumber}
-            grandTotal={approvalTarget.grandTotal}
-            pendingAmount={approvalTarget.pendingAmount}
-            currency={approvalTarget.currency}
-            customerName={approvalTarget.customerName}
-            customerEmail={approvalTarget.customerEmail}
-            customerPhone={approvalTarget.customerPhone}
-            expressCheckout={expressCheckout}
-            onExpressPayment={onExpressPayment}
-            loading={approvalLoading}
-            onApproveAndPay={async (paymentData) => {
-              setApprovalLoading(true);
+            onClose={() => setApproveConfirmTarget(null)}
+            title={`Approve Purchase Order · ${approveConfirmTarget.poNumber}`}
+            tone="success"
+            message={`Are you sure you want to approve purchase order ${approveConfirmTarget.poNumber}${approveConfirmTarget.vendor ? ` from ${approveConfirmTarget.vendor}` : ""}? You can record or complete payment after approval.`}
+            itemDetails={[
+              { label: "Purchase Order", value: approveConfirmTarget.poNumber },
+              ...(approveConfirmTarget.vendor ? [{ label: "Vendor", value: approveConfirmTarget.vendor }] : []),
+              ...(approveConfirmTarget.total ? [{ label: "Order Total", value: approveConfirmTarget.total }] : []),
+            ]}
+            showNotes
+            confirmLabel="Approve Purchase Order"
+            showCancelButton
+            loading={approveConfirmLoading}
+            onConfirm={async () => {
+              setApproveConfirmLoading(true);
               try {
-                await onApprovePurchaseOrder?.({
-                  ...approvalTarget,
-                  ...paymentData,
-                } as unknown as PurchaseOrderApproveEvent);
-                toast.success(
-                  `Purchase order ${paymentData.purchaseOrderNumber} approved and payment of $${paymentData.amount.toFixed(2)} recorded!`,
-                );
-                setApprovalTarget(null);
+                await onApprovePurchaseOrder?.(approveConfirmTarget.event);
+                setApprovedOrderIds((prev) => {
+                  const next = new Set(prev);
+                  next.add(approveConfirmTarget.event.purchaseOrderId);
+                  return next;
+                });
+                setApproveConfirmTarget(null);
               } finally {
-                setApprovalLoading(false);
+                setApproveConfirmLoading(false);
               }
             }}
-            testId="po-approve-payment-modal"
+            testId="po-approve-confirmation-dialog"
+          />
+        )}
+        {paymentTarget && (
+          <PurchaseOrderApprovalModal
+            open
+            onClose={() => setPaymentTarget(null)}
+            purchaseOrderId={paymentTarget.purchaseOrderId}
+            vendorNumber={paymentTarget.vendorNumber}
+            grandTotal={paymentTarget.grandTotal}
+            pendingAmount={paymentTarget.pendingAmount}
+            currency={paymentTarget.currency}
+            customerName={paymentTarget.customerName}
+            customerEmail={paymentTarget.customerEmail}
+            customerPhone={paymentTarget.customerPhone}
+            expressCheckout={expressCheckout}
+            onExpressPayment={async (provider, payment) => {
+              try {
+                const receipt = await onExpressPayment?.(provider, payment);
+                const row = serverGrid.rows.find(
+                  (r) => r.id === paymentTarget.purchaseOrderId || r.purchaseOrderId === paymentTarget.purchaseOrderId,
+                );
+                const details = recordOf(row?.purchaseOrderDetails);
+                const poNumber = String(
+                  details?.purchaseOrderNumber ?? row?.purchaseOrderNumber ?? `PO-${paymentTarget.purchaseOrderId}`,
+                );
+                const vendor =
+                  typeof details?.vendor === "string"
+                    ? details.vendor
+                    : typeof row?.vendor === "string"
+                      ? row.vendor
+                      : undefined;
+                const nextPending = Math.max(0, Number((paymentTarget.pendingAmount - payment.amount).toFixed(2)));
+                setPendingOverrides((prev) => new Map(prev).set(paymentTarget.purchaseOrderId, nextPending));
+                setPaymentTarget(null);
+                setCompletedPayment({
+                  purchaseOrderNumber: poNumber,
+                  vendor,
+                  paymentId: receipt?.paymentId ?? `PAY-${payment.purchaseOrderId}`,
+                  transactionId: receipt?.transactionId ?? `txn_${provider}_${Date.now().toString(36).toUpperCase()}`,
+                  gatewayOrderId: receipt?.gatewayOrderId,
+                  provider: receipt?.provider ?? provider.toUpperCase(),
+                  methodLabel: receipt?.methodLabel ?? provider.toUpperCase(),
+                  amount: receipt?.amount ?? payment.amount,
+                  currency: receipt?.currency ?? payment.currency,
+                  status: receipt?.status ?? "CAPTURED",
+                  processedAt: receipt?.processedAt ?? new Date().toISOString(),
+                });
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : "Payment cancelled or failed.";
+                toast.error(msg);
+              }
+            }}
+            loading={paymentLoading}
+            onApproveAndPay={async (paymentData) => {
+              setPaymentLoading(true);
+              try {
+                const receipt = await props.onCompletePayment?.({
+                  ...paymentTarget,
+                  ...paymentData,
+                });
+                setPendingOverrides((prev) => new Map(prev).set(paymentTarget.purchaseOrderId, paymentData.remainingAmount));
+                setPaymentTarget(null);
+                setCompletedPayment({
+                  purchaseOrderNumber: paymentData.purchaseOrderNumber,
+                  paymentId: receipt?.paymentId ?? `PAY-${paymentTarget.purchaseOrderId}-${Date.now().toString(36).slice(-4).toUpperCase()}`,
+                  transactionId: receipt?.transactionId ?? (paymentData.referenceId || `txn_card_${Date.now().toString(36).toUpperCase()}`),
+                  gatewayOrderId: receipt?.gatewayOrderId,
+                  provider: receipt?.provider ?? (paymentData.paymentMode === "online" ? "Card" : "Offline / Bank"),
+                  methodLabel: receipt?.methodLabel ?? (paymentData.paymentMode === "online" ? "Credit / Debit Card" : "Cash / Wire / Cheque"),
+                  amount: receipt?.amount ?? paymentData.amount,
+                  currency: receipt?.currency ?? (paymentTarget.currency ?? "USD"),
+                  status: receipt?.status ?? "CAPTURED",
+                  processedAt: receipt?.processedAt ?? new Date().toISOString(),
+                });
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : "Payment cancelled or failed.";
+                toast.error(msg);
+              } finally {
+                setPaymentLoading(false);
+              }
+            }}
+            testId="po-complete-payment-modal"
+          />
+        )}
+        {completedPayment && (
+          <PaymentCompletedModal
+            open
+            onClose={() => setCompletedPayment(null)}
+            receipt={completedPayment}
+            referenceLabel="Purchase Order"
+            referenceValue={completedPayment.purchaseOrderNumber}
+            testId="po-payment-completed-modal"
           />
         )}
       </div>

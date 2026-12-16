@@ -173,7 +173,7 @@ function OrderSummaryLayout({
                 key={line.id}
                 data-summary-line={line.id}
               >
-                <OpsText kind="overline" component="dt" className="ops-summary__line-copy">
+                <OpsText kind="overline" component="dt" className="ops-summary__line-copy" sx={{ lineHeight: 1.45 }}>
                   <OpsText kind="inherit" component="span" className="ops-summary__label-row">
                     {line.icon != null && <span className="ops-summary__line-icon" aria-hidden="true">{resolveOpsIcon(line.icon)}</span>}
                     <span className="ops-summary__label">{line.label}</span>

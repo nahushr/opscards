@@ -1,6 +1,7 @@
 import {
   useId,
   useState,
+  type ChangeEvent,
   type CSSProperties,
   type FormEvent,
   type ReactNode,
@@ -10,6 +11,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import { OpsModal, OpsModalContent, type OpsModalCloseReason } from "./OpsModal";
+import { SelectInput } from "../Primitives/inputs";
 import styles from "../../styles/dialogs.module.scss";
 
 export type ConfirmationDialogTone = "danger" | "warning" | "info" | "success";
@@ -252,25 +254,22 @@ export function ConfirmationDialog({
                 {requireReason && <span className={styles.confirmationDialogRequired}>*</span>}
               </span>
             </label>
-            <select
+            <SelectInput
               id="confirmation-reason-select"
-              className={styles.confirmationDialogSelect}
+              fullWidth
               value={selectedReason}
-              onChange={(e) => setSelectedReason(e.target.value)}
+              placeholder={labels?.reasonPlaceholder}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setSelectedReason(e.target.value)}
               disabled={isPending}
-              data-test-id={`${testId}-reason-select`}
-            >
-              {labels?.reasonPlaceholder && (
-                <option value="" disabled>
-                  {labels.reasonPlaceholder}
-                </option>
-              )}
-              {reasonOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+              options={reasonOptions.map((opt) => ({ value: opt, label: opt }))}
+              inputProps={{ "data-testid": `${testId}-reason-select`, "data-test-id": `${testId}-reason-select` }}
+              SelectProps={{
+                MenuProps: {
+                  anchorOrigin: { vertical: "bottom", horizontal: "left" },
+                  transformOrigin: { vertical: "top", horizontal: "left" },
+                },
+              }}
+            />
           </div>
         )}
 

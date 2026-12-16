@@ -72,10 +72,13 @@ export const orderGridProps: OrderGridProps = {
     },
     productGrid: {
       ...pickupLocationInventoryProductGridOptions,
-      rows: mockProductService.getAllRowsSnapshot().slice(0, 6),
-    },
-    paymentGrid: {
-      rows: mockPaymentService.getAllRowsSnapshot().slice(0, 6),
+      rows: (row) => {
+        const allProducts = mockProductService.getAllRowsSnapshot();
+        const count = Array.isArray(row.products) ? row.products.length : Number((row.orderResources as { productCount?: number } | undefined)?.productCount ?? 2);
+        if (count <= 0) return [];
+        const offset = Number(row.orderId ?? 0) % Math.max(1, allProducts.length - count);
+        return allProducts.slice(offset, offset + count);
+      },
     },
     maxWidth: "xl",
   },

@@ -4,6 +4,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import {
   AppBox,
@@ -11,6 +12,7 @@ import {
   GridChip,
   OpsText,
 } from "../../internal";
+import { AppButton } from "../../../Primitives/inputs";
 import { GridActionsCell, type GridActionDefinition } from "../GridActionsCell";
 import EmailCell from "./EmailCell";
 import { ShareActionsCell } from "./ShareActionsCell";
@@ -35,6 +37,8 @@ export interface PurchaseOrderActionsRowData {
   rejectedDate?: string | Date | null;
   vendorNumber?: string | null;
   currency?: string | null;
+  pendingAmount?: number | null;
+  paymentStatus?: string | null;
   orderSummary?: {
     grandTotal?: number;
     pendingAmount?: number;
@@ -77,6 +81,8 @@ export interface PurchaseOrderActionsCellProps {
   onEdit?: (purchaseOrderId: number) => void;
   onTogglePurchaseOrder?: (purchaseOrderId: number) => void;
   onApprovePurchaseOrder?: (data: PurchaseOrderApproveEvent) => void;
+  onCompletePayment?: (data: PurchaseOrderApproveEvent) => void;
+  completePaymentLabel?: string;
   onRejectPurchaseOrder?: (purchaseOrderId: number) => void;
   onCreateLink?: (
     resource: string,
@@ -184,6 +190,8 @@ export function PurchaseOrderActionsCell({
   onEdit,
   onTogglePurchaseOrder,
   onApprovePurchaseOrder,
+  onCompletePayment,
+  completePaymentLabel = "Complete Payment",
   onRejectPurchaseOrder,
   onCreateLink,
   onEmailLink,
@@ -206,15 +214,16 @@ export function PurchaseOrderActionsCell({
   const rejectedByUser = rowData.rejectedByUser;
 
   const normalizedStatus = (purchaseOrderStatus ?? "").toUpperCase().replace(/[\s_-]+/g, "_");
-  const isApproved =
-    (approvedStatuses instanceof Set
-      ? approvedStatuses.has(purchaseOrderStatus ?? "") || approvedStatuses.has(normalizedStatus)
-      : Array.isArray(approvedStatuses) && (approvedStatuses.includes(purchaseOrderStatus ?? "") || approvedStatuses.includes(normalizedStatus))) ||
-    approvedByUser != null;
-
   const isRejected =
     normalizedStatus === "REJECTED" || rejectedByUser != null;
-  const canEdit = !isApproved && !isRejected;
+  const isApproved =
+    !isRejected &&
+    ((approvedStatuses instanceof Set
+      ? approvedStatuses.has(purchaseOrderStatus ?? "") || approvedStatuses.has(normalizedStatus)
+      : Array.isArray(approvedStatuses) && (approvedStatuses.includes(purchaseOrderStatus ?? "") || approvedStatuses.includes(normalizedStatus))) ||
+    approvedByUser != null);
+
+  const canEdit = !isRejected;
 
   if (purchaseOrderId == null) {
     return (
@@ -295,6 +304,16 @@ export function PurchaseOrderActionsCell({
   };
 
   const actions: GridActionDefinition[] = [];
+  const rejectAction: GridActionDefinition = {
+    key: "reject",
+    label: labels.actions.reject,
+    icon: <CancelIcon fontSize="small" />,
+    color: "error",
+    dataTestId: `purchase-order-reject-${purchaseOrderId}`,
+    onClick: onRejectPurchaseOrder
+      ? () => onRejectPurchaseOrder(purchaseOrderId)
+      : undefined,
+  };
 
   if (isDeleted) {
     if (canToggle) {
@@ -348,16 +367,78 @@ export function PurchaseOrderActionsCell({
             }
           : undefined,
       },
-      {
-        key: "reject",
-        label: labels.actions.reject,
-        icon: <CancelIcon fontSize="small" />,
-        color: "error",
-        dataTestId: `purchase-order-reject-${purchaseOrderId}`,
-        onClick: onRejectPurchaseOrder
-          ? () => onRejectPurchaseOrder(purchaseOrderId)
-          : undefined,
-      },
+      rejectAction,
+    );
+  }
+
+  let rejectApprovedButton: JSX.Element | null = null;
+  if (isApproved && !isRejected && !isDeleted && onRejectPurchaseOrder) {
+    rejectApprovedButton = (
+      <GridActionsCell actions={[rejectAction]} layout="inline" />
+    );
+  }
+
+  let completePaymentButton: JSX.Element | null = null;
+  const grandTotal = rowData.orderSummary?.grandTotal ?? 0;
+  const rawPending = rowData.orderSummary?.pendingAmount ?? rowData.pendingAmount;
+  const normalizedPaymentStatus = (rowData.paymentStatus ?? "").toUpperCase().replace(/[\s-]+/g, "_");
+  const isPaidInFull =
+    (rawPending != null && rawPending <= 0) ||
+    normalizedPaymentStatus === "PAID_IN_FULL" ||
+    normalizedPaymentStatus === "PAID";
+  if (isApproved && !isRejected && !isDeleted && !isPaidInFull && onCompletePayment) {
+    const effectivePending = rawPending != null && rawPending > 0 ? rawPending : grandTotal;
+    completePaymentButton = (
+      <AppButton
+        variant="contained"
+        size="small"
+        fullWidth
+        startIcon={<PaymentsOutlinedIcon fontSize="small" />}
+        data-test-id={`purchase-order-complete-payment-${purchaseOrderId}`}
+        data-testid={`purchase-order-complete-payment-${purchaseOrderId}`}
+        className={styles.poCompletePaymentBtn}
+        sx={{
+          backgroundColor: "#facc15 !important",
+          borderColor: "#eab308 !important",
+          color: "#422006 !important",
+          boxShadow: "none !important",
+          fontWeight: 700,
+          fontSize: "12px",
+          lineHeight: 1.2,
+          padding: "5px 12px",
+          minHeight: "30px",
+          borderRadius: "8px",
+          border: "1px solid #eab308",
+          textTransform: "none",
+          whiteSpace: "nowrap",
+          "&:hover": {
+            backgroundColor: "#fde047 !important",
+            borderColor: "#ca8a04 !important",
+            boxShadow: "none !important",
+          },
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          onCompletePayment({
+            purchaseOrderId,
+            vendorNumber:
+              rowData.vendorNumber ??
+              rowData.purchaseOrder?.vendorNumber ??
+              "",
+            grandTotal,
+            pendingAmount: effectivePending,
+            currency:
+              rowData.orderSummary?.currency ?? rowData.currency ?? undefined,
+            customerName: [rowData.lead?.firstName, rowData.lead?.lastName]
+              .filter(Boolean)
+              .join(" "),
+            customerEmail: rowData.lead?.email ?? undefined,
+            customerPhone: rowData.lead?.phone ?? undefined,
+          });
+        }}
+      >
+        {completePaymentLabel}
+      </AppButton>
     );
   }
 
@@ -397,9 +478,24 @@ export function PurchaseOrderActionsCell({
     });
   }
 
+  const decisionBadge = renderDecisionBadge();
+
   return (
     <AppBox className="tw:flex tw:flex-col tw:items-stretch tw:justify-center tw:gap-1.5 tw:w-full">
-      {renderDecisionBadge()}
+      {(decisionBadge || rejectApprovedButton) && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            flexWrap: "nowrap",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {decisionBadge}
+          {rejectApprovedButton}
+        </div>
+      )}
       <ShareActionsCell
         actions={actions}
         resource="purchase-order"
@@ -411,6 +507,7 @@ export function PurchaseOrderActionsCell({
         shareLink={shareLink}
         labels={labels.shareActions}
       />
+      {completePaymentButton}
     </AppBox>
   );
 }
