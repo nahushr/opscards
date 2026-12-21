@@ -1,17 +1,28 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
-import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import {
   TextFieldInput,
   SelectInput,
 } from "@simplishelf/polyform";
-import { StorefrontOrderSummary, type StorefrontOrderSummaryLabels } from "../OrderAndShipments/StorefrontOrderSummary";
+import { OrderSummaryCard, type AppliedPromoSummary, type OrderSummaryLine } from "../OrderAndShipments/OrderSummaryCard";
+import { FulfillmentShipmentCard } from "../OrderAndShipments/FulfillmentShipmentCard";
+import type { ShippingCarrierConfiguration } from "../OrderAndShipments/ShippingCarrierSetup";
+import type { FulfillmentCourier, FulfillmentShipment } from "../OrderAndShipments/utils/FulfillmentTypes";
+import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import { PaymentGatewayButtons, type PayPalCaptureDetails } from "./PaymentGatewayButtons";
+import { PaymentCompletedCard, type PaymentCompletedReceipt } from "./PaymentCompletedCard";
 import { StorefrontPaymentAndBilling, type BillingAddressInfo, type StorefrontPaymentAndBillingProps } from "./StorefrontPaymentAndBilling";
 import { ExpressCheckout, type ExpressCheckoutProps } from "./ExpressCheckout";
-import { PaymentGatewaySetup, usePaymentGatewayConfiguration } from "./PaymentGatewaySetup";
+import { usePaymentGatewayConfiguration, type ExpressCheckoutConfiguration, type ExpressPaymentProvider } from "./utils/paymentGatewayConfiguration";
+import { usePromoCode, type PromoApplyHandler, type PromoCodeOption } from "./utils/usePromoCode";
 import type { StorefrontSavedPaymentMethodCardData } from "../OrderAndShipments/StorefrontSavedPaymentMethodCard";
 import styles from "../../styles/payments.module.scss";
 
@@ -90,6 +101,15 @@ export interface StorefrontCheckoutPageProps {
   items?: readonly CheckoutCartItem[];
   currency?: string;
   shippingMethods?: readonly CheckoutShippingMethod[];
+  shipments?: readonly FulfillmentShipment[];
+  onGetCarriers?: (
+    shipment: FulfillmentShipment,
+    configuration?: ShippingCarrierConfiguration,
+  ) => Promise<readonly FulfillmentCourier[]>;
+  autoFetchCarriers?: boolean;
+  insuranceService?: InsuranceService;
+  insuranceFee?: number;
+  initialInsuranceOptIn?: boolean;
   taxRate?: number;
   initialShippingAddress?: Partial<CheckoutAddress>;
   initialCustomer?: Partial<CheckoutCustomerInfo>;
@@ -99,10 +119,22 @@ export interface StorefrontCheckoutPageProps {
     billingAddress: BillingAddressInfo;
     shippingMethod: CheckoutShippingMethod;
     payment: CheckoutPaymentDetails;
+    promo?: AppliedPromoSummary | null;
     grandTotal: number;
   }) => void | Promise<void>;
+  /** Promo code support */
+  showPromoInput?: boolean;
+  onApplyPromo?: PromoApplyHandler;
+  availablePromos?: readonly PromoCodeOption[];
+  suggestedPromoCodes?: Array<{ code: string; label?: string }>;
+  appliedPromo?: AppliedPromoSummary | null;
+  onPromoChange?: (promo: AppliedPromoSummary | null) => void;
   onBackToCart?: () => void;
   onExpressPay?: (provider: "applepay" | "googlepay" | "paypal" | "klarna" | "razorpay") => void;
+  onExpressPayment?: (
+    provider: ExpressPaymentProvider,
+    payment: { purchaseOrderId: number; amount: number; remainingAmount: number; grandTotal: number; insuranceFee: number; currency: string; configuration: ExpressCheckoutConfiguration; paypalCapture?: PayPalCaptureDetails },
+  ) => void | Promise<unknown>;
   expressCheckout?: ExpressCheckoutProps;
   className?: string;
   style?: React.CSSProperties;
@@ -206,18 +238,6 @@ const COUNTRY_OPTIONS = [
   { value: "Australia", label: "Australia" },
 ];
 
-const SUMMARY_LABELS: StorefrontOrderSummaryLabels = {
-  eyebrow: "Your order",
-  title: "Order summary",
-  products: "Products",
-  discounts: "Discounts",
-  packaging: "Packaging",
-  shipping: "Shipping",
-  insurance: "Insurance",
-  salesTax: "Sales tax",
-  total: "Order total",
-};
-
 /**
  * Complete Storefront Checkout Page component providing:
  * - Official Express branded buttons (Apple Pay, Google Pay, PayPal, Klarna, Razorpay) powered by Polyform
@@ -230,17 +250,30 @@ export function StorefrontCheckoutPage({
   items = DEFAULT_CART_ITEMS,
   currency = "USD",
   shippingMethods = DEFAULT_SHIPPING_METHODS,
+  shipments,
+  onGetCarriers,
+  autoFetchCarriers = false,
+  insuranceService,
+  insuranceFee = 14.5,
+  initialInsuranceOptIn = true,
   taxRate = 0.0825,
   initialShippingAddress,
   initialCustomer,
   onPlaceOrder,
+  showPromoInput = true,
+  onApplyPromo,
+  availablePromos,
+  suggestedPromoCodes,
+  appliedPromo: controlledPromo,
+  onPromoChange,
   onExpressPay,
+  onExpressPayment,
   expressCheckout,
   className,
   style,
   testId = "storefront-checkout-page",
 }: Readonly<StorefrontCheckoutPageProps>): JSX.Element {
-  const [gatewayConfiguration, setGatewayConfiguration] = usePaymentGatewayConfiguration(expressCheckout);
+  const [gatewayConfiguration] = usePaymentGatewayConfiguration(expressCheckout);
   const initialSaved = expressCheckout?.selectedSavedPaymentMethodId === null ? undefined : expressCheckout?.savedPaymentMethods?.find(method => String(method.savedPaymentMethodId ?? method.id ?? `${method.cardBrand ?? "card"}-${method.last4}`) === String(expressCheckout?.selectedSavedPaymentMethodId ?? expressCheckout?.defaultSavedPaymentMethodId))
     ?? expressCheckout?.savedPaymentMethods?.find(method => method.isDefault)
     ?? expressCheckout?.savedPaymentMethods?.[0];
@@ -266,6 +299,11 @@ export function StorefrontCheckoutPage({
   const [selectedMethodId, setSelectedMethodId] = useState<string>(
     shippingMethods.find((m) => m.isDefault)?.id ?? shippingMethods[0]?.id ?? "standard"
   );
+  const [selectedCouriers, setSelectedCouriers] = useState<Array<FulfillmentCourier | undefined>>(() =>
+    (shipments ?? []).map((shipment) => shipment.availableCouriers[0])
+  );
+  const [insuranceOptIn, setInsuranceOptIn] = useState<boolean>(initialInsuranceOptIn);
+  const [quotedInsuranceFee, setQuotedInsuranceFee] = useState<number>(insuranceFee);
 
   // Billing Address State
   const [sameAsShipping, setSameAsShipping] = useState<boolean>(true);
@@ -287,7 +325,7 @@ export function StorefrontCheckoutPage({
   const [cvv, setCvv] = useState("382");
   const [saveCard, setSaveCard] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderComplete, setOrderComplete] = useState(false);
+  const [completedReceipt, setCompletedReceipt] = useState<PaymentCompletedReceipt | null>(null);
   const controlledId = expressCheckout?.selectedSavedPaymentMethodId;
   const requestedId = controlledId === undefined ? selectedSavedCard?.savedPaymentMethodId ?? selectedSavedCard?.id ?? (selectedSavedCard ? `${selectedSavedCard.cardBrand ?? "card"}-${selectedSavedCard.last4}` : null) : controlledId;
   const activeSavedCard = expressCheckout?.visible === false || requestedId == null ? null : expressCheckout?.savedPaymentMethods?.find(method => String(method.savedPaymentMethodId ?? method.id ?? `${method.cardBrand ?? "card"}-${method.last4}`) === String(requestedId)) ?? null;
@@ -316,9 +354,102 @@ export function StorefrontCheckoutPage({
     [items]
   );
 
-  const shippingCost = selectedShipping?.price ?? 0;
-  const estimatedTax = useMemo(() => (productsSubtotal + shippingCost) * taxRate, [productsSubtotal, shippingCost, taxRate]);
-  const grandTotal = useMemo(() => productsSubtotal + shippingCost + estimatedTax, [productsSubtotal, shippingCost, estimatedTax]);
+  const shippingCost = useMemo(() => {
+    if (shipments && shipments.length > 0) {
+      return shipments.reduce((sum, shipment, index) => {
+        const courier = selectedCouriers[index] ?? shipment.availableCouriers[0];
+        return sum + (courier?.rate ?? 0);
+      }, 0);
+    }
+    return selectedShipping?.price ?? 0;
+  }, [shipments, selectedCouriers, selectedShipping]);
+
+  const packagingCost = useMemo(() => {
+    if (!shipments || shipments.length === 0) return 0;
+    return shipments.reduce((sum, shipment) => {
+      const boxesTotal = shipment.packagesUsed.reduce(
+        (pkgSum, pkg) => pkgSum + (pkg.totalCost ?? (pkg.packageInfo.pricePerUnit ?? 0) * pkg.quantityUsed),
+        0,
+      );
+      return sum + (boxesTotal > 0 ? boxesTotal : shipment.packagingCost ?? 0);
+    }, 0);
+  }, [shipments]);
+  useEffect(() => {
+    if (!insuranceService?.quoteInsurance) {
+      setQuotedInsuranceFee(insuranceFee);
+      return;
+    }
+    let active = true;
+    const quotePromise =
+      shipments && shipments.length > 0
+        ? Promise.all(
+            shipments.map((shipment, index) => {
+              const itemsValue = shipment.products.reduce(
+                (sum, line) => sum + (line.variant?.price ?? 0) * line.allocatedQuantity,
+                0,
+              );
+              const boxesTotal = shipment.packagesUsed.reduce(
+                (pkgSum, pkg) => pkgSum + (pkg.totalCost ?? (pkg.packageInfo.pricePerUnit ?? 0) * pkg.quantityUsed),
+                0,
+              );
+              const pkgCost = boxesTotal > 0 ? boxesTotal : shipment.packagingCost ?? 0;
+              const courierRate = selectedCouriers[index]?.rate ?? shipment.availableCouriers[0]?.rate ?? 0;
+              const shipmentTotal = Math.max(1, itemsValue + pkgCost + courierRate);
+              return insuranceService.quoteInsurance(10291 + index, {
+                grandTotal: shipmentTotal,
+                pendingAmount: shipmentTotal,
+                insuranceFee: 0,
+                currency,
+              });
+            }),
+          ).then((quotes) => quotes.reduce((sum, q) => sum + (Number.isFinite(q.insuranceFee) ? q.insuranceFee : 0), 0))
+        : (() => {
+            const orderTotalBeforeInsurance = productsSubtotal + shippingCost;
+            return insuranceService
+              .quoteInsurance(10291, {
+                grandTotal: orderTotalBeforeInsurance,
+                pendingAmount: orderTotalBeforeInsurance,
+                insuranceFee: 0,
+                currency,
+              })
+              .then((q) => q.insuranceFee);
+          })();
+
+    void quotePromise
+      .then((totalFee) => {
+        if (active && Number.isFinite(totalFee)) {
+          setQuotedInsuranceFee(Math.round(totalFee * 100) / 100);
+        }
+      })
+      .catch(() => {
+        if (active) setQuotedInsuranceFee(insuranceFee);
+      });
+    return () => {
+      active = false;
+    };
+  }, [insuranceService, insuranceFee, currency, productsSubtotal, shippingCost, shipments, selectedCouriers]);
+
+  const {
+    appliedPromo,
+    promoDiscount,
+    promoInputProps,
+  } = usePromoCode({
+    orderSubtotal: productsSubtotal,
+    currency,
+    appliedPromo: controlledPromo,
+    onPromoChange,
+    onApplyPromo,
+    availablePromos,
+    suggestedPromoCodes,
+    disabled: isSubmitting,
+    testId: "checkout-promo",
+  });
+
+  const insuranceCost = insuranceOptIn ? quotedInsuranceFee : 0;
+  const discountedProductsSubtotal = useMemo(() => Math.max(0, productsSubtotal - promoDiscount), [productsSubtotal, promoDiscount]);
+  const estimatedTax = useMemo(() => (discountedProductsSubtotal + packagingCost + shippingCost) * taxRate, [discountedProductsSubtotal, packagingCost, shippingCost, taxRate]);
+  const grandTotal = useMemo(() => discountedProductsSubtotal + packagingCost + shippingCost + insuranceCost + estimatedTax, [discountedProductsSubtotal, packagingCost, shippingCost, insuranceCost, estimatedTax]);
+  const combinedSavings = totalSavings + promoDiscount;
 
   const formatMoney = (val: number): string =>
     new Intl.NumberFormat("en-US", { style: "currency", currency }).format(val);
@@ -353,6 +484,7 @@ export function StorefrontCheckoutPage({
               }
             : billingAddress,
           shippingMethod: selectedShipping,
+          promo: appliedPromo,
           payment: activeSavedCard ? {
             method: "card",
             savedPaymentMethodId: activeSavedCard.savedPaymentMethodId ?? activeSavedCard.id,
@@ -360,46 +492,33 @@ export function StorefrontCheckoutPage({
           grandTotal,
         });
       }
-      setOrderComplete(true);
+      setCompletedReceipt({
+        paymentId: `PAY-${Date.now()}`,
+        transactionId: `TXN-${Date.now()}`,
+        provider: activeSavedCard ? `${activeSavedCard.cardBrand ?? "Card"} •••• ${activeSavedCard.last4}` : "Credit / Debit Card",
+        methodLabel: activeSavedCard ? `${activeSavedCard.cardBrand ?? "Card"} ending in ${activeSavedCard.last4}` : "Card",
+        amount: grandTotal,
+        currency,
+        status: "CAPTURED",
+        processedAt: new Date().toISOString(),
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (orderComplete) {
+  if (completedReceipt) {
     return (
-      <div className={`${styles.checkoutRoot} ${className ?? ""}`.trim()}>
-        <div className={styles.checkoutContainer} style={{ textAlign: "center", padding: "60px 20px" }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: "50%",
-              backgroundColor: "#e8f5ec",
-              color: "#087d70",
-              margin: "0 auto 20px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <CheckOutlinedIcon style={{ fontSize: 36 }} />
-          </div>
-          <h2 style={{ fontSize: 28, fontWeight: 800, color: "#0f172a", margin: "0 0 10px 0" }}>
-            Order Placed Successfully!
-          </h2>
-          <p style={{ fontSize: 15, color: "#64748b", maxWidth: 480, margin: "0 auto 24px" }}>
-            Thank you, {shippingAddress.firstName}. We have sent an email confirmation with your order tracking link to{" "}
-            <strong>{email}</strong>.
-          </p>
-          <button
-            type="button"
-            className={styles.backLink}
-            onClick={() => setOrderComplete(false)}
-            style={{ fontSize: 15 }}
-          >
-            ← Return to checkout preview
-          </button>
+      <div className={`${styles.checkoutRoot} ${className ?? ""}`.trim()} style={style} data-testid={testId}>
+        <div className={styles.checkoutContainer} style={{ maxWidth: 640, margin: "0 auto", padding: "24px 0" }}>
+          <PaymentCompletedCard
+            receipt={completedReceipt}
+            referenceLabel="Order"
+            referenceValue="ORD-2026-10291"
+            title="Order Placed"
+            subtitle={`Thank you, ${shippingAddress.firstName}. Confirmation sent to ${email}.`}
+            showDoneButton={false}
+          />
         </div>
       </div>
     );
@@ -411,11 +530,9 @@ export function StorefrontCheckoutPage({
         <form onSubmit={(e) => void handleSubmit(e)} className={styles.checkoutLayout}>
           {/* Main Checkout Columns */}
           <div className={styles.formColumn}>
-            {expressCheckout?.showConfiguration &&
-              <PaymentGatewaySetup configuration={gatewayConfiguration} onChange={setGatewayConfiguration} showGooglePay={expressCheckout.showGooglePay} showPaypal={expressCheckout.showPaypal} showRazorpay={expressCheckout.showRazorpay} />
-            }
             {expressCheckout?.visible === false ? <div className={styles.card}><StorefrontPaymentAndBilling {...paymentAndBilling} showCard={false} /></div> : <ExpressCheckout
               {...expressCheckout}
+              showRazorpay={false}
               selectedSavedPaymentMethodId={activeSavedCard ? activeSavedCard.savedPaymentMethodId ?? activeSavedCard.id ?? `${activeSavedCard.cardBrand ?? "card"}-${activeSavedCard.last4}` : null}
               onPaymentMethodChange={(method) => { if (controlledId === undefined) setSelectedSavedCard(method); expressCheckout?.onPaymentMethodChange?.(method); }}
               paymentAndBilling={paymentAndBilling}
@@ -570,7 +687,24 @@ export function StorefrontCheckoutPage({
                 </p>
               </div>
 
-              <div className={styles.shipmentSection}>
+              {shipments && shipments.length > 0 ? (
+                <FulfillmentShipmentCard
+                  shipments={shipments}
+                  selectedCouriers={selectedCouriers}
+                  onSelectCourier={(courier, shipmentIndex) => {
+                    setSelectedCouriers((prev) => {
+                      const next = [...prev];
+                      next[shipmentIndex] = courier;
+                      return next;
+                    });
+                  }}
+                  onGetCarriers={onGetCarriers}
+                  autoFetchCarriers={autoFetchCarriers}
+                  currency={currency}
+                  defaultExpanded={false}
+                />
+              ) : (
+                <div className={styles.shipmentSection}>
                 {DEFAULT_SHIPMENT_GROUPS.map((shipment) => (
                   <div key={shipment.id} className={styles.shipmentCard}>
                     {/* Shipment Group Header */}
@@ -651,31 +785,210 @@ export function StorefrontCheckoutPage({
                     </div>
                   </div>
                 ))}
+                </div>
+              )}
+            </div>
+
+            {/* Shipping Protection & Insurance Opt-In */}
+            <div className={styles.card}>
+              <div className={styles.cardHeader}>
+                <h3 className={styles.cardTitle}>
+                  <VerifiedUserOutlinedIcon /> Shipping Protection &amp; Insurance
+                </h3>
+                <p className={styles.cardSubtitle}>
+                  Protect your shipments against loss, theft, or transit damage
+                </p>
               </div>
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  padding: "12px 14px",
+                  borderRadius: 10,
+                  border: insuranceOptIn ? "1px solid #087d70" : "1px solid #dce7df",
+                  background: insuranceOptIn ? "#f4fbf7" : "#fff",
+                  cursor: "pointer",
+                }}
+              >
+                <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <input
+                    type="checkbox"
+                    checked={insuranceOptIn}
+                    onChange={(e) => setInsuranceOptIn(e.target.checked)}
+                    style={{ width: 18, height: 18, accentColor: "#087d70", cursor: "pointer" }}
+                  />
+                  <span>
+                    <strong style={{ display: "block", fontSize: 14, color: "#192b31" }}>
+                      Add parcel insurance coverage
+                    </strong>
+                    <span style={{ fontSize: 12, color: "#5f746b" }}>
+                      Full replacement or refund for damaged or lost shipments
+                    </span>
+                  </span>
+                </span>
+                <strong style={{ fontSize: 14, color: "#087d70", whiteSpace: "nowrap" }}>
+                  +{formatMoney(quotedInsuranceFee)}
+                </strong>
+              </label>
             </div>
 
           </div>
 
-          {/* Right Column: StorefrontOrderSummary Card with Place Order button */}
+          {/* Right Column: OrderSummaryCard with Place Order button */}
           <div className={styles.summaryColumn}>
-            <StorefrontOrderSummary
-              labels={SUMMARY_LABELS}
-              products={formatMoney(productsSubtotal + totalSavings)}
-              discounts={totalSavings > 0 ? `−${formatMoney(totalSavings)}` : formatMoney(0)}
-              packaging="Included"
-              shipping={formatMoney(shippingCost)}
-              insurance={formatMoney(0)}
-              salesTax={formatMoney(estimatedTax)}
+            <OrderSummaryCard
+              title="Order summary"
+              description="Subtotals, shipping, taxes, and payment"
+              itemCount={items.reduce((sum, item) => sum + item.quantity, 0)}
+              lines={[
+                {
+                  id: "products-subtotal",
+                  label: "Products",
+                  value: formatMoney(productsSubtotal + totalSavings),
+                  icon: <ShoppingCartOutlinedIcon fontSize="small" aria-hidden="true" />,
+                },
+                ...(totalSavings > 0
+                  ? [{
+                      id: "discount",
+                      label: "Discounts",
+                      value: `−${formatMoney(totalSavings)}`,
+                      icon: <SellOutlinedIcon fontSize="small" aria-hidden="true" />,
+                      tone: "discount" as const,
+                    }]
+                  : []),
+                ...(appliedPromo && promoDiscount > 0
+                  ? [{
+                      id: "promo-discount",
+                      label: `Promo (${appliedPromo.code})`,
+                      detail: appliedPromo.discountLabel,
+                      value: `−${formatMoney(promoDiscount)}`,
+                      icon: <LocalOfferOutlinedIcon fontSize="small" aria-hidden="true" />,
+                      tone: "discount" as const,
+                    }]
+                  : []),
+                {
+                  id: "packaging",
+                  label: "Packaging",
+                  value: shipments && shipments.length > 0 ? formatMoney(packagingCost) : "Included",
+                  icon: <Inventory2OutlinedIcon fontSize="small" aria-hidden="true" />,
+                },
+                {
+                  id: "shipping",
+                  label: "Shipping",
+                  value: formatMoney(shippingCost),
+                  icon: <LocalShippingOutlinedIcon fontSize="small" aria-hidden="true" />,
+                },
+                {
+                  id: "insurance",
+                  label: "Insurance",
+                  value: formatMoney(insuranceCost),
+                  icon: <VerifiedUserOutlinedIcon fontSize="small" aria-hidden="true" />,
+                },
+                {
+                  id: "sales-tax",
+                  label: "Estimated tax",
+                  value: formatMoney(estimatedTax),
+                  icon: <ReceiptLongOutlinedIcon fontSize="small" aria-hidden="true" />,
+                },
+              ] satisfies OrderSummaryLine[]}
+              totalLabel="Grand total"
               total={formatMoney(grandTotal)}
-              gatewayButtons={{ configuration: gatewayConfiguration, onPay: expressCheckout?.onPay ?? onExpressPay, showGooglePay: expressCheckout?.showGooglePay, showPaypal: expressCheckout?.showPaypal, showRazorpay: expressCheckout?.showRazorpay, requireSecrets: expressCheckout?.showConfiguration }}
-              footerContent={
-                <button type="submit" disabled={isSubmitting || Boolean(activeSavedCard && activeSavedCard.savedPaymentMethodId == null && activeSavedCard.id == null)} className={`ops-storefront-order-summary__checkout-button ${styles.placeOrderBtn}`}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                    <span>{isSubmitting ? "Processing payment..." : "Place order"}</span>
-                    <ArrowForwardOutlinedIcon fontSize="small" aria-hidden="true" />
-                  </span>
-                </button>
+              savings={combinedSavings > 0 ? formatMoney(combinedSavings) : undefined}
+              promoInput={showPromoInput ? promoInputProps : undefined}
+              action={
+                <div style={{ display: "grid", gap: 10, width: "100%" }}>
+                  <PaymentGatewayButtons
+                    configuration={gatewayConfiguration}
+                    amount={grandTotal}
+                    currency={currency}
+                    requireSecrets={false}
+                    onPayPalSuccess={
+                      onExpressPayment && !isSubmitting && grandTotal > 0
+                        ? async (paypalCapture) => {
+                            setIsSubmitting(true);
+                            try {
+                              const res = await onExpressPayment("paypal", {
+                                purchaseOrderId: 10291,
+                                amount: grandTotal,
+                                remainingAmount: grandTotal,
+                                grandTotal,
+                                insuranceFee: insuranceCost,
+                                currency,
+                                configuration: gatewayConfiguration,
+                                paypalCapture,
+                              }) as Partial<PaymentCompletedReceipt> | undefined;
+                              setCompletedReceipt({
+                                paymentId: res?.paymentId ?? paypalCapture.captureId ?? `PAY-${Date.now()}`,
+                                transactionId: res?.transactionId ?? paypalCapture.captureId ?? `TXN-${Date.now()}`,
+                                gatewayOrderId: res?.gatewayOrderId ?? paypalCapture.orderId,
+                                provider: res?.provider ?? "PayPal",
+                                methodLabel: res?.methodLabel ?? (paypalCapture.payerEmail ? `PayPal (${paypalCapture.payerEmail})` : "PayPal"),
+                                amount: res?.amount ?? grandTotal,
+                                currency: res?.currency ?? currency,
+                                status: res?.status ?? paypalCapture.status ?? "CAPTURED",
+                                processedAt: res?.processedAt ?? new Date().toISOString(),
+                              });
+                            } finally {
+                              setIsSubmitting(false);
+                            }
+                          }
+                        : undefined
+                    }
+                    onPay={
+                      (onExpressPayment || expressCheckout?.onPay || onExpressPay) && !isSubmitting && grandTotal > 0
+                        ? async (provider, configuration) => {
+                            setIsSubmitting(true);
+                            try {
+                              let res: Partial<PaymentCompletedReceipt> | undefined;
+                              if (onExpressPayment) {
+                                res = (await onExpressPayment(provider, {
+                                  purchaseOrderId: 10291,
+                                  amount: grandTotal,
+                                  remainingAmount: grandTotal,
+                                  grandTotal,
+                                  insuranceFee: insuranceCost,
+                                  currency,
+                                  configuration,
+                                })) as Partial<PaymentCompletedReceipt> | undefined;
+                              } else {
+                                await (expressCheckout?.onPay ?? onExpressPay)?.(provider, configuration);
+                              }
+                              setCompletedReceipt({
+                                paymentId: res?.paymentId ?? `PAY-${Date.now()}`,
+                                transactionId: res?.transactionId ?? `TXN-${Date.now()}`,
+                                gatewayOrderId: res?.gatewayOrderId,
+                                provider: res?.provider ?? (provider === "googlepay" ? "Google Pay" : "PayPal"),
+                                methodLabel: res?.methodLabel ?? (provider === "googlepay" ? "Google Pay" : "PayPal"),
+                                amount: res?.amount ?? grandTotal,
+                                currency: res?.currency ?? currency,
+                                status: res?.status ?? "CAPTURED",
+                                processedAt: res?.processedAt ?? new Date().toISOString(),
+                              });
+                            } finally {
+                              setIsSubmitting(false);
+                            }
+                          }
+                        : undefined
+                    }
+                    showGooglePay={expressCheckout?.showGooglePay}
+                    showPaypal={expressCheckout?.showPaypal}
+                    showRazorpay={false}
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={`ops-storefront-order-summary__checkout-button ${styles.placeOrderBtn}`}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <span>{isSubmitting ? "Processing payment..." : "Place order"}</span>
+                      <ArrowForwardOutlinedIcon fontSize="small" aria-hidden="true" />
+                    </span>
+                  </button>
+                </div>
               }
+              testId={`${testId}-summary`}
             />
           </div>
         </form>

@@ -85,3 +85,7 @@
 .embeddedPhotoGallery :global(.product-details-gallery__thumbnail-label) { display: block; min-width: 0; overflow: hidden; overflow-wrap: anywhere; text-align: center; text-overflow: ellipsis; font-size: 11px; line-height: 1.2; white-space: normal; }
 @media (max-width: 600px) { .embeddedPhotoGallery :global(.product-details-gallery__content) { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .card { padding: 16px; } }
+
+.productReviewSection { min-width: 0; margin-top: 16px; }
+.root > .productReviewSection { margin-top: 0; }
+.productReviewSection > section { max-width: none; }

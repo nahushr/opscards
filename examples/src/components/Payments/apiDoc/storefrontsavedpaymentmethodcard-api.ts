@@ -9,7 +9,8 @@ export const storefrontSavedPaymentMethodCardApiDoc: Omit<ComponentDoc, "categor
     { name: "labels", type: "StorefrontSavedPaymentMethodCardLabels", required: true, description: "All visible card, address, action, and accessible labels, including brand names." },
     { name: "methods", type: "StorefrontSavedPaymentMethodCardData[]", required: false, description: "Array of saved methods rendered as responsive wallet cards." },
     { name: "method / card", type: "StorefrontSavedPaymentMethodCardData", required: false, description: "Single saved card data object." },
-    { name: "onEdit", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Opens host card/billing editor for the chosen card." },
+    { name: "onEdit", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Called when the built-in card edit dialog opens." },
+    { name: "onSaveEdit", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Receives the locally updated saved-card data when the edit form is saved." },
     { name: "onMakeDefault", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Marks the selected saved method as default." },
     { name: "onRemove / onDelete", type: "(method: StorefrontSavedPaymentMethodCardData) => void", required: false, description: "Removes the saved card from the wallet." },
     { name: "busy / actionsDisabled", type: "boolean / boolean", required: false, description: "Pending state and global action lock." },
@@ -22,6 +23,7 @@ export const storefrontSavedPaymentMethodCardApiDoc: Omit<ComponentDoc, "categor
   methods?: readonly StorefrontSavedPaymentMethodCardData[];
   method?: StorefrontSavedPaymentMethodCardData;
   onEdit?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onSaveEdit?: (method: StorefrontSavedPaymentMethodCardData) => void;
   onMakeDefault?: (method: StorefrontSavedPaymentMethodCardData) => void;
   onRemove?: (method: StorefrontSavedPaymentMethodCardData) => void;
   busy?: boolean;

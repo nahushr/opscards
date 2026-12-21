@@ -222,6 +222,12 @@
   &:hover {
     background: #06695f;
   }
+
+  &:global(.Mui-disabled) {
+    background: #087d70;
+    color: #fff;
+    opacity: 0.6;
+  }
 }
 
 .layout {

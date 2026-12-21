@@ -105,6 +105,9 @@ export interface PackageAccordionItem {
   [key: string]: unknown;
 }
 
+/** Reusable data shape for one carton and its packed product lines. */
+export type PackageAccordionListData = PackageAccordionItem;
+
 export interface PackageAccordionLabels {
   dimensions: string;
   weightLimit: string;
@@ -124,6 +127,8 @@ export interface PackageAccordionLabels {
   productIdTemplate: string;
   packageContentsUnavailable: string;
 }
+
+export type PackageAccordionListLabels = PackageAccordionLabels;
 
 export const defaultPackageAccordionLabels: PackageAccordionLabels = {
   dimensions: "Dimensions",

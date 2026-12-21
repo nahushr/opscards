@@ -1,11 +1,11 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
+  completePaymentCardApiDoc,
   expressCheckoutApiDoc,
   gridPaymentCustomerSourceCellApiDoc,
   gridPaymentDetailsCellApiDoc,
-  paymentCompletedModalApiDoc,
-  paymentGatewaySetupApiDoc,
+  paymentCompletedCardApiDoc,
   paymentsGridApiDoc,
   storefrontCheckoutPageApiDoc,
   storefrontPaymentAndBillingApiDoc,
@@ -16,11 +16,11 @@ import {
 import { mockPaymentService } from "../../services";
 import {
   PAYMENTS_GRID_API_ENDPOINTS,
+  completePaymentCardProps,
   expressCheckoutProps,
   gridPaymentCustomerSourceCellProps,
   gridPaymentDetailsCellProps,
-  paymentCompletedModalProps,
-  paymentGatewaySetupProps,
+  paymentCompletedCardProps,
   paymentsGridProps,
   storefrontCheckoutPageProps,
   storefrontPaymentAndBillingProps,
@@ -33,8 +33,8 @@ import GridPaymentDetailsCellExample from "./components/GridPaymentDetailsCellEx
 import GridPaymentCustomerSourceCellExample from "./components/GridPaymentCustomerSourceCellExample";
 import ViewPaymentDetailsExample from "./components/ViewPaymentDetailsExample";
 import StorefrontCheckoutPageExample from "./components/StorefrontCheckoutPageExample";
-import PaymentGatewaySetupExample from "./components/PaymentGatewaySetupExample";
-import PaymentCompletedModalExample from "./components/PaymentCompletedModalExample";
+import PaymentCompletedCardExample from "./components/PaymentCompletedCardExample";
+import CompletePaymentCardExample from "./components/CompletePaymentCardExample";
 import ExpressCheckoutExample from "./components/ExpressCheckoutExample";
 import StorefrontPaymentAndBillingExample from "./components/StorefrontPaymentAndBillingExample";
 import StorefrontSavedPaymentMethodCardExample from "./components/StorefrontSavedPaymentMethodCardExample";
@@ -44,8 +44,8 @@ import gridPaymentDetailsCellCode from "./components/GridPaymentDetailsCellExamp
 import gridPaymentCustomerSourceCellCode from "./components/GridPaymentCustomerSourceCellExample.tsx?raw";
 import viewPaymentDetailsCode from "./components/ViewPaymentDetailsExample.tsx?raw";
 import storefrontCheckoutPageCode from "./components/StorefrontCheckoutPageExample.tsx?raw";
-import paymentGatewaySetupCode from "./components/PaymentGatewaySetupExample.tsx?raw";
-import paymentCompletedModalCode from "./components/PaymentCompletedModalExample.tsx?raw";
+import paymentCompletedCardCode from "./components/PaymentCompletedCardExample.tsx?raw";
+import completePaymentCardCode from "./components/CompletePaymentCardExample.tsx?raw";
 import expressCheckoutCode from "./components/ExpressCheckoutExample.tsx?raw";
 import storefrontPaymentAndBillingCode from "./components/StorefrontPaymentAndBillingExample.tsx?raw";
 import storefrontSavedPaymentMethodCardCode from "./components/StorefrontSavedPaymentMethodCardExample.tsx?raw";
@@ -105,18 +105,18 @@ export const paymentsComponents: ComponentDoc[] = [
     render: () => <PaymentsGridExample />,
   },
   {
-    ...paymentGatewaySetupApiDoc,
+    ...paymentCompletedCardApiDoc,
     category: "Payments",
-    dataPreview: { ...paymentGatewaySetupProps },
-    code: paymentGatewaySetupCode,
-    render: () => <PaymentGatewaySetupExample />,
+    dataPreview: { ...paymentCompletedCardProps },
+    code: paymentCompletedCardCode,
+    render: () => <PaymentCompletedCardExample />,
   },
   {
-    ...paymentCompletedModalApiDoc,
+    ...completePaymentCardApiDoc,
     category: "Payments",
-    dataPreview: { ...paymentCompletedModalProps },
-    code: paymentCompletedModalCode,
-    render: () => <PaymentCompletedModalExample />,
+    dataPreview: { ...completePaymentCardProps },
+    code: completePaymentCardCode,
+    render: () => <CompletePaymentCardExample />,
   },
   {
     ...viewPaymentDetailsApiDoc,

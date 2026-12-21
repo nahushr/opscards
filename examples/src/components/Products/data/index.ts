@@ -1,7 +1,6 @@
 export * from "./addeditproduct-data";
 export * from "./productcard-data";
 export * from "./productitemcard-data";
-export * from "./productpickercard-data";
 export * from "./productsearchcard-data";
 export * from "./productallocationqueue-data";
 export * from "./productvariantgriddetails-data";
@@ -12,3 +11,4 @@ export * from "./productsubdetailscomponent-data";
 export * from "./gridproductdetailscell-data";
 export * from "./viewproductdetails-data";
 export * from "./productgrid-data";
+export * from "./productreview-data";

@@ -5,6 +5,11 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
+import GppBadOutlinedIcon from "@mui/icons-material/GppBadOutlined";
+import { orderInsuranceFee } from "../../../OrderAndShipments/utils/insurance";
+import { deriveOrderAndReturnStatus } from "../../../Grid/GridOrderStatusCell";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import {
   AppBox,
@@ -84,6 +89,9 @@ export interface PurchaseOrderActionsCellProps {
   onCompletePayment?: (data: PurchaseOrderApproveEvent) => void;
   completePaymentLabel?: string;
   onRejectPurchaseOrder?: (purchaseOrderId: number) => void;
+  onStartReturn?: (row: PurchaseOrderActionsRowData) => void;
+  onInsurancePhotos?: (row: PurchaseOrderActionsRowData) => void;
+  onStartClaim?: (row: PurchaseOrderActionsRowData) => void;
   onCreateLink?: (
     resource: string,
     resourceId?: number,
@@ -193,6 +201,9 @@ export function PurchaseOrderActionsCell({
   onCompletePayment,
   completePaymentLabel = "Complete Payment",
   onRejectPurchaseOrder,
+  onStartReturn,
+  onInsurancePhotos,
+  onStartClaim,
   onCreateLink,
   onEmailLink,
   shareLink,
@@ -304,6 +315,7 @@ export function PurchaseOrderActionsCell({
   };
 
   const actions: GridActionDefinition[] = [];
+  const decisionActions: GridActionDefinition[] = [];
   const rejectAction: GridActionDefinition = {
     key: "reject",
     label: labels.actions.reject,
@@ -337,7 +349,7 @@ export function PurchaseOrderActionsCell({
   }
 
   if (!isApproved && !isRejected) {
-    actions.push(
+    decisionActions.push(
       {
         key: "approve",
         label: labels.actions.approve,
@@ -466,6 +478,29 @@ export function PurchaseOrderActionsCell({
     });
   }
 
+  const returnState = deriveOrderAndReturnStatus(rowData as Record<string, any>);
+  const returnAction: GridActionDefinition | undefined =
+    !isDeleted && returnState.canStartReturn && onStartReturn
+      ? {
+          key: "startReturn",
+          label: "Start Return",
+          icon: <AssignmentReturnOutlinedIcon fontSize="small" />,
+          color: "warning",
+          dataTestId: `purchase-order-action-return-${purchaseOrderId}`,
+          onClick: () => onStartReturn(rowData),
+      }
+      : undefined;
+
+  const insuranceAction: GridActionDefinition | undefined =
+    !isDeleted && orderInsuranceFee(rowData as Record<string, unknown>) > 0 && onInsurancePhotos
+      ? { key: "insurancePhotos", label: "Insurance photos", icon: <AddPhotoAlternateOutlinedIcon fontSize="small" />, dataTestId: `purchase-order-action-insurance-photos-${purchaseOrderId}`, onClick: () => onInsurancePhotos(rowData) }
+      : undefined;
+
+  const claimAction: GridActionDefinition | undefined =
+    !isDeleted && orderInsuranceFee(rowData as Record<string, unknown>) > 0 && onStartClaim
+      ? { key: "startClaim", label: "Start Claim", icon: <GppBadOutlinedIcon fontSize="small" />, dataTestId: `purchase-order-action-claim-${purchaseOrderId}`, onClick: () => onStartClaim(rowData) }
+      : undefined;
+
   if (canToggle) {
     actions.push({
       key: "deactivate",
@@ -482,7 +517,7 @@ export function PurchaseOrderActionsCell({
 
   return (
     <AppBox className="tw:flex tw:flex-col tw:items-stretch tw:justify-center tw:gap-1.5 tw:w-full">
-      {(decisionBadge || rejectApprovedButton) && (
+      {(decisionBadge || rejectApprovedButton || decisionActions.length > 0) && (
         <div
           style={{
             display: "flex",
@@ -494,6 +529,7 @@ export function PurchaseOrderActionsCell({
         >
           {decisionBadge}
           {rejectApprovedButton}
+          {decisionActions.length > 0 && <GridActionsCell actions={decisionActions} layout="inline" />}
         </div>
       )}
       <ShareActionsCell
@@ -501,12 +537,13 @@ export function PurchaseOrderActionsCell({
         resource="purchase-order"
         resourceLabel={labels.shareActions.purchaseOrderResource}
         resourceId={purchaseOrderId}
-        layout="grid"
+        layout="inline"
         onCreateLink={onCreateLink}
         onEmailLink={onEmailLink}
         shareLink={shareLink}
         labels={labels.shareActions}
       />
+      {(returnAction || insuranceAction || claimAction) && <GridActionsCell actions={[returnAction, insuranceAction, claimAction].filter((action): action is GridActionDefinition => Boolean(action))} layout="inline" />}
       {completePaymentButton}
     </AppBox>
   );

@@ -25,52 +25,46 @@ export interface NavigationSection {
   entries: NavigationEntry[];
 }
 
-export interface UltimateCompanySidebarNavigationProps {
+export interface OpsCardNavigationProps {
   brand: { name: string; mark?: string; logoUrl?: string };
   sections: NavigationSection[];
   footerEntries?: NavigationEntry[];
   activeEntryId?: string;
   collapsed?: boolean;
+  /** Maximum sidebar height in pixels or CSS units. Defaults to min(70vh, 640px). */
+  sidebarMaxHeight?: number | string;
   labels: { navigation: string; collapse: string; expand: string; brandMarkAlt: string };
   theme?: NavigationTheme;
   onNavigate?: (entry: NavigationEntry) => void;
   onCollapsedChange?: (collapsed: boolean) => void;
+  children?: ReactNode;
+  className?: string;
+  topBar?: OpsCardNavigationBarOptions;
 }
 
-export interface EmailTemplateSidebarNavigationProps {
-  title: string;
-  sections: NavigationSection[];
-  activeEntryId?: string;
-  searchValue?: string;
-  labels: {
-    navigation: string;
-    searchPlaceholder: string;
-    searchAriaLabel: string;
-    emptySearch: string;
-    clearSearch: string;
-  };
-  theme?: NavigationTheme;
-  onNavigate?: (entry: NavigationEntry) => void;
-  onSearchChange?: (value: string) => void;
+export type TopNavigationIcon = "assistant" | "todo" | "calendar" | "messages" | "profile" | "settings" | "security" | "appearance" | "logout";
+
+export interface TopNavigationAction {
+  id: string;
+  label: string;
+  icon?: TopNavigationIcon;
+  customIcon?: ReactNode;
+  count?: number;
+  disabled?: boolean;
 }
 
-export interface OpsCardsSidebarNavigationProps {
-  title: string;
-  sections: NavigationSection[];
-  quickLinks?: NavigationEntry[];
-  activeEntryId?: string;
-  completedEntryIds?: string[];
-  labels: { navigation: string; modules: string; quickLinks: string; completed: string };
-  theme?: NavigationTheme;
-  onNavigate?: (entry: NavigationEntry) => void;
+export interface TopNavigationProfileItem extends TopNavigationAction {
+  description?: string;
+  checked?: boolean;
+  danger?: boolean;
 }
 
-export interface ProductModalTopNavigationBarProps {
-  title: string;
-  count?: string | number;
-  subtitle?: string;
-  icon?: ReactNode;
-  labels: { close: string; countTemplate: string };
-  theme?: NavigationTheme;
-  onClose?: () => void;
+export interface OpsCardNavigationBarOptions {
+  accountLabel?: string;
+  actions?: readonly TopNavigationAction[];
+  profile?: { name: string; email?: string; role?: string; items: readonly TopNavigationProfileItem[] };
+  onBrandClick?: () => void;
+  onAction?: (id: string) => void;
+  onProfileAction?: (id: string) => void;
+  icons?: Partial<Record<TopNavigationIcon, ReactNode>>;
 }

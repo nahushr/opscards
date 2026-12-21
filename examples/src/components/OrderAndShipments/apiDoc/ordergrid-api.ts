@@ -13,6 +13,7 @@ export const orderGridApiDoc: Omit<ComponentDoc, "category" | "code" | "render" 
     { name: "rows", type: "GridValidRowModel[]", required: false, description: "Controlled order rows when not using `endpoints.fetchData`." },
     { name: "labels / imageGalleryLabels / filterFields", type: "Optional (defaulted)", required: false, description: "English grid copy and canonical `DEFAULT_ORDER_FILTER_FIELDS` default automatically." },
     { name: "defaultViewsOpen", type: "boolean", required: false, default: "true", description: "Opens saved views panel initially when views are enabled." },
+    { name: "insuranceService", type: "InsuranceService", required: false, description: "Loads insurer photo categories and manages shipment claim attachments for insured orders." },
     { name: "resourceDialog", type: "PurchaseOrderResourcesDialogOptions", required: false, description: "Five-tab resource inspection modal. Financials uses the shared OrderSummaryCard with host-controlled line icons, card surface, and actions." },
     { name: "gridPreferenceDefaultPageSize / pageSizeOptions", type: "number / number[]", required: false, default: "10 / [5, 10, 20, 50]", description: "Initial rows per page and available page-size choices." },
     { name: "height / minHeight", type: "number | string", required: false, default: "1100 / 900", description: "Grid height and minimum height in pixels." },

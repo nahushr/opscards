@@ -49,3 +49,7 @@ export const mockUserGroupService = createMockEntityGridService({
   initialRows: userGroupsDatabase,
   columnDbMap: USER_GROUP_COLUMN_TO_DB_MAP,
 });
+
+export function fetchUserGroups(start = 0, end = 10): NormalizedUserGroupRow[] {
+  return userGroupsDatabase.slice(Math.max(0, start), Math.min(userGroupsDatabase.length, end));
+}

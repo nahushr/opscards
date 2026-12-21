@@ -65,8 +65,8 @@ export const usersGridProps: UsersGridProps = {
   pageSizeOptions: [5, 10, 20, 50],
   gridPreferenceDefaultPageSize: 5,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 880,
+  height: 960,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[UsersGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[UsersGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

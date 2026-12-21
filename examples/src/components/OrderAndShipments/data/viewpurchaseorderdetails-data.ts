@@ -1,5 +1,6 @@
 import type { ViewPurchaseOrderData, ViewPurchaseOrderDetailsProps, ViewPurchaseOrderLabels } from "@simplishelf/opscards";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
+import { mockInsuranceService, validateMockPromoSync } from "../../../services";
 import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
 import { pickupLocationInventoryProductGridOptions, pickupLocationInventoryProductRows } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
@@ -137,17 +138,28 @@ export const samplePurchaseOrderDetailsData: ViewPurchaseOrderData = {
     phoneOnAddress: "+1 (512) 555-0184",
     contactRole: "Receiving desk",
   },
-  orderSummary: {
-    productsSubtotal: 12450.0,
-    totalDiscount: 620.0,
-    packagingFee: 145.0,
-    totalShipping: 480.0,
-    gstAmount: 985.0,
-    grandTotal: 13440.0,
-    subtotalBeforeTax: 12455.0,
-    pendingAmount: 0,
-    currency: "USD",
-  },
+  orderSummary: (() => {
+    const appliedPromo = validateMockPromoSync("VIP003", {
+      orderSubtotal: 12450.0 - 620.0,
+      currency: "USD",
+    }).promo ?? null;
+    const promoDiscount = appliedPromo?.discountAmount ?? 0;
+    const subtotalBeforeTax = 12497.0 - promoDiscount;
+    const grandTotal = 13482.0 - promoDiscount;
+    return {
+      productsSubtotal: 12450.0,
+      totalDiscount: 620.0,
+      appliedPromo,
+      packagingFee: 145.0,
+      totalShipping: 480.0,
+      insuranceFee: 42.0,
+      gstAmount: 985.0,
+      grandTotal,
+      subtotalBeforeTax,
+      pendingAmount: 0,
+      currency: "USD",
+    };
+  })(),
   lead: {
     leadId: 2401,
     firstName: "Marcus",
@@ -223,11 +235,17 @@ export const samplePurchaseOrderDetailsData: ViewPurchaseOrderData = {
       variants: poVariants,
     };
   }),
-  shipments: sampleShipmentPlans.map((shipment, index) => ({
-    ...shipment,
-    status: index === 0 ? "Dispatched" : "Planned",
-    selectedCourier: shipment.availableCouriers[index === 0 ? 0 : 1],
-  })),
+  shipments: Array.from({ length: 10 }, (_, index) => {
+    const base = sampleShipmentPlans[index % sampleShipmentPlans.length];
+    return {
+      ...base,
+      shipmentId: 701 + index,
+      providerParcelId: `fig_parcel_po_10291_${index + 1}`,
+      trackingNumber: `FDX-10291-${701 + index}`,
+      status: index < 4 ? "Delivered" : index < 8 ? "Dispatched" : "Planned",
+      selectedCourier: base.availableCouriers[index % base.availableCouriers.length],
+    };
+  }),
   attachments: samplePurchaseOrderAttachments,
   payments: samplePurchaseOrderPayments,
   createdBy: { name: "Sofia Bennett", email: "operations@simplishelf.com" },
@@ -327,6 +345,7 @@ export const viewPurchaseOrderDetailsProps: ViewPurchaseOrderDetailsProps = {
   data: samplePurchaseOrderDetailsData,
   labels: samplePurchaseOrderDetailsLabels,
   shipmentLabels: samplePurchaseOrderShipmentLabels,
+  insuranceService: mockInsuranceService,
   icons: {
     details: "inventory",
     poNumber: "order",

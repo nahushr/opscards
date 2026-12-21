@@ -1,12 +1,10 @@
 import type { OpsBaseComponentProps } from "../../models";
 import {
   HorizontalOrderSummaryCard,
+  type OrderSummaryActionButtonData,
   type OrderSummaryLine,
+  type OrderSummaryServiceFeeInput,
 } from "./OrderSummaryCard";
-import {
-  CurrencyNumberInput,
-} from "../Primitives";
-import { PolyFormActionButton } from "../Content/PolyFormCards";
 import { formatOpsCurrency } from "../../utils/formatters";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 
@@ -35,6 +33,8 @@ export interface GrandTotalSummaryProps extends OpsBaseComponentProps {
   onCalculateShipping?: () => void;
   canCalculateShipping?: boolean;
   shippingLoading?: boolean;
+  /** Whether the underlying OrderSummaryCard renders its own bordered card surface. Defaults to true. */
+  card?: boolean;
 }
 
 export interface GrandTotalSummaryLabels {
@@ -121,6 +121,7 @@ export const GrandTotalSummary = ({
   onCalculateShipping,
   canCalculateShipping = false,
   shippingLoading = false,
+  card = true,
   className,
   style,
   testId = "grand-total-summary",
@@ -141,30 +142,21 @@ export const GrandTotalSummary = ({
   const orderTotal = roundAmount(subtotalBeforeTax + taxAmount);
   const fulfilmentNote = hasFulfilmentCosts ? undefined : labels.fulfilmentPendingNote;
 
-  const serviceFeeValue =
-    isView || !onServiceFeeChange ? (
-      formatAmount(serviceFee)
-    ) : (
-      <CurrencyNumberInput
-        compact
-        currency={currency}
-        variant="outlined"
-        size="small"
-        value={serviceFee || ""}
-        placeholder={labels.serviceFeePlaceholder}
-        onChange={(event) => {
-          const value = Number(event.target.value);
-          onServiceFeeChange(Math.max(0, Number.isFinite(value) ? value : 0));
-        }}
-        disabled={disabled}
-        inputProps={{
-          "aria-label": labels.serviceFeeAriaLabel,
-          "data-test-id": "purchase-order-service-fee",
-          min: 0,
-          step: 0.01,
-        }}
-      />
-    );
+  const serviceFeeInput: OrderSummaryServiceFeeInput | undefined =
+    !isView && onServiceFeeChange
+      ? {
+          value: serviceFee || "",
+          onChange: onServiceFeeChange,
+          currency,
+          label: labels.serviceFee,
+          icon: "pricing",
+          placeholder: labels.serviceFeePlaceholder,
+          disabled,
+          ariaLabel: labels.serviceFeeAriaLabel,
+          testId: "purchase-order-service-fee",
+          after: fulfilmentNote,
+        }
+      : undefined;
 
   const taxValue =
     taxStatus === "ready"
@@ -183,18 +175,21 @@ export const GrandTotalSummary = ({
     {
       id: "products",
       label: labels.productsSubtotal,
+      icon: "items",
       detail: labels.beforeDiscounts,
       value: formatAmount(grandTotals.grossSubtotal),
     },
     {
       id: "discount",
       label: labels.productDiscounts,
+      icon: "sell",
       value: `−${formatAmount(grandTotals.discount)}`,
       tone: "discount",
     },
     {
       id: "packaging",
       label: labels.packaging,
+      icon: "package",
       value: hasFulfilmentCosts ? formatAmount(packagingCost) : labels.pending,
       pending: !hasFulfilmentCosts,
       dividerBefore: true,
@@ -202,6 +197,7 @@ export const GrandTotalSummary = ({
     {
       id: "shipping",
       label: labels.shipping,
+      icon: "shipping",
       value: hasFulfilmentCosts ? formatAmount(shippingCost) : labels.pending,
       pending: !hasFulfilmentCosts,
       after: !hasServiceFee ? fulfilmentNote : undefined,
@@ -211,7 +207,8 @@ export const GrandTotalSummary = ({
           {
             id: "service-fee",
             label: labels.serviceFee,
-            value: serviceFeeValue,
+            icon: "pricing" as const,
+            value: formatAmount(serviceFee),
             after: fulfilmentNote,
           },
         ]
@@ -219,11 +216,12 @@ export const GrandTotalSummary = ({
     {
       id: "subtotal",
       label: labels.subtotalBeforeTax,
+      icon: "financials",
       value: formatAmount(subtotalBeforeTax),
       tone: "accent",
       dividerBefore: true,
     },
-    { id: "tax", label: labels.tax, value: taxValue },
+    { id: "tax", label: labels.tax, icon: "financials", value: taxValue },
   ];
 
   const totalDetail =
@@ -233,35 +231,34 @@ export const GrandTotalSummary = ({
         : labels.includesTaxWithoutFulfilmentTemplate.replace("{tax}", formatAmount(taxAmount))
       : undefined;
 
-  const action =
-    !isView && onCalculateShipping ? (
-      <PolyFormActionButton
-        appearance="green"
-        startIcon={<LocalShippingOutlinedIcon />}
-        onClick={onCalculateShipping}
-        disabled={!canCalculateShipping || disabled || shippingLoading}
-        data-test-id="calculate-shipping-summary-button"
-      >
-        {shippingLoading
-          ? labels.calculatingShipping
-          : shippingCalculated
-            ? labels.recalculateShipping
-            : labels.calculateShipping}
-      </PolyFormActionButton>
-    ) : undefined;
+  const actionButton: OrderSummaryActionButtonData | undefined =
+    !isView && onCalculateShipping
+      ? {
+          label: shippingLoading
+            ? labels.calculatingShipping
+            : labels.calculateShipping,
+          icon: <LocalShippingOutlinedIcon />,
+          onClick: onCalculateShipping,
+          disabled: !canCalculateShipping || disabled || shippingLoading,
+          testId: "calculate-shipping-summary-button",
+        }
+      : undefined;
 
   return (
     <HorizontalOrderSummaryCard
       id="purchase-order-financial-totals"
-      title={labels.orderTitle}
+      title={card ? labels.orderTitle : undefined}
       labels={labels}
-      itemCount={itemCount}
+      itemCount={card ? itemCount : undefined}
       lines={lines}
+      serviceFeeInput={serviceFeeInput}
+      card={card}
       total={formatAmount(orderTotal)}
       totalLabel={labels.grandTotal}
+      totalIcon="financials"
       totalDetail={totalDetail}
       currency={currency}
-      action={action}
+      actionButton={actionButton}
       className={className}
       style={style}
       testId={testId}

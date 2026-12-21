@@ -38,6 +38,7 @@ export interface AttachmentItem {
   date?: string | number | Date;
   uploadedBy?: string;
   author?: string;
+  chipLabel?: string;
   [key: string]: unknown;
 }
 
@@ -72,6 +73,8 @@ export interface AttachmentCardProps {
   thumbnailUrl?: string;
   uploadedAt?: string | number | Date;
   uploadedBy?: string;
+  /** Optional category/status chip rendered next to the file type badge */
+  chipLabel?: string;
   /** Custom icon override */
   icon?: ReactNode;
   /** Layout visual variant */
@@ -294,6 +297,7 @@ export function AttachmentCard({
   onDownload,
   onPreview,
   onRemove,
+  chipLabel,
   disabled = false,
   className = "",
   style,
@@ -386,6 +390,7 @@ export function AttachmentCard({
   const previewLabel = labels?.preview ?? "Preview";
   const removeLabel = labels?.remove ?? "Remove";
 
+  const resolvedChipLabel = chipLabel ?? (typeof record.chipLabel === "string" ? record.chipLabel : undefined);
   const metaParts: string[] = [];
   if (formattedSize) metaParts.push(formattedSize);
   if (formattedDate) metaParts.push(formattedDate);
@@ -398,6 +403,20 @@ export function AttachmentCard({
       data-test-id={testId}
       aria-label={fileName}
     >
+      {resolvedChipLabel && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
+          <span
+            className={styles.attachmentCardBadge}
+            style={{
+              color: "#087d70",
+              backgroundColor: "#eaf7f1",
+              border: "1px solid #cce6da",
+            }}
+          >
+            {resolvedChipLabel}
+          </span>
+        </div>
+      )}
       <div className={styles.attachmentCardHeader}>
         <div
           className={`${styles.purchaseOrderResourceAttachmentIcon} ${styles.attachmentCardIconWrap}`}
@@ -488,7 +507,7 @@ export function AttachmentCard({
 
 /**
  * Standalone operational AttachmentCards collection component.
- * Renders multiple attachments in a responsive grid, vertical list, or flex layout.
+ * Renders attachments in a responsive tile grid by default, with optional list or flex layouts.
  */
 export function AttachmentCards({
   attachments = [],
@@ -525,7 +544,7 @@ export function AttachmentCards({
 
   return (
     <div
-      className={`${styles.purchaseOrderResourceCards} ${styles.purchaseOrderResourceAttachmentList} ${styles.attachmentCardsContainer} ${containerLayoutClass} ${className}`.trim()}
+      className={`${styles.attachmentCardsContainer} ${containerLayoutClass} ${className}`.trim()}
       style={style}
       data-test-id={testId}
     >

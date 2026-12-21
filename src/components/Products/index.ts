@@ -34,3 +34,4 @@ export * from "./AddEditProduct";
 export * from "./productTypes";
 export * from "../../thirdPartyIntegrations/taxService";
 export * from "./ProductSearchCard";
+export * from "./ProductReview";

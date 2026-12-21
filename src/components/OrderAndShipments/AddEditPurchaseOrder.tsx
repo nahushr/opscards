@@ -1,12 +1,18 @@
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
-import { type Path } from "react-hook-form";
+import { useWatch, type Path } from "react-hook-form";
 import type { UseFormReturn, UseFormSetError } from "react-hook-form";
 import { FieldType, type PolyFormProps } from "@simplishelf/polyform";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import {
+  DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
+  FulfillmentShipmentCard,
+} from "./FulfillmentShipmentCard";
+import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import type { ViewPurchaseOrderData, ViewPurchaseOrderDeliveryAddress, ViewPurchaseOrderFinancials, ViewPurchaseOrderProduct } from "./ViewPurchaseOrderDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
 import type { EditableLineItem } from "../Content/LineItemsField";
@@ -109,6 +115,65 @@ const validate = (values: AddEditPurchaseOrderValues, setError: UseFormSetError<
   return valid;
 };
 
+function PurchaseOrderShipmentsField({
+  form,
+}: {
+  form: UseFormReturn<AddEditPurchaseOrderValues, any, AddEditPurchaseOrderValues>;
+}) {
+  const allocations = (useWatch({ control: form.control, name: "shippingAllocations" as any }) ?? []) as Array<Record<string, any>>;
+  const currency = (useWatch({ control: form.control, name: "currency" }) as string | undefined) || "USD";
+
+  if (!Array.isArray(allocations) || allocations.length === 0) {
+    return (
+      <div
+        style={{
+          padding: "20px 16px",
+          borderRadius: 12,
+          border: "1px dashed #c7dbd0",
+          backgroundColor: "#f8fbf9",
+          textAlign: "center",
+          fontSize: "0.86rem",
+          color: "#5f746b",
+        }}
+        data-test-id="purchase-order-shipments-empty"
+      >
+        No shipments allocated yet. Click <strong>Calculate shipping</strong> in Financials to allocate shipments.
+      </div>
+    );
+  }
+
+  const shipments: FulfillmentShipment[] = allocations.map((alloc, idx) => ({
+    pickupLocation: alloc.pickupLocation ?? {
+      pickupLocationId: alloc.pickupLocationId ?? idx + 1,
+      addressNickName: alloc.locationName ?? `Location ${idx + 1}`,
+      address: alloc.postalCode ? { postalCode: alloc.postalCode } : undefined,
+    },
+    totalWeightKgs: Number(alloc.totalWeightKgs ?? 0),
+    totalQuantity: Number(alloc.totalQuantity ?? 0),
+    products: Array.isArray(alloc.products) ? alloc.products : [],
+    packagesUsed: Array.isArray(alloc.packagesUsed) ? alloc.packagesUsed : [],
+    packagingCost: Number(alloc.packagingCost ?? 0),
+    availableCouriers: alloc.selectedCourier ? [alloc.selectedCourier as FulfillmentCourier] : [],
+  }));
+  const selectedCouriers: Array<FulfillmentCourier | undefined> = allocations.map(
+    (alloc) => alloc.selectedCourier as FulfillmentCourier | undefined,
+  );
+
+  return (
+    <FulfillmentShipmentCard
+      shipments={shipments}
+      selectedCouriers={selectedCouriers}
+      onSelectCourier={() => undefined}
+      currency={currency}
+      labels={DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS}
+      readOnly
+      selectedCourierOnly
+      defaultExpanded={false}
+      testId="purchase-order-shipments-card"
+    />
+  );
+}
+
 function cards(form: UseFormReturn<AddEditPurchaseOrderValues, any, AddEditPurchaseOrderValues>, formDisabled: boolean, catalog: readonly ProductPickerProduct[], integration: PurchaseOrderItemsIntegration | undefined, summaryContainer: HTMLElement | null, setSummaryContainer: (node: HTMLDivElement | null) => void): OpsEntityEditorCard<AddEditPurchaseOrderValues>[] {
   const customItems: FormCardConfig<AddEditPurchaseOrderValues>["sections"][number]["fields"] = [{
     type: FieldType.Custom,
@@ -128,6 +193,9 @@ function cards(form: UseFormReturn<AddEditPurchaseOrderValues, any, AddEditPurch
     { id: "purchase-order-items", title: "Products & items", subtitle: "Add SKUs, variants, quantities, and unit pricing.", icon: <ShoppingCartOutlinedIcon />, sections: [{ fields: customItems }] },
     { id: "purchase-order-financials", title: "Financials", subtitle: "Review the order total and fulfillment costs.", icon: <ReceiptLongOutlinedIcon />, sections: [{ fields: [
       { type: FieldType.Custom, id: "purchase-order-summary", gridSize: { xs: 12, sm: 12 }, component: <div ref={setSummaryContainer} /> },
+    ] }] },
+    { id: "purchase-order-shipments", title: "Shipments", subtitle: "Confirmed fulfillment shipments and selected couriers.", icon: <LocalShippingOutlinedIcon />, sections: [{ fields: [
+      { type: FieldType.Custom, id: "purchase-order-shipments-view", gridSize: { xs: 12, sm: 12 }, component: <PurchaseOrderShipmentsField form={form} /> },
     ] }] },
     { id: "purchase-order-notes", title: "Notes", subtitle: "Add optional internal context for your purchasing team.", icon: <ArticleOutlinedIcon />, sections: [
       { fields: [{ name: "notes", label: "Internal notes", type: FieldType.Textarea, rows: 4, gridSize: { xs: 12, sm: 12 }, placeholder: "Any additional notes about this purchase order (optional)" }] },
@@ -177,6 +245,14 @@ function mapSchemaCards(
               id: "purchase-order-summary",
               gridSize: { xs: 12, sm: 12 },
               component: <div ref={setSummaryContainer} />,
+            };
+          }
+          if (field.name === "shippingAllocations" && !field.render && !field.component) {
+            return {
+              type: FieldType.Custom,
+              id: "purchase-order-shipments-view",
+              gridSize: { xs: 12, sm: 12 },
+              component: <PurchaseOrderShipmentsField form={form} />,
             };
           }
           return {

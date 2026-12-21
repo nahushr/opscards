@@ -16,5 +16,5 @@ export function normalizeReactions(reactions: any): Record<string, number> {
 export function isCustomerComment(commentOrRole?: any): boolean {
   if (!commentOrRole) return false;
   if (typeof commentOrRole === "string") return commentOrRole.toLowerCase() === "customer";
-  return commentOrRole.authorType?.toLowerCase() === "customer" || commentOrRole.authorRole?.toLowerCase() === "customer";
+  return Boolean(commentOrRole.isCustomer) || commentOrRole.authorType?.toLowerCase() === "customer" || commentOrRole.authorRole?.toLowerCase() === "customer";
 }

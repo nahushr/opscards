@@ -1,4 +1,5 @@
 import { toast, type StorefrontSavedPaymentMethodCardData, type StorefrontSavedPaymentMethodCardLabels, type StorefrontSavedPaymentMethodCardProps } from "@simplishelf/opscards";
+import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const sampleSavedPaymentMethodLabels: StorefrontSavedPaymentMethodCardLabels = {
   savedPaymentCard: "Saved payment card",
@@ -15,6 +16,10 @@ export const sampleSavedPaymentMethodLabels: StorefrontSavedPaymentMethodCardLab
   callAriaTemplate: "Call {phone}",
   editAction: "Edit",
   editAriaTemplate: "Edit {brand} ending in {last4}",
+  editDialogTitle: "Edit saved payment method",
+  editDialogDescription: "Update card details and billing address for this saved payment method.",
+  cancelEditAction: "Cancel",
+  saveEditAction: "Save changes",
   defaultAction: "Default",
   defaultStateAriaTemplate: "Card ending in {last4} is the default payment method",
   makeDefaultAriaTemplate: "Make card ending in {last4} default",
@@ -162,7 +167,11 @@ export const sampleSavedCard = sampleSavedCards[0];
 export const storefrontSavedPaymentMethodCardProps: StorefrontSavedPaymentMethodCardProps = {
   labels: sampleSavedPaymentMethodLabels,
   methods: sampleSavedCards,
-  onEdit: (method) => toast.info(`Edit card ending in ${method.last4}`),
-  onMakeDefault: (method) => toast.info(`Card ending in ${method.last4} selected as default`),
-  onRemove: (method) => toast.info(`Remove card ending in ${method.last4}`),
+  onEdit: (method) => logToShowcaseConsole(`[StorefrontSavedPaymentMethodCard] onEdit ${JSON.stringify({ brand: method.cardBrand, last4: method.last4 })}`),
+  onSaveEdit: (method) => {
+    logToShowcaseConsole(`[StorefrontSavedPaymentMethodCard] onSaveEdit ${JSON.stringify({ brand: method.cardBrand, last4: method.last4, expiryMonth: method.expiryMonth, expiryYear: method.expiryYear })}`);
+    toast.success(`Card ending in ${method.last4} was updated`);
+  },
+  onMakeDefault: (method) => logToShowcaseConsole(`[StorefrontSavedPaymentMethodCard] onMakeDefault ${JSON.stringify({ brand: method.cardBrand, last4: method.last4 })}`),
+  onRemove: (method) => logToShowcaseConsole(`[StorefrontSavedPaymentMethodCard] onRemove ${JSON.stringify({ brand: method.cardBrand, last4: method.last4 })}`),
 };

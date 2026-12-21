@@ -1,7 +1,10 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useState, type HTMLAttributes, type ReactNode } from "react";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import type { OpsBaseComponentProps } from "../../models";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { PolyFormActionButton } from "../Content/PolyFormCards";
+import { CurrencyNumberInput } from "../Primitives";
 import { OpsText } from "../Primitives/typography";
 
 export interface OrderSummaryLine {
@@ -51,6 +54,38 @@ export interface OrderSummaryActionButtonData {
   testId?: string;
 }
 
+export interface OrderSummaryServiceFeeInput {
+  value: number | "";
+  onChange: (value: number) => void;
+  currency?: string;
+  label?: ReactNode;
+  icon?: OpsIconValue;
+  placeholder?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  testId?: string;
+  after?: ReactNode;
+}
+
+export interface AppliedPromoSummary {
+  code: string;
+  title?: string;
+  discountAmount: number;
+  discountLabel?: string;
+}
+
+export interface OrderSummaryPromoInput {
+  appliedPromo?: AppliedPromoSummary | null;
+  onApply: (code: string) => void | Promise<void>;
+  onRemove: () => void;
+  suggestedCodes?: Array<{ code: string; label?: string }>;
+  applying?: boolean;
+  error?: string | null;
+  placeholder?: string;
+  disabled?: boolean;
+  testId?: string;
+}
+
 export interface OrderSummaryCardProps
   extends Omit<HTMLAttributes<HTMLElement>, "title">,
     Pick<OpsBaseComponentProps, "testId"> {
@@ -78,6 +113,10 @@ export interface OrderSummaryCardProps
   actionDetail?: ReactNode;
   /** Whether the summary adds its own bordered card surface. Defaults to true. */
   card?: boolean;
+  /** Optional interactive service-fee currency textbox rendered on the "service-fee" row. */
+  serviceFeeInput?: OrderSummaryServiceFeeInput;
+  /** Optional interactive promo code input and applied promo pill. */
+  promoInput?: OrderSummaryPromoInput;
 }
 
 interface OrderSummaryLayoutProps extends OrderSummaryCardProps {
@@ -105,12 +144,21 @@ function OrderSummaryLayout({
   actionButton,
   actionDetail,
   card = true,
+  serviceFeeInput,
+  promoInput,
   orientation,
   className,
   testId = "order-summary-card",
   ...rootProps
 }: OrderSummaryLayoutProps) {
+  const [promoDraft, setPromoDraft] = useState("");
   const labels: OrderSummaryCardLabels = { ...DEFAULT_ORDER_SUMMARY_CARD_LABELS, ...suppliedLabels };
+  const submitPromoDraft = async (codeOverride?: string) => {
+    if (!promoInput || promoInput.disabled || promoInput.applying) return;
+    const code = (codeOverride ?? promoDraft).trim();
+    await promoInput.onApply(code);
+    if (!codeOverride) setPromoDraft("");
+  };
   const actionControl = actionButton ? (
     <PolyFormActionButton
       appearance="green"
@@ -124,6 +172,55 @@ function OrderSummaryLayout({
       {actionButton.label}
     </PolyFormActionButton>
   ) : action;
+  const resolvedLines = (() => {
+    if (!serviceFeeInput) return lines;
+    const inputNode = (
+      <CurrencyNumberInput
+        compact
+        currency={serviceFeeInput.currency ?? currency ?? "USD"}
+        variant="outlined"
+        size="small"
+        value={serviceFeeInput.value}
+        placeholder={serviceFeeInput.placeholder ?? "0.00"}
+        onChange={(event) => {
+          const val = Number(event.target.value);
+          serviceFeeInput.onChange(Math.max(0, Number.isFinite(val) ? val : 0));
+        }}
+        disabled={serviceFeeInput.disabled}
+        inputProps={{
+          "aria-label": serviceFeeInput.ariaLabel ?? "Service fee",
+          "data-test-id": serviceFeeInput.testId ?? `${testId}-service-fee`,
+          min: 0,
+          step: 0.01,
+        }}
+      />
+    );
+    const hasServiceFeeLine = lines.some((l) => l.id === "service-fee");
+    if (hasServiceFeeLine) {
+      return lines.map((l) =>
+        l.id === "service-fee"
+          ? {
+              ...l,
+              ...(serviceFeeInput.label != null ? { label: serviceFeeInput.label } : {}),
+              ...(serviceFeeInput.icon != null ? { icon: serviceFeeInput.icon } : {}),
+              ...(serviceFeeInput.after !== undefined ? { after: serviceFeeInput.after } : {}),
+              value: inputNode,
+            }
+          : l,
+      );
+    }
+    const newLine: OrderSummaryLine = {
+      id: "service-fee",
+      label: serviceFeeInput.label ?? "Service fee",
+      icon: serviceFeeInput.icon,
+      value: inputNode,
+      after: serviceFeeInput.after,
+    };
+    const subtotalIndex = lines.findIndex((l) => l.id === "subtotal");
+    if (subtotalIndex === -1) return [...lines, newLine];
+    return [...lines.slice(0, subtotalIndex), newLine, ...lines.slice(subtotalIndex)];
+  })();
+
   const actionContent = actionControl ? (
     <div className="ops-summary__action">
       {actionControl}
@@ -144,26 +241,33 @@ function OrderSummaryLayout({
       )}
       aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
     >
-      <header className="ops-summary__header">
-        {orientation === "horizontal" && icon != null && (
-          <span className="ops-summary__icon" aria-hidden="true">{icon}</span>
-        )}
-        <div className="ops-summary__heading">
-          {title != null && <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>}
-          {description != null && <OpsText kind="body" component="p" className="ops-summary__description">{description}</OpsText>}
-        </div>
-        {itemCount != null && (
-          <OpsText kind="inherit" component="span" className="ops-summary__count">
-            {itemCount} {itemCount === 1 ? labels.productCountSingular : labels.productCountPlural}
-          </OpsText>
-        )}
-      </header>
+      {(icon != null || title != null || description != null || itemCount != null) && (
+        <header className="ops-summary__header">
+          {orientation === "horizontal" && icon != null && (
+            <span className="ops-summary__icon" aria-hidden="true">{icon}</span>
+          )}
+          {(title != null || description != null) && (
+            <div className="ops-summary__heading">
+              {title != null && <OpsText kind="heading" component="h3" className="ops-summary__title">{title}</OpsText>}
+              {description != null && <OpsText kind="body" component="p" className="ops-summary__description">{description}</OpsText>}
+            </div>
+          )}
+          {itemCount != null && (
+            <OpsText kind="inherit" component="span" className="ops-summary__count" style={title == null && description == null ? { marginLeft: "auto" } : undefined}>
+              {itemCount} {itemCount === 1 ? labels.productCountSingular : labels.productCountPlural}
+            </OpsText>
+          )}
+        </header>
+      )}
 
-      <div className="ops-summary__layout">
+      <div
+        className="ops-summary__layout"
+        style={icon == null && title == null && description == null && itemCount == null ? { paddingTop: 0 } : undefined}
+      >
         <div className="ops-summary__breakdown">
           {orientation === "horizontal" && <OpsText kind="subtitle" component="h4" className="ops-summary__eyebrow">{labels.costBreakdownHeading}</OpsText>}
           <dl className="ops-summary__lines">
-            {lines.map((line) => (
+            {resolvedLines.map((line) => (
               <div
                 className={joinClasses(
                   "ops-summary__line",
@@ -208,6 +312,100 @@ function OrderSummaryLayout({
             )}
             {orientation === "horizontal" && actionContent}
           </div>
+          {promoInput && (
+            <div
+              className="ops-summary__promo"
+              data-testid={promoInput.testId ?? `${testId}-promo`}
+              data-test-id={promoInput.testId ?? `${testId}-promo`}
+            >
+              {promoInput.appliedPromo ? (
+                <div className="ops-summary__promo-applied">
+                  <div className="ops-summary__promo-applied-info">
+                    <LocalOfferOutlinedIcon fontSize="small" aria-hidden="true" />
+                    <div className="ops-summary__promo-applied-text">
+                      <strong>{promoInput.appliedPromo.code}</strong>
+                      {(promoInput.appliedPromo.discountLabel || promoInput.appliedPromo.title) && (
+                        <span>
+                          {[promoInput.appliedPromo.discountLabel, promoInput.appliedPromo.title]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="ops-summary__promo-remove"
+                    onClick={promoInput.onRemove}
+                    disabled={promoInput.disabled || promoInput.applying}
+                    aria-label={`Remove promo ${promoInput.appliedPromo.code}`}
+                    data-testid={`${promoInput.testId ?? `${testId}-promo`}-remove`}
+                  >
+                    <CloseOutlinedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+                    <span>Remove</span>
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="ops-summary__promo-row">
+                    <div className="ops-summary__promo-input-wrap">
+                      <LocalOfferOutlinedIcon className="ops-summary__promo-input-icon" sx={{ fontSize: 16 }} aria-hidden="true" />
+                      <input
+                        type="text"
+                        className="ops-summary__promo-input"
+                        value={promoDraft}
+                        onChange={(event) => setPromoDraft(event.target.value.toUpperCase())}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            void submitPromoDraft();
+                          }
+                        }}
+                        placeholder={promoInput.placeholder ?? "Enter promo code"}
+                        disabled={promoInput.disabled || promoInput.applying}
+                        aria-label="Promo code"
+                        data-testid={`${promoInput.testId ?? `${testId}-promo`}-input`}
+                      />
+                    </div>
+                    <PolyFormActionButton
+                      type="button"
+                      appearance="green"
+                      onClick={() => void submitPromoDraft()}
+                      disabled={promoInput.disabled || promoInput.applying || !promoDraft.trim()}
+                      data-testid={`${promoInput.testId ?? `${testId}-promo`}-apply`}
+                      data-test-id={`${promoInput.testId ?? `${testId}-promo`}-apply`}
+                    >
+                      {promoInput.applying ? "Applying..." : "Apply"}
+                    </PolyFormActionButton>
+                  </div>
+                  {promoInput.error && (
+                    <p role="alert" className="ops-summary__promo-error">
+                      {promoInput.error}
+                    </p>
+                  )}
+                  {promoInput.suggestedCodes && promoInput.suggestedCodes.length > 0 && (
+                    <div className="ops-summary__promo-suggestions">
+                      <span className="ops-summary__promo-suggestions-label">Try:</span>
+                      {promoInput.suggestedCodes.map((suggestion) => (
+                        <button
+                          key={suggestion.code}
+                          type="button"
+                          className="ops-summary__promo-chip"
+                          onClick={() => void submitPromoDraft(suggestion.code)}
+                          disabled={promoInput.disabled || promoInput.applying}
+                          data-testid={`${promoInput.testId ?? `${testId}-promo`}-chip-${suggestion.code}`}
+                        >
+                          <span>{suggestion.code}</span>
+                          {suggestion.label && <small>{suggestion.label}</small>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
           {orientation === "vertical" && actionContent}
         </div>
       </div>

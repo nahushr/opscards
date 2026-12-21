@@ -11,8 +11,10 @@ import {
   filterModelToServerQuery,
   googlePayService,
   mockPaymentService,
+  figuralInsuranceService,
   mockProductService,
   mockPurchaseOrderService,
+  mockShipmentService,
   paypalService,
 } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
@@ -90,9 +92,18 @@ export const purchaseOrderGridEndpoints: NonNullable<PurchaseOrderGridProps["end
 export const purchaseOrderGridProps: PurchaseOrderGridProps = {
   dataTestId: purchaseOrderGridTestId,
   gridKey: "order-showcase-purchase-order-grid",
+  insuranceService: figuralInsuranceService,
   endpoints: purchaseOrderGridEndpoints,
   filterFields: DEFAULT_PURCHASE_ORDER_FILTER_FIELDS,
   resourceDialog: {
+    onUploadAttachments: async (row, files) => {
+      logToShowcaseConsole(`[PurchaseOrderGrid] upload ${files.length} attachment(s) for PO #${row.purchaseOrderId}`);
+      return files.map((file) => ({ id: `${file.name}-${file.lastModified}`, fileName: file.name, fileSize: file.size, mimeType: file.type, url: URL.createObjectURL(file) }));
+    },
+    onDeleteAttachment: async (row, attachment) => {
+      if (typeof attachment.url === "string" && attachment.url.startsWith("blob:")) URL.revokeObjectURL(attachment.url);
+      logToShowcaseConsole(`[PurchaseOrderGrid] delete attachment ${attachment.fileName ?? ""} from PO #${row.purchaseOrderId}`);
+    },
     financialIcons: {
       products: "items",
       discount: "sell",
@@ -155,6 +166,7 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
   pageSizeOptions: [5, 10, 20, 50],
   gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
+  canToggle: true,
   minHeight: 900,
   height: 1100,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[PurchaseOrderGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
@@ -185,7 +197,20 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
     toast.success(`PO #${data.purchaseOrderId} approved!`);
   },
   onCompletePayment: async (data) => {
-    logToShowcaseConsole(`[PurchaseOrderGrid] completePayment: PO #${data.purchaseOrderId} amount=$${data.amount.toFixed(2)} mode=${data.paymentMode}`);
+    const placedShipments = await mockShipmentService.placeShippoOrderForPurchaseOrder(data as unknown as Record<string, unknown>);
+    logToShowcaseConsole(
+      placedShipments.map((s) => ({ shipmentId: s.shipmentId, tracking: s.shippoTrackingNumber, tx: s.shippoTransactionId })),
+      `[PurchaseOrderGrid] completePayment + Shippo order placed for PO #${data.purchaseOrderId}`,
+    );
+    toast.success(`PO #${data.purchaseOrderId} paid · Shippo order placed (${placedShipments[0]?.shippoTrackingNumber ?? "ready"})`);
+  },
+  onStartReturnSubmit: async (payload) => {
+    const allShipments = mockShipmentService.getAllRowsSnapshot();
+    const target = allShipments.find((s) => s.sourceNumber === payload.orderNumber) ?? allShipments[0];
+    if (target) {
+      const created = await mockShipmentService.createReturnWithShippo(target, payload);
+      logToShowcaseConsole(created, `[PurchaseOrderGrid] Shippo return order created (${created.shipmentNumber})`);
+    }
   },
   expressCheckout: {
     showGooglePay: true,
@@ -197,6 +222,10 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
     savedPaymentMethodLabels: sampleSavedPaymentMethodLabels,
   },
   onExpressPayment: async (provider, payment) => {
+    await mockShipmentService.placeShippoOrderForPurchaseOrder({
+      purchaseOrderId: payment.purchaseOrderId,
+      insuranceFee: payment.insuranceFee,
+    });
     if (provider === "googlepay") {
       const result = await googlePayService.processPayment(payment);
       logToShowcaseConsole(result, `[PurchaseOrderGrid] googlepay test payment`);
@@ -240,8 +269,12 @@ export const purchaseOrderGridProps: PurchaseOrderGridProps = {
       processedAt: result.processedAt,
     };
   },
-  onRejectPurchaseOrder: (id) => {
-    logToShowcaseConsole(`[PurchaseOrderGrid] reject: PO #${id}`);
+  onRejectPurchaseOrder: async (id) => {
+    const matching = mockShipmentService.getAllRowsSnapshot().filter((s) => s.sourceId === Number(id));
+    for (const shipment of matching) {
+      await mockShipmentService.cancelShipmentWithShippo(shipment);
+    }
+    logToShowcaseConsole(`[PurchaseOrderGrid] reject & cancel Shippo shipments: PO #${id}`);
   },
   onTogglePurchaseOrder: (id) => {
     logToShowcaseConsole(`[PurchaseOrderGrid] toggle: PO #${id}`);

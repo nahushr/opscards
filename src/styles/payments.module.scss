@@ -1,3 +1,28 @@
+.paymentsGrid {
+  display: flex;
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+
+  :global([class*="sharedGrid"]) {
+    display: flex;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  :global([class*="gridWorkspace"]),
+  :global([class*="gridFrame"]),
+  :global(.MuiDataGrid-root) {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+}
+
 .checkoutRoot {
   width: 100%;
   min-width: 0;
@@ -1249,8 +1274,78 @@
   strong[data-status*="fail"], strong[data-status*="reject"] { color: #be123c; }
   strong[data-status*="pending"], strong[data-status*="process"] { color: #b45309; }
 }
-.addresses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 18px; }
+.addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  align-items: stretch;
+
+  svg { color: #087d70; }
+}
 .refundAmount { display: grid; gap: 6px; padding: 16px; margin-bottom: 20px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
 .refundAmount span { font-size: 12px; font-weight: 600; }
 .refundAmount strong { font-size: 24px; }
 .metadata { margin-top: 20px; }
+
+.savedPaymentMethodEditModal {
+  :global(.ops-modal__surface) {
+    width: min(100%, 62rem);
+    border-radius: 18px;
+  }
+}
+
+.savedPaymentMethodEditContent {
+  padding: 20px;
+}
+
+.savedPaymentMethodEditCancel,
+.savedPaymentMethodEditSave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.savedPaymentMethodEditCancel {
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+
+  &:hover { background: #f8fafc; }
+}
+
+.savedPaymentMethodEditSave {
+  gap: 8px;
+  min-width: 148px;
+  border: 1px solid #087d70;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+  font-size: 14px !important;
+
+  &:hover:not(:disabled) { background-color: #05695f !important; }
+  &:disabled { cursor: not-allowed; }
+}
+
+.savedPaymentMethodEditSaveIcon {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.savedPaymentMethodEditSaveLabel {
+  display: inline-block;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+  font-size: 14px !important;
+  font-weight: 700;
+  line-height: 20px;
+}

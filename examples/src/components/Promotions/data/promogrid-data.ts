@@ -65,8 +65,8 @@ export const promoGridProps: PromoGridProps = {
   pageSizeOptions: [5, 10, 20, 50],
   gridPreferenceDefaultPageSize: 5,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 960,
+  height: 1020,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[PromoGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[PromoGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

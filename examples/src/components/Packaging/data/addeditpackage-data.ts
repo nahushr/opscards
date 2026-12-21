@@ -16,7 +16,7 @@ import {
 } from "@simplishelf/opscards";
 import { createLocationInventoryEndpoints, fetchPackages, queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
+import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locationdetails-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 
@@ -214,7 +214,7 @@ export const addEditPackagePickupLocationGridProps: Partial<PickupLocationGridPr
   dataTestId: "package-pickup-location-grid",
   labels: tableGridLabels,
   imageGalleryLabels: sampleProductImageGalleryLabels,
-  locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
+  locationDetailsLabels: sampleLocationDetailsLabels,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   hideIncludeDeleted: true,
   inventoryEndpoints: packageLocationInventoryEndpoints,

@@ -11,12 +11,14 @@ const REACTION_ALIASES: Record<string, string> = {
   eyes: "👀",
 };
 
+export const getReactionEmoji = (reaction: string): string => REACTION_ALIASES[reaction] ?? reaction;
+
 export const normalizeReactions = (
   reactions: Record<string, number> = {},
 ): Record<string, number> =>
   Object.entries(reactions).reduce<Record<string, number>>(
     (normalized, [reaction, count]) => {
-      const emoji = REACTION_ALIASES[reaction] || reaction;
+      const emoji = getReactionEmoji(reaction);
       normalized[emoji] = (normalized[emoji] || 0) + count;
       return normalized;
     },

@@ -805,11 +805,13 @@ export const ProductItemsSection = memo(
             return {
               pickupLocationId: locationId,
               locationName,
+              pickupLocation: shipment.pickupLocation,
               postalCode: shipment.pickupLocation?.address?.postalCode || "",
               totalWeightKgs: shipment.totalWeightKgs,
               totalQuantity: shipment.totalQuantity,
               packagingCost: shipment.packagingCost,
               packagesUsed: shipment.packagesUsed,
+              products: shipment.products,
               selectedCourier,
             };
           },
@@ -913,6 +915,7 @@ export const ProductItemsSection = memo(
                 currency={orderCurrency}
                 isView={isView}
                 disabled={disabled}
+                card={!embedded && !summaryContainer}
                 testId={`${testId}-totals`}
               />
     );

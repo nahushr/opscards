@@ -6,8 +6,15 @@ export * from "./StorefrontCheckoutPage";
 export * from "./InteractiveCreditCard";
 export * from "./StorefrontPaymentAndBilling";
 export * from "./ExpressCheckout";
-export * from "./PaymentGatewaySetup";
-export * from "./PaymentCompletedModal";
+export * from "./PaymentGatewayButtons";
+export * from "./utils/paymentGatewayConfiguration";
+export * from "./utils/usePromoCode";
+export * from "./PaymentCompletedCard";
+export {
+  PaymentCompletedModal,
+  type PaymentCompletedModalProps,
+} from "./PaymentCompletedModal";
+export * from "./CompletePaymentCard";
 export {
   type GooglePayEnvironment,
   type GooglePayConfiguration,

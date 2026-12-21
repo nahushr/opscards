@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import {
   addEditPurchaseOrderDataExample,
   purchaseOrderFormCards,
@@ -11,6 +12,7 @@ import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { shippingTestAddresses } from "../shippingTestAddresses";
 import { shippingPreviewCarrierConfiguration } from "../shippingPreviewConfig";
 import { sampleCustomShipmentAllocationLabels } from "./customshipmentallocationcard-data";
+import { PurchaseOrderShippingAllocationModal } from "../components/PurchaseOrderShippingAllocationModal";
 
 export const addEditPurchaseOrderTestData: AddEditProductValues = {
   ...purchaseOrderFormTestData,
@@ -34,6 +36,10 @@ export const addEditPurchaseOrderProps: AddEditPurchaseOrderProps = {
   mode: "add",
   testData: purchaseOrderFormTestData,
   dataPreview: addEditPurchaseOrderDataExample,
+  itemsIntegration: {
+    renderShippingOptimizationModal: (modalProps) =>
+      createElement(PurchaseOrderShippingAllocationModal, modalProps),
+  },
   testId: "add-edit-purchase-order-example",
   onFieldChange: (name, value) =>
     logToShowcaseConsole(`[AddEditPurchaseOrder] field-change ${name}: ${JSON.stringify(value)}`),

@@ -14,6 +14,7 @@ export const purchaseOrderGridApiDoc: Omit<ComponentDoc, "category" | "code" | "
     { name: "labels / imageGalleryLabels / filterFields", type: "Optional (defaulted)", required: false, description: "English grid copy and canonical `DEFAULT_PURCHASE_ORDER_FILTER_FIELDS` default automatically." },
     { name: "defaultViewsOpen", type: "boolean", required: false, default: "true", description: "Opens saved views panel initially when views are enabled." },
     { name: "resourceDialog", type: "PurchaseOrderResourcesDialogOptions", required: false, description: "Multi-tab PO resource modal. Financials uses the shared OrderSummaryCard with host-controlled line icons, card surface, and actions." },
+    { name: "insuranceService", type: "InsuranceService", required: false, description: "Quotes and clears shipment insurance and manages insurer-provided photo categories and attachments. Use createInsuranceService with the Figural API through a host proxy." },
     { name: "expressCheckout / onExpressPayment", type: "ExpressCheckout config & callback", required: false, description: "Integrates multi-gateway express settlement from PO rows." },
     { name: "style / dataTestId", type: "CSSProperties / string", required: false, description: "Root wrapper style and test ID (`data-testid` / `data-test-id`)." },
   ],
@@ -23,6 +24,7 @@ export const purchaseOrderGridApiDoc: Omit<ComponentDoc, "category" | "code" | "
     typescriptInterface: `export interface PurchaseOrderGridProps extends EntityGridProps {
   columnsConfig?: PurchaseOrderGridColumnsConfig;
   resourceDialog?: PurchaseOrderResourcesDialogOptions;
+  insuranceService?: InsuranceService;
   expressCheckout?: ExpressCheckoutConfig;
   onAddPurchaseOrder?: () => void;
   onImportPurchaseOrders?: () => void;

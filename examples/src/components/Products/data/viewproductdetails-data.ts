@@ -4,6 +4,7 @@ import {
   type ViewProductDetailsProps,
   type ViewProductDetailsData,
 } from "@simplishelf/opscards";
+import { additionalReviews, productReviewProps } from "./productreview-data";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
@@ -156,6 +157,24 @@ export const viewProductDetailsProps: ViewProductDetailsProps = {
   testId: viewProductDetailsTestId,
   cards: viewProductDetailsCards,
   data: sampleViewProductDetailsData,
+  productReview: {
+    ...productReviewProps,
+    data: {
+      ...productReviewProps.data,
+      id: sampleViewProductDetailsData.productId,
+      title: sampleViewProductDetailsData.title ?? productReviewProps.data.title,
+      brandName: sampleViewProductDetailsData.brand ?? productReviewProps.data.brandName,
+    },
+    onLoadMore: async ({ offset, limit }) => {
+      const start = Math.max(0, offset - productReviewProps.data.comments.length);
+      const comments = additionalReviews.slice(start, start + limit);
+      return { comments, hasMore: start + comments.length < additionalReviews.length };
+    },
+    onSubmitComment: payload => {
+      logToShowcaseConsole(`[ViewProductDetails] review: ${JSON.stringify(payload)}`);
+    },
+    onReact: (comment, emoji) => logToShowcaseConsole(`[ViewProductDetails] review reaction ${emoji} on ${comment.id}`),
+  },
   inventoryDialog: pickupLocationInventoryDialog,
   icons: {
     "product-details": "inventory",

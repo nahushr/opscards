@@ -4,8 +4,11 @@ import { ActivityIndicator, Linking, Platform, StyleSheet, Text, View } from "re
 import { StorefrontPressable as Pressable } from "../Primitives/StorefrontPressable";
 import { AppLink } from "../Primitives/inputs";
 import { StorefrontSurface } from "../Content/StorefrontSurface";
-import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, formatCardNumber, type CardBrand } from "./CardBrand";
+import { OpsModal } from "../Dialog/OpsModal";
+import { StorefrontPaymentAndBilling, type BillingAddressInfo } from "../Payments/StorefrontPaymentAndBilling";
+import { CARD_BRAND_LABELS, CARD_BRAND_PALETTES, CardBrandLogo, detectCardBrand, formatCardNumber, passesLuhn, type CardBrand } from "./CardBrand";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
+import paymentStyles from "../../styles/payments.module.scss";
 
 export type StorefrontSavedPaymentMethodBillingAddress = {
   name?: string | null;
@@ -57,6 +60,7 @@ export type StorefrontSavedPaymentMethodCardProps = {
   showActions?: boolean;
   selected?: boolean;
   onEdit?: (method: StorefrontSavedPaymentMethodCardData) => void;
+  onSaveEdit?: (method: StorefrontSavedPaymentMethodCardData) => void;
   onMakeDefault?: (method: StorefrontSavedPaymentMethodCardData) => void;
   onRemove?: (method: StorefrontSavedPaymentMethodCardData) => void;
   onSelect?: (method: StorefrontSavedPaymentMethodCardData) => void;
@@ -80,6 +84,10 @@ export type StorefrontSavedPaymentMethodCardLabels = {
   callAriaTemplate: string;
   editAction: string;
   editAriaTemplate: string;
+  editDialogTitle: string;
+  editDialogDescription: string;
+  cancelEditAction: string;
+  saveEditAction: string;
   defaultAction: string;
   defaultStateAriaTemplate: string;
   makeDefaultAriaTemplate: string;
@@ -110,13 +118,40 @@ export const StorefrontSavedPaymentMethodCard = ({
   showActions = true,
   selected = false,
   onEdit,
+  onSaveEdit,
   onMakeDefault,
   onRemove,
   onSelect,
   onDelete,
 }: StorefrontSavedPaymentMethodCardProps): React.JSX.Element => {
+  const initialMethod = method ?? card ?? {};
+  const initialBillingAddress = initialMethod.billingAddress ?? {};
+  const initialCardholderName = initialMethod.cardholderName ?? "";
+  const initialBillingName = initialBillingAddress.name ?? initialCardholderName;
+  const initialNameParts = initialBillingName.trim().split(/\s+/).filter(Boolean);
   const [showCardNumber, setShowCardNumber] = useState(false);
-  const cardNumberValue = method?.cardNumber ?? card?.cardNumber;
+  const [editedMethod, setEditedMethod] = useState<StorefrontSavedPaymentMethodCardData | undefined>();
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editCardholderName, setEditCardholderName] = useState(initialCardholderName);
+  const [editCardNumber, setEditCardNumber] = useState(initialMethod.cardNumber ?? "");
+  const [editExpiry, setEditExpiry] = useState(expiry ?? (
+    initialMethod.expiryMonth && initialMethod.expiryYear
+      ? `${String(initialMethod.expiryMonth).padStart(2, "0")}/${String(initialMethod.expiryYear).slice(-2)}`
+      : ""
+  ));
+  const [editCvv, setEditCvv] = useState("");
+  const [editBillingAddress, setEditBillingAddress] = useState<BillingAddressInfo>({
+    firstName: initialNameParts[0] ?? "",
+    lastName: initialNameParts.slice(1).join(" "),
+    streetAddress: initialBillingAddress.line1 ?? "",
+    streetAddress2: initialBillingAddress.line2 ?? "",
+    city: initialBillingAddress.city ?? "",
+    state: initialBillingAddress.region ?? "",
+    postalCode: initialBillingAddress.postalCode ?? "",
+    country: initialBillingAddress.country ?? "United States",
+  });
+  const item = editedMethod ?? method ?? card ?? {};
+  const cardNumberValue = item.cardNumber;
   useEffect(() => setShowCardNumber(false), [cardNumberValue]);
 
   if (methods) {
@@ -138,6 +173,7 @@ export const StorefrontSavedPaymentMethodCard = ({
           showActions={showActions}
           selected={isSelected}
           onEdit={() => onEdit?.(savedMethod)}
+          onSaveEdit={onSaveEdit}
           onMakeDefault={() => onMakeDefault?.(savedMethod)}
           onRemove={() => onRemove?.(savedMethod)}
           onDelete={() => onDelete?.(savedMethod)}
@@ -151,7 +187,6 @@ export const StorefrontSavedPaymentMethodCard = ({
       : <View style={cardStyles.grid}>{cards}</View>;
   }
 
-  const item = method ?? card ?? {};
   const rawBrand = typeof brand === "string"
     ? brand
     : typeof item.cardBrand === "string"
@@ -191,8 +226,87 @@ export const StorefrontSavedPaymentMethodCard = ({
     || billingAddress.phone,
   );
   const handleRemove = onRemove ?? onDelete ?? (() => {});
+  const editedCardNumber = editCardNumber.replace(/\D/g, "");
+  const expiryMatch = editExpiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+  const canSaveEdit = Boolean(
+    editCardholderName.trim()
+    && expiryMatch
+    && (!editedCardNumber || passesLuhn(editedCardNumber)),
+  );
+
+  const openEditModal = (): void => {
+    const current = (editedMethod ?? method ?? card ?? {}) as StorefrontSavedPaymentMethodCardData;
+    const address = current.billingAddress ?? {};
+    const cardholder = current.cardholderName ?? "";
+    const billingName = address.name ?? cardholder;
+    const nameParts = billingName.trim().split(/\s+/).filter(Boolean);
+
+    setEditCardholderName(cardholder || billingName);
+    setEditCardNumber(current.cardNumber ?? "");
+    setEditExpiry(expiry ?? (
+      current.expiryMonth && current.expiryYear
+        ? `${String(current.expiryMonth).padStart(2, "0")}/${String(current.expiryYear).slice(-2)}`
+        : ""
+    ));
+    setEditCvv("");
+    setEditBillingAddress({
+      firstName: nameParts[0] ?? "",
+      lastName: nameParts.slice(1).join(" "),
+      streetAddress: address.line1 ?? "",
+      streetAddress2: address.line2 ?? "",
+      city: address.city ?? "",
+      state: address.region ?? "",
+      postalCode: address.postalCode ?? "",
+      country: address.country ?? "United States",
+    });
+    onEdit?.(current);
+    setEditModalOpen(true);
+  };
+
+  const saveEditedMethod = (): void => {
+    if (!canSaveEdit || !expiryMatch) return;
+    const current = (editedMethod ?? method ?? card ?? {}) as StorefrontSavedPaymentMethodCardData;
+    const existingAddress = current.billingAddress ?? {};
+    const billingName = [editBillingAddress.firstName, editBillingAddress.lastName]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(" ");
+    const countryCodes: Record<string, string> = {
+      Australia: "AU",
+      Canada: "CA",
+      India: "IN",
+      "United Kingdom": "GB",
+      "United States": "US",
+    };
+    const updated: StorefrontSavedPaymentMethodCardData = {
+      ...current,
+      cardholderName: editCardholderName.trim(),
+      cardBrand: editedCardNumber ? detectCardBrand(editedCardNumber) : current.cardBrand,
+      cardNumber: editedCardNumber || current.cardNumber || undefined,
+      last4: editedCardNumber ? editedCardNumber.slice(-4) : current.last4,
+      expiryMonth: Number(expiryMatch[1]),
+      expiryYear: 2000 + Number(expiryMatch[2]),
+      billingAddress: {
+        ...existingAddress,
+        name: billingName || editCardholderName.trim(),
+        line1: editBillingAddress.streetAddress.trim(),
+        line2: editBillingAddress.streetAddress2?.trim() || null,
+        city: editBillingAddress.city.trim(),
+        region: editBillingAddress.state.trim(),
+        postalCode: editBillingAddress.postalCode.trim(),
+        country: editBillingAddress.country.trim(),
+        countryCode: countryCodes[editBillingAddress.country]
+          ?? (existingAddress.country === editBillingAddress.country ? existingAddress.countryCode : null),
+      },
+    };
+
+    setEditedMethod(updated);
+    onSaveEdit?.(updated);
+    setEditModalOpen(false);
+  };
 
   return (
+    <>
     <StorefrontSurface
       className="ops-saved-payment-method-card"
       style={[cardStyles.root, selected && cardStyles.selected]}
@@ -237,16 +351,12 @@ export const StorefrontSavedPaymentMethodCard = ({
               </View>
             </View>
 
-            <View style={cardStyles.chip} accessibilityElementsHidden>
-              <View style={cardStyles.chipLine} />
-              <View style={cardStyles.chipLine} />
-              <View style={cardStyles.chipLine} />
-            </View>
-
-            <View style={cardStyles.numberRow}>
-              <Text style={cardStyles.number} numberOfLines={1} adjustsFontSizeToFit>
-                {displayedNumber}
-              </Text>
+            <View style={cardStyles.chipRow}>
+              <View style={cardStyles.chip} accessibilityElementsHidden>
+                <View style={cardStyles.chipLine} />
+                <View style={cardStyles.chipLine} />
+                <View style={cardStyles.chipLine} />
+              </View>
               {cardNumber && (
                 <Pressable
                   style={cardStyles.numberToggle}
@@ -258,6 +368,12 @@ export const StorefrontSavedPaymentMethodCard = ({
                   <Text style={cardStyles.numberToggleText}>{showCardNumber ? labels.hideCardNumber : labels.showCardNumber}</Text>
                 </Pressable>
               )}
+            </View>
+
+            <View style={cardStyles.numberRow}>
+              <Text style={cardStyles.number} numberOfLines={1} adjustsFontSizeToFit>
+                {displayedNumber}
+              </Text>
             </View>
 
             <View style={cardStyles.detailsRow}>
@@ -356,7 +472,7 @@ export const StorefrontSavedPaymentMethodCard = ({
         {showActions && <View style={cardStyles.actions}>
           <Pressable
             style={[cardStyles.actionButton, cardStyles.editButton]}
-            onPress={onEdit}
+            onPress={openEditModal}
             disabled={actionsDisabled}
             accessibilityLabel={fillPaymentMethodLabel(labels.editAriaTemplate, { brand: labels.brandNames[effectiveBrand], last4 })}
           >
@@ -389,6 +505,89 @@ export const StorefrontSavedPaymentMethodCard = ({
         </View>}
       </View>
     </StorefrontSurface>
+    <OpsModal
+      open={editModalOpen}
+      onClose={() => setEditModalOpen(false)}
+      title={labels.editDialogTitle}
+      subtitle={labels.editDialogDescription}
+      closeButtonLabel={labels.cancelEditAction}
+      maxWidth="md"
+      fullWidth
+      wrapContent
+      className={paymentStyles.savedPaymentMethodEditModal}
+      classNames={{ content: paymentStyles.savedPaymentMethodEditContent }}
+      dataTestId={`payment-method-edit-${item.savedPaymentMethodId ?? item.id ?? "default"}`}
+      actions={(
+        <>
+          <button
+            type="button"
+            onClick={() => setEditModalOpen(false)}
+            className={paymentStyles.savedPaymentMethodEditCancel}
+          >
+            {labels.cancelEditAction}
+          </button>
+          <button
+            type="button"
+            onClick={saveEditedMethod}
+            disabled={!canSaveEdit}
+            className={paymentStyles.savedPaymentMethodEditSave}
+            style={{
+              color: "#ffffff",
+              WebkitTextFillColor: "#ffffff",
+              backgroundColor: canSaveEdit ? "#087d70" : "#94a3a2",
+              borderColor: canSaveEdit ? "#087d70" : "#94a3a2",
+              fontSize: 14,
+            }}
+            aria-label={labels.saveEditAction}
+            data-test-id={`payment-method-edit-save-${item.savedPaymentMethodId ?? item.id ?? "default"}`}
+          >
+            <svg
+              className={paymentStyles.savedPaymentMethodEditSaveIcon}
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle cx="12" cy="12" r="9" stroke="#ffffff" strokeWidth="2" />
+              <path d="m8.5 12.2 2.3 2.3 4.8-5" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span
+              className={paymentStyles.savedPaymentMethodEditSaveLabel}
+              style={{
+                color: "#ffffff",
+                WebkitTextFillColor: "#ffffff",
+                fontSize: 14,
+                lineHeight: "20px",
+              }}
+            >
+              {labels.saveEditAction}
+            </span>
+          </button>
+        </>
+      )}
+    >
+      <StorefrontPaymentAndBilling
+        cardholderName={editCardholderName}
+        onCardholderNameChange={setEditCardholderName}
+        cardNumber={editCardNumber}
+        onCardNumberChange={setEditCardNumber}
+        expiry={editExpiry}
+        onExpiryChange={setEditExpiry}
+        cvv={editCvv}
+        onCvvChange={setEditCvv}
+        saveCard={true}
+        onSaveCardChange={() => undefined}
+        showSaveCardOption={false}
+        sameAsShipping={false}
+        onSameAsShippingChange={() => undefined}
+        showSameAsShippingOption={false}
+        billingAddress={editBillingAddress}
+        onBillingAddressChange={setEditBillingAddress}
+        showCard={false}
+        showSecureBadge
+        testId={`payment-method-edit-form-${item.savedPaymentMethodId ?? item.id ?? "default"}`}
+      />
+    </OpsModal>
+    </>
   );
 };
 
@@ -425,7 +624,7 @@ const cardStyles = StyleSheet.create({
     minWidth: 0,
     flexGrow: 1,
     padding: 16,
-    gap: 16,
+    gap: 12,
   },
   visual: {
     position: "relative",
@@ -545,6 +744,14 @@ const cardStyles = StyleSheet.create({
     borderRadius: 7,
     backgroundColor: "#e5bb61",
   },
+  chipRow: {
+    width: "100%",
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   chipLine: {
     height: 1,
     backgroundColor: "rgba(85,51,6,0.35)",
@@ -567,18 +774,22 @@ const cardStyles = StyleSheet.create({
   },
   numberToggle: {
     flexShrink: 0,
-    minHeight: 32,
+    minWidth: 72,
+    minHeight: 34,
     justifyContent: "center",
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.28)",
-    borderRadius: 9,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    paddingLeft: 12,
+    paddingRight: 12,
+    borderWidth: 2,
+    borderStyle: "solid",
+    borderColor: "#ffffff",
+    borderRadius: 10,
+    backgroundColor: "transparent",
   },
   numberToggleText: {
     color: "#ffffff",
-    fontSize: 11,
-    fontWeight: "700",
+    fontSize: 13,
+    fontWeight: "900",
+    letterSpacing: 0.2,
   },
   detailsRow: {
     flexDirection: "row",
@@ -705,8 +916,8 @@ const cardStyles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "nowrap",
     gap: 8,
-    marginTop: "auto",
-    paddingTop: 14,
+    marginTop: 0,
+    paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: "#edf1f5",
   },

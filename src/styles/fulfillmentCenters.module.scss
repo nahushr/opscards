@@ -218,3 +218,105 @@
   overflow-wrap: break-word;
   word-break: break-word;
 }
+
+.locationDetails {
+  container: location-details / inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #263b36;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.locationDetailsHeading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #dce8e1;
+  color: #193d35;
+  font-size: 14px;
+
+  > svg { color: #087d70; width: 18px; height: 18px; flex-shrink: 0; }
+  > strong { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.locationDetailsBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 14px;
+  padding-top: 9px;
+}
+
+.locationDetailsContact, .locationDetailsAddress {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.locationDetailsAvatar {
+  width: 30px !important;
+  height: 30px !important;
+  flex-shrink: 0;
+  background: #dcefe5 !important;
+  color: #176b50 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border: 1px solid #c4e1d0;
+}
+
+.locationDetailsAddress > svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: #087d70;
+  margin-top: 1px;
+}
+
+.locationDetailsText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  color: #465e54;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  > strong { color: #253a33; font-size: 13px; }
+  > a {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+    color: #126b51;
+    text-decoration: none;
+    font-weight: 550;
+
+    svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; }
+    span { min-width: 0; overflow-wrap: anywhere; }
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.locationDetailsRole { color: #63766b; font-size: 11px; }
+
+@container location-details (max-width: 400px) {
+  .locationDetailsBody { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+.locationDetailsCard {
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #dce6df;
+  border-radius: 10px;
+}
+
+.locationPhoneFlag {
+  flex-shrink: 0;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}

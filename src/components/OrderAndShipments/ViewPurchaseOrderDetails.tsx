@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import DOMPurify from "dompurify";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import type { OpsViewFieldsProps } from "../../models";
@@ -12,6 +14,9 @@ import {
   type PickupLocationInventoryProductGridOptions,
 } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import { FulfillmentShipmentCard, type FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
+import { OrderInsuranceSection } from "./OrderInsuranceSection";
+import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
+import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import { AttachmentCards } from "../Grid/AttachmentCard";
 import type { ProductGridTerms } from "../Products/ProductGrid";
@@ -19,7 +24,7 @@ import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetai
 import { OpsText } from "../Primitives/typography";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 import { formatOpsPhoneDisplay } from "../../utils/formatters";
-import { OrderSummaryCard, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
+import { OrderSummaryCard, type AppliedPromoSummary, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
 import { PaymentGrid } from "../Payments/PaymentsGrid";
 import type { GridPaymentDetailsData } from "../Grid/GridPaymentDetailsCell";
 import type { GridPaymentCustomerSourceData } from "../Grid/GridPaymentCustomerSourceCell";
@@ -104,6 +109,9 @@ export interface ViewPurchaseOrderDeliveryAddress {
 export interface ViewPurchaseOrderFinancials {
   productsSubtotal?: number;
   totalDiscount?: number;
+  appliedPromo?: AppliedPromoSummary | null;
+  promoCode?: string;
+  promoDiscount?: number;
   packagingFee?: number;
   totalShipping?: number;
   serviceFee?: number;
@@ -310,6 +318,10 @@ export interface ViewPurchaseOrderDetailsProps extends OpsViewFieldsProps {
   shipmentLabels: FulfillmentShipmentCardLabels;
   /** Whether the financial OrderSummaryCard renders its own card surface. Defaults to true. */
   financialsCard?: boolean;
+  /** Optional insurance service for viewing shipment photos, claims, and claim chat. */
+  insuranceService?: InsuranceService;
+  /** Applied promo code and discount summary for the purchase order. */
+  appliedPromo?: AppliedPromoSummary | null;
 }
 
 const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neutral" => {
@@ -412,6 +424,8 @@ export function ViewPurchaseOrderDetails({
   productGrid,
   shipmentLabels: suppliedShipmentLabels,
   financialsCard = true,
+  insuranceService,
+  appliedPromo: suppliedAppliedPromo,
   detailFields,
   className,
   style,
@@ -439,6 +453,14 @@ export function ViewPurchaseOrderDetails({
     : undefined;
   const deliveryPhoneHref = address?.phoneOnAddress?.replace(/[^+\d]/gu, "");
   const summary = data.orderSummary;
+  const resolvedPromo: AppliedPromoSummary | null =
+    suppliedAppliedPromo ??
+    summary?.appliedPromo ??
+    (summary?.promoCode && (summary?.promoDiscount ?? 0) > 0
+      ? { code: summary.promoCode, discountAmount: Number(summary.promoDiscount) }
+      : null);
+  const promoDiscount = resolvedPromo && resolvedPromo.discountAmount > 0 ? resolvedPromo.discountAmount : 0;
+  const totalSavings = (summary?.totalDiscount ?? 0) + promoDiscount;
   const subtotalBeforeTax = summary?.subtotalBeforeTax;
   const grandTotal = summary?.grandTotal;
   const financialLines: OrderSummaryLine[] = summary ? [
@@ -446,8 +468,21 @@ export function ViewPurchaseOrderDetails({
     ...(summary.totalDiscount != null && summary.totalDiscount > 0
       ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(summary.totalDiscount)}`, icon: icons?.financialLineIcons?.totalDiscount, tone: "discount" as const }]
       : []),
+    ...(resolvedPromo && promoDiscount > 0
+      ? [{
+          id: "promo-discount",
+          label: `Promo (${resolvedPromo.code})`,
+          detail: resolvedPromo.discountLabel || resolvedPromo.title,
+          value: `-${formatCurrency(promoDiscount)}`,
+          icon: <LocalOfferOutlinedIcon fontSize="small" aria-hidden="true" />,
+          tone: "discount" as const,
+        }]
+      : []),
     { id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(summary.packagingFee), icon: icons?.financialLineIcons?.packagingFee },
     { id: "shipping", label: financialLabels.shipping, value: formatCurrency(summary.totalShipping), icon: icons?.financialLineIcons?.shipping },
+    ...(orderInsuranceFee(data as unknown as Record<string, unknown>) > 0
+      ? [{ id: "insurance", label: "Insurance", value: formatCurrency(orderInsuranceFee(data as unknown as Record<string, unknown>)), icon: <VerifiedUserOutlinedIcon fontSize="small" aria-hidden="true" /> }]
+      : []),
     ...(summary.serviceFee != null
       ? [{ id: "service-fee", label: financialLabels.serviceFee, value: formatCurrency(summary.serviceFee), icon: icons?.financialLineIcons?.serviceFee }]
       : []),
@@ -747,6 +782,17 @@ export function ViewPurchaseOrderDetails({
         </section>
       )}
 
+      {/* Master Card 4b: Insurance & Claims */}
+      {orderInsuranceFee(data as unknown as Record<string, unknown>) > 0 && (
+        <OrderInsuranceSection
+          shipments={insuranceShipments(data as unknown as Record<string, unknown>)}
+          insuranceFee={orderInsuranceFee(data as unknown as Record<string, unknown>)}
+          currency={data.currency ?? "USD"}
+          insuranceService={insuranceService}
+          testId={`${testId}-insurance`}
+        />
+      )}
+
       {/* Master Card 5: Financial Breakdown & Summary */}
       {summary && (
         <OrderSummaryCard
@@ -766,7 +812,7 @@ export function ViewPurchaseOrderDetails({
           totalLabel={financialLabels.grandTotal}
           totalIcon={icons?.financialTotalIcon}
           total={formatCurrency(grandTotal)}
-          savings={summary.totalDiscount != null && summary.totalDiscount > 0 ? formatCurrency(summary.totalDiscount) : undefined}
+          savings={totalSavings > 0 ? formatCurrency(totalSavings) : undefined}
           totalDetail={summary.pendingAmount != null && summary.pendingAmount > 0
             ? financialLabels.pendingPaymentTemplate.replace("{amount}", formatCurrency(summary.pendingAmount))
             : undefined}

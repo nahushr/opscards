@@ -9,15 +9,21 @@ import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import type { GridValidRowModel } from "@mui/x-data-grid";
 import { PickupLocationInventoryGrid, type PickupLocationInventoryProductGridOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import type { ProductVariantGridInfo } from "../Products/ProductVariantGridDetails";
-import { OrderSummaryCard, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
+import { OrderSummaryCard, type AppliedPromoSummary, type OrderSummaryLine, type OrderSummaryLineIcons } from "./OrderSummaryCard";
+import { GridPaymentDetailsCell, type GridPaymentDetailsData } from "../Grid/GridPaymentDetailsCell";
 import {
   DEFAULT_FULFILLMENT_SHIPMENT_CARD_LABELS,
   FulfillmentShipmentCard,
   type FulfillmentShipmentCardLabels,
 } from "./FulfillmentShipmentCard";
+import { OrderInsuranceSection } from "./OrderInsuranceSection";
+import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
+import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import type { OpsViewFieldsProps } from "../../models";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
@@ -70,6 +76,53 @@ export const DEFAULT_VIEW_ORDER_FINANCIAL_LABELS: ViewOrderFinancialLabels = {
   grandTotal: "Grand total",
 };
 
+const getOrdinalSuffix = (day: number): string => {
+  if (day >= 11 && day <= 13) return "th";
+  switch (day % 10) {
+    case 1:
+      return "st";
+    case 2:
+      return "nd";
+    case 3:
+      return "rd";
+    default:
+      return "th";
+  }
+};
+
+const formatOrderPlacedAt = (
+  value: string | number | Date | null | undefined,
+  emptyLabel: string,
+  locale = "en-US",
+  timeZone?: string,
+): string => {
+  if (value == null || value === "") return emptyLabel;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  try {
+    const parts = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      ...(timeZone ? { timeZone } : {}),
+    }).formatToParts(date);
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+    const dayNum = Number(get("day"));
+    const day = Number.isFinite(dayNum) ? `${dayNum}${getOrdinalSuffix(dayNum)}` : get("day");
+    const month = get("month");
+    const year = get("year");
+    const hour = get("hour");
+    const minute = get("minute");
+    const dayPeriod = get("dayPeriod").toUpperCase();
+    return `${day} ${month} ${year}, ${hour}:${minute} ${dayPeriod}`;
+  } catch {
+    return String(value);
+  }
+};
+
 export interface ViewOrderShipment extends Partial<FulfillmentShipment> {
   shipmentId?: number | string;
   fulfillmentLocationName?: string;
@@ -97,7 +150,7 @@ export interface ViewOrderShippingAddress {
   country?: string;
 }
 
-export interface ViewOrderPaymentMethod {
+export interface ViewOrderPaymentMethod extends Partial<GridPaymentDetailsData> {
   brand?: string;
   last4?: string;
   cardholderName?: string;
@@ -115,8 +168,12 @@ export interface ViewOrderData {
   currency?: string;
   productsSubtotal?: number;
   totalDiscount?: number;
+  appliedPromo?: AppliedPromoSummary | null;
+  promoCode?: string;
+  promoDiscount?: number;
   packagingFee?: number;
   totalShipping?: number;
+  insuranceFee?: number;
   salesTax?: number;
   grandTotal: number;
   customerFirstName?: string;
@@ -238,6 +295,10 @@ export interface ViewOrderDetailsProps extends OpsViewFieldsProps {
   shipmentLabels?: Partial<FulfillmentShipmentCardLabels>;
   /** Controls the shared financial summary card surface. Defaults to true. */
   financialsCard?: boolean;
+  /** Optional insurance service for viewing shipment photos, claims, and claim chat. */
+  insuranceService?: InsuranceService;
+  /** Applied promo code and discount summary for the order. */
+  appliedPromo?: AppliedPromoSummary | null;
 }
 
 const statusTone = (status: string): "green" | "amber" | "rose" | "blue" | "neutral" => {
@@ -261,6 +322,8 @@ export function ViewOrderDetails({
   productGrid,
   shipmentLabels: suppliedShipmentLabels,
   financialsCard = true,
+  insuranceService,
+  appliedPromo: suppliedAppliedPromo,
   detailFields,
   className,
   style,
@@ -309,7 +372,9 @@ export function ViewOrderDetails({
         const images = productImages.map((image) => typeof image === "string"
           ? { url: image, label: line.title, alt: line.title }
           : { ...image, url: image.url ?? image.src, alt: image.alt ?? image.label ?? line.title });
+        const existingDetails = (line as { productDetails?: Record<string, unknown> }).productDetails;
         return {
+          ...(line as unknown as Record<string, unknown>),
           id: `${line.productId ?? line.sku}-${index}`,
           productId: line.productId,
           sku: line.sku,
@@ -320,7 +385,7 @@ export function ViewOrderDetails({
           unitPrice: line.unitPrice,
           lineTotal: line.lineTotal ?? line.quantity * line.unitPrice,
           variant: line.variant,
-          productDetails: {
+          productDetails: existingDetails ?? {
             productId: line.productId,
             title: line.title,
             brand: line.brand,
@@ -424,10 +489,28 @@ export function ViewOrderDetails({
   const formatSummaryCurrency = (amount: number | undefined): string =>
     amount == null ? "—" : formatCurrency(amount);
   const productsSubtotal = data.productsSubtotal ?? orderLines.reduce((sum, line) => sum + Number(line.lineTotal ?? 0), 0);
+  const resolvedPromo: AppliedPromoSummary | null =
+    suppliedAppliedPromo ??
+    data.appliedPromo ??
+    (data.promoCode && (data.promoDiscount ?? 0) > 0
+      ? { code: data.promoCode, discountAmount: Number(data.promoDiscount) }
+      : null);
+  const promoDiscount = resolvedPromo && resolvedPromo.discountAmount > 0 ? resolvedPromo.discountAmount : 0;
+  const totalSavings = (data.totalDiscount ?? 0) + promoDiscount;
   const financialLines: OrderSummaryLine[] = [
     { id: "products-subtotal", label: financialLabels.productsSubtotal, value: formatSummaryCurrency(productsSubtotal), icon: icons?.financialLineIcons?.productsSubtotal },
     ...(data.totalDiscount != null && data.totalDiscount > 0
       ? [{ id: "discount", label: financialLabels.totalDiscount, value: `-${formatCurrency(data.totalDiscount)}`, icon: icons?.financialLineIcons?.totalDiscount, tone: "discount" as const }]
+      : []),
+    ...(resolvedPromo && promoDiscount > 0
+      ? [{
+          id: "promo-discount",
+          label: `Promo (${resolvedPromo.code})`,
+          detail: resolvedPromo.discountLabel || resolvedPromo.title,
+          value: `-${formatCurrency(promoDiscount)}`,
+          icon: <LocalOfferOutlinedIcon fontSize="small" aria-hidden="true" />,
+          tone: "discount" as const,
+        }]
       : []),
     ...(data.packagingFee != null
       ? [{ id: "packaging", label: financialLabels.packagingFee, value: formatCurrency(data.packagingFee), icon: icons?.financialLineIcons?.packagingFee }]
@@ -435,33 +518,31 @@ export function ViewOrderDetails({
     ...(data.totalShipping != null
       ? [{ id: "shipping", label: financialLabels.shipping, value: formatCurrency(data.totalShipping), icon: icons?.financialLineIcons?.shipping }]
       : []),
+    ...(data.insuranceFee != null && data.insuranceFee > 0
+      ? [{ id: "insurance", label: "Insurance", value: formatCurrency(data.insuranceFee), icon: <VerifiedUserOutlinedIcon fontSize="small" aria-hidden="true" /> }]
+      : []),
     ...(data.salesTax != null
       ? [{ id: "sales-tax", label: financialLabels.salesTax, value: formatCurrency(data.salesTax), icon: icons?.financialLineIcons?.salesTax }]
       : []),
   ];
   const productGridOptions = useMemo<ViewOrderProductGridOptions>(() => {
-    const cur = data.currency ?? "USD";
-    const fmt = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(amount);
-    const defaultProductColumns: GridColDef[] = [
-      { field: "productDetails", headerName: "Product", flex: 2.4, minWidth: 360, sortable: false },
-    ];
-    const defaultProductAdditionalColumns: GridColDef[] = [
-      { field: "quantity", headerName: "Quantity", type: "number", width: 120, align: "right", headerAlign: "right" },
-      { field: "unitPrice", headerName: "Unit price", width: 150, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => fmt(Number(value ?? 0)) },
-      { field: "lineTotal", headerName: "Line total", width: 160, align: "right", headerAlign: "right", sortable: false, renderCell: ({ value }) => fmt(Number(value ?? 0)) },
-    ];
     return {
       ...productGrid,
-      columns: productGrid?.columns ?? defaultProductColumns,
-      additionalColumns: productGrid?.additionalColumns ?? defaultProductAdditionalColumns,
       gridKey: productGrid?.gridKey ?? "view-order-products",
       dataTestId: productGrid?.dataTestId ?? `${testId}-items-grid`,
       disableViews: true,
       hideIncludeDeleted: true,
       showActionsColumn: false,
       gridPreferenceDefaultPageSize: productGrid?.gridPreferenceDefaultPageSize ?? 10,
+      variantDetails: productGrid?.variantDetails
+        ? {
+            quantityVisible: true,
+            quantityEditable: false,
+            ...productGrid.variantDetails,
+          }
+        : undefined,
     };
-  }, [data.currency, productGrid, testId]);
+  }, [productGrid, testId]);
 
   return (
     <div
@@ -505,7 +586,7 @@ export function ViewOrderDetails({
           </div>
           <div className={styles.field}>
             <dt><OrderFieldLabel label={labels.placedAt} icon={icons?.placedAt} fallback={<EventAvailableOutlinedIcon />} /></dt>
-            <dd>{data.createdAt ? String(data.createdAt) : labels.empty}</dd>
+            <dd>{formatOrderPlacedAt(data.createdAt, labels.empty, labels.audit?.locale ?? "en-US", labels.audit?.timeZone)}</dd>
           </div>
         </dl>
 
@@ -554,9 +635,6 @@ export function ViewOrderDetails({
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <GridChip label="Delivery Destination" tone="teal" size="small" />
-              <span style={{ fontSize: "0.88rem", fontWeight: 700, color: "#1e3a2b" }}>
-                {address?.nameOnAddress ?? customerName}
-              </span>
             </div>
             <div style={{ fontSize: "0.92rem", color: "#2d4a3a", lineHeight: 1.6 }}>
               {address?.streetAddress && <div>{address.streetAddress}</div>}
@@ -590,7 +668,8 @@ export function ViewOrderDetails({
             variant="products"
             rows={orderLines}
             options={productGridOptions}
-            toolbarTopPadding={16}
+            toolbarTopPadding={0}
+            className="view-order-details-items-grid"
             testId={`${testId}-items-grid`}
           />
         </section>
@@ -624,6 +703,17 @@ export function ViewOrderDetails({
         </section>
       )}
 
+      {/* Master Card 4b: Insurance & Claims */}
+      {orderInsuranceFee(data as unknown as Record<string, unknown>) > 0 && (
+        <OrderInsuranceSection
+          shipments={insuranceShipments(data as unknown as Record<string, unknown>)}
+          insuranceFee={orderInsuranceFee(data as unknown as Record<string, unknown>)}
+          currency={data.currency ?? "USD"}
+          insuranceService={insuranceService}
+          testId={`${testId}-insurance`}
+        />
+      )}
+
       {/* Master Card 5: Financial Breakdown & Payment Wallet Card */}
       <OrderSummaryCard
         card={financialsCard}
@@ -636,7 +726,7 @@ export function ViewOrderDetails({
         totalLabel={financialLabels.grandTotal}
         totalIcon={icons?.financialTotalIcon}
         total={formatCurrency(data.grandTotal)}
-        savings={data.totalDiscount != null && data.totalDiscount > 0 ? formatCurrency(data.totalDiscount) : undefined}
+        savings={totalSavings > 0 ? formatCurrency(totalSavings) : undefined}
         labels={{
           costBreakdownHeading: labels.costBreakdownHeading,
           productCountSingular: labels.productCountSingular,
@@ -653,41 +743,27 @@ export function ViewOrderDetails({
               {resolveOpsIcon(icons?.payment, <CreditCardOutlinedIcon />)} {labels.paymentTitle ?? "Payment method"}
             </OpsText>
           </header>
-          <div
-            style={{
-              padding: 16,
-              borderRadius: 12,
-              border: "1px solid #dce9df",
-              backgroundColor: "#f9fcf9",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 12,
+          <GridPaymentDetailsCell
+            data={{
+              paymentId: payment.paymentId ?? data.storefrontOrderId,
+              paymentType: payment.paymentType ?? "PAYMENT",
+              paymentStatus: payment.paymentStatus ?? payment.status ?? "CAPTURED",
+              paymentGateway: payment.paymentGateway ?? "STRIPE",
+              currency: payment.currency ?? data.currency ?? "USD",
+              orderAmount: payment.orderAmount ?? data.grandTotal,
+              amountPaid: payment.amountPaid ?? data.grandTotal,
+              settlementStatus: payment.settlementStatus ?? "SETTLED",
+              paymentMethod: payment.paymentMethod ?? "CARD",
+              cardNetwork: payment.cardNetwork ?? payment.brand ?? "Visa",
+              cardLast4: payment.cardLast4 ?? payment.last4 ?? "4242",
+              cardType: payment.cardType ?? "Credit",
+              stripePaymentIntentId: payment.stripePaymentIntentId ?? payment.transactionId,
+              referenceNumber: payment.referenceNumber ?? payment.transactionId,
+              paymentDate: payment.paymentDate ?? (typeof data.createdAt === "number" ? new Date(data.createdAt).toISOString() : data.createdAt),
+              ...payment,
             }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <CreditCardOutlinedIcon style={{ color: "#087d70", fontSize: 28 }} />
-              <div>
-                <div style={{ fontWeight: 700, color: "#1e293b", fontSize: "0.92rem" }}>
-                  {payment.brand ?? "Credit Card"} ending in {payment.last4 ?? "4242"}
-                </div>
-                {payment.cardholderName && (
-                  <div style={{ fontSize: "0.82rem", color: "#64748b" }}>
-                    Cardholder: {payment.cardholderName}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              {payment.transactionId && (
-                <span style={{ fontSize: "0.8rem", color: "#64748b", fontFamily: "monospace" }}>
-                  Auth ID: {payment.transactionId}
-                </span>
-              )}
-              <GridChip label={payment.status ?? "Paid"} tone="green" size="small" />
-            </div>
-          </div>
+            testId={`${testId}-payment-details`}
+          />
         </section>
       )}
 

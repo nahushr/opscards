@@ -4,12 +4,7 @@ import type { OpsGridColumnsConfig } from "../../models";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AllInboxOutlinedIcon from "@mui/icons-material/AllInboxOutlined";
-import {
-  DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS,
-  FulfillmentCenterDetailsCard,
-  type FulfillmentCenterDetailsCardLabels,
-  type FulfillmentCenterLocationData,
-} from "./FulfillmentCenterDetailsCard";
+import { DEFAULT_LOCATION_DETAILS_LABELS, type LocationDetailsLabels } from "./LocationDetails";
 import {
   getGridExternalIdentifierSearchValue,
   GridExternalIdentifiersCell,
@@ -120,7 +115,7 @@ export const DEFAULT_PICKUP_LOCATION_FILTER_FIELDS: readonly SuperDataGridFilter
 ];
 
 export interface PickupLocationGridDisplayConfig {
-  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
+  locationDetailsLabels?: LocationDetailsLabels;
   externalIdentifierOptions?: PickupLocationExternalIdentifierOptions;
 }
 
@@ -155,7 +150,7 @@ export interface PickupLocationGridProps extends EntityGridProps {
   /** Strongly-typed list of columns to display. */
   visibleColumns?: readonly PickupLocationGridColumn[];
   /** Supplies all copy used by the reusable fulfillment-center card in the location cell. */
-  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
+  locationDetailsLabels?: LocationDetailsLabels;
   /** Supplies configurable trigger and popover content for long external identifiers. */
   externalIdentifierOptions?: PickupLocationExternalIdentifierOptions;
   /** Configures the tabbed inventory modal opened from the product/package count chip. */
@@ -229,39 +224,13 @@ const PickupLocationGridBase = createEntityGrid(
   "pickup-locations",
   defaultLocationColumns,
   {
-    locationName: "peopleDetails",
+    locationName: "locationDetails",
     externalIds: "longText",
     inventory: "inventoryCounts",
     createdAt: "audit",
     actions: "actions",
   },
 );
-
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : undefined;
-}
-
-function getLocationDetails(row: GridValidRowModel): FulfillmentCenterLocationData {
-  const record = row as Record<string, unknown>;
-  const contact = asRecord(record.contact) ?? {};
-  const address = asRecord(record.address) ?? asRecord(Array.isArray(record.addresses) ? record.addresses[0] : undefined);
-  const contactName = [contact.firstName, contact.lastName].filter(Boolean).join(" ");
-  return {
-    pickupLocationId: record.pickupLocationId as string | number | undefined,
-    locationName: String(record.locationName ?? record.name ?? ""),
-    name: String(record.name ?? record.locationName ?? ""),
-    addressNickName: String(record.addressNickName ?? address?.addressNickName ?? address?.nickname ?? ""),
-    facilityType: typeof record.facilityType === "string" ? record.facilityType : undefined,
-    address: address ?? (typeof record.address === "string" ? record.address : undefined),
-    contactName: String(record.contactName ?? contact.name ?? contactName ?? ""),
-    contactEmail: String(record.contactEmail ?? contact.email ?? ""),
-    contactPhone: (record.contactPhone ?? contact.phone) as string | number | undefined,
-    contactAvatarUrl: String(record.contactAvatarUrl ?? contact.avatarUrl ?? ""),
-    role: typeof record.role === "string" ? record.role : undefined,
-  };
-}
 
 const PickupLocationRestockDateCell: SuperDataGridCellComponent<GridValidRowModel> = ({ value, row }) => {
   const record = row as Record<string, unknown>;
@@ -332,7 +301,7 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
     const visibleColumns = columnsConfig?.visibleColumns ?? suppliedVisibleColumns;
     const additionalColumns = columnsConfig?.additionalColumns ?? suppliedAdditionalColumns;
     const locationDetailsLabels =
-      display?.locationDetailsLabels ?? suppliedLocationDetailsLabels ?? DEFAULT_FULFILLMENT_CENTER_DETAILS_CARD_LABELS;
+      display?.locationDetailsLabels ?? suppliedLocationDetailsLabels ?? DEFAULT_LOCATION_DETAILS_LABELS;
     const externalIdentifierOptions = display?.externalIdentifierOptions ?? suppliedExternalIdentifierOptions;
     const inventoryDialog = inventory?.dialog ?? suppliedInventoryDialog;
     const inventoryEndpoints = inventory?.endpoints ?? suppliedInventoryEndpoints;
@@ -425,18 +394,6 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
           : activeSourceRows,
       [effectiveShowStock, effectiveShowRestock, stockMap, activeSourceRows, stockQuantityField, restockDateField, stockReadOnly, onStockChange],
     );
-
-    if (!cellComponents?.locationName) {
-      const LocationDetailsCell: SuperDataGridCellComponent<GridValidRowModel> = ({ row }) => (
-        <FulfillmentCenterDetailsCard
-          location={getLocationDetails(row)}
-          labels={locationDetailsLabels}
-          showCard={false}
-          showFacilityTag={false}
-        />
-      );
-      resolvedCellComponents.locationName = LocationDetailsCell;
-    }
 
     if (externalIdentifierOptions && !cellComponents?.externalIds) {
       const ExternalIdentifiersCell: SuperDataGridCellComponent<GridValidRowModel> = ({ row }) => (
@@ -625,6 +582,13 @@ export const PickupLocationGrid = forwardRef<HTMLDivElement, PickupLocationGridP
                 }
               : {}),
             ...columnOptions,
+            locationName: {
+              ...columnOptions?.locationName,
+              locationDetails: {
+                labels: locationDetailsLabels,
+                ...columnOptions?.locationName?.locationDetails,
+              },
+            },
             externalIds: {
               ...externalIdsColumn,
               valueGetter: externalIdsColumn?.valueGetter ?? ((_value, row) =>

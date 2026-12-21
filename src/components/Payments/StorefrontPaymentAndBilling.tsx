@@ -30,8 +30,10 @@ export interface StorefrontPaymentAndBillingProps {
   onCvvChange: (val: string) => void;
   saveCard: boolean;
   onSaveCardChange: (val: boolean) => void;
+  showSaveCardOption?: boolean;
   sameAsShipping: boolean;
   onSameAsShippingChange: (val: boolean) => void;
+  showSameAsShippingOption?: boolean;
   billingAddress: BillingAddressInfo;
   onBillingAddressChange: (val: BillingAddressInfo) => void;
   showCard?: boolean;
@@ -53,6 +55,7 @@ const COUNTRY_OPTIONS = [
   { value: "Canada", label: "Canada" },
   { value: "United Kingdom", label: "United Kingdom" },
   { value: "Australia", label: "Australia" },
+  { value: "India", label: "India" },
 ];
 
 /**
@@ -71,8 +74,10 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
   onCvvChange,
   saveCard,
   onSaveCardChange,
+  showSaveCardOption = true,
   sameAsShipping,
   onSameAsShippingChange,
+  showSameAsShippingOption = true,
   billingAddress,
   onBillingAddressChange,
   showCard = true,
@@ -212,22 +217,26 @@ export const StorefrontPaymentAndBilling: React.FC<StorefrontPaymentAndBillingPr
             />
           </div>
 
-          <div className={styles.checkboxContainer}>
-            <CheckboxInput
-              label="Save this card securely for future purchases"
-              checked={saveCard}
-              onChange={(checked) => onSaveCardChange(checked)}
-            />
-          </div>
+          {showSaveCardOption && (
+            <div className={styles.checkboxContainer}>
+              <CheckboxInput
+                label="Save this card securely for future purchases"
+                checked={saveCard}
+                onChange={(checked) => onSaveCardChange(checked)}
+              />
+            </div>
+          )}
         </div>
 
       {/* Billing Address Section */}
       <div className={styles.billingSection}>
-        <CheckboxInput
-          label="Billing address is the same as shipping address"
-          checked={sameAsShipping}
-          onChange={(checked) => onSameAsShippingChange(checked)}
-        />
+        {showSameAsShippingOption && (
+          <CheckboxInput
+            label="Billing address is the same as shipping address"
+            checked={sameAsShipping}
+            onChange={(checked) => onSameAsShippingChange(checked)}
+          />
+        )}
 
         {!sameAsShipping && (
           <div className={styles.billingFields}>

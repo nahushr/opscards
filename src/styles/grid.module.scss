@@ -2151,6 +2151,28 @@
   color: var(--grid-action-text-color, #fff) !important;
 }
 
+.gridActionButtonReturn:global(.MuiButton-root) {
+  border-color: #f2c36f !important;
+  background: #fff7e8 !important;
+  color: var(--grid-action-text-color, #9a4d00) !important;
+
+  :global(.MuiButton-startIcon),
+  :global(svg) {
+    color: var(--grid-action-text-color, #a65308) !important;
+  }
+}
+
+.gridActionButtonReturn:global(.MuiButton-root:hover) {
+  border-color: #e8a83e !important;
+  background: #ffedc5 !important;
+  color: var(--grid-action-text-color, #824100) !important;
+
+  :global(.MuiButton-startIcon),
+  :global(svg) {
+    color: var(--grid-action-text-color, #824100) !important;
+  }
+}
+
 .gridActionButtonDestructive:global(.MuiButton-root) {
   border-color: #fca5a5 !important;
   background: #fff !important;
@@ -3458,6 +3480,8 @@ button.copyButton:hover {
   :global(.product-details-gallery__modal > [role="tabpanel"]) {
     width: 100%;
     min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   :global(.product-details-gallery__variant-tabs-shell) {
@@ -3479,6 +3503,9 @@ button.copyButton:hover {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 20px 28px 28px;
 }
 
@@ -3555,11 +3582,13 @@ button.copyButton:hover {
   display: grid;
   gap: 12px;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .attachmentCardsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 14px;
   width: 100%;
 }
@@ -4018,9 +4047,9 @@ button.copyButton:hover {
   height: 36px;
   flex: 0 0 auto;
   place-items: center;
-  color: #0e7490;
-  background: #ecfeff;
-  border: 1px solid #cffafe;
+  color: #087d70;
+  background: #edf6ee;
+  border: 1px solid #d9eadb;
   border-radius: 11px;
 }
 

@@ -458,6 +458,24 @@
   min-width: var(--product-grid-min-width, 1860px) !important;
 }
 
+/* ViewOrderDetails keeps the toolbar and pagination within the card width.
+   MUI's virtual scroller then owns horizontal column scrolling. */
+:global(.view-order-details-items-grid.pickup-location-inventory-grid--products) {
+  padding-right: 0;
+  padding-left: 0;
+  overflow: hidden;
+}
+
+:global(.view-order-details-items-grid.pickup-location-inventory-grid--products) > div {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+:global(.view-order-details-items-grid.pickup-location-inventory-grid--products:not(.pickup-location-inventory-grid--fill-height)) :global(.MuiDataGrid-root) {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
 .pickup-location-inventory-grid--packages:not(.pickup-location-inventory-grid--fill-height) .MuiDataGrid-root {
   min-width: var(--package-grid-min-width, 2000px) !important;
 }
@@ -3436,10 +3454,11 @@
   position: relative;
   display: flex;
   align-items: center;
+  gap: 6px;
   flex: 1 1 0;
   min-width: 0;
   width: 100%;
-  padding: 4px;
+  padding: 4px 5px 4px 4px;
   background: #ffffff;
   border: 1.5px solid #c4dbcf;
   border-radius: 10px;
@@ -3484,7 +3503,7 @@
   :global(.MuiInputBase-input) {
     width: 100%;
     height: 40px;
-    padding: 0 148px 0 38px;
+    padding: 0 8px 0 38px;
     font-family: inherit;
     font-size: 14px;
     color: #172a22;
@@ -3533,11 +3552,10 @@
 }
 
 .clearButton {
-  position: absolute;
-  right: 126px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 26px;
   height: 26px;
   padding: 0;
@@ -3560,23 +3578,22 @@
 }
 
 .searchButton {
-  position: absolute;
-  right: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 16px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
   color: #ffffff !important;
   background: #1b4d3e !important;
-  border: none;
-  border-radius: 7px;
+  border: none !important;
+  border-radius: 7px !important;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -3599,7 +3616,7 @@
   }
 
   &:active:not(:disabled) {
-    transform: translateY(-50%) scale(0.97);
+    transform: scale(0.97);
   }
 
   &:focus-visible {

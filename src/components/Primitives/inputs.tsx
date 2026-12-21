@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import {
   PolyFormPressable,
   type PolyFormPressableProps,
@@ -188,18 +188,35 @@ export function TextFieldInput(props: Readonly<TextFieldInputProps>): JSX.Elemen
 }
 
 export function SelectInput(props: Readonly<SelectInputProps>): JSX.Element {
+  const [menuWidth, setMenuWidth] = useState<number | undefined>(undefined);
+
   return (
     <PolyFormSelectInput
       size="small"
       variant="outlined"
       {...props}
       SelectProps={{
+        ...props.SelectProps,
+        onOpen: (event) => {
+          const target = event.currentTarget as HTMLElement | null;
+          const rect = target?.getBoundingClientRect();
+          if (rect && rect.width > 0) {
+            setMenuWidth(Math.round(rect.width));
+          }
+          props.SelectProps?.onOpen?.(event);
+        },
         MenuProps: {
           anchorOrigin: { vertical: "bottom", horizontal: "left" },
           transformOrigin: { vertical: "top", horizontal: "left" },
           ...props.SelectProps?.MenuProps,
+          PaperProps: {
+            ...props.SelectProps?.MenuProps?.PaperProps,
+            style: {
+              ...(menuWidth ? { width: menuWidth, minWidth: menuWidth, maxWidth: menuWidth } : {}),
+              ...props.SelectProps?.MenuProps?.PaperProps?.style,
+            },
+          },
         },
-        ...props.SelectProps,
       }}
     />
   );

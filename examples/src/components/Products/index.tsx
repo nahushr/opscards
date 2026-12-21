@@ -7,9 +7,9 @@ import {
   productCardApiDoc,
   productDetailsPhotoGalleryApiDoc,
   productGridApiDoc,
+  productReviewApiDoc,
   productImageGalleryApiDoc,
   productItemCardApiDoc,
-  productPickerCardApiDoc,
   productSearchCardApiDoc,
   productSubDetailsComponentApiDoc,
   productVariantGridDetailsApiDoc,
@@ -24,9 +24,9 @@ import {
   productCardProps,
   productDetailsPhotoGalleryProps,
   productGridProps,
+  productReviewProps,
   productImageGalleryProps,
   productItemCardProps,
-  productPickerCardProps,
   productSearchCardProps,
   productSubDetailsComponentProps,
   productVariantGridDetailsProps,
@@ -37,7 +37,6 @@ import {
 import AddEditProductExample from "./components/AddEditProductExample";
 import ProductCardExample from "./components/ProductCardExample";
 import ProductItemCardExample from "./components/ProductItemCardExample";
-import ProductPickerCardExample from "./components/ProductPickerCardExample";
 import ProductSearchCardExample from "./components/ProductSearchCardExample";
 import ProductAllocationQueueExample from "./components/ProductAllocationQueueExample";
 import ProductVariantGridDetailsExample from "./components/ProductVariantGridDetailsExample";
@@ -47,12 +46,12 @@ import ProductDetailsPhotoGalleryExample from "./components/ProductDetailsPhotoG
 import ProductSubDetailsComponentExample from "./components/ProductSubDetailsComponentExample";
 import GridProductDetailsCellExample from "./components/GridProductDetailsCellExample";
 import ViewProductDetailsExample from "./components/ViewProductDetailsExample";
+import ProductReviewExample from "./components/ProductReviewExample";
 import ProductGridExample from "./components/ProductGridExample";
 
 import addEditProductCode from "./components/AddEditProductExample.tsx?raw";
 import productCardCode from "./components/ProductCardExample.tsx?raw";
 import productItemCardCode from "./components/ProductItemCardExample.tsx?raw";
-import productPickerCardCode from "./components/ProductPickerCardExample.tsx?raw";
 import productSearchCardCode from "./components/ProductSearchCardExample.tsx?raw";
 import productAllocationQueueCode from "./components/ProductAllocationQueueExample.tsx?raw";
 import productVariantGridDetailsCode from "./components/ProductVariantGridDetailsExample.tsx?raw";
@@ -62,6 +61,7 @@ import productDetailsPhotoGalleryCode from "./components/ProductDetailsPhotoGall
 import productSubDetailsComponentCode from "./components/ProductSubDetailsComponentExample.tsx?raw";
 import gridProductDetailsCellCode from "./components/GridProductDetailsCellExample.tsx?raw";
 import viewProductDetailsCode from "./components/ViewProductDetailsExample.tsx?raw";
+import productReviewCode from "./components/ProductReviewExample.tsx?raw";
 import productGridCode from "./components/ProductGridExample.tsx?raw";
 
 export const productComponents: ComponentDoc[] = [
@@ -108,13 +108,6 @@ export const productComponents: ComponentDoc[] = [
     render: () => <ProductCardExample />,
   },
   {
-    ...productPickerCardApiDoc,
-    category: "Product",
-    dataPreview: productPickerCardProps,
-    code: productPickerCardCode,
-    render: () => <ProductPickerCardExample />,
-  },
-  {
     ...productItemCardApiDoc,
     category: "Product",
     dataPreview: productItemCardProps,
@@ -141,6 +134,13 @@ export const productComponents: ComponentDoc[] = [
     dataPreview: productAllocationQueueProps,
     code: productAllocationQueueCode,
     render: () => <ProductAllocationQueueExample />,
+  },
+  {
+    ...productReviewApiDoc,
+    category: "Product",
+    dataPreview: productReviewProps,
+    code: productReviewCode,
+    render: () => <ProductReviewExample />,
   },
   {
     ...productGridApiDoc,

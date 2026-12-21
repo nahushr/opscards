@@ -76,17 +76,20 @@ const parseCommentBody = (
 /** Normalizes explicit nested JSON and flat GitHub-style quoted-comment payloads. */
 export const buildCommentTree = (
   comments: ThreadCraftComment[],
+  options: { flatQuotes?: boolean } = {},
 ): ThreadCraftComment[] => {
   const flattened: ThreadCraftComment[] = [];
   const collect = (items: ThreadCraftComment[], inheritedParent?: ThreadCraftId) => {
     for (const original of items) {
       const parsed = parseCommentBody(original);
-      const parentId = original.parentId ?? original.quotedCommentId ?? inheritedParent ?? null;
+      const referenceId = original.parentId ?? original.quotedCommentId ?? inheritedParent ?? null;
+      const parentId = options.flatQuotes ? null : referenceId;
       flattened.push({
         ...original,
         text: parsed.text || original.text || original.body || "",
         quotedText: parsed.quotedText,
         quotedAuthor: parsed.quotedAuthor,
+        quotedCommentId: options.flatQuotes ? referenceId : original.quotedCommentId,
         isCustomer: Boolean(original.isCustomer || original.isMine || parsed.isCustomer),
         rating: original.rating ?? original.ratings,
         authorType: original.authorType || (parsed.isCustomer ? "customer" : undefined),
@@ -98,6 +101,18 @@ export const buildCommentTree = (
     }
   };
   collect(comments || []);
+
+  if (options.flatQuotes) {
+    const byId = new Map(flattened.map(comment => [String(comment.id), comment]));
+    return flattened.map(comment => {
+      const quoted = comment.quotedCommentId != null ? byId.get(String(comment.quotedCommentId)) : undefined;
+      return {
+        ...comment,
+        quotedAuthor: comment.quotedAuthor ?? quoted?.author,
+        quotedText: comment.quotedText ?? quoted?.text ?? quoted?.body,
+      };
+    });
+  }
 
   // GitHub comment bodies sometimes carry the parent as a markdown quote only.
   flattened.forEach((comment, index) => {

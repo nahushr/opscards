@@ -17,7 +17,7 @@ export const ProductActionsSection = ({
 }: Readonly<ProductActionsSectionProps>): JSX.Element => (
   <PolyFormActionRow>
     <PolyFormActionButton
-      appearance="primary"
+      appearance="green"
       startIcon={<AddIcon />}
       onClick={onAddProduct}
       disabled={disabled}

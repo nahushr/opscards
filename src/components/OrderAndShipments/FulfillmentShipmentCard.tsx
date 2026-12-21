@@ -29,6 +29,8 @@ interface FulfillmentShipmentCardBaseProps<C extends FulfillmentCourier> extends
   selectedCourierOnly?: boolean;
   /** Controls the initial open state for a single shipment or all shipments. */
   defaultExpanded?: boolean;
+  /** Controls which package contents start expanded inside each open shipment. */
+  defaultExpandedPackages?: boolean | number | string | readonly (number | string)[];
   /** Starting index for a single shipment card. Shipment arrays use their zero-based array index. */
   index?: number;
   /** Loading state while fetching courier rates. */
@@ -63,6 +65,7 @@ interface FulfillmentShipmentCardItemProps<C extends FulfillmentCourier> {
   readOnly?: boolean;
   selectedCourierOnly?: boolean;
   defaultExpanded?: boolean;
+  defaultExpandedPackages?: boolean | number | string | readonly (number | string)[];
   loading?: boolean;
 }
 
@@ -223,6 +226,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
   readOnly = false,
   selectedCourierOnly = false,
   defaultExpanded,
+  defaultExpandedPackages,
   loading = false,
   carrierConfiguration,
   onCarrierConfigurationChange,
@@ -390,6 +394,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
             readOnly={readOnly}
             selectedCourierOnly={selectedCourierOnly}
             defaultExpanded={defaultExpanded ?? false}
+            defaultExpandedPackages={defaultExpandedPackages}
             loading={loading || fetchingRates}
           />
         ))}
@@ -413,6 +418,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
         readOnly={readOnly}
         selectedCourierOnly={selectedCourierOnly}
         defaultExpanded={defaultExpanded ?? false}
+        defaultExpandedPackages={defaultExpandedPackages}
         loading={loading || fetchingRates}
       />
     </div>
@@ -421,7 +427,7 @@ export function FulfillmentShipmentCard<C extends FulfillmentCourier>({
 
 function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
   shipment, index, currency, labels, selectedCourier, onSelectCourier, readOnly = false, selectedCourierOnly = false,
-  defaultExpanded = false, loading = false,
+  defaultExpanded = false, defaultExpandedPackages, loading = false,
 }: FulfillmentShipmentCardItemProps<C>): JSX.Element {
   const location = shipment.pickupLocation;
   const address = location?.address;
@@ -446,7 +452,12 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
           </OpsText>
         </span>
         <span className="ops-shipment-card__summary-end">
-        <OpsText kind="inherit" component="span" className="ops-shipment-pill">{shipmentPackageCount(shipment).toLocaleString()} {shipmentPackageCount(shipment) === 1 ? labels.packageSingular : labels.packagePlural}</OpsText>
+          {shipment.status && (
+            <OpsText kind="inherit" component="span" className="ops-shipment-pill" data-test-id={`fulfillment-shipment-${index}-status`}>
+              {shipment.status}
+            </OpsText>
+          )}
+          <OpsText kind="inherit" component="span" className="ops-shipment-pill">{shipmentPackageCount(shipment).toLocaleString()} {shipmentPackageCount(shipment) === 1 ? labels.packageSingular : labels.packagePlural}</OpsText>
           <OpsText kind="inherit" component="span" className="ops-shipment-pill">{shipment.totalQuantity.toLocaleString()} {shipment.totalQuantity === 1 ? labels.unitSingular : labels.unitPlural}</OpsText>
           <OpsText kind="inherit" component="span" className="ops-shipment-pill ops-shipment-pill--weight">{shipment.totalWeightKgs.toLocaleString()} {labels.weightUnit}</OpsText>
           {selectedCourier && <OpsText kind="inherit" component="span" className="ops-shipment-pill ops-shipment-pill--selected">{money(selectedCourier.rate, currency)}</OpsText>}
@@ -484,6 +495,44 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
           )}
         </section>
 
+        {shipment.trackingNumber && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              flexWrap: "wrap",
+              padding: "10px 14px",
+              borderRadius: 10,
+              border: "1px solid #d5e6dc",
+              backgroundColor: "#f6fbf8",
+              fontSize: "0.84rem",
+            }}
+            data-test-id={`fulfillment-shipment-${index}-tracking`}
+          >
+            <span style={{ color: "#4a6658", fontWeight: 600 }}>
+              Courier tracking number
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+              {shipment.trackingUrl ? (
+                <a
+                  href={shipment.trackingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontFamily: "monospace", fontWeight: 700, color: "#087d70", textDecoration: "underline" }}
+                >
+                  {shipment.trackingNumber}
+                </a>
+              ) : (
+                <span style={{ fontFamily: "monospace", fontWeight: 700, color: "#192b31" }}>
+                  {shipment.trackingNumber}
+                </span>
+              )}
+            </span>
+          </div>
+        )}
+
         <div className="ops-shipment-card__grid">
           <section className="ops-shipment-packages" aria-label={labels.packagesAndContentsAriaLabel}>
             <div className="ops-shipment-section-heading">
@@ -494,6 +543,7 @@ function FulfillmentShipmentCardItem<C extends FulfillmentCourier>({
               packages={shipment.packagesUsed}
               productsLookup={shipment.products}
               currency={currency}
+              defaultExpanded={defaultExpandedPackages}
               labels={{
                 dimensions: labels.dimensions,
                 weightLimit: labels.weightLimit,

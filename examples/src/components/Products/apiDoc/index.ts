@@ -1,7 +1,6 @@
 export * from "./addeditproduct-api";
 export * from "./productcard-api";
 export * from "./productitemcard-api";
-export * from "./productpickercard-api";
 export * from "./productsearchcard-api";
 export * from "./productallocationqueue-api";
 export * from "./productvariantgriddetails-api";
@@ -12,3 +11,4 @@ export * from "./productsubdetailscomponent-api";
 export * from "./gridproductdetailscell-api";
 export * from "./viewproductdetails-api";
 export * from "./productgrid-api";
+export * from "./productreview-api";

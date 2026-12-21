@@ -709,7 +709,7 @@
           "sizeLabel": "Small",
           "colorLabel": "Black",
           "sku": "PO-1003-6120",
-          "price": 92,
+          "price": 46,
           "currency": "USD"
         },
         "pricePerUnit": 92,
@@ -743,7 +743,7 @@
           "sizeLabel": "Medium",
           "colorLabel": "Forest Green",
           "sku": "PO-1003-6121",
-          "price": 106,
+          "price": 53,
           "currency": "USD"
         },
         "pricePerUnit": 106,
@@ -777,7 +777,7 @@
           "sizeLabel": "Large",
           "colorLabel": "Charcoal",
           "sku": "PO-1003-6122",
-          "price": 120,
+          "price": 61,
           "currency": "USD"
         },
         "pricePerUnit": 120,
@@ -811,7 +811,7 @@
           "sizeLabel": "Small",
           "colorLabel": "Black",
           "sku": "PO-1003-6123",
-          "price": 134,
+          "price": 67,
           "currency": "USD"
         },
         "pricePerUnit": 134,
@@ -848,7 +848,7 @@
               "sizeLabel": "Small",
               "colorLabel": "Black",
               "sku": "PO-1003-6120",
-              "price": 92,
+              "price": 46,
               "currency": "USD"
             },
             "allocatedQuantity": 12
@@ -866,7 +866,7 @@
               "sizeLabel": "Medium",
               "colorLabel": "Forest Green",
               "sku": "PO-1003-6121",
-              "price": 106,
+              "price": 53,
               "currency": "USD"
             },
             "allocatedQuantity": 13
@@ -884,7 +884,7 @@
               "sizeLabel": "Large",
               "colorLabel": "Charcoal",
               "sku": "PO-1003-6122",
-              "price": 120,
+              "price": 61,
               "currency": "USD"
             },
             "allocatedQuantity": 14
@@ -902,7 +902,7 @@
               "sizeLabel": "Small",
               "colorLabel": "Black",
               "sku": "PO-1003-6123",
-              "price": 134,
+              "price": 67,
               "currency": "USD"
             },
             "allocatedQuantity": 15

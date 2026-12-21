@@ -1,4 +1,5 @@
 export * from "./GridChip";
+export * from "./GridOrderStatusCell";
 export * from "./GridActionsCell";
 export * from "./GridPurchaseOrderCell";
 export * from "./GridOrderCell";

@@ -377,7 +377,7 @@ export type PackageGridColumn = "packageDetails" | "packageMetrics" | "pickupLoc
 
 export interface PickupLocationGridProps extends PickupLocationEntityGridProps {
   columnsConfig?: { visibleColumns?: readonly PickupLocationGridColumn[]; additionalColumns?: GridColumnDefinition[] };
-  display?: { locationDetailsLabels?: FulfillmentCenterDetailsCardLabels; externalIdentifierOptions?: ExternalIdentifierOptions };
+  display?: { locationDetailsLabels?: LocationDetailsLabels; externalIdentifierOptions?: ExternalIdentifierOptions };
   inventory?: { dialog?: PickupLocationInventoryDialogOptions; endpoints?: PickupLocationInventoryEndpoints };
   stock?: PickupLocationGridStockConfig;
   additionalColumns?: GridColumnDefinition[];
@@ -385,7 +385,7 @@ export interface PickupLocationGridProps extends PickupLocationEntityGridProps {
   dataTestId?: string;
   labels?: SuperDataGridLabels;
   imageGalleryLabels?: ProductImageGalleryLabels;
-  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
+  locationDetailsLabels?: LocationDetailsLabels;
   externalIdentifierOptions?: ExternalIdentifierOptions;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
   hideIncludeDeleted?: boolean;
@@ -473,12 +473,12 @@ export interface PickupLocationNestedPackageGridOptions {
   disableExport?: boolean; disableColumns?: boolean; disableViews?: boolean;
 }
 export interface PickupLocationGridDisplayConfig {
-  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels; externalIdentifierOptions?: ExternalIdentifierOptions;
+  locationDetailsLabels?: LocationDetailsLabels; externalIdentifierOptions?: ExternalIdentifierOptions;
 }
 export interface PickupLocationGridInventoryConfig {
   dialog?: PickupLocationInventoryDialogOptions; endpoints?: PickupLocationInventoryEndpoints;
 }
-export interface FulfillmentCenterDetailsCardLabels {
+export interface LocationDetailsLabels {
   rootAriaLabelTemplate: string; locationFallbackTemplate: string; fallbackInitials: string;
   fallbackContactName: string; fallbackRole: string; fallbackTag: string; distanceTemplate: string;
   approximateDistanceTemplate: string; distanceUnit: string; defaultPhoneCountry: string;

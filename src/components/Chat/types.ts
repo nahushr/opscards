@@ -21,6 +21,7 @@ export interface ThreadCraftAuthorTypeStyle {
   backgroundColor?: string;
   borderColor?: string;
   icon?: string;
+  avatarIcon?: ReactNode;
   cardColor?: string;
   cardBorderColor?: string;
   cardTextColor?: string;
@@ -36,6 +37,7 @@ export interface ThreadCraftComment {
   text?: string;
   body?: string;
   authorAvatarUrl?: string;
+  avatarIcon?: ReactNode;
   avatarBackgroundColor?: string;
   avatarTextColor?: string;
   avatarBorderColor?: string;
@@ -61,11 +63,13 @@ export interface ThreadCraftComment {
 export interface ThreadCraftData {
   id?: ThreadCraftId;
   kind?: ThreadCraftVariant;
-  title: string;
+  title: ReactNode;
+  /** Brand displayed above the product title in review mode. */
+  brandName?: string;
   author?: string;
   authorAvatarUrl?: string;
   createdAt?: string;
-  body?: string;
+  body?: ReactNode;
   status?: string;
   url?: string;
   comments: ThreadCraftComment[];
@@ -76,6 +80,8 @@ export interface ThreadCraftData {
   /** Set when the first page is partial and an async load-more handler is supplied. */
   hasMore?: boolean;
   totalRootComments?: number;
+  /** Average rating across all reviews, including unloaded pages. */
+  averageRating?: number;
 }
 
 export interface ThreadCraftLoadMoreRequest {
@@ -103,8 +109,9 @@ export interface ThreadCraftVariantLabels {
   externalLinkLabel: string;
 }
 
-/** Every user-facing label and role default used by ReviewThread. */
+/** Every user-facing label and role default used by the discussion component. */
 export interface ThreadCraftLabels {
+  reviewSummary?: { totalReviews: string; totalRating: string };
   variants: Readonly<Record<ThreadCraftVariant, ThreadCraftVariantLabels>>;
   currentUserFallback: string;
   anonymousAuthor: string;
@@ -158,6 +165,10 @@ export interface ThreadCraftIdentityFields {
 export interface ThreadCraftSubmitPayload {
   text: string;
   parentId?: ThreadCraftId;
+  /** Chat replies reference a message while remaining in chronological order. */
+  quotedCommentId?: ThreadCraftId;
+  quotedText?: string;
+  quotedAuthor?: string;
   attachments: ThreadCraftAttachment[];
   rating?: number;
   authorName?: string;
@@ -196,6 +207,8 @@ export interface ThreadCraftDiscussionProps {
   /** Reaction glyphs shown on comments. Each entry is a caller-owned value. */
   reactionEmojis: readonly string[];
   variant?: ThreadCraftVariant;
+  /** Review access mode. Customers cannot reply; stores can reply to customer reviews. Defaults to customer. */
+  mode?: "store" | "customer";
   currentUser?: string;
   /** Whether to render the issue/review metadata card. Defaults to true. */
   showHeader?: boolean;
@@ -206,8 +219,13 @@ export interface ThreadCraftDiscussionProps {
   allowReplies?: boolean;
   /** Whether the root-level composer is available. Defaults to true. */
   allowNewComments?: boolean;
+  /** Allow photo attachments in the composer, including store replies and customer reviews. Defaults to true. */
   allowAttachments?: boolean;
   allowReactions?: boolean;
+  /** Allow choosing additional emoji reactions from the searchable picker. Defaults to true for reviews. */
+  allowCustomReactions?: boolean;
+  /** Maximum distinct additional emoji reactions per message. Defaults to 3. */
+  maxCustomReactions?: number;
   /** Show the stream title and message/review count. Defaults to true. */
   showStreamHeading?: boolean;
   /** Place paged results at the top for older chat history, or at the bottom. */
@@ -221,6 +239,10 @@ export interface ThreadCraftDiscussionProps {
   submitButtonLabel?: string;
   submittingLabel?: string;
   allowEmoji?: boolean;
+  /** Enable the GIF picker beside the emoji picker when onSearchGifs is provided. */
+  allowGif?: boolean;
+  /** Search callback used by the GIF picker (e.g. Giphy). */
+  onSearchGifs?: (query: string) => Promise<Array<{ id: string; title: string; url: string; previewUrl?: string }>>;
   /** Show a package-styled assistant typing indicator in chat mode. */
   typingIndicator?: boolean;
   typingIndicatorLabel?: string;

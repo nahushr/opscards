@@ -174,6 +174,11 @@ export default defineConfig(({ mode }) => {
   };
 
   const shippoEstimateProxy = {
+    "/__figural": {
+      target: "https://api.figural.com",
+      changeOrigin: true,
+      rewrite: (path: string) => path.replace(/^\/__figural/, ""),
+    },
     "/__shippo_estimates": {
       target: "https://api.goshippo.com",
       changeOrigin: true,

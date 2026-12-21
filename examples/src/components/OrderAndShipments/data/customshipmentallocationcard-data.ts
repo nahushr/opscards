@@ -8,7 +8,7 @@ import {
 } from "@simplishelf/opscards";
 import type { CustomShipmentAllocationCardProps, FulfillmentCourier } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
+import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locationdetails-data";
 import { sampleProductAllocationQueueLabels } from "../../Products/data/productallocationqueue-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
@@ -361,7 +361,7 @@ export const customShipmentAllocationCardProps: CustomShipmentAllocationCardProp
   productQueueLabels: sampleProductAllocationQueueLabels,
   imageGalleryLabels: sampleProductImageGalleryLabels,
   packageAllocationLabels: sampleAllocationPackageLabels,
-  fulfillmentCenterLabels: sampleFulfillmentCenterDetailsCardLabels,
+  fulfillmentCenterLabels: sampleLocationDetailsLabels,
   fulfillmentShipmentLabels: sampleFulfillmentShipmentLabels,
   deliveryAddress: allocationDeliveryAddress,
   currency: "USD",

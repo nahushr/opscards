@@ -4,7 +4,9 @@ import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import type { GridValidRowModel } from "@mui/x-data-grid";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { MultipleFileUploadInput } from "@simplishelf/polyform";
+import { AppButton } from "../Primitives/inputs";
 import { OpsModalWithTabs, type OpsModalWithTabsLabels, type OpsModalWithTabsTab } from "../Dialog/OpsModalWithTabs";
 import {
   PickupLocationInventoryGrid,
@@ -23,7 +25,7 @@ import {
 } from "./OrderSummaryCard";
 import type { OrderSummaryCardLabels } from "./OrderSummaryCard";
 import type { FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
-import { AttachmentCards } from "../Grid/AttachmentCard";
+import { AttachmentCards, type AttachmentItem } from "../Grid/AttachmentCard";
 import type { SuperDataGridLabels } from "../Tables/types";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import { PaymentsGrid, type PaymentsGridProps } from "../Payments/PaymentsGrid";
@@ -110,6 +112,8 @@ export interface PurchaseOrderResourcesDialogOptions {
   financialsAction?: ReactNode;
   /** Optional supporting copy below the host-provided financial action. */
   financialsActionDetail?: ReactNode;
+  onUploadAttachments?: (row: GridValidRowModel, files: File[]) => Promise<AttachmentItem[]>;
+  onDeleteAttachment?: (row: GridValidRowModel, attachment: AttachmentItem) => Promise<void>;
   maxWidth?: "xs" | "sm" | "md" | "lg" | "xl";
   dataTestId?: string;
 }
@@ -123,6 +127,7 @@ interface PurchaseOrderResourcesDialogProps {
   options: PurchaseOrderResourcesDialogOptions;
   gridLabels: SuperDataGridLabels;
   imageGalleryLabels: ProductImageGalleryLabels;
+  onAttachmentsChange?: (attachments: AttachmentItem[]) => void;
 }
 
 const asRecord = (value: unknown): Record<string, unknown> | undefined =>
@@ -272,6 +277,7 @@ const normalizeShipments = (row: Record<string, unknown>): { shipments: Fulfillm
       const productVariantId = number(line.productVariantId ?? variant?.productVariantId);
       const sizeLabel = text(variant, ["sizeLabel", "size"]);
       const colorLabel = text(variant, ["colorLabel", "color"]);
+      const packagingLabel = text(variant, ["packagingLabel", "packagingType"]);
       const sku = text(variant, ["sku"]);
       const variantPrice = number(variant?.price);
       const variantImages = asRecord(variant?.images);
@@ -287,6 +293,7 @@ const normalizeShipments = (row: Record<string, unknown>): { shipments: Fulfillm
             productVariantId,
             ...(sizeLabel ? { sizeLabel } : {}),
             ...(colorLabel ? { colorLabel } : {}),
+            ...(packagingLabel ? { packagingLabel } : {}),
             ...(sku ? { sku } : {}),
             ...(variantPrice !== undefined ? { price: variantPrice } : {}),
             ...(typeof variant?.currency === "string" ? { currency: variant.currency } : {}),
@@ -331,6 +338,10 @@ const normalizeShipments = (row: Record<string, unknown>): { shipments: Fulfillm
     const selectedFromOptions = options.find((option) => number(option.courierCompanyId) === selectedId);
     const selected = normalizedCourier(selectedFromOptions ?? explicit, item);
     const shipment: FulfillmentShipment = {
+      ...(item.shipmentId != null ? { shipmentId: item.shipmentId as string | number } : {}),
+      ...(text(item, ["status", "shipmentStatus"]) ? { status: text(item, ["status", "shipmentStatus"]) } : {}),
+      ...(text(item, ["trackingNumber", "trackingCode"]) ? { trackingNumber: text(item, ["trackingNumber", "trackingCode"]) } : {}),
+      ...(text(item, ["trackingUrl"]) ? { trackingUrl: text(item, ["trackingUrl"]) } : {}),
       ...(number(location.pickupLocationId ?? item.pickupLocationId) !== undefined ? {
         pickupLocation: {
           pickupLocationId: number(location.pickupLocationId ?? item.pickupLocationId)!,
@@ -475,6 +486,7 @@ export function PurchaseOrderResourcesDialog({
   options,
   gridLabels,
   imageGalleryLabels,
+  onAttachmentsChange,
 }: Readonly<PurchaseOrderResourcesDialogProps>): JSX.Element {
   const resolvedLabels: PurchaseOrderResourcesDialogLabels = {
     ...DEFAULT_PURCHASE_ORDER_RESOURCES_DIALOG_LABELS,
@@ -503,6 +515,7 @@ export function PurchaseOrderResourcesDialog({
     ? resolveInventoryRows(productRowsSource, row)
     : normalizedRows;
   const { shipments, couriers } = normalizeShipments(record);
+  const returnShipments = asRecords(record.returnShipments);
   const rawPayments = asRecords(record.payments);
   const paymentRowsSource = options.paymentGrid?.rows;
   const paymentGridOptions = options.paymentGrid;
@@ -511,15 +524,35 @@ export function PurchaseOrderResourcesDialog({
     : normalizePaymentRows(record, rawPayments, isOrder);
   const attachments = asRecords(record.attachments);
   const receipt = text(record, ["purchaseOrderReceipt", "orderReceipt"]);
-  const attachmentRows = attachments.length > 0
+  const initialAttachments = attachments.length > 0
     ? attachments
     : receipt ? [{ fileName: receipt.split(/[\\/]/u).pop() || resolvedLabels.attachmentFallbackName, url: receipt }] : [];
+  const [attachmentRows, setAttachmentRows] = useState<AttachmentItem[]>(initialAttachments);
+  const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
+  const [attachmentError, setAttachmentError] = useState("");
+  const changeAttachments = (next: AttachmentItem[]) => { setAttachmentRows(next); onAttachmentsChange?.(next); };
+  const uploadAttachments = async () => {
+    if (!options.onUploadAttachments || !attachmentFiles.length) return;
+    setAttachmentBusy(true); setAttachmentError("");
+    try { changeAttachments([...attachmentRows, ...await options.onUploadAttachments(row, attachmentFiles)]); setAttachmentFiles([]); }
+    catch (error) { setAttachmentError(error instanceof Error ? error.message : "Unable to upload attachments."); }
+    finally { setAttachmentBusy(false); }
+  };
+  const removeAttachment = async (attachment: AttachmentItem, index: number) => {
+    if (!options.onDeleteAttachment) return;
+    setAttachmentBusy(true); setAttachmentError("");
+    try { await options.onDeleteAttachment(row, attachment); changeAttachments(attachmentRows.filter((_, i) => i !== index)); }
+    catch (error) { setAttachmentError(error instanceof Error ? error.message : "Unable to remove the attachment."); }
+    finally { setAttachmentBusy(false); }
+  };
   const locale = "en-US";
   const candidateLines: OrderSummaryLine[] = [
     { id: "products", label: "Products", icon: options.financialIcons?.products, value: money(summary.productsSubtotal, currency, locale) },
     { id: "discount", label: "Discounts", icon: options.financialIcons?.discount, value: money(summary.totalDiscount, currency, locale), tone: "discount" as const },
     { id: "packaging", label: "Packaging", icon: options.financialIcons?.packaging, value: money(summary.packagingFee, currency, locale) },
     { id: "shipping", label: "Shipping", icon: options.financialIcons?.shipping, value: money(summary.totalShipping, currency, locale) },
+    { id: "insurance", label: "Insurance", icon: "warranty", value: money(summary.insuranceFee ?? summary.insuranceCost ?? record.insuranceFee, currency, locale) },
     { id: "service-fee", label: "Service fee", icon: options.financialIcons?.["service-fee"], value: money(summary.serviceFee, currency, locale) },
     { id: "subtotal", label: "Subtotal", icon: options.financialIcons?.subtotal, value: money(summary.subtotal, currency, locale), dividerBefore: true },
     { id: "tax", label: `GST${number(summary.gstPercentage) !== undefined ? ` (${number(summary.gstPercentage)}%)` : ""}`, icon: options.financialIcons?.tax, value: money(summary.gstAmount, currency, locale) },
@@ -528,6 +561,7 @@ export function PurchaseOrderResourcesDialog({
       : line.id === "discount" ? summary.totalDiscount
         : line.id === "packaging" ? summary.packagingFee
           : line.id === "shipping" ? summary.totalShipping
+            : line.id === "insurance" ? summary.insuranceFee ?? summary.insuranceCost ?? record.insuranceFee
             : line.id === "service-fee" ? summary.serviceFee
               : line.id === "subtotal" ? summary.subtotal
                 : summary.gstAmount;
@@ -567,6 +601,83 @@ export function PurchaseOrderResourcesDialog({
           readOnly
           defaultExpanded={false}
         />
+        {returnShipments.length > 0 && (
+          <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid #dce7e1" }} data-test-id="po-return-shipments-section">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+              <h4 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700, color: "#192b31" }}>
+                Return Shipments ({returnShipments.length})
+              </h4>
+            </div>
+            <div style={{ display: "grid", gap: 12 }}>
+              {returnShipments.map((ret, rIdx) => {
+                const retItems = asRecords(ret.items);
+                const retId = text(ret, ["returnShipmentId", "id"]) || `RET-${rIdx + 1}`;
+                const retStatus = text(ret, ["status"]) || "Return Initiated";
+                const retTracking = text(ret, ["trackingNumber"]);
+                const retReason = text(ret, ["reason"]);
+                const retRefundAt = text(ret, ["refundMethodLabel", "refundAt"]);
+                const retRefundAmt = number(ret.refundAmount);
+                return (
+                  <div
+                    key={retId}
+                    style={{
+                      border: "1px solid #f1d6c8",
+                      borderRadius: 12,
+                      backgroundColor: "#fffaf7",
+                      padding: 16,
+                      display: "grid",
+                      gap: 10,
+                    }}
+                    data-test-id={`return-shipment-card-${rIdx}`}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <strong style={{ fontSize: "0.92rem", color: "#1e293b" }}>{retId}</strong>
+                        <span
+                          style={{
+                            padding: "2px 10px",
+                            borderRadius: 999,
+                            fontSize: "0.75rem",
+                            fontWeight: 700,
+                            backgroundColor: "#fef3c7",
+                            color: "#92400e",
+                            border: "1px solid #fde68a",
+                          }}
+                        >
+                          {retStatus}
+                        </span>
+                      </div>
+                      {retTracking && (
+                        <span style={{ fontSize: "0.8rem", fontFamily: "monospace", fontWeight: 700, color: "#0f766e" }}>
+                          Tracking: {retTracking}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: "0.82rem", color: "#475569" }}>
+                      {retReason && <span><strong>Reason:</strong> {retReason}</span>}
+                      {retRefundAt && <span><strong>Refund to:</strong> {retRefundAt}</span>}
+                      {retRefundAmt !== undefined && <span><strong>Refund amount:</strong> {money(retRefundAmt, currency, locale)}</span>}
+                    </div>
+                    {retItems.length > 0 && (
+                      <div style={{ display: "grid", gap: 6, paddingTop: 6, borderTop: "1px dashed #e2e8f0" }}>
+                        {retItems.map((it, itIdx) => (
+                          <div key={`${retId}-item-${itIdx}`} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", color: "#1e293b" }}>
+                            <span>
+                              <strong>{text(it, ["title"]) || "Product"}</strong>
+                              {text(it, ["variantLabel"]) ? ` · ${text(it, ["variantLabel"])}` : ""}
+                              {text(it, ["sku"]) ? ` (${text(it, ["sku"])})` : ""}
+                            </span>
+                            <span style={{ fontWeight: 700 }}>{number(it.quantity) ?? 1} unit{(number(it.quantity) ?? 1) === 1 ? "" : "s"}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noShipments}</div> },
     { id: "financials", label: titleLabel(resolvedLabels.financialsTab, <AccountBalanceWalletOutlinedIcon fontSize="small" />), content: number(summary.grandTotal ?? record.grandTotal) !== undefined ? (
@@ -612,13 +723,21 @@ export function PurchaseOrderResourcesDialog({
         />
       </div>
     ) },
-    { id: "attachments", label: titleLabel(resolvedLabels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />, attachmentRows.length), content: attachmentRows.length ? (
-      <AttachmentCards
-        attachments={attachmentRows}
-        labels={{ fallbackName: resolvedLabels.attachmentFallbackName, download: resolvedLabels.downloadAttachment }}
-        locale={locale}
-      />
-    ) : <div className={styles.purchaseOrderResourceEmpty}>{resolvedLabels.noAttachments}</div> },
+    { id: "attachments", label: titleLabel(resolvedLabels.attachmentsTab, <AttachFileOutlinedIcon fontSize="small" />, attachmentRows.length), content: (
+      <div style={{ padding: 24, display: "grid", gap: 18 }}>
+        <AttachmentCards
+          attachments={attachmentRows}
+          labels={{ fallbackName: resolvedLabels.attachmentFallbackName, download: resolvedLabels.downloadAttachment }}
+          locale={locale}
+          onRemove={options.onDeleteAttachment ? (attachment, index) => void removeAttachment(attachment, index) : undefined}
+        />
+        {options.onUploadAttachments && <>
+          <MultipleFileUploadInput label="Add attachments" value={attachmentFiles} onChange={setAttachmentFiles} disabled={attachmentBusy} />
+          <AppButton variant="contained" disabled={attachmentBusy || attachmentFiles.length === 0} onClick={() => void uploadAttachments()} style={{ width: "fit-content" }}>Upload attachments</AppButton>
+        </>}
+        {attachmentError && <p role="alert">{attachmentError}</p>}
+      </div>
+    ) },
   ];
 
   const modalLabels: OpsModalWithTabsLabels = {

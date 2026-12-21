@@ -11,7 +11,9 @@ export const storefrontPaymentAndBillingApiDoc: Omit<ComponentDoc, "category" | 
     { name: "expiry / onExpiryChange", type: "string / (v: string) => void", required: true, description: "MM/YY expiration date." },
     { name: "cvv / onCvvChange", type: "string / (v: string) => void", required: true, description: "Security CVV/CVC code." },
     { name: "saveCard / onSaveCardChange", type: "boolean / (v: boolean) => void", required: false, description: "Controls save-for-future-checkout checkbox." },
+    { name: "showSaveCardOption", type: "boolean", required: false, default: "true", description: "Shows or hides the save-card checkbox when embedding the form in a saved-card editor." },
     { name: "sameAsShipping / onSameAsShippingChange", type: "boolean / (v: boolean) => void", required: true, description: "Toggles billing address inputs." },
+    { name: "showSameAsShippingOption", type: "boolean", required: false, default: "true", description: "Shows or hides the same-as-shipping checkbox when editing a billing address directly." },
     { name: "billingAddress / onBillingAddressChange", type: "BillingAddressInfo / callback", required: true, description: "Controlled billing address record." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
@@ -29,8 +31,10 @@ export const storefrontPaymentAndBillingApiDoc: Omit<ComponentDoc, "category" | 
   onCvvChange: (value: string) => void;
   saveCard?: boolean;
   onSaveCardChange?: (value: boolean) => void;
+  showSaveCardOption?: boolean;
   sameAsShipping: boolean;
   onSameAsShippingChange: (value: boolean) => void;
+  showSameAsShippingOption?: boolean;
   billingAddress: BillingAddressInfo;
   onBillingAddressChange: (address: BillingAddressInfo) => void;
 }`,

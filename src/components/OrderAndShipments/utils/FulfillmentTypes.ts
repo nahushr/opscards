@@ -39,6 +39,10 @@ export interface FulfillmentCourier {
 }
 
 export interface FulfillmentShipment<C extends FulfillmentCourier = FulfillmentCourier> {
+  shipmentId?: string | number;
+  status?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
   pickupLocation?: {
     pickupLocationId: number;
     addressNickName?: string;

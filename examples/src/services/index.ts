@@ -18,3 +18,8 @@ export * from "./mockUserGroupService";
 export * from "./mockPermissionService";
 export * from "./mockUserLogService";
 export * from "./mockLocationInventoryEndpoints";
+export * from "./mockInsuranceService";
+
+export * from "./mockChatService";
+export * from "./giphyService";
+export * from "./mockShipmentService";

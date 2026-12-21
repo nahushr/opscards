@@ -102,6 +102,8 @@ export interface ProductSearchCardProps extends OpsBaseComponentProps {
   selectedProductLines?: Array<{ productId: number; productVariantId?: number }>;
   /** Package type choices supplied by the host catalog service. */
   packagingOptions?: ProductPickerCardProps["packagingOptions"];
+  /** Hide the outer white card background/border when embedded inside a modal or another card. */
+  disabledBgCard?: boolean;
 }
 
 export const ProductSearchCard = memo(function ProductSearchCard({
@@ -128,6 +130,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
   onAddProduct,
   selectedProductLines,
   packagingOptions,
+  disabledBgCard = false,
 }: ProductSearchCardProps): JSX.Element {
   const labels: ProductSearchCardLabels = {
     ...defaultProductSearchCardLabels,
@@ -720,7 +723,7 @@ export const ProductSearchCard = memo(function ProductSearchCard({
 
   // Full Card mode: Shows the complete card with the space where we see the products! (Requirement 2)
   return (
-    <CardFrame variant="default" className={`ops-product-search-card ${className}`.trim()} data={null} style={{ width: "100%", ...style }} data-test-id={testId} data-testid={testId}>
+    <CardFrame variant="default" disabledBgCard={disabledBgCard} className={`ops-product-search-card ${className}`.trim()} data={null} style={{ width: "100%", ...style }} data-test-id={testId} data-testid={testId}>
       <div className={styles.cardContentWrap} style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%" }}>
         <header className="ops-card__header" style={{ marginBottom: 4 }}>
           <div className="ops-card__heading">

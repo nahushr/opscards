@@ -21,6 +21,7 @@ import { ProductDetailsPhotoGallery } from "./ProductDetailsPhotoGallery";
 import { OpsViewSchemaRenderer } from "../Content/OpsViewSchemaRenderer";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { ProductDetailsCard } from "./ProductDetailsCard";
+import { ProductReview, type ProductReviewProps } from "./ProductReview";
 import { ReturnPolicyCard, WarrantyInformationCard } from "./ProductPolicyCards";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
@@ -53,6 +54,8 @@ export interface ViewProductDetailsProps
   imageGalleryLabels?: ProductImageGalleryLabels;
   locationLabels?: ProductStockLocationListLabels;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
+  /** Optional product reviews, rendered in a separate card with store access. */
+  productReview?: Omit<ProductReviewProps, "mode">;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
 }
@@ -77,6 +80,7 @@ export function ViewProductDetails({
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
   inventoryDialog,
+  productReview,
   auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedVariantIds,
   onExpandedVariantIdsChange,
@@ -87,6 +91,9 @@ export function ViewProductDetails({
   testId = "view-product-details",
   disabledBgCard = false,
 }: Readonly<ViewProductDetailsProps>): JSX.Element {
+  const reviewCard = productReview ? <div className={styles.productReviewSection} data-testid={`${testId}-product-review`}>
+    <ProductReview {...productReview} mode="store" />
+  </div> : null;
   if (cards) {
     return (
       <div className={disabledBgCard ? styles.rootDisabledBgCard : undefined} style={{ width: "100%", minWidth: 0, ...style }}>
@@ -109,6 +116,7 @@ export function ViewProductDetails({
           className={className}
           testId={testId}
         />
+        {reviewCard}
       </div>
     );
   }
@@ -129,11 +137,12 @@ export function ViewProductDetails({
       style={style}
       testId={testId}
       disabledBgCard={disabledBgCard}
+      reviewCard={reviewCard}
     />
   );
 }
 
-function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedDetailFields, imageGalleryLabels, locationLabels, inventoryDialog, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false }: Readonly<{
+function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedDetailFields, imageGalleryLabels, locationLabels, inventoryDialog, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false, reviewCard }: Readonly<{
   data: ViewProductDetailsData;
   icons?: Partial<Record<string, ReactNode | string>>;
   detailFields?: readonly OpsViewDetailField[];
@@ -147,6 +156,7 @@ function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedD
   style?: CSSProperties;
   testId?: string;
   disabledBgCard?: boolean;
+  reviewCard?: ReactNode;
 }>): JSX.Element {
   const [internalExpanded, setInternalExpanded] = useState<readonly (string | number)[]>(() => data.variants.length ? [data.variants[0].productVariantId ?? 0] : []);
   const expanded = (expandedVariantIds ?? internalExpanded).slice(0, 1);
@@ -258,6 +268,7 @@ function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedD
         <p className={styles.notes} data-testid={`${testId}-product-notes-value`} data-test-id={`${testId}-product-notes-value`}>{format(data.notes)}</p>
       </div>
     </ProductDetailsCard>
+    {reviewCard}
     <AuditTrailCard
       createdBy={data.createdBy}
       createdAt={data.createdAt}

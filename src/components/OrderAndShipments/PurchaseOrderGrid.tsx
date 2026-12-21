@@ -12,6 +12,12 @@ import {
 import { GridPurchaseOrderCell, type GridPurchaseOrderCellData } from "../Grid/GridPurchaseOrderCell";
 import { GridShippingAddressCell } from "../Grid/GridShippingAddressCell";
 import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
+import { GridOrderStatusCell } from "../Grid/GridOrderStatusCell";
+import {
+  StartReturnModal,
+  type ReturnableOrderItem,
+  type StartReturnSubmitPayload,
+} from "../Dialog/StartReturnModal";
 import PurchaseOrderResourcesCell from "../Tables/components/cells/PurchaseOrderResourcesCell";
 import {
   PurchaseOrderActionsCell,
@@ -23,14 +29,22 @@ import {
   type PurchaseOrderResourceDialogTab,
   type PurchaseOrderResourcesDialogOptions,
 } from "./PurchaseOrderResourcesDialog";
-import { ConfirmationDialog } from "../Dialog/ConfirmationDialog";
+import {
+  ApprovePurchaseOrderCard,
+  RejectPurchaseOrderCard,
+} from "./PurchaseOrderDecisionCards";
 import {
   PurchaseOrderApprovalModal,
   type PurchaseOrderApprovalModalProps,
   type PurchaseOrderPaymentReceipt,
 } from "../Dialog/PurchaseOrderApprovalModal";
 import { PaymentCompletedModal } from "../Payments/PaymentCompletedModal";
+import { OpsModal, OpsModalContent } from "../Dialog/OpsModal";
 import { toast } from "../Toast";
+import { InsurancePhotosModal } from "../Dialog/InsurancePhotosModal";
+import { InsuranceClaimsModal } from "../Dialog/InsuranceClaimsModal";
+import type { InsuranceClaim, InsuranceQuote, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import { figuralParcelRequest, insuranceShipments, orderInsuranceFee, paymentSummaryLines } from "./utils/insurance";
 
 export type { PurchaseOrderApproveEvent };
 
@@ -38,6 +52,7 @@ export const PURCHASE_ORDER_GRID_COLUMNS = {
   PURCHASE_ORDER_DETAILS: "purchaseOrderDetails",
   ADDRESS: "address",
   ASSIGNMENT_AND_AUDIT: "assignmentAndAudit",
+  ORDER_STATUS: "orderStatusSummary",
   PURCHASE_ORDER_RESOURCES: "purchaseOrderResources",
   ACTIONS: "actions",
 } as const;
@@ -65,9 +80,13 @@ export interface PurchaseOrderGridColumnHandlers {
   onApprovePurchaseOrder?: (data: PurchaseOrderApproveEvent) => void | Promise<void>;
   onCompletePayment?: (data: PurchaseOrderApproveEvent) => void;
   onRejectPurchaseOrder?: (purchaseOrderId: number) => void;
+  onStartReturn?: (row: GridValidRowModel) => void;
+  onInsurancePhotos?: (row: GridValidRowModel) => void;
+  onStartClaim?: (row: GridValidRowModel) => void;
   onView?: (purchaseOrderId: number) => void;
   onEdit?: (purchaseOrderId: number) => void;
   onResourceClick?: (row: GridValidRowModel, tab: SuperDataGridPurchaseOrderResourceTab) => void;
+  canUploadAttachments?: boolean;
   canView?: boolean;
   canUpdate?: boolean;
   canToggle?: boolean;
@@ -81,10 +100,15 @@ export interface PurchaseOrderGridProps extends EntityGridProps, Omit<PurchaseOr
   columnsConfig?: PurchaseOrderGridColumnsConfig;
   /** Purchase orders hide the built-in export control by default; include "export" to restore it. */
   toolbarFeatures?: EntityGridProps["toolbarFeatures"];
+  /** Optional authenticated insurance integration. */
+  insuranceService?: InsuranceService;
+  onInsuranceParcelRegistered?: (data: { purchaseOrderId: number; shipmentId: number; providerParcelId: string }) => void | Promise<void>;
   expressCheckout?: PurchaseOrderApprovalModalProps["expressCheckout"];
   onExpressPayment?: PurchaseOrderApprovalModalProps["onExpressPayment"];
   /** Opens the built-in six-tab resource modal. Defaults labels if omitted. */
   resourceDialog?: PurchaseOrderResourcesDialogOptions;
+  /** Optional callback fired when a return is submitted from the Start Return modal. */
+  onStartReturnSubmit?: (payload: StartReturnSubmitPayload) => void | Promise<void>;
   /** Whether to prompt with the industry-standard confirmation dialog before rejecting (default true) */
   confirmRejection?: boolean;
   /** Rejection reason dropdown choices */
@@ -134,9 +158,13 @@ export function getPurchaseOrderGridColumns(
     onApprovePurchaseOrder,
     onCompletePayment,
     onRejectPurchaseOrder,
+    onStartReturn,
+    onInsurancePhotos,
+    onStartClaim,
     onView,
     onEdit,
     onResourceClick,
+    canUploadAttachments = false,
     canView = true,
     canUpdate = true,
     canToggle = true,
@@ -261,6 +289,20 @@ export function getPurchaseOrderGridColumns(
       },
     },
     {
+      field: "orderStatusSummary",
+      headerName: "Order Status",
+      flex: 1.05,
+      minWidth: 230,
+      sortable: false,
+      filterable: false,
+      renderCell: (params: GridRenderCellParams) => (
+        <GridOrderStatusCell
+          row={params.row}
+          testId={`po-order-status-cell-${String(params.row.purchaseOrderId ?? params.row.id)}`}
+        />
+      ),
+    },
+    {
       field: "purchaseOrderResources",
       headerName: "Resources",
       flex: 1.8,
@@ -296,7 +338,7 @@ export function getPurchaseOrderGridColumns(
             value={{
               ...res,
               attachmentCount,
-              attachmentsAvailable: attachmentCount > 0 && !isDeleted,
+              attachmentsAvailable: (attachmentCount > 0 || canUploadAttachments) && !isDeleted,
               isDeleted,
               onOpen: (tab: SuperDataGridPurchaseOrderResourceTab) => onResourceClick?.(row, tab),
             }}
@@ -307,8 +349,8 @@ export function getPurchaseOrderGridColumns(
     {
       field: "actions",
       headerName: "Actions",
-      width: 300,
-      minWidth: 295,
+      width: 370,
+      minWidth: 350,
       sortable: false,
       filterable: false,
       renderCell: (params: GridRenderCellParams) => (
@@ -323,6 +365,9 @@ export function getPurchaseOrderGridColumns(
           onApprovePurchaseOrder={onApprovePurchaseOrder}
           onCompletePayment={onCompletePayment}
           onRejectPurchaseOrder={onRejectPurchaseOrder}
+          onStartReturn={onStartReturn}
+          onInsurancePhotos={onInsurancePhotos}
+          onStartClaim={onStartClaim}
           formatDate={(d) =>
             new Date(d).toLocaleDateString("en-US", {
               month: "short",
@@ -380,10 +425,15 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       onServerRequest,
       resourceDialog,
       expressCheckout,
+      insuranceService,
+      onInsuranceParcelRegistered,
       onExpressPayment,
       confirmRejection = true,
       rejectionReasonOptions,
       showRejectionNotes = true,
+      onStartReturnSubmit,
+      onInsurancePhotos,
+      onStartClaim,
       canView = true,
       canUpdate = true,
       canToggle = true,
@@ -436,6 +486,17 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
       vendor?: string;
       total?: string;
     } | null>(null);
+    const [returnTarget, setReturnTarget] = useState<GridValidRowModel | null>(null);
+    const [photosTarget, setPhotosTarget] = useState<GridValidRowModel | null>(null);
+    const [photoShipmentId, setPhotoShipmentId] = useState<number | undefined>();
+    const [claimTarget, setClaimTarget] = useState<GridValidRowModel | null>(null);
+    const [claimOverrides, setClaimOverrides] = useState<ReadonlyMap<number, InsuranceClaim>>(() => new Map());
+    const [attachmentOverrides, setAttachmentOverrides] = useState<ReadonlyMap<number, import("../Grid/AttachmentCard").AttachmentItem[]>>(() => new Map());
+    const [parcelOverrides, setParcelOverrides] = useState<ReadonlyMap<number, string>>(() => new Map());
+    const [insuranceOverrides, setInsuranceOverrides] = useState<ReadonlyMap<number, InsuranceQuote>>(() => new Map());
+    const [returnOverrides, setReturnOverrides] = useState<
+      Map<number, { returnShipments: any[]; returnStatus?: string }>
+    >(() => new Map());
     const [approveConfirmLoading, setApproveConfirmLoading] = useState(false);
     const [approvedOrderIds, setApprovedOrderIds] = useState<ReadonlySet<number>>(() => new Set());
     const [rejectedOrderIds, setRejectedOrderIds] = useState<ReadonlySet<number>>(() => new Set());
@@ -533,9 +594,13 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
           onApprovePurchaseOrder: handleApproveClick,
           onCompletePayment: handleCompletePaymentClick,
           onRejectPurchaseOrder: handleRejectClick,
+          onStartReturn: (row) => setReturnTarget(row),
+          onInsurancePhotos: (row) => { onInsurancePhotos?.(row); setPhotoShipmentId(undefined); setPhotosTarget(row); },
+          onStartClaim: (row) => { onStartClaim?.(row); setPhotoShipmentId(undefined); setClaimTarget(row); },
           onView,
           onEdit,
           onResourceClick: handleResourceClick,
+          canUploadAttachments: Boolean(resourceDialog?.onUploadAttachments),
           canView,
           canUpdate,
           canToggle,
@@ -547,11 +612,38 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
         onView,
         onEdit,
         handleResourceClick,
+        onInsurancePhotos,
+        onStartClaim,
+        resourceDialog?.onUploadAttachments,
         canView,
         canUpdate,
         canToggle,
       ],
     );
+
+    const registerInsuredShipments = async (purchaseOrderId: number, insuranceFee: number): Promise<void> => {
+      if (insuranceFee <= 0 || !insuranceService?.registerParcel) return;
+      const row = serverGrid.rows.find((candidate) => Number(candidate.purchaseOrderId) === purchaseOrderId);
+      if (!row) return;
+      const shipments = Array.isArray(row.shipments) ? row.shipments : [];
+      for (const shipment of shipments) {
+        const shipmentId = Number(shipment.shipmentId);
+        if (shipment.providerParcelId || shipment.figuralParcelId || recordOf(shipment.insuranceParcel)?.providerParcelId || parcelOverrides.has(shipmentId)) continue;
+        const request = figuralParcelRequest(row, shipment);
+        if (!request) {
+          toast.warning("Payment completed. Shipment details are needed before registering insurance with Figural.");
+          continue;
+        }
+        try {
+          const providerParcelId = await insuranceService.registerParcel(shipmentId, request);
+          setParcelOverrides((previous) => new Map(previous).set(shipmentId, providerParcelId));
+          try { await onInsuranceParcelRegistered?.({ purchaseOrderId, shipmentId, providerParcelId }); }
+          catch { toast.warning("Insurance was registered, but its parcel ID could not be saved by the host."); }
+        } catch (error) {
+          toast.warning(error instanceof Error ? `Payment completed, but insurance registration failed: ${error.message}` : "Payment completed, but insurance registration failed.");
+        }
+      }
+    };
 
     const visibleColumns = columnsConfig?.visibleColumns;
     const additionalColumns = columnsConfig?.additionalColumns;
@@ -584,7 +676,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
           {...props}
           ref={ref}
           rows={
-            approvedOrderIds.size > 0 || rejectedOrderIds.size > 0 || pendingOverrides.size > 0
+            approvedOrderIds.size > 0 || rejectedOrderIds.size > 0 || pendingOverrides.size > 0 || returnOverrides.size > 0 || insuranceOverrides.size > 0 || parcelOverrides.size > 0 || attachmentOverrides.size > 0
               ? serverGrid.rows.map((row) => {
                   const id = Number(row.purchaseOrderId);
                   let next = row;
@@ -593,12 +685,38 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
                   } else if (approvedOrderIds.has(id)) {
                     next = { ...next, purchaseOrderStatus: "Approved", status: "Approved" };
                   }
+                  const insurance = insuranceOverrides.get(id);
+                  if (insurance) {
+                    next = {
+                      ...next,
+                      grandTotal: insurance.grandTotal,
+                      insuranceFee: insurance.insuranceFee,
+                      orderSummary: { ...(next.orderSummary as Record<string, unknown> | undefined), grandTotal: insurance.grandTotal, insuranceFee: insurance.insuranceFee },
+                      ...(next.purchaseOrderDetails ? { purchaseOrderDetails: { ...next.purchaseOrderDetails, grandTotal: insurance.grandTotal } } : {}),
+                    };
+                  }
                   if (pendingOverrides.has(id)) {
                     const nextPending = pendingOverrides.get(id)!;
                     next = {
                       ...next,
                       pendingAmount: nextPending,
                       orderSummary: { ...(next.orderSummary as Record<string, unknown> | undefined), pendingAmount: nextPending },
+                      ...(next.purchaseOrderDetails ? { purchaseOrderDetails: { ...next.purchaseOrderDetails, pendingAmount: nextPending } } : {}),
+                    };
+                  }
+                  if (parcelOverrides.size && Array.isArray(next.shipments)) {
+                    next = { ...next, shipments: next.shipments.map((shipment: Record<string, unknown>) => {
+                      const parcelId = parcelOverrides.get(Number(shipment.shipmentId));
+                      return parcelId ? { ...shipment, providerParcelId: parcelId } : shipment;
+                    }) };
+                  }
+                  if (attachmentOverrides.has(id)) next = { ...next, attachments: attachmentOverrides.get(id) };
+                  if (returnOverrides.has(id)) {
+                    const retOverride = returnOverrides.get(id)!;
+                    next = {
+                      ...next,
+                      returnShipments: retOverride.returnShipments,
+                      ...(retOverride.returnStatus ? { returnStatus: retOverride.returnStatus } : {}),
                     };
                   }
                   return next;
@@ -660,89 +778,119 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
         {resourceDialog && resourceSelection && (
           <PurchaseOrderResourcesDialog
             open
-            row={resourceSelection.row}
+            row={(() => {
+              const id = Number(resourceSelection.row.purchaseOrderId);
+              const ret = returnOverrides.get(id);
+              const insurance = insuranceOverrides.get(id);
+              return {
+                ...resourceSelection.row,
+                ...(attachmentOverrides.has(id) ? { attachments: attachmentOverrides.get(id) } : {}),
+                ...(ret ? { returnShipments: ret.returnShipments, ...(ret.returnStatus ? { returnStatus: ret.returnStatus } : {}) } : {}),
+                ...(insurance || pendingOverrides.has(id) ? { orderSummary: { ...resourceSelection.row.orderSummary, ...(insurance ? { grandTotal: insurance.grandTotal, insuranceFee: insurance.insuranceFee } : {}), ...(pendingOverrides.has(id) ? { pendingAmount: pendingOverrides.get(id) } : {}) } } : {}),
+              };
+            })()}
             activeTab={resourceSelection.tab}
             onClose={() => setResourceSelection(null)}
             onTabChange={(tab) => setResourceSelection((current) => current ? { ...current, tab } : current)}
             options={resourceDialog}
+            onAttachmentsChange={(attachments) => setAttachmentOverrides((previous) => new Map(previous).set(Number(resourceSelection.row.purchaseOrderId), attachments))}
             gridLabels={labels}
             imageGalleryLabels={imageGalleryLabels}
           />
         )}
         {rejectTarget && (
-          <ConfirmationDialog
+          <OpsModal
             open
-            onClose={() => setRejectTarget(null)}
-            title={`Reject Purchase Order · ${rejectTarget.poNumber}`}
-            tone="danger"
-            message={`Are you sure you want to reject purchase order ${rejectTarget.poNumber}${rejectTarget.vendor ? ` from ${rejectTarget.vendor}` : ""}? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor.`}
-            itemDetails={[
-              { label: "Purchase Order", value: rejectTarget.poNumber },
-              ...(rejectTarget.vendor ? [{ label: "Vendor", value: rejectTarget.vendor }] : []),
-              ...(rejectTarget.total ? [{ label: "Order Total", value: rejectTarget.total }] : []),
-            ]}
-            showReason
-            reasonOptions={rejectionReasonOptions}
-            showNotes={showRejectionNotes}
-            confirmLabel="Reject Purchase Order"
-            showCancelButton={false}
-            loading={rejectLoading}
-            onConfirm={async () => {
-              setRejectLoading(true);
-              try {
-                await onRejectPurchaseOrder?.(rejectTarget.id);
-                setRejectedOrderIds((prev) => {
-                  const next = new Set(prev);
-                  next.add(rejectTarget.id);
-                  return next;
-                });
-                setApprovedOrderIds((prev) => {
-                  if (!prev.has(rejectTarget.id)) return prev;
-                  const next = new Set(prev);
-                  next.delete(rejectTarget.id);
-                  return next;
-                });
-                toast.error(`Purchase order ${rejectTarget.poNumber} has been rejected.`);
-                setRejectTarget(null);
-              } finally {
-                setRejectLoading(false);
-              }
-            }}
-            testId="po-reject-confirmation-dialog"
-          />
+            onClose={() => !rejectLoading && setRejectTarget(null)}
+            role="alertdialog"
+            maxWidth="sm"
+            closeButtonLabel="Close rejection dialog"
+            dataTestId="po-reject-confirmation-dialog"
+          >
+            <OpsModalContent>
+              <RejectPurchaseOrderCard
+                disabledBgCard
+                title={`Reject Purchase Order · ${rejectTarget.poNumber}`}
+                description={`Are you sure you want to reject purchase order ${rejectTarget.poNumber}${rejectTarget.vendor ? ` from ${rejectTarget.vendor}` : ""}? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor.`}
+                itemDetails={[
+                  { label: "Purchase Order", value: rejectTarget.poNumber },
+                  ...(rejectTarget.vendor ? [{ label: "Vendor", value: rejectTarget.vendor }] : []),
+                  ...(rejectTarget.total ? [{ label: "Order Total", value: rejectTarget.total }] : []),
+                ]}
+                showReason
+                reasonOptions={rejectionReasonOptions}
+                showNotes={showRejectionNotes}
+                confirmLabel="Reject Purchase Order"
+                showCancelButton={false}
+                loading={rejectLoading}
+                onConfirm={async () => {
+                  setRejectLoading(true);
+                  try {
+                    await onRejectPurchaseOrder?.(rejectTarget.id);
+                    setRejectedOrderIds((prev) => {
+                      const next = new Set(prev);
+                      next.add(rejectTarget.id);
+                      return next;
+                    });
+                    setApprovedOrderIds((prev) => {
+                      if (!prev.has(rejectTarget.id)) return prev;
+                      const next = new Set(prev);
+                      next.delete(rejectTarget.id);
+                      return next;
+                    });
+                    toast.error(`Purchase order ${rejectTarget.poNumber} has been rejected.`);
+                    setRejectTarget(null);
+                  } finally {
+                    setRejectLoading(false);
+                  }
+                }}
+                testId="po-reject-confirmation-card"
+              />
+            </OpsModalContent>
+          </OpsModal>
         )}
         {approveConfirmTarget && (
-          <ConfirmationDialog
+          <OpsModal
             open
-            onClose={() => setApproveConfirmTarget(null)}
-            title={`Approve Purchase Order · ${approveConfirmTarget.poNumber}`}
-            tone="success"
-            message={`Are you sure you want to approve purchase order ${approveConfirmTarget.poNumber}${approveConfirmTarget.vendor ? ` from ${approveConfirmTarget.vendor}` : ""}? You can record or complete payment after approval.`}
-            itemDetails={[
-              { label: "Purchase Order", value: approveConfirmTarget.poNumber },
-              ...(approveConfirmTarget.vendor ? [{ label: "Vendor", value: approveConfirmTarget.vendor }] : []),
-              ...(approveConfirmTarget.total ? [{ label: "Order Total", value: approveConfirmTarget.total }] : []),
-            ]}
-            showNotes
-            confirmLabel="Approve Purchase Order"
-            showCancelButton
-            loading={approveConfirmLoading}
-            onConfirm={async () => {
-              setApproveConfirmLoading(true);
-              try {
-                await onApprovePurchaseOrder?.(approveConfirmTarget.event);
-                setApprovedOrderIds((prev) => {
-                  const next = new Set(prev);
-                  next.add(approveConfirmTarget.event.purchaseOrderId);
-                  return next;
-                });
-                setApproveConfirmTarget(null);
-              } finally {
-                setApproveConfirmLoading(false);
-              }
-            }}
-            testId="po-approve-confirmation-dialog"
-          />
+            onClose={() => !approveConfirmLoading && setApproveConfirmTarget(null)}
+            role="alertdialog"
+            maxWidth="sm"
+            closeButtonLabel="Close approval dialog"
+            dataTestId="po-approve-confirmation-dialog"
+          >
+            <OpsModalContent>
+              <ApprovePurchaseOrderCard
+                disabledBgCard
+                title={`Approve Purchase Order · ${approveConfirmTarget.poNumber}`}
+                description={`Are you sure you want to approve purchase order ${approveConfirmTarget.poNumber}${approveConfirmTarget.vendor ? ` from ${approveConfirmTarget.vendor}` : ""}? You can record or complete payment after approval.`}
+                itemDetails={[
+                  { label: "Purchase Order", value: approveConfirmTarget.poNumber },
+                  ...(approveConfirmTarget.vendor ? [{ label: "Vendor", value: approveConfirmTarget.vendor }] : []),
+                  ...(approveConfirmTarget.total ? [{ label: "Order Total", value: approveConfirmTarget.total }] : []),
+                ]}
+                showNotes
+                confirmLabel="Approve Purchase Order"
+                showCancelButton={false}
+                loading={approveConfirmLoading}
+                onCancel={() => setApproveConfirmTarget(null)}
+                onConfirm={async () => {
+                  setApproveConfirmLoading(true);
+                  try {
+                    await onApprovePurchaseOrder?.(approveConfirmTarget.event);
+                    setApprovedOrderIds((prev) => {
+                      const next = new Set(prev);
+                      next.add(approveConfirmTarget.event.purchaseOrderId);
+                      return next;
+                    });
+                    setApproveConfirmTarget(null);
+                  } finally {
+                    setApproveConfirmLoading(false);
+                  }
+                }}
+                testId="po-approve-confirmation-card"
+              />
+            </OpsModalContent>
+          </OpsModal>
         )}
         {paymentTarget && (
           <PurchaseOrderApprovalModal
@@ -750,6 +898,15 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             onClose={() => setPaymentTarget(null)}
             purchaseOrderId={paymentTarget.purchaseOrderId}
             vendorNumber={paymentTarget.vendorNumber}
+            purchaseOrderNumber={String(serverGrid.rows.find((r) => Number(r.purchaseOrderId) === paymentTarget.purchaseOrderId)?.purchaseOrderNumber ?? `PO-${paymentTarget.purchaseOrderId}`)}
+            insuranceFee={insuranceOverrides.get(paymentTarget.purchaseOrderId)?.insuranceFee ?? orderInsuranceFee(serverGrid.rows.find((r) => Number(r.purchaseOrderId) === paymentTarget.purchaseOrderId) ?? {})}
+            orderSummaryLines={paymentSummaryLines(serverGrid.rows.find((r) => Number(r.purchaseOrderId) === paymentTarget.purchaseOrderId) ?? {}, paymentTarget.currency ?? "USD")}
+            insuranceService={insuranceService}
+            onInsuranceChange={(quote) => {
+              setInsuranceOverrides((previous) => new Map(previous).set(paymentTarget.purchaseOrderId, quote));
+              setPendingOverrides((previous) => new Map(previous).set(paymentTarget.purchaseOrderId, quote.pendingAmount));
+              setPaymentTarget((previous) => previous ? { ...previous, grandTotal: quote.grandTotal, pendingAmount: quote.pendingAmount } : previous);
+            }}
             grandTotal={paymentTarget.grandTotal}
             pendingAmount={paymentTarget.pendingAmount}
             currency={paymentTarget.currency}
@@ -757,7 +914,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             customerEmail={paymentTarget.customerEmail}
             customerPhone={paymentTarget.customerPhone}
             expressCheckout={expressCheckout}
-            onExpressPayment={async (provider, payment) => {
+            onExpressPayment={onExpressPayment ? async (provider, payment) => {
               try {
                 const receipt = await onExpressPayment?.(provider, payment);
                 const row = serverGrid.rows.find(
@@ -773,7 +930,8 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
                     : typeof row?.vendor === "string"
                       ? row.vendor
                       : undefined;
-                const nextPending = Math.max(0, Number((paymentTarget.pendingAmount - payment.amount).toFixed(2)));
+                await registerInsuredShipments(paymentTarget.purchaseOrderId, payment.insuranceFee);
+                const nextPending = payment.remainingAmount;
                 setPendingOverrides((prev) => new Map(prev).set(paymentTarget.purchaseOrderId, nextPending));
                 setPaymentTarget(null);
                 setCompletedPayment({
@@ -793,7 +951,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
                 const msg = err instanceof Error ? err.message : "Payment cancelled or failed.";
                 toast.error(msg);
               }
-            }}
+            } : undefined}
             loading={paymentLoading}
             onApproveAndPay={async (paymentData) => {
               setPaymentLoading(true);
@@ -802,6 +960,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
                   ...paymentTarget,
                   ...paymentData,
                 });
+                await registerInsuredShipments(paymentTarget.purchaseOrderId, paymentData.insuranceFee);
                 setPendingOverrides((prev) => new Map(prev).set(paymentTarget.purchaseOrderId, paymentData.remainingAmount));
                 setPaymentTarget(null);
                 setCompletedPayment({
@@ -819,6 +978,7 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
               } catch (err) {
                 const msg = err instanceof Error ? err.message : "Payment cancelled or failed.";
                 toast.error(msg);
+                throw err;
               } finally {
                 setPaymentLoading(false);
               }
@@ -834,6 +994,72 @@ export const PurchaseOrderGrid = forwardRef<HTMLDivElement, PurchaseOrderGridPro
             referenceLabel="Purchase Order"
             referenceValue={completedPayment.purchaseOrderNumber}
             testId="po-payment-completed-modal"
+          />
+        )}
+        {photosTarget && (
+          <InsurancePhotosModal open orderNumber={String(photosTarget.purchaseOrderNumber ?? `PO-${photosTarget.purchaseOrderId}`)} shipments={insuranceShipments(photosTarget)} initialShipmentId={photoShipmentId} service={insuranceService} onClose={() => setPhotosTarget(null)} onStartClaim={(shipmentId) => { setPhotoShipmentId(shipmentId); setClaimTarget(photosTarget); setPhotosTarget(null); }} />
+        )}
+        {claimTarget && (
+          <InsuranceClaimsModal open orderNumber={String(claimTarget.purchaseOrderNumber ?? `PO-${claimTarget.purchaseOrderId}`)} initialShipmentId={photoShipmentId} shipments={insuranceShipments(claimTarget).map((shipment) => {
+            const claim = claimOverrides.get(shipment.shipmentId);
+            return claim ? { ...shipment, claims: [...(shipment.claims ?? []), claim] } : shipment;
+          })} service={insuranceService} onClaimOpened={(claim) => setClaimOverrides((previous) => new Map(previous).set(claim.shipmentId, claim))} onClose={() => setClaimTarget(null)} />
+        )}
+        {returnTarget && (
+          <StartReturnModal
+            open
+            onClose={() => setReturnTarget(null)}
+            orderNumber={String(returnTarget.purchaseOrderDetails?.purchaseOrderNumber ?? returnTarget.purchaseOrderNumber ?? `PO-${String(returnTarget.purchaseOrderId ?? returnTarget.id)}`)}
+            currency={String(returnTarget.orderSummary?.currency ?? returnTarget.currency ?? "USD")}
+            items={(() => {
+              const shipments = Array.isArray(returnTarget.shipments) ? returnTarget.shipments : [];
+              const fromShipments: ReturnableOrderItem[] = shipments.flatMap((s: any, sIdx: number) =>
+                (Array.isArray(s.products) ? s.products : []).map((p: any, pIdx: number) => ({
+                  key: `${sIdx}-${p.product?.productId ?? p.productId}-${p.productVariantId ?? pIdx}`,
+                  productId: Number(p.product?.productId ?? p.productId ?? pIdx + 1),
+                  productVariantId: p.productVariantId != null ? Number(p.productVariantId) : undefined,
+                  title: String(p.product?.title ?? p.title ?? "PO item"),
+                  variantLabel: [p.variant?.sizeLabel, p.variant?.colorLabel, p.variant?.packagingLabel].filter(Boolean).join(" · "),
+                  sku: p.variant?.sku ?? p.sku,
+                  imageUrl: p.product?.mainImageUrl ?? p.variant?.images?.main,
+                  orderedQuantity: Number(p.allocatedQuantity ?? p.quantity ?? 1),
+                  unitPrice: Number(p.variant?.price ?? p.unitPrice ?? 45),
+                })),
+              );
+              return fromShipments.length > 0
+                ? fromShipments
+                : [
+                    {
+                      key: "po-default-1",
+                      productId: 101,
+                      title: "Purchase Order Item",
+                      variantLabel: "Standard",
+                      orderedQuantity: 5,
+                      unitPrice: Number(returnTarget.orderSummary?.grandTotal ?? 100) / 5,
+                    },
+                  ];
+            })()}
+            onSubmit={async (payload) => {
+              await onStartReturnSubmit?.(payload);
+              const id = Number(returnTarget.purchaseOrderId);
+              const existingReturns = Array.isArray(returnTarget.returnShipments) ? returnTarget.returnShipments : [];
+              const nextReturns = [
+                ...existingReturns,
+                {
+                  returnShipmentId: payload.returnShipmentId,
+                  status: "Return Initiated",
+                  trackingNumber: payload.trackingNumber,
+                  reason: payload.reason,
+                  refundAt: payload.refundAt,
+                  refundMethodLabel: payload.refundMethodLabel,
+                  refundAmount: payload.refundAmount,
+                  items: payload.items,
+                },
+              ];
+              setReturnOverrides((prev) => new Map(prev).set(id, { returnShipments: nextReturns }));
+              toast.success(`Return ${payload.returnShipmentId} created for ${payload.orderNumber}.`);
+            }}
+            testId="po-start-return-modal"
           />
         )}
       </div>

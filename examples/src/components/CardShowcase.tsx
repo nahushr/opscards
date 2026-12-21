@@ -20,7 +20,7 @@ const externalProjectComponentIds = new Set([
   "custom-shipment-allocation-card",
   "fulfillment-shipment-card",
   "available-couriers-card",
-  "review-thread",
+  "product-review",
   "sheet-ingest",
   "sheet-ingest-card",
   "sheet-ingest-id-card",

@@ -7,7 +7,17 @@ import type { ComponentDoc } from "./types";
 import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
-const REVIEWED_FEATURE_IDS = new Set(["Product", "Packaging", "FulfillmentCenters", "Order"]);
+const REVIEWED_FEATURE_IDS = new Set([
+  "Product",
+  "Packaging",
+  "FulfillmentCenters",
+  "Order",
+  "Shipments",
+  "Payments",
+  "Primitives",
+  "Navigation",
+  "toast",
+]);
 
 function scrollToCardAnchor(targetId: string, behavior: ScrollBehavior, attempt = 0): void {
   const target = document.getElementById(targetId);
@@ -141,6 +151,12 @@ export default function App(): JSX.Element {
     return FEATURE_GROUPS.find((g) => g.id === selectedFeatureId) ?? FEATURE_GROUPS[0];
   }, [selectedFeatureId]);
 
+  const selectFeature = (featureId: string): void => {
+    setSelectedFeatureId(featureId);
+    setSearchQuery("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <div className="opscards-app">
       {/* Top Navbar */}
@@ -257,10 +273,7 @@ export default function App(): JSX.Element {
               type="button"
               className={`feature-nav-item introduction-nav-item ${isIntroductionSelected ? "active" : ""}`}
               aria-current={isIntroductionSelected ? "page" : undefined}
-              onClick={() => {
-                setSelectedFeatureId(INTRODUCTION_ID);
-                setSearchQuery("");
-              }}
+              onClick={() => selectFeature(INTRODUCTION_ID)}
             >
               <span className="feature-icon">
                 <FeatureIcon name="introduction" size={16} />
@@ -288,10 +301,7 @@ export default function App(): JSX.Element {
                   type="button"
                   className={`feature-nav-item ${isActive ? "active" : ""}`}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => {
-                    setSelectedFeatureId(group.id);
-                    setSearchQuery("");
-                  }}
+                  onClick={() => selectFeature(group.id)}
                 >
                   {isReviewed ? (
                     <span
@@ -391,10 +401,7 @@ export default function App(): JSX.Element {
             </section>
           ) : isIntroductionSelected ? (
             <Introduction
-              onExploreProducts={() => {
-                setSelectedFeatureId(FEATURE_GROUPS[0]?.id ?? "");
-                setSearchQuery("");
-              }}
+              onExploreProducts={() => selectFeature(FEATURE_GROUPS[0]?.id ?? "")}
             />
           ) : (
             <section className="feature-section">

@@ -8,7 +8,7 @@ import { engineScenarios } from "./engineScenarios";
 import { fixtureNames, makeFixture, type FixtureName } from "./fixtures";
 import { sampleAllocationPackageLabels, sampleCustomShipmentAllocationLabels } from "../components/OrderAndShipments/data";
 import { sampleProductAllocationQueueLabels } from "../components/Products/data";
-import { sampleFulfillmentCenterDetailsCardLabels } from "../components/FulfillmentCenters/data";
+import { sampleLocationDetailsLabels } from "../components/FulfillmentCenters/data";
 import { sampleProductImageGalleryLabels } from "../components/Products/data";
 import { sampleFulfillmentShipmentLabels } from "../components/OrderAndShipments/shipmentLabels";
 
@@ -102,7 +102,7 @@ function FixtureApp(): JSX.Element {
         labels={sampleCustomShipmentAllocationLabels}
         productQueueLabels={sampleProductAllocationQueueLabels}
         packageAllocationLabels={sampleAllocationPackageLabels}
-        fulfillmentCenterLabels={sampleFulfillmentCenterDetailsCardLabels}
+        fulfillmentCenterLabels={sampleLocationDetailsLabels}
         imageGalleryLabels={sampleProductImageGalleryLabels}
         fulfillmentShipmentLabels={sampleFulfillmentShipmentLabels}
         deliveryAddress={specimen.deliveryAddress}

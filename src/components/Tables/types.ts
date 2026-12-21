@@ -19,6 +19,7 @@ import type { GridPackageDetailsCellLabels } from "../Grid/GridPackageDetailsCel
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
 import type { GridChipAddressLabels } from "../Grid/GridChip";
 import type { GridShippingAddressCellLabels } from "../Grid/GridShippingAddressCell";
+import type { LocationDetailsLabels } from "../FulfillmentCenters/LocationDetails";
 import type { ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 
@@ -84,6 +85,7 @@ export type SuperDataGridFilterModel = GridFilterModel & {
 export type SuperDataGridColumnType =
   | "user"
   | "peopleDetails"
+  | "locationDetails"
   | "peopleAuditPair"
   | "activity"
   | "address"
@@ -682,6 +684,7 @@ export interface SuperDataGridColumnOptions {
   titleDescription?: SuperDataGridTitleDescriptionOptions;
   activity?: SuperDataGridActivityOptions;
   peopleDetails?: SuperDataGridPeopleDetailsOptions;
+  locationDetails?: { labels?: Partial<LocationDetailsLabels>; showFacilityTag?: boolean; showCard?: boolean };
   /** Options for the reusable OpsCards user-details renderer. */
   user?: SuperDataGridPeopleDetailsOptions;
   companyDetails?: SuperDataGridCompanyDetailsOptions;

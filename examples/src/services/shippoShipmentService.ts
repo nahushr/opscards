@@ -336,4 +336,203 @@ export async function fetchShipmentRates(
   });
 }
 
-export const shippoShipmentService = { fetchRates: fetchShipmentRates };
+export interface ShippoLabelPurchaseResult {
+  shippoTransactionId: string;
+  shippoRateId: string;
+  labelStatus: string;
+  labelUrl?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  carrier?: string;
+  raw?: unknown;
+}
+
+export interface ShippoOrderPlacementResult {
+  rate: FulfillmentCourier;
+  label: ShippoLabelPurchaseResult;
+}
+
+export interface ShippoRefundResult {
+  refundId: string;
+  status: string;
+}
+
+export interface ShippoTrackingResult {
+  trackingStatus: string;
+  trackingStatusDetails?: string;
+  trackingStatusDate?: string;
+  eta?: string;
+}
+
+function shippoHeaders(token: string): Record<string, string> {
+  return {
+    Authorization: `ShippoToken ${token}`,
+    "Content-Type": "application/json",
+    "SHIPPO-API-VERSION": SHIPPO_API_VERSION,
+  };
+}
+
+/** Purchases a Shippo shipping label (`POST /transactions/`) for a quoted rate object ID. */
+export async function purchaseShippoLabel(
+  rateObjectId: string,
+  configuration?: Partial<ShippoConfiguration>,
+): Promise<ShippoLabelPurchaseResult> {
+  const token = configuration?.shippoApiToken?.trim() || SHIPPO_API_TOKEN.trim();
+  if (!token) throw new Error("A Shippo test token is required to purchase a label.");
+  const response = await fetch(`${getShippoApiBaseUrl(configuration)}/transactions/`, {
+    method: "POST",
+    headers: shippoHeaders(token),
+    body: JSON.stringify({
+      rate: rateObjectId,
+      label_file_type: "PDF",
+      async: false,
+    }),
+  });
+  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) {
+    throw new Error(shippoError(body, response.status));
+  }
+  const rateObj = body.rate && typeof body.rate === "object" ? (body.rate as Record<string, unknown>) : undefined;
+  return {
+    shippoTransactionId: String(body.object_id ?? ""),
+    shippoRateId: rateObjectId,
+    labelStatus: String(body.status ?? "SUCCESS"),
+    labelUrl: typeof body.label_url === "string" ? body.label_url : undefined,
+    trackingNumber: typeof body.tracking_number === "string" ? body.tracking_number : undefined,
+    trackingUrl: typeof body.tracking_url_provider === "string" ? body.tracking_url_provider : undefined,
+    carrier: rateObj && typeof rateObj.provider === "string" ? rateObj.provider : undefined,
+    raw: body,
+  };
+}
+
+/** Creates a Shippo shipment, fetches live rates, and buys the selected/lowest label. */
+export async function createShippoOrderAndLabel(
+  request: CustomShipmentAllocationRequest,
+  configuration?: Partial<ShippoConfiguration>,
+  preferredRateId?: string,
+): Promise<ShippoOrderPlacementResult> {
+  const rates = await fetchShipmentRates(request, configuration);
+  const selected = (preferredRateId ? rates.find((r) => r.providerRateId === preferredRateId) : undefined) ?? rates[0];
+  if (!selected?.providerRateId) {
+    throw new Error("Shippo returned rates without a purchasable rate object_id.");
+  }
+  const label = await purchaseShippoLabel(selected.providerRateId, configuration);
+  return { rate: selected, label };
+}
+
+/** Creates a Shippo return shipment (`extra.is_return = true`) and buys a return label. */
+export async function createShippoReturnOrder(
+  request: CustomShipmentAllocationRequest,
+  configuration?: Partial<ShippoConfiguration>,
+): Promise<ShippoOrderPlacementResult> {
+  const token = configuration?.shippoApiToken?.trim() || SHIPPO_API_TOKEN.trim();
+  if (!token) throw new Error("A Shippo test token is required to create a return shipment.");
+
+  const warehouseAddress = toShippoAddress(request.pickupLocation.address, "origin address");
+  const customerAddress = toShippoAddress(parseDestination(request.destination), "destination address");
+  const parcels = makeParcels(request);
+  const basePayload = buildShippoShipmentRequest(customerAddress, warehouseAddress, parcels, false);
+
+  const response = await fetch(`${getShippoApiBaseUrl(configuration)}/shipments/`, {
+    method: "POST",
+    headers: shippoHeaders(token),
+    body: JSON.stringify({
+      ...basePayload,
+      extra: { is_return: true },
+    }),
+  });
+  const body = (await response.json().catch(() => ({}))) as { rates?: ShippoRate[] };
+  if (!response.ok) {
+    throw new Error(shippoError(body, response.status));
+  }
+
+  const returnRates = (Array.isArray(body.rates) ? body.rates : [])
+    .map((rate, index): FulfillmentCourier | undefined => {
+      const amount = Number(rate.amount);
+      if (!Number.isFinite(amount) || amount < 0 || !rate.object_id) return undefined;
+      return {
+        courierCompanyId: index + 1,
+        courierName: rate.provider || "Carrier",
+        courierType: rate.servicelevel?.name || rate.servicelevel?.token || "Return",
+        providerRateId: rate.object_id,
+        providerImage: rate.provider_image_200 || rate.provider_image_75,
+        description: rate.duration_terms || undefined,
+        rate: amount,
+        estimatedDeliveryDays: rate.estimated_days == null ? "—" : String(rate.estimated_days),
+        edd: rate.estimated_delivery_date || undefined,
+        courierOption: rate,
+      };
+    })
+    .filter((r): r is FulfillmentCourier => r !== undefined)
+    .sort((a, b) => a.rate - b.rate);
+
+  if (!returnRates.length || !returnRates[0].providerRateId) {
+    throw new Error("Shippo returned no purchasable return rates.");
+  }
+
+  const label = await purchaseShippoLabel(returnRates[0].providerRateId, configuration);
+  return { rate: returnRates[0], label };
+}
+
+/** Cancels/refunds a purchased Shippo label (`POST /refunds/`). */
+export async function cancelShippoShipment(
+  shippoTransactionId: string,
+  configuration?: Partial<ShippoConfiguration>,
+): Promise<ShippoRefundResult> {
+  const token = configuration?.shippoApiToken?.trim() || SHIPPO_API_TOKEN.trim();
+  if (!token) throw new Error("A Shippo test token is required to cancel a shipment.");
+
+  const response = await fetch(`${getShippoApiBaseUrl(configuration)}/refunds/`, {
+    method: "POST",
+    headers: shippoHeaders(token),
+    body: JSON.stringify({
+      transaction: shippoTransactionId,
+      async: false,
+    }),
+  });
+  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) {
+    throw new Error(shippoError(body, response.status));
+  }
+  return {
+    refundId: String(body.object_id ?? `refund_${Date.now()}`),
+    status: String(body.status ?? "QUEUED"),
+  };
+}
+
+/** Fetches live tracking status from Shippo (`GET /tracks/{carrier}/{trackingNumber}`). */
+export async function fetchShippoTrackingStatus(
+  carrier: string,
+  trackingNumber: string,
+  configuration?: Partial<ShippoConfiguration>,
+): Promise<ShippoTrackingResult> {
+  const token = configuration?.shippoApiToken?.trim() || SHIPPO_API_TOKEN.trim();
+  if (!token) throw new Error("A Shippo test token is required to fetch tracking status.");
+
+  const response = await fetch(
+    `${getShippoApiBaseUrl(configuration)}/tracks/${encodeURIComponent(carrier.toLowerCase())}/${encodeURIComponent(trackingNumber)}`,
+    { headers: shippoHeaders(token) },
+  );
+  const body = (await response.json().catch(() => ({}))) as {
+    eta?: string;
+    tracking_status?: { status?: string; status_details?: string; status_date?: string };
+  };
+  if (!response.ok) {
+    throw new Error(shippoError(body, response.status));
+  }
+  return {
+    trackingStatus: body.tracking_status?.status ?? "UNKNOWN",
+    trackingStatusDetails: body.tracking_status?.status_details,
+    trackingStatusDate: body.tracking_status?.status_date,
+    eta: body.eta,
+  };
+}
+
+export const shippoShipmentService = {
+  fetchRates: fetchShipmentRates,
+  purchaseLabel: purchaseShippoLabel,
+  createOrderAndLabel: createShippoOrderAndLabel,
+  createReturnOrder: createShippoReturnOrder,
+  cancelShipment: cancelShippoShipment,
+  fetchTrackingStatus: fetchShippoTrackingStatus,
+};

@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -115,6 +116,26 @@ const purchaseOrderFormCardDefinitions: AddEditProductCardConfig[] = [
             type: AddEditProductFieldType.Custom,
             fullRow: true,
             defaultValue: {},
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "purchase-order-shipments",
+    title: "Shipments",
+    subtitle: "Confirmed fulfillment shipments and selected couriers.",
+    icon: createElement(LocalShippingOutlinedIcon),
+    sections: [
+      {
+        id: "shipments",
+        fields: [
+          {
+            name: "shippingAllocations",
+            label: "Shipments",
+            type: AddEditProductFieldType.Custom,
+            fullRow: true,
+            defaultValue: [],
           },
         ],
       },

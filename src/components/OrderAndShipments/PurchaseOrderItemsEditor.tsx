@@ -1,21 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { OpsModal } from "../Dialog/OpsModal";
-import { ProductPickerCard, type ProductPickerProduct } from "../Products/ProductPickerCard";
+import type { ProductPickerProduct } from "../Products/ProductPickerCard";
 import { ProductSearchCard } from "../Products/ProductSearchCard";
 import { ProductItemsSection, type ProductItemsSectionProps, type PurchaseOrderProductItemForm } from "../Products/ProductItemsSection";
 import { getPurchaseOrderLineAmounts, roundPurchaseOrderAmount } from "../Products/ProductItemCard";
-import { purchaseOrderItemsLabels, purchaseOrderTotalLabels, sampleProductPickerCardLabels, sampleProductSubDetailsLabels } from "./utils/purchaseOrderItemLabels";
+import { purchaseOrderItemsLabels, purchaseOrderTotalLabels, sampleProductSubDetailsLabels } from "./utils/purchaseOrderItemLabels";
 import { defaultCalculateTaxApi } from "./utils/orderSummaryHelper";
-import styles from "../../styles/orders.module.scss";
 import type { AddEditPurchaseOrderValues, AddEditPurchaseOrderProduct } from "./AddEditPurchaseOrder";
 
 export type PurchaseOrderItemsIntegration = Pick<ProductItemsSectionProps, "calculateShippingApi" | "calculateTaxApi" | "renderShippingOptimizationModal" | "getAllocationInventoryApi" | "getCurrencyForCountry" | "getStateCode" | "renderProductPickerModal">;
 
-const MAX_PRODUCT_PICKER_RESULTS = 24;
-
 export function PurchaseOrderItemsEditor({ form, disabled, catalog, integration, summaryContainer }: { summaryContainer: HTMLElement | null; form: UseFormReturn<AddEditPurchaseOrderValues>; disabled: boolean; catalog: readonly ProductPickerProduct[]; integration?: PurchaseOrderItemsIntegration }): JSX.Element {
-  const [executedSearch, setExecutedSearch] = useState("");
   const currency = useWatch({ control: form.control, name: "currency" });
   const address = useWatch({ control: form.control, name: "deliveryAddress" });
   const summary = useWatch({ control: form.control, name: "orderSummary" });
@@ -112,64 +108,94 @@ export function PurchaseOrderItemsEditor({ form, disabled, catalog, integration,
   return <Controller name="products" control={form.control} render={({ fieldState }) => <>
     <ProductItemsSection currency={currency} summaryContainer={summaryContainer} labels={purchaseOrderItemsLabels} grandTotalLabels={purchaseOrderTotalLabels} productDetailsLabels={sampleProductSubDetailsLabels} embedded disabled={disabled} productItems={items} onProductItemsChange={update} deliveryAddress={address} shippingAllocations={shippingAllocations} onShippingChange={onShippingChange} onTaxChange={setTax} calculateTaxApi={resolvedCalculateTaxApi} packagingFee={summary?.packagingFee} totalShippingCost={summary?.totalShipping} serviceFee={summary?.serviceFee} onServiceFeeChange={onServiceFeeChange} {...integration}
       renderProductPickerModal={integration?.renderProductPickerModal ?? (({ open, onClose, onProductSelect, selectedProductLines, requiredCurrency }) => {
-        const normalizedSearch = executedSearch.trim().toLocaleLowerCase();
-        const matchingProducts = normalizedSearch
-          ? catalog.filter(product => {
-              if (requiredCurrency && product.currency !== requiredCurrency) return false;
-              const variantSkus = Array.isArray(product.variants)
-                ? product.variants.map(variant => variant?.sku)
-                : [];
-              return [product.title, product.brand, product.sku, ...variantSkus]
-                .some(value => String(value ?? "").toLocaleLowerCase().includes(normalizedSearch));
-            })
-          : (requiredCurrency ? catalog.filter(p => p.currency === requiredCurrency) : catalog);
-        const visibleProducts = matchingProducts.slice(0, MAX_PRODUCT_PICKER_RESULTS);
+        const currencyCatalog = requiredCurrency
+          ? catalog.filter((p) => p.currency === requiredCurrency)
+          : [...catalog];
 
-        return <OpsModal open={open} onClose={() => { setExecutedSearch(""); onClose(); }} title="Add products" closeButtonLabel="Close product picker" maxWidth={false} fullWidth PaperProps={{ style: { width: "90vw", maxWidth: "90vw", height: "90vh", maxHeight: "90vh" } }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: 24, height: "100%", boxSizing: "border-box" }}>
-            <ProductSearchCard
-              variant="bar"
-              placeholder="Search by product name, brand, or SKU… (press Enter ↵ or click Search)"
-              onSearch={(query) => setExecutedSearch(query)}
-              onClear={() => setExecutedSearch("")}
-              resultsCount={matchingProducts.length}
-              totalCount={catalog.length}
-            />
-            <div className={styles.results}>
-              <ProductPickerCard
-                products={visibleProducts}
-                labels={sampleProductPickerCardLabels}
+        const searchCatalogApi = async (
+          query: string,
+          options?: { page?: number; limit?: number },
+        ) => {
+          const normalizedSearch = query.trim().toLocaleLowerCase();
+          const page = Math.max(1, options?.page ?? 1);
+          const limit = Math.max(1, options?.limit ?? 12);
+          const matchingProducts = normalizedSearch
+            ? currencyCatalog.filter((product) => {
+                const variantSkus = Array.isArray(product.variants)
+                  ? product.variants.map((variant) => variant?.sku)
+                  : [];
+                return [product.title, product.brand, product.sku, ...variantSkus]
+                  .some((value) => String(value ?? "").toLocaleLowerCase().includes(normalizedSearch));
+              })
+            : currencyCatalog;
+          const offset = (page - 1) * limit;
+          return {
+            products: matchingProducts.slice(offset, offset + limit),
+            total: matchingProducts.length,
+          };
+        };
+
+        const suggestionsCatalogApi = async (query: string) => {
+          const normalized = query.trim().toLocaleLowerCase();
+          if (!normalized) {
+            return { query, queries: [], products: [], categories: [] };
+          }
+          const matched = currencyCatalog.filter((product) => {
+            const variantSkus = Array.isArray(product.variants)
+              ? product.variants.map((variant) => variant?.sku)
+              : [];
+            return [product.title, product.brand, product.sku, ...variantSkus]
+              .some((value) => String(value ?? "").toLocaleLowerCase().includes(normalized));
+          });
+          return {
+            query,
+            queries: Array.from(new Set(matched.map((p) => p.title))).slice(0, 5),
+            products: matched.slice(0, 3).map((p) => ({
+              productId: p.productId,
+              title: p.title,
+              brand: p.brand,
+              price: p.price,
+              currency: p.currency,
+              thumbnail: p.images?.[0]?.url,
+            })),
+            categories: [],
+          };
+        };
+
+        return <OpsModal open={open} onClose={onClose} title="Add products" closeButtonLabel="Close product picker" maxWidth={false} fullWidth PaperProps={{ style: { width: "90vw", maxWidth: "90vw", height: "90vh", maxHeight: "90vh" } }}>
+          <div style={{ padding: 24, height: "100%", overflowY: "auto", boxSizing: "border-box" }}>
+            {open && (
+              <ProductSearchCard
+                key={requiredCurrency ?? "all"}
+                variant="card"
+                disabledBgCard
+                testId="purchase-order-product-search"
+                pageSize={12}
+                placeholder="Search by product name, brand, or SKU… (press Enter ↵ or click Search)"
+                searchApi={searchCatalogApi}
+                suggestionsApi={suggestionsCatalogApi}
                 selectedProductLines={selectedProductLines}
-                onAdd={(_id, variantId, quantity, price) => {
-                  const product = catalog.find(p => p.productId === _id);
-                  const variant = product?.variants.find(v => v.productVariantId === variantId);
+                onAddProduct={(product, variantId, quantity, price) => {
+                  const variant = product.variants.find((v) => v.productVariantId === variantId);
                   onProductSelect({
-                    productId: _id,
+                    productId: product.productId,
                     productVariantId: variantId,
-                    productTitle: product?.title,
-                    title: product?.title,
+                    productTitle: product.title,
+                    title: product.title,
                     variantLabel: [variant?.sizeLabel, variant?.colorLabel, variant?.packagingLabel].filter(Boolean).join(" / "),
-                    sku: variant?.sku ?? product?.sku ?? "",
-                    brand: product?.brand,
-                    currency: variant?.currency ?? product?.currency,
+                    sku: variant?.sku ?? product.sku ?? "",
+                    brand: product.brand,
+                    currency: variant?.currency ?? product.currency,
                     quantity: quantity ?? 1,
                     pricePerUnit: price ?? 0,
-                    images: product?.images,
+                    discount: variant?.discount ?? product.discount ?? 0,
+                    isDiscountPercent: variant?.isDiscountPercent ?? product.isDiscountPercent ?? false,
+                    images: product.images,
                     product,
                     variant,
                   });
                 }}
               />
-            </div>
-            {matchingProducts.length === 0 && (
-              <p role="status" style={{ textAlign: "center", color: "#627d70", padding: "40px 0", fontSize: 14 }}>
-                No products match “{executedSearch}”. Press Clear to view all products.
-              </p>
-            )}
-            {matchingProducts.length > visibleProducts.length && (
-              <p role="status" style={{ fontSize: 13, color: "#627d70", textAlign: "center", margin: 0 }}>
-                Showing the first {visibleProducts.length} of {matchingProducts.length} matches. Use a more specific search to narrow results.
-              </p>
             )}
           </div>
         </OpsModal>;

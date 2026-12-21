@@ -18,8 +18,7 @@ import { PackageAccordionList, type PackageAccordionLabels } from "../Packaging/
 import { FulfillmentShipmentCard } from "./FulfillmentShipmentCard";
 import type { FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
 import type { ShippingCarrierConfiguration } from "./ShippingCarrierSetup";
-import { FulfillmentCenterDetailsCard, getFulfillmentCenterLabel } from "../FulfillmentCenters/FulfillmentCenterDetailsCard";
-import type { FulfillmentCenterDetailsCardLabels } from "../FulfillmentCenters/FulfillmentCenterDetailsCard";
+import { LocationDetails, getLocationDetails, getLocationDetailsLabel, type LocationDetailsLabels } from "../FulfillmentCenters/LocationDetails";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import { calculateInventoryAllocation, type AddressPoint } from "./utils/shippingHelper";
 import {
@@ -194,7 +193,7 @@ export interface CustomShipmentAllocationCardProps<C extends FulfillmentCourier 
   /** Display labels used by the package contents list inside the allocation editor. */
   packageAllocationLabels?: Partial<PackageAccordionLabels>;
   /** Display copy and formatting defaults used by each pickup location card. */
-  fulfillmentCenterLabels: FulfillmentCenterDetailsCardLabels;
+  fulfillmentCenterLabels: LocationDetailsLabels;
   /** Display copy for the shipment and courier review shown after quoting rates. */
   fulfillmentShipmentLabels: FulfillmentShipmentCardLabels;
   currency: string;
@@ -371,7 +370,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
   initialPickupLocationId, initialSelectedLocationIds, initialSelectedProductId,
   deliveryAddress, autoSuggest = false, onAllocationChange,
 }: CustomShipmentAllocationCardProps<C>): JSX.Element {
-  const pickupName = (location: CustomAllocationPickupLocation) => getFulfillmentCenterLabel(location, fulfillmentCenterLabels);
+  const pickupName = (location: CustomAllocationPickupLocation) => getLocationDetailsLabel(location, fulfillmentCenterLabels);
   const editorRef = useRef<HTMLElement>(null);
   const queueRef = useRef<HTMLElement>(null);
   const quoteRef = useRef<HTMLElement>(null);
@@ -1283,7 +1282,7 @@ function AllocationWorkspace<C extends FulfillmentCourier>({
           </> : <>
             {location && (
               <div className={styles.locationHeaderWrapper}>
-                <FulfillmentCenterDetailsCard location={location} labels={fulfillmentCenterLabels} testId="allocation-pickup-details" />
+                <LocationDetails location={getLocationDetails(location)} labels={fulfillmentCenterLabels} showFacilityTag testId="allocation-pickup-details" />
                 {renderLocationPlacedBoxes(location.pickupLocationId)}
               </div>
             )}

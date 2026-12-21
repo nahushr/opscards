@@ -720,6 +720,7 @@
 .approvalOrderAmounts {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
   padding-top: 10px;
@@ -1216,4 +1217,147 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   text-align: right;
   word-break: break-all;
+}
+
+.insuranceChoice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #b7dfd0;
+  border-radius: 12px;
+  background: #f3faf6;
+  color: #174a35;
+  cursor: pointer;
+  input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: #087f70; }
+  strong, small { display: block; }
+  small { margin-top: 4px; color: #536b60; }
+}
+.insuranceError { color: #b42318; font-size: 0.875rem; }
+.insurancePhotos {
+  display: grid;
+  gap: 16px;
+  label { display: grid; gap: 6px; font-weight: 700; }
+  p { margin: 0; }
+  select { width: 100%; }
+}
+.insurancePhotosCard {
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid #dce7e2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(20, 55, 42, 0.06);
+}
+.insurancePhotoCategory {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  > span { color: #64748b; font-size: 0.85rem; }
+  button { width: fit-content; padding: 7px 12px; border: 1px solid #9cc9b8; border-radius: 8px; background: #fff; color: #116149; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+.insurancePhotoAttachments {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  > article {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+.insurancePhotoFile { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.claimGuidance { padding: 14px 16px; border: 1px solid #b8deda; border-radius: 10px; background: #effaf8; color: #285a50; }
+.insuranceClaimsList { display: grid; gap: 8px; }
+.insuranceClaimsList button { justify-content: flex-start; text-align: left; }
+.insuranceClaimsWorkspace { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.insuranceClaimConversation { min-width: 0; display: flex; flex-direction: column; }
+.insuranceStartClaimPanel { display: grid; gap: 14px; max-width: 720px; }
+.insuranceClaimShipmentContext { margin: 0; padding: 12px 14px; border: 1px solid #dce9df; border-radius: 10px; background: #f7fbf8; color: #52665d; }
+.insuranceClaimChat { height: 760px; min-height: 760px; min-width: 0; flex: 1; }
+.insuranceClaimsModalFooter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #e2ece7;
+}
+
+@media (max-width: 900px) {
+  .insuranceClaimsWorkspace { grid-template-columns: minmax(0, 1fr); }
+}
+
+.insuranceClaimsModalSurface {
+  width: 90vw !important;
+  max-width: 90vw !important;
+  height: 90vh;
+  max-height: 90vh;
+
+  .insuranceClaimsModalBody {
+    display: flex !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    padding: 16px 24px 48px !important;
+  }
+
+  .insurancePhotos {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .insuranceClaimsPanel {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .insuranceStartClaimPanel {
+    min-height: 0;
+    flex: 1 1 auto;
+    align-content: start;
+    overflow: hidden;
+  }
+
+  .insuranceClaimsWorkspace {
+    min-height: 0;
+    height: 100%;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .insuranceClaimConversation {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .insuranceClaimChat {
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .insuranceClaimsChatCard {
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .insuranceClaimsModalSurface { width: 96vw !important; max-width: 96vw !important; height: 92vh; max-height: 92vh; }
+  .insuranceClaimsModalSurface .insuranceClaimsModalBody { padding: 12px 12px 32px !important; }
 }

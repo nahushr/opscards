@@ -11,7 +11,7 @@ import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { StorefrontSurface } from "../Content/StorefrontSurface";
 import type { Metrics } from "../Metrics/metricsTypes";
-import { PaymentGatewayButtons, type PaymentGatewayButtonsProps } from "../Payments/PaymentGatewaySetup";
+import { PaymentGatewayButtons, type PaymentGatewayButtonsProps } from "../Payments/PaymentGatewayButtons";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
 
 export type StorefrontOrderSummaryIconKey =

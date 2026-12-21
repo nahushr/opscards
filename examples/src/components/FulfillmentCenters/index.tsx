@@ -2,7 +2,7 @@ import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
   addEditFulfillmentCenterApiDoc,
-  fulfillmentCenterDetailsCardApiDoc,
+  locationDetailsApiDoc,
   inventoryLocationCardApiDoc,
   pickupLocationGridApiDoc,
   productStockLocationListApiDoc,
@@ -11,7 +11,7 @@ import {
 
 import {
   addEditFulfillmentCenterProps,
-  fulfillmentCenterDetailsCardProps,
+  locationDetailsProps,
   pickupLocationGridProps,
   productStockLocationListProps,
   sampleInventoryLocationCardProps,
@@ -21,18 +21,25 @@ import {
 import AddEditFulfillmentCenterExample from "./components/AddEditFulfillmentCenterExample";
 import ProductStockLocationListExample from "./components/ProductStockLocationListExample";
 import InventoryLocationCardExample from "./components/InventoryLocationCardExample";
-import FulfillmentCenterDetailsCardExample from "./components/FulfillmentCenterDetailsCardExample";
+import LocationDetailsExample from "./components/LocationDetailsExample";
 import PickupLocationGridExample from "./components/PickupLocationGridExample";
 import ViewPickupLocationDetailsExample from "./components/ViewPickupLocationDetailsExample";
 
 import addEditFulfillmentCenterCode from "./components/AddEditFulfillmentCenterExample.tsx?raw";
 import productStockLocationListCode from "./components/ProductStockLocationListExample.tsx?raw";
 import inventoryLocationCardCode from "./components/InventoryLocationCardExample.tsx?raw";
-import fulfillmentCenterDetailsCardCode from "./components/FulfillmentCenterDetailsCardExample.tsx?raw";
+import locationDetailsCode from "./components/LocationDetailsExample.tsx?raw";
 import pickupLocationGridCode from "./components/PickupLocationGridExample.tsx?raw";
 import viewPickupLocationDetailsCode from "./components/ViewPickupLocationDetailsExample.tsx?raw";
 
 export const fulfillmentCentersComponents: ComponentDoc[] = [
+  {
+    ...locationDetailsApiDoc,
+    category: "FulfillmentCenters",
+    dataPreview: locationDetailsProps,
+    code: locationDetailsCode,
+    render: () => <LocationDetailsExample />,
+  },
   {
     ...inventoryLocationCardApiDoc,
     category: "FulfillmentCenters",
@@ -46,13 +53,6 @@ export const fulfillmentCentersComponents: ComponentDoc[] = [
     dataPreview: productStockLocationListProps,
     code: productStockLocationListCode,
     render: () => <ProductStockLocationListExample />,
-  },
-  {
-    ...fulfillmentCenterDetailsCardApiDoc,
-    category: "FulfillmentCenters",
-    dataPreview: fulfillmentCenterDetailsCardProps,
-    code: fulfillmentCenterDetailsCardCode,
-    render: () => <FulfillmentCenterDetailsCardExample />,
   },
   {
     ...pickupLocationGridApiDoc,

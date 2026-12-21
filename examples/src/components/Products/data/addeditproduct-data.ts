@@ -12,13 +12,13 @@ import {
   type AddEditProductCardConfig,
   type AddEditProductProps,
   type AddEditProductValues,
-  type FulfillmentCenterDetailsCardLabels,
+  type LocationDetailsLabels,
   type PickupLocationGridProps,
   type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
 import { createLocationInventoryEndpoints, fetchProducts, queryPickupLocationsServerApi } from "../../../services";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
-import { sampleFulfillmentCenterDetailsCardLabels } from "../../FulfillmentCenters/data/fulfillmentcenterdetailscard-data";
+import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locationdetails-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleProductImageGalleryLabels } from "./productimagegallery-data";
 
@@ -86,7 +86,7 @@ export interface AddEditProductShowcaseData {
   testData: AddEditProductValues;
   preview: AddEditProductPreviewConfig;
   imageGalleryLabels: ProductImageGalleryLabels;
-  locationDetailsLabels: FulfillmentCenterDetailsCardLabels;
+  locationDetailsLabels: LocationDetailsLabels;
   pickupLocationGridProps: Partial<PickupLocationGridProps>;
 }
 
@@ -326,7 +326,7 @@ export const addEditProductPickupLocationGridProps: Partial<PickupLocationGridPr
   dataTestId: "product-pickup-location-grid",
   labels: tableGridLabels,
   imageGalleryLabels: sampleProductImageGalleryLabels,
-  locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
+  locationDetailsLabels: sampleLocationDetailsLabels,
   externalIdentifierOptions: pickupLocationExternalIdentifierOptions,
   hideIncludeDeleted: true,
   inventoryEndpoints: productLocationInventoryEndpoints,
@@ -370,6 +370,6 @@ export const addEditProductData: AddEditProductShowcaseData = {
   testData: addEditProductTestData,
   preview: addEditProductDataExample,
   imageGalleryLabels: sampleProductImageGalleryLabels,
-  locationDetailsLabels: sampleFulfillmentCenterDetailsCardLabels,
+  locationDetailsLabels: sampleLocationDetailsLabels,
   pickupLocationGridProps: addEditProductPickupLocationGridProps,
 };

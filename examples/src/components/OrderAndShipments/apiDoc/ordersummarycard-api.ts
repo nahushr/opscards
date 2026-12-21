@@ -16,6 +16,7 @@ export const orderSummaryCardApiDoc: Omit<ComponentDoc, "category" | "code" | "r
     { name: "action / actionDetail", type: "ReactNode", required: false, description: "Host-owned CTA rendered below the total." },
     { name: "actionButton", type: "OrderSummaryActionButtonData", required: false, description: "Optional green CTA. The host supplies its label, icon, click handler, disabled state, and test ID." },
     { name: "card", type: "boolean", required: false, default: "true", description: "Adds the OrderSummaryCard border, background, padding, and elevation when true. Set false when embedding the summary in another card." },
+    { name: "serviceFeeInput", type: "OrderSummaryServiceFeeInput", required: false, description: "Optional interactive service-fee currency textbox configuration rendered on the service-fee row instead of plain text." },
     { name: "className / style / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
@@ -34,7 +35,21 @@ export const orderSummaryCardApiDoc: Omit<ComponentDoc, "category" | "code" | "r
   action?: ReactNode;
   actionButton?: OrderSummaryActionButtonData;
   card?: boolean;
+  serviceFeeInput?: OrderSummaryServiceFeeInput;
   testId?: string;
+}
+
+export interface OrderSummaryServiceFeeInput {
+  value: number | "";
+  onChange: (value: number) => void;
+  currency?: string;
+  label?: ReactNode;
+  icon?: OpsIconValue;
+  placeholder?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  testId?: string;
+  after?: ReactNode;
 }`,
     fields: [
       { name: "lines[]", type: "OrderSummaryLine[]", required: true, description: "Breakdown line rows for subtotal, discounts, packaging, freight, and tax." },

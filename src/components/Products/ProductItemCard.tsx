@@ -10,7 +10,7 @@ import {
 } from "./ProductSubDetailsComponent";
 import { formatOpsCurrency, formatOpsDateTime, formatOpsNumber } from "../../utils/formatters";
 import { CardFrame, Icon } from "../Content/shared";
-import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { ProductImageGallery } from "./ProductImageGallery";
 import { GridChip } from "../Grid/GridChip";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import {
@@ -527,24 +527,6 @@ function SingleProductItemCard({
   const fallbackImage = getFallbackProductImage(item.productId, productTitle);
   const images = candidateImages.length > 0 ? candidateImages : [{ src: fallbackImage.url, alt: fallbackImage.label }];
 
-  const lineItemVariants = item.product?.variants;
-  const imageVariants: ProductGalleryVariantSource[] | undefined = lineItemVariants?.length
-    ? lineItemVariants.map((v) => {
-        const variantImgList = v.images
-          ? Object.entries(v.images).map(([key, url]) => ({ url, label: key }))
-          : images.map((img) => ({ url: img.src, label: img.alt }));
-        return {
-          id: v.productVariantId,
-          label: [v.sizeLabel?.trim(), v.colorLabel?.trim()].filter(Boolean).join(" · ") || formatLabel(labels.variantFallbackTemplate, { variantId: v.productVariantId ?? "" }),
-          sizeLabel: v.sizeLabel,
-          colorLabel: v.colorLabel,
-          color: v.color,
-          colorHex: v.color,
-          previewUrl: variantImgList[0]?.url,
-          images: variantImgList,
-        };
-      })
-    : undefined;
   const currencyFormatOptions = {
     currency,
     locale,
@@ -684,8 +666,7 @@ function SingleProductItemCard({
               <ProductImageGallery
                 labels={labels.imageGalleryLabels}
                 images={images}
-                imageVariants={imageVariants}
-                initialVariantId={item.productVariantId}
+                variantModalType="tabs"
                 title={productTitle}
                 variantLabel={variant}
                 testId={`${testId}-gallery`}

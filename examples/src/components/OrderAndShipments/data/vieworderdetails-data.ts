@@ -7,7 +7,11 @@ import type {
 } from "@simplishelf/opscards";
 import type { ProductVariantGridInfo } from "@simplishelf/opscards";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
-import { pickupLocationInventoryProductRows } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
+import { mockInsuranceService, validateMockPromoSync } from "../../../services";
+import {
+  pickupLocationInventoryProductGridOptions,
+  pickupLocationInventoryProductRows,
+} from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
 const roundCurrency = (amount: number): number => Math.round((amount + Number.EPSILON) * 100) / 100;
 
@@ -30,7 +34,19 @@ const orderLines = pickupLocationInventoryProductRows
       .filter(Boolean)
       .join(" · ");
 
+    const orderedVariant = primaryVariant
+      ? {
+          ...primaryVariant,
+          quantity,
+          price: unitPrice,
+          finalPrice: currentPrice,
+          discount: unitPrice > currentPrice ? roundCurrency(unitPrice - currentPrice) : 0,
+          isDiscountPercent: false,
+        }
+      : undefined;
+
     return {
+      ...product,
       productId: Number(product.productId),
       sku: String(primaryVariant?.sku ?? product.sku ?? `ORDER-${product.productId}`),
       title: String(product.title ?? "Order product"),
@@ -42,17 +58,24 @@ const orderLines = pickupLocationInventoryProductRows
       image: images[0]?.url,
       images,
       category: String(product.category ?? ""),
-      variants,
+      variants: orderedVariant ? [orderedVariant] : [],
       discountAmount: roundCurrency(Math.max(0, unitPrice - currentPrice) * quantity),
     };
   });
 
 const productsSubtotal = roundCurrency(orderLines.reduce((sum, line) => sum + line.lineTotal, 0));
-const totalDiscount = roundCurrency(orderLines.reduce((sum, line) => sum + line.discountAmount, 0));
+const computedDiscount = roundCurrency(orderLines.reduce((sum, line) => sum + line.discountAmount, 0));
+const totalDiscount = computedDiscount > 0 ? computedDiscount : roundCurrency(productsSubtotal * 0.08);
+const appliedPromo = validateMockPromoSync("FLASH002", {
+  orderSubtotal: Math.max(0, productsSubtotal - totalDiscount),
+  currency: "USD",
+}).promo ?? null;
+const promoDiscount = appliedPromo?.discountAmount ?? 0;
 const packagingFee = 12.5;
 const totalShipping = 24.95;
-const salesTax = roundCurrency((productsSubtotal - totalDiscount) * 0.0825);
-const grandTotal = roundCurrency(productsSubtotal - totalDiscount + packagingFee + totalShipping + salesTax);
+const insuranceFee = 14.5;
+const salesTax = roundCurrency(Math.max(0, productsSubtotal - totalDiscount - promoDiscount) * 0.0825);
+const grandTotal = roundCurrency(Math.max(0, productsSubtotal - totalDiscount - promoDiscount) + packagingFee + totalShipping + insuranceFee + salesTax);
 
 const orderShipmentProducts: FulfillmentShipment["products"] = orderLines.map((line) => {
   const productId = Number(line.productId ?? 0);
@@ -124,8 +147,10 @@ export const sampleOrderDetailsData: ViewOrderData = {
   currency: "USD",
   productsSubtotal,
   totalDiscount,
+  appliedPromo,
   packagingFee,
   totalShipping,
+  insuranceFee,
   salesTax,
   grandTotal,
   customerFirstName: "Samantha",
@@ -142,42 +167,66 @@ export const sampleOrderDetailsData: ViewOrderData = {
     country: "United States",
   },
   lines: orderLines,
-  shipments: [
-    {
-      shipmentId: "SHIP-90214-1",
+  shipments: Array.from({ length: 10 }, (_, idx) => {
+    const shipmentId = 902141 + idx;
+    const perShipmentProducts = orderShipmentProducts.slice(
+      (idx * 2) % orderShipmentProducts.length,
+      ((idx * 2) % orderShipmentProducts.length) + 2,
+    );
+    const productsForShipment = perShipmentProducts.length > 0 ? perShipmentProducts : orderShipmentProducts.slice(0, 2);
+    const totalQty = productsForShipment.reduce((sum, product) => sum + product.allocatedQuantity, 0);
+    return {
+      shipmentId,
+      providerParcelId: `fig_parcel_ord_90214_${idx + 1}`,
       pickupLocation: {
-        pickupLocationId: 7,
-        addressNickName: "Seattle Regional Depot",
+        pickupLocationId: 7 + (idx % 4),
+        addressNickName: idx % 2 === 0 ? "Seattle Regional Depot" : "Newark East Coast DC",
         address: {
-          streetAddress: "6000 4th Avenue South",
-          city: "Seattle",
-          state: "WA",
-          postalCode: "98108",
+          streetAddress: idx % 2 === 0 ? "6000 4th Avenue South" : "880 Portside Blvd",
+          city: idx % 2 === 0 ? "Seattle" : "Newark",
+          state: idx % 2 === 0 ? "WA" : "NJ",
+          postalCode: idx % 2 === 0 ? "98108" : "07114",
           country: "United States",
-          nameOnAddress: "Seattle Regional Depot",
+          nameOnAddress: idx % 2 === 0 ? "Seattle Regional Depot" : "Newark East Coast DC",
           emailOnAddress: "receiving.seattle@example.com",
           phoneOnAddress: "+1 (206) 555-0137",
         },
       },
-      totalWeightKgs: roundCurrency(orderShipmentWeights.reduce((sum, weight) => sum + weight, 0)),
-      totalQuantity: orderShipmentProducts.reduce((sum, product) => sum + product.allocatedQuantity, 0),
-      products: orderShipmentProducts,
-      packagesUsed: orderShipmentPackages,
-      packagingCost: packagingFee,
+      totalWeightKgs: roundCurrency(Math.max(1.2, totalQty * 0.65)),
+      totalQuantity: totalQty,
+      products: productsForShipment,
+      packagesUsed: orderShipmentPackages.slice(0, 1),
+      packagingCost: roundCurrency(packagingFee / 10),
       availableCouriers: [orderShipmentCourier],
       selectedCourier: orderShipmentCourier,
-      trackingNumber: "UPS-902148810-US",
+      trackingNumber: `UPS-9021488${10 + idx}-US`,
       trackingUrl: "https://www.ups.com/track",
-      status: "Dispatched",
-      estimatedDeliveryDate: "Nov 25, 2026",
-    },
-  ],
+      status: idx < 4 ? "Delivered" : idx < 8 ? "Dispatched" : "In Transit",
+      estimatedDeliveryDate: `Nov ${20 + (idx % 8)}, 2026`,
+    };
+  }),
   paymentMethod: {
+    paymentId: 9021401,
+    paymentType: "PAYMENT",
+    paymentStatus: "CAPTURED",
+    paymentGateway: "STRIPE",
+    currency: "USD",
+    orderAmount: grandTotal,
+    amountPaid: grandTotal,
+    settlementStatus: "SETTLED",
+    settlementId: "STL-9021401",
+    settledAt: "2026-11-18T11:05:00.000Z",
+    paymentMethod: "CARD",
+    cardNetwork: "Visa",
+    cardLast4: "4242",
+    cardType: "Credit",
     brand: "Visa",
     last4: "4242",
     cardholderName: "Samantha Reed",
     status: "Captured & Settled",
     transactionId: "TXN-884920194",
+    stripePaymentIntentId: "pi_3Qx884920194",
+    paymentDate: "2026-11-18T10:14:00.000Z",
   },
   notes: "Leave package with doorman if resident is unavailable.",
   createdBy: { name: "Storefront Checkout", email: "checkout@simplishelf.com" },
@@ -189,6 +238,15 @@ export const sampleOrderDetailsData: ViewOrderData = {
 export const viewOrderDetailsProps: ViewOrderDetailsProps = {
   data: sampleOrderDetailsData,
   shipmentLabels: sampleFulfillmentShipmentLabels,
+  insuranceService: mockInsuranceService,
+  productGrid: {
+    ...pickupLocationInventoryProductGridOptions,
+    variantDetails: {
+      ...pickupLocationInventoryProductGridOptions.variantDetails,
+      quantityVisible: true,
+      quantityEditable: false,
+    },
+  },
   icons: {
     details: "receipt",
     customer: "person",

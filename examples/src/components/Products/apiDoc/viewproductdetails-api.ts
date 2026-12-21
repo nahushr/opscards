@@ -12,6 +12,7 @@ export const viewProductDetailsApiDoc: Omit<ComponentDoc, "category" | "code" | 
     { name: "labels / auditLabels", type: "ViewProductDetailsLabels / AuditTrailCardLabels", required: false, description: "Legacy layout copy, field names, audit copy, and empty-value text." },
     { name: "icons", type: "Partial<Record<string, ReactNode | string>>", required: false, description: "Semantic icon key or icon node overrides keyed by card id or field name, including sizeLabel, sku, colorLabel, color, hsCode, condition, and price." },
     { name: "imageGalleryLabels / locationLabels", type: "ProductImageGalleryLabels / ProductStockLocationListLabels", required: false, description: "Full gallery and inventory-location copy forwarded to nested components." },
+    { name: "productReview", type: 'Omit<ProductReviewProps, "mode">', required: false, description: "Render product reviews in a separate card with store-mode replies enabled." },
     { name: "inventoryDialog", type: "PickupLocationInventoryDialogOptions", required: false, description: "Configures the location-scoped Products and Packages modal opened from variant inventory chips." },
     { name: "expandedVariantIds / onExpandedVariantIdsChange", type: "readonly (string | number)[] / callback", required: false, description: "Controlled expanded variant identifier list and state callback." },
     { name: "onImageClick / onChipClick", type: "callbacks", required: false, description: "Image event payload and selected chip plus its data field path." },

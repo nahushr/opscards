@@ -66,17 +66,20 @@ export function GridActionsCell({
         const identity = `${action.key} ${action.label}`;
         const isDestructive = action.color === "error" || /(deactivate|delete|cancel)/i.test(identity);
         const isSuccess = action.color === "success";
+        const isReturn = /start.?return/i.test(identity);
         const isView = /\bview\b/i.test(identity);
         const isEdit = /\bedit\b/i.test(identity);
         const semanticClass = isDestructive
           ? styles.gridActionButtonDestructive
           : isSuccess
             ? styles.gridActionButtonSuccess
-            : isView
-              ? styles.gridActionButtonView
-              : isEdit
-                ? styles.gridActionButtonEdit
-                : "";
+            : isReturn
+              ? styles.gridActionButtonReturn
+              : isView
+                ? styles.gridActionButtonView
+                : isEdit
+                  ? styles.gridActionButtonEdit
+                  : "";
         const button = (
           <GridActionButton
             href={action.href}

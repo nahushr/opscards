@@ -1,9 +1,11 @@
-import { forwardRef, useMemo } from "react";
+import { forwardRef, useMemo, useState } from "react";
 import type { OpsGridColumnsConfig } from "../../models";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
-import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams, GridValidRowModel } from "@mui/x-data-grid";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import { OpsModal } from "../Dialog/OpsModal";
+import { ViewPaymentDetails, type ViewPaymentData } from "./ViewPaymentDetails";
 
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
@@ -17,6 +19,7 @@ import { GridPaymentCustomerSourceCell } from "../Grid/GridPaymentCustomerSource
 import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
 import type { SuperDataGridFilterField } from "../Tables/types";
+import styles from "../../styles/payments.module.scss";
 
 export const PAYMENTS_GRID_COLUMNS = {
   PAYMENT_DETAILS: "paymentDetails",
@@ -32,10 +35,16 @@ export type PaymentsGridServerRequest = GridServerRequestPayload;
 /** Canonical payment filter fields supporting flat and nested filterQuery trees. */
 export const DEFAULT_PAYMENT_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
   { field: "paymentId", headerName: "Payment ID", type: "number" },
+  { field: "paymentType", headerName: "Transaction Type", type: "string" },
+  { field: "isRefund", headerName: "Is Refund", type: "boolean" },
   { field: "paymentStatus", headerName: "Payment Status", type: "string" },
+  { field: "settlementStatus", headerName: "Settlement Status", type: "string" },
+  { field: "refundStatus", headerName: "Refund Status", type: "string" },
   { field: "paymentGateway", headerName: "Gateway", type: "string" },
   { field: "paymentMethod", headerName: "Method", type: "string" },
+  { field: "cardNetwork", headerName: "Card Network", type: "string" },
   { field: "amountPaid", headerName: "Amount Paid", type: "number" },
+  { field: "amountRefunded", headerName: "Amount Refunded", type: "number" },
   { field: "refundCount", headerName: "Refund Count", type: "number" },
   { field: "invoiceId", headerName: "Invoice ID", type: "string" },
   { field: "customerName", headerName: "Customer Name", type: "string" },
@@ -44,7 +53,7 @@ export const DEFAULT_PAYMENT_FILTER_FIELDS: readonly SuperDataGridFilterField[] 
 ];
 
 export interface PaymentsGridColumnHandlers {
-  onView?: (paymentId: string | number) => void;
+  onView?: (paymentId: string | number, row?: GridValidRowModel) => void;
   onRefund?: (paymentId: string | number) => void;
   onShare?: (paymentId: string | number) => void;
   canView?: boolean;
@@ -161,7 +170,7 @@ export function getPaymentsGridColumns(handlers: PaymentsGridColumnHandlers = {}
             label: "View",
             icon: <VisibilityOutlinedIcon fontSize="small" />,
             dataTestId: `payment-action-view-${paymentId}`,
-            onClick: () => onView?.(paymentId),
+            onClick: () => onView?.(paymentId, row),
           });
         }
 
@@ -226,6 +235,8 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
     },
     ref,
   ) {
+    const [viewTarget, setViewTarget] = useState<ViewPaymentData | null>(null);
+
     const serverGrid = useServerGridController({
       rows,
       rowCount: props.rowCount,
@@ -253,7 +264,13 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
     const defaultCols = useMemo(
       () =>
         getPaymentsGridColumns({
-          onView,
+          onView: (paymentId, row) => {
+            if (onView) {
+              onView(paymentId, row);
+            } else if (row) {
+              setViewTarget(row as ViewPaymentData);
+            }
+          },
           onRefund,
           onShare,
           canView,
@@ -289,7 +306,7 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
     });
 
     return (
-      <div style={{ width: "100%", minWidth: 0, ...style }}>
+      <div className={styles.paymentsGrid} style={{ width: "100%", minWidth: 0, ...style }}>
         <StyledDataGrid
           {...props}
           ref={ref}
@@ -330,6 +347,20 @@ export const PaymentsGrid = forwardRef<HTMLDivElement, PaymentsGridProps>(
           getEstimatedRowHeight={getEstimatedRowHeight ?? (() => 195)}
           dataTestId={dataTestId}
         />
+        {viewTarget && (
+          <OpsModal
+            open
+            onClose={() => setViewTarget(null)}
+            closeButtonLabel="Close"
+            title={`${viewTarget.isRefund ? "Refund" : "Payment"} #${viewTarget.paymentId ?? ""}`}
+            subtitle={viewTarget.description || `${viewTarget.paymentGateway ?? ""} · ${viewTarget.paymentStatus ?? ""}`}
+            maxWidth="lg"
+          >
+            <div style={{ padding: "8px 4px" }}>
+              <ViewPaymentDetails data={viewTarget} disabledBgCard />
+            </div>
+          </OpsModal>
+        )}
       </div>
     );
   },

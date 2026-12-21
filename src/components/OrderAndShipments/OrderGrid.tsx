@@ -6,6 +6,23 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import AssignmentReturnOutlinedIcon from "@mui/icons-material/AssignmentReturnOutlined";
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
+import GppBadOutlinedIcon from "@mui/icons-material/GppBadOutlined";
+import { InsuranceClaimsModal } from "../Dialog/InsuranceClaimsModal";
+import { InsurancePhotosModal } from "../Dialog/InsurancePhotosModal";
+import type { InsuranceClaim, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
+import { toast } from "../Toast";
+import {
+  GridOrderStatusCell,
+  deriveOrderAndReturnStatus,
+} from "../Grid/GridOrderStatusCell";
+import {
+  StartReturnModal,
+  type ReturnableOrderItem,
+  type StartReturnSubmitPayload,
+} from "../Dialog/StartReturnModal";
 
 import { StyledDataGrid } from "../Tables/StyledDataGrid";
 import type { EntityGridProps } from "../Tables/grids/entityGrids";
@@ -28,6 +45,7 @@ import {
 export const ORDER_GRID_COLUMNS = {
   ORDER: "order",
   SHIPPING_ADDRESS: "shippingAddress",
+  ORDER_STATUS: "orderStatusSummary",
   PURCHASE_ORDER_RESOURCES: "purchaseOrderResources",
   ACTIONS: "actions",
 } as const;
@@ -55,6 +73,9 @@ export interface OrderGridColumnHandlers {
   onEdit?: (orderId: string | number) => void;
   onCancel?: (orderId: string | number) => void;
   onShare?: (orderId: string | number) => void;
+  onStartReturn?: (row: GridValidRowModel) => void;
+  onInsurancePhotos?: (row: GridValidRowModel) => void;
+  onStartClaim?: (row: GridValidRowModel) => void;
   onResourceClick?: (row: GridValidRowModel, tab: SuperDataGridPurchaseOrderResourceTab) => void;
   canView?: boolean;
   canEdit?: boolean;
@@ -69,6 +90,9 @@ export interface OrderGridProps extends EntityGridProps, OrderGridColumnHandlers
   toolbarFeatures?: EntityGridProps["toolbarFeatures"];
   /** Opens the built-in five-tab resource modal (products, shipments, financials, payments, attachments). */
   resourceDialog?: PurchaseOrderResourcesDialogOptions;
+  insuranceService?: InsuranceService;
+  /** Optional callback fired when a return is submitted from the Start Return modal. */
+  onStartReturnSubmit?: (payload: StartReturnSubmitPayload) => void | Promise<void>;
   /** Built-in header CTA for creating an order. */
   onAddOrder?: () => void;
   addOrderLabel?: string;
@@ -92,6 +116,9 @@ export function getOrderGridColumns(handlers: OrderGridColumnHandlers = {}): Gri
     onEdit,
     onCancel,
     onShare,
+    onStartReturn,
+    onInsurancePhotos,
+    onStartClaim,
     onResourceClick,
     canView = true,
     canEdit = true,
@@ -125,6 +152,20 @@ export function getOrderGridColumns(handlers: OrderGridColumnHandlers = {}): Gri
           />
         );
       },
+    },
+    {
+      field: "orderStatusSummary",
+      headerName: "Order Status",
+      flex: 1.05,
+      minWidth: 230,
+      sortable: false,
+      filterable: false,
+      renderCell: (params: GridRenderCellParams) => (
+        <GridOrderStatusCell
+          row={params.row}
+          testId={`order-status-cell-${String(params.row.storefrontOrderId ?? params.row.id)}`}
+        />
+      ),
     },
     {
       field: "purchaseOrderResources",
@@ -182,8 +223,8 @@ export function getOrderGridColumns(handlers: OrderGridColumnHandlers = {}): Gri
     {
       field: "actions",
       headerName: "Actions",
-      flex: 1.2,
-      minWidth: 220,
+      width: 360,
+      minWidth: 340,
       sortable: false,
       filterable: false,
       renderCell: (params: GridRenderCellParams) => {
@@ -234,7 +275,30 @@ export function getOrderGridColumns(handlers: OrderGridColumnHandlers = {}): Gri
           });
         }
 
-        return <GridActionsCell actions={actions} layout="grid" />;
+        const relatedActions: GridActionDefinition[] = [];
+        const returnState = deriveOrderAndReturnStatus(row as Record<string, any>);
+        if (!row.isDeleted && returnState.canStartReturn && onStartReturn) {
+          relatedActions.push({
+            key: "startReturn",
+            label: "Start Return",
+            icon: <AssignmentReturnOutlinedIcon fontSize="small" />,
+            color: "warning",
+            dataTestId: `order-action-return-${orderId}`,
+            onClick: () => onStartReturn(row),
+          });
+        }
+
+        if (!row.isDeleted && orderInsuranceFee(row) > 0 && onInsurancePhotos) {
+          relatedActions.push({ key: "insurancePhotos", label: "Insurance photos", icon: <AddPhotoAlternateOutlinedIcon fontSize="small" />, dataTestId: `order-action-insurance-photos-${orderId}`, onClick: () => onInsurancePhotos(row) });
+        }
+        if (!row.isDeleted && orderInsuranceFee(row) > 0 && onStartClaim) {
+          relatedActions.push({ key: "startClaim", label: "Start Claim", icon: <GppBadOutlinedIcon fontSize="small" />, dataTestId: `order-action-claim-${orderId}`, onClick: () => onStartClaim(row) });
+        }
+        if (actions.length === 0 && relatedActions.length === 0) return <GridActionsCell actions={[]} layout="inline" />;
+        return <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%" }}>
+          {actions.length > 0 && <GridActionsCell actions={actions} layout="inline" />}
+          {relatedActions.length > 0 && <GridActionsCell actions={relatedActions} layout="inline" />}
+        </div>;
       },
     },
   ];
@@ -270,6 +334,10 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
       getRowHeight,
       getEstimatedRowHeight,
       resourceDialog,
+      insuranceService,
+      onStartReturnSubmit,
+      onInsurancePhotos,
+      onStartClaim,
       onView,
       onEdit,
       onCancel,
@@ -317,6 +385,29 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
       row: GridValidRowModel;
       tab: PurchaseOrderResourceDialogTab;
     } | null>(null);
+    const [returnTarget, setReturnTarget] = useState<GridValidRowModel | null>(null);
+    const [photosTarget, setPhotosTarget] = useState<GridValidRowModel | null>(null);
+    const [photoShipmentId, setPhotoShipmentId] = useState<number | undefined>();
+    const [claimTarget, setClaimTarget] = useState<GridValidRowModel | null>(null);
+    const [claimOverrides, setClaimOverrides] = useState<ReadonlyMap<number, InsuranceClaim>>(() => new Map());
+    const [returnOverrides, setReturnOverrides] = useState<
+      Map<string | number, { returnShipments: any[]; returnStatus?: string }>
+    >(() => new Map());
+
+    const mergedRows = useMemo(
+      () =>
+        serverGrid.rows.map((row) => {
+          const key = row.storefrontOrderId ?? row.id;
+          const override = returnOverrides.get(key);
+          if (!override) return row;
+          return {
+            ...row,
+            returnShipments: override.returnShipments,
+            ...(override.returnStatus ? { returnStatus: override.returnStatus } : {}),
+          };
+        }),
+      [serverGrid.rows, returnOverrides],
+    );
 
     const handleResourceClick = useCallback(
       (row: GridValidRowModel, tab: SuperDataGridPurchaseOrderResourceTab) => {
@@ -335,13 +426,16 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
           onEdit,
           onCancel,
           onShare,
+          onStartReturn: (row) => setReturnTarget(row),
+          onInsurancePhotos: (row) => { onInsurancePhotos?.(row); setPhotoShipmentId(undefined); setPhotosTarget(row); },
+          onStartClaim: (row) => { onStartClaim?.(row); setPhotoShipmentId(undefined); setClaimTarget(row); },
           onResourceClick: handleResourceClick,
           canView,
           canEdit,
           canCancel,
           canShare,
         }),
-      [onView, onEdit, onCancel, onShare, handleResourceClick, canView, canEdit, canCancel, canShare],
+      [onView, onEdit, onCancel, onShare, handleResourceClick, onInsurancePhotos, onStartClaim, canView, canEdit, canCancel, canShare],
     );
 
     const visibleColumns = columnsConfig?.visibleColumns;
@@ -374,7 +468,7 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
         <StyledDataGrid
           {...props}
           ref={ref}
-          rows={serverGrid.rows}
+          rows={mergedRows}
           columns={resolvedCols}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-orders"}
@@ -415,7 +509,7 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
         {resourceDialog && resourceSelection && (
           <PurchaseOrderResourcesDialog
             open
-            row={resourceSelection.row}
+            row={mergedRows.find((r) => (r.storefrontOrderId ?? r.id) === (resourceSelection.row.storefrontOrderId ?? resourceSelection.row.id)) ?? resourceSelection.row}
             activeTab={resourceSelection.tab}
             onClose={() => setResourceSelection(null)}
             onTabChange={(tab) =>
@@ -424,6 +518,108 @@ export const OrderGrid = forwardRef<HTMLDivElement, OrderGridProps>(
             options={resourceDialog}
             gridLabels={labels}
             imageGalleryLabels={imageGalleryLabels}
+          />
+        )}
+        {photosTarget && (
+          <InsurancePhotosModal
+            open
+            orderNumber={String(photosTarget.orderNumber ?? `ORD-${photosTarget.storefrontOrderId ?? photosTarget.id}`)}
+            shipments={insuranceShipments(photosTarget)}
+            initialShipmentId={photoShipmentId}
+            service={insuranceService}
+            onClose={() => setPhotosTarget(null)}
+            onStartClaim={(shipmentId) => {
+              setPhotoShipmentId(shipmentId);
+              setClaimTarget(photosTarget);
+              setPhotosTarget(null);
+            }}
+          />
+        )}
+        {claimTarget && (
+          <InsuranceClaimsModal
+            open
+            orderNumber={String(claimTarget.orderNumber ?? `ORD-${claimTarget.storefrontOrderId ?? claimTarget.id}`)}
+            initialShipmentId={photoShipmentId}
+            shipments={insuranceShipments(claimTarget).map((shipment) => {
+              const claim = claimOverrides.get(shipment.shipmentId);
+              return claim ? { ...shipment, claims: [...(shipment.claims ?? []), claim] } : shipment;
+            })}
+            service={insuranceService}
+            onClaimOpened={(claim) =>
+              setClaimOverrides((previous) => new Map(previous).set(claim.shipmentId, claim))
+            }
+            onClose={() => setClaimTarget(null)}
+          />
+        )}
+        {returnTarget && (
+          <StartReturnModal
+            open
+            onClose={() => setReturnTarget(null)}
+            orderNumber={String(returnTarget.orderNumber ?? `ORD-${String(returnTarget.storefrontOrderId ?? returnTarget.id)}`)}
+            currency={String(returnTarget.currency ?? "USD")}
+            items={(() => {
+              const shipments = Array.isArray(returnTarget.shipments) ? returnTarget.shipments : [];
+              const fromShipments: ReturnableOrderItem[] = shipments.flatMap((s: any, sIdx: number) =>
+                (Array.isArray(s.products) ? s.products : []).map((p: any, pIdx: number) => {
+                  const variantImages = p.variant?.images
+                    ? Object.entries(p.variant.images)
+                        .filter(([, url]) => typeof url === "string" && url.length > 0)
+                        .map(([label, src]) => ({ src: String(src), alt: label }))
+                    : undefined;
+                  return {
+                    key: `${sIdx}-${p.product?.productId ?? p.productId}-${p.productVariantId ?? pIdx}`,
+                    productId: Number(p.product?.productId ?? p.productId ?? pIdx + 1),
+                    productVariantId: p.productVariantId != null ? Number(p.productVariantId) : undefined,
+                    title: String(p.product?.title ?? p.title ?? "Order item"),
+                    brand: p.product?.brand ?? p.brand,
+                    variantLabel: [p.variant?.sizeLabel, p.variant?.colorLabel, p.variant?.packagingLabel].filter(Boolean).join(" · "),
+                    sizeLabel: p.variant?.sizeLabel,
+                    colorLabel: p.variant?.colorLabel,
+                    color: p.variant?.color,
+                    packagingLabel: p.variant?.packagingLabel,
+                    upc: p.variant?.upc ?? p.product?.upc,
+                    sku: p.variant?.sku ?? p.sku,
+                    imageUrl: p.product?.mainImageUrl ?? p.variant?.images?.main,
+                    images: variantImages,
+                    orderedQuantity: Number(p.allocatedQuantity ?? p.quantity ?? 1),
+                    unitPrice: Number(p.variant?.price ?? p.unitPrice ?? 45),
+                  };
+                }),
+              );
+              return fromShipments.length > 0
+                ? fromShipments
+                : [
+                    {
+                      key: "default-1",
+                      productId: 101,
+                      title: "Order Item",
+                      variantLabel: "Standard",
+                      orderedQuantity: 2,
+                      unitPrice: Number(returnTarget.grandTotal ?? 50) / 2,
+                    },
+                  ];
+            })()}
+            onSubmit={async (payload) => {
+              await onStartReturnSubmit?.(payload);
+              const key = returnTarget.storefrontOrderId ?? returnTarget.id;
+              const existingReturns = Array.isArray(returnTarget.returnShipments) ? returnTarget.returnShipments : [];
+              const nextReturns = [
+                ...existingReturns,
+                {
+                  returnShipmentId: payload.returnShipmentId,
+                  status: "Return Initiated",
+                  trackingNumber: payload.trackingNumber,
+                  reason: payload.reason,
+                  refundAt: payload.refundAt,
+                  refundMethodLabel: payload.refundMethodLabel,
+                  refundAmount: payload.refundAmount,
+                  items: payload.items,
+                },
+              ];
+              setReturnOverrides((prev) => new Map(prev).set(key, { returnShipments: nextReturns }));
+              toast.success(`Return ${payload.returnShipmentId} created for ${payload.orderNumber}.`);
+            }}
+            testId="order-start-return-modal"
           />
         )}
       </div>

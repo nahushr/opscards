@@ -1,5 +1,10 @@
 import { forwardRef, useMemo } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import type { OpsGridColumnsConfig } from "../../models";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
 import {
@@ -8,7 +13,9 @@ import {
   type GridServerRequestPayload,
 } from "../Tables/grids/useServerGridController";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
-import type { SuperDataGridFilterField } from "../Tables/types";
+import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilterField } from "../Tables/types";
+import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
+import { toast } from "../Toast";
 
 export const USERS_GRID_COLUMNS = {
   USER_ID: "userId",
@@ -39,21 +46,21 @@ export const DEFAULT_USER_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
 
 const userActionColumn: GridColDef = {
   field: "actions",
-  type: "string",
-  width: 148,
-  minWidth: 148,
+  headerName: "Actions",
+  flex: 1.0,
+  minWidth: 260,
   sortable: false,
   filterable: false,
 };
 
 const defaultUserColumns: GridColDef[] = [
-  { field: "userId", minWidth: 90 },
-  { field: "userDetails", flex: 1.6, minWidth: 320 },
-  { field: "role", type: "string", flex: 0.9, minWidth: 150 },
-  { field: "userGroups", flex: 1.1, minWidth: 180 },
-  { field: "accountStatus", type: "string", flex: 0.9, minWidth: 140 },
-  { field: "lastLogin", type: "dateTime", flex: 1.1, minWidth: 170 },
-  { field: "createdAt", type: "dateTime", flex: 1.1, minWidth: 170 },
+  { field: "userId", headerName: "User ID", minWidth: 96 },
+  { field: "userDetails", headerName: "User", flex: 1.65, minWidth: 320 },
+  { field: "role", headerName: "Role", type: "string", flex: 0.95, minWidth: 160 },
+  { field: "userGroups", headerName: "User Groups", flex: 1.2, minWidth: 200 },
+  { field: "accountStatus", headerName: "Status", type: "string", flex: 0.9, minWidth: 140 },
+  { field: "lastLogin", headerName: "Last Login", type: "dateTime", flex: 1.15, minWidth: 190 },
+  { field: "createdAt", headerName: "Created At", type: "dateTime", flex: 1.15, minWidth: 190 },
   userActionColumn,
 ];
 
@@ -63,10 +70,71 @@ const UsersGridBase = createEntityGrid("users", defaultUserColumns, {
   accountStatus: "badge",
   lastLogin: "dateTime",
   createdAt: "dateTime",
-  actions: "actions",
 });
 
-export interface UsersGridProps extends EntityGridProps {
+export interface UsersGridActionHandlers {
+  onView?: (userId: string | number, row?: GridValidRowModel) => void;
+  onEdit?: (userId: string | number, row?: GridValidRowModel) => void;
+  onToggleActive?: (userId: string | number, row?: GridValidRowModel) => void;
+  onShare?: (userId: string | number, row?: GridValidRowModel) => void;
+}
+
+function buildUserActionsCell(
+  handlers: UsersGridActionHandlers,
+  onAction?: EntityGridProps["onAction"],
+) {
+  return function UserActionsCell({ row }: SuperDataGridCellProps<GridValidRowModel>): JSX.Element {
+    const userId = row.userId ?? row.id;
+    const isDeleted = Boolean(row.isDeleted);
+    const userLabel = String(row.name ?? row.userDetails?.name ?? row.email ?? `#${userId}`);
+    const dispatchAction = (
+      action: SuperDataGridActionType,
+      handler: UsersGridActionHandlers[keyof UsersGridActionHandlers],
+      fallback: () => void,
+    ) => {
+      if (handler) handler(userId, row);
+      else if (onAction) onAction({ action, field: "actions", row });
+      else fallback();
+    };
+    const actions: GridActionDefinition[] = [
+      {
+        key: "view",
+        label: "View",
+        icon: <VisibilityOutlinedIcon fontSize="small" />,
+        dataTestId: `user-action-view-${userId}`,
+        onClick: () => dispatchAction("view", handlers.onView, () => toast.info(`Viewing user ${userLabel}`)),
+      },
+      {
+        key: "edit",
+        label: "Edit",
+        icon: <EditOutlinedIcon fontSize="small" />,
+        dataTestId: `user-action-edit-${userId}`,
+        onClick: () => dispatchAction("edit", handlers.onEdit, () => toast.info(`Editing user ${userLabel}`)),
+      },
+      {
+        key: isDeleted ? "activate" : "deactivate",
+        label: isDeleted ? "Activate" : "Deactivate",
+        icon: isDeleted ? <CheckCircleOutlineOutlinedIcon fontSize="small" /> : <CancelOutlinedIcon fontSize="small" />,
+        color: isDeleted ? "success" : "error",
+        dataTestId: `user-action-${isDeleted ? "activate" : "deactivate"}-${userId}`,
+        onClick: () =>
+          dispatchAction("delete", handlers.onToggleActive, () =>
+            toast.info(`${isDeleted ? "Activated" : "Deactivated"} user ${userLabel}`),
+          ),
+      },
+      {
+        key: "share",
+        label: "Share",
+        icon: <ShareOutlinedIcon fontSize="small" />,
+        dataTestId: `user-action-share-${userId}`,
+        onClick: () => dispatchAction("share", handlers.onShare, () => toast.info(`Copied profile link for ${userLabel}`)),
+      },
+    ];
+    return <GridActionsCell actions={actions} />;
+  };
+}
+
+export interface UsersGridProps extends EntityGridProps, UsersGridActionHandlers {
   /** Subset or extend the canonical UsersGrid columns. */
   columnsConfig?: UsersGridColumnsConfig;
   /** Built-in header CTA for inviting/adding a user. */
@@ -88,7 +156,7 @@ export const UsersGrid = forwardRef<HTMLDivElement, UsersGridProps>(
       columnsConfig,
       checkboxSelection = false,
       gridKey,
-      minHeight = 470,
+      minHeight = 880,
       height,
       filterFields = [...DEFAULT_USER_FILTER_FIELDS],
       labels = DEFAULT_SUPER_DATA_GRID_LABELS,
@@ -99,6 +167,10 @@ export const UsersGrid = forwardRef<HTMLDivElement, UsersGridProps>(
       addUserLabel = "Add User",
       onImportUsers,
       importUsersLabel = "Import Users",
+      onView,
+      onEdit,
+      onToggleActive,
+      onShare,
       onServerRequest,
       style,
       ...props
@@ -146,6 +218,17 @@ export const UsersGrid = forwardRef<HTMLDivElement, UsersGridProps>(
         : baseCols;
     }, [columns, columnsConfig]);
 
+    const resolvedCellComponents = useMemo(
+      () => ({
+        ...props.cellComponents,
+        actions: buildUserActionsCell(
+          { onView, onEdit, onToggleActive, onShare },
+          props.onAction,
+        ),
+      }),
+      [props.cellComponents, props.onAction, onView, onEdit, onToggleActive, onShare],
+    );
+
     const defaultHeaderActions = buildGridHeaderActions({
       dataTestId,
       onAdd: onAddUser,
@@ -163,6 +246,7 @@ export const UsersGrid = forwardRef<HTMLDivElement, UsersGridProps>(
           ref={ref}
           rows={serverGrid.rows}
           columns={resolvedColumns}
+          cellComponents={resolvedCellComponents}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-users"}
           minHeight={minHeight}
@@ -189,6 +273,8 @@ export const UsersGrid = forwardRef<HTMLDivElement, UsersGridProps>(
           onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
           onSelectedViewChange={serverGrid.onSelectedViewChange}
           cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+          getRowHeight={props.getRowHeight ?? (() => "auto")}
+          getEstimatedRowHeight={props.getEstimatedRowHeight ?? (() => 130)}
           dataTestId={dataTestId}
         />
       </div>

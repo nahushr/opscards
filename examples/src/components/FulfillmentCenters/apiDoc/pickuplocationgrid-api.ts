@@ -10,7 +10,7 @@ export const pickupLocationGridApiDoc: Omit<ComponentDoc, "category" | "code" | 
     { name: "endpoints / fetchData", type: "SuperDataGridEndpoints / callback", required: false, description: "Server query endpoints for rows and saved views." },
     { name: "onServerRequest", type: "(request: PickupLocationGridServerRequest) => void", required: false, description: "Receives current view, flat/nested filters, pagination, sort, and include-deleted state." },
     { name: "columnsConfig / visibleColumns / additionalColumns", type: "PickupLocationGridColumnsConfig / readonly PickupLocationGridColumn[] / GridColDef[]", required: false, description: "Column visibility and additional columns." },
-    { name: "display / locationDetailsLabels / externalIdentifierOptions", type: "PickupLocationGridDisplayConfig / FulfillmentCenterDetailsCardLabels / PickupLocationExternalIdentifierOptions", required: false, description: "Nested location-card labels and external identifier display options." },
+    { name: "display / locationDetailsLabels / externalIdentifierOptions", type: "PickupLocationGridDisplayConfig / LocationDetailsLabels / PickupLocationExternalIdentifierOptions", required: false, description: "Nested location-card labels and external identifier display options." },
     { name: "inventory / inventoryDialog / inventoryEndpoints", type: "PickupLocationGridInventoryConfig / PickupLocationInventoryDialogOptions / PickupLocationInventoryEndpoints", required: false, description: "Nested product/package modal grid options and endpoints." },
     { name: "stock / stockMap / stock change props", type: "PickupLocationGridStockConfig / Record<string, PickupLocationStockEntry> / callback", required: false, description: "Inline quantity and last-restocked configuration keyed by location ID." },
     { name: "onAddLocation / onImportLocations", type: "() => void", required: false, description: "Header action callbacks for adding and importing locations." },
@@ -28,7 +28,7 @@ export const pickupLocationGridApiDoc: Omit<ComponentDoc, "category" | "code" | 
   stock?: PickupLocationGridStockConfig;
   additionalColumns?: readonly GridColumn[];
   visibleColumns?: readonly PickupLocationGridColumn[];
-  locationDetailsLabels?: FulfillmentCenterDetailsCardLabels;
+  locationDetailsLabels?: LocationDetailsLabels;
   externalIdentifierOptions?: PickupLocationExternalIdentifierOptions;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
   inventoryEndpoints?: PickupLocationInventoryEndpoints;
@@ -187,7 +187,7 @@ export interface PickupLocationInventorySummary {
 
 export type PickupLocationGridColumn = "locationName" | "externalIds" | "inventory" | "createdAt" | "productStock" | "lastRestockedAt" | "actions";
 export interface PickupLocationGridColumnsConfig { visibleColumns?: readonly PickupLocationGridColumn[]; additionalColumns?: readonly GridColumn[]; }
-export interface PickupLocationGridDisplayConfig { locationDetailsLabels?: FulfillmentCenterDetailsCardLabels; externalIdentifierOptions?: PickupLocationExternalIdentifierOptions; }
+export interface PickupLocationGridDisplayConfig { locationDetailsLabels?: LocationDetailsLabels; externalIdentifierOptions?: PickupLocationExternalIdentifierOptions; }
 export interface PickupLocationGridInventoryConfig { dialog?: PickupLocationInventoryDialogOptions; endpoints?: PickupLocationInventoryEndpoints; }
 export interface PickupLocationGridStockConfig {
   showQuantityColumn?: boolean; showRestockDateColumn?: boolean; quantityField?: string; quantityHeaderName?: string;
@@ -230,7 +230,7 @@ export interface ProductStockLocationListLabels { title: string; locationSingula
 export interface PickupLocationExternalIdentifierOptions { triggerLabel: string; listLabels: GridIdentifierListLabels; title?: string; subtitle?: string; emptyText?: string; field?: string; sources?: readonly PickupLocationExternalIdentifierSource[]; }
 export interface PickupLocationExternalIdentifierSource { field: string; label: string; }
 export interface GridIdentifierListLabels { titleTemplate: string; defaultSubtitle: string; emptyText: string; totalTemplate: string; identifiersAriaTemplate: string; triggerAriaTemplate: string; }
-export interface FulfillmentCenterDetailsCardLabels { rootAriaLabelTemplate: string; locationFallbackTemplate: string; fallbackInitials: string; fallbackContactName: string; fallbackRole: string; fallbackTag: string; distanceTemplate: string; approximateDistanceTemplate: string; distanceUnit: string; defaultPhoneCountry: string; emailTitleTemplate: string; phoneTitleTemplate: string; countryFallbackLabel: string; }
+export interface LocationDetailsLabels { rootAriaLabelTemplate: string; locationFallbackTemplate: string; fallbackInitials: string; fallbackContactName: string; fallbackRole: string; fallbackTag: string; distanceTemplate: string; approximateDistanceTemplate: string; distanceUnit: string; defaultPhoneCountry: string; emailTitleTemplate: string; phoneTitleTemplate: string; countryFallbackLabel: string; }
 `,
     fields: [
       { name: "rows", type: "GridValidRowModel[]", required: false, description: "Expand the known pickup-location row fields to inspect their nested location/contact/inventory data." },

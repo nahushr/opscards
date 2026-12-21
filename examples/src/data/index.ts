@@ -2,7 +2,7 @@ import type { FeatureGroup } from "../types";
 import { productCategory } from "../components/Products";
 import { packagingCategory } from "../components/Packaging";
 import { fulfillmentCentersCategory } from "../components/FulfillmentCenters";
-import { orderCategory } from "../components/OrderAndShipments";
+import { orderCategory, shipmentsCategory } from "../components/OrderAndShipments";
 import { paymentsCategory } from "../components/Payments";
 import { promotionsCategory } from "../components/Promotions";
 import { customerCategory } from "../components/Customer";
@@ -23,6 +23,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   packagingCategory,
   fulfillmentCentersCategory,
   orderCategory,
+  shipmentsCategory,
   paymentsCategory,
   promotionsCategory,
   customerCategory,
@@ -51,6 +52,7 @@ export {
   packagingCategory,
   fulfillmentCentersCategory,
   orderCategory,
+  shipmentsCategory,
   paymentsCategory,
   promotionsCategory,
   customerCategory,

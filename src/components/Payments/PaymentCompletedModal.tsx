@@ -1,18 +1,9 @@
 import type { CSSProperties } from "react";
 import { OpsModal, OpsModalActions, OpsModalContent, type OpsModalMaxWidth } from "../Dialog/OpsModal";
+import { PaymentCompletedCard, type PaymentCompletedReceipt } from "./PaymentCompletedCard";
 import dialogStyles from "../../styles/dialogs.module.scss";
 
-export interface PaymentCompletedReceipt {
-  paymentId: string | number;
-  transactionId: string;
-  gatewayOrderId?: string;
-  provider: string;
-  methodLabel?: string;
-  amount: number;
-  currency: string;
-  status: string;
-  processedAt: string;
-}
+export type { PaymentCompletedReceipt };
 
 export interface PaymentCompletedModalProps {
   /** Controls modal visibility. */
@@ -43,8 +34,7 @@ export interface PaymentCompletedModalProps {
 }
 
 /**
- * Animated payment confirmation modal displaying a checkmark badge,
- * captured amount, payment ID, transaction ID, and method details.
+ * Animated payment confirmation modal wrapping PaymentCompletedCard.
  */
 export function PaymentCompletedModal({
   open,
@@ -64,17 +54,6 @@ export function PaymentCompletedModal({
 }: Readonly<PaymentCompletedModalProps>): JSX.Element | null {
   if (!open || !receipt) return null;
 
-  const formattedAmount = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: receipt.currency || "USD",
-  }).format(receipt.amount);
-
-  const resolvedSubtitle =
-    subtitle ??
-    (referenceValue
-      ? `Your payment for ${referenceValue} has been captured.`
-      : "Your payment has been captured successfully.");
-
   return (
     <OpsModal
       open={open}
@@ -88,72 +67,17 @@ export function PaymentCompletedModal({
       dataTestId={testId}
     >
       <OpsModalContent>
-        <div className={dialogStyles.paymentSuccessHero} data-test-id={`${testId}-hero`}>
-          <div className={dialogStyles.paymentSuccessCheckCircle} aria-hidden="true">
-            <svg className={dialogStyles.paymentSuccessCheckSvg} viewBox="0 0 36 36">
-              <path className={dialogStyles.paymentSuccessCheckPath} d="M8 18.5L15 25.5L28 11.5" />
-            </svg>
-          </div>
-          <h3 className={dialogStyles.paymentSuccessTitle}>{title}</h3>
-          <div className={dialogStyles.paymentSuccessAmount} data-test-id={`${testId}-amount`}>
-            {formattedAmount}{" "}
-            <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#64748b" }}>
-              {receipt.currency}
-            </span>
-          </div>
-          <p className={dialogStyles.paymentSuccessSubtitle}>{resolvedSubtitle}</p>
-        </div>
-
-        <div className={dialogStyles.paymentSuccessReceiptCard} data-test-id={`${testId}-receipt`}>
-          {referenceValue && (
-            <div className={dialogStyles.paymentSuccessReceiptRow}>
-              <span className={dialogStyles.paymentSuccessReceiptLabel}>{referenceLabel}</span>
-              <span className={dialogStyles.paymentSuccessReceiptValue}>{referenceValue}</span>
-            </div>
-          )}
-          <div className={dialogStyles.paymentSuccessReceiptRow}>
-            <span className={dialogStyles.paymentSuccessReceiptLabel}>Payment ID</span>
-            <span className={dialogStyles.paymentSuccessReceiptValue} data-test-id={`${testId}-payment-id`}>
-              {String(receipt.paymentId)}
-            </span>
-          </div>
-          <div className={dialogStyles.paymentSuccessReceiptRow}>
-            <span className={dialogStyles.paymentSuccessReceiptLabel}>Transaction ID</span>
-            <span className={dialogStyles.paymentSuccessReceiptValue} data-test-id={`${testId}-transaction-id`}>
-              {receipt.transactionId}
-            </span>
-          </div>
-          {receipt.gatewayOrderId && (
-            <div className={dialogStyles.paymentSuccessReceiptRow}>
-              <span className={dialogStyles.paymentSuccessReceiptLabel}>Gateway Order ID</span>
-              <span className={dialogStyles.paymentSuccessReceiptValue}>{receipt.gatewayOrderId}</span>
-            </div>
-          )}
-          <div className={dialogStyles.paymentSuccessReceiptRow}>
-            <span className={dialogStyles.paymentSuccessReceiptLabel}>Payment Method</span>
-            <span className={dialogStyles.paymentSuccessReceiptValue}>
-              {receipt.methodLabel ?? receipt.provider}
-            </span>
-          </div>
-          <div className={dialogStyles.paymentSuccessReceiptRow}>
-            <span className={dialogStyles.paymentSuccessReceiptLabel}>Status</span>
-            <span className={dialogStyles.paymentSuccessReceiptValue} style={{ color: "#15803d" }}>
-              {receipt.status}
-            </span>
-          </div>
-          <div className={dialogStyles.paymentSuccessReceiptRow}>
-            <span className={dialogStyles.paymentSuccessReceiptLabel}>Processed At</span>
-            <span className={dialogStyles.paymentSuccessReceiptValue}>
-              {new Date(receipt.processedAt).toLocaleString(locale, {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-          </div>
-        </div>
+        <PaymentCompletedCard
+          receipt={receipt}
+          referenceLabel={referenceLabel}
+          referenceValue={referenceValue}
+          title={title}
+          subtitle={subtitle}
+          locale={locale}
+          disabledBgCard
+          showDoneButton={false}
+          testId={testId}
+        />
       </OpsModalContent>
       <OpsModalActions>
         <button

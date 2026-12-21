@@ -24,16 +24,23 @@ interface CommentAttachmentsProps {
 const getAttachment = (attachment: ThreadCraftAttachmentInput, index: number, labels: CommentAttachmentsProps["labels"]) => {
   const fallbackName = labels.attachmentNameTemplate.replace("{index}", String(index + 1));
   if (typeof attachment === "string") {
+    const path = attachment.split(/[?#]/, 1)[0] ?? "";
+    const isGif = path.toLowerCase().endsWith(".gif");
     return {
       name: fallbackName,
       url: attachment,
       isImage: hasImageExtension(attachment),
+      isGif,
     };
   }
+  const url = attachment.url || attachment.dataUrl;
+  const path = (url ?? "").split(/[?#]/, 1)[0] ?? "";
+  const isGif = attachment.mimeType === "image/gif" || path.toLowerCase().endsWith(".gif");
   return {
     name: attachment.name || fallbackName,
-    url: attachment.url || attachment.dataUrl,
+    url,
     isImage: Boolean(attachment.mimeType?.startsWith("image/")) || Boolean(attachment.dataUrl),
+    isGif,
   };
 };
 
@@ -44,6 +51,23 @@ export const CommentAttachments = ({ attachments = [], labels }: CommentAttachme
     <div className={styles.attachments} aria-label={labels.attachmentListAriaLabel}>
       {attachments.map((attachment, index) => {
         const file = getAttachment(attachment, index, labels);
+        if (file.isGif && file.url) {
+          return (
+            <img
+              key={`${file.url}-${index}`}
+              src={file.url}
+              alt={file.name}
+              style={{
+                display: "block",
+                maxWidth: 240,
+                maxHeight: 200,
+                width: "100%",
+                borderRadius: 10,
+                objectFit: "cover",
+              }}
+            />
+          );
+        }
         return file.url ? (
           <AppLink
             className={styles.attachment}

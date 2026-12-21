@@ -53,6 +53,8 @@ export interface AvailableCouriersCardProps<C extends FulfillmentCourier = Fulfi
   initialVisibleCount?: number;
   /** Whether to show the transit and estimated delivery date summary box when a courier is selected. Defaults to true. */
   showDeliveryEstimate?: boolean;
+  /** Whether to show the selected courier's price in selected-only mode. Defaults to true. */
+  showSelectedRate?: boolean;
   /** Whether to show the expandable details & raw metadata accordion when a courier is selected. Defaults to true. */
   showMetadata?: boolean;
   /** Whether to automatically sort couriers by rate ascending. Defaults to true. */
@@ -253,6 +255,7 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
   emptyMessage,
   initialVisibleCount = 3,
   showDeliveryEstimate = true,
+  showSelectedRate = true,
   showMetadata = true,
   sortByRate = true,
   expectedDelivery,
@@ -418,9 +421,11 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
                 {currentSelected.estimatedDeliveryDays ? ` · ${transitLabel(currentSelected.estimatedDeliveryDays, labels)}` : ""}
               </OpsText>
             </span>
-            <OpsText kind="inherit" component="span" className="ops-shipment-rate__price" sx={{ fontWeight: 700 }}>
-              {money(currentSelected.rate, currency)}
-            </OpsText>
+            {showSelectedRate && (
+              <OpsText kind="inherit" component="span" className="ops-shipment-rate__price" sx={{ fontWeight: 700 }}>
+                {money(currentSelected.rate, currency)}
+              </OpsText>
+            )}
           </div>
         </div>
       )}
@@ -515,11 +520,6 @@ export function AvailableCouriersCard<C extends FulfillmentCourier = Fulfillment
               {selectedExpectedDelivery || labels.notProvided}
             </OpsText>
           </div>
-          {currentSelected.etd && (
-            <OpsText kind="body" component="p">
-              {interpolateTemplate(labels.carrierEstimateTemplate, { estimate: currentSelected.etd })}
-            </OpsText>
-          )}
         </div>
       )}
 

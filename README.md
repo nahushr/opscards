@@ -259,3 +259,30 @@ npm run dev:example
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+### Shipment insurance
+
+`createInsuranceService` implements Figural's v2 price, parcel registration,
+claim, evidence and claim-message requests. The purchase-order showcase uses
+the configured Figural account for those operations while purchase orders and
+payments remain sample data. A host can provide the Figural parcel ID on each
+shipment as `providerParcelId` or persist IDs returned through
+`onInsuranceParcelRegistered`. The grid keeps newly registered parcel IDs and
+claims in component memory. Figural's claim endpoint retrieves an existing claim
+when the host supplies its shipment's `providerParcelId` in a later session.
+
+Figural returns evidence categories and accepts uploads after a claim opens.
+The adapter can use host-supplied `preClaimItems` to collect files beforehand.
+Pending files stay in memory and are sent after the claim opens. Provider files
+are read from Figural's claim items, and removing an uploaded file calls Figural's
+delete endpoint. Figural accepts PDF, JPEG, and PNG files. Hosts that need
+durable pending files should supply their own `InsuranceService` implementation.
+
+The example development server proxies `/__figural` to Figural because the
+provider endpoint does not allow direct browser cross-origin requests. A host
+using the adapter in a browser must provide an equivalent proxy.
+
+The current example Figural credentials are temporarily embedded in the
+service configuration and therefore appear in browser bundles. Replace them
+before publishing the package or deploying the showcase. Confirm the Figural
+account's test environment before creating insured parcels or claims.

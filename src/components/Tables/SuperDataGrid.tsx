@@ -1,3 +1,4 @@
+import { getLocationDetails, LocationDetails } from "../FulfillmentCenters/LocationDetails";
 import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   DataGrid,
@@ -322,6 +323,7 @@ interface DefaultColumnSizing {
 const DEFAULT_COLUMN_SIZING: Partial<Record<SuperDataGridColumnType, DefaultColumnSizing>> = {
   user: { flex: 2.2, minWidth: 360 },
   peopleDetails: { flex: 2.2, minWidth: 360 },
+  locationDetails: { flex: 2.2, minWidth: 420 },
   audience: { flex: 1, minWidth: 210 },
   badgeList: { flex: 1.3, minWidth: 190 },
   pickupStock: { flex: 0.95, minWidth: 190 },
@@ -396,6 +398,7 @@ function getGridValueGetter(
       columnType === "imageDetails" ||
       columnType === "user" ||
       columnType === "peopleDetails" ||
+      columnType === "locationDetails" ||
       columnType === "peopleAuditPair" ||
       columnType === "address" ||
       columnType === "companyDetails" ||
@@ -472,6 +475,15 @@ function renderGridCell<Row extends SuperDataGridRow>(
   switch (columnType) {
     case "activity":
       return <ActivityCell row={row as Record<string, unknown>} options={options?.activity} />;
+    case "locationDetails":
+      return (
+        <LocationDetails
+          location={getLocationDetails(options?.valueGetter ? resolvedValue : rawValue, row)}
+          labels={options?.locationDetails?.labels}
+          showFacilityTag={options?.locationDetails?.showFacilityTag}
+          showCard={options?.locationDetails?.showCard ?? false}
+        />
+      );
     case "user":
     case "peopleDetails":
       return (

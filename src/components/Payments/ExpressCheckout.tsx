@@ -2,8 +2,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import ExpandMoreOutlinedIcon from "@mui/icons-material/ExpandMoreOutlined";
 import { StorefrontPaymentAndBilling, type StorefrontPaymentAndBillingProps } from "./StorefrontPaymentAndBilling";
-import type { ExpressCheckoutConfiguration, ExpressPaymentProvider } from "./PaymentGatewaySetup";
-export type { ExpressCheckoutConfiguration, ExpressPaymentProvider } from "./PaymentGatewaySetup";
+import type {
+  ExpressCheckoutConfiguration,
+  ExpressPaymentProvider,
+} from "./utils/paymentGatewayConfiguration";
 import type {
   StorefrontSavedPaymentMethodCardData,
   StorefrontSavedPaymentMethodCardLabels,
@@ -27,6 +29,10 @@ const defaultSavedPaymentMethodLabels: StorefrontSavedPaymentMethodCardLabels = 
   callAriaTemplate: "Call {phone}",
   editAction: "Edit",
   editAriaTemplate: "Edit {brand} ending in {last4}",
+  editDialogTitle: "Edit saved payment method",
+  editDialogDescription: "Update card details and billing address for this saved payment method.",
+  cancelEditAction: "Cancel",
+  saveEditAction: "Save changes",
   defaultAction: "Default",
   defaultStateAriaTemplate: "Card ending in {last4} is the default payment method",
   makeDefaultAriaTemplate: "Make card ending in {last4} default",
@@ -135,7 +141,6 @@ function SavedPaymentMethodOption({
 export interface ExpressCheckoutProps {
   visible?: boolean;
   showCard?: boolean;
-  showConfiguration?: boolean;
   showGooglePay?: boolean;
   showPaypal?: boolean;
   showRazorpay?: boolean;

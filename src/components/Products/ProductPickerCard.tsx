@@ -1,6 +1,5 @@
 import { OpsText } from "../Primitives/typography";
 import { memo, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import type { ProductImage } from "../../types";
 import {
   CurrencyNumberInput,
   OpsPressable,
@@ -8,7 +7,7 @@ import {
   TextFieldInput,
 } from "../Primitives";
 import { formatOpsCurrency, formatOpsNumber } from "../../utils/formatters";
-import { ProductImageGallery, type ProductGalleryVariantSource } from "./ProductImageGallery";
+import { ProductImageGallery } from "./ProductImageGallery";
 import { GridProductDetailsCell } from "../Grid/GridProductDetailsCell";
 import { sampleProductPickerCardLabels } from "../OrderAndShipments/utils/purchaseOrderItemLabels";
 
@@ -26,6 +25,10 @@ import type {
 } from "./productTypes";
 
 import type { OpsBaseComponentProps } from "../../models";
+
+function interpolate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+}
 
 export interface ProductPickerCardProps extends OpsBaseComponentProps {
   /** Single product mode */
@@ -54,26 +57,6 @@ export interface ProductPickerCardProps extends OpsBaseComponentProps {
     images: Array<{ url: string; label: string }>;
   }) => ReactNode;
 }
-
-const VARIANT_IMAGE_FIELDS = ["main", "top", "bottom", "front", "back", "right", "left", "details", "defect", "additional1", "additional2", "additional3"] as const;
-
-function interpolate(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
-}
-
-const getVariantImages = (
-  variant: ProductPickerVariant,
-  productImages: ProductPickerProduct["images"],
-  labels: ProductPickerCardLabels,
-): ProductImage[] => {
-  const variantImages = VARIANT_IMAGE_FIELDS.flatMap((key) => {
-    const src = variant.images?.[key];
-    return src ? [{ src, alt: labels.variantImageLabels[key] }] : [];
-  });
-  return variantImages.length
-    ? variantImages
-    : (productImages ?? []).map((image) => ({ src: image.url, alt: image.label }));
-};
 
 const getVariantStock = (variant: ProductPickerVariant): number | null => {
   if (variant.availableQuantity != null) return variant.availableQuantity;
@@ -410,21 +393,17 @@ function SingleProductPickerCard({
   };
 
   const lineTotal = quantity * currentUnitPrice;
-  const imageGalleryImages = (product.images ?? []).map((img) => ({ src: img.url, alt: img.label }));
-  const imageVariants: ProductGalleryVariantSource[] = variants.map((v) => {
-    const vImages = getVariantImages(v, product.images, labels);
-    return {
-      id: v.productVariantId,
-      label: getVariantSizingLabel(v, labels),
-      sizeLabel: v.sizeLabel,
-      colorLabel: v.colorLabel,
-      color: v.color,
-      packageType: getVariantPackaging(v) || undefined,
-      previewUrl: vImages[0]?.src,
-      images: vImages.map((img) => ({ url: img.src, label: img.alt })),
-    };
-  });
-
+  const variantImageEntries = selectedVariant.images
+    ? Object.entries(selectedVariant.images)
+        .filter(([, url]) => typeof url === "string" && url.trim().length > 0)
+        .map(([key, url]) => ({
+          url,
+          label: labels.variantImageLabels?.[key as keyof ProductPickerCardLabels["variantImageLabels"]] ?? key,
+        }))
+    : [];
+  const resolvedProductImages =
+    product.images && product.images.length > 0 ? product.images : variantImageEntries;
+  const imageGalleryImages = resolvedProductImages.map((img) => ({ src: img.url, alt: img.label }));
   const selectorFields: Array<{
     key: string;
     label: string;
@@ -533,13 +512,12 @@ function SingleProductPickerCard({
   const cardTestId = testId ?? product.testId ?? `product-picker-card-${product.productId}`;
   const galleryTrigger = renderImage?.({
     variant: { id: selectedVariant.productVariantId, label: getVariantSizingLabel(selectedVariant, labels) },
-    images: (product.images ?? []).map((img) => ({ url: img.url, label: img.label })),
+    images: resolvedProductImages.map((img) => ({ url: img.url, label: img.label })),
   }) ?? (
     <ProductImageGallery
       labels={labels.imageGalleryLabels}
       images={imageGalleryImages}
-      imageVariants={imageVariants}
-      initialVariantId={selectedVariant.productVariantId}
+      variantModalType="tabs"
       title={product.title}
       variantLabel={getVariantSizingLabel(selectedVariant, labels)}
       testId={`${cardTestId}-gallery`}

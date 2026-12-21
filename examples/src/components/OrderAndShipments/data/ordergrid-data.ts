@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockOrderService, mockPaymentService, mockProductService } from "../../../services";
+import { filterModelToServerQuery, mockOrderService, mockPaymentService, mockProductService, mockInsuranceService } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryProductGridOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 
@@ -56,6 +56,7 @@ export const orderGridEndpoints: NonNullable<OrderGridProps["endpoints"]> = {
 export const orderGridProps: OrderGridProps = {
   dataTestId: orderGridTestId,
   gridKey: "order-showcase-order-grid",
+  insuranceService: mockInsuranceService,
   endpoints: orderGridEndpoints,
   filterFields: DEFAULT_ORDER_FILTER_FIELDS,
   resourceDialog: {
@@ -74,9 +75,10 @@ export const orderGridProps: OrderGridProps = {
       ...pickupLocationInventoryProductGridOptions,
       rows: (row) => {
         const allProducts = mockProductService.getAllRowsSnapshot();
-        const count = Array.isArray(row.products) ? row.products.length : Number((row.orderResources as { productCount?: number } | undefined)?.productCount ?? 2);
+        const res = (row.purchaseOrderResources ?? row.orderResources) as { productCount?: number } | undefined;
+        const count = Array.isArray(row.products) ? row.products.length : Number(res?.productCount ?? 2);
         if (count <= 0) return [];
-        const offset = Number(row.orderId ?? 0) % Math.max(1, allProducts.length - count);
+        const offset = Number(row.storefrontOrderId ?? row.orderId ?? row.id ?? 0) % Math.max(1, allProducts.length - count);
         return allProducts.slice(offset, offset + count);
       },
     },

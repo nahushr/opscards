@@ -11,6 +11,7 @@ export const availableCouriersCardApiDoc: Omit<ComponentDoc, "category" | "code"
     { name: "selectedCourier / defaultSelectedCourier", type: "FulfillmentCourier", required: false, description: "Controlled or uncontrolled initial carrier selection." },
     { name: "onSelectCourier", type: "(courier: FulfillmentCourier) => void", required: false, description: "Callback fired when selecting a carrier rate." },
     { name: "currency / card / showMetadata / sortByRate", type: "string / boolean", required: false, description: "Formatting and card presentation options." },
+    { name: "showSelectedRate", type: "boolean", required: false, description: "Hides the selected courier's price when rendering a read-only selected courier summary." },
     { name: "className / style / dataTestId / testId", type: "string / CSSProperties / string", required: false, description: "Root layout class, style, and `data-testid` / `data-test-id` attribute." },
   ],
   dataSchema: {
@@ -22,6 +23,7 @@ export const availableCouriersCardApiDoc: Omit<ComponentDoc, "category" | "code"
   selectedCourier?: C | null;
   defaultSelectedCourier?: C;
   onSelectCourier?: (courier: C) => void;
+  showSelectedRate?: boolean;
   currency?: string;
   card?: boolean;
   testId?: string;
