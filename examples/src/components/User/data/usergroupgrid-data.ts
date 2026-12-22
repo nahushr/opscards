@@ -8,7 +8,8 @@ import {
   type UserGroupGridProps,
   type UserGroupGridServerRequest,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockUserGroupService } from "../../../services";
+import { fetchOrders, fetchUserGroups, fetchUsers, filterModelToServerQuery, mockUserGroupService } from "../../../services";
+import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const userGroupGridTestId = "user-group-grid";
@@ -56,6 +57,12 @@ export const userGroupGridProps: UserGroupGridProps = {
   dataTestId: userGroupGridTestId,
   gridKey: "user-showcase-user-groups-grid",
   endpoints: userGroupGridEndpoints,
+  userCatalog: fetchUsers({ start: 0, end: 500 }),
+  usersGridProps: {
+    permissionCatalog: ULTIMATE_COMPANY_PERMISSIONS,
+    userGroupCatalog: fetchUserGroups(0, 500),
+    orderCatalog: fetchOrders(0, 500),
+  },
   filterFields: DEFAULT_USER_GROUP_FILTER_FIELDS,
   showAllView: true,
   defaultViewsOpen: true,
@@ -65,8 +72,8 @@ export const userGroupGridProps: UserGroupGridProps = {
   pageSizeOptions: [5, 10, 20, 50],
   gridPreferenceDefaultPageSize: 5,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 820,
+  height: 900,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[UserGroupGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[UserGroupGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
+import { forwardRef, useState, type ButtonHTMLAttributes, type ComponentProps, type InputHTMLAttributes, type ReactNode } from "react";
 import {
   PolyFormPressable,
   type PolyFormPressableProps,
@@ -19,7 +19,7 @@ import {
   AppButtonBase,
   AppButtonGroup,
   AppFab,
-  AppCheckbox,
+  AppCheckbox as PolyFormCheckbox,
   AppFormControl,
   AppFormControlLabel,
   AppFormGroup,
@@ -77,7 +77,6 @@ export {
   AppButtonBase,
   AppButtonGroup,
   AppFab,
-  AppCheckbox,
   AppFormControl,
   AppFormControlLabel,
   AppFormGroup,
@@ -119,7 +118,24 @@ export type AppAutocompleteProps<T> = AutocompleteProps<T, boolean | undefined, 
 export type AppButtonGroupProps = ButtonGroupProps;
 export type AppButtonProps = ButtonProps;
 export type AppFabProps = ComponentProps<typeof AppFab>;
-export type AppCheckboxProps = CheckboxProps;
+export type AppCheckboxProps = CheckboxProps & {
+  slotProps?: {
+    htmlInput?: InputHTMLAttributes<HTMLInputElement>;
+  };
+};
+
+/** Bridges MUI X's `htmlInput` checkbox slot to the MUI 5 Checkbox API. */
+export const AppCheckbox = forwardRef<HTMLButtonElement, AppCheckboxProps>(
+  function AppCheckbox({ slotProps, inputProps, ...props }, ref): JSX.Element {
+    return (
+      <PolyFormCheckbox
+        {...props}
+        inputProps={{ ...inputProps, ...slotProps?.htmlInput }}
+        ref={ref}
+      />
+    );
+  },
+);
 export type AppFormControlLabelProps = ComponentProps<typeof AppFormControlLabel>;
 export type AppFormControlProps = ComponentProps<typeof AppFormControl>;
 export type AppFormGroupProps = ComponentProps<typeof AppFormGroup>;

@@ -649,6 +649,9 @@
 }
 .ops-permission-category-card__content {
   min-width: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 .ops-permission-category-card__permissions {
   display: grid;

@@ -1,5 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
-import { mockLeadService, mockProspectService, mockSupportService } from "../../services";
+import { mockLeadService, mockProspectService } from "../../services";
 import {
   addEditLeadApiDoc,
   clientCardApiDoc,
@@ -7,43 +7,34 @@ import {
   prospectFinderGridApiDoc,
   prospectFinderSearchPanelApiDoc,
   storefrontTemplateCardApiDoc,
-  supportGridApiDoc,
-  supportTicketCardApiDoc,
   viewLeadDetailsApiDoc,
 } from "./apiDoc";
 import {
   LEADS_GRID_API_ENDPOINTS,
   PROSPECT_FINDER_GRID_API_ENDPOINTS,
-  SUPPORT_GRID_API_ENDPOINTS,
   leadsGridProps,
   prospectFinderGridProps,
-  supportGridProps,
   addEditLeadProps,
   clientCardProps,
   prospectFinderSearchPanelProps,
   storefrontTemplateCardProps,
-  supportTicketCardProps,
   viewLeadDetailsProps,
 } from "./data";
 
 import LeadsGridExample from "./components/LeadsGridExample";
-import SupportGridExample from "./components/SupportGridExample";
 import ProspectFinderGridExample from "./components/ProspectFinderGridExample";
 import ViewLeadDetailsExample from "./components/ViewLeadDetailsExample";
 import AddEditLeadExample from "./components/AddEditLeadExample";
 import StorefrontTemplateCardExample from "./components/StorefrontTemplateCardExample";
 import ClientCardExample from "./components/ClientCardExample";
-import SupportTicketCardExample from "./components/SupportTicketCardExample";
 import ProspectFinderSearchPanelExample from "./components/ProspectFinderSearchPanelExample";
 
 import leadsGridCode from "./components/LeadsGridExample.tsx?raw";
-import supportGridCode from "./components/SupportGridExample.tsx?raw";
 import prospectFinderGridCode from "./components/ProspectFinderGridExample.tsx?raw";
 import viewLeadDetailsCode from "./components/ViewLeadDetailsExample.tsx?raw";
 import addEditLeadCode from "./components/AddEditLeadExample.tsx?raw";
 import storefrontTemplateCardCode from "./components/StorefrontTemplateCardExample.tsx?raw";
 import clientCardCode from "./components/ClientCardExample.tsx?raw";
-import supportTicketCardCode from "./components/SupportTicketCardExample.tsx?raw";
 import prospectFinderSearchPanelCode from "./components/ProspectFinderSearchPanelExample.tsx?raw";
 
 export const customerComponents: ComponentDoc[] = [
@@ -58,18 +49,6 @@ export const customerComponents: ComponentDoc[] = [
     },
     code: leadsGridCode,
     render: () => <LeadsGridExample />,
-  },
-  {
-    ...supportGridApiDoc,
-    category: "Customer",
-    dataPreview: {
-      ...supportGridProps,
-      endpoints: SUPPORT_GRID_API_ENDPOINTS,
-      activeViews: mockSupportService.getInitialViews(),
-      sampleTicketRow: mockSupportService.getAllRowsSnapshot()[0],
-    },
-    code: supportGridCode,
-    render: () => <SupportGridExample />,
   },
   {
     ...prospectFinderGridApiDoc,
@@ -110,13 +89,6 @@ export const customerComponents: ComponentDoc[] = [
     dataPreview: { ...clientCardProps },
     code: clientCardCode,
     render: () => <ClientCardExample />,
-  },
-  {
-    ...supportTicketCardApiDoc,
-    category: "Customer",
-    dataPreview: { ...supportTicketCardProps },
-    code: supportTicketCardCode,
-    render: () => <SupportTicketCardExample />,
   },
   {
     ...prospectFinderSearchPanelApiDoc,

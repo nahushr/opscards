@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 import {
   toast,
   type GridAuditCellProps,
@@ -99,7 +100,13 @@ export const userGroupCardProps: UserGroupCardProps = {
 };
 
 export const permissionCardProps: PermissionCardProps = {
-  permissions: samplePermissions,
+  permissions: ULTIMATE_COMPANY_PERMISSIONS.slice(0, 8).map((perm) => ({
+    id: String(perm.permissionId),
+    code: perm.permissionCode,
+    name: perm.permissionName,
+    description: perm.description,
+    enabled: !perm.isDeleted,
+  })),
   testId: "permission-card-example",
 };
 

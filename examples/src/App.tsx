@@ -14,6 +14,7 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Order",
   "Shipments",
   "Payments",
+  "Promotions",
   "Primitives",
   "Navigation",
   "toast",

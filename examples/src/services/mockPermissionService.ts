@@ -1,4 +1,4 @@
-import serverPermissionsData from "../data/serverPermissions.json";
+import { ULTIMATE_COMPANY_PERMISSIONS } from "../data/ultimateCompanyPermissions";
 import { createMockEntityGridService, type DbColumnMappingTable } from "./mockGridQueryHelper";
 
 export interface ServerPermissionRecord {
@@ -12,7 +12,13 @@ export interface ServerPermissionRecord {
   actions: string[];
 }
 
-const permissionsDatabase: ServerPermissionRecord[] = serverPermissionsData as ServerPermissionRecord[];
+const LONG_DESCRIPTION_SUFFIX =
+  " This policy is audited on every administrative change, logged to the immutable activity trail, and enforced across all storefront, API, and back-office endpoints assigned to the user's active security groups. Revoking this permission immediately invalidates cached session capabilities on the next request.";
+
+const permissionsDatabase: ServerPermissionRecord[] = ULTIMATE_COMPANY_PERMISSIONS.map((perm, index) => ({
+  ...perm,
+  description: index % 3 === 0 ? `${perm.description}${LONG_DESCRIPTION_SUFFIX}` : perm.description,
+}));
 
 export const PERMISSION_COLUMN_TO_DB_MAP: DbColumnMappingTable = {
   permissionId: { dbColumn: "permissions.id", recordPaths: ["permissionId", "id"], type: "number" },

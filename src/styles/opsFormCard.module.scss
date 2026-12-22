@@ -5,6 +5,60 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 1px 3px rgb(28 56 38 / 5%);
+
+  :global(.MuiAutocomplete-root) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-root) {
+    min-height: 40px !important;
+    box-sizing: border-box;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-radius: 10px;
+    background: #fcfdfa;
+    color: #243b32;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-root:hover) {
+    background: #fff;
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline) {
+    border-color: #94a3b8;
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-root.Mui-focused) {
+    background: #fff;
+    box-shadow: 0 0 0 3px rgb(8 125 112 / 14%);
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+    border-width: 1px;
+    border-color: #087d70;
+  }
+
+  :global(.MuiAutocomplete-root .MuiOutlinedInput-notchedOutline) {
+    border-color: #cfdfd4;
+  }
+
+  :global(.MuiAutocomplete-root .MuiAutocomplete-input) {
+    // DateTimePickerInput passes PolyForm's `filled-input` class to the
+    // timezone TextField even when its variant is outlined. That class adds
+    // 12px of vertical padding with !important, making the timezone control
+    // taller than the neighboring small date and select fields.
+    padding: 8.5px 14px !important;
+    color: #0f172a;
+    font-size: 0.875rem;
+  }
+
+  :global(.MuiAutocomplete-root .MuiAutocomplete-endAdornment) {
+    color: #61766a;
+  }
 }
 
 :global(.ops-disabled-bg-card) .card {

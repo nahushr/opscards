@@ -5,9 +5,8 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import type { CSSProperties, ReactNode } from "react";
-import { GridChip } from "./GridChip";
-import { OpsText } from "../Primitives/typography";
-import styles from "../../styles/grid.module.scss";
+import { OpsPressable } from "../Primitives/inputs";
+import cellStyles from "../Tables/styles/predefined-cells.module.css";
 
 export type GridResourceKind = "products" | "shipments" | "financials" | "payments" | "pdf" | "attachments";
 
@@ -42,7 +41,26 @@ const defaultResourceAppearance: Record<GridResourceKind, { icon: ReactNode; col
   attachments: { icon: <AttachFileOutlinedIcon />, color: "#475569" },
 };
 
-/** Customizable resource chips for grid rows. The cell has no card surface. */
+function chunkResources(
+  items: readonly GridResourceChipData[],
+  perRow: number,
+): GridResourceChipData[][] {
+  const rows: GridResourceChipData[][] = [];
+  for (let i = 0; i < items.length; i += perRow) {
+    rows.push(items.slice(i, i + perRow));
+  }
+  return rows;
+}
+
+function buildPillStyle(hexColor: string): CSSProperties {
+  return {
+    color: hexColor,
+    borderColor: `color-mix(in srgb, ${hexColor} 38%, white)`,
+    background: `color-mix(in srgb, ${hexColor} 10%, white)`,
+  };
+}
+
+/** Customizable resource chips for grid rows matching `PurchaseOrderResourcesCell` pill styling. */
 export function GridResourceChipsCell({
   resources,
   chipsPerRow = 3,
@@ -50,41 +68,58 @@ export function GridResourceChipsCell({
   className,
   testId = "grid-resource-chips-cell",
 }: Readonly<GridResourceChipsCellProps>): JSX.Element {
-  if (!resources.length) return emptyText
-    ? <OpsText kind="secondary" component="span" className={className} data-test-id={testId}>{emptyText}</OpsText>
-    : <span className={className} data-test-id={testId} />;
-  const columns = Math.max(1, Math.min(6, Math.floor(chipsPerRow) || 1));
+  if (!resources.length) {
+    return emptyText ? (
+      <span className={className} data-test-id={testId} style={{ color: "#5f746b", fontSize: 13 }}>
+        {emptyText}
+      </span>
+    ) : (
+      <span className={className} data-test-id={testId} />
+    );
+  }
+
+  const perRow = Math.max(1, Math.min(6, Math.floor(chipsPerRow) || 1));
+  const rows = chunkResources(resources, perRow);
 
   return (
     <div
-      className={`${styles.gridResourceChipsCell} ${className ?? ""}`.trim()}
-      style={{ "--grid-resource-chip-columns": columns } as CSSProperties}
+      className={`${cellStyles.purchaseOrderResources} ${className ?? ""}`.trim()}
       data-test-id={testId}
     >
-      {resources.map((resource) => {
-        const appearance = resource.kind ? defaultResourceAppearance[resource.kind] : undefined;
-        const label = (
-          <span className={styles.gridResourceChipContent}>
-            <OpsText kind="inherit" component="span" className={styles.gridResourceChipLabel}>{resource.label}</OpsText>
-            {resource.count !== undefined && <OpsText kind="inherit" component="span" className={styles.gridResourceChipCount}>{resource.count.toLocaleString()}</OpsText>}
-          </span>
-        );
-        return (
-          <GridChip
-            key={resource.key}
-            label={label}
-            color={resource.color ?? appearance?.color ?? "#0e7490"}
-            variant={resource.variant ?? "soft"}
-            leadingIcon={resource.icon ?? appearance?.icon}
-            title={resource.title ?? resource.label}
-            aria-label={resource.ariaLabel}
-            disabled={resource.disabled}
-            onClick={resource.onClick ? (event) => { event.stopPropagation(); resource.onClick?.(); } : undefined}
-            className={styles.gridResourceChip}
-            testId={`${testId}-${resource.key}`}
-          />
-        );
-      })}
+      {rows.map((rowItems, rowIndex) => (
+        <div key={rowIndex} className={cellStyles.purchaseOrderResourceRow}>
+          {rowItems.map((resource) => {
+            const appearance = resource.kind ? defaultResourceAppearance[resource.kind] : undefined;
+            const accentColor = resource.color ?? appearance?.color ?? "#0e7490";
+            return (
+              <OpsPressable
+                key={resource.key}
+                type="button"
+                className={cellStyles.purchaseOrderResourcePill}
+                style={buildPillStyle(accentColor)}
+                title={resource.title ?? resource.label}
+                aria-label={resource.ariaLabel}
+                disabled={resource.disabled}
+                data-test-id={`${testId}-${resource.key}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  resource.onClick?.();
+                }}
+              >
+                <span className={cellStyles.purchaseOrderResourceIcon} aria-hidden="true">
+                  {resource.icon ?? appearance?.icon}
+                </span>
+                <span className={cellStyles.purchaseOrderResourceLabel}>{resource.label}</span>
+                {resource.count !== undefined && (
+                  <span className={cellStyles.purchaseOrderResourceCount}>
+                    {resource.count.toLocaleString()}
+                  </span>
+                )}
+              </OpsPressable>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

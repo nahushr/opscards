@@ -14,6 +14,7 @@ import { dialogCategory } from "../components/Dialog";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
+import { supportContactUsCategory } from "../components/SupportContactUs";
 import { navigationCategory } from "../components/Navigation";
 import { primitivesCategory } from "../components/Primitives";
 import { toastCategory } from "../components/Toast";
@@ -35,6 +36,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
+  supportContactUsCategory,
   navigationCategory,
   primitivesCategory,
   toastCategory,
@@ -64,6 +66,7 @@ export {
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
+  supportContactUsCategory,
   navigationCategory,
   primitivesCategory,
   toastCategory,

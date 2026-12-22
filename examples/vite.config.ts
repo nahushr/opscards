@@ -1,4 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { readFile } from "node:fs/promises";
+import type { Plugin as EsbuildPlugin } from "esbuild";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -26,6 +28,39 @@ function respondJson(response: QaResponse, status: number, payload: Record<strin
   response.setHeader("Cache-Control", "no-store, private");
   response.end(JSON.stringify(payload));
 }
+
+const patchEmptyMuiChartGroupStyles = (source: string): string =>
+  source.replace(
+    /((?:const|export const)\s+(?:PieArcPlotRoot|PieArcLabelPlotRoot|ScatterPlotRoot)\s*=\s*styled\('g',\s*\{[\s\S]*?\}\))\(\);/g,
+    "$1({});",
+  );
+
+const isMuiChartsSource = (id: string): boolean =>
+  /[\\/]node_modules[\\/]@mui[\\/]x-charts[\\/]/.test(id);
+
+const muiChartsStyleCompatibility: Plugin = {
+  name: "opscards-mui-charts-empty-svg-group-styles",
+  enforce: "pre",
+  transform(source, id) {
+    if (!isMuiChartsSource(id)) return null;
+    const patched = patchEmptyMuiChartGroupStyles(source);
+    return patched === source ? null : { code: patched, map: null };
+  },
+};
+
+const muiChartsOptimizeDepsCompatibility: EsbuildPlugin = {
+  name: "opscards-mui-charts-empty-svg-group-styles",
+  setup(build) {
+    build.onLoad(
+      { filter: /[\\/]@mui[\\/]x-charts[\\/].*\.m?js$/ },
+      async ({ path }) => {
+        const source = await readFile(path, "utf8");
+        const patched = patchEmptyMuiChartGroupStyles(source);
+        return patched === source ? undefined : { contents: patched, loader: "js" };
+      },
+    );
+  },
+};
 
 export default defineConfig(({ mode }) => {
   const exampleRoot = decodeURIComponent(new URL(".", import.meta.url).pathname);
@@ -187,11 +222,14 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react(), tailwindcss(), localPaymentQaConfig],
+    plugins: [muiChartsStyleCompatibility, react(), tailwindcss(), localPaymentQaConfig],
     server: { proxy: shippoEstimateProxy },
     preview: { proxy: shippoEstimateProxy },
     base: "/",
     optimizeDeps: {
+      esbuildOptions: {
+        plugins: [muiChartsOptimizeDepsCompatibility],
+      },
       include: [
         "@emotion/react",
         "@emotion/styled",

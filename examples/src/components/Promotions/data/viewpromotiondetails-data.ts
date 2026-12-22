@@ -1,11 +1,40 @@
-import type { ViewPromotionData, ViewPromotionDetailsProps } from "@simplishelf/opscards";
+import type { PromoRuleDetails, ViewPromotionData, ViewPromotionDetailsProps } from "@simplishelf/opscards";
 import { fetchOrders, fetchPurchaseOrders, fetchUserGroups, fetchUsers } from "../../../services";
+import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 
-const sampleUsedUsers = fetchUsers({ start: 0, end: 5 });
-const sampleTargetGroups = fetchUserGroups(0, 3).map((g) => g.name);
-const sampleTargetUsers = sampleUsedUsers.slice(0, 3).map((u) => `${u.name} (${u.email})`);
-const sampleUsedOrders = fetchOrders(0, 5);
-const sampleUsedPurchaseOrders = fetchPurchaseOrders(0, 5);
+const allUserGroups = fetchUserGroups(0, 500);
+const allOrders = fetchOrders(0, 500);
+
+const sampleEligibleGroups = allUserGroups.slice(0, 15);
+const sampleEligibleUsers = fetchUsers({ start: 0, end: 18 });
+const sampleUsedUsers = fetchUsers({ start: 0, end: 15 }).map((user, idx) => ({
+  ...user,
+  promoUseCount: Math.min(1 + (idx % 3), 1 + (idx % 4)),
+}));
+const sampleUsedOrders = fetchOrders(0, 15);
+const sampleUsedPurchaseOrders = fetchPurchaseOrders(0, 15);
+
+const sampleUserGroupPromoRules: Record<string, PromoRuleDetails> = Object.fromEntries(
+  sampleEligibleGroups.map((group, idx) => [
+    String(group.userGroupId),
+    {
+      minPurchase: 50 + (idx % 5) * 25,
+      maxDiscountCap: 100 + (idx % 4) * 50,
+      perCustomerLimit: 1 + (idx % 3),
+    },
+  ]),
+);
+
+const sampleUserPromoRules: Record<string, PromoRuleDetails> = Object.fromEntries(
+  sampleEligibleUsers.map((user, idx) => [
+    String(user.userId),
+    {
+      minPurchase: 25 + (idx % 6) * 25,
+      maxDiscountCap: 75 + (idx % 5) * 25,
+      perCustomerLimit: 1 + (idx % 4),
+    },
+  ]),
+);
 
 export const samplePromotionData: ViewPromotionData = {
   promoId: 532,
@@ -16,25 +45,15 @@ export const samplePromotionData: ViewPromotionData = {
   discountValue: 20,
   isPercent: true,
   currency: "USD",
-  usageLimit: 500,
-  redemptionCount: 184,
-  refundGeneratedVoucher: false,
-  startDate: "2026-09-01T00:00:00Z",
-  expiryDate: "2026-11-30T23:59:59Z",
-  status: "Active",
-  isActive: true,
+  startDate: { dateTime: new Date("2026-12-01T09:00:00-05:00"), timezone: "America/New_York" },
+  expiryDate: { dateTime: new Date("2027-01-15T23:59:00-05:00"), timezone: "America/New_York" },
+  status: "Scheduled",
+  isActive: false,
   isDeleted: false,
-  scope: {
-    channels: ["Online Storefront", "Mobile Application", "B2B Wholesale Portal", "Retail Showrooms"],
-    customerGroups: sampleTargetGroups,
-    targetUserGroups: sampleTargetGroups,
-    targetUsers: sampleTargetUsers,
-    applicableCategories: ["Outerwear & Shells", "Insulated Midlayers", "Mountaineering Packs", "Alpine Pants"],
-    excludedCategories: ["Gift Cards", "Clearance Blowout", "Repair Services"],
-    minimumPurchaseAmount: 50,
-    maximumDiscountCap: 150,
-    perCustomerLimit: 2,
-  },
+  eligibleUserGroups: sampleEligibleGroups,
+  eligibleUsers: sampleEligibleUsers,
+  userGroupPromoRules: sampleUserGroupPromoRules,
+  userPromoRules: sampleUserPromoRules,
   usedByUsers: sampleUsedUsers,
   usedInOrders: sampleUsedOrders,
   usedInPurchaseOrders: sampleUsedPurchaseOrders,
@@ -56,5 +75,35 @@ export const samplePromotionData: ViewPromotionData = {
 
 export const viewPromotionDetailsProps: ViewPromotionDetailsProps = {
   data: samplePromotionData,
+  labels: {
+    startDate: "Starts",
+    expiryDate: "Expires",
+    status: "Campaign status",
+  },
+  fieldStyles: {
+    startDate: {
+      card: { padding: "12px 14px", border: "1px solid #d5e7dc", borderRadius: 12, background: "#f4faf6" },
+      label: { color: "#557366" },
+      value: { color: "#155b3c", fontWeight: 700 },
+    },
+    expiryDate: {
+      card: { padding: "12px 14px", border: "1px solid #d5e7dc", borderRadius: 12, background: "#f4faf6" },
+      label: { color: "#557366" },
+      value: { color: "#155b3c", fontWeight: 700 },
+    },
+    status: {
+      card: { padding: "12px 14px", border: "1px solid #d5e7dc", borderRadius: 12, background: "#f4faf6" },
+      label: { color: "#557366" },
+      value: { color: "#155b3c", fontWeight: 700 },
+    },
+    activation: {
+      card: { padding: "12px 14px", border: "1px solid #d5e7dc", borderRadius: 12, background: "#f4faf6" },
+      label: { color: "#557366" },
+      value: { color: "#155b3c", fontWeight: 700 },
+    },
+  },
+  userGroupCatalog: allUserGroups,
+  orderCatalog: allOrders,
+  permissionCatalog: ULTIMATE_COMPANY_PERMISSIONS,
   testId: "view-promotion-details-example",
 };

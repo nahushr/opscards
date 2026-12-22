@@ -13,6 +13,8 @@ export interface OpsEntityEditorCard<T extends FieldValues> {
   subtitle?: ReactNode;
   icon?: ReactNode;
   sections: FormCardConfig<T>["sections"];
+  /** Optional custom master card content rendered instead of PolyForm fields. */
+  render?: () => ReactNode;
 }
 
 export interface OpsEntityEditorProps<T extends FieldValues> {
@@ -27,6 +29,8 @@ export interface OpsEntityEditorProps<T extends FieldValues> {
   cancelLabel?: string;
   /** Data to place into the form when the user selects Fill test data. */
   testData?: Partial<T>;
+  /** Optional callback triggered when Fill test data is clicked (for non-PolyForm state like grid selections). */
+  onFillTestData?: () => void;
   /** Receives the full form payload on user interactions (`submit`, `fill-test-data`, `field-change`, `click`). */
   successMessage?: string;
   testId: string;
@@ -77,6 +81,7 @@ export function OpsEntityEditor<T extends FieldValues>({
   disabled = false,
   submitLabel,
   testData,
+  onFillTestData,
   successMessage,
   testId,
 }: Readonly<OpsEntityEditorProps<T>>): JSX.Element {
@@ -99,6 +104,7 @@ export function OpsEntityEditor<T extends FieldValues>({
     const values = mergeFormValues(initialValues, testData ?? {});
     reset(values as DefaultValues<T>);
     clearErrors();
+    onFillTestData?.();
     emitCustomConsole(values, "fill-test-data");
   };
 
@@ -138,21 +144,27 @@ export function OpsEntityEditor<T extends FieldValues>({
             {submitting ? "Saving…" : submitLabel ?? (mode === "edit" ? "Save changes" : "Create")}
           </PolyFormActionButton>
         </div>
-        {cards(form, disabled || submitting || fillingTestData).map((card) => (
-          <IsolatedPolyFormCard
-            key={card.id}
-            cardId={card.id}
-            title={card.title}
-            subtitle={card.subtitle}
-            icon={card.icon}
-            sections={card.sections}
-            control={form.control}
-            setValue={form.setValue}
-            trigger={form.trigger}
-            disabled={disabled || submitting || fillingTestData}
-            testId={`${testId}-${card.id}`}
-          />
-        ))}
+        {cards(form, disabled || submitting || fillingTestData).map((card) =>
+          card.render ? (
+            <div key={card.id} data-test-id={`${testId}-${card.id}`}>
+              {card.render()}
+            </div>
+          ) : (
+            <IsolatedPolyFormCard
+              key={card.id}
+              cardId={card.id}
+              title={card.title}
+              subtitle={card.subtitle}
+              icon={card.icon}
+              sections={card.sections}
+              control={form.control}
+              setValue={form.setValue}
+              trigger={form.trigger}
+              disabled={disabled || submitting || fillingTestData}
+              testId={`${testId}-${card.id}`}
+            />
+          ),
+        )}
       </form>
     </section>
   );

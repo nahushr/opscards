@@ -1,5 +1,8 @@
 import { forwardRef, useMemo } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import type { OpsGridColumnsConfig } from "../../models";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
 import {
@@ -8,14 +11,13 @@ import {
   type GridServerRequestPayload,
 } from "../Tables/grids/useServerGridController";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
-import type { SuperDataGridFilterField } from "../Tables/types";
+import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilterField } from "../Tables/types";
+import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
+import { PermissionDetailsCell } from "../Grid/PermissionDetailsCell";
+import { toast } from "../Toast";
 
 export const PERMISSIONS_GRID_COLUMNS = {
-  PERMISSION_ID: "permissionId",
-  PERMISSION_NAME: "permissionName",
-  PERMISSION_CODE: "permissionCode",
-  CATEGORY: "category",
-  DESCRIPTION: "description",
+  PERMISSION_DETAILS: "permissionDetails",
   ACTIONS: "actions",
 } as const;
 
@@ -25,7 +27,6 @@ export type PermissionsGridServerRequest = GridServerRequestPayload;
 
 /** Canonical Permission catalog filter fields supporting flat and nested filterQuery trees. */
 export const DEFAULT_PERMISSION_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
-  { field: "permissionId", headerName: "Permission ID", type: "number" },
   { field: "permissionName", headerName: "Permission Name", type: "string" },
   { field: "permissionCode", headerName: "Permission Code", type: "string" },
   { field: "category", headerName: "Category", type: "string" },
@@ -34,31 +35,31 @@ export const DEFAULT_PERMISSION_FILTER_FIELDS: readonly SuperDataGridFilterField
 
 const permissionActionColumn: GridColDef = {
   field: "actions",
-  type: "string",
-  width: 148,
-  minWidth: 148,
+  headerName: "Actions",
+  flex: 0.75,
+  minWidth: 220,
   sortable: false,
   filterable: false,
 };
 
 const defaultPermissionColumns: GridColDef[] = [
-  { field: "permissionId", minWidth: 80 },
-  { field: "permissionName", flex: 1.2, minWidth: 200 },
-  { field: "permissionCode", flex: 1.1, minWidth: 180 },
-  { field: "category", minWidth: 170 },
-  { field: "description", flex: 1.6, minWidth: 280 },
+  { field: "permissionDetails", headerName: "Permission Details", flex: 2.2, minWidth: 460 },
   permissionActionColumn,
 ];
 
-const PermissionsGridBase = createEntityGrid("permissions", defaultPermissionColumns, {
-  category: "badge",
-  description: "longText",
-  actions: "actions",
-});
+const PermissionsGridBase = createEntityGrid("permissions", defaultPermissionColumns, {});
 
-export interface PermissionsGridProps extends EntityGridProps {
+export interface PermissionsGridActionHandlers {
+  onView?: (permissionId: string | number, row?: GridValidRowModel) => void;
+  onEdit?: (permissionId: string | number, row?: GridValidRowModel) => void;
+  onShare?: (permissionId: string | number, row?: GridValidRowModel) => void;
+}
+
+export interface PermissionsGridProps extends EntityGridProps, PermissionsGridActionHandlers {
   /** Subset or extend the canonical PermissionsGrid columns. */
   columnsConfig?: PermissionsGridColumnsConfig;
+  /** Maximum characters shown for description before truncating with a "See more" modal trigger. */
+  descriptionPreviewLimit?: number;
   /** Built-in header CTA for adding a permission policy. */
   onAddPermission?: () => void;
   addPermissionLabel?: string;
@@ -69,6 +70,49 @@ export interface PermissionsGridProps extends EntityGridProps {
   onServerRequest?: (request: PermissionsGridServerRequest) => void;
 }
 
+function buildPermissionActionsCell(
+  handlers: PermissionsGridActionHandlers,
+  onAction?: EntityGridProps["onAction"],
+) {
+  return function PermissionActionsCell({ row }: SuperDataGridCellProps<GridValidRowModel>): JSX.Element {
+    const permissionId = row.permissionId ?? row.id;
+    const label = String(row.permissionName ?? row.permissionCode ?? `#${permissionId}`);
+    const dispatchAction = (
+      action: SuperDataGridActionType,
+      handler: PermissionsGridActionHandlers[keyof PermissionsGridActionHandlers],
+      fallback: () => void,
+    ) => {
+      if (handler) handler(permissionId, row);
+      else if (onAction) onAction({ action, field: "actions", row });
+      else fallback();
+    };
+    const actions: GridActionDefinition[] = [
+      {
+        key: "view",
+        label: "View",
+        icon: <VisibilityOutlinedIcon fontSize="small" />,
+        dataTestId: `permission-action-view-${permissionId}`,
+        onClick: () => dispatchAction("view", handlers.onView, () => toast.info(`Viewing permission ${label}`)),
+      },
+      {
+        key: "edit",
+        label: "Edit",
+        icon: <EditOutlinedIcon fontSize="small" />,
+        dataTestId: `permission-action-edit-${permissionId}`,
+        onClick: () => dispatchAction("edit", handlers.onEdit, () => toast.info(`Editing permission ${label}`)),
+      },
+      {
+        key: "share",
+        label: "Share",
+        icon: <ShareOutlinedIcon fontSize="small" />,
+        dataTestId: `permission-action-share-${permissionId}`,
+        onClick: () => dispatchAction("share", handlers.onShare, () => toast.info(`Copied link for ${label}`)),
+      },
+    ];
+    return <GridActionsCell actions={actions} />;
+  };
+}
+
 /** Prop-driven Enterprise Permissions DataGrid supporting server pagination/sorting/filtering and saved views CRUD. */
 export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
   function PermissionsGrid(
@@ -76,9 +120,10 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
       rows = [],
       columns,
       columnsConfig,
+      descriptionPreviewLimit = 140,
       checkboxSelection = false,
       gridKey,
-      minHeight = 470,
+      minHeight = 680,
       height,
       filterFields = [...DEFAULT_PERMISSION_FILTER_FIELDS],
       labels = DEFAULT_SUPER_DATA_GRID_LABELS,
@@ -89,6 +134,9 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
       addPermissionLabel = "Add Permission",
       onImportPermissions,
       importPermissionsLabel = "Import Permissions",
+      onView,
+      onEdit,
+      onShare,
       onServerRequest,
       style,
       ...props
@@ -136,6 +184,24 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
         : baseCols;
     }, [columns, columnsConfig]);
 
+    const resolvedCellComponents = useMemo(
+      () => ({
+        ...props.cellComponents,
+        permissionDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
+          <PermissionDetailsCell
+            name={String(row.permissionName ?? row.name ?? row.permissionCode ?? "Permission")}
+            code={row.permissionCode ? String(row.permissionCode) : undefined}
+            category={row.category ? String(row.category) : undefined}
+            description={row.description ? String(row.description) : undefined}
+            descriptionPreviewLimit={descriptionPreviewLimit}
+            testId={`${dataTestId}-details-${String(row.id ?? row.permissionId ?? "")}`}
+          />
+        ),
+        actions: buildPermissionActionsCell({ onView, onEdit, onShare }, props.onAction),
+      }),
+      [dataTestId, descriptionPreviewLimit, onEdit, onShare, onView, props.cellComponents, props.onAction],
+    );
+
     const defaultHeaderActions = buildGridHeaderActions({
       dataTestId,
       onAdd: onAddPermission,
@@ -153,6 +219,7 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
           ref={ref}
           rows={serverGrid.rows}
           columns={resolvedColumns}
+          cellComponents={resolvedCellComponents}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-permissions"}
           minHeight={minHeight}
@@ -179,6 +246,8 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
           onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
           onSelectedViewChange={serverGrid.onSelectedViewChange}
           cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+          getRowHeight={props.getRowHeight ?? (() => "auto")}
+          getEstimatedRowHeight={props.getEstimatedRowHeight ?? (() => 120)}
           dataTestId={dataTestId}
         />
       </div>

@@ -60,9 +60,11 @@ import LoginOpsCardExample from "./components/LoginOpsCardExample";
 import UserProfileCardExample from "./components/UserProfileCardExample";
 import UserGroupCardExample from "./components/UserGroupCardExample";
 import PermissionCardExample from "./components/PermissionCardExample";
+import PermissionDetailsCellExample from "./components/PermissionDetailsCellExample";
 import PermissionCategoryCardExample from "./components/PermissionCategoryCardExample";
 import StorefrontAddressBookCardExample from "./components/StorefrontAddressBookCardExample";
 import GridUserDetailsCellExample from "./components/GridUserDetailsCellExample";
+import GridUserAndRoleCellExample from "./components/GridUserAndRoleCellExample";
 import GridAuditCellExample from "./components/GridAuditCellExample";
 import GridShippingAddressCellExample from "./components/GridShippingAddressCellExample";
 
@@ -78,9 +80,11 @@ import loginOpsCardCode from "./components/LoginOpsCardExample.tsx?raw";
 import userProfileCardCode from "./components/UserProfileCardExample.tsx?raw";
 import userGroupCardCode from "./components/UserGroupCardExample.tsx?raw";
 import permissionCardCode from "./components/PermissionCardExample.tsx?raw";
+import permissionDetailsCellCode from "./components/PermissionDetailsCellExample.tsx?raw";
 import permissionCategoryCardCode from "./components/PermissionCategoryCardExample.tsx?raw";
 import storefrontAddressBookCardCode from "./components/StorefrontAddressBookCardExample.tsx?raw";
 import gridUserDetailsCellCode from "./components/GridUserDetailsCellExample.tsx?raw";
+import gridUserAndRoleCellCode from "./components/GridUserAndRoleCellExample.tsx?raw";
 import gridAuditCellCode from "./components/GridAuditCellExample.tsx?raw";
 import gridShippingAddressCellCode from "./components/GridShippingAddressCellExample.tsx?raw";
 
@@ -190,6 +194,23 @@ export const userComponents: ComponentDoc[] = [
     render: () => <PermissionCardExample />,
   },
   {
+    id: "permission-details-cell",
+    name: "PermissionDetailsCell",
+    category: "User",
+    description: "Self-contained permission details cell combining name, code pill, category chip, and truncated description with a local 'See more' modal.",
+    tags: ["Permission", "Security", "Category", "Modal", "Grid Cells"],
+    props: [
+      { name: "name", type: "string", required: true, description: "Human-readable permission name." },
+      { name: "code", type: "string", required: false, description: "Machine-readable permission code." },
+      { name: "category", type: "string", required: false, description: "Permission category chip label." },
+      { name: "description", type: "string", required: false, description: "Full description text (truncates with 'See more' modal above limit)." },
+      { name: "descriptionPreviewLimit", type: "number", required: false, default: "140", description: "Character threshold before truncating description." },
+    ],
+    dataPreview: { samplePermission: mockPermissionService.getAllRowsSnapshot()[0] },
+    code: permissionDetailsCellCode,
+    render: () => <PermissionDetailsCellExample />,
+  },
+  {
     ...permissionCategoryCardApiDoc,
     category: "User",
     dataPreview: { ...permissionCategoryCardProps },
@@ -209,6 +230,22 @@ export const userComponents: ComponentDoc[] = [
     dataPreview: { ...gridUserDetailsCellProps },
     code: gridUserDetailsCellCode,
     render: () => <GridUserDetailsCellExample />,
+  },
+  {
+    id: "grid-user-and-role-cell",
+    name: "GridUserAndRoleCell",
+    category: "User",
+    description: "First column cell of UsersGrid combining avatar identity, email, phone with country flag, DOB, and a unique data-driven role chip.",
+    tags: ["User", "Role", "Avatar", "DOB", "Phone", "Grid Cells"],
+    props: [
+      { name: "value", type: "unknown", required: false, description: "User details object passed to GridUserDetailsCell." },
+      { name: "row", type: "Record<string, unknown>", required: false, description: "Full grid row containing role, roleColor, phone, countryCode, and dateOfBirth." },
+      { name: "roleColor", type: "string", required: false, description: "Explicit color for the role chip (falls back to row.roleColor)." },
+      { name: "showAvatar", type: "boolean", required: false, description: "Show avatar image or initials fallback." },
+    ],
+    dataPreview: { sampleUser: mockUserService.getAllRowsSnapshot()[0] },
+    code: gridUserAndRoleCellCode,
+    render: () => <GridUserAndRoleCellExample />,
   },
   {
     ...gridAuditCellApiDoc,

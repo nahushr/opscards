@@ -65,8 +65,8 @@ export const permissionsGridProps: PermissionsGridProps = {
   pageSizeOptions: [5, 10, 20, 50],
   gridPreferenceDefaultPageSize: 5,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 720,
+  height: 820,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[PermissionsGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[PermissionsGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

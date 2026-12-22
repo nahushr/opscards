@@ -32,6 +32,27 @@
   min-height: var(--super-data-grid-min-height, 0px);
 }
 
+.gridWorkspaceEmbeddedWithViews {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.gridWorkspaceEmbeddedWithViews > .viewsSidebarRegion {
+  height: auto;
+  min-height: 0;
+}
+
+.gridWorkspaceEmbeddedWithViews > .gridFrame {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.gridWorkspaceEmbeddedWithViews > .gridFrameEmbeddedUnframed {
+  width: 0;
+}
+
 /* Detail rows are hosted inside the first, narrow expander cell. This opt-in
    bleed lets a nested grid start at the main table edge instead of after that
    reserved expander column. */

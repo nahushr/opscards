@@ -8,7 +8,8 @@ import {
   type UsersGridProps,
   type UsersGridServerRequest,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockUserService } from "../../../services";
+import { fetchOrders, fetchUserGroups, filterModelToServerQuery, mockUserService } from "../../../services";
+import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const usersGridTestId = "users-grid";
@@ -56,6 +57,9 @@ export const usersGridProps: UsersGridProps = {
   dataTestId: usersGridTestId,
   gridKey: "user-showcase-users-grid",
   endpoints: usersGridEndpoints,
+  userGroupCatalog: fetchUserGroups(0, 500),
+  orderCatalog: fetchOrders(0, 500),
+  permissionCatalog: ULTIMATE_COMPANY_PERMISSIONS,
   filterFields: DEFAULT_USER_FILTER_FIELDS,
   showAllView: true,
   defaultViewsOpen: true,

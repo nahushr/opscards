@@ -1,13 +1,16 @@
-import { type AddEditPromotionProps, type AddEditPromotionValues } from "@simplishelf/opscards";
+import { toast, type AddEditPromotionProps, type AddEditPromotionValues } from "@simplishelf/opscards";
 import { fetchUserGroups, fetchUsers } from "../../../services";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
-const promoUserOptions = fetchUsers({ start: 0, end: 15 }).map((u) => ({
+const allUsers = fetchUsers({ start: 0, end: 500 });
+const allUserGroups = fetchUserGroups(0, 500);
+
+const promoUserOptions = allUsers.slice(0, 15).map((u) => ({
   value: `${u.name} (${u.email})`,
   label: `${u.name} (${u.email})`,
 }));
 
-const promoUserGroupOptions = fetchUserGroups(0, 12).map((g) => ({
+const promoUserGroupOptions = allUserGroups.slice(0, 12).map((g) => ({
   value: g.name,
   label: `${g.name} (${g.members} members)`,
 }));
@@ -19,8 +22,6 @@ export const promotionFormTestData: Partial<AddEditPromotionValues> = {
   discountValue: 15,
   isPercent: true,
   currency: "USD",
-  usageLimit: 500,
-  redemptionCount: 38,
   refundGeneratedVoucher: true,
   startDate: { dateTime: new Date("2026-12-01T09:00:00-05:00"), timezone: "America/New_York" },
   expiryDate: { dateTime: new Date("2027-01-15T23:59:00-05:00"), timezone: "America/New_York" },
@@ -44,9 +45,26 @@ export const addEditPromotionTestData: Partial<AddEditPromotionValues> = promoti
 
 export const addEditPromotionProps: AddEditPromotionProps = {
   testData: addEditPromotionTestData,
+  userRows: allUsers,
+  userGroupRows: allUserGroups,
   userOptions: promoUserOptions,
   userGroupOptions: promoUserGroupOptions,
   testId: "add-edit-promotion-example",
-  onSubmit: (values) =>
-    logToShowcaseConsole(`[AddEditPromotion] submit: ${JSON.stringify({ promoCode: values.promoCode, name: values.name, discountValue: values.discountValue })}`),
+  onSubmit: (values) => {
+    logToShowcaseConsole(
+      {
+        promoCode: values.promoCode,
+        name: values.name,
+        discountValue: values.discountValue,
+        targetUserIds: values.targetUserIds,
+        targetUserGroupIds: values.targetUserGroupIds,
+        userPromoRules: values.userPromoRules,
+        userGroupPromoRules: values.userGroupPromoRules,
+      },
+      "[AddEditPromotion] submit",
+    );
+    toast.success(
+      `Saved ${values.promoCode || "promotion"} · ${values.targetUserGroupIds.length} group(s), ${values.targetUserIds.length} user(s) selected`,
+    );
+  },
 };

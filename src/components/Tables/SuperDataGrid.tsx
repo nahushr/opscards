@@ -2441,6 +2441,8 @@ export function SuperDataGrid<
       className={`super-data-grid ${styles.gridWorkspace} ${
         embedded ? styles.gridWorkspaceEmbedded : ""
       } ${fixedHeightEmbedded ? styles.gridWorkspaceEmbeddedFixedHeight : ""} ${
+        embedded && !effectiveHideViews ? styles.gridWorkspaceEmbeddedWithViews : ""
+      } ${
         embedded && embeddedBleedLeft ? styles.gridWorkspaceEmbeddedBleedLeft : ""
       } ${
         workspacePadding === "none" ? styles.gridWorkspaceNoVerticalPadding : ""

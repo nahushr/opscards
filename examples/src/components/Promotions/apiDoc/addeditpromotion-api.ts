@@ -7,7 +7,7 @@ export const addEditPromotionApiDoc: Omit<ComponentDoc, "category" | "code" | "r
   tags: ["Campaigns", "Promotions", "PolyForm", "Create", "Edit"],
   props: [
     { name: "mode / initialValues", type: '"add" | "edit" / AddEditPromotionInitialValues', required: false, description: "Select create or edit mode and optionally preload a promotion. Legacy date strings are accepted and normalized to date-time values." },
-    { name: "onSubmit", type: "(values: AddEditPromotionValues) => void | Promise<void>", required: false, description: "Receives promotion terms, preserved scope data, redemption rules, notes, and start/expiry date-time values with IANA timezones." },
+    { name: "onSubmit", type: "(values: AddEditPromotionValues) => void | Promise<void>", required: false, description: "Receives promotion terms, preserved scope data, target audience rules, notes, and start/expiry date-time values with IANA timezones." },
     { name: "onCancel / cancelLabel", type: "() => void / string", required: false, description: "Optional cancel action next to Fill test data and Submit." },
     { name: "testData", type: "AddEditPromotionInitialValues", required: false, description: "Payload used by Fill test data." },
     { name: "disabled / submitLabel / className / style / testId", type: "boolean / string / string / CSSProperties / string", required: false, description: "Disable editing, override submit label, apply root styles, or set `data-testid`/`data-test-id`." },

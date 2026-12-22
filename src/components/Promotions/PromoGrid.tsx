@@ -16,6 +16,7 @@ import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilt
 import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
 import { toast } from "../Toast";
+import { PROMOTION_GRID_TOOLBAR_FEATURES } from "./utils/promotionGridToolbar";
 
 export const PROMO_GRID_COLUMNS = {
   PROMO_ID: "promoId",
@@ -60,8 +61,8 @@ function buildPromoColumns(): GridColDef[] {
     {
       field: "createdBy",
       headerName: "Created By",
-      flex: 1.65,
-      minWidth: 460,
+      flex: 1.05,
+      minWidth: 320,
       renderCell: (params: GridRenderCellParams) => (
         <GridAssignedCreatedByCell
           value={{
@@ -278,6 +279,8 @@ export const PromoGrid = forwardRef<HTMLDivElement, PromoGridProps>(
           includeDeleted={serverGrid.includeDeleted}
           onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
           onSelectedViewChange={serverGrid.onSelectedViewChange}
+          toolbarFeatures={props.toolbarFeatures ?? PROMOTION_GRID_TOOLBAR_FEATURES}
+          disableViews={props.disableViews ?? false}
           cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
           getRowHeight={props.getRowHeight ?? (() => "auto")}
           getEstimatedRowHeight={props.getEstimatedRowHeight ?? (() => 165)}
