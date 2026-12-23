@@ -982,6 +982,10 @@ export interface SuperDataGridLabels {
       emailContactedNoAria: string;
       phoneContactedYesAria: string;
       phoneContactedNoAria: string;
+      searchMessages: string;
+      searchMessagesPlaceholder: string;
+      messageCountTemplate: string;
+      noMessagesMatch: string;
     };
     jsonPreview: {
       fieldFallback: string;

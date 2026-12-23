@@ -7,7 +7,7 @@ import type {
 } from "@simplishelf/opscards";
 import type { ProductVariantGridInfo } from "@simplishelf/opscards";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
-import { mockInsuranceService, validateMockPromoSync } from "../../../services";
+import { mockInsuranceService, validateMockPromoSync } from "../../../mockservices";
 import {
   pickupLocationInventoryProductGridOptions,
   pickupLocationInventoryProductRows,

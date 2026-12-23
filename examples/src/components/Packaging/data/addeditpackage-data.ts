@@ -14,7 +14,7 @@ import {
   type AddEditProductCardConfig,
   type PickupLocationGridProps,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchPackages, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchPackages, queryPickupLocationsServerApi } from "../../../mockservices";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locationdetails-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";

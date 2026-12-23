@@ -292,7 +292,7 @@ const PackageStockLocationGrid = ({
   gridOptions?: AddEditPackageProps["pickupLocationGridOptions"];
   testId: string;
 }): JSX.Element => {
-  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 25 });
+  const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({ page: 0, pageSize: 10 });
   const knownIds = new Set(locations.map((location) => location.pickupLocationId));
   const rows: PackagePickupLocationOption[] = [
     ...locations,

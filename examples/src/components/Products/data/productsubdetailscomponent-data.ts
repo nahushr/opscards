@@ -54,7 +54,7 @@ export const sampleProductSubDetailsLabels: ProductSubDetailsComponentLabels = {
 };
 
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 /** Fetches sample sub-details data from mockProductService (serverProducts1000.json). */
 function getSampleProductSubDetailsData(): ProductSubDetailsComponentData {

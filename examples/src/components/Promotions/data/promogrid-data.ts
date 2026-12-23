@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockPromoService } from "../../../services";
+import { filterModelToServerQuery, mockPromoService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const promoGridTestId = "promo-grid";
@@ -63,7 +63,7 @@ export const promoGridProps: PromoGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
   minHeight: 960,
   height: 1020,

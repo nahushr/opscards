@@ -93,7 +93,7 @@ export const viewProductDetailsCards: OpsViewCardConfig[] = [
   },
 ];
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 /** Fetches sample view product details from mockProductService (serverProducts1000.json). */
 function getSampleViewProductDetailsData(): ViewProductDetailsData {

@@ -1,19 +1,10 @@
 import { forwardRef, useMemo } from "react";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import InstagramIcon from "@mui/icons-material/Instagram";
-import FacebookIcon from "@mui/icons-material/Facebook";
-import XIcon from "@mui/icons-material/X";
-import YouTubeIcon from "@mui/icons-material/YouTube";
-import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import PhoneIphoneOutlinedIcon from "@mui/icons-material/PhoneIphoneOutlined";
 import type { OpsGridColumnsConfig } from "../../models";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
 import {
@@ -24,16 +15,19 @@ import {
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilterField } from "../Tables/types";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
-import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
 import { GridChip } from "../Grid/GridChip";
-import { OpsText } from "../Primitives/typography";
+import { ClientCard } from "./ClientCard";
+import { GoogleMapsDetails } from "./GoogleMapsDetails";
+import type { ClientCardData } from "../../types";
 import { toast } from "../Toast";
+import { MetadataViewerCell, type MetadataViewerCellLabels } from "../Tables/components/cells/MetadataViewerCell";
+import { DEFAULT_TABLE_AS_JSON_LABELS } from "../Grid/TableAsJson";
+import styles from "../../styles/customer.module.scss";
 
 export const PROSPECT_FINDER_GRID_COLUMNS = {
   BUSINESS: "business",
-  CONTACTED: "contacted",
-  SOCIAL_PROFILES: "socialProfiles",
-  CREATED_BY: "createdBy",
+  PROVIDER_DETAILS: "providerDetails",
+  API_RESPONSE: "apiResponse",
   ACTIONS: "actions",
 } as const;
 
@@ -43,25 +37,78 @@ export type ProspectFinderGridServerRequest = GridServerRequestPayload;
 
 /** Canonical B2B prospect filter fields supporting flat and nested filterQuery trees. */
 export const DEFAULT_PROSPECT_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
-  { field: "title", headerName: "Company / Name", type: "string" },
-  { field: "industry", headerName: "Industry", type: "string" },
-  { field: "city", headerName: "City", type: "string", parentField: "address", nestedPath: "city" },
-  { field: "totalScore", headerName: "Fit Rating", type: "number" },
-  { field: "contacted", headerName: "Contacted", type: "string" },
-  { field: "status", headerName: "Status", type: "string" },
-  { field: "createdAt", headerName: "Discovered At", type: "dateTime" },
+  { field: "title", headerName: "Business name", type: "string" },
+  { field: "searchQuery", headerName: "Search query", type: "string" },
+  { field: "categoryName", headerName: "Category", type: "string" },
+  { field: "street", headerName: "Street", type: "string" },
+  { field: "city", headerName: "City", type: "string" },
+  { field: "state", headerName: "State / region", type: "string" },
+  { field: "postalCode", headerName: "Postal code", type: "string" },
+  { field: "countryCode", headerName: "Country", type: "string" },
+  { field: "totalScore", headerName: "Rating", type: "number" },
+  { field: "reviewsCount", headerName: "Review count", type: "number" },
+  { field: "price", headerName: "Price level", type: "string" },
+  { field: "phone", headerName: "Phone", type: "string" },
+  { field: "website", headerName: "Website", type: "string" },
+  { field: "placeId", headerName: "Place ID", type: "string" },
 ];
 
-const formatAddress = (address: unknown): string => {
-  if (!address || typeof address !== "object") return "";
-  const a = address as Record<string, unknown>;
-  return [a.streetAddress, a.city, a.state, a.postalCode, a.country]
-    .filter((v) => v != null && String(v).trim() !== "")
+const extractTextValues = (value: unknown): string[] => {
+  if (value == null) return [];
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    if ((trimmed.startsWith("[") && trimmed.endsWith("]")) || (trimmed.startsWith("{") && trimmed.endsWith("}"))) {
+      try {
+        return extractTextValues(JSON.parse(trimmed) as unknown);
+      } catch {
+        return [trimmed];
+      }
+    }
+    return [trimmed];
+  }
+  if (typeof value === "number" || typeof value === "boolean") return [String(value)];
+  if (Array.isArray(value)) return value.flatMap(extractTextValues);
+  if (typeof value === "object") return Object.values(value as Record<string, unknown>).flatMap(extractTextValues);
+  return [];
+};
+
+const getPrimaryUrl = (value: unknown): string | undefined =>
+  extractTextValues(value).find((text) => /^https?:\/\//i.test(text) || /^[\w.-]+\.[a-z]{2,}/i.test(text));
+
+const formatLocation = (row: GridValidRowModel): string => {
+  const fullAddress = String(row.address ?? "").trim();
+  if (fullAddress) return fullAddress;
+  return [row.street, row.city, row.state, row.postalCode, row.countryCode]
+    .filter((part) => part != null && String(part).trim())
+    .map(String)
     .join(", ");
 };
 
-const normalizeUrl = (url: string): string =>
-  /^https?:\/\//i.test(url) ? url : `https://${url}`;
+const getClientCardData = (row: GridValidRowModel): ClientCardData => {
+  const name = String(row.title ?? "Unknown business").trim() || "Unknown business";
+  const socialLinks: NonNullable<ClientCardData["socialLinks"]> = {
+    linkedin: getPrimaryUrl(row.linkedin ?? row.linkedIns),
+    instagram: getPrimaryUrl(row.instagram ?? row.instagrams),
+    facebook: getPrimaryUrl(row.facebook ?? row.facebooks),
+    x: getPrimaryUrl(row.x ?? row.twitters),
+    youtube: getPrimaryUrl(row.youtube ?? row.youtubes),
+  };
+
+  return {
+    id: String(row.id ?? row.prospectId ?? name),
+    name,
+    description: String(row.description ?? "").trim() || undefined,
+    ownerDescription: String(row.ownerDescription ?? "").trim() || undefined,
+    industry: String(row.categoryName ?? "").trim() || undefined,
+    location: formatLocation(row) || undefined,
+    website: String(row.website ?? "").trim() || undefined,
+    logoUrl: String(row.imageUrl ?? "").trim() || undefined,
+    logoAlt: name,
+    socialLinks,
+    // Apify does not return company headcount or revenue, so these stay unset.
+  };
+};
 
 const prospectActionColumn: GridColDef = {
   field: "actions",
@@ -72,15 +119,25 @@ const prospectActionColumn: GridColDef = {
   filterable: false,
 };
 
-const defaultProspectColumns: GridColDef[] = [
-  { field: "business", headerName: "Business", flex: 1.75, minWidth: 340 },
-  { field: "contacted", headerName: "Status", flex: 0.85, minWidth: 155 },
-  { field: "socialProfiles", headerName: "Social", flex: 1.25, minWidth: 250, sortable: false },
-  { field: "createdBy", headerName: "Created By", flex: 1.3, minWidth: 320, sortable: false },
+export const PROSPECT_FINDER_GRID_DEFAULT_COLUMNS: GridColDef[] = [
+  { field: "business", headerName: "Business", flex: 1.5, minWidth: 440, sortable: false },
+  { field: "providerDetails", headerName: "Google Maps details", flex: 1.15, minWidth: 400, sortable: false },
+  { field: "resources", headerName: "Resources", flex: 0.95, minWidth: 280, sortable: false, filterable: false },
+  { field: "apiResponse", headerName: "Actor response", flex: 0.45, minWidth: 150, sortable: false, filterable: false },
   prospectActionColumn,
 ];
 
-const ProspectFinderGridBase = createEntityGrid("prospect-finder", defaultProspectColumns, {});
+const prospectResponseLabels: MetadataViewerCellLabels = {
+  emptyValue: "No actor response",
+  viewMetadata: "View full Apify actor response",
+  jsonButton: "JSON",
+  dialogTitle: "Apify actor response",
+  dialogClose: "Close",
+  fieldTreeTitle: "Raw Google Maps actor data",
+  jsonTree: DEFAULT_TABLE_AS_JSON_LABELS,
+};
+
+const ProspectFinderGridBase = createEntityGrid("prospect-finder", PROSPECT_FINDER_GRID_DEFAULT_COLUMNS, {});
 
 export interface ProspectFinderGridActionHandlers {
   onView?: (prospectId: string | number, row?: GridValidRowModel) => void;
@@ -99,6 +156,8 @@ export interface ProspectFinderGridProps extends EntityGridProps, ProspectFinder
   importProspectsLabel?: string;
   /** Emits `{ viewId, filterModel, paginationModel, sortModel, includeDeleted }` on server query changes. */
   onServerRequest?: (request: ProspectFinderGridServerRequest) => void;
+  /** Refetches server rows when a host-side search or integration appends prospects. */
+  refreshKey?: string | number;
 }
 
 function buildProspectActionsCell(
@@ -144,38 +203,6 @@ function buildProspectActionsCell(
   };
 }
 
-const renderSocialLink = (
-  key: string,
-  label: string,
-  url: string,
-  icon: JSX.Element,
-  color: string,
-) => (
-  <a
-    key={key}
-    href={normalizeUrl(url)}
-    target="_blank"
-    rel="noopener noreferrer"
-    onClick={(e) => e.stopPropagation()}
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 5,
-      padding: "4px 10px",
-      borderRadius: 999,
-      border: `1px solid color-mix(in srgb, ${color} 32%, white)`,
-      background: `color-mix(in srgb, ${color} 10%, white)`,
-      color,
-      fontSize: 12,
-      fontWeight: 600,
-      textDecoration: "none",
-    }}
-  >
-    {icon}
-    <span>{label}</span>
-  </a>
-);
-
 /** Prop-driven prospect discovery DataGrid supporting server pagination/sorting/filtering and saved views CRUD. */
 export const ProspectFinderGrid = forwardRef<HTMLDivElement, ProspectFinderGridProps>(
   function ProspectFinderGrid(
@@ -200,6 +227,7 @@ export const ProspectFinderGrid = forwardRef<HTMLDivElement, ProspectFinderGridP
       onEdit,
       onShare,
       onServerRequest,
+      refreshKey,
       style,
       ...props
     },
@@ -227,6 +255,7 @@ export const ProspectFinderGrid = forwardRef<HTMLDivElement, ProspectFinderGridP
       endpoints: props.endpoints,
       dataSource: props.dataSource,
       onServerRequest,
+      refreshKey,
     });
 
     const resolvedColumns = useMemo(() => {
@@ -234,9 +263,9 @@ export const ProspectFinderGrid = forwardRef<HTMLDivElement, ProspectFinderGridP
       const additionalColumns = columnsConfig?.additionalColumns;
       const baseCols = !columns && visibleColumns?.length
         ? visibleColumns
-            .map((field) => defaultProspectColumns.find((col) => col.field === field))
+            .map((field) => PROSPECT_FINDER_GRID_DEFAULT_COLUMNS.find((col) => col.field === field))
             .filter((col): col is GridColDef => Boolean(col))
-        : (columns ?? defaultProspectColumns);
+        : (columns ?? PROSPECT_FINDER_GRID_DEFAULT_COLUMNS);
       return additionalColumns?.length
         ? [
             ...baseCols.filter((c) => c.field !== "actions"),
@@ -248,132 +277,78 @@ export const ProspectFinderGrid = forwardRef<HTMLDivElement, ProspectFinderGridP
 
     const resolvedCellComponents = useMemo(
       () => ({
-        ...props.cellComponents,
         business: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
-          const title = String(row.title ?? "—");
-          const description = String(row.description ?? row.industry ?? "").trim();
-          const addr = formatAddress(row.address);
-          const website = String(row.website ?? "").trim();
-          const email = String(row.email ?? "").trim();
-          const phone = String(row.phone ?? "").trim();
-          const score = row.totalScore != null ? Number(row.totalScore) : null;
-
           return (
-            <div style={{ display: "grid", gap: 5, padding: "8px 0", width: "100%", minWidth: 0 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                <StorefrontOutlinedIcon sx={{ fontSize: 17, color: "#0f766e", flexShrink: 0 }} aria-hidden="true" />
-                <OpsText kind="inherit" component="span" sx={{ fontWeight: 700, fontSize: "0.94rem", color: "#173e2c" }}>
-                  {title}
-                </OpsText>
-                {score != null && Number.isFinite(score) && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 12, fontWeight: 700, color: "#b45309", background: "#fef3c7", padding: "1px 7px", borderRadius: 999 }}>
-                    <StarRoundedIcon sx={{ fontSize: 14 }} />
-                    {score.toFixed(1)}
-                  </span>
-                )}
-              </div>
-              {description && (
-                <span style={{ fontSize: 12.5, color: "#4f645b" }}>{description}</span>
-              )}
-              {addr && (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, color: "#4f645b" }}>
-                  <PlaceOutlinedIcon sx={{ fontSize: 14, color: "#0f766e", flexShrink: 0 }} />
-                  {addr}
-                </span>
-              )}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 12 }}>
-                {website && (
-                  <a
-                    href={normalizeUrl(website)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#0f766e", textDecoration: "none", fontWeight: 500 }}
-                  >
-                    <LanguageOutlinedIcon sx={{ fontSize: 14 }} />
-                    {website.replace(/^https?:\/\//i, "")}
-                  </a>
-                )}
-                {email && (
-                  <a
-                    href={`mailto:${email}`}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#0f766e", textDecoration: "none", fontWeight: 500 }}
-                  >
-                    <EmailOutlinedIcon sx={{ fontSize: 14 }} />
-                    {email}
-                  </a>
-                )}
-                {phone && (
-                  <a
-                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#334e44", textDecoration: "none", fontWeight: 500 }}
-                  >
-                    <PhoneOutlinedIcon sx={{ fontSize: 14, color: "#0f766e" }} />
-                    {phone}
-                  </a>
-                )}
-              </div>
-            </div>
+            <ClientCard
+              data={getClientCardData(row)}
+              layout="horizontal"
+              compact
+              websiteAsIcon
+              className={styles.prospectFinderBusinessCard}
+              testId={`${dataTestId}-company-details-${String(row.id ?? row.prospectId ?? "")}`}
+              style={{ width: "100%", minWidth: 0 }}
+            />
           );
         },
-        contacted: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
-          const isContacted = String(row.contacted ?? "").toLowerCase() === "yes" || row.contacted === true;
-          const status = String(row.status ?? "").trim();
+        providerDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
           return (
-            <div style={{ display: "grid", gap: 6, alignContent: "center", padding: "6px 0" }}>
-              <div>
+            <GoogleMapsDetails
+              embedded
+              data={{
+                searchQuery: String(row.searchQuery ?? ""),
+                placeId: row.placeId as string | number | undefined,
+                cid: row.cid as string | number | undefined,
+                rating: row.totalScore == null ? undefined : Number(row.totalScore),
+                reviewCount: row.reviewsCount == null ? undefined : Number(row.reviewsCount),
+                googleMapsUrl: String(row.googleMapsUrl ?? row.url ?? ""),
+              }}
+              testId={`${dataTestId}-google-maps-details-${String(row.id ?? row.prospectId ?? "")}`}
+            />
+          );
+        },
+        resources: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
+          const emails = extractTextValues(row.emails);
+          const primaryEmail = String(row.email ?? "").trim();
+          if (primaryEmail && !emails.includes(primaryEmail)) emails.unshift(primaryEmail);
+          const phones = extractTextValues(row.phones);
+          const primaryPhone = String(row.phone ?? "").trim();
+          if (primaryPhone && !phones.includes(primaryPhone)) phones.unshift(primaryPhone);
+          const contacts = [
+            ...emails.map((value) => ({ kind: "email" as const, value })),
+            ...phones.map((value) => ({ kind: "phone" as const, value })),
+          ];
+          if (contacts.length === 0) return <span style={{ color: "#718176", fontSize: 13 }}>No contact details</span>;
+          return (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", padding: "10px 2px" }}>
+              {contacts.map((contact) => (
                 <GridChip
-                  label={isContacted ? "Contacted" : "Not Contacted"}
-                  tone={isContacted ? "green" : "amber"}
+                  key={`${contact.kind}-${contact.value}`}
+                  label={contact.value}
+                  leadingIcon={contact.kind === "email" ? <EmailOutlinedIcon fontSize="small" /> : <PhoneIphoneOutlinedIcon fontSize="small" />}
+                  color={contact.kind === "email" ? "#176b93" : "#28734b"}
                   variant="soft"
                   size="small"
+                  title={contact.kind === "email" ? `Email ${contact.value}` : `Call ${contact.value}`}
+                  className={styles.prospectResourceChip}
+                  style={{ maxWidth: "100%" }}
                 />
-              </div>
-              {status && (
-                <div>
-                  <GridChip label={status} tone="neutral" variant="outlined" size="small" />
-                </div>
-              )}
+              ))}
             </div>
           );
         },
-        socialProfiles: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
-          const links = (row.socialLinks && typeof row.socialLinks === "object"
-            ? row.socialLinks
-            : {}) as Record<string, string | undefined>;
-          const items: JSX.Element[] = [];
-          if (links.linkedin) items.push(renderSocialLink("linkedin", "LinkedIn", links.linkedin, <LinkedInIcon sx={{ fontSize: 14 }} />, "#0a66c2"));
-          if (links.twitter || links.x) items.push(renderSocialLink("x", "X", String(links.x ?? links.twitter), <XIcon sx={{ fontSize: 13 }} />, "#0f172a"));
-          if (links.instagram) items.push(renderSocialLink("instagram", "Instagram", links.instagram, <InstagramIcon sx={{ fontSize: 14 }} />, "#db2777"));
-          if (links.facebook) items.push(renderSocialLink("facebook", "Facebook", links.facebook, <FacebookIcon sx={{ fontSize: 14 }} />, "#1877f2"));
-          if (links.youtube) items.push(renderSocialLink("youtube", "YouTube", links.youtube, <YouTubeIcon sx={{ fontSize: 14 }} />, "#dc2626"));
-          if (links.website) items.push(renderSocialLink("website", "Website", links.website, <LanguageOutlinedIcon sx={{ fontSize: 14 }} />, "#0f766e"));
-          if (!items.length) {
-            return <span style={{ color: "#64748b", fontSize: 12.5 }}>No social links</span>;
-          }
-          return (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "6px 0", alignItems: "center" }}>
-              {items}
-            </div>
-          );
-        },
-        createdBy: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
-          <GridAssignedCreatedByCell
-            value={{
-              createdBy: row.createdByUser ?? row.createdBy ?? {
-                name: "Sofia Bennett",
-                email: "sofia.bennett@simplishelf.com",
-                createdAt: row.createdAt,
-              },
-            }}
-            showAvatar
+        apiResponse: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
+          <MetadataViewerCell
+            labels={prospectResponseLabels}
+            rawMetadata={typeof row.metadata === "string" ? row.metadata : row.metadata == null ? null : JSON.stringify(row.metadata)}
+            testId={`${dataTestId}-actor-response-${String(row.id ?? row.prospectId ?? "")}`}
           />
         ),
         actions: buildProspectActionsCell({ onView, onEdit, onShare }, props.onAction),
+        // Host grids such as ReachedOutLeadsGrid can replace the default cell
+        // renderers while still reusing this grid's server behavior and layout.
+        ...props.cellComponents,
       }),
-      [onEdit, onShare, onView, props.cellComponents, props.onAction],
+      [dataTestId, onEdit, onShare, onView, props.cellComponents, props.onAction],
     );
 
     const defaultHeaderActions = buildGridHeaderActions({

@@ -1,5 +1,5 @@
 import type { ViewPaymentData, ViewPaymentDetailsProps } from "@simplishelf/opscards";
-import { mockPaymentService } from "../../../services";
+import { mockPaymentService } from "../../../mockservices";
 
 const payments = mockPaymentService.getAllRowsSnapshot();
 const primaryPayment = payments[6] ?? payments[0];

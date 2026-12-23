@@ -52,6 +52,8 @@ export interface ServerGridControllerOptions {
   endpoints?: StyledDataGridProps["endpoints"];
   dataSource?: StyledDataGridProps["dataSource"];
   onServerRequest?: (request: GridServerRequestPayload) => void;
+  /** Triggers another fetch when a host-side service appends or updates records. */
+  refreshKey?: string | number;
 }
 
 /** Shared controlled/uncontrolled server pagination, filtering, sorting, and view query controller. */
@@ -133,6 +135,7 @@ export function useServerGridController(options: ServerGridControllerOptions) {
     effectiveSortModel,
     effectiveViewId,
     effectiveIncludeDeleted,
+    options.refreshKey,
   ]);
 
   const resolvedEndpoints = options.endpoints

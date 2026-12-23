@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { Chat } from "@simplishelf/opscards";
-import { createMockChatService } from "../../../services/mockChatService";
-import { searchGifs } from "../../../services/giphyService";
+import { createMockChatService } from "../../../mockservices/mockChatService";
+import { searchGifs } from "../../../integrations/giphyService";
 import { chatPageSize, initialChatMessages } from "../data/chat-messages";
 import { chatProps } from "../data/chat-data";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";

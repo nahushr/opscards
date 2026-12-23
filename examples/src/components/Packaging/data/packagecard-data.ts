@@ -1,5 +1,5 @@
 import type { PackageCardData, PackageCardProps } from "@simplishelf/opscards";
-import { fetchPackages } from "../../../services";
+import { fetchPackages } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 

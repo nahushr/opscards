@@ -5,5 +5,8 @@ export * from "./viewleaddetails-api";
 export * from "./addeditlead-api";
 export * from "./storefronttemplatecard-api";
 export * from "./clientcard-api";
+export * from "./googlemapsdetails-api";
+export * from "./prospectlocationhourscard-api";
 export * from "./supportticketcard-api";
 export * from "./prospectfindersearchpanel-api";
+export * from "./reachedoutleadsgrid-api";

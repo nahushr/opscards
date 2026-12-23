@@ -20,6 +20,8 @@ export * from "./GridUserDetailsCell";
 export * from "./GridUserAndRoleCell";
 export * from "./GridUserStatusLoginCell";
 export * from "./PermissionDetailsCell";
+export * from "./GridSessionTelemetryCell";
+export * from "./GridActivityCell";
 export * from "./ContactDetailsCard";
 export * from "./GridNoRowsOverlay";
 export * from "./GridIdentifierListCell";

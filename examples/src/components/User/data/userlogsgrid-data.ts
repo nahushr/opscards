@@ -8,7 +8,7 @@ import {
   type UserLogsGridProps,
   type UserLogsGridServerRequest,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockUserLogService } from "../../../services";
+import { filterModelToServerQuery, mockUserLogService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const userLogsGridTestId = "user-logs-grid";
@@ -63,10 +63,10 @@ export const userLogsGridProps: UserLogsGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 720,
+  height: 820,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[UserLogsGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[UserLogsGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

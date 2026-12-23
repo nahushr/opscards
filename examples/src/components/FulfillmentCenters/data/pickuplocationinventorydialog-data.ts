@@ -8,7 +8,7 @@ import {
 import {
   fetchPackageGridRowsByPickupLocation,
   fetchProductGridRowsByPickupLocation,
-} from "../../../services";
+} from "../../../mockservices";
 
 export const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
   title: "Inventory",

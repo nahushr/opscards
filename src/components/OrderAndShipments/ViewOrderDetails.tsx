@@ -23,7 +23,7 @@ import {
 } from "./FulfillmentShipmentCard";
 import { OrderInsuranceSection } from "./OrderInsuranceSection";
 import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
-import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceService } from "../../integrations/insuranceService";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import type { OpsViewFieldsProps } from "../../models";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";

@@ -1,5 +1,5 @@
 import type { StartReturnCardProps } from "@simplishelf/opscards";
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 const sampleReturnProducts = fetchProducts({ start: 0, end: 8 });

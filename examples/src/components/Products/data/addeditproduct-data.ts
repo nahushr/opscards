@@ -16,7 +16,7 @@ import {
   type PickupLocationGridProps,
   type ProductImageGalleryLabels,
 } from "@simplishelf/opscards";
-import { createLocationInventoryEndpoints, fetchProducts, queryPickupLocationsServerApi } from "../../../services";
+import { createLocationInventoryEndpoints, fetchProducts, queryPickupLocationsServerApi } from "../../../mockservices";
 import { logToShowcaseConsole, openShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locationdetails-data";
 import { pickupLocationExternalIdentifierOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";

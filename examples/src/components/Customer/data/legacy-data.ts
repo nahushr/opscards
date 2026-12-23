@@ -2,8 +2,6 @@ import type {
   ClientCardProps,
   ClientCardData,
   ClientCardLabels,
-  ProspectFinderSearchPanelLabels,
-  ProspectFinderSearchValues,
   StorefrontAddressBookCardData,
   StorefrontTemplateCardData,
   SupportTicketCardLabels,
@@ -17,54 +15,9 @@ import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import SupportAgentOutlined from "@mui/icons-material/SupportAgentOutlined";
 
-export const sampleClientCardLabels: ClientCardLabels = {
-  openWorkspace: "Open workspace",
+export const sampleClientCardLabels: Partial<ClientCardLabels> = {
   cardAriaTemplate: "{name}{selectedSuffix}",
   selectedAriaSuffix: ", selected",
-};
-
-export const sampleProspectFinderFieldOptions = [
-  { value: "title", label: "Title" },
-  { value: "categoryName", label: "Category name" },
-  { value: "address", label: "Address" },
-  { value: "street", label: "Street" },
-  { value: "city", label: "City" },
-  { value: "state", label: "State" },
-  { value: "phone", label: "Phone" },
-  { value: "website", label: "Website" },
-  { value: "emails", label: "Emails" },
-];
-
-export const sampleProspectFinderInitialValues: ProspectFinderSearchValues = {
-  searchString: "",
-  maxPlaces: 50,
-  fields: ["title", "categoryName", "address", "city", "state", "phone", "website", "emails"],
-};
-
-export const sampleProspectFinderPlaceRange = { minimum: 1, maximum: 500 } as const;
-
-export const sampleProspectFinderLabels: ProspectFinderSearchPanelLabels = {
-  title: "Find prospects",
-  submitAction: "Find prospects",
-  submittingAction: "Starting…",
-  searchString: "Search string",
-  searchStringPlaceholder: "e.g., Dental clinics in Austin, TX",
-  maxPlaces: "Max places to crawl",
-  fieldsTitle: "Fields to return",
-  emptySearchError: "Please enter a search query.",
-  searchError: "Unable to execute search.",
-};
-
-export const prospectFinderSearchPanelProps = {
-  initialValues: sampleProspectFinderInitialValues,
-  labels: sampleProspectFinderLabels,
-  fieldOptions: sampleProspectFinderFieldOptions,
-  placeRange: sampleProspectFinderPlaceRange,
-  testId: "prospect-finder-search-panel-example",
-  onSearch: (criteria: ProspectFinderSearchValues) => {
-    logToShowcaseConsole(`[ProspectFinderSearchPanel] search: ${JSON.stringify(criteria)}`);
-    toast.info(`Searching "${criteria.searchString}" (max ${criteria.maxPlaces})`);
-  },
 };
 
 export const sampleStorefrontTemplates: readonly StorefrontTemplateCardData[] = [
@@ -89,63 +42,216 @@ export const sampleStorefrontTemplates: readonly StorefrontTemplateCardData[] = 
 export const sampleClient: ClientCardData = {
   id: "northstar-retail",
   name: "Northstar Retail Group",
-  clientCode: "CLIENT · NS-2048",
-  description: "Omnichannel lifestyle apparel brand with nationwide warehouse delivery networks.",
+  clientCode: "DEMO CLIENT · NS-2048",
+  description: "Illustrative retail client profile with sample company and contact information.",
+  employees: 40,
+  annualRevenue: "$450,000",
+  fax: "+1 (800) 555-1000",
+  faxCountryCode: "US",
+  website: "https://www.northstarretailgroup.example",
+  phone: "+1 (312) 555-2100",
+  phoneCountryCode: "US",
+  email: "marcus.vance@northstarretailgroup.example",
   industry: "Apparel & Retail Logistics",
   location: "Austin, TX · 14 Outlets",
   status: "Healthy",
   plan: "Enterprise Plus",
-  accentColor: "#0284c7",
+  accentColor: "#2e6947",
   logoUrl: "/clients/northstar.svg",
+  logoAlt: "Northstar Retail Group logo",
+  socialLinks: {
+    linkedin: "https://www.linkedin.com/company/northstar-retail-group",
+    instagram: "https://www.instagram.com/northstarretailgroup/",
+    facebook: "https://www.facebook.com/northstarretailgroup/",
+    x: "https://x.com/northstarretail",
+    youtube: "https://www.youtube.com/@northstarretail-demo",
+  },
   metrics: [
-    { label: "Annual GMV", value: "$12.4M" },
-    { label: "Monthly Orders", value: "32.4K" },
-    { label: "Fulfillment SLA", value: "99.8%" },
+    { label: "Monthly orders", value: "3.2K" },
+    { label: "Fulfillment SLA", value: "98.7%" },
+    { label: "Retail locations", value: "14" },
   ],
 };
 
 export const sampleClients: readonly ClientCardData[] = [
   sampleClient,
   {
-    id: "alpine-outfitters",
-    name: "Alpine Outfitters",
-    clientCode: "CLIENT · AO-1182",
-    description: "Regional outdoor retailer coordinating seasonal replenishment across mountain stores.",
-    industry: "Outdoor Retail",
-    location: "Denver, CO · 8 Stores",
+    id: "nike",
+    name: "Nike",
+    clientCode: "DEMO CLIENT · NK-002",
+    description: "Illustrative client profile with sample operational metrics.",
+    employees: 1200,
+    annualRevenue: "$2,400,000,000",
+    fax: "+1 (800) 555-2099",
+    faxCountryCode: "US",
+    website: "https://www.nike.example",
+    phone: "+1 (800) 555-2000",
+    phoneCountryCode: "US",
+    email: "alex.morgan@nike.example",
+    industry: "Athletic footwear & apparel",
+    location: "Portland, OR · 16 Fulfillment Hubs",
     status: "Healthy",
-    plan: "Growth",
-    accentColor: "#4d805d",
-    logoUrl: "/clients/alpine.svg",
+    plan: "Enterprise Plus",
+    accentColor: "#111827",
+    logoUrl: "/clients/nike.svg",
+    logoAlt: "Nike logo",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/company/nike-demo",
+      instagram: "https://www.instagram.com/nike.demo/",
+      facebook: "https://www.facebook.com/nike.demo/",
+      x: "https://x.com/nike_demo",
+      youtube: "https://www.youtube.com/@nike-demo",
+    },
     metrics: [
-      { label: "Annual GMV", value: "$4.8M" },
-      { label: "Monthly Orders", value: "11.2K" },
-      { label: "Fulfillment SLA", value: "98.6%" },
+      { label: "Monthly orders", value: "128K" },
+      { label: "Fulfillment SLA", value: "99.5%" },
+      { label: "Retail locations", value: "240" },
     ],
   },
   {
-    id: "harbor-home",
-    name: "Harbor Home & Living",
-    clientCode: "CLIENT · HH-3096",
-    description: "Home goods group managing inventory and delivery across coastal markets.",
-    industry: "Home & Lifestyle",
-    location: "Portland, ME · 6 Stores",
-    status: "Onboarding",
-    plan: "Enterprise",
-    accentColor: "#a4793f",
-    logoUrl: "/clients/harbor.svg",
+    id: "adidas",
+    name: "adidas",
+    clientCode: "DEMO CLIENT · AD-003",
+    description: "Illustrative client profile with sample operational metrics.",
+    employees: 740,
+    annualRevenue: "$1,900,000,000",
+    fax: "+49 911 555-0199",
+    faxCountryCode: "DE",
+    website: "https://www.adidas.example",
+    phone: "+49 911 555-0100",
+    phoneCountryCode: "DE",
+    email: "lena.hoffmann@adidas.example",
+    industry: "Sportswear & sporting goods",
+    location: "Herzogenaurach, DE · 12 Fulfillment Hubs",
+    status: "Healthy",
+    plan: "Growth",
+    accentColor: "#111827",
+    logoUrl: "/clients/adidas.svg",
+    logoAlt: "adidas logo",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/company/adidas-demo",
+      instagram: "https://www.instagram.com/adidas.demo/",
+      facebook: "https://www.facebook.com/adidas.demo/",
+      x: "https://x.com/adidas_demo",
+      youtube: "https://www.youtube.com/@adidas-demo",
+    },
     metrics: [
-      { label: "Annual GMV", value: "$7.1M" },
-      { label: "Monthly Orders", value: "18.6K" },
-      { label: "Fulfillment SLA", value: "97.9%" },
+      { label: "Monthly orders", value: "94.8K" },
+      { label: "Fulfillment SLA", value: "99.7%" },
+      { label: "Retail locations", value: "180" },
     ],
   },
 ];
 
-export const clientCardProps: ClientCardProps = {
+export const verticalClientCardProps: ClientCardProps = {
   data: sampleClients,
+  layout: "vertical",
   selectedClientId: "northstar-retail",
-  testId: "client-card-example",
+  testId: "client-card-vertical-example",
+  onClick: (client) => {
+    logToShowcaseConsole(`[ClientCard] click: ${client.name} (${client.id})`);
+    toast.info(`Selected client ${client.name}`);
+  },
+};
+
+export const sampleHorizontalClients: readonly ClientCardData[] = [
+  {
+    id: "alpine-outfitters",
+    name: "Alpine Outfitters",
+    clientCode: "DEMO CLIENT · AO-1044",
+    description: "Outdoor equipment retailer with a growing regional store network.",
+    employees: 320,
+    annualRevenue: "$72,400,000",
+    fax: "+1 (303) 555-0148",
+    faxCountryCode: "US",
+    website: "https://www.alpineoutfitters.example",
+    phone: "+1 (303) 555-0104",
+    phoneCountryCode: "US",
+    email: "olivia.park@alpineoutfitters.example",
+    industry: "Outdoor retail",
+    location: "Boulder, CO · 9 stores",
+    status: "Healthy",
+    plan: "Strategic",
+    accentColor: "#256b4a",
+    logoUrl: "/clients/alpine.svg",
+    logoAlt: "Alpine Outfitters mountain logo",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/company/alpine-outfitters-demo",
+      instagram: "https://www.instagram.com/alpineoutfitters.demo/",
+    },
+    metrics: [
+      { label: "Monthly orders", value: "18.6K" },
+      { label: "Fulfillment SLA", value: "98.8%" },
+      { label: "Retail locations", value: "9" },
+    ],
+  },
+  {
+    id: "harbor-supply",
+    name: "Harbor Supply Co.",
+    clientCode: "DEMO CLIENT · BHS-0281",
+    description: "Wholesale marine and safety supplier serving Atlantic Canada.",
+    employees: 185,
+    annualRevenue: "$48,600,000",
+    fax: "+1 (902) 555-0191",
+    faxCountryCode: "CA",
+    website: "https://www.harborsupply.example",
+    phone: "+1 (902) 555-0181",
+    phoneCountryCode: "CA",
+    email: "noah.martin@harborsupply.example",
+    industry: "Marine & safety wholesale",
+    location: "Halifax, NS · 6 depots",
+    status: "Onboarding",
+    plan: "Professional",
+    accentColor: "#236778",
+    logoUrl: "/clients/harbor.svg",
+    logoAlt: "Harbor Supply Co. logo",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/company/harbor-supply-demo",
+      facebook: "https://www.facebook.com/harborsupply.demo/",
+    },
+    metrics: [
+      { label: "Monthly orders", value: "7.2K" },
+      { label: "Fulfillment SLA", value: "97.9%" },
+      { label: "Service depots", value: "6" },
+    ],
+  },
+  {
+    id: "highland-components",
+    name: "Highland Components",
+    clientCode: "DEMO CLIENT · HC-0937",
+    description: "Industrial components distributor supporting manufacturers across the UK.",
+    employees: 540,
+    annualRevenue: "$126,800,000",
+    fax: "+44 20 7946 0367",
+    faxCountryCode: "GB",
+    website: "https://www.highlandcomponents.example",
+    phone: "+44 20 7946 0317",
+    phoneCountryCode: "GB",
+    email: "amelia.reed@highlandcomponents.example",
+    industry: "Industrial distribution",
+    location: "Manchester, UK · 11 branches",
+    status: "Healthy",
+    plan: "Enterprise",
+    accentColor: "#6e5a42",
+    logoUrl: "/clients/highland.svg",
+    logoAlt: "Highland Components mountain logo",
+    socialLinks: {
+      linkedin: "https://www.linkedin.com/company/highland-components-demo",
+      x: "https://x.com/highlandcomponentsdemo",
+    },
+    metrics: [
+      { label: "Monthly orders", value: "24.1K" },
+      { label: "Fulfillment SLA", value: "99.1%" },
+      { label: "Branches", value: "11" },
+    ],
+  },
+];
+
+export const horizontalClientCardProps: ClientCardProps = {
+  data: sampleHorizontalClients,
+  layout: "horizontal",
+  selectedClientId: "harbor-supply",
+  testId: "client-card-horizontal-example",
   onClick: (client) => {
     logToShowcaseConsole(`[ClientCard] click: ${client.name} (${client.id})`);
     toast.info(`Selected client ${client.name}`);

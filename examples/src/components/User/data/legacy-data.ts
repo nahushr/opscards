@@ -1,28 +1,4 @@
-import type { GridChipAddressLabels, GridShippingAddressCellLabels, PermissionCategoryCardLabels, StorefrontAddressBookCardLabels, UserGroupCardLabels, UserProfileCardLabels } from "@simplishelf/opscards";
-
-export const sampleUserProfileCardLabels: UserProfileCardLabels = {
-  profileAriaSuffix: "user profile",
-  firstName: "First name",
-  lastName: "Last name",
-  email: "Email",
-  phone: "Phone",
-  dateOfBirth: "Date of birth",
-  role: "Role",
-  addressesSection: "User addresses",
-  noAddresses: "No addresses on file.",
-  addressTitleTemplate: "Address {index}",
-  invalidDate: "Not provided",
-  address: {
-    addressTitle: "Shipping address",
-    primary: "Primary",
-    email: "Email",
-    phone: "Phone",
-    emptyText: "Not provided",
-  },
-};
-
-export const sampleUserProfileCardTitle = "User details";
-export const sampleUserProfileCardSubtitle = "Profile, contact details, and saved addresses for this user.";
+import type { GridChipAddressLabels, PermissionCategoryCardLabels, StorefrontAddressBookCardLabels, UserGroupCardLabels } from "@simplishelf/opscards";
 
 export const sampleGridUserAddressLabels: GridChipAddressLabels = {
   addressTitleTemplate: "Address {index}",
@@ -34,59 +10,6 @@ export const sampleGridUserAddressLabels: GridChipAddressLabels = {
     phone: "Phone",
     emptyText: "Not provided",
   },
-};
-
-export const sampleGridShippingAddressLabels: GridShippingAddressCellLabels = {
-  addressTitle: "Shipping address",
-  primary: "Primary",
-  email: "Email",
-  phone: "Phone",
-  emptyText: "Not provided",
-};
-
-export const sampleUser = {
-  firstName: "Elena",
-  lastName: "Rostova",
-  role: "Director of Global Procurement",
-  email: "elena.rostova@simplishelf.com",
-  phone: "+1 416 555 0184",
-  dateOfBirth: "1989-07-16",
-  addresses: [
-    {
-      id: "elena-head-office",
-      type: "Head office",
-      primary: true,
-      recipient: "Elena Rostova",
-      streetAddress: "120 King Street West, Suite 1800",
-      city: "Toronto",
-      state: "ON",
-      postalCode: "M5H 1J9",
-      country: "Canada",
-      email: "elena.rostova@simplishelf.com",
-      phone: "+1 416 555 0184",
-    },
-    {
-      id: "elena-billing-address",
-      type: "Billing address",
-      recipient: "Elena Rostova",
-      streetAddress: "80 Coleman Street",
-      city: "London",
-      postalCode: "EC2R 5BJ",
-      country: "United Kingdom",
-      email: "elena.rostova@simplishelf.com",
-      phone: "+44 20 7946 0958",
-    },
-    {
-      id: "elena-returns-warehouse",
-      type: "Returns warehouse",
-      recipient: "SimpliShelf Returns Team",
-      streetAddress: "18 Marina Gardens Drive",
-      city: "Singapore",
-      postalCode: "018953",
-      country: "Singapore",
-      phone: "+65 6123 4567",
-    },
-  ],
 };
 
 export const sampleUserGroup = {
@@ -160,20 +83,6 @@ export const sampleGridAudit = {
     email: "sofia.bennett@example.com",
   },
   timestamp: "2026-10-20T10:59:00.000Z",
-} as const;
-
-export const sampleGridShippingAddress = {
-  nameOnAddress: "Avery Chen",
-  avatarUrl: "/avatars/avery-chen.svg",
-  emailOnAddress: "avery.chen@example.com",
-  phoneOnAddress: "+1 (415) 555-2671",
-  phoneCountryCode: "US",
-  streetAddress: "1 Microsoft Way",
-  streetAddress2: "Receiving Suite",
-  city: "Redmond",
-  state: "WA",
-  postalCode: "98052",
-  country: "United States",
 } as const;
 
 export const storefrontCountries = [

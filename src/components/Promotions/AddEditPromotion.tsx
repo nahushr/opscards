@@ -599,7 +599,7 @@ export function AddEditPromotion({
           </section>
         ),
       },
-      { id: "promotion-notes", title: "Campaign notes", subtitle: "Internal campaign guidance for your team.", icon: <NotesOutlinedIcon />, sections: [{ fields: [{ name: "notes", label: "Internal notes", type: FieldType.Textarea, rows: 4, gridSize: { xs: 12, sm: 12 } }] }] },
+      { id: "promotion-notes", title: "Internal notes", subtitle: "Internal campaign guidance for your team.", icon: <NotesOutlinedIcon />, sections: [{ fields: [{ name: "notes", label: "Internal notes", type: FieldType.Textarea, rows: 4, gridSize: { xs: 12, sm: 12 } }] }] },
     ],
     [
       groupPromoRulesCell,

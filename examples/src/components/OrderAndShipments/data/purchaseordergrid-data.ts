@@ -9,14 +9,13 @@ import {
 } from "@simplishelf/opscards";
 import {
   filterModelToServerQuery,
-  googlePayService,
   mockPaymentService,
   figuralInsuranceService,
   mockProductService,
   mockPurchaseOrderService,
   mockShipmentService,
-  paypalService,
-} from "../../../services";
+} from "../../../mockservices";
+import { googlePayService, paypalService } from "../../../integrations";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryProductGridOptions } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "../../Payments/data/storefrontsavedpaymentmethodcard-data";

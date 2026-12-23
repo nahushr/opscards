@@ -1,6 +1,6 @@
 import type { ViewPurchaseOrderData, ViewPurchaseOrderDetailsProps, ViewPurchaseOrderLabels } from "@simplishelf/opscards";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
-import { mockInsuranceService, validateMockPromoSync } from "../../../services";
+import { mockInsuranceService, validateMockPromoSync } from "../../../mockservices";
 import { sampleShipmentPlans } from "./fulfillmentshipmentcard-data";
 import { pickupLocationInventoryProductGridOptions, pickupLocationInventoryProductRows } from "../../FulfillmentCenters/data/pickuplocationgrid-data";
 

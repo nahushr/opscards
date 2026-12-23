@@ -3,9 +3,41 @@ import {
   EventDetailsCard,
   StorefrontFooter,
 } from "@simplishelf/opscards";
+import { storefrontTemplateCardApiDoc } from "../Customer/apiDoc/storefronttemplatecard-api";
+import { storefrontTemplateCardProps } from "../Customer/data/legacy-data";
+import StorefrontTemplateCardExample from "../Customer/components/StorefrontTemplateCardExample";
+import storefrontTemplateCardCode from "../Customer/components/StorefrontTemplateCardExample.tsx?raw";
+import { storefrontAddressBookCardApiDoc } from "../User/apiDoc/storefrontaddressbookcard-api";
+import { loginOpsCardApiDoc } from "../User/apiDoc/loginopscard-api";
+import { storefrontAddressBookCardProps, loginOpsCardProps } from "../User/data";
+import StorefrontAddressBookCardExample from "../User/components/StorefrontAddressBookCardExample";
+import LoginOpsCardExample from "../User/components/LoginOpsCardExample";
+import storefrontAddressBookCardCode from "../User/components/StorefrontAddressBookCardExample.tsx?raw";
+import loginOpsCardCode from "../User/components/LoginOpsCardExample.tsx?raw";
 import { sampleEvent, sampleStorefrontBranding } from "./data";
 
 export const contentComponents: ComponentDoc[] = [
+  {
+    ...storefrontTemplateCardApiDoc,
+    category: "Content",
+    dataPreview: { ...storefrontTemplateCardProps },
+    code: storefrontTemplateCardCode,
+    render: () => <StorefrontTemplateCardExample />,
+  },
+  {
+    ...storefrontAddressBookCardApiDoc,
+    category: "Content",
+    dataPreview: { ...storefrontAddressBookCardProps },
+    code: storefrontAddressBookCardCode,
+    render: () => <StorefrontAddressBookCardExample />,
+  },
+  {
+    ...loginOpsCardApiDoc,
+    category: "Content",
+    dataPreview: { ...loginOpsCardProps },
+    code: loginOpsCardCode,
+    render: () => <LoginOpsCardExample />,
+  },
   {
     id: "event-details-card",
     name: "EventDetailsCard",
@@ -162,7 +194,7 @@ export const contentCategory: FeatureGroup = {
   id: "Content",
   name: "Content & Storefront",
   icon: "layout",
-  badge: "2 Cards",
-  description: "Calendar events and storefront footers.",
+  badge: `${contentComponents.length} Cards`,
+  description: "Storefront templates, calendar events, and storefront footers.",
   components: contentComponents,
 };

@@ -1,5 +1,5 @@
 import type { InsurancePhotosCardProps } from "@simplishelf/opscards";
-import { mockInsuranceService } from "../../../services";
+import { mockInsuranceService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const insurancePhotosCardProps: InsurancePhotosCardProps = {

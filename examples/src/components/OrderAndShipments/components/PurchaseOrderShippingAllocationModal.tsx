@@ -25,7 +25,7 @@ import { sampleLocationDetailsLabels } from "../../FulfillmentCenters/data/locat
 import { sampleProductAllocationQueueLabels } from "../../Products/data/productallocationqueue-data";
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
-import { fetchShipmentRates } from "../../../services/shippoShipmentService";
+import { fetchShipmentRates } from "../../../integrations/shippoShipmentService";
 
 interface ShippingAllocationModalItem {
   productId: number;

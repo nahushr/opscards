@@ -9,7 +9,7 @@ import {
   getGooglePayConfigurationErrors,
   getPayPalConfigurationErrors,
   getRazorpayConfigurationErrors,
-} from "../../thirdPartyIntegrations";
+} from "../../integrations";
 import type {
   ExpressCheckoutConfiguration,
   ExpressPaymentProvider,

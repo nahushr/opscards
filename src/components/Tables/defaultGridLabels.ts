@@ -250,6 +250,10 @@ export const DEFAULT_SUPER_DATA_GRID_LABELS: SuperDataGridLabels = {
       emailContactedNoAria: "Email contacted: no",
       phoneContactedYesAria: "Phone contacted: yes. View phone contact history",
       phoneContactedNoAria: "Phone contacted: no",
+      searchMessages: "Search sent messages",
+      searchMessagesPlaceholder: "Search recipients, subjects, or message text",
+      messageCountTemplate: "Showing {visible} of {total} messages",
+      noMessagesMatch: "No sent messages match this search.",
     },
     jsonPreview: {
       fieldFallback: "value",

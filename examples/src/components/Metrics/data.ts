@@ -1,4 +1,22 @@
-import type { MetricCardData } from "@simplishelf/opscards";
+import type {
+  MetricAlertCardData,
+  MetricAnomalyCardData,
+  MetricBreakdownCardData,
+  MetricCalendarHeatmapCardData,
+  MetricCardData,
+  MetricComparisonCardData,
+  MetricDistributionCardData,
+  MetricFunnelCardData,
+  MetricForecastCardData,
+  MetricGaugeCardData,
+  MetricGoalCardData,
+  MetricHealthCardData,
+  MetricLeaderboardCardData,
+  MetricRetentionCardData,
+  MetricScorecardData,
+  MetricSloCardData,
+  MetricWaterfallCardData,
+} from "@simplishelf/opscards";
 
 export interface MetricCardGroup {
   title: string;
@@ -439,3 +457,275 @@ export const metricGroups: MetricCardGroup[] = [
 ];
 
 export const metricExamples = metricGroups.flatMap((group) => group.metrics);
+
+export const metricGoalExamples: MetricGoalCardData[] = [
+  {
+    id: "monthly-sales-goal",
+    title: "Revenue target",
+    label: "Net sales this month",
+    value: 284500,
+    target: 320000,
+    format: "currency",
+    currency: "USD",
+    locale: "en-US",
+    periodLabel: "Month to date · 8 days left",
+    detail: "Pacing 6.4% ahead of the required daily run rate.",
+    tone: "success",
+  },
+  {
+    id: "shipping-sla-goal",
+    title: "Service level",
+    label: "Orders shipped on time",
+    value: 94.2,
+    target: 96,
+    format: "percent",
+    periodLabel: "Rolling 30 days",
+    detail: "41 orders missed the promised ship date.",
+    tone: "warning",
+  },
+];
+
+export const metricBreakdownExamples: MetricBreakdownCardData[] = [
+  {
+    id: "order-channel-mix",
+    title: "Orders by channel",
+    subtitle: "Channel mix · last 30 days",
+    totalLabel: "orders",
+    totalValue: 1468,
+    format: "number",
+    segments: [
+      { id: "storefront", label: "Storefront", value: 742, color: "#16836d" },
+      { id: "marketplace", label: "Marketplace", value: 431, color: "#5689b6" },
+      { id: "wholesale", label: "Wholesale", value: 195, color: "#d19b49" },
+      { id: "other", label: "Other", value: 100, color: "#9a82bd" },
+    ],
+    detail: "Storefront orders contributed just over half of volume.",
+  },
+  {
+    id: "inventory-state-mix",
+    title: "Inventory position",
+    subtitle: "Units across active variants",
+    totalLabel: "units",
+    format: "number",
+    segments: [
+      { id: "available", label: "Available", value: 28450, color: "#278356" },
+      { id: "reserved", label: "Reserved", value: 6180, color: "#d19b49" },
+      { id: "inbound", label: "Inbound", value: 3800, color: "#5788b7" },
+    ],
+    detail: "Inbound units are on open purchase orders.",
+  },
+];
+
+export const metricFunnelExamples: MetricFunnelCardData[] = [
+  {
+    id: "storefront-order-funnel",
+    title: "Storefront conversion",
+    subtitle: "Visitor sessions through completed purchase · 7 days",
+    stages: [
+      { id: "sessions", label: "Product views", value: 12840, detail: "Product detail pages" },
+      { id: "cart", label: "Added to cart", value: 2460, detail: "19.2% of product views" },
+      { id: "checkout", label: "Started checkout", value: 1288, detail: "52.4% of carts" },
+      { id: "purchased", label: "Completed orders", value: 842, detail: "65.4% of checkouts" },
+    ],
+  },
+  {
+    id: "fulfillment-funnel",
+    title: "Fulfillment throughput",
+    subtitle: "Current open-order flow",
+    stages: [
+      { id: "ready", label: "Ready to pick", value: 284, detail: "All items allocated" },
+      { id: "picking", label: "Picking", value: 192, detail: "Active warehouse work" },
+      { id: "packed", label: "Packed", value: 118, detail: "Awaiting carrier scan" },
+      { id: "shipped", label: "Shipped today", value: 96, detail: "Carrier accepted" },
+    ],
+  },
+];
+
+export const metricHealthExamples: MetricHealthCardData[] = [
+  {
+    id: "fulfillment-health",
+    title: "Fulfillment health",
+    score: 92,
+    status: "Healthy",
+    summary: "Service levels are stable across the active fulfillment network.",
+    factors: [
+      { id: "on-time", label: "On-time dispatch", score: 98.7, detail: "30-day rate" },
+      { id: "backlog", label: "Order backlog", score: 87, detail: "Within operating range" },
+      { id: "returns", label: "Returns processing", score: 81, detail: "18 awaiting review", tone: "warning" },
+    ],
+  },
+  {
+    id: "catalog-health",
+    title: "Catalog readiness",
+    score: 68,
+    status: "Needs review",
+    summary: "Several records need attention before the next merchandising push.",
+    factors: [
+      { id: "images", label: "Image coverage", score: 91, detail: "Primary image present" },
+      { id: "identifiers", label: "Identifiers", score: 62, detail: "SKU and GTIN checks", tone: "warning" },
+      { id: "attributes", label: "Required attributes", score: 51, detail: "27 data gaps", tone: "critical" },
+    ],
+  },
+];
+
+export const metricLeaderboardExamples: MetricLeaderboardCardData[] = [
+  {
+    id: "channel-sales-leaderboard",
+    title: "Top sales channels",
+    subtitle: "Net sales · month to date",
+    format: "currency",
+    currency: "USD",
+    locale: "en-US",
+    items: [
+      { id: "direct", label: "Direct storefront", value: 154820, change: 18.4, detail: "54% of net sales", color: "#16836d" },
+      { id: "marketplace", label: "Marketplace", value: 82100, change: 9.1, detail: "29% of net sales", color: "#5689b6" },
+      { id: "wholesale", label: "Wholesale", value: 47580, change: -2.6, detail: "17% of net sales", color: "#d19b49" },
+    ],
+  },
+  {
+    id: "warehouse-throughput-leaderboard",
+    title: "Warehouse throughput",
+    subtitle: "Orders shipped · last 7 days",
+    format: "number",
+    items: [
+      { id: "austin", label: "Austin fulfillment", value: 528, change: 11.2, detail: "98.9% on time", color: "#16836d" },
+      { id: "reno", label: "Reno fulfillment", value: 447, change: 7.8, detail: "98.1% on time", color: "#5689b6" },
+      { id: "toronto", label: "Toronto fulfillment", value: 319, change: 3.4, detail: "97.6% on time", color: "#d19b49" },
+    ],
+  },
+];
+
+export const metricForecastExamples: MetricForecastCardData[] = [
+  {
+    id: "sales-forecast",
+    title: "Month-end net sales",
+    actualLabel: "Month to date",
+    forecastLabel: "Projected close",
+    actualValue: 284500,
+    forecastValue: 318200,
+    lowerBound: 302000,
+    upperBound: 334000,
+    format: "currency",
+    currency: "USD",
+    locale: "en-US",
+    confidenceLabel: "High confidence",
+    periodLabel: "Expected range",
+    detail: "$320K goal",
+  },
+  {
+    id: "demand-forecast",
+    title: "Next 14-day unit demand",
+    actualLabel: "Previous 14 days",
+    forecastLabel: "Expected demand",
+    actualValue: 4725,
+    forecastValue: 5180,
+    lowerBound: 4860,
+    upperBound: 5520,
+    format: "number",
+    confidenceLabel: "Seasonal model",
+    periodLabel: "Forecast interval",
+    detail: "Compare against available stock before replenishment.",
+  },
+];
+
+export const metricAlertExamples: MetricAlertCardData[] = [
+  {
+    id: "operations-watchlist",
+    title: "Operations watchlist",
+    subtitle: "Thresholds needing attention today",
+    format: "number",
+    items: [
+      { id: "overdue", label: "Overdue shipments", value: 9, threshold: 5, severity: "critical", detail: "4 carrier delays · 5 warehouse holds" },
+      { id: "low-stock", label: "Low-stock variants", value: 37, threshold: 25, severity: "warning", detail: "Across 12 product families" },
+      { id: "return-queue", label: "Returns awaiting review", value: 18, threshold: 20, severity: "success", detail: "Queue is within the service target" },
+    ],
+  },
+  {
+    id: "payments-watchlist",
+    title: "Payment risk signals",
+    subtitle: "Unsettled amounts and exception counts",
+    format: "number",
+    items: [
+      { id: "refund-queue", label: "Refunds awaiting action", value: 4860, threshold: 4000, format: "currency", currency: "USD", severity: "warning", detail: "12 open refund requests" },
+      { id: "failed-captures", label: "Failed captures", value: 7, threshold: 5, severity: "critical", detail: "Review gateway response codes" },
+      { id: "dispute-rate", label: "Dispute rate", value: 0.4, threshold: 0.8, format: "percent", severity: "success", detail: "Below the 0.8% watch threshold" },
+    ],
+  },
+];
+
+export const metricComparisonExamples: MetricComparisonCardData[] = [
+  {
+    id: "period-sales-operations", title: "Sales and service", currentPeriodLabel: "This month", previousPeriodLabel: "Last month",
+    items: [
+      { label: "Net sales", currentValue: 284500, previousValue: 256900, format: "currency", currency: "USD", direction: "higher-is-better" },
+      { label: "Completed orders", currentValue: 1468, previousValue: 1315, direction: "higher-is-better" },
+      { label: "Return rate", currentValue: 2.1, previousValue: 2.8, format: "percent", direction: "lower-is-better", detail: "Share of delivered orders" },
+    ],
+  },
+  {
+    id: "period-service-quality", title: "Service quality", currentPeriodLabel: "Last 30 days", previousPeriodLabel: "Prior 30 days",
+    items: [
+      { label: "On-time fulfillment", currentValue: 98.7, previousValue: 97.6, format: "percent", direction: "higher-is-better" },
+      { label: "Median response time", currentValue: 4.2, previousValue: 5.1, detail: "Hours to first response", direction: "lower-is-better" },
+      { label: "Open escalations", currentValue: 13, previousValue: 18, direction: "lower-is-better" },
+    ],
+  },
+];
+
+export const metricGaugeExamples: MetricGaugeCardData[] = [
+  { id: "warehouse-capacity", title: "Warehouse capacity used", value: 82.5, max: 100, format: "percent", unitLabel: "% utilized", status: "Healthy", thresholds: { warning: 85, critical: 95, direction: "higher-is-risky" }, detail: "Across active pick faces and reserve storage." },
+  { id: "customer-satisfaction", title: "Customer satisfaction", value: 4.72, max: 5, format: "number", unitLabel: "out of 5", status: "Strong", detail: "Rolling score from completed post-delivery surveys." },
+];
+
+export const metricRetentionExamples: MetricRetentionCardData[] = [
+  {
+    id: "repeat-purchase-retention", title: "Repeat purchase retention", subtitle: "Share of first-time buyers returning in each following month", periods: ["M0", "M1", "M2", "M3", "M4", "M5"],
+    cohorts: [
+      { label: "Apr 2026", values: [100, 38, 29, 24, 20, 18] },
+      { label: "May 2026", values: [100, 41, 31, 25, 22, null] },
+      { label: "Jun 2026", values: [100, 39, 30, 27, null, null] },
+      { label: "Jul 2026", values: [100, 43, 34, null, null, null] },
+      { label: "Aug 2026", values: [100, 46, null, null, null, null] },
+    ], detail: "M0 is the first completed purchase month." },
+  {
+    id: "subscription-retention", title: "Subscription retention", subtitle: "Active accounts by month after starting a plan", periods: ["Start", "M1", "M2", "M3", "M4", "M5"],
+    cohorts: [
+      { label: "Apr 2026", values: [100, 92, 88, 83, 80, 77] },
+      { label: "May 2026", values: [100, 94, 89, 85, 82, null] },
+      { label: "Jun 2026", values: [100, 91, 87, 82, null, null] },
+      { label: "Jul 2026", values: [100, 95, 90, null, null, null] },
+      { label: "Aug 2026", values: [100, 93, null, null, null, null] },
+    ], detail: "Cohorts are grouped by initial activation month." },
+];
+
+export const metricWaterfallExamples: MetricWaterfallCardData[] = [
+  { id: "net-sales-bridge", title: "Net sales bridge", subtitle: "Month-over-month movement in USD", format: "currency", currency: "USD", startLabel: "Prior month", startValue: 1240000, endLabel: "Current month", endValue: 1498000, steps: [{ label: "Volume", value: 218000, kind: "increase" }, { label: "Price mix", value: 76000, kind: "increase" }, { label: "Discounts", value: 44000, kind: "decrease" }, { label: "Refunds", value: 12000, kind: "decrease" }, { label: "New channels", value: 20000, kind: "increase" }] },
+  { id: "inventory-bridge", title: "Available inventory movement", subtitle: "Units from prior close to current stock", format: "number", startLabel: "Prior close", startValue: 31200, endLabel: "Current stock", endValue: 28450, steps: [{ label: "Received", value: 6400, kind: "increase" }, { label: "Customer orders", value: 7100, kind: "decrease" }, { label: "Returns", value: 510, kind: "increase" }, { label: "Adjustments", value: 2560, kind: "decrease" }] },
+];
+
+const makeCalendarDays = (start: string, values: number[]): MetricCalendarHeatmapCardData["days"] => values.map((value, index) => ({ date: new Date(Date.parse(`${start}T00:00:00Z`) + index * 86400000).toISOString().slice(0, 10), value }));
+
+export const metricCalendarExamples: MetricCalendarHeatmapCardData[] = [
+  { id: "daily-orders-calendar", title: "Daily order volume", subtitle: "Recent four-week order activity", days: makeCalendarDays("2026-11-01", [28, 32, 0, 45, 51, 19, 12, 37, 44, 49, 0, 55, 63, 27, 31, 39, 42, 47, 53, 18, 14, 34, 48, 0, 58, 61, 29, 36]), detail: "Darker cells indicate busier order days." },
+  { id: "support-volume-calendar", title: "Support ticket volume", subtitle: "Daily tickets created across all queues", color: "#4b82c3", days: makeCalendarDays("2026-11-01", [9, 13, 14, 11, 16, 7, 4, 12, 18, 15, 10, 17, 20, 8, 11, 14, 13, 19, 22, 6, 5, 16, 14, 12, 18, 21, 9, 7]), detail: "Weekend coverage is shown alongside weekday traffic." },
+];
+
+export const metricDistributionExamples: MetricDistributionCardData[] = [
+  { id: "delivery-time-distribution", title: "Delivery time distribution", subtitle: "Delivered orders grouped by transit days", buckets: [{ label: "1 day", value: 180 }, { label: "2 days", value: 426 }, { label: "3 days", value: 512 }, { label: "4 days", value: 264 }, { label: "5 days", value: 103 }, { label: "6+ days", value: 47 }], median: 3, percentile90: 5, unitLabel: "days", detail: "Includes only orders with a carrier delivery scan." },
+  { id: "order-value-distribution", title: "Order value distribution", subtitle: "Completed orders by subtotal range", format: "currency", currency: "USD", buckets: [{ label: "<$50", value: 92 }, { label: "$50–100", value: 268 }, { label: "$100–200", value: 478 }, { label: "$200–400", value: 391 }, { label: "$400+", value: 123 }], median: 168, percentile90: 382, detail: "Values exclude tax and shipping charges." },
+];
+
+export const metricSloExamples: MetricSloCardData[] = [
+  { id: "checkout-api-slo", title: "Checkout API availability", serviceLabel: "Checkout and payment authorization", availability: 99.982, objective: 99.95, errorBudgetRemaining: 73, burnRate: 0.64, windowLabel: "Rolling 30-day SLI", incidents: 2, detail: "Requests returning successful responses within the latency objective." },
+  { id: "webhook-ingestion-slo", title: "Webhook delivery SLO", serviceLabel: "Order and shipment event ingestion", availability: 99.71, objective: 99.9, errorBudgetRemaining: 18, burnRate: 2.3, windowLabel: "Rolling 30-day SLI", incidents: 7, detail: "Delivery objective is currently below target. Review carrier retry queues." },
+];
+
+export const metricAnomalyExamples: MetricAnomalyCardData[] = [
+  { id: "pick-time-anomalies", title: "Order pick time", subtitle: "Minutes from wave release to pick confirmation", format: "number", anomalyCount: 2, points: [{ label: "Mon", actual: 18, expected: 17, lowerBound: 13, upperBound: 22 }, { label: "Tue", actual: 19, expected: 18, lowerBound: 14, upperBound: 22 }, { label: "Wed", actual: 16, expected: 18, lowerBound: 14, upperBound: 23 }, { label: "Thu", actual: 31, expected: 18, lowerBound: 14, upperBound: 23 }, { label: "Fri", actual: 20, expected: 19, lowerBound: 15, upperBound: 24 }, { label: "Sat", actual: 29, expected: 19, lowerBound: 15, upperBound: 24 }, { label: "Sun", actual: 18, expected: 18, lowerBound: 14, upperBound: 23 }], detail: "Observed points outside the operating band are highlighted." },
+  { id: "payment-latency-anomalies", title: "Payment authorization latency", subtitle: "Median gateway response time in milliseconds", format: "number", anomalyCount: 1, points: [{ label: "09:00", actual: 420, expected: 440, lowerBound: 320, upperBound: 560 }, { label: "10:00", actual: 465, expected: 450, lowerBound: 330, upperBound: 570 }, { label: "11:00", actual: 510, expected: 455, lowerBound: 335, upperBound: 575 }, { label: "12:00", actual: 810, expected: 460, lowerBound: 340, upperBound: 580 }, { label: "13:00", actual: 530, expected: 465, lowerBound: 345, upperBound: 585 }, { label: "14:00", actual: 480, expected: 462, lowerBound: 342, upperBound: 582 }, { label: "15:00", actual: 455, expected: 458, lowerBound: 338, upperBound: 578 }], detail: "Hourly aggregation helps surface short-lived gateway degradation." },
+];
+
+export const metricScorecardExamples: MetricScorecardData[] = [
+  { id: "operations-scorecard", title: "Operations scorecard", subtitle: "Weekly leadership review · all fulfillment centers", columns: { value: "This week", target: "Goal", status: "Health" }, rows: [{ label: "On-time ship rate", value: 98.7, target: 97, format: "percent", status: "success", detail: "+0.8 pts vs. prior week" }, { label: "Orders awaiting pick", value: 84, target: 100, status: "success", detail: "Within staffed capacity" }, { label: "Overdue shipments", value: 9, target: 5, status: "critical", detail: "Five carrier exceptions" }, { label: "Return requests", value: 18, target: 20, status: "warning", detail: "Two below service limit" }, { label: "Inventory accuracy", value: 99.2, target: 99, format: "percent", status: "success" }] },
+  { id: "finance-scorecard", title: "Finance scorecard", subtitle: "Monthly close · consolidated USD", columns: { value: "Actual", target: "Plan", status: "Signal" }, rows: [{ label: "Net sales", value: 284500, target: 280000, format: "currency", currency: "USD", status: "success" }, { label: "Gross margin", value: 46.8, target: 48, format: "percent", status: "warning", detail: "Mix shifted toward wholesale" }, { label: "Refund exposure", value: 4860, target: 4000, format: "currency", currency: "USD", status: "critical" }, { label: "Payment success", value: 98.9, target: 98.5, format: "percent", status: "success" }, { label: "Unsettled balance", value: 1280, target: 2000, format: "currency", currency: "USD", status: "success" }] },
+];

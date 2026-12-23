@@ -2,7 +2,7 @@ import type { ViewPickupLocationData, ViewPickupLocationDetailsProps, ViewPickup
 import {
   createLocationInventoryEndpoints,
   fetchPickupLocations,
-} from "../../../services";
+} from "../../../mockservices";
 import { sampleInventoryLocationCardLabels } from "./inventorylocationcard-data";
 import {
   pickupLocationInventoryPackageGridOptions,
@@ -69,14 +69,14 @@ export const viewPickupLocationDetailsProps: ViewPickupLocationDetailsProps = {
     ...pickupLocationInventoryProductGridOptions,
     rows: undefined,
     endpoints: viewLocationInventoryEndpoints.products,
-    gridPreferenceDefaultPageSize: 5,
+    gridPreferenceDefaultPageSize: 10,
     dataTestId: "view-pickup-location-products-grid",
   },
   packageGrid: {
     ...pickupLocationInventoryPackageGridOptions,
     rows: undefined,
     endpoints: viewLocationInventoryEndpoints.packages,
-    gridPreferenceDefaultPageSize: 5,
+    gridPreferenceDefaultPageSize: 10,
     dataTestId: "view-pickup-location-packages-grid",
   },
   testId: viewPickupLocationDetailsTestId,

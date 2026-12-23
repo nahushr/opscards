@@ -1,5 +1,5 @@
 import type { ViewPackageDetailsData, ViewPackageDetailsProps } from "@simplishelf/opscards";
-import { fetchPackages } from "../../../services";
+import { fetchPackages } from "../../../mockservices";
 import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 
 /** Fetches the complete view payload from mockPackageService. */

@@ -434,14 +434,18 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 }
 .ops-client-card-grid > .ops-card--client { width: 100%; min-width: 0; }
 .ops-card.ops-card--client { display: flex; min-height: 296px; flex-direction: column; padding: 24px; overflow: hidden; isolation: isolate; background-color: var(--app-surface, #fff); }
-.ops-card--client.ops-client-card--compact { min-height: 204px; padding: 18px; }
+.ops-card--client.ops-client-card--compact { min-height: 160px; padding: 12px; }
+.ops-card--client.leads-grid-company-card { padding: 3px 6px 3px 2px; background-color: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .ops-card--client.ops-client-card--selected { border-color: #5a8b66; box-shadow: 0 0 0 3px rgb(90 139 102 / 14%), 0 12px 30px rgb(25 36 28 / 8%); }
 .ops-client-card__glow { position: absolute; z-index: 0; top: -120px; right: -88px; width: 245px; height: 245px; pointer-events: none; background: radial-gradient(circle, rgb(106 156 116 / 17%) 0, rgb(106 156 116 / 8%) 34%, transparent 70%); border-radius: 50%; }
 .ops-card--client .ops-client-card__header,
-.ops-card--client .ops-client-card__description,
+.ops-card--client .ops-client-card__descriptions,
 .ops-card--client .ops-client-card__details,
-.ops-card--client .ops-client-card__metrics,
-.ops-card--client .ops-client-card__footer { position: relative; z-index: 1; }
+.ops-card--client .ops-client-card__business-profile,
+.ops-card--client .ops-client-card__company-facts,
+.ops-card--client .ops-client-card__contacts,
+.ops-card--client .ops-client-card__social-row,
+.ops-card--client .ops-client-card__metrics { position: relative; z-index: 1; }
 .ops-card--client .ops-client-card__header { display: flex; align-items: flex-start; justify-content: flex-start; gap: 11px; }
 .ops-card--client .ops-client-card__identity { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 13px; }
 .ops-card--client .ops-client-card__logo { display: grid; width: 88px; height: 88px; flex: 0 0 auto; place-items: center; overflow: hidden; color: #fff; background: var(--ops-client-accent); border: 1px solid rgb(255 255 255 / 75%); border-radius: 21px; box-shadow: 0 5px 12px color-mix(in srgb, var(--ops-client-accent) 22%, transparent); font-family: var(--ops-font-sans); font-size: 24px; font-weight: 750; letter-spacing: -.05em; }
@@ -452,22 +456,142 @@ html[data-app-theme="dark"] .ops-content-card--subtle {
 .ops-card--client .ops-client-card__code { display: block; margin-top: 5px; color: #929a91; font-family: var(--ops-font-mono); font-size: 11px; letter-spacing: .045em; }
 .ops-card--client .ops-client-card__location { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; color: #707b70; font-size: 12px; line-height: 1.4; }
 .ops-card--client .ops-client-card__location svg { flex: 0 0 auto; color: #91a090; }
-.ops-card--client .ops-client-card__description { max-width: 440px; margin-top: 19px !important; color: #657166; font-size: 14px; line-height: 1.6; }
+.ops-card--client .ops-client-card__descriptions { display: grid; min-width: 0; gap: 6px; max-width: 440px; margin-top: 19px; }
+.ops-card--client .ops-client-card__description { max-width: none; margin: 0 !important; color: #657166; font-size: 14px; line-height: 1.6; }
+.ops-card--client .ops-client-card__owner-description { display: grid; min-width: 0; gap: 2px; }
+.ops-card--client .ops-client-card__owner-description-label { color: #778478; font-size: 10px; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
+.ops-card--client .ops-client-card__owner-description-text { display: -webkit-box; max-width: none; margin: 0 !important; overflow: hidden; color: #526b58; font-size: 13px; line-height: 1.45; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .ops-card--client .ops-client-card__details { display: flex; min-height: 30px; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 15px; }
 .ops-card--client .ops-client-card__details > span:not(.ops-pill) { display: inline-flex; align-items: center; gap: 6px; color: #707b70; font-size: 12px; }
 .ops-card--client .ops-client-card__details > span:not(.ops-pill) svg { flex: 0 0 auto; color: #91a090; }
 .ops-card--client .ops-client-card__details .ops-client-card__industry,
-.ops-card--client .ops-client-card__details .ops-client-card__plan { min-height: 27px; padding: 6px 10px; color: #596b5b; background: #f2f5f0; border: 1px solid #e9eee6; border-radius: 8px; font-size: 11px; font-weight: 650; }
+.ops-card--client .ops-client-card__details .ops-client-card__category,
+.ops-card--client .ops-client-card__details .ops-client-card__plan,
+.ops-card--client .ops-client-card__details .ops-client-card__status { min-height: 27px; padding: 6px 10px; color: #596b5b; background: #f2f5f0; border: 1px solid #e9eee6; border-radius: 8px; font-size: 11px; font-weight: 650; }
 .ops-card--client .ops-client-card__details .ops-client-card__plan { color: #766b91; background: #f5f2f8; border-color: #eee9f3; }
+.ops-card--client .ops-client-card__details .ops-client-card__status { color: #246847; background: #eef8ef; border-color: #dceedd; }
+.ops-card--client .ops-client-card__business-profile { display: grid; min-width: 0; gap: 7px; margin-top: 10px; padding: 9px 10px; background: #f7faf7; border: 1px solid #e6eee5; border-radius: 10px; }
+.ops-card--client .ops-client-card__business-profile-heading { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.ops-card--client .ops-client-card__business-profile-heading > span { color: #3e6249; font-size: 12px; font-weight: 750; }
+.ops-card--client .ops-client-card__business-profile-status { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ops-card--client .ops-client-card__business-profile-facts { display: flex; min-width: 0; flex-wrap: wrap; gap: 5px 12px; }
+.ops-card--client .ops-client-card__business-profile-facts > span { display: inline-flex; min-width: 0; align-items: baseline; gap: 5px; color: #365841; font-size: 11px; font-weight: 650; }
+.ops-card--client .ops-client-card__business-profile-facts > span > strong { color: #778478; font-size: 9px; font-weight: 750; letter-spacing: .035em; text-transform: uppercase; }
+.ops-card--client .ops-client-card__business-profile-details { min-width: 0; border-top: 1px solid #e8eee7; }
+.ops-card--client .ops-client-card__business-profile-details > summary { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; color: #35664a; cursor: pointer; font-size: 11px; font-weight: 700; list-style-position: inside; }
+.ops-card--client .ops-client-card__business-profile-details > summary > span { display: grid; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; color: #287656; background: #e8f3ed; border-radius: 999px; font-size: 10px; }
+.ops-card--client .ops-client-card__business-profile-detail-list { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding-top: 8px; }
+.ops-card--client .ops-client-card__business-profile-detail-list > div { display: grid; min-width: 0; gap: 2px; }
+.ops-card--client .ops-client-card__business-profile-detail-list > div > span { color: #7a887b; font-size: 9px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+.ops-card--client .ops-client-card__business-profile-detail-list > div > strong { color: #3e6249; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.ops-card--client .ops-client-card__company-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
+.ops-card--client .ops-client-card__company-fact { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 9px 11px; color: #267451; background: #f5faf5; border: 1px solid #e5eee4; border-radius: 11px; }
+.ops-card--client .ops-client-card__company-fact > svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.ops-card--client .ops-client-card__company-fact-copy { display: grid; min-width: 0; gap: 2px; }
+.ops-card--client .ops-client-card__company-fact-copy > span { color: #778478; font-size: 10px; font-weight: 650; }
+.ops-card--client .ops-client-card__company-fact-copy > strong { color: #294f39; font-size: 13px; font-weight: 750; overflow-wrap: anywhere; }
+.ops-card--client .ops-client-card__contacts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 15px; padding-top: 12px; border-top: 1px solid #edf0ea; }
+.ops-card--client .ops-client-card__contact-links { display: grid; min-width: 0; flex: 1 1 auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: start; gap: 10px 14px; }
+.ops-card--client .ops-client-card__contact-item { display: grid; min-width: 0; gap: 4px; }
+.ops-card--client .ops-client-card__contact-label { color: #7a887b; font-size: 9px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.ops-card--client .ops-client-card__contact-link { display: inline-flex; min-width: 0; align-items: center; gap: 6px; color: #526e57; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; text-decoration: none; }
+.ops-card--client .ops-client-card__contact-link svg { width: 15px; height: 15px; flex: 0 0 auto; color: #849583; }
+.ops-card--client .ops-client-card__contact-link:hover { color: #245f40; text-decoration: underline; }
+.ops-card--client .ops-client-card__social-row { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 14px; }
+.ops-card--client .ops-client-card__social-links { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; padding: 4px; background: #f7faf6; border: 1px solid #e9eee7; border-radius: 999px; }
+.ops-card--client .ops-client-card__social-link { display: grid; width: 29px; height: 29px; place-items: center; color: var(--ops-client-social-color, #526e57); background: color-mix(in srgb, var(--ops-client-social-color, #526e57) 8%, white); border: 1px solid color-mix(in srgb, var(--ops-client-social-color, #526e57) 22%, white); border-radius: 50%; text-decoration: none; transition: transform 150ms ease, background-color 150ms ease; }
+.ops-card--client .ops-client-card__social-link svg { width: 17px; height: 17px; }
+.ops-card--client .ops-client-card__social-link:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--ops-client-social-color, #526e57) 14%, white); }
 .ops-card--client .ops-client-card__metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 17px; padding-top: 14px; border-top: 1px solid #edf0ea; }
 .ops-card--client .ops-client-card__metric { display: flex; min-width: 0; flex-direction: column; gap: 5px; padding: 0 9px; border-left: 1px solid #edf0ea; }
 .ops-card--client .ops-client-card__metric:first-child { padding-left: 0; border-left: 0; }
 .ops-card--client .ops-client-card__metric:last-child { padding-right: 0; }
 .ops-card--client .ops-client-card__metric > span { overflow: hidden; color: #7e897e; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .ops-card--client .ops-client-card__metric > strong { overflow: hidden; color: #344236; font-size: 18px; font-weight: 700; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
-.ops-card--client .ops-client-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 15px; color: #526e57; font-size: 12px; font-weight: 650; }
-.ops-card--client .ops-client-card__arrow { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; color: #52785a; background: #f0f5ef; border: 1px solid #e6eee4; border-radius: 50%; transition: transform 160ms ease, background 160ms ease; }
-.ops-card--clickable.ops-card--client:hover .ops-client-card__arrow { transform: translate(2px,-2px); background: #e8f2e7; }
+.ops-card--client.ops-client-card--compact .ops-client-card__identity { gap: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__logo { width: 48px; height: 48px; border-radius: 12px; font-size: 16px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__heading h3 { margin-top: 0; font-size: 16px; line-height: 1.25; }
+.ops-card--client.ops-client-card--compact .ops-client-card__code { margin-top: 3px; font-size: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__location { margin-top: 4px; font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__descriptions { gap: 4px; margin-top: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__description { font-size: 11px; line-height: 1.4; }
+.ops-card--client.ops-client-card--compact .ops-client-card__owner-description-label { font-size: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__owner-description-text { font-size: 10px; line-height: 1.35; }
+.ops-card--client.ops-client-card--compact .ops-client-card__details { min-height: 0; gap: 5px; margin-top: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__details .ops-client-card__industry,
+.ops-card--client.ops-client-card--compact .ops-client-card__details .ops-client-card__category,
+.ops-card--client.ops-client-card--compact .ops-client-card__details .ops-client-card__plan,
+.ops-card--client.ops-client-card--compact .ops-client-card__details .ops-client-card__status { min-height: 22px; padding: 4px 7px; font-size: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile { gap: 5px; margin-top: 7px; padding: 7px 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-heading > span { font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-status { gap: 3px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-facts { gap: 4px 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-facts > span { font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-facts > span > strong,
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-detail-list > div > span { font-size: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-details > summary { min-height: 20px; padding-top: 5px; font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-details > summary > span { min-width: 17px; height: 17px; font-size: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-detail-list { gap: 5px 9px; padding-top: 6px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__business-profile-detail-list > div > strong { font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__company-facts { gap: 5px; margin-top: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__company-fact { gap: 5px; padding: 6px 7px; border-radius: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__company-fact > svg { width: 15px; height: 15px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__company-fact-copy > span { font-size: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__company-fact-copy > strong { font-size: 11px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__contacts { gap: 7px; margin-top: 9px; padding-top: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__contact-label { font-size: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__contact-link { gap: 4px; font-size: 10px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__contact-link svg { width: 13px; height: 13px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__metrics { margin-top: 9px; padding-top: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__metric { gap: 3px; padding: 0 5px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__metric > span { font-size: 9px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__metric > strong { font-size: 13px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__social-row { padding-top: 8px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__social-links { gap: 3px; padding: 3px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__social-link { width: 23px; height: 23px; }
+.ops-card--client.ops-client-card--compact .ops-client-card__social-link svg { width: 14px; height: 14px; }
+.ops-card--client.ops-client-card--horizontal {
+  display: grid;
+  grid-template-areas:
+    "header description"
+    "header details"
+    "business-profile business-profile"
+    "company-facts contacts"
+    "metrics metrics"
+    "social social";
+  grid-template-columns: minmax(180px, .9fr) minmax(0, 1.6fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 6px;
+}
+.ops-card--client.ops-client-card--horizontal .ops-client-card__glow { display: none; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__header { grid-area: header; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__descriptions { grid-area: description; max-width: none; margin-top: 0; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__description { max-width: none; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__details { grid-area: details; align-content: start; margin-top: 0; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__business-profile { grid-area: business-profile; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__company-facts { grid-area: company-facts; grid-template-columns: minmax(0, 1fr); align-content: start; margin-top: 0; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__contacts { display: block; grid-area: contacts; align-self: stretch; margin-top: 0; padding-top: 0; border-top: 0; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__contact-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__metrics { grid-area: metrics; margin-top: 4px; }
+.ops-card--client.ops-client-card--horizontal .ops-client-card__social-row { grid-area: social; align-self: end; justify-content: flex-end; }
+.ops-card--client.leads-grid-company-card .ops-client-card__heading h3 { font-size: 20px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__code { font-size: 11px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__location { font-size: 13px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__description { font-size: 14px; line-height: 1.45; }
+.ops-card--client.leads-grid-company-card .ops-client-card__owner-description-text { font-size: 14px; line-height: 1.45; }
+.ops-card--client.leads-grid-company-card .ops-client-card__details .ops-client-card__industry,
+.ops-card--client.leads-grid-company-card .ops-client-card__details .ops-client-card__plan,
+.ops-card--client.leads-grid-company-card .ops-client-card__details .ops-client-card__status { font-size: 11px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__company-fact-copy > span,
+.ops-card--client.leads-grid-company-card .ops-client-card__contact-label { font-size: 11px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__company-fact-copy > strong { font-size: 15px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__contact-link { font-size: 14px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__metric > span { font-size: 12px; }
+.ops-card--client.leads-grid-company-card .ops-client-card__metric > strong { font-size: 16px; }
 
 /* Inventory location */
 .ops-card--inventory { padding: 23px; }

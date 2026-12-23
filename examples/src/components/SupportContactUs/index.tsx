@@ -1,5 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
-import { mockSupportService } from "../../services";
+import { mockSupportService } from "../../mockservices";
 import { supportGridApiDoc } from "../Customer/apiDoc/supportgrid-api";
 import { supportTicketCardApiDoc } from "../Customer/apiDoc/supportticketcard-api";
 import { SUPPORT_GRID_API_ENDPOINTS, supportGridProps } from "../Customer/data/supportgrid-data";

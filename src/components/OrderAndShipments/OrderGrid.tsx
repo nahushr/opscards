@@ -11,7 +11,7 @@ import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternate
 import GppBadOutlinedIcon from "@mui/icons-material/GppBadOutlined";
 import { InsuranceClaimsModal } from "../Dialog/InsuranceClaimsModal";
 import { InsurancePhotosModal } from "../Dialog/InsurancePhotosModal";
-import type { InsuranceClaim, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceService } from "../../integrations/insuranceService";
 import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
 import { toast } from "../Toast";
 import {

@@ -1,0 +1,1850 @@
+[
+  {
+    "title": "Patagonia",
+    "subTitle": null,
+    "description": null,
+    "ownerDescription": "We opened in 2008, in the heart of downtown Austin, just steps from the Convention Center, the Congress Ave. Bridge (famous for its dusk bat watching), and a short walk from the state capitol. Check us out for a great assortment of quality Patagonia clothing and gear for climbing, trail running, mountain biking, travel and the day to day. We regularly host store events and support local environmental work, including efforts to stop the Trans Pecos pipeline project in southwest Texas.",
+    "price": null,
+    "categoryName": "Outdoor clothing and equipment shop",
+    "address": "316 Congress Ave, Austin, TX 78701",
+    "neighborhood": "Downtown Austin",
+    "street": "316 Congress Ave",
+    "city": "Austin",
+    "postalCode": "78701",
+    "state": "Texas",
+    "countryCode": "US",
+    "website": "https://www.patagonia.com/stores/tx/austin/316-congress-avenue/store_austin.html",
+    "phone": "(512) 320-8383",
+    "phoneUnformatted": "+15123208383",
+    "claimThisBusiness": false,
+    "location": {
+      "lat": 30.2659645,
+      "lng": -97.7438133
+    },
+    "locatedIn": null,
+    "floor": null,
+    "plusCode": "7784+9F Austin, Texas",
+    "menu": null,
+    "servicesLink": null,
+    "totalScore": 4.5,
+    "permanentlyClosed": false,
+    "temporarilyClosed": false,
+    "placeId": "ChIJAWPLQgi1RIYRZUsZxtASSpE",
+    "categories": [
+      "Outdoor clothing and equipment shop",
+      "Clothing store",
+      "Outerwear store",
+      "Sportswear store"
+    ],
+    "fid": "0x8644b50842cb6301:0x914a12d0c6194b65",
+    "cid": "10469200971662183269",
+    "reviewsCount": 313,
+    "reviewsDistribution": {
+      "oneStar": 13,
+      "twoStar": 2,
+      "threeStar": 18,
+      "fourStar": 52,
+      "fiveStar": 228
+    },
+    "imagesCount": 171,
+    "imageCategories": [
+      "All",
+      "Inside",
+      "Videos",
+      "Bag",
+      "By owner",
+      "Street View & 360°"
+    ],
+    "scrapedAt": "2026-12-23T00:50:50.951Z",
+    "reserveTableUrl": null,
+    "googleFoodUrl": null,
+    "hotelStars": null,
+    "hotelDescription": null,
+    "checkInDate": null,
+    "checkOutDate": null,
+    "hotelAds": [],
+    "popularTimesLiveText": null,
+    "popularTimesLivePercent": null,
+    "popularTimesHistogram": {},
+    "openingHours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "10 AM to 5 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "10 AM to 6 PM"
+      }
+    ],
+    "wasOpenAtScrapeTime": false,
+    "peopleAlsoSearch": [
+      {
+        "category": "People also search for",
+        "title": "Whole Earth Provision Co.",
+        "reviewsCount": 573,
+        "totalScore": 4.6
+      },
+      {
+        "category": "People also search for",
+        "title": "REI",
+        "reviewsCount": 746,
+        "totalScore": 4.4
+      },
+      {
+        "category": "People also search for",
+        "title": "YETI",
+        "reviewsCount": 1576,
+        "totalScore": 4.5
+      },
+      {
+        "category": "People also search for",
+        "title": "Duck Camp",
+        "reviewsCount": 56,
+        "totalScore": 4.7
+      },
+      {
+        "category": "People also search for",
+        "title": "On Store Austin South Congress",
+        "reviewsCount": 71,
+        "totalScore": 4.5
+      }
+    ],
+    "placesTags": [],
+    "reviewsTags": [
+      {
+        "title": "Patagonia store",
+        "count": 4
+      },
+      {
+        "title": "black hole duffle",
+        "count": 2
+      },
+      {
+        "title": "kind employees",
+        "count": 5
+      },
+      {
+        "title": "sustainability",
+        "count": 4
+      },
+      {
+        "title": "friendly associates",
+        "count": 2
+      },
+      {
+        "title": "online ordering",
+        "count": 3
+      },
+      {
+        "title": "quality clothes",
+        "count": 2
+      },
+      {
+        "title": "warranty",
+        "count": 5
+      },
+      {
+        "title": "in-store experience",
+        "count": 2
+      },
+      {
+        "title": "store size",
+        "count": 2
+      }
+    ],
+    "additionalInfo": {
+      "Service options": [
+        {
+          "Curbside pickup": true
+        },
+        {
+          "In-store pickup": true
+        },
+        {
+          "In-store shopping": true
+        },
+        {
+          "Onsite services": true
+        },
+        {
+          "Delivery": false
+        }
+      ],
+      "Accessibility": [
+        {
+          "Wheelchair accessible entrance": true
+        },
+        {
+          "Wheelchair accessible parking lot": true
+        }
+      ],
+      "Offerings": [
+        {
+          "Men's clothing": true
+        }
+      ],
+      "Crowd": [
+        {
+          "LGBTQ+ friendly": true
+        }
+      ],
+      "Planning": [
+        {
+          "Quick visit": true
+        }
+      ],
+      "Recycling": [
+        {
+          "Clothing": true
+        }
+      ],
+      "Payments": [
+        {
+          "Credit cards": true
+        },
+        {
+          "Debit cards": true
+        },
+        {
+          "NFC mobile payments": true
+        }
+      ],
+      "Parking": [
+        {
+          "Paid street parking": true
+        }
+      ]
+    },
+    "gasPrices": [],
+    "url": "https://www.google.com/maps/search/?api=1&query=Patagonia&query_place_id=ChIJAWPLQgi1RIYRZUsZxtASSpE",
+    "searchPageUrl": "https://www.google.com/maps/search/outdoor%20retailers%20in%20Austin?hl=en",
+    "searchString": "outdoor retailers in Austin",
+    "language": "en",
+    "rank": 2,
+    "isAdvertisement": false,
+    "imageUrl": "https://gz0.googleusercontent.com/grass-cs/AL4_8WjkfWausx0g1Yb9C0UJf7iGGtrnptM-mUOK5KI3gJr7zOLFqgzWbTj5E6WzBJST8Q-Uf8JGSwAVwsF_YdxkAchgffpbrM1yP_84qF-r5A2P4qm-H1hPK0fbiJbDB1oFFbyrBFA8=w411-h411-k-no",
+    "kgmid": "/g/1tdcxgy5",
+    "businessProfileId": "2352053187419600393",
+    "questionsAndAnswers": [
+      {
+        "question": "Do yall do repairs on Patagonia branded clothing or would I have to go through the Warranty process online?",
+        "answers": [
+          {
+            "answer": "I brought a Patagonia fleece in and they sent it off to be repaired for me! Free of charge, choose to collect or ship to your house when ready.",
+            "answerDate": "a year ago",
+            "answeredBy": {
+              "name": "Rory Simington",
+              "url": "https://lh3.googleusercontent.com/a/ACg8ocIu9bp959sUME6e8JJzGQoA9WdGCb6blixeFzXYYaf2D60jV8Y=s120-c-rp-mo-br100"
+            }
+          }
+        ],
+        "askDate": "a year ago",
+        "askedBy": {
+          "name": "Roman V",
+          "url": "https://lh3.googleusercontent.com/a-/ALV-UjVEJH0JMCGdhLakbYc60vrUwLXg7m4XCar0pQoT1ltpW4sPsK7f0w=s120-c-rp-mo-ba12-br100"
+        }
+      },
+      {
+        "question": "What are the Covid safety practices like here?",
+        "answers": [
+          {
+            "answer": "Presently masks are still encouraged in Austin. Typically staff will wear them. Customers, not so much. ",
+            "answerDate": "4 years ago",
+            "answeredBy": {
+              "name": "Keith M",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjUcj0dDNuchI0VWHubPguEXZtp2e22n1ZstYOmu00voebI9cVPg=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Visit is by appointment only and there is only staff wearing mask and the store is large enough to comfortably social distance. Best to call to make an appointment",
+            "answerDate": "5 years ago",
+            "answeredBy": {
+              "name": "Kevin Kimber",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjVW_h0pQhG1pnRNHeaWVpVLjAPjNYy6DzAsd_BBHjVbRpQw9Lw=s120-c-rp-mo-ba12-br100"
+            }
+          }
+        ],
+        "askDate": null,
+        "askedBy": {
+          "name": null,
+          "url": null
+        }
+      },
+      {
+        "question": "Is there convenient parking?",
+        "answers": [
+          {
+            "answer": "It’s Austin. There’s never convenient parking unless you a) get lucky, or b) are willing to shell out some cash. Austin is fresh out of parking. Actually not fresh out - it’s been an issue for quite some time now. ",
+            "answerDate": "4 years ago",
+            "answeredBy": {
+              "name": "Keith M",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjUcj0dDNuchI0VWHubPguEXZtp2e22n1ZstYOmu00voebI9cVPg=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Street parking",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Jeffrey Seiler",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjUN6HoSfR5skCYklcUtxnvyhrK9ZsIv1CysJ04rQT3sfRVzemGT8Q=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "There is a parking lot 1 block north. ",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "collin w",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjXKdc-z1T2ps53z1rai_VW1SXQYFTshAHDqU1NZ6ThqZrKi7Tt8=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "There's on-street parking directly in front, plus numerous street and garage parking options within a couple blocks. ",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Jon Brewer",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjVEIVLNB4Vrn0U8MYQSOB6BALe1r0NuZOpmuYNKcv6UQ_6XKMIBOA=s120-c-rp-mo-ba12-br100"
+            }
+          }
+        ],
+        "askDate": "8 years ago",
+        "askedBy": {
+          "name": "Jennifer Cochran Anderson",
+          "url": "https://lh3.googleusercontent.com/a-/ALV-UjWcxSL3YmVJo3PH9vpBUt8NyiIyy5rWMcZ0qJaO5wsMYhoR2lc=s120-c-rp-mo-ba12-br100"
+        }
+      }
+    ],
+    "updatesFromCustomers": {
+      "text": null,
+      "language": null,
+      "postDate": "8 months ago",
+      "postedBy": {
+        "name": "Arturo & Cindy Cruz",
+        "url": "https://www.google.com/maps/contrib/108993589927146675872?hl=en-US",
+        "title": "Local Guide",
+        "totalReviews": 215
+      },
+      "media": [
+        {
+          "link": "https://gz0.googleusercontent.com/grass-cs/AL4_8Wg4myB_lWCMhI7VhP7szZy0TY2YDPWS3wALELFYbnhrXEI-yg1OyXs7u9-pg7P7tBCYWHdnxIrgr-biuyh8mh18-_GQ8nTWQobabH0f9kpNt0rvW3jSvBSk2C3AsGNtb_M6QFS-Lxc5KA4=k-no",
+          "postDate": "8 months ago"
+        }
+      ]
+    },
+    "webResults": [
+      {
+        "title": "Patagonia Austin - Outdoor Clothing Store, Austin, TX",
+        "displayedUrl": "https://www.patagonia.com › stores › austin › st...",
+        "url": "https://www.patagonia.com/stores/tx/austin/316-congress-avenue/store_austin.html",
+        "description": "Visit Patagonia Austin—located at 316 Congress Ave—for the latest outdoor gear. View store hours, directions and connect to our Instagram here."
+      },
+      {
+        "title": "Patagonia Austin - MapQuest",
+        "displayedUrl": "https://www.mapquest.com › ... › Austin › 78701",
+        "url": "https://www.mapquest.com/us/texas/patagonia-austin-261625933",
+        "description": "316 Congress Ave, Austin, TX, 78701. Patagonia is a designer of outdoor clothing and gear for the silent sports: climbing, surfing, skiing and snowboarding ..."
+      },
+      {
+        "title": "Patagonia - Google Maps",
+        "displayedUrl": "https://maps.google.com › maps › search › pata...",
+        "url": "https://maps.google.com/maps/search/patagonia/data\\u003d!4m2!3m1!1s0x8644b50842cb6301:0x914a12d0c6194b65",
+        "description": "Patagonia - Google Maps. Patagonia. 316 Congress Ave, Austin, TX 78701, United States. +1 512-320-8383. View details about Patagonia on Google Maps."
+      }
+    ],
+    "tableReservationLinks": [],
+    "tableReservationProviders": [],
+    "bookingLinks": [],
+    "orderOnline": {
+      "pickUps": [],
+      "deliveries": []
+    },
+    "restaurantData": {
+      "tableReservationProvider": null
+    },
+    "ownerUpdates": [],
+    "emails": [
+      "customerservice.europe@patagonia.com"
+    ],
+    "phones": [
+      "(512) 320-8383",
+      "+18006386464"
+    ],
+    "phonesUncertain": [
+      "(512) 320-8383",
+      "800-638-6464",
+      "512 219 532",
+      "78 72 45 69",
+      "450 88 44 92",
+      "89 262 079 666",
+      "766 705 887",
+      "047 48 61 000",
+      "20 299 0787",
+      "518 89 92 53",
+      "215 60 61 10",
+      "203 636 9222"
+    ],
+    "linkedIns": [
+      "https://www.linkedin.com/company/665858"
+    ],
+    "twitters": [],
+    "instagrams": [
+      "http://www.instagram.com/patagoniaaustin",
+      "https://www.instagram.com/patagonia"
+    ],
+    "facebooks": [
+      "https://www.facebook.com/PATAGONIA"
+    ],
+    "youtubes": [
+      "https://www.youtube.com/embed/MMdXR-NVNIM"
+    ],
+    "tiktoks": [],
+    "pinterests": [],
+    "discords": [],
+    "facebookProfiles": [
+      {
+        "profileName": "Patagonia",
+        "profilePictureURL": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-1/593794605_1385063736317435_2015964060898383513_n.jpg?stp=c13.12.290.289a_dst-jpg_tt6&cstp=mx290x289&ctp=s200x200&_nc_cat=1&ccb=1-7&_nc_sid=f907e8&_nc_ohc=vfJ9xfB_wY0Q7kNvwH5VLfN&_nc_oc=Adq47RpnkcoMeg8HjnakZfQMSeCEhMpXbpR3buPOaxKmU2mkgHmj_I7Rs86mD9Ls4_5k3ID-aIhFY_JCHOrIRSTA&_nc_zt=24&_nc_ht=scontent-iad3-2.xx&_nc_gid=uPQL1fDCXIyvwH9hzE3KqA&_nc_ss=70389&oh=00_AQVoWakfHoTwAKaPR9SeMn7v5Lpg_3rYsGfxSjIKt8EHnQ&oe=6B30D977",
+        "description": "",
+        "username": "PATAGONIA",
+        "location": null,
+        "followersCount": 1992086,
+        "externalProfileURL": "http://www.patagonia.com/",
+        "profileURL": "https://www.facebook.com/PATAGONIA",
+        "creationDate": "October 13, 2008",
+        "coverPhoto": "https://scontent-iad3-2.xx.fbcdn.net/v/t39.30808-6/605132413_1400351401455335_8929894567870701402_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1366&ctp=s960x960&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=qLXzNvHEY0EQ7kNvwERmkhU&_nc_oc=AdocGz-uoSExfqZXZXzqg3DX2zx7egwC_zTKfx-0Du1YVgYbfV2PGJosfJg8HaVoOaxxhU2cyJ4omWg5QPbsJRjT&_nc_zt=23&_nc_ht=scontent-iad3-2.xx&_nc_gid=cU-uIcXM6gum9TtPaIlbWg&_nc_ss=70389&oh=00_AQVcRbb9Leu6OpPcmJYO9CWWR3mOiaZjwyVR6ytcHljh1Q&oe=6B30E5FD",
+        "socialInputUrl": "https://www.facebook.com/PATAGONIA",
+        "startUrl": "https://www.facebook.com/PATAGONIA",
+        "info": [
+          "Patagonia. 1,992,086 followers",
+          "14,439 talking about this. We're in business to save our home planet."
+        ],
+        "likes": 0,
+        "messenger": null,
+        "categories": [
+          "Page",
+          "Clothing (Brand)"
+        ],
+        "adStatus": "This Page isn't currently running ads.",
+        "facebookId": "100044414650155",
+        "phone": "(800) 638-6464",
+        "email": null,
+        "followingCount": null,
+        "privateProfile": null,
+        "accountVerificationStatus": null
+      }
+    ],
+    "instagramProfiles": [
+      {
+        "profileName": "Patagonia Austin",
+        "profilePictureURL": "https://scontent-lga3-1.cdninstagram.com/v/t51.2885-19/336351232_1405200700300813_5600072268615261172_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ig_cache_key=GABQDBQNXpTIBf4EAPQbVM8OdLdNbkULAAAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy42MTYuQzMifQ%3D%3D&_nc_ohc=Bp6l0LYLA7oQ7kNvwFfTB2X&_nc_oc=AdpOAnk7sEWuJw535U_68IaJXEm6AO5P-D-NYJ0ES8pG3mhcJNkla8y9817toCNPvsM6KlNyXtpbM0xwFV2CBcOe&_nc_zt=24&_nc_ht=scontent-lga3-1.cdninstagram.com&_nc_ss=70b8c&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUjF3UzZlU4zD7g7MCLCQLSzBy21JM7Ll1mHhUulj1p6Q&oe=6B310887",
+        "description": "Earth is now our only shareholder.\nOpen 10am – 6pm every day.",
+        "username": "patagoniaaustin",
+        "followersCount": 6294,
+        "followingCount": 83,
+        "externalProfileURL": "https://www.instagram.com/patagoniaaustin",
+        "profileURL": "https://www.instagram.com/patagoniaaustin",
+        "privateProfile": false,
+        "accountVerificationStatus": false,
+        "socialInputUrl": "https://www.instagram.com/patagoniaaustin",
+        "startUrl": "https://www.instagram.com/patagoniaaustin",
+        "isBusinessAccount": true,
+        "postsCount": 1373,
+        "accountId": "226544688",
+        "coverPhoto": null,
+        "location": null,
+        "creationDate": null
+      },
+      {
+        "profileName": "Patagonia",
+        "profilePictureURL": "https://scontent-mia5-1.cdninstagram.com/v/t51.82787-19/589133535_18553678690003019_8534358974688046098_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=1&ig_cache_key=GN92HSNLKJjzeOpBABKs8j9FInB2bmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4zMjAuQzMifQ%3D%3D&_nc_ohc=Lp2BDA5aOsAQ7kNvwGEYbSd&_nc_oc=Adr0i-W6WNvBR5pXFyZsP1tbBuZ2ggrnDQeBIG2HYihrFeFU0Kzd-SH2QT0Hw_gv4F7Z40fNEuef8svEesntxgIY&_nc_zt=24&_nc_ht=scontent-mia5-1.cdninstagram.com&_nc_gid=gx_yJLILpHpu_XCacQHzYA&_nc_ss=70789&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQWc34EnlYwdCJQOFzSDWe4lj822Mij4_X-YwhJI3vhQNQ&oe=6B30EF3F",
+        "description": "We're in business to save our home planet.",
+        "username": "patagonia",
+        "followersCount": 5515007,
+        "followingCount": 897,
+        "externalProfileURL": "https://www.instagram.com/patagonia",
+        "profileURL": "https://www.instagram.com/patagonia",
+        "privateProfile": false,
+        "accountVerificationStatus": true,
+        "socialInputUrl": "https://www.instagram.com/patagonia",
+        "startUrl": "https://www.instagram.com/patagonia",
+        "isBusinessAccount": true,
+        "postsCount": 4476,
+        "accountId": "143939018",
+        "coverPhoto": null,
+        "location": null,
+        "creationDate": null
+      }
+    ],
+    "tiktokProfiles": [],
+    "twitterProfiles": [],
+    "youtubeProfiles": [],
+    "domain": "patagonia.com",
+    "imageUrls": [],
+    "reviews": [],
+    "leadsEnrichment": [
+      {
+        "personId": "62cf96e8624d410001e0b51c",
+        "firstName": "Michelle",
+        "lastName": "Koeppl",
+        "fullName": "Michelle Koeppl",
+        "linkedinProfile": "http://www.linkedin.com/in/michelle-koeppl-b10790219",
+        "email": "michelle.koeppl@patagonia.com",
+        "mobileNumber": null,
+        "jobTitle": "District Manager",
+        "industry": "Retail",
+        "city": "Salt Lake City",
+        "state": "Utah",
+        "country": "United States",
+        "companyId": "54a1273b69702dab37f05700",
+        "companyName": "Patagonia",
+        "companyWebsite": "patagonia.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/patagonia_2",
+        "companyCity": "Ventura",
+        "companyState": "California",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+18006386464",
+        "headline": "District Manager",
+        "departments": [],
+        "seniority": "manager",
+        "photoUrl": "https://media.licdn.com/dms/image/C4E03AQHavYF0Vng1zg/profile-displayphoto-shrink_200_200/0/1628803191034?e=2147483647&v=beta&t=VjDQWgU7rm5V5kuvXHNg34meif5IigWrumvdpAiqiy0",
+        "twitter": null,
+        "emailVerification": {
+          "email": "michelle.koeppl@patagonia.com",
+          "quality": "good",
+          "result": "ok",
+          "subResult": "ok",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "63a5d8dd0084b600015398d5",
+        "firstName": "Scott",
+        "lastName": "Overbey",
+        "fullName": "Scott Overbey",
+        "linkedinProfile": "http://www.linkedin.com/in/scott-overbey-933a2743",
+        "email": "scott.overbey@patagonia.com",
+        "mobileNumber": null,
+        "jobTitle": "District Manager",
+        "industry": "Retail",
+        "city": "Brunswick",
+        "state": "Maine",
+        "country": "United States",
+        "companyId": "54a1273b69702dab37f05700",
+        "companyName": "Patagonia",
+        "companyWebsite": "patagonia.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/patagonia_2",
+        "companyCity": "Ventura",
+        "companyState": "California",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+18006386464",
+        "headline": "District Manager",
+        "departments": [],
+        "seniority": "manager",
+        "photoUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "twitter": null,
+        "emailVerification": {
+          "email": "scott.overbey@patagonia.com",
+          "quality": "good",
+          "result": "ok",
+          "subResult": "ok",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "65ed987e37ccb30007290ea9",
+        "firstName": "Kyle",
+        "lastName": "Williamson",
+        "fullName": "Kyle Williamson",
+        "linkedinProfile": "http://www.linkedin.com/in/kyle-williamson-8aa38210",
+        "email": "kyle.williamson@patagonia.com",
+        "mobileNumber": null,
+        "jobTitle": "Head of Talent Programs",
+        "industry": "Retail",
+        "city": "Mesa",
+        "state": "Arizona",
+        "country": "United States",
+        "companyId": "54a1273b69702dab37f05700",
+        "companyName": "Patagonia",
+        "companyWebsite": "patagonia.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/patagonia_2",
+        "companyCity": "Ventura",
+        "companyState": "California",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+18006386464",
+        "headline": "Head of Talent Programs at Patagonia || Formerly Nike",
+        "departments": [
+          "human_resources"
+        ],
+        "seniority": "head",
+        "photoUrl": "https://media.licdn.com/dms/image/C4D03AQHWOKHPenLJHw/profile-displayphoto-shrink_200_200/0/1602607397272?e=2147483647&v=beta&t=YWtSacu5REYlzwnuq4XwZdP7_7wffooBwGgr4CsZyIk",
+        "twitter": null,
+        "emailVerification": {
+          "email": "kyle.williamson@patagonia.com",
+          "quality": "bad",
+          "result": "invalid",
+          "subResult": "no_mailbox",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "60fed528b3ef8b0001fbc5b9",
+        "firstName": "Todd",
+        "lastName": "Soller",
+        "fullName": "Todd Soller",
+        "linkedinProfile": "http://www.linkedin.com/in/toddsoller",
+        "email": "todd.soller@patagonia.com",
+        "mobileNumber": null,
+        "jobTitle": "Chief Supply Chain Officer",
+        "industry": "Retail",
+        "city": "Ventura",
+        "state": "California",
+        "country": "United States",
+        "companyId": "54a1273b69702dab37f05700",
+        "companyName": "Patagonia",
+        "companyWebsite": "patagonia.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/patagonia_2",
+        "companyCity": "Ventura",
+        "companyState": "California",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+18006386464",
+        "headline": "Chief Supply Chain Officer",
+        "departments": [
+          "c_suite",
+          "operations"
+        ],
+        "seniority": "c_suite",
+        "photoUrl": "https://media.licdn.com/dms/image/C4D03AQGmaSM2GwatDQ/profile-displayphoto-shrink_200_200/0/1516240742653?e=2147483647&v=beta&t=PLGHZre7c1MEFUAxURVt7GtwwKJLLz440-aCArvPPbI",
+        "twitter": null,
+        "emailVerification": {
+          "email": "todd.soller@patagonia.com",
+          "quality": "good",
+          "result": "ok",
+          "subResult": "ok",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "54a31be17468693a7eb75755",
+        "firstName": "Kristo",
+        "lastName": "Torgersen",
+        "fullName": "Kristo Torgersen",
+        "linkedinProfile": "http://www.linkedin.com/in/kristo-torgersen-35a4a030",
+        "email": "kristo.torgersen@patagonia.com",
+        "mobileNumber": null,
+        "jobTitle": "Head of Mountains Division at Patagonia",
+        "industry": "Retail",
+        "city": "Ventura",
+        "state": "California",
+        "country": "United States",
+        "companyId": "54a1273b69702dab37f05700",
+        "companyName": "Patagonia",
+        "companyWebsite": "patagonia.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/patagonia_2",
+        "companyCity": "Ventura",
+        "companyState": "California",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+18006386464",
+        "headline": "Head of Mountains Division at Patagonia",
+        "departments": [],
+        "seniority": "head",
+        "photoUrl": "https://media.licdn.com/dms/image/C5603AQHH1fam7w61Jw/profile-displayphoto-shrink_200_200/0/1516448316080?e=2147483647&v=beta&t=qJ9FZIHrKZyXGawg-U72hyHsYGW0Z-SEEPhBZicM5CQ",
+        "twitter": null,
+        "emailVerification": {
+          "email": "kristo.torgersen@patagonia.com",
+          "quality": "good",
+          "result": "ok",
+          "subResult": "ok",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      }
+    ]
+  },
+  {
+    "title": "Whole Earth Provision Co.",
+    "subTitle": null,
+    "description": "Retailer stocking outdoor apparel, gear & accessories, books, shoes & nature-oriented gifts.",
+    "ownerDescription": null,
+    "price": null,
+    "categoryName": "Outdoor clothing and equipment shop",
+    "address": "1014 N Lamar Blvd, Austin, TX 78703, United States",
+    "neighborhood": "Old West Austin",
+    "street": "1014 N Lamar Blvd",
+    "city": "Austin",
+    "postalCode": "78703",
+    "state": "Texas",
+    "countryCode": "US",
+    "website": "http://www.wholeearthprovision.com/",
+    "phone": "(512) 476-1414",
+    "phoneUnformatted": "+15124761414",
+    "claimThisBusiness": false,
+    "location": {
+      "lat": 30.2757897,
+      "lng": -97.7522184
+    },
+    "locatedIn": null,
+    "floor": null,
+    "plusCode": "76GX+84 Austin, Texas, USA",
+    "menu": null,
+    "servicesLink": null,
+    "totalScore": 4.6,
+    "permanentlyClosed": false,
+    "temporarilyClosed": false,
+    "placeId": "ChIJb8SyqXK1RIYRgKWcAPltXKw",
+    "categories": [
+      "Outdoor clothing and equipment shop",
+      "Book store",
+      "Camping store",
+      "Clothing store",
+      "Luggage store",
+      "Shoe store",
+      "Toy store"
+    ],
+    "fid": "0x8644b572a9b2c46f:0xac5c6df9009ca580",
+    "cid": "12419922788605535616",
+    "reviewsCount": 573,
+    "reviewsDistribution": {
+      "oneStar": 8,
+      "twoStar": 7,
+      "threeStar": 22,
+      "fourStar": 112,
+      "fiveStar": 424
+    },
+    "imagesCount": 137,
+    "imageCategories": [
+      "All",
+      "Inside",
+      "Videos",
+      "By owner",
+      "Street View & 360°"
+    ],
+    "scrapedAt": "2026-12-23T00:50:47.658Z",
+    "reserveTableUrl": null,
+    "googleFoodUrl": null,
+    "hotelStars": null,
+    "hotelDescription": null,
+    "checkInDate": null,
+    "checkOutDate": null,
+    "hotelAds": [],
+    "popularTimesLiveText": null,
+    "popularTimesLivePercent": null,
+    "popularTimesHistogram": {
+      "Su": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 40
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 81
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 96
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 70
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ],
+      "Mo": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 66
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 74
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 48
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 51
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 48
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ],
+      "Tu": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 51
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 74
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 77
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 81
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 81
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 81
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 44
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ],
+      "We": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 40
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 77
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 74
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 66
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 59
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ],
+      "Th": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 66
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 62
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 51
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 51
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ],
+      "Fr": [],
+      "Sa": [
+        {
+          "hour": 6,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 7,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 8,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 9,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 10,
+          "occupancyPercent": 55
+        },
+        {
+          "hour": 11,
+          "occupancyPercent": 66
+        },
+        {
+          "hour": 12,
+          "occupancyPercent": 85
+        },
+        {
+          "hour": 13,
+          "occupancyPercent": 92
+        },
+        {
+          "hour": 14,
+          "occupancyPercent": 96
+        },
+        {
+          "hour": 15,
+          "occupancyPercent": 88
+        },
+        {
+          "hour": 16,
+          "occupancyPercent": 74
+        },
+        {
+          "hour": 17,
+          "occupancyPercent": 62
+        },
+        {
+          "hour": 18,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 19,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 20,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 21,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 22,
+          "occupancyPercent": 0
+        },
+        {
+          "hour": 23,
+          "occupancyPercent": 0
+        }
+      ]
+    },
+    "openingHours": [
+      {
+        "day": "Monday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Tuesday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Wednesday",
+        "hours": "10 AM to 7 PM"
+      },
+      {
+        "day": "Thursday",
+        "hours": "9 AM to 4 PM"
+      },
+      {
+        "day": "Friday",
+        "hours": "Closed"
+      },
+      {
+        "day": "Saturday",
+        "hours": "10 AM to 6 PM"
+      },
+      {
+        "day": "Sunday",
+        "hours": "12 to 6 PM"
+      }
+    ],
+    "wasOpenAtScrapeTime": true,
+    "peopleAlsoSearch": [
+      {
+        "category": "People also search for",
+        "title": "REI",
+        "reviewsCount": 746,
+        "totalScore": 4.4
+      },
+      {
+        "category": "People also search for",
+        "title": "Patagonia",
+        "reviewsCount": 313,
+        "totalScore": 4.5
+      },
+      {
+        "category": "People also search for",
+        "title": "YETI",
+        "reviewsCount": 1576,
+        "totalScore": 4.5
+      },
+      {
+        "category": "People also search for",
+        "title": "Gossamer Gear",
+        "reviewsCount": 19,
+        "totalScore": 4
+      },
+      {
+        "category": "People also search for",
+        "title": "Duck Camp",
+        "reviewsCount": 56,
+        "totalScore": 4.7
+      }
+    ],
+    "placesTags": [],
+    "reviewsTags": [
+      {
+        "title": "hammocks",
+        "count": 9
+      },
+      {
+        "title": "shoes",
+        "count": 35
+      },
+      {
+        "title": "camping gear",
+        "count": 8
+      },
+      {
+        "title": "local alternative to rei",
+        "count": 2
+      },
+      {
+        "title": "outdoor gear selection",
+        "count": 5
+      },
+      {
+        "title": "hiking shoes",
+        "count": 2
+      },
+      {
+        "title": "kid-friendly",
+        "count": 25
+      },
+      {
+        "title": "helpful staff",
+        "count": 55
+      },
+      {
+        "title": "kids birthday gifts",
+        "count": 2
+      },
+      {
+        "title": "backpacks",
+        "count": 2
+      }
+    ],
+    "additionalInfo": {
+      "Service options": [
+        {
+          "In-store pickup": true
+        },
+        {
+          "In-store shopping": true
+        },
+        {
+          "Onsite services": true
+        }
+      ],
+      "Accessibility": [
+        {
+          "Wheelchair accessible entrance": true
+        },
+        {
+          "Wheelchair accessible parking lot": true
+        },
+        {
+          "Wheelchair accessible restroom": true
+        }
+      ],
+      "Offerings": [
+        {
+          "Men's clothing": true
+        }
+      ],
+      "Amenities": [
+        {
+          "Restroom": true
+        }
+      ],
+      "Crowd": [
+        {
+          "LGBTQ+ friendly": true
+        }
+      ],
+      "Planning": [
+        {
+          "Quick visit": true
+        }
+      ],
+      "Payments": [
+        {
+          "Credit cards": true
+        },
+        {
+          "Debit cards": true
+        },
+        {
+          "NFC mobile payments": true
+        },
+        {
+          "Credit cards": true
+        }
+      ]
+    },
+    "gasPrices": [],
+    "url": "https://www.google.com/maps/search/?api=1&query=Whole%20Earth%20Provision%20Co.&query_place_id=ChIJb8SyqXK1RIYRgKWcAPltXKw",
+    "searchPageUrl": "https://www.google.com/maps/search/outdoor%20retailers%20in%20Austin?hl=en",
+    "searchString": "outdoor retailers in Austin",
+    "language": "en",
+    "rank": 1,
+    "isAdvertisement": false,
+    "imageUrl": "https://gz0.googleusercontent.com/grass-cs/AL4_8WgbKOUhwkEJI_lMxv51GfDV-3MnZKsyCJ6oexrwMdE299HgtPVoUsJLZzCrwh9l_tePSM6rXKe-Dz1g2XTjd0-vLerqNGvXFCyaKUCUTeKFD5Qz0uGvamlBGLtSGYwFJlMHjwvY=w411-h308-k-no",
+    "kgmid": "/g/1tftllx4",
+    "businessProfileId": "16675704461338626710",
+    "questionsAndAnswers": [
+      {
+        "question": "Do they offer fair trade or sustainable goods? ",
+        "answers": [
+          {
+            "answer": "Yes, they do. ",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Cher T",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjXZnEwfbREXX81vogs9L0Iqb-Oazs8UHMLZb3e3WNHT3sn6dRFC=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "A number of products are fair trade or sustainable with other brands transitioning.",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Brittan H",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjW6uTNuLZcyt0j3WZvq2Xe8XL1qU9MK--vUkVK5cDmUbHX2Sxi5=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Yes",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Terrie Searles",
+              "url": "https://lh3.googleusercontent.com/a/ACg8ocJxK_-8s4EWhkKOtVlgTfaqp2SGtsbnXYzd01Z9YsM3w80nAQ=s120-c-rp-mo-ba12-br100"
+            }
+          }
+        ],
+        "askDate": "8 years ago",
+        "askedBy": {
+          "name": "Bre Bitz",
+          "url": "https://lh3.googleusercontent.com/a-/ALV-UjXwdrgR-sy0vaVO5KqTS3WOWYeuY32ibd_c-8lktdicgco4fpJo=s120-c-rp-mo-ba12-br100"
+        }
+      },
+      {
+        "question": "Is there parking there?",
+        "answers": [
+          {
+            "answer": "Does parking and most people come and go",
+            "answerDate": "7 years ago",
+            "answeredBy": {
+              "name": "Keslake Raymond",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjWrhYYoFmTtsAitcgDOhykakXSyg4ACYF04Vzz6HqQPOvfgq6Qu=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Yes right next to the building. ",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Dave Lodowski",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjXqJtTCSccecGFDMFcjptGjePuA--TfSBYyN1dtjMvZZVutG421=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Yes, some parking by the store & a parking lot & garage across the street. ",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Theresa Plafcan",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjUYgI-xFm7I1FxEhvEOnPXY2ZkW8DBaM9SMZVZE5GzGXyFqOpou=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Also in the neighboring lot.",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Cher T",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjXZnEwfbREXX81vogs9L0Iqb-Oazs8UHMLZb3e3WNHT3sn6dRFC=s120-c-rp-mo-ba12-br100"
+            }
+          },
+          {
+            "answer": "Yes",
+            "answerDate": "8 years ago",
+            "answeredBy": {
+              "name": "Lindsey Phillips",
+              "url": "https://lh3.googleusercontent.com/a-/ALV-UjUe9f5LmWmwzJhXq_OmpBitcExEQk0bzzLa4ASsfbvg8gbbjJX0=s120-c-rp-mo-ba12-br100"
+            }
+          }
+        ],
+        "askDate": "8 years ago",
+        "askedBy": {
+          "name": "Marcia Langerhans",
+          "url": "https://lh3.googleusercontent.com/a-/ALV-UjUsZaoAsT9Zx_C2eBqlw_9TfECgobeirdeQVQmqgKV7bIFtGMtM=s120-c-rp-mo-br100"
+        }
+      },
+      {
+        "question": "(Translated by Google) They sell survival backpacks and other items.\n\n(Original)\nVenden mochilas de supervivencia y articulos ",
+        "answers": [
+          {
+            "answer": "(Translated by Google) We sell backpacks and items you could use to survive in the wild.\n\n(Original)\nVendemos mochilas para mochileros y artículos que podrías usar para sobrevivir en la naturaleza.",
+            "answerDate": "6 years ago",
+            "answeredBy": {
+              "name": "Whole Earth Provision Co.",
+              "url": "https://maps.gstatic.com/tactile/placeqa/merchant_2x.png"
+            }
+          }
+        ],
+        "askDate": "6 years ago",
+        "askedBy": {
+          "name": "Oscar Lugo L Oscar Lugo L",
+          "url": "https://lh3.googleusercontent.com/a/ACg8ocKl_bKgiRj3VVKxCqdnsqcXiDs32ZX6ZjQDrWVk0xM1WaV8xA=s120-c-rp-mo-ba12-br100"
+        }
+      }
+    ],
+    "webResults": [
+      {
+        "title": "Whole Earth Provision Co.",
+        "displayedUrl": "https://www.wholeearthprovision.com",
+        "url": "https://www.wholeearthprovision.com/?srsltid\\u003dAY6E963pgjNiKg0630opa572pHdeHJKj5HrvnIRb1XiXOm1zyo0pXD5I",
+        "description": "With brick-and-mortar stores in 4 major Texas cities, we aim to deliver a memorable shopping experience that spans our great state. About Us. Collections."
+      },
+      {
+        "title": "Whole Earth Provision Co. - Visit Austin",
+        "displayedUrl": "https://www.austintexas.org › ...",
+        "url": "https://www.austintexas.org/listings/whole-earth-provision-co/3284/",
+        "description": "1014 N Lamar Blvd Austin, TX 78703 · (512) 476-1414. Shopping. Yelp Rating Yelp ... Contact Us · Press · Partnernet · Partnerships · Visit Austin Foundation ..."
+      },
+      {
+        "title": "Whole Earth Provision - Austin - MapQuest",
+        "displayedUrl": "https://www.mapquest.com › ...",
+        "url": "https://www.mapquest.com/us/texas/whole-earth-provision-9758393",
+        "description": "Whole Earth Provision Co. has two locations in Austin, Texas, offering a variety of outdoor apparel, footwear, camping gear, toys, books, and unique gifts."
+      }
+    ],
+    "tableReservationLinks": [],
+    "tableReservationProviders": [],
+    "bookingLinks": [],
+    "orderOnline": {
+      "pickUps": [],
+      "deliveries": []
+    },
+    "restaurantData": {
+      "tableReservationProvider": null
+    },
+    "ownerUpdates": [],
+    "emails": [
+      "partnerships@wholeearthprovision.com",
+      "support@wholeearthprovision.com"
+    ],
+    "phones": [
+      "5124761414",
+      "5128990992",
+      "2148247444",
+      "7135265226",
+      "2108298888"
+    ],
+    "phonesUncertain": [
+      "(512) 476-1414",
+      "(512) 899-0992",
+      "(214) 824-7444",
+      "(713) 526-5226",
+      "(210) 829-8888"
+    ],
+    "linkedIns": [
+      "https://www.linkedin.com/company/whole-earth-provision-company"
+    ],
+    "twitters": [],
+    "instagrams": [
+      "https://www.instagram.com/WholeEarthProv"
+    ],
+    "facebooks": [
+      "https://www.facebook.com/WholeEarthProv"
+    ],
+    "youtubes": [
+      "https://www.youtube.com/channel/UCIGWijtI9-GhfVe-tsFxhDA"
+    ],
+    "tiktoks": [
+      "https://www.tiktok.com/@wholeearthprov"
+    ],
+    "pinterests": [],
+    "discords": [],
+    "facebookProfiles": [
+      {
+        "profileName": "Whole Earth Provision Co.",
+        "profilePictureURL": "https://scontent-iad6-1.xx.fbcdn.net/v/t39.30808-1/529714568_1193507659482120_3083189368536266729_n.jpg?stp=dst-jpg_tt6&cstp=mx320x321&ctp=p200x200&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=f907e8&_nc_ohc=ZnYeQgg3dmgQ7kNvwHUaKHC&_nc_oc=Adq2FY41xgLSwjVlZm-28ijkDmjHT72oZ4G8-1_BPdVR022eEA-gMetgNgn76yVnsbuBPNEetZxKKavwqp854ORQ&_nc_zt=24&_nc_ht=scontent-iad6-1.xx&_nc_gid=t87odGUTNXX6-4t2rPAF6A&_nc_ss=70389&oh=00_AQVWbg1zwHDyBu1J2huvmJ6IoYwcf4ch2bUKQVKay7ZcYg&oe=6B30F311",
+        "description": "",
+        "username": "WholeEarthProv",
+        "location": null,
+        "followersCount": 78064,
+        "externalProfileURL": "http://www.wholeearthprovision.com/",
+        "profileURL": "https://www.facebook.com/WholeEarthProv",
+        "creationDate": "March 18, 2009",
+        "coverPhoto": "https://scontent-iad3-1.xx.fbcdn.net/v/t39.30808-6/893897847_1589645179868364_4369437652236363165_n.avif?stp=dst-jpg_tt6&cstp=mx2048x1152&ctp=s960x960&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=cc71e4&_nc_ohc=BVXBjQURbTQQ7kNvwH05NxB&_nc_oc=AdpDz_19Rc-jzWzxhpYVfgs99rzAwPQi4ImS47jFtrUhZa-YFgBgHsFCLsliSTAHgMoGD5Fu5ZJeltrFz06eDMTz&_nc_zt=23&_nc_ht=scontent-iad3-1.xx&_nc_gid=IzKzDFP0SSJogxCvK6PYFA&_nc_ss=70389&oh=00_AQWNDoXGvPuAJ0aAcjxzaKUuMXnyXIBv0dyimY8E6swZOQ&oe=6B30DAC6",
+        "socialInputUrl": "https://www.facebook.com/WholeEarthProv",
+        "startUrl": "https://www.facebook.com/WholeEarthProv",
+        "info": [
+          "Whole Earth Provision Co. 78,064 followers",
+          "664 talking about this",
+          "288 were here. Hi!  Glad you're here!  Serving Texans since 1970, we're a family..."
+        ],
+        "likes": 0,
+        "messenger": null,
+        "categories": [
+          "Page",
+          "Outdoor Equipment Store"
+        ],
+        "adStatus": "This Page is currently running ads.",
+        "facebookId": "100064686911474",
+        "phone": "+1 800-544-1618",
+        "email": "support@wholeearthprovision.com",
+        "followingCount": null,
+        "privateProfile": null,
+        "accountVerificationStatus": null
+      }
+    ],
+    "instagramProfiles": [
+      {
+        "profileName": "Whole Earth Provision Co.",
+        "profilePictureURL": "https://scontent-iad6-1.cdninstagram.com/v/t51.82787-19/528685667_18520354180011986_3434876284602556594_n.jpg?stp=dst-jpg_s150x150_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=GGMagx-SlwP8KcxBALIgJjfIIasvbmNDAQAB1501500j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4zMjAuQzMifQ%3D%3D&_nc_ohc=j3egfHk1_woQ7kNvwFIvjov&_nc_oc=Adr0Inf9odYfBSBfO59xpjmesmOb0CPlofH6vIb2CSvTN6CwEteyaWeN2GZO2FxScC4KN4riWF6g3elVFJc2RsdI&_nc_zt=24&_nc_ht=scontent-iad6-1.cdninstagram.com&_nc_gid=TTuXHKdACB4K4QS-TrZHMw&_nc_ss=70b8c&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQWFG3uc3uPp4IuTJdJNF4xfOqusK0R9TvJ1ngQoGv0FZg&oe=6B31063F",
+        "description": "Since 1970, we’ve been helping Texans roam farther, laugh louder, and find the gear that makes life a little wilder. Come on in. Let’s get going.",
+        "username": "wholeearthprov",
+        "followersCount": 19746,
+        "followingCount": 1262,
+        "externalProfileURL": "https://www.instagram.com/wholeearthprov",
+        "profileURL": "https://www.instagram.com/wholeearthprov",
+        "privateProfile": false,
+        "accountVerificationStatus": true,
+        "socialInputUrl": "https://www.instagram.com/WholeEarthProv",
+        "startUrl": "https://www.instagram.com/WholeEarthProv",
+        "isBusinessAccount": true,
+        "postsCount": 3856,
+        "accountId": "39499985",
+        "coverPhoto": null,
+        "location": null,
+        "creationDate": null
+      }
+    ],
+    "tiktokProfiles": [
+      {
+        "profileName": "wholeearthprov",
+        "profilePictureURL": "https://p16-common-sign.tiktokcdn-eu.com/tos-maliva-avt-0068/56b32de1ba9ff267991d20f243ae6f6f~tplv-tiktokx-cropcenter:720:720.jpeg?dr=10399&refresh_token=2604bd94&x-expires=1798156800&x-signature=Bjsnhteu9VNeiFtBobdc0U%2BEX24%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=no1a",
+        "description": "Gear Up for a Life Well-Lived\nBorn in Texas. Raised on adventure. From Big Bend to your backyard, we’ve got the gear, gifts, and good vibes to get you moving.",
+        "username": "Whole Earth Provision Co.",
+        "followersCount": 3629,
+        "externalProfileURL": "https://linktr.ee/WholeEarthProv",
+        "privateProfile": false,
+        "socialInputUrl": "https://www.tiktok.com/@wholeearthprov",
+        "startUrl": "https://www.tiktok.com/@wholeearthprov",
+        "videosCount": 205,
+        "tiktokSeller": false,
+        "authorId": "6786690880347603974",
+        "followingCount": null,
+        "profileURL": null,
+        "creationDate": null,
+        "accountVerificationStatus": null,
+        "coverPhoto": null
+      }
+    ],
+    "twitterProfiles": [],
+    "youtubeProfiles": [
+      {
+        "profileName": "Whole Earth Provision Co.",
+        "profilePictureURL": "https://yt3.googleusercontent.com/2_Kn4icV5eTR33YHzsLNCawDVyb2PNli4RUZy84ZcVpUpBMpBIzd50Juw8QqR-o_XPycZD3zqUs=s68-c-k-c0x00ffffff-no-rj",
+        "location": "United States",
+        "description": "Outfitting Free Spirits Since 1970\nBorn in Austin and inspired by the Whole Earth Catalog, we’ve spent over 55 years helping folks gear up for the trail, the road, and everyday life. From national parks to neighborhood walks, we believe that adventure is a state of mind—and we’re here to help you on your way.",
+        "followersCount": 694,
+        "externalProfileURL": "https://www.youtube.com/channel/UCIGWijtI9-GhfVe-tsFxhDA",
+        "profileURL": "https://www.youtube.com/channel/UCIGWijtI9-GhfVe-tsFxhDA",
+        "creationDate": "Aug 1, 2018",
+        "coverPhoto": "https://yt3.googleusercontent.com/Bxu39Z0aEjKNtUKq4pL7pEOJN_2hpbsoEOa4Z3JuE-BTqZIoeCQhUR0eYDTCFSMbVGPvSQCf=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+        "accountVerificationStatus": false,
+        "socialInputUrl": "https://www.youtube.com/channel/UCIGWijtI9-GhfVe-tsFxhDA",
+        "startUrl": "https://www.youtube.com/channel/UCIGWijtI9-GhfVe-tsFxhDA",
+        "channelTotalVideos": 116,
+        "channelTotalViews": 912112,
+        "isAgeRestricted": false,
+        "id": "UCIGWijtI9-GhfVe-tsFxhDA",
+        "username": null,
+        "followingCount": null,
+        "privateProfile": null
+      }
+    ],
+    "domain": "wholeearthprovision.com",
+    "imageUrls": [],
+    "reviews": [],
+    "leadsEnrichment": [
+      {
+        "personId": "54ec48047468694311b14f76",
+        "firstName": "Kristi",
+        "lastName": "Lyman",
+        "fullName": "Kristi Lyman",
+        "linkedinProfile": "http://www.linkedin.com/in/kristi-lyman-71387416",
+        "email": "kristi@wholeearthprovision.com",
+        "mobileNumber": null,
+        "jobTitle": "Store Manager",
+        "industry": "Retail",
+        "city": "Richardson",
+        "state": "Texas",
+        "country": "United States",
+        "companyId": "55922a1373696418a529a700",
+        "companyName": "Whole Earth Provision Co.",
+        "companyWebsite": "wholeearthprovision.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/whole-earth-provision-company",
+        "companyCity": "Austin",
+        "companyState": "Texas",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+17135265226",
+        "headline": "Store Manager at Whole Earth Provision Company",
+        "departments": [],
+        "seniority": "manager",
+        "photoUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "twitter": null,
+        "emailVerification": {
+          "email": "kristi@wholeearthprovision.com",
+          "quality": "risky",
+          "result": "unknown",
+          "subResult": "timeout",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "6656aa816cf8460001541f8c",
+        "firstName": "Bridgett",
+        "lastName": "Thom",
+        "fullName": "Bridgett Thom",
+        "linkedinProfile": "http://www.linkedin.com/in/bridgett-thom-80799a44",
+        "email": "bthom@wholeearthprovision.com",
+        "mobileNumber": null,
+        "jobTitle": "Director of Human Potential",
+        "industry": "Retail",
+        "city": "Austin",
+        "state": "Texas",
+        "country": "United States",
+        "companyId": "55922a1373696418a529a700",
+        "companyName": "Whole Earth Provision Co.",
+        "companyWebsite": "wholeearthprovision.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/whole-earth-provision-company",
+        "companyCity": "Austin",
+        "companyState": "Texas",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+17135265226",
+        "headline": "Director of Store Operations at Whole Earth Provision Company",
+        "departments": [],
+        "seniority": "director",
+        "photoUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "twitter": null,
+        "emailVerification": {
+          "email": "bthom@wholeearthprovision.com",
+          "quality": "risky",
+          "result": "unknown",
+          "subResult": "timeout",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "54c179cf7468697af7c5af14",
+        "firstName": "Meagan",
+        "lastName": "Hunter",
+        "fullName": "Meagan Hunter",
+        "linkedinProfile": "http://www.linkedin.com/in/meagan-hunter-04065632",
+        "email": "meagan@wholeearthprovision.com",
+        "mobileNumber": null,
+        "jobTitle": "WIT Team Lead, WIT Team Data Lead",
+        "industry": "Retail",
+        "city": "Austin",
+        "state": "Texas",
+        "country": "United States",
+        "companyId": "55922a1373696418a529a700",
+        "companyName": "Whole Earth Provision Co.",
+        "companyWebsite": "wholeearthprovision.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/whole-earth-provision-company",
+        "companyCity": "Austin",
+        "companyState": "Texas",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+17135265226",
+        "headline": "WIT Team Lead, WIT Team Data Lead",
+        "departments": [],
+        "seniority": "manager",
+        "photoUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "twitter": null,
+        "emailVerification": {
+          "email": "meagan@wholeearthprovision.com",
+          "quality": "risky",
+          "result": "unknown",
+          "subResult": "timeout",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "5ad26511a6da9884b2b0214c",
+        "firstName": "Brooke",
+        "lastName": "Alexander",
+        "fullName": "Brooke Alexander",
+        "linkedinProfile": "http://www.linkedin.com/in/brooke-alexander-b266b2128",
+        "email": "brooke@wholeearthprovision.com",
+        "mobileNumber": null,
+        "jobTitle": "Retail Manager",
+        "industry": "Retail",
+        "city": "Houston",
+        "state": "Texas",
+        "country": "United States",
+        "companyId": "55922a1373696418a529a700",
+        "companyName": "Whole Earth Provision Co.",
+        "companyWebsite": "wholeearthprovision.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/whole-earth-provision-company",
+        "companyCity": "Austin",
+        "companyState": "Texas",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+17135265226",
+        "headline": "Retail Manager",
+        "departments": [],
+        "seniority": "manager",
+        "photoUrl": "https://media.licdn.com/dms/image/C4D03AQGA8gvX-VprjA/profile-displayphoto-shrink_200_200/0/1650412835012?e=2147483647&v=beta&t=NaMaxUL8vnTyhWpPFqBQHWJlI3UizIJdRFpjwQM-LAk",
+        "twitter": null,
+        "emailVerification": {
+          "email": "brooke@wholeearthprovision.com",
+          "quality": "risky",
+          "result": "unknown",
+          "subResult": "timeout",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      },
+      {
+        "personId": "57d51d43a6da9853f546861e",
+        "firstName": "Mandy",
+        "lastName": "Wells",
+        "fullName": "Mandy Wells",
+        "linkedinProfile": "http://www.linkedin.com/in/mandy-wells-42124657",
+        "email": "mandy@wholeearthprovision.com",
+        "mobileNumber": null,
+        "jobTitle": "Buying Team Manager",
+        "industry": "Retail",
+        "city": "Austin",
+        "state": "Texas",
+        "country": "United States",
+        "companyId": "55922a1373696418a529a700",
+        "companyName": "Whole Earth Provision Co.",
+        "companyWebsite": "wholeearthprovision.com",
+        "companySize": null,
+        "companyLinkedin": "http://www.linkedin.com/company/whole-earth-provision-company",
+        "companyCity": "Austin",
+        "companyState": "Texas",
+        "companyCountry": "United States",
+        "companyPhoneNumber": "+17135265226",
+        "headline": "Buying Team Manager at Whole Earth Provision Co.",
+        "departments": [
+          "finance"
+        ],
+        "seniority": "manager",
+        "photoUrl": "https://media.licdn.com/dms/image/C5103AQHAzhBMpzcZrQ/profile-displayphoto-shrink_200_200/0/1516963848715?e=2147483647&v=beta&t=EFsJzKoF9pV7rG9Llej2R2GlVh551XjcroiLlMADzCU",
+        "twitter": null,
+        "emailVerification": {
+          "email": "mandy@wholeearthprovision.com",
+          "quality": "risky",
+          "result": "unknown",
+          "subResult": "timeout",
+          "free": false,
+          "role": false,
+          "error": ""
+        }
+      }
+    ]
+  }
+]

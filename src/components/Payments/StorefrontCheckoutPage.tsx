@@ -16,7 +16,7 @@ import { OrderSummaryCard, type AppliedPromoSummary, type OrderSummaryLine } fro
 import { FulfillmentShipmentCard } from "../OrderAndShipments/FulfillmentShipmentCard";
 import type { ShippingCarrierConfiguration } from "../OrderAndShipments/ShippingCarrierSetup";
 import type { FulfillmentCourier, FulfillmentShipment } from "../OrderAndShipments/utils/FulfillmentTypes";
-import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceService } from "../../integrations/insuranceService";
 import { PaymentGatewayButtons, type PayPalCaptureDetails } from "./PaymentGatewayButtons";
 import { PaymentCompletedCard, type PaymentCompletedReceipt } from "./PaymentCompletedCard";
 import { StorefrontPaymentAndBilling, type BillingAddressInfo, type StorefrontPaymentAndBillingProps } from "./StorefrontPaymentAndBilling";

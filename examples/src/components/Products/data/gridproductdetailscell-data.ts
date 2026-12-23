@@ -58,7 +58,7 @@ const cellImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 /** Fetches sample GridProductDetailsCell props from mockProductService (serverProducts1000.json). */
 function getSampleGridProductDetailsProps(): GridProductDetailsCellProps {

@@ -89,6 +89,8 @@ export type StorefrontAddressBookCardProps = {
   phoneLabel?: StorefrontAddressValue;
   busy?: boolean;
   actionsDisabled?: boolean;
+  /** Whether to render the Edit / Default / Remove action buttons. Defaults to true. */
+  showActions?: boolean;
   onOpenContact?: (href: string) => void;
   onEdit?: (address: StorefrontAddressBookCardData) => void;
   onMakeDefault?: (address: StorefrontAddressBookCardData) => void;
@@ -113,6 +115,14 @@ const getAddressValue = (value: StorefrontAddressValue, address: StorefrontAddre
 const interpolate = (template: string, values: Record<string, string>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 
+const getFallbackAddressIcon = (addressType?: string | null): string => {
+  const lower = (addressType ?? "").toLowerCase();
+  if (lower.includes("home") || lower.includes("residence")) return "🏠";
+  if (lower.includes("office") || lower.includes("work") || lower.includes("hq")) return "🏢";
+  if (lower.includes("warehouse") || lower.includes("hub") || lower.includes("depot")) return "🏭";
+  return "📍";
+};
+
 const StorefrontAddressBookCardItem = ({
   labels,
   address,
@@ -125,6 +135,7 @@ const StorefrontAddressBookCardItem = ({
   phoneLabel,
   busy = false,
   actionsDisabled = false,
+  showActions = true,
   onOpenContact = () => {},
   onEdit = () => {},
   onMakeDefault,
@@ -178,7 +189,9 @@ const StorefrontAddressBookCardItem = ({
             style={{ flexDirection: "row" }}
           >
             <View className="ops-storefront-address-book-card__icon h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50">
-              {typeIcon != null && <Text className="ops-storefront-address-book-card__icon-text text-xl leading-none text-emerald-700">{typeIcon}</Text>}
+              <Text className="ops-storefront-address-book-card__icon-text text-xl leading-none text-emerald-700">
+                {typeIcon ?? getFallbackAddressIcon(label)}
+              </Text>
             </View>
             <View className="min-w-0 flex-1">
               <Text className="ops-storefront-address-book-card__eyebrow text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
@@ -305,48 +318,50 @@ const StorefrontAddressBookCardItem = ({
           </View>
         </View>
 
-        <View
-          className="ops-storefront-address-book-card__actions mt-auto border-t border-emerald-100 pt-3"
-          style={{ flexDirection: "row", flexWrap: "nowrap" }}
-        >
-          <Pressable
-            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--edit"
-            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
-            onPress={() => onEdit(address)}
-            disabled={actionsDisabled}
-            accessibilityLabel={interpolate(labels.editAriaTemplate, { label })}
+        {showActions && (
+          <View
+            className="ops-storefront-address-book-card__actions mt-auto border-t border-emerald-100 pt-3"
+            style={{ flexDirection: "row", flexWrap: "nowrap" }}
           >
-            <Text className="ops-storefront-address-book-card__action-label">
-              {labels.editAction}
-            </Text>
-          </Pressable>
-          <Pressable
-            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--primary"
-            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
-            onPress={() => handleMakeDefault(address)}
-            disabled={actionsDisabled || isPrimary}
-            accessibilityLabel={interpolate(isPrimary ? labels.defaultAriaTemplate : labels.setDefaultAriaTemplate, { label })}
-          >
-            {busy && !isPrimary ? (
-              <ActivityIndicator size="small" color="#087d70" />
-            ) : (
+            <Pressable
+              className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--edit"
+              style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
+              onPress={() => onEdit(address)}
+              disabled={actionsDisabled}
+              accessibilityLabel={interpolate(labels.editAriaTemplate, { label })}
+            >
               <Text className="ops-storefront-address-book-card__action-label">
-                {isPrimary ? labels.defaultAction : labels.setDefaultAction}
+                {labels.editAction}
               </Text>
-            )}
-          </Pressable>
-          <Pressable
-            className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--remove"
-            style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
-            onPress={() => onRemove(address)}
-            disabled={actionsDisabled}
-            accessibilityLabel={interpolate(labels.removeAriaTemplate, { label })}
-          >
-            <Text className="ops-storefront-address-book-card__action-label">
-              {busy ? labels.removingAction : labels.removeAction}
-            </Text>
-          </Pressable>
-        </View>
+            </Pressable>
+            <Pressable
+              className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--primary"
+              style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
+              onPress={() => handleMakeDefault(address)}
+              disabled={actionsDisabled || isPrimary}
+              accessibilityLabel={interpolate(isPrimary ? labels.defaultAriaTemplate : labels.setDefaultAriaTemplate, { label })}
+            >
+              {busy && !isPrimary ? (
+                <ActivityIndicator size="small" color="#087d70" />
+              ) : (
+                <Text className="ops-storefront-address-book-card__action-label">
+                  {isPrimary ? labels.defaultAction : labels.setDefaultAction}
+                </Text>
+              )}
+            </Pressable>
+            <Pressable
+              className="ops-storefront-address-book-card__action ops-storefront-address-book-card__action--remove"
+              style={{ flex: 1, minWidth: 0, minHeight: 38, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingVertical: 7 }}
+              onPress={() => onRemove(address)}
+              disabled={actionsDisabled}
+              accessibilityLabel={interpolate(labels.removeAriaTemplate, { label })}
+            >
+              <Text className="ops-storefront-address-book-card__action-label">
+                {busy ? labels.removingAction : labels.removeAction}
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </StorefrontSurface>
   );

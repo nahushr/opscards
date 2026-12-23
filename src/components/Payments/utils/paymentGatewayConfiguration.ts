@@ -3,7 +3,7 @@ import type {
   GooglePayConfiguration,
   PayPalConfiguration,
   RazorpayConfiguration,
-} from "../../../thirdPartyIntegrations";
+} from "../../../integrations";
 
 export type ExpressPaymentProvider = "googlepay" | "paypal" | "razorpay";
 

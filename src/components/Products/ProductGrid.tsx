@@ -298,7 +298,7 @@ export const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(function
     rows,
     rowCount: props.rowCount,
     loading: props.loading,
-    defaultPageSize: props.gridPreferenceDefaultPageSize ?? 25,
+    defaultPageSize: props.gridPreferenceDefaultPageSize ?? 10,
     paginationModel: props.paginationModel,
     onPaginationModelChange: props.onPaginationModelChange,
     filterModel: props.filterModel,

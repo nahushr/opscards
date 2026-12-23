@@ -15,7 +15,7 @@ import {
   mockPackageService,
   mockPickupLocationService,
   mockProductService,
-} from "../../../services";
+} from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleGridProductItemLabels } from "../../Products/data/productvariantgriddetails-data";
 import {
@@ -167,7 +167,7 @@ export const pickupLocationGridProps: PickupLocationGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
   minHeight: 440,
   height: 900,

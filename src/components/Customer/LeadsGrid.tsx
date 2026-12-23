@@ -1,10 +1,6 @@
 import { forwardRef, useMemo, useState } from "react";
 import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
-import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
-import PaidOutlinedIcon from "@mui/icons-material/PaidOutlined";
-import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -25,6 +21,9 @@ import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
 import { GridResourceChipsCell } from "../Grid/GridResourceChipsCell";
 import { GridUserDetailsCell } from "../Grid/GridUserDetailsCell";
 import { GridChip } from "../Grid/GridChip";
+import { CompanyLeadsCard } from "./CompanyLeadsCard";
+import { ClientCard } from "./ClientCard";
+import type { ClientCardData } from "../../types";
 import { OpsModalWithTabs, type OpsModalWithTabsLabels, type OpsModalWithTabsTab } from "../Dialog/OpsModalWithTabs";
 import {
   DEFAULT_STOREFRONT_ADDRESS_BOOK_LABELS,
@@ -32,7 +31,7 @@ import {
   type StorefrontAddressBookCardData,
   type StorefrontAddressBookCardLabels,
 } from "./StorefrontAddressBookCard";
-import { OpsText } from "../Primitives/typography";
+import type { ViewLeadContact } from "./ViewLeadDetails";
 import { toast } from "../Toast";
 import styles from "../../styles/grid.module.scss";
 
@@ -60,31 +59,34 @@ export const DEFAULT_LEAD_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
   { field: "createdAt", headerName: "Created At", type: "dateTime" },
 ];
 
-const formatRevenue = (value: unknown): string | null => {
-  if (value == null || value === "") return null;
-  const num = Number(value);
-  if (Number.isFinite(num)) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 0,
-    }).format(num);
-  }
-  return String(value);
-};
-
-const stageTone = (stage: string): "green" | "amber" | "rose" | "neutral" => {
-  const s = stage.toLowerCase();
-  if (s.includes("qualified") || s.includes("won") || s.includes("converted")) return "green";
-  if (s.includes("lost") || s.includes("disqual") || s.includes("cancel")) return "rose";
-  if (s.includes("new") || s.includes("contact") || s.includes("proposal") || s.includes("negoti")) return "amber";
-  return "neutral";
-};
-
 const getRowAddresses = (row: GridValidRowModel): StorefrontAddressBookCardData[] => {
   if (Array.isArray(row.addresses)) return row.addresses as StorefrontAddressBookCardData[];
   if (row.address && typeof row.address === "object") return [row.address as StorefrontAddressBookCardData];
   return [];
+};
+
+const getRowAdditionalLeads = (row: GridValidRowModel): ViewLeadContact[] =>
+  Array.isArray(row.additionalLeads) ? row.additionalLeads as ViewLeadContact[] : [];
+
+const formatCompanyAddress = (address: unknown): string => {
+  if (typeof address === "string") return address.trim();
+  if (!address || typeof address !== "object") return "";
+  const value = address as Record<string, unknown>;
+  return [value.streetAddress ?? value.addressLine1, value.addressLine2, value.city, value.state, value.postalCode, value.country]
+    .filter((part) => part != null && String(part).trim() !== "")
+    .map(String)
+    .join(", ");
+};
+
+const formatCompanyRevenue = (value: unknown): number | string | undefined => {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+  return typeof value === "string" || typeof value === "number" ? value : undefined;
 };
 
 const leadActionColumn: GridColDef = {
@@ -97,10 +99,9 @@ const leadActionColumn: GridColDef = {
 };
 
 const defaultLeadColumns: GridColDef[] = [
-  { field: "companyDetails", headerName: "Company Details", flex: 1.5, minWidth: 300 },
-  { field: "leadDetails", headerName: "Lead Details", flex: 1.55, minWidth: 310 },
-  { field: "assignedAndCreated", headerName: "Assigned & Created", flex: 1.65, minWidth: 380, sortable: false },
-  { field: "resources", headerName: "Resources", flex: 0.9, minWidth: 195, sortable: false, filterable: false },
+  { field: "companyDetails", headerName: "Company Details", flex: 2.8, minWidth: 860 },
+  { field: "assignedAndCreated", headerName: "Assigned & Created", flex: 2.1, minWidth: 620, sortable: false },
+  { field: "resources", headerName: "Resources", flex: 1.0, minWidth: 210, sortable: false, filterable: false },
   leadActionColumn,
 ];
 
@@ -202,7 +203,7 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
       onRemoveAddress,
       checkboxSelection = false,
       gridKey,
-      minHeight = 760,
+      minHeight = 900,
       height,
       filterFields = [...DEFAULT_LEAD_FILTER_FIELDS],
       labels = DEFAULT_SUPER_DATA_GRID_LABELS,
@@ -223,7 +224,8 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
     },
     ref,
   ) {
-    const [activeAddressLead, setActiveAddressLead] = useState<GridValidRowModel | null>(null);
+    const [activeResourceLead, setActiveResourceLead] = useState<GridValidRowModel | null>(null);
+    const [activeResourceTabId, setActiveResourceTabId] = useState("addresses");
     const [addressesByLeadId, setAddressesByLeadId] = useState<Record<string, StorefrontAddressBookCardData[]>>({});
 
     const serverGrid = useServerGridController({
@@ -273,67 +275,40 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
         companyDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
           const details = (row.companyDetails && typeof row.companyDetails === "object" ? row.companyDetails : {}) as Record<string, unknown>;
           const company = String(details.company ?? row.company ?? "—");
-          const website = String(details.website ?? row.website ?? "").trim();
-          const companySize = details.companySize ?? row.companySize;
-          const annualRevenue = formatRevenue(details.annualRevenue ?? row.annualRevenue);
-          const fax = String(details.fax ?? row.fax ?? "").trim();
-          const stage = String(row.stage ?? "").trim();
-          const source = String(row.source ?? "").trim();
-          const href = website ? (website.startsWith("http") ? website : `https://${website}`) : "";
-
-          return (
-            <div style={{ display: "grid", gap: 6, padding: "8px 0", width: "100%", minWidth: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <BusinessOutlinedIcon sx={{ fontSize: 17, color: "#0f766e", flexShrink: 0 }} aria-hidden="true" />
-                <OpsText kind="inherit" component="span" sx={{ fontWeight: 700, fontSize: "0.94rem", color: "#173e2c" }}>
-                  {company}
-                </OpsText>
-              </div>
-              {href && (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "#0f766e", fontSize: 12.5, textDecoration: "none", fontWeight: 500 }}
-                >
-                  <LanguageOutlinedIcon sx={{ fontSize: 14 }} aria-hidden="true" />
-                  <span>{website.replace(/^https?:\/\//i, "")}</span>
-                </a>
-              )}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 12, color: "#4f645b" }}>
-                {companySize != null && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    <GroupsOutlinedIcon sx={{ fontSize: 14, color: "#0f766e" }} aria-hidden="true" />
-                    {Number(companySize).toLocaleString()} employees
-                  </span>
-                )}
-                {annualRevenue && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 600, color: "#173e2c" }}>
-                    <PaidOutlinedIcon sx={{ fontSize: 14, color: "#0f766e" }} aria-hidden="true" />
-                    {annualRevenue}
-                  </span>
-                )}
-                {fax && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    <PrintOutlinedIcon sx={{ fontSize: 14, color: "#0f766e" }} aria-hidden="true" />
-                    {fax}
-                  </span>
-                )}
-              </div>
-              {(stage || source) && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {stage && <GridChip label={stage} tone={stageTone(stage)} variant="soft" size="small" />}
-                  {source && <GridChip label={source} tone="neutral" variant="outlined" size="small" />}
-                </div>
-              )}
-            </div>
-          );
+          const companyCardData: ClientCardData = {
+            id: String(details.id ?? row.companyId ?? company),
+            name: company,
+            locale: typeof details.locale === "string" ? details.locale : "en-US",
+            clientCode: typeof details.clientCode === "string" ? details.clientCode : undefined,
+            description: typeof details.description === "string" ? details.description : undefined,
+            employees: (details.employees ?? details.companySize ?? row.companySize) as number | string | undefined,
+            annualRevenue: formatCompanyRevenue(details.annualRevenue ?? row.annualRevenue),
+            fax: typeof details.fax === "string" ? details.fax : undefined,
+            faxCountryCode: typeof details.faxCountryCode === "string" ? details.faxCountryCode : undefined,
+            website: typeof details.website === "string" ? details.website : undefined,
+            phone: typeof details.phone === "string" ? details.phone : undefined,
+            phoneCountryCode: typeof details.phoneCountryCode === "string" ? details.phoneCountryCode : undefined,
+            email: typeof details.email === "string" ? details.email : undefined,
+            industry: typeof details.industry === "string" ? details.industry : typeof row.industry === "string" ? row.industry : undefined,
+            location: typeof details.location === "string"
+              ? details.location
+              : formatCompanyAddress(details.address ?? row.address) || undefined,
+            logoUrl: typeof details.logoUrl === "string" ? details.logoUrl : typeof row.logoUrl === "string" ? row.logoUrl : undefined,
+            logoAlt: typeof details.logoAlt === "string" ? details.logoAlt : undefined,
+            socialLinks: details.socialLinks && typeof details.socialLinks === "object"
+              ? details.socialLinks as ClientCardData["socialLinks"]
+              : undefined,
+            status: typeof details.status === "string" ? details.status : undefined,
+            plan: typeof details.plan === "string" ? details.plan : undefined,
+            accentColor: typeof details.accentColor === "string" ? details.accentColor : undefined,
+            metrics: Array.isArray(details.metrics) ? details.metrics as ClientCardData["metrics"] : undefined,
+          };
+          return <ClientCard compact layout="horizontal" className="leads-grid-company-card" data={companyCardData} testId={`${dataTestId}-company-details-${String(row.id ?? row.leadId ?? "")}`} />;
         },
         leadDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
           const contact = (row.contact && typeof row.contact === "object" ? row.contact : {}) as Record<string, unknown>;
+          const additionalLeads = getRowAdditionalLeads(row);
           const title = String(row.title ?? (row.companyDetails as Record<string, unknown> | undefined)?.title ?? "").trim();
-          const labelsList = Array.isArray(row.labels) ? row.labels : [];
           return (
             <div style={{ display: "grid", gap: 6, padding: "8px 0", width: "100%", minWidth: 0 }}>
               <GridUserDetailsCell
@@ -350,24 +325,27 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
                 showPhone
                 testId={`${dataTestId}-lead-contact-${String(row.id ?? row.leadId ?? "")}`}
               />
-              {(title || labelsList.length > 0) && (
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, paddingLeft: 48 }}>
+              {(title || additionalLeads.length > 0) && (
+                <div className={styles.leadDetailsTitleRow}>
                   {title && <GridChip label={title} color="#0f766e" variant="soft" size="small" />}
-                  {labelsList.slice(0, 3).map((item, idx) => {
-                    const text = typeof item === "string" ? item : String((item as Record<string, unknown>).label ?? "");
-                    const color = typeof item === "object" && item && typeof (item as Record<string, unknown>).color === "string"
-                      ? String((item as Record<string, unknown>).color)
-                      : undefined;
-                    return (
-                      <GridChip
-                        key={`${text}-${idx}`}
-                        label={text}
-                        color={color ?? "#64748b"}
-                        variant="outlined"
-                        size="small"
-                      />
-                    );
-                  })}
+                  {additionalLeads.length > 0 && (
+                  <GridResourceChipsCell
+                    chipsPerRow={1}
+                    className={styles.leadDetailsMoreLeads}
+                    testId={`${dataTestId}-company-leads-${String(row.id ?? row.leadId ?? "")}`}
+                    resources={[{
+                      key: "additional-leads",
+                      label: `${additionalLeads.length} more leads`,
+                      ariaLabel: `View ${additionalLeads.length} additional leads at ${String(row.company ?? "this company")}`,
+                      icon: <GroupsOutlinedIcon />,
+                      color: "#0f766e",
+                      onClick: () => {
+                        setActiveResourceLead(row);
+                        setActiveResourceTabId("company-leads");
+                      },
+                    }]}
+                  />
+                  )}
                 </div>
               )}
             </div>
@@ -384,11 +362,13 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
               },
             }}
             showAvatar
+            showAssignedPhone
           />
         ),
         resources: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
           const rowKey = String(row.leadId ?? row.id ?? "");
           const addresses = addressesByLeadId[rowKey] ?? getRowAddresses(row);
+          const leadCount = 1 + getRowAdditionalLeads(row).length;
           const rowColors = (row.resourceColors && typeof row.resourceColors === "object"
             ? row.resourceColors
             : {}) as Record<string, string>;
@@ -398,13 +378,28 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
               testId={`${dataTestId}-resources-${rowKey}`}
               resources={[
                 {
+                  key: "leads",
+                  label: "Leads",
+                  ariaLabel: `View ${leadCount} leads`,
+                  icon: <GroupsOutlinedIcon />,
+                  color: rowColors.leads ?? "#0f766e",
+                  count: leadCount,
+                  onClick: () => {
+                    setActiveResourceLead(row);
+                    setActiveResourceTabId("company-leads");
+                  },
+                },
+                {
                   key: "addresses",
                   label: "Addresses",
                   ariaLabel: `View ${addresses.length} addresses`,
                   icon: <PlaceOutlinedIcon />,
                   color: rowColors.addresses ?? addressChipColor,
                   count: addresses.length,
-                  onClick: () => setActiveAddressLead(row),
+                  onClick: () => {
+                    setActiveResourceLead(row);
+                    setActiveResourceTabId("addresses");
+                  },
                 },
               ]}
             />
@@ -435,12 +430,39 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
       importTestIdSuffix: "import-leads",
     });
 
-    const activeKey = activeAddressLead ? String(activeAddressLead.leadId ?? activeAddressLead.id ?? "") : "";
-    const activeAddresses = activeAddressLead
-      ? (addressesByLeadId[activeKey] ?? getRowAddresses(activeAddressLead))
+    const activeKey = activeResourceLead ? String(activeResourceLead.leadId ?? activeResourceLead.id ?? "") : "";
+    const activeAddresses = activeResourceLead
+      ? (addressesByLeadId[activeKey] ?? getRowAddresses(activeResourceLead))
       : [];
-    const activeLeadName = activeAddressLead
-      ? String(activeAddressLead.company ?? activeAddressLead.contact?.email ?? "Lead")
+    const activeAdditionalLeads = activeResourceLead ? getRowAdditionalLeads(activeResourceLead) : [];
+    const activePrimaryContact = activeResourceLead
+      ? ((activeResourceLead.contact && typeof activeResourceLead.contact === "object" ? activeResourceLead.contact : {}) as Record<string, unknown>)
+      : {};
+    const activeCompanyLeads = activeResourceLead
+      ? [
+          {
+            ...activePrimaryContact,
+            firstName: activePrimaryContact.firstName ?? activeResourceLead.firstName,
+            lastName: activePrimaryContact.lastName ?? activeResourceLead.lastName,
+            email: activePrimaryContact.email ?? activeResourceLead.email,
+            phone: activePrimaryContact.phone ?? activeResourceLead.phone,
+            countryCode: activePrimaryContact.countryCode ?? activeResourceLead.countryCode ?? "US",
+            avatarUrl: activePrimaryContact.avatarUrl ?? activeResourceLead.avatarUrl,
+            title: activePrimaryContact.title ?? activeResourceLead.title,
+            stage: activePrimaryContact.stage ?? activeResourceLead.stage,
+            source: activePrimaryContact.source ?? activeResourceLead.source,
+            seniority: activePrimaryContact.seniority ?? activeResourceLead.seniority,
+            department: activePrimaryContact.department ?? activeResourceLead.department,
+            linkedin: activePrimaryContact.linkedin ?? activeResourceLead.linkedin,
+            labels: activePrimaryContact.labels ?? activeResourceLead.labels,
+            assignedTo: activePrimaryContact.assignedTo ?? activeResourceLead.assignedTo ?? activeResourceLead.assignedAgent,
+            addresses: activePrimaryContact.addresses ?? activeResourceLead.leadAddresses ?? (activeAddresses.length > 0 ? activeAddresses.slice(0, 1) : []),
+          } as ViewLeadContact,
+          ...activeAdditionalLeads,
+        ]
+      : [];
+    const activeLeadName = activeResourceLead
+      ? String(activeResourceLead.company ?? activeResourceLead.contact?.email ?? "Lead")
       : "Lead";
     const resolvedAddressLabels: StorefrontAddressBookCardLabels = {
       ...DEFAULT_STOREFRONT_ADDRESS_BOOK_LABELS,
@@ -468,14 +490,14 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
                 addresses={activeAddresses}
                 labels={resolvedAddressLabels}
                 onEdit={(address) => {
-                  if (!activeAddressLead) return;
-                  if (onEditAddress) onEditAddress(activeAddressLead, address);
+                  if (!activeResourceLead) return;
+                  if (onEditAddress) onEditAddress(activeResourceLead, address);
                   else toast.info(`Editing address ${address.streetAddress ?? `#${address.addressId}`}`);
                 }}
                 onMakeDefault={(address) => {
-                  if (!activeAddressLead) return;
+                  if (!activeResourceLead) return;
                   setAddressesByLeadId((prev) => {
-                    const current = prev[activeKey] ?? getRowAddresses(activeAddressLead);
+                    const current = prev[activeKey] ?? getRowAddresses(activeResourceLead);
                     return {
                       ...prev,
                       [activeKey]: current.map((item) => ({
@@ -484,19 +506,19 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
                       })),
                     };
                   });
-                  if (onSetDefaultAddress) onSetDefaultAddress(activeAddressLead, address);
+                  if (onSetDefaultAddress) onSetDefaultAddress(activeResourceLead, address);
                   else toast.success("Default address updated.");
                 }}
                 onRemove={(address) => {
-                  if (!activeAddressLead) return;
+                  if (!activeResourceLead) return;
                   setAddressesByLeadId((prev) => {
-                    const current = prev[activeKey] ?? getRowAddresses(activeAddressLead);
+                    const current = prev[activeKey] ?? getRowAddresses(activeResourceLead);
                     return {
                       ...prev,
                       [activeKey]: current.filter((item) => item.addressId !== address.addressId),
                     };
                   });
-                  if (onRemoveAddress) onRemoveAddress(activeAddressLead, address);
+                  if (onRemoveAddress) onRemoveAddress(activeResourceLead, address);
                   else toast.info("Address removed.");
                 }}
               />
@@ -504,6 +526,28 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
               <p style={{ margin: 0, color: "#5f746b" }}>No saved addresses found for this lead.</p>
             )}
           </div>
+        ),
+      },
+      {
+        id: "company-leads",
+        label: (
+          <span className="product-details-gallery__variant-label">
+            <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+              <GroupsOutlinedIcon fontSize="small" />
+            </span>
+            <span className="product-details-gallery__variant-text">
+              <span className="product-details-gallery__variant-size">Leads</span>
+            </span>
+            <span className="ops-modal__tab-count">{activeCompanyLeads.length}</span>
+          </span>
+        ),
+        content: (
+          <CompanyLeadsCard
+            key={activeKey || "leads"}
+            leads={activeCompanyLeads}
+            addressBookLabels={resolvedAddressLabels}
+            testId={`${dataTestId}-leads-resource-list`}
+          />
         ),
       },
     ];
@@ -552,16 +596,16 @@ export const LeadsGrid = forwardRef<HTMLDivElement, LeadsGridProps>(
           getEstimatedRowHeight={props.getEstimatedRowHeight ?? (() => 155)}
           dataTestId={dataTestId}
         />
-        {activeAddressLead && (
+        {activeResourceLead && (
           <OpsModalWithTabs
-            open={Boolean(activeAddressLead)}
-            onClose={() => setActiveAddressLead(null)}
+            open={Boolean(activeResourceLead)}
+            onClose={() => setActiveResourceLead(null)}
             labels={modalLabels}
-            title={`Lead resources · ${activeLeadName}`}
+            title={`Company details · ${activeLeadName}`}
             closeButtonLabel="Close"
             tabs={modalTabs}
-            activeTabId="addresses"
-            onTabChange={() => undefined}
+            activeTabId={activeResourceTabId}
+            onTabChange={(tabId) => setActiveResourceTabId(String(tabId))}
             maxWidth={false}
             fullWidth
             surfaceClassName={`${styles.purchaseOrderResourcesModalSurface} pickup-location-inventory-modal-surface`}

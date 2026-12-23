@@ -16,7 +16,7 @@ import {
 import { FulfillmentShipmentCard, type FulfillmentShipmentCardLabels } from "./FulfillmentShipmentCard";
 import { OrderInsuranceSection } from "./OrderInsuranceSection";
 import { insuranceShipments, orderInsuranceFee } from "./utils/insurance";
-import type { InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceService } from "../../integrations/insuranceService";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import { AttachmentCards } from "../Grid/AttachmentCard";
 import type { ProductGridTerms } from "../Products/ProductGrid";

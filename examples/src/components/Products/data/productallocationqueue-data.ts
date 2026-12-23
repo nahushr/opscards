@@ -6,7 +6,7 @@ import type {
   ProductAllocationQueueProps,
   ProductPickerProduct,
 } from "@simplishelf/opscards";
-import { fetchProducts, searchProductsServerApi } from "../../../services";
+import { fetchProducts, searchProductsServerApi } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 function productToAllocationItem(product: ProductPickerProduct): ProductAllocationQueueItem {

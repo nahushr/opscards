@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { InsuranceClaim, InsuranceClaimMessage, InsuranceClaimType, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceClaimMessage, InsuranceClaimType, InsuranceService } from "../../integrations/insuranceService";
 import type { ThreadCraftComment, ThreadCraftLabels } from "../Chat/types";
 import { Chat } from "../Chat/Chat";
 import { insuranceChatLabels } from "../OrderAndShipments/utils/insuranceChatLabels";

@@ -1,6 +1,6 @@
 import { toast, type CompletePaymentCardProps } from "@simplishelf/opscards";
-import { googlePayService, paypalService } from "../../../services";
-import { applyMockPromoCode, SAMPLE_SUGGESTED_PROMO_CODES } from "../../../services/mockPromoService";
+import { googlePayService, paypalService } from "../../../integrations/index";
+import { applyMockPromoCode, SAMPLE_SUGGESTED_PROMO_CODES } from "../../../mockservices/mockPromoService";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "./storefrontsavedpaymentmethodcard-data";
 

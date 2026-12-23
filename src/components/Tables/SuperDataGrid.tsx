@@ -1319,7 +1319,7 @@ export function SuperDataGrid<
   });
   const [internalSortModel, setInternalSortModel] = useState<GridSortModel>([]);
   const [internalPaginationModel, setInternalPaginationModel] =
-    useState<GridPaginationModel>({ page: 0, pageSize: 25 });
+    useState<GridPaginationModel>({ page: 0, pageSize: 10 });
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const knownFilterFieldsRef = React.useRef<SuperDataGridFilterField[]>([]);
   const [addViewOpen, setAddViewOpen] = useState(false);

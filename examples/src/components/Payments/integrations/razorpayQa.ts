@@ -1,7 +1,7 @@
 import {
   getRazorpayConfigurationErrors,
   type RazorpayConfiguration,
-} from "../../../../../src/thirdPartyIntegrations/razorPayService";
+} from "../../../../../src/integrations/razorPayService";
 
 export async function testRazorpayTestCredentials(configuration: RazorpayConfiguration): Promise<string> {
   const errors = getRazorpayConfigurationErrors(configuration);

@@ -11,3 +11,5 @@ export type {
   CalendarEventInvitee,
   CalendarEventOption,
 } from "./CalendarEventFormCard";
+export { ResourceList } from "./ResourceList";
+export type { ResourceListDataType, ResourceListItem, ResourceListLabels, ResourceListProps } from "./ResourceList";

@@ -20,7 +20,7 @@ import {
   type TaxAddressInput,
   type TaxCalculationResult,
   type TaxLineItemInput,
-} from "../../thirdPartyIntegrations/taxService";
+} from "../../integrations/taxService";
 
 export {
   calculateDynamicSalesTax,

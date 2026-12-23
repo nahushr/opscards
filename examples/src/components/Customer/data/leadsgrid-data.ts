@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockLeadService } from "../../../services";
+import { filterModelToServerQuery, mockLeadService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const leadsGridTestId = "leads-grid";
@@ -63,10 +63,10 @@ export const leadsGridProps: LeadsGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
-  minHeight: 440,
-  height: 760,
+  minHeight: 900,
+  height: 900,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[LeadsGrid] onPaginationModelChange: ${JSON.stringify(model)}`),
   onFilterModelChange: (model: SuperDataGridFilterModel) =>
     logToShowcaseConsole(`[LeadsGrid] onFilterModelChange: ${JSON.stringify({ logicOperator: model.logicOperator, items: model.items, query: filterModelToServerQuery(model) })}`),

@@ -1,5 +1,7 @@
 import { forwardRef, useMemo } from "react";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import type { OpsGridColumnsConfig } from "../../models";
 import { createEntityGrid, type EntityGridProps } from "../Tables/grids/entityGrids";
 import {
@@ -8,15 +10,17 @@ import {
   type GridServerRequestPayload,
 } from "../Tables/grids/useServerGridController";
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
-import type { SuperDataGridFilterField } from "../Tables/types";
+import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilterField } from "../Tables/types";
+import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
+import { GridAssignedCreatedByCell } from "../Grid/GridAssignedCreatedByCell";
+import { GridActivityCell } from "../Grid/GridActivityCell";
+import { GridSessionTelemetryCell } from "../Grid/GridSessionTelemetryCell";
+import { toast } from "../Toast";
 
 export const USER_LOGS_GRID_COLUMNS = {
-  LOG_ID: "logId",
   LOG_DETAILS: "logDetails",
-  IP_ADDRESS: "ipAddress",
-  USER_AGENT: "userAgent",
-  SESSION_ID: "sessionId",
-  CREATED_AT: "createdAt",
+  SESSION_TELEMETRY: "sessionTelemetry",
+  USER: "user",
   ACTIONS: "actions",
 } as const;
 
@@ -26,7 +30,6 @@ export type UserLogsGridServerRequest = GridServerRequestPayload;
 
 /** Canonical User Audit Log filter fields supporting flat and nested filterQuery trees. */
 export const DEFAULT_USER_LOG_FILTER_FIELDS: readonly SuperDataGridFilterField[] = [
-  { field: "logId", headerName: "Log ID", type: "number" },
   { field: "action", headerName: "Action", type: "string", parentField: "logDetails", nestedPath: "action" },
   { field: "description", headerName: "Description", type: "string", parentField: "logDetails", nestedPath: "description" },
   { field: "logLevel", headerName: "Log Level", type: "string", parentField: "logDetails", nestedPath: "logLevel" },
@@ -37,45 +40,28 @@ export const DEFAULT_USER_LOG_FILTER_FIELDS: readonly SuperDataGridFilterField[]
 
 const userLogActionColumn: GridColDef = {
   field: "actions",
-  type: "string",
-  width: 148,
-  minWidth: 148,
+  headerName: "Actions",
+  flex: 0.75,
+  minWidth: 200,
   sortable: false,
   filterable: false,
 };
 
 const defaultUserLogColumns: GridColDef[] = [
-  { field: "logId", minWidth: 90 },
-  { field: "logDetails", flex: 2.2, minWidth: 340 },
-  { field: "ipAddress", minWidth: 140 },
-  { field: "userAgent", flex: 1.5, minWidth: 240 },
-  { field: "sessionId", minWidth: 180 },
-  { field: "createdAt", type: "dateTime", minWidth: 180 },
+  { field: "logDetails", headerName: "Activity", flex: 1.8, minWidth: 320 },
+  { field: "sessionTelemetry", headerName: "Session & Network", flex: 1.65, minWidth: 340, sortable: false },
+  { field: "user", headerName: "User", flex: 1.35, minWidth: 320, sortable: false },
   userLogActionColumn,
 ];
 
-const UserLogsGridBase = createEntityGrid(
-  "user-logs",
-  defaultUserLogColumns,
-  {
-    logDetails: "activity",
-    userAgent: "longText",
-    sessionId: "longText",
-    createdAt: "dateTime",
-    actions: "actions",
-  },
-  {
-    logDetails: {
-      activity: {
-        actionField: "action",
-        descriptionField: "description",
-        levelField: "logLevel",
-      },
-    },
-  },
-);
+const UserLogsGridBase = createEntityGrid("user-logs", defaultUserLogColumns, {});
 
-export interface UserLogsGridProps extends EntityGridProps {
+export interface UserLogsGridActionHandlers {
+  onView?: (logId: string | number, row?: GridValidRowModel) => void;
+  onShare?: (logId: string | number, row?: GridValidRowModel) => void;
+}
+
+export interface UserLogsGridProps extends EntityGridProps, UserLogsGridActionHandlers {
   /** Subset or extend the canonical UserLogsGrid columns. */
   columnsConfig?: UserLogsGridColumnsConfig;
   /** Built-in header CTA for adding an audit event / annotation. */
@@ -88,6 +74,42 @@ export interface UserLogsGridProps extends EntityGridProps {
   onServerRequest?: (request: UserLogsGridServerRequest) => void;
 }
 
+function buildUserLogActionsCell(
+  handlers: UserLogsGridActionHandlers,
+  onAction?: EntityGridProps["onAction"],
+) {
+  return function UserLogActionsCell({ row }: SuperDataGridCellProps<GridValidRowModel>): JSX.Element {
+    const logId = row.logId ?? row.id;
+    const label = String(row.action ?? `#${logId}`);
+    const dispatchAction = (
+      action: SuperDataGridActionType,
+      handler: UserLogsGridActionHandlers[keyof UserLogsGridActionHandlers],
+      fallback: () => void,
+    ) => {
+      if (handler) handler(logId, row);
+      else if (onAction) onAction({ action, field: "actions", row });
+      else fallback();
+    };
+    const actions: GridActionDefinition[] = [
+      {
+        key: "view",
+        label: "View",
+        icon: <VisibilityOutlinedIcon fontSize="small" />,
+        dataTestId: `user-log-action-view-${logId}`,
+        onClick: () => dispatchAction("view", handlers.onView, () => toast.info(`Viewing log ${label}`)),
+      },
+      {
+        key: "share",
+        label: "Share",
+        icon: <ShareOutlinedIcon fontSize="small" />,
+        dataTestId: `user-log-action-share-${logId}`,
+        onClick: () => dispatchAction("share", handlers.onShare, () => toast.info(`Copied link for log ${label}`)),
+      },
+    ];
+    return <GridActionsCell actions={actions} />;
+  };
+}
+
 /** Prop-driven Security & User Audit Logs DataGrid supporting server pagination/sorting/filtering and saved views CRUD. */
 export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
   function UserLogsGrid(
@@ -97,7 +119,7 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
       columnsConfig,
       checkboxSelection = false,
       gridKey,
-      minHeight = 470,
+      minHeight = 720,
       height,
       filterFields = [...DEFAULT_USER_LOG_FILTER_FIELDS],
       labels = DEFAULT_SUPER_DATA_GRID_LABELS,
@@ -108,6 +130,8 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
       addLogLabel = "Log Event",
       onExportLogs,
       exportLogsLabel = "Export Logs",
+      onView,
+      onShare,
       onServerRequest,
       style,
       ...props
@@ -155,6 +179,43 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
         : baseCols;
     }, [columns, columnsConfig]);
 
+    const resolvedCellComponents = useMemo(
+      () => ({
+        ...props.cellComponents,
+        logDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
+          <GridActivityCell
+            action={row.action ? String(row.action) : undefined}
+            description={row.description ? String(row.description) : (row.logDetails ? String(row.logDetails) : undefined)}
+            level={row.logLevel ? String(row.logLevel) : undefined}
+            testId={`${dataTestId}-activity-${String(row.id ?? row.logId ?? "")}`}
+          />
+        ),
+        sessionTelemetry: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
+          <GridSessionTelemetryCell
+            ipAddress={row.ipAddress ? String(row.ipAddress) : undefined}
+            sessionId={row.sessionId ? String(row.sessionId) : undefined}
+            userAgent={row.userAgent ? String(row.userAgent) : undefined}
+            testId={`${dataTestId}-telemetry-${String(row.id ?? row.logId ?? "")}`}
+          />
+        ),
+        user: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
+          <GridAssignedCreatedByCell
+            value={{
+              createdBy: row.user ?? row.createdByUser ?? row.createdBy ?? {
+                name: "Sofia Bennett",
+                email: "sofia.bennett@simplishelf.com",
+                createdAt: row.createdAt,
+              },
+            }}
+            createdTitle=""
+            showAvatar
+          />
+        ),
+        actions: buildUserLogActionsCell({ onView, onShare }, props.onAction),
+      }),
+      [dataTestId, onShare, onView, props.cellComponents, props.onAction],
+    );
+
     const defaultHeaderActions = buildGridHeaderActions({
       dataTestId,
       onAdd: onAddLog,
@@ -172,6 +233,7 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
           ref={ref}
           rows={serverGrid.rows}
           columns={resolvedColumns}
+          cellComponents={resolvedCellComponents}
           checkboxSelection={checkboxSelection}
           gridKey={gridKey ?? "opscards-tables-user-logs"}
           minHeight={minHeight}
@@ -198,6 +260,8 @@ export const UserLogsGrid = forwardRef<HTMLDivElement, UserLogsGridProps>(
           onIncludeDeletedChange={serverGrid.onIncludeDeletedChange}
           onSelectedViewChange={serverGrid.onSelectedViewChange}
           cardHeaderActions={props.cardHeaderActions ?? defaultHeaderActions}
+          getRowHeight={props.getRowHeight ?? (() => "auto")}
+          getEstimatedRowHeight={props.getEstimatedRowHeight ?? (() => 135)}
           dataTestId={dataTestId}
         />
       </div>

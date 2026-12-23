@@ -1,5 +1,5 @@
 import type { GridPackageDetailsCellProps } from "@simplishelf/opscards";
-import { fetchPackages } from "../../../services";
+import { fetchPackages } from "../../../mockservices";
 
 const pkg = fetchPackages({ start: 0, end: 1 })[0];
 if (!pkg) {

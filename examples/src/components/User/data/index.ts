@@ -6,3 +6,4 @@ export * from "./userlogsgrid-data";
 export * from "./userviews-data";
 export * from "./userFormTestData";
 export * from "./usercomponent-props";
+export * from "./usercell-data";

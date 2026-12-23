@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import type { InsuranceClaim, InsuranceClaimAttachment, InsuranceClaimItem, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceClaimAttachment, InsuranceClaimItem, InsuranceService } from "../../integrations/insuranceService";
 import { MultipleFileUploadInput } from "@simplishelf/polyform";
 import { AppChip, OpsPressable } from "../Primitives";
 import { AppButton, AppMenuItem, AppTextField } from "../Primitives/inputs";

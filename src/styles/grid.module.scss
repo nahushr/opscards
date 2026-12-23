@@ -3497,6 +3497,11 @@ button.copyButton:hover {
   max-height: 90vh !important;
   display: flex !important;
   flex-direction: column !important;
+
+  :global(.MuiTabs-scrollButtons.Mui-disabled) {
+    display: none !important;
+    width: 0 !important;
+  }
 }
 
 .purchaseOrderResourceShipments {
@@ -5025,6 +5030,38 @@ button.copyButton:hover {
   max-width: 180px;
 }
 
+.leadCompanyContactsModalList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 420px));
+  justify-content: start;
+  align-items: stretch;
+  max-height: min(64vh, 620px);
+  min-width: 0;
+  gap: 10px;
+  overflow: auto;
+  padding: 20px;
+}
+
+.leadCompanyContactsModalPerson {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.leadCompanyContactsModalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding-left: 48px;
+  color: #65796b;
+  font-size: 12px;
+}
+
 .gridPaymentDateRow {
   display: flex;
   align-items: center;
@@ -5037,4 +5074,20 @@ button.copyButton:hover {
     height: 14px;
     color: #94a3b8;
   }
+}
+
+.leadDetailsTitleRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-left: 48px;
+}
+
+.leadDetailsMoreLeads {
+  width: auto !important;
+  flex: 0 0 auto;
+  margin-left: auto;
 }

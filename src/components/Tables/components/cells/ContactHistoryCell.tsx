@@ -1,25 +1,25 @@
 import { useState } from "react";
-import DOMPurify from "dompurify";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
-import {
-  AppBox,
-  AppPaper,
-  AppStack,
-  GridChip,
-  OpsModal,
-  OpsText,
-} from "../../internal";
-import styles from "../../styles/resource-cells.module.css";
+import { OpsPressable, SearchInput } from "../../../Primitives/inputs";
+import { OpsModalWithTabs, type OpsModalWithTabsLabels, type OpsModalWithTabsTab } from "../../../Dialog/OpsModalWithTabs";
+import { DEFAULT_IMAGE_GALLERY_LABELS } from "../../defaultGridLabels";
+import { SentEmailCard } from "../../../Customer/SentEmailCard";
+import { SentSmsCard } from "../../../Customer/SentSmsCard";
+import gridStyles from "../../../../styles/grid.module.scss";
+import miscStyles from "../../../../styles/miscellaneous.module.scss";
+import purchaseOrderResourceStyles from "../../styles/predefined-cells.module.css";
 import { useSuperDataGridLabels } from "../../context/SuperDataGridContext";
 
 export interface ContactHistoryItem {
   prospectContactId?: number | string;
   channel: string;
   recipient?: string | null;
+  countryCode?: string | null;
   subject?: string | null;
   content?: string | null;
   sentAt?: string | Date | null;
+  status?: string | null;
 }
 
 export interface ContactHistoryCellProps {
@@ -29,37 +29,34 @@ export interface ContactHistoryCellProps {
   formatDate?: (date: string | Date) => string;
 }
 
-function defaultFormatDate(date: string | Date): string {
-  try {
-    const d = typeof date === "string" ? new Date(date) : date;
-    return d.toLocaleString(undefined, {
-      month: "short",
-      day: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return String(date);
-  }
-}
+const renderTabLabel = (title: string, icon: JSX.Element, count: number): JSX.Element => (
+  <span className="product-details-gallery__variant-label">
+    <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
+      {icon}
+    </span>
+    <span className="product-details-gallery__variant-text">
+      <span className="product-details-gallery__variant-size">{title}</span>
+    </span>
+    <span className="ops-modal__tab-count">{count}</span>
+  </span>
+);
 
 /**
  * Displays outreach channel chips (Email / Phone) in the grid and opens
- * the exact sent message history in an interactive dialog.
+ * the exact sent message history inside OpsModalWithTabs using SentEmailCard and SentSmsCard.
  */
 export function ContactHistoryCell({
   history,
   prospectTitle,
   prospectId,
-  formatDate = defaultFormatDate,
+  formatDate,
 }: Readonly<ContactHistoryCellProps>): JSX.Element {
   const labels = useSuperDataGridLabels().cells;
   const copy = labels.contactHistory;
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedChannel, setSelectedChannel] = useState<"EMAIL" | "SMS">(
-    "EMAIL",
-  );
+  const [selectedChannel, setSelectedChannel] = useState<"EMAIL" | "SMS">("EMAIL");
+  const [searchTerm, setSearchTerm] = useState("");
+
   const contacts = history ?? [];
   const isEmailContact = (contact: ContactHistoryItem) =>
     contact.channel.toUpperCase().includes("EMAIL");
@@ -71,150 +68,175 @@ export function ContactHistoryCell({
   const phoneContacts = contacts.filter(isPhoneContact);
   const hasEmail = emailContacts.length > 0;
   const hasPhone = phoneContacts.length > 0;
-  const visibleContacts =
-    selectedChannel === "EMAIL" ? emailContacts : phoneContacts;
 
-  const renderContact = (
-    contact: ContactHistoryItem,
-    index: number,
-  ) => {
-    const isSms = isPhoneContact(contact);
-    const sentAt = contact.sentAt ? formatDate(contact.sentAt) : labels.emptyValue;
-
-    return (
-      <AppPaper
-        key={`${contact.prospectContactId ?? index}-${index}`}
-        variant="outlined"
-        className={styles.contactCard}
-      >
-        <AppStack spacing={1}>
-          <AppBox className={styles.cellRowBetween}>
-            <AppStack direction="row" spacing={1} alignItems="center">
-              {isSms ? (
-                <ChatBubbleOutlineIcon fontSize="small" color="info" />
-              ) : (
-                <EmailOutlinedIcon fontSize="small" color="success" />
-              )}
-              <OpsText kind="subtitle" component="span" sx={{ fontWeight: 700 }}>
-                {isSms ? copy.smsSent : copy.emailSent}
-              </OpsText>
-              <GridChip
-                size="small"
-                variant="outlined"
-                tone={isSms ? "info" : "success"}
-                label={contact.recipient || copy.recipientUnavailable}
-              />
-            </AppStack>
-            <OpsText kind="caption" component="span">
-              {sentAt}
-            </OpsText>
-          </AppBox>
-
-          {!isSms && contact.subject && (
-            <AppBox>
-              <OpsText kind="caption" component="span" sx={{ display: "block" }}>
-                {copy.subject}
-              </OpsText>
-              <OpsText kind="body" component="span" sx={{ fontWeight: 600 }} className={styles.cellTextWrap}>
-                {contact.subject}
-              </OpsText>
-            </AppBox>
-          )}
-
-          <AppBox
-            className={
-              isSms ? styles.contactContentSms : styles.contactContentEmail
-            }
-          >
-            {isSms ? (
-              <OpsText kind="body" component="span" className={styles.cellTextWrap}>
-                {contact.content || labels.emptyValue}
-              </OpsText>
-            ) : (
-              <AppBox
-                className={styles.cellTextWrap}
-                dangerouslySetInnerHTML={{
-                  __html: DOMPurify.sanitize(contact.content || labels.emptyValue),
-                }}
-              />
-            )}
-          </AppBox>
-        </AppStack>
-      </AppPaper>
+  const filterList = (list: ContactHistoryItem[]) => {
+    const q = searchTerm.trim().toLocaleLowerCase();
+    if (!q) return list;
+    return list.filter((contact) =>
+      [contact.recipient, contact.subject, contact.content]
+        .some((value) => value?.toLocaleLowerCase().includes(q)),
     );
   };
 
-  return (
-    <AppStack className={styles.contactedContainer} direction="row" spacing={0.5}>
-      <GridChip
-        size="small"
-        label={copy.channelStatusTemplate.replace("{channel}", copy.emailChannel).replace("{answer}", hasEmail ? copy.yes : copy.no)}
-        tone={hasEmail ? "success" : "neutral"}
-        variant={hasEmail ? "solid" : "outlined"}
-        className={hasEmail ? styles.contactedChipActive : styles.contactedChipMuted}
-        aria-label={
-          hasEmail ? copy.emailContactedYesAria : copy.emailContactedNoAria
-        }
-        aria-haspopup={hasEmail ? "dialog" : undefined}
-        aria-expanded={hasEmail ? dialogOpen && selectedChannel === "EMAIL" : undefined}
-        data-test-id={`prospect-contact-history-${prospectId}-email`}
-        onMouseDown={(event) => event.stopPropagation()}
-        onClick={
-          hasEmail
-            ? (event) => {
-                event.stopPropagation();
-                setSelectedChannel("EMAIL");
-                setDialogOpen(true);
-              }
-            : undefined
-        }
-      />
-      <GridChip
-        size="small"
-        label={copy.channelStatusTemplate.replace("{channel}", copy.phoneChannel).replace("{answer}", hasPhone ? copy.yes : copy.no)}
-        tone={hasPhone ? "info" : "neutral"}
-        variant={hasPhone ? "solid" : "outlined"}
-        className={hasPhone ? styles.contactedChipActive : styles.contactedChipMuted}
-        aria-label={
-          hasPhone ? copy.phoneContactedYesAria : copy.phoneContactedNoAria
-        }
-        aria-haspopup={hasPhone ? "dialog" : undefined}
-        aria-expanded={hasPhone ? dialogOpen && selectedChannel === "SMS" : undefined}
-        data-test-id={`prospect-contact-history-${prospectId}-phone`}
-        onMouseDown={(event) => event.stopPropagation()}
-        onClick={
-          hasPhone
-            ? (event) => {
-                event.stopPropagation();
-                setSelectedChannel("SMS");
-                setDialogOpen(true);
-              }
-            : undefined
-        }
-      />
+  const renderChannelTabContent = (channel: "EMAIL" | "SMS", list: ContactHistoryItem[]) => {
+    const filtered = filterList(list);
+    const isSms = channel === "SMS";
 
-      <OpsModal
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onClick={(event) => event.stopPropagation()}
-        maxWidth="md"
-        fullWidth
-        title={selectedChannel === "EMAIL" ? copy.emailHistoryTitle : copy.phoneHistoryTitle}
-        subtitle={prospectTitle || copy.prospectFallback}
-        closeButtonLabel={copy.closeDialog}
-        closeButtonTestId={`prospect-contact-history-${prospectId}-close`}
-        classNames={{ content: styles.contactDialogContent }}
-      >
-        <AppStack className={styles.contactDialogStack}>
-            <OpsText kind="body" component="span">
-              {copy.sentMessageDescription}
-            </OpsText>
-            {visibleContacts.map((contact, index) =>
-              renderContact(contact, index),
+    return (
+      <section className={miscStyles.resourceList} key={`${prospectId}-${channel}`}>
+        <div className={miscStyles.resourceListToolbar} role="search">
+          <SearchInput
+            value={searchTerm}
+            onChange={(value) => setSearchTerm(value)}
+            onClear={() => setSearchTerm("")}
+            placeholder={copy.searchMessagesPlaceholder}
+            inputAriaLabel={copy.searchMessages}
+            minCharacters={0}
+            testId={`prospect-contact-history-${prospectId}-search-${channel.toLowerCase()}`}
+            className={miscStyles.resourceListSearch}
+          />
+          <span className={miscStyles.resourceListCount} aria-live="polite">
+            {filtered.length} of {list.length}
+          </span>
+        </div>
+
+        {list.length === 0 ? (
+          <p className={miscStyles.resourceListEmpty}>
+            {isSms ? copy.phoneContactedNoAria : copy.emailContactedNoAria}
+          </p>
+        ) : filtered.length === 0 ? (
+          <p className={miscStyles.resourceListEmpty} role="status">
+            {copy.noMessagesMatch}
+          </p>
+        ) : (
+          <div
+            className={miscStyles.resourceListItems}
+            style={{ gridTemplateColumns: "1fr", gap: 14 }}
+          >
+            {filtered.map((contact, index) =>
+              isSms ? (
+                <SentSmsCard
+                  key={`${contact.prospectContactId ?? index}-${index}`}
+                  data={{
+                    id: contact.prospectContactId,
+                    recipient: contact.recipient,
+                    countryCode: contact.countryCode,
+                    content: contact.content,
+                    sentAt: contact.sentAt,
+                    status: contact.status,
+                  }}
+                  formatDate={formatDate}
+                  testId={`prospect-contact-history-${prospectId}-sms-${index}`}
+                />
+              ) : (
+                <SentEmailCard
+                  key={`${contact.prospectContactId ?? index}-${index}`}
+                  data={{
+                    id: contact.prospectContactId,
+                    recipient: contact.recipient,
+                    subject: contact.subject,
+                    content: contact.content,
+                    sentAt: contact.sentAt,
+                    status: contact.status,
+                  }}
+                  formatDate={formatDate}
+                  testId={`prospect-contact-history-${prospectId}-email-${index}`}
+                />
+              ),
             )}
-        </AppStack>
-      </OpsModal>
-    </AppStack>
+          </div>
+        )}
+      </section>
+    );
+  };
+
+  const tabs: OpsModalWithTabsTab[] = [
+    {
+      id: "EMAIL",
+      label: renderTabLabel("Email", <EmailOutlinedIcon fontSize="small" />, emailContacts.length),
+      content: renderChannelTabContent("EMAIL", emailContacts),
+    },
+    {
+      id: "SMS",
+      label: renderTabLabel("SMS", <ChatBubbleOutlineIcon fontSize="small" />, phoneContacts.length),
+      content: renderChannelTabContent("SMS", phoneContacts),
+    },
+  ];
+
+  const modalLabels: OpsModalWithTabsLabels = {
+    ...DEFAULT_IMAGE_GALLERY_LABELS,
+    modalTabsAriaLabel: copy.viewContactHistory,
+    closeModalLabel: "Close",
+  };
+
+  return (
+    <div className={purchaseOrderResourceStyles.purchaseOrderResources} aria-label={copy.viewContactHistory}>
+      <div className={purchaseOrderResourceStyles.purchaseOrderResourceRow}>
+        <OpsPressable
+          type="button"
+          className={`${purchaseOrderResourceStyles.purchaseOrderResourcePill} ${purchaseOrderResourceStyles.poResourceProducts}`}
+          disabled={!hasEmail}
+          aria-label={hasEmail ? `${copy.emailSent} (${emailContacts.length})` : copy.emailContactedNoAria}
+          title={hasEmail ? `${copy.emailSent} (${emailContacts.length})` : copy.emailContactedNoAria}
+          data-test-id={`prospect-contact-email-${prospectId}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSearchTerm("");
+            setSelectedChannel("EMAIL");
+            setDialogOpen(true);
+          }}
+        >
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceIcon} aria-hidden="true">
+            <EmailOutlinedIcon />
+          </span>
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceLabel}>Email</span>
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceCount}>{emailContacts.length}</span>
+        </OpsPressable>
+
+        <OpsPressable
+          type="button"
+          className={`${purchaseOrderResourceStyles.purchaseOrderResourcePill} ${purchaseOrderResourceStyles.poResourceShipments}`}
+          disabled={!hasPhone}
+          aria-label={hasPhone ? `${copy.smsSent} (${phoneContacts.length})` : copy.phoneContactedNoAria}
+          title={hasPhone ? `${copy.smsSent} (${phoneContacts.length})` : copy.phoneContactedNoAria}
+          data-test-id={`prospect-contact-phone-${prospectId}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSearchTerm("");
+            setSelectedChannel("SMS");
+            setDialogOpen(true);
+          }}
+        >
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceIcon} aria-hidden="true">
+            <ChatBubbleOutlineIcon />
+          </span>
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceLabel}>Phone</span>
+          <span className={purchaseOrderResourceStyles.purchaseOrderResourceCount}>{phoneContacts.length}</span>
+        </OpsPressable>
+      </div>
+
+      {dialogOpen && (
+        <OpsModalWithTabs
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          labels={modalLabels}
+          title={selectedChannel === "EMAIL" ? copy.emailHistoryTitle : copy.phoneHistoryTitle}
+          subtitle={prospectTitle || copy.prospectFallback}
+          closeButtonLabel={copy.closeDialog}
+          maxWidth={false}
+          fullWidth
+          tabs={tabs}
+          activeTabId={selectedChannel}
+          onTabChange={(tabId) => {
+            setSearchTerm("");
+            setSelectedChannel(tabId as "EMAIL" | "SMS");
+          }}
+          surfaceClassName={`${gridStyles.purchaseOrderResourcesModalSurface} pickup-location-inventory-modal-surface`}
+          className={`pickup-location-inventory-modal-content ${gridStyles.purchaseOrderResourcesModalContent}`}
+          dataTestId={`prospect-contact-history-${prospectId}-dialog`}
+        />
+      )}
+    </div>
   );
 }
 

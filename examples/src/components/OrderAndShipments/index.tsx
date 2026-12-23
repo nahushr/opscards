@@ -21,7 +21,7 @@ import {
   viewPurchaseOrderDetailsApiDoc,
 } from "./apiDoc";
 
-import { mockOrderService, mockPurchaseOrderService, mockShipmentService } from "../../services";
+import { mockOrderService, mockPurchaseOrderService, mockShipmentService } from "../../mockservices";
 import {
   ORDER_GRID_API_ENDPOINTS,
   PURCHASE_ORDER_GRID_API_ENDPOINTS,

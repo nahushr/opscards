@@ -13,7 +13,7 @@ import { sampleProductAllocationQueueLabels } from "../../Products/data/producta
 import { sampleProductImageGalleryLabels } from "../../Products/data/productimagegallery-data";
 import { sampleFulfillmentShipmentLabels } from "../shipmentLabels";
 import { shippingTestAddresses } from "../shippingTestAddresses";
-import { fetchShipmentRates } from "../../../services/shippoShipmentService";
+import { fetchShipmentRates } from "../../../integrations/shippoShipmentService";
 
 export const sampleAllocationPackageLabels: PackageAccordionLabels = {
   ...defaultPackageAccordionLabels,

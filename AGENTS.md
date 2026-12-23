@@ -20,9 +20,9 @@ This document defines the mandatory architectural conventions, directory structu
   - Do **not** create `src/types/`, `src/data/`, or `src/components/<Domain>/data/` folders.
 - **Shared utilities** (`src/utils/`):
   - Strictly for cross-cutting helpers shared across domains (e.g., `formatters.ts`, `iconResolver.tsx`, common grid/form utilities).
-- **Third-party integrations** (`src/thirdPartyIntegrations/`):
+- **Third-party integrations** (`src/integrations/`):
   - All external provider adapters belong here: `googlePayService.ts`, `payPalService.ts`, `razorPayService.ts`, `shippoService.ts`, `taxService.ts`.
-  - Components inside `Payments/`, `OrderAndShipments/`, or `Products/` must import provider helpers from `src/thirdPartyIntegrations/`.
+  - Components inside `Payments/`, `OrderAndShipments/`, or `Products/` must import provider helpers from `src/integrations/`.
 - **Consolidated SCSS modules** (`src/styles/`):
   - Styling uses SCSS modules strictly (`*.module.scss`).
   - Keep one consolidated stylesheet per domain (`products.module.scss`, `packaging.module.scss`, `fulfillmentCenters.module.scss`, `orderAndShipments.module.scss`, `payments.module.scss`, `grid.module.scss`, etc.) rather than scattered per-file CSS/SCSS files.
@@ -81,9 +81,11 @@ examples/src/components/<Domain>/
 - **Exact React Code sync**: `index.tsx` imports every `<ComponentName>Example` both as a React component and as raw source via Vite `?raw` (`code: componentSource`) so the React Code tab always matches the live preview line-for-line.
 - **No global `schemas.ts` or monolith `data.ts`**: Every component doc owns its own `dataPreview` (for `{ } Data`) and `apiDoc` (for `Props & Data Schema`).
 - **Showcase interaction logging**: Every top-5 component renders with `{ } Data` and `Console Log` enabled, logging clicks, input/dropdown changes, filter/view requests, and form payloads to `logToShowcaseConsole`.
-- **Mock API services** (`examples/src/services/`):
+- **Mock API services** (`examples/src/mockservices/`):
   - Split per entity (`mockProductService.ts`, `mockPackageService.ts`, `mockPickupLocationService.ts`, `mockOrderService.ts`, `mockPurchaseOrderService.ts`, `mockPaymentService.ts`) using `mockGridQueryHelper.ts`.
   - Each service maps UI filter column names to realistic backend DB columns via `COLUMN_TO_DB_MAP` (`translateFilterModelToDbQuery`), implements the `viewId`-first rule in `fetchData`, implements `getViews` / `addEditView` / `deleteView`, and queries JSON datasets in `examples/src/data/` (`serverProducts1000.json`, `serverPackages500.json`, `serverPickupLocations500.json`, `serverOrders500.json`, `serverPayments500.json`).
+- **Example third-party adapters** (`examples/src/integrations/`):
+  - Provider adapters and the local server-backed outreach/Apify clients live beside `mockservices/` and are not re-exported as mock data services.
 
 ---
 

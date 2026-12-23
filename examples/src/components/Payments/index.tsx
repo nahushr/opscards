@@ -13,7 +13,7 @@ import {
   viewPaymentDetailsApiDoc,
 } from "./apiDoc";
 
-import { mockPaymentService } from "../../services";
+import { mockPaymentService } from "../../mockservices";
 import {
   PAYMENTS_GRID_API_ENDPOINTS,
   completePaymentCardProps,

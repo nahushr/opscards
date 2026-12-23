@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AIBotChat, type ThreadCraftComment, type ThreadCraftSubmitPayload } from "@simplishelf/opscards";
 import { aiBotChatProps } from "../data/aibotchat-data";
-import { generateProviderReply, loadProviderModels, type ExampleAiProvider } from "../../../services/aiProviderApi";
+import { generateProviderReply, loadProviderModels, type ExampleAiProvider } from "../../../integrations/aiProviderApi";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export default function AIBotChatExample(): JSX.Element {

@@ -1,5 +1,5 @@
 import type { ProductPickerCardLabels, ProductPickerProduct, ProductSearchCardLabels, ProductSearchCardProps } from "@simplishelf/opscards";
-import { fetchPackages, fetchProducts, getProductSuggestionsApi, searchProductsServerApi } from "../../../services";
+import { fetchPackages, fetchProducts, getProductSuggestionsApi, searchProductsServerApi } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const sampleProductSearchCategories: Array<{ id: string; label: string }> = [

@@ -6,7 +6,7 @@ import { OpsText } from "../Primitives/typography";
 import { AppChip } from "../Primitives";
 import { InsurancePhotosCard, type InsuranceShipment } from "./InsurancePhotosCard";
 import { InsuranceClaimsCard } from "../Dialog/InsuranceClaimsModal";
-import type { InsuranceClaim, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceService } from "../../integrations/insuranceService";
 import styles from "../../styles/viewProductDetails.module.scss";
 
 export interface OrderInsuranceSectionProps {

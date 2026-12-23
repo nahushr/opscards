@@ -15,6 +15,7 @@ import {
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { policyCardComponents } from "./policyCards";
 import { contactDetailsCardComponent } from "./contactDetailsCard";
+import { resourceListComponent } from "./resourceListCard";
 
 const initialTasks: TodoListTask[] = [
   { todoId: 1, task: "Confirm pickup window with South Bend Depot", isDone: false },
@@ -373,6 +374,7 @@ export default function CreateEvent() {
 miscellaneousComponents.push(calendarEventFormComponent);
 miscellaneousComponents.push(...policyCardComponents);
 miscellaneousComponents.push(contactDetailsCardComponent);
+miscellaneousComponents.push(resourceListComponent);
 
 export const miscellaneousCategory: FeatureGroup = {
   id: "Miscellaneous",

@@ -1,3 +1,15 @@
+.viewLeadCompanyCard {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+
+  :global(.ops-client-card__glow) {
+    display: none !important;
+  }
+}
+
 .root { display: grid; width: 100%; min-width: 0; gap: 16px; color: #243b31; font-family: var(--ops-font-sans, Inter, ui-sans-serif, system-ui, sans-serif); }
 .root, .root * { box-sizing: border-box; }
 .card { min-width: 0; padding: 24px; border: 1px solid #dce9df; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgb(28 56 38 / 5%); }
@@ -62,6 +74,14 @@
 .variantMetadata { background: #fff; }
 .notesCard { min-width: 0; padding: 18px; border: 1px solid #dfe7e1; border-radius: 10px; background: #fff; }
 .assignedAgentCard { width: min(100%, 420px); margin-top: 16px; }
+.additionalLeadList { display: grid; min-width: 0; gap: 10px; margin-top: 16px; padding: 14px; border: 1px solid #dce9df; border-radius: 12px; background: #f8fbf8; }
+.additionalLeadListHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.additionalLeadListHeader h4, .additionalLeadListHeader p { margin: 0; }
+.additionalLeadListHeader h4 { color: #315c43; font-size: 13px; font-weight: 750; }
+.additionalLeadListHeader p { margin-top: 3px; color: #718176; font-size: 12px; }
+.additionalLeadListItems { display: grid; max-height: 380px; min-width: 0; gap: 8px; overflow: auto; }
+.additionalLeadListItem { display: grid; min-width: 0; gap: 5px; padding: 10px; border: 1px solid #e0ebe2; border-radius: 10px; background: #fff; }
+.additionalLeadMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-left: 48px; color: #65796b; font-size: 12px; }
 .receivingContactCard { width: 100%; }
 .notesCard .notes { margin: 0; color: #263b30; font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .embeddedPhotoGallery:global(.product-details-gallery) { overflow: visible; border: 0; border-radius: 0; background: transparent; }

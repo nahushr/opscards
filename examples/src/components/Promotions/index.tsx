@@ -1,5 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
-import { mockPromoService } from "../../services";
+import { mockPromoService } from "../../mockservices";
 import { addEditPromotionApiDoc, promoGridApiDoc, viewPromotionDetailsApiDoc } from "./apiDoc";
 import { PROMO_GRID_API_ENDPOINTS, addEditPromotionProps, promoGridProps, viewPromotionDetailsProps } from "./data";
 

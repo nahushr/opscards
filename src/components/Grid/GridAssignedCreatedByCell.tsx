@@ -11,6 +11,11 @@ export interface GridAuditPersonData {
   lastName?: string | null;
   email?: string | null;
   loginName?: string | null;
+  phone?: string | number | Record<string, unknown> | null;
+  phoneNumber?: string | number | null;
+  mobile?: string | number | null;
+  phoneCountryCode?: string | null;
+  countryCode?: string | null;
   avatarUrl?: string | null;
   profilePicture?: string | null;
   profilePictureUrl?: string | null;
@@ -42,6 +47,8 @@ export interface GridAssignedCreatedByCellProps {
   createdTitle?: string;
   showEmptyFields?: boolean;
   showAvatar?: boolean;
+  /** Render the assigned person's phone as a linked phone cell with its country flag. */
+  showAssignedPhone?: boolean;
   avatarSize?: number;
   className?: string;
   testId?: string;
@@ -126,6 +133,7 @@ export function GridAssignedCreatedByCell({
   createdTitle,
   showEmptyFields = true,
   showAvatar = true,
+  showAssignedPhone = false,
   avatarSize = 22,
   className,
   testId = "grid-assigned-created-by-cell",
@@ -139,6 +147,8 @@ export function GridAssignedCreatedByCell({
   const created = asRecord(pair?.createdBy);
   const assignedName = personName(pair?.assignedTo);
   const assignedEmail = readText(assigned, ["email", "emailAddress", "loginName"]);
+  const assignedPhone = assigned?.phone ?? assigned?.phoneNumber ?? assigned?.mobile;
+  const assignedPhoneCountryCode = readText(assigned, ["phoneCountryCode", "countryCode"]);
   const assignedAvatarUrl = personAvatar(pair?.assignedTo);
   const createdName = personName(pair?.createdBy);
   const createdEmail = readText(created, ["email", "emailAddress", "loginName"]);
@@ -189,6 +199,16 @@ export function GridAssignedCreatedByCell({
             <OpsText kind="subheader" component="span">{assignedName || emptyName}</OpsText>
           </span>
           {assignedEmail ? <GridDataCell type="email" value={assignedEmail} wrap={false} testId={`${testId}-assigned-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
+          {showAssignedPhone && assignedPhone != null && (typeof assignedPhone === "object" || String(assignedPhone).trim() !== "") && (
+            <GridDataCell
+              type="phone"
+              value={assignedPhone}
+              countryCode={assignedPhoneCountryCode || undefined}
+              showFlag
+              wrap={false}
+              testId={`${testId}-assigned-phone`}
+            />
+          )}
         </section>
       )}
       {hasCreated && (

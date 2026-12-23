@@ -25,7 +25,7 @@ const sampleProductStockLocationLabels: ProductStockLocationListLabels = {
 };
 
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 export const productItemSubDetailsLabels: ProductSubDetailsComponentLabels = {
   productInformationTitle: "Product information",

@@ -1,5 +1,5 @@
 import type { ProductPickerProduct } from "@simplishelf/opscards";
-import { fetchProducts } from "../../services/mockProductService";
+import { fetchProducts } from "../../mockservices/mockProductService";
 
 /**
  * Full catalog for AddEditPurchaseOrder backed by mockProductService

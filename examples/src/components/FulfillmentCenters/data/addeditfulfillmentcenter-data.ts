@@ -22,7 +22,7 @@ import {
   type SuperDataGridCellComponent,
   type SuperDataGridFilterModel,
 } from "@simplishelf/opscards";
-import { fetchPickupLocations } from "../../../services";
+import { fetchPickupLocations } from "../../../mockservices";
 import {
   pickupLocationInventoryPackageGridOptions,
   pickupLocationInventoryPackageRows,

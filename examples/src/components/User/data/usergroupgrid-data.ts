@@ -8,7 +8,7 @@ import {
   type UserGroupGridProps,
   type UserGroupGridServerRequest,
 } from "@simplishelf/opscards";
-import { fetchOrders, fetchUserGroups, fetchUsers, filterModelToServerQuery, mockUserGroupService } from "../../../services";
+import { fetchOrders, fetchUserGroups, fetchUsers, filterModelToServerQuery, mockUserGroupService } from "../../../mockservices";
 import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
@@ -70,7 +70,7 @@ export const userGroupGridProps: UserGroupGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
   minHeight: 820,
   height: 900,

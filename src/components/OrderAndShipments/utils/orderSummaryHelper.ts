@@ -92,7 +92,7 @@ export function calculateOrderTotals(
   };
 }
 
-import { calculateDynamicSalesTax } from "../../../thirdPartyIntegrations/taxService";
+import { calculateDynamicSalesTax } from "../../../integrations/taxService";
 
 export async function defaultCalculateTaxApi(data: {
   address?: { state?: string; country?: string; postal_code?: string; postalCode?: string; city?: string };

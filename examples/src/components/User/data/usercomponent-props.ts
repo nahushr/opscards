@@ -1,54 +1,79 @@
 import { createElement } from "react";
 import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
+import { fetchOrders, fetchUserGroups, fetchUsers, mockUserLogService } from "../../../mockservices";
 import {
   toast,
   type GridAuditCellProps,
-  type GridShippingAddressCellProps,
   type GridUserDetailsCellProps,
   type LoginOpsCardProps,
   type PermissionCardProps,
   type PermissionCategoryCardProps,
   type StorefrontAddressBookCardProps,
   type UserGroupCardProps,
-  type UserProfileCardProps,
-  type UserProfileCardCustomField,
   type ViewUserDetailsProps,
   type ViewUserGroupDetailsProps,
 } from "@simplishelf/opscards";
 import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
-import BadgeOutlined from "@mui/icons-material/BadgeOutlined";
-import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import {
   sampleGridAudit,
-  sampleGridShippingAddress,
-  sampleGridShippingAddressLabels,
   sampleGridUser,
   sampleGridUserAddressLabels,
   sampleLoginCard,
   sampleStorefrontAddresses,
   sampleStorefrontAddressBookLabels,
-  sampleUser,
   sampleUserGroup,
-  sampleUserProfileCardLabels,
-  sampleUserProfileCardSubtitle,
-  sampleUserProfileCardTitle,
 } from "./legacy-data";
 import {
-  profileCustomFieldRecords,
-  profileFieldLayout,
   samplePermissionCategories,
   samplePermissions,
   sampleViewUserData,
   sampleViewUserGroupData,
 } from "./userviews-data";
 
+const viewUserGroupRows = fetchUserGroups({ start: 0, end: 10 });
+const viewUserCatalogRows = fetchUsers({ start: 0, end: 500 });
+const viewUserEnabledCodes = new Set([
+  "ViewUser",
+  "InsertUser",
+  "UpdateUser",
+  "ViewGroups",
+  "ViewAddress",
+  "InsertAddress",
+  "ViewLeads",
+  "InsertLeads",
+]);
+
+const viewUserOrderRows = fetchOrders({ start: 0, end: 15 });
+const viewUserLogRows = mockUserLogService.getAllRowsSnapshot().slice(0, 15);
+const viewUserSavedPaymentMethods = (
+  viewUserCatalogRows.find((u) => Array.isArray(u.savedPaymentMethods) && u.savedPaymentMethods.length > 0)
+    ?.savedPaymentMethods as ViewUserDetailsProps["savedPaymentMethods"]
+)?.slice(0, 4) ?? [];
+
 export const viewUserDetailsProps: ViewUserDetailsProps = {
-  data: sampleViewUserData,
+  data: {
+    ...sampleViewUserData,
+    permissions: ULTIMATE_COMPANY_PERMISSIONS.map((perm) => ({
+      id: perm.permissionId,
+      code: perm.permissionCode,
+      name: perm.permissionName,
+      category: perm.category,
+      description: perm.description,
+      enabled: viewUserEnabledCodes.has(perm.permissionCode),
+    })),
+  },
+  userGroupRows: viewUserGroupRows,
+  userCatalog: viewUserCatalogRows,
+  savedPaymentMethods: viewUserSavedPaymentMethods,
+  orderRows: viewUserOrderRows,
+  userLogRows: viewUserLogRows,
   testId: "view-user-details-example",
 };
 
 export const viewUserGroupDetailsProps: ViewUserGroupDetailsProps = {
   data: sampleViewUserGroupData,
+  userRows: viewUserCatalogRows.slice(0, 12),
+  userGroupCatalog: fetchUserGroups({ start: 0, end: 500 }),
   testId: "view-user-group-details-example",
 };
 
@@ -73,26 +98,6 @@ export const loginOpsCardProps: LoginOpsCardProps = {
   },
 };
 
-export const userProfileCardProps: UserProfileCardProps = {
-  title: sampleUserProfileCardTitle,
-  subtitle: sampleUserProfileCardSubtitle,
-  firstName: sampleUser.firstName,
-  lastName: sampleUser.lastName,
-  role: sampleUser.role,
-  email: sampleUser.email,
-  phone: sampleUser.phone,
-  dateOfBirth: sampleUser.dateOfBirth,
-  columns: 4,
-  fieldLayout: profileFieldLayout,
-  labels: sampleUserProfileCardLabels,
-  customFields: [
-    { ...profileCustomFieldRecords[0], icon: createElement(BadgeOutlined, { fontSize: "small" }) },
-    { ...profileCustomFieldRecords[1], icon: createElement(PhoneOutlined, { fontSize: "small" }) },
-  ] satisfies UserProfileCardCustomField[],
-  addresses: sampleUser.addresses,
-  testId: "user-profile-card-example",
-};
-
 export const userGroupCardProps: UserGroupCardProps = {
   ...sampleUserGroup,
   icon: createElement(GroupsOutlined, { fontSize: "small" }),
@@ -111,7 +116,25 @@ export const permissionCardProps: PermissionCardProps = {
 };
 
 export const permissionCategoryCardProps: PermissionCategoryCardProps = {
-  categories: samplePermissionCategories,
+  categories: Array.from(
+    ULTIMATE_COMPANY_PERMISSIONS.slice(0, 36).reduce((map, perm, index) => {
+      const entry = {
+        id: String(perm.permissionId),
+        code: perm.permissionCode,
+        name: perm.permissionName,
+        description: perm.description,
+        enabled: index % 3 !== 2,
+      };
+      const existing = map.get(perm.category);
+      if (existing) existing.push(entry);
+      else map.set(perm.category, [entry]);
+      return map;
+    }, new Map<string, Array<{ id: string; code: string; name: string; description: string; enabled: boolean }>>()),
+  ).map(([category, permissions]) => ({
+    id: category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    category,
+    permissions,
+  })),
   testId: "permission-category-card-example",
 };
 
@@ -134,14 +157,36 @@ export const gridUserDetailsCellProps: GridUserDetailsCellProps = {
 };
 
 export const gridAuditCellProps: GridAuditCellProps = {
-  ...sampleGridAudit,
+  items: [
+    {
+      actor: {
+        name: sampleGridAudit.actor.name,
+        email: sampleGridAudit.actor.email,
+        phone: "+15125550184",
+        countryCode: "US",
+        avatarUrl: sampleGridAudit.actor.avatarUrl,
+      },
+      timestamp: sampleGridAudit.timestamp,
+    },
+    {
+      actor: {
+        name: "Marcus Vance",
+        email: "marcus.vance@simplishelf.com",
+        phone: "+14165550192",
+        countryCode: "CA",
+      },
+      timestamp: "2026-11-22T15:45:00Z",
+    },
+    {
+      actor: {
+        name: "Elena Rostova",
+        email: "elena.rostova@simplishelf.com",
+        phone: "+442079460958",
+        countryCode: "GB",
+      },
+      timestamp: "2026-11-24T09:15:00Z",
+    },
+  ],
   card: true,
   testId: "grid-audit-cell-example",
-};
-
-export const gridShippingAddressCellProps: GridShippingAddressCellProps = {
-  data: sampleGridShippingAddress,
-  labels: sampleGridShippingAddressLabels,
-  card: true,
-  testId: "grid-shipping-address-cell-example",
 };

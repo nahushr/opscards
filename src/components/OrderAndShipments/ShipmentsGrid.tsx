@@ -36,7 +36,7 @@ import {
 import { ShipmentDetailsAndDestinations } from "./ShipmentDetailsAndDestinations";
 import { ShipmentCourierCard } from "./ShipmentCourierCard";
 import { insuranceShipments } from "./utils/insurance";
-import type { InsuranceClaim, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceService } from "../../integrations/insuranceService";
 import type { FulfillmentCourier, FulfillmentShipment } from "./utils/FulfillmentTypes";
 import { toast } from "../Toast";
 import styles from "../../styles/orders.module.scss";

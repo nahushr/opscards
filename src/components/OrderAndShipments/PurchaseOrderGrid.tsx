@@ -43,7 +43,7 @@ import { OpsModal, OpsModalContent } from "../Dialog/OpsModal";
 import { toast } from "../Toast";
 import { InsurancePhotosModal } from "../Dialog/InsurancePhotosModal";
 import { InsuranceClaimsModal } from "../Dialog/InsuranceClaimsModal";
-import type { InsuranceClaim, InsuranceQuote, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceClaim, InsuranceQuote, InsuranceService } from "../../integrations/insuranceService";
 import { figuralParcelRequest, insuranceShipments, orderInsuranceFee, paymentSummaryLines } from "./utils/insurance";
 
 export type { PurchaseOrderApproveEvent };

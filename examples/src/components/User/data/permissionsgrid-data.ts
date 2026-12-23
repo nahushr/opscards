@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockPermissionService } from "../../../services";
+import { filterModelToServerQuery, mockPermissionService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const permissionsGridTestId = "permissions-grid";
@@ -63,8 +63,25 @@ export const permissionsGridProps: PermissionsGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
+  codeChipColor: "#0f766e",
+  categoryChipColors: {
+    "User Management": "#2563eb",
+    "Address Management": "#0891b2",
+    "Client Management": "#7c3aed",
+    "Lead Management": "#d97706",
+    "Marketing (Promos)": "#db2777",
+    "Product Management": "#15803d",
+    "Package Management": "#b45309",
+    "Logistics (Pickup Locations)": "#0f766e",
+    "Purchase Management": "#4f46e5",
+    "Customer Order Management": "#0284c7",
+    "Shipment Management": "#0d9488",
+    "Payment Management": "#6d28d9",
+    "Reporting": "#be123c",
+    "System Admin": "#475569",
+  },
   minHeight: 720,
   height: 820,
   onPaginationModelChange: (model) => logToShowcaseConsole(`[PermissionsGrid] onPaginationModelChange: ${JSON.stringify(model)}`),

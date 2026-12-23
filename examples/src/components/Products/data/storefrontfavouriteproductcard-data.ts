@@ -5,7 +5,7 @@ import type {
   StorefrontFavouriteProductCardLabels,
   StorefrontFavouriteProductItem,
 } from "@simplishelf/opscards";
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { pickupLocationInventoryDialog } from "../../FulfillmentCenters/data/pickuplocationinventorydialog-data";
 

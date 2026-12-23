@@ -1383,6 +1383,37 @@ body button.viewport-btn.active {
   justify-content: flex-start;
 }
 
+.client-card-example {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.client-card-example-section {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 14px;
+}
+
+.client-card-example-section > h3 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ops-client-card-grid.client-card-example-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+
+.ops-client-card-grid.client-card-example-grid--horizontal {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (max-width: 768px) {
   .preview-container {
     padding: 16px 8px;

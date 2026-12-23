@@ -1,5 +1,5 @@
 import type { PromoRuleDetails, ViewPromotionData, ViewPromotionDetailsProps } from "@simplishelf/opscards";
-import { fetchOrders, fetchPurchaseOrders, fetchUserGroups, fetchUsers } from "../../../services";
+import { fetchOrders, fetchPurchaseOrders, fetchUserGroups, fetchUsers } from "../../../mockservices";
 import { ULTIMATE_COMPANY_PERMISSIONS } from "../../../data/ultimateCompanyPermissions";
 
 const allUserGroups = fetchUserGroups(0, 500);

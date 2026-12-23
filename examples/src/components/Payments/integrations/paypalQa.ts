@@ -1,7 +1,7 @@
 import {
   getPayPalConfigurationErrors,
   type PayPalConfiguration,
-} from "../../../../../src/thirdPartyIntegrations/payPalService";
+} from "../../../../../src/integrations/payPalService";
 
 export async function testPayPalSandboxCredentials(configuration: PayPalConfiguration): Promise<string> {
   const errors = getPayPalConfigurationErrors(configuration);

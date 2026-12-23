@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockSupportService } from "../../../services";
+import { filterModelToServerQuery, mockSupportService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const supportGridTestId = "support-grid";
@@ -63,7 +63,7 @@ export const supportGridProps: SupportGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
   minHeight: 440,
   height: 760,

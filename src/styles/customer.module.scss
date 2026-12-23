@@ -610,6 +610,1156 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
 
 
 
+/* Prospect discovery grid cells */
+.prospectFinderBusinessCard {
+  :global(.ops-client-card__social-link) {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  :global(.ops-client-card__social-link svg) {
+    width: 19px !important;
+    height: 19px !important;
+  }
+}
+
+.googleMapsDetails {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  color: #385b46;
+  background: #fff;
+  border: 1px solid #dce9de;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgb(39 78 51 / 5%);
+}
+
+.googleMapsDetailsEmbedded {
+  gap: 8px;
+  padding: 8px 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.googleMapsDetailsHeader {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6eee8;
+}
+
+.googleMapsDetailsHeaderTitle {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: #173e2c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.googleMapsDetailsTitleIcon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #087d70;
+  background: #eaf5ef;
+  border-radius: 10px;
+
+  > :global(svg) { width: 19px; height: 19px; }
+}
+
+.googleMapsDetailsBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.googleMapsDetailsEmbedded .googleMapsDetailsBody {
+  gap: 8px;
+}
+
+.googleMapsDetailsRatingRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.googleMapsDetailsRating {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 6px;
+  color: #1f3d2d;
+  white-space: nowrap;
+
+  :global(.MuiRating-iconFilled) { color: #e5a323; }
+  :global(.MuiRating-iconEmpty) { color: #d6dfd7; }
+  :global(.MuiRating-root) { font-size: 18px; }
+  > strong { font-size: 13px; font-weight: 750; }
+}
+
+.googleMapsDetailsTextRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f6faf7;
+  border: 1px solid #e2ece5;
+  border-radius: 10px;
+}
+
+.googleMapsDetailsEmbedded .googleMapsDetailsTextRow {
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.googleMapsDetailsTextContent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.googleMapsDetailsFieldLabel {
+  color: #647b6c;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.googleMapsDetailsFieldValue {
+  color: #173e2c;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.googleMapsDetailsEmbedded .googleMapsDetailsFieldValue {
+  font-size: 12.5px;
+}
+
+.googleMapsDetailsRowIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #087d70;
+
+  > :global(svg) { width: 16px; height: 16px; }
+}
+
+.googleMapsDetailsMetaList {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.googleMapsDetailsMetaRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #fff;
+  border: 1px solid #e4ece6;
+  border-radius: 8px;
+  font-size: 12px;
+
+  .googleMapsDetailsRowIcon { margin-top: 0; color: #6b8475; }
+}
+
+.googleMapsDetailsEmbedded .googleMapsDetailsMetaRow {
+  padding: 4px 7px;
+  font-size: 11.5px;
+}
+
+.googleMapsDetailsMetaLabel {
+  flex: 0 0 auto;
+  min-width: 56px;
+  color: #647b6c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.googleMapsDetailsMetaValue {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: #243e30;
+  font-family: var(--ops-font-mono, monospace);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.googleMapsDetailsCopyBtn {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: #5f7a6a;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  > :global(svg) { width: 14px; height: 14px; }
+  &:hover { color: #087d70; background: #eaf5ef; }
+  &:focus-visible { outline: 2px solid #6cae9f; outline-offset: 1px; }
+}
+
+.googleMapsDetailsFooter {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.googleMapsDetailsListing {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  color: #087d70;
+  background: #eaf5ef;
+  border: 1px solid #cce3d6;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  > :global(svg) { width: 15px; height: 15px; flex: 0 0 auto; }
+  &:hover { color: #065f56; background: #ddf0e5; border-color: #a9d3bc; }
+  &:focus-visible { outline: 2px solid #6cae9f; outline-offset: 2px; }
+}
+
+.googleMapsDetailsExternalIcon {
+  width: 13px !important;
+  height: 13px !important;
+  opacity: 0.8;
+}
+
+.googleMapsDetailsEmpty {
+  color: #718176;
+  font-size: 13px;
+}
+
+.prospectResourceChip {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 28px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+
+  > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.reachedOutResourceActivity {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.reachedOutResourceDetailPanel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 10px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.reachedOutBusinessCard {
+  min-height: 0 !important;
+  gap: 8px !important;
+  padding: 10px 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+
+  :global(.ops-client-card__glow) {
+    display: none !important;
+  }
+
+  :global(.ops-client-card__title) {
+    font-size: 16px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  :global(.ops-client-card__location),
+  :global(.ops-client-card__description) {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  :global(.ops-client-card__social-row) {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+  }
+
+  :global(.ops-client-card__social-links) {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+.reachedOutBusinessModalCard {
+  background: #fff !important;
+  box-shadow: none !important;
+
+  :global(.ops-client-card__glow) {
+    display: none !important;
+  }
+}
+
+.reachedOutDetailList {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  gap: 7px;
+  padding: 10px 4px;
+}
+
+.reachedOutDetailItem {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.reachedOutDetailLabel {
+  color: #708174;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.reachedOutDetailValue {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: #385b46;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.reachedOutDetailEmpty {
+  display: inline-block;
+  padding: 12px 4px;
+  color: #718176;
+  font-size: 12px;
+}
+
+.prospectDetailCard {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-height: 260px;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+  padding: 8px 9px;
+  overflow: hidden;
+  border: 1px solid #e1e9e2;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(31 56 40 / 4%);
+}
+
+.prospectDetailCardModal {
+  height: auto;
+  min-height: 0;
+  max-height: calc(90vh - 210px);
+  gap: 12px;
+  padding: 14px 16px;
+
+  .prospectDetailCardHeading > h4 {
+    font-size: 14px;
+  }
+
+  .prospectDetailCardHeading > p {
+    font-size: 12px;
+  }
+
+  .prospectLocationScroll,
+  .prospectDiscoveryGroups {
+    flex: 1 1 auto;
+  }
+
+  .prospectLocationDetail > span,
+  .prospectProfileDetail > span {
+    font-size: 10px;
+  }
+
+  .prospectLocationDetail > strong,
+  .prospectProfileDetail > strong {
+    font-size: 12px;
+  }
+
+  .prospectDiscoveryGroup > summary {
+    min-height: 30px;
+    font-size: 12px;
+  }
+
+  .prospectDiscoveryGroup > ul > li {
+    font-size: 12px;
+  }
+}
+
+.prospectDetailCardHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.prospectDetailCardIcon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border: 1px solid #e2ebe4;
+  border-radius: 8px;
+  background: #f4f8f4;
+  color: #2e7450;
+
+  :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.prospectDetailCardHeading {
+  min-width: 0;
+
+  > h4 {
+    margin: 0;
+    color: #294638;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  > p {
+    display: -webkit-box;
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: #66786c;
+    font-size: 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.prospectProfileStatus {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 5px;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.prospectStatusChip {
+  min-height: 22px;
+  justify-content: flex-start;
+  padding: 3px 6px;
+  font-size: 9px;
+}
+
+.prospectProfileFacts {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 7px;
+  overflow-y: auto;
+  padding: 1px 3px 3px 0;
+  scrollbar-gutter: stable;
+}
+
+.prospectProfileDetail,
+.prospectLocationDetail {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.prospectProfileDetail > span,
+.prospectLocationDetail > span {
+  color: #758477;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .035em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.prospectProfileDetail > strong,
+.prospectLocationDetail > strong {
+  min-width: 0;
+  color: #355342;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.prospectProfileAdditional {
+  min-width: 0;
+  border: 1px solid #e6eee7;
+  border-radius: 7px;
+  background: #f8faf8;
+
+  > summary {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 7px;
+    color: #476452;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  > summary > span {
+    min-width: 18px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: #eaf1ea;
+    color: #486a52;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  > div {
+    display: grid;
+    max-height: 140px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+    overflow-y: auto;
+    padding: 5px 7px 8px;
+    overscroll-behavior: contain;
+  }
+}
+
+.prospectLocationScroll {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 7px;
+  overflow-y: auto;
+  padding: 1px 4px 4px 0;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.prospectLocationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+.prospectDetailSubheading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #527061;
+  font-size: 9px;
+  font-weight: 750;
+
+  :global(svg) {
+    width: 13px;
+    height: 13px;
+    color: #368267;
+  }
+}
+
+.prospectHoursSection {
+  display: grid;
+  gap: 5px;
+}
+
+.prospectHoursGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 8px;
+}
+
+.prospectHoursItem {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #f6f9f6;
+
+  > span {
+    flex: 0 0 auto;
+    color: #748376;
+    font-size: 10px;
+  }
+
+  > strong {
+    min-width: 0;
+    color: #385846;
+    font-size: 10px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+}
+
+.prospectLocationStatuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  :global(button) {
+    min-height: 21px;
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+}
+
+.prospectLocationCard {
+  gap: 14px;
+
+  .prospectDetailCardHeader {
+    gap: 11px;
+  }
+
+  .prospectDetailCardIcon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+
+    :global(svg) {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .prospectDetailCardHeading > h4 {
+    font-size: 17px;
+  }
+
+  .prospectDetailCardHeading > p {
+    font-size: 14px;
+  }
+
+  .prospectLocationDetail > span {
+    font-size: 11px;
+  }
+
+  .prospectLocationDetail > strong {
+    font-size: 14px;
+  }
+
+  .prospectDetailSubheading {
+    font-size: 14px;
+  }
+
+  .prospectHoursItem > span:not(.prospectHoursDayIcon),
+  .prospectHoursItem > strong {
+    font-size: 13px;
+  }
+
+  .prospectLocationStatuses :global(button) {
+    min-height: 28px;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
+
+
+.prospectLocationShowcase {
+  max-height: none;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgb(31 56 40 / 7%);
+
+  .prospectDetailCardHeader {
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e7eee8;
+  }
+
+  .prospectDetailCardIcon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #e6f4eb, #f4f8f4);
+
+    :global(svg) {
+      width: 25px;
+      height: 25px;
+    }
+  }
+
+  .prospectDetailCardHeading {
+    > h4 {
+      color: #213d2c;
+      font-size: 21px;
+      letter-spacing: -.015em;
+    }
+
+    > p {
+      margin-top: 5px;
+      color: #5c7162;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-line-clamp: 3;
+    }
+  }
+
+  .prospectLocationScroll {
+    gap: 18px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .prospectLocationGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 12px;
+  }
+
+  .prospectLocationDetail {
+    min-height: 78px;
+    align-content: center;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px solid #e4ece5;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #fff, #f9fbf9);
+  }
+
+  .prospectLocationDetail > span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #718276;
+    font-size: 11px;
+    letter-spacing: .045em;
+  }
+
+  .prospectLocationDetail > span > :global(svg) {
+    width: 15px;
+    height: 15px;
+    color: #438460;
+  }
+
+  .prospectLocationDetail > strong {
+    color: #284a35;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .prospectDetailSubheading {
+    gap: 8px;
+    color: #294c37;
+    font-size: 15px;
+  }
+
+  .prospectDetailSubheading > :global(svg) {
+    width: 19px;
+    height: 19px;
+  }
+
+  .prospectHoursSection,
+  .prospectLocationAttributes {
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e0ebe2;
+    border-radius: 14px;
+    background: #fbfdfb;
+  }
+
+  .prospectHoursGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 8px;
+  }
+
+  .prospectHoursItem {
+    min-height: 48px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid #e8efe9;
+    border-radius: 10px;
+    background: #fff;
+
+    > span:not(.prospectHoursDayIcon) {
+      flex: 1 1 auto;
+      color: #4e6756;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    > strong {
+      color: #274a35;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  .prospectHoursDayIcon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    place-items: center;
+    border-radius: 8px;
+    background: #edf5ef;
+    color: #438460;
+
+    > :global(svg) {
+      width: 17px;
+      height: 17px;
+    }
+  }
+
+  .prospectLocationStatuses {
+    gap: 8px;
+
+    :global(button) {
+      min-height: 32px;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+  }
+
+  .prospectLocationAttributeList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .prospectLocationAttribute {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 32px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    line-height: 1.35;
+    white-space: normal;
+
+    > span:last-child {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .prospectAdditionalInfo {
+    padding: 12px 14px;
+
+    > summary {
+      font-size: 14px;
+    }
+
+    > p {
+      font-size: 14px;
+    }
+  }
+}
+
+.prospectLocationAttributes {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #e6eee7;
+  border-radius: 10px;
+  background: #f8faf8;
+}
+
+.prospectLocationAttributeList {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  > p {
+    margin: 0;
+    color: #5c6f61;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prospectLocationAttribute {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 27px !important;
+  padding: 5px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.35;
+
+  > span:last-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prospectLocationOpenStatus {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.prospectAdditionalInfo {
+  padding: 5px 7px;
+  border: 1px solid #e6eee7;
+  border-radius: 7px;
+  background: #f8faf8;
+
+  > summary {
+    color: #476452;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  > p {
+    margin: 5px 0 0;
+    color: #5b7061;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prospectReviewRating {
+  display: flex !important;
+  align-items: center;
+  gap: 3px;
+  color: #66786c !important;
+  font-size: 10px !important;
+
+  :global(svg) {
+    width: 14px;
+    height: 14px;
+    color: #d29a28;
+  }
+
+  > strong {
+    color: #344d3e;
+    font-size: 11px;
+  }
+}
+
+.prospectReviewDistribution {
+  display: grid;
+  gap: 3px;
+  padding: 6px 7px;
+  border: 1px solid #e8eee8;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.prospectReviewBarRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 5px;
+
+  > span:first-child,
+  > strong {
+    color: #66786c;
+    font-size: 9px;
+    font-weight: 650;
+  }
+
+  > strong {
+    text-align: right;
+  }
+}
+
+.prospectReviewBarTrack {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5ece5;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #72a682;
+  }
+}
+
+.prospectDiscoveryGroups {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: 3px;
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.prospectDiscoveryGroup {
+  min-width: 0;
+  border: 1px solid #e6eee7;
+  border-radius: 7px;
+  background: #fff;
+
+  > summary {
+    display: flex;
+    min-height: 24px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 7px;
+    color: #496554;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    list-style-position: inside;
+  }
+
+  > summary > span:last-child {
+    min-width: 18px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: #eef4ef;
+    color: #486a52;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  > ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0 8px 7px 22px;
+    list-style: disc;
+  }
+
+  > ul > li {
+    color: #5c6f61;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prospectDiscoveryFooter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 7px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #f5f8f5;
+
+  > span {
+    color: #748376;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  > strong {
+    min-width: 0;
+    color: #425e4b;
+    font-size: 9px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reachedOutResourceRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.reachedOutResourceRow :global([class*="cellCenter"]) {
+  justify-content: flex-start;
+}
+
+.reachedOutResourceModalContent {
+  display: flex !important;
+  min-height: 0 !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 18px !important;
+}
+
+.reachedOutResourceEmpty {
+  margin: 0;
+  padding: 22px 14px;
+  border: 1px dashed #c8d9cd;
+  border-radius: 10px;
+  color: #68796d;
+  text-align: center;
+}
+
 /* === ProspectFinderSearchPanel === */
 .panel {
   box-sizing: border-box;
@@ -638,10 +1788,27 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
 
 .submitButton {
   flex: 0 0 auto;
-  min-height: 44px;
-  padding-inline: 20px;
+}
+
+.prospectUsageCard {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgb(31 76 46 / 5%);
+}
+
+.prospectUsageCard :global(.ops-integration-usage-card__icon) {
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  font-weight: 700;
+}
+
+.prospectUsageCard :global(.ops-integration-usage-card__primary strong) {
+  font-size: 21px;
+}
+
+.prospectUsageCard :global(.ops-integration-usage-card__details) {
+  padding-top: 8px;
 }
 
 .fields {
@@ -665,15 +1832,129 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
 }
 
 .fieldsTitle {
-  margin-bottom: 12px;
+  margin: 0 0 4px;
   color: #245f40;
   font-weight: 700;
 }
 
-.fieldOptions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+.fieldsHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.fieldsHelpText {
+  margin: 0;
+  color: #64776c;
+  line-height: 1.45;
+}
+
+.fieldSelectionActions {
+  display: flex;
+  flex: 0 0 auto;
   gap: 8px;
+}
+
+.fieldSelectionButton {
+  padding: 6px 10px;
+  color: #087d70;
+  background: #fff;
+  border: 1px solid #bdd9ca;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.fieldSelectionButton:hover:not(:disabled) {
+  background: #eaf5ee;
+}
+
+.fieldSelectionButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fieldGroups {
+  display: grid;
+  max-height: min(56vh, 520px);
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 5px;
+  scrollbar-gutter: stable both-edges;
+}
+
+.fieldGroup {
+  min-width: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 72%);
+  border: 1px solid #dcebe0;
+  border-radius: 10px;
+}
+
+.fieldGroupHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  background: #f9fcf9;
+}
+
+.fieldGroupToggle {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto 22px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  color: #4c6a57;
+  background: #f9fcf9;
+  border: 0;
+  cursor: pointer;
+}
+
+.fieldGroupTitle {
+  color: #4c6a57;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fieldGroupSelectionButton {
+  align-self: center;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.fieldGroupCount {
+  color: #708579;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fieldGroupChevron {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  color: #087d70;
+  background: #e8f3ed;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fieldOptions {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  padding: 10px 16px 14px;
 }
 
 .fieldOption {
@@ -709,8 +1990,31 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
     padding: 16px;
   }
 
+  .fieldsHeading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fieldSelectionActions {
+    justify-content: flex-start;
+  }
+
   .fieldOptions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fieldGroupHeader {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 12px 10px;
+  }
+
+  .fieldGroupToggle {
+    padding-inline: 0;
+  }
+
+  .fieldGroupSelectionButton {
+    justify-self: end;
   }
 }
 
@@ -718,4 +2022,123 @@ html[data-app-theme="dark"] .ops-content-card .ops-storefront-address-book-card_
   .fieldOptions {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.companyLeadAssignments {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #d8e8dc;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff 0%, #f8fbf8 100%);
+}
+
+.companyLeadAssignmentsHeader {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h3,
+  p { margin: 0; }
+  h3 { color: #20382a; font-size: 16px; font-weight: 750; }
+  p { margin-top: 4px; color: #66796d; font-size: 13px; }
+}
+
+.companyLeadAssignmentsCount {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid #c7e2d2;
+  border-radius: 999px;
+  background: #eaf5ed;
+  color: #17643d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.companyLeadAssignmentsList { display: grid; min-width: 0; gap: 12px; }
+
+.companyLeadAssignment {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  background: #fff;
+
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -5px -4px 10px 0;
+    color: #315c43;
+    font-size: 13px;
+  }
+}
+
+.companyLeadAssignmentFields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.companyLeadAssignmentsEmpty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed #c9dbce;
+  border-radius: 10px;
+  color: #65796b;
+  font-size: 13px;
+}
+
+.companyLeadAssignmentsAdd {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #9ccdb1;
+  border-radius: 9px;
+  background: #f5fbf6;
+  color: #17643d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  &:hover:not(:disabled) { background: #eaf5ed; }
+  &:focus-visible { outline: 2px solid #087d70; outline-offset: 2px; }
+  &:disabled { cursor: not-allowed; opacity: .55; }
+}
+
+@media (max-width: 600px) {
+  .companyLeadAssignments { padding: 14px; }
+  .companyLeadAssignmentsHeader { flex-direction: column; }
+}
+
+.prospectReachOutEmail {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.prospectReachOutEmailError {
+  padding: 10px 12px;
+  border: 1px solid #efb8b1;
+  border-radius: 9px;
+  background: #fff5f3;
+  color: #a33224;
+  font-size: 13px;
+}
+
+.prospectReachOutEmailActions {
+  display: flex;
+  justify-content: flex-end;
 }

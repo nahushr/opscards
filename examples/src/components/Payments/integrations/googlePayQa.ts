@@ -3,7 +3,7 @@ import {
   processGooglePayPayment,
   type GooglePayConfiguration,
   type GooglePayPaymentResult,
-} from "../../../../../src/thirdPartyIntegrations/googlePayService";
+} from "../../../../../src/integrations/googlePayService";
 
 export async function executeGooglePayPayment(
   configuration: GooglePayConfiguration,

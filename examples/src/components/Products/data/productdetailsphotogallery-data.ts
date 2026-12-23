@@ -59,7 +59,7 @@ export const sampleDetailsPhotoGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 export interface SampleDetailsPhotoItem {
   url: string;

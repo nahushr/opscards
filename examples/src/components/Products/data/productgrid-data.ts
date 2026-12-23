@@ -8,7 +8,7 @@ import {
   type SuperDataGridFilterModel,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { filterModelToServerQuery, mockProductService } from "../../../services";
+import { filterModelToServerQuery, mockProductService } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 import { sampleProductVariantGridProps } from "./productvariantgriddetails-data";
 
@@ -116,7 +116,7 @@ export const productGridProps: ProductGridProps = {
   paginationMode: "server",
   sortingMode: "server",
   pageSizeOptions: [5, 10, 20, 50],
-  gridPreferenceDefaultPageSize: 5,
+  gridPreferenceDefaultPageSize: 10,
   checkboxSelection: true,
   minHeight: 440,
   height: 900,

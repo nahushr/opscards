@@ -35,5 +35,5 @@ export {
   getRazorpayConfigurationErrors,
   buildRazorpayOrderRequest,
   getRazorpayBrowserConfiguration,
-} from "../../thirdPartyIntegrations";
+} from "../../integrations";
 export * from "../OrderAndShipments/StorefrontSavedPaymentMethodCard";

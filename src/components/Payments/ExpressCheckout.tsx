@@ -12,7 +12,7 @@ import type {
 } from "../OrderAndShipments/StorefrontSavedPaymentMethodCard";
 import { CARD_BRAND_LABELS, CardBrandIcon, type CardBrand } from "../OrderAndShipments/CardBrand";
 import styles from "../../styles/payments.module.scss";
-import type { GooglePayConfiguration, PayPalConfiguration, RazorpayConfiguration } from "../../thirdPartyIntegrations";
+import type { GooglePayConfiguration, PayPalConfiguration, RazorpayConfiguration } from "../../integrations";
 
 const defaultSavedPaymentMethodLabels: StorefrontSavedPaymentMethodCardLabels = {
   savedPaymentCard: "Saved payment card",

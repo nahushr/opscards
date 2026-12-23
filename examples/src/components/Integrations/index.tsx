@@ -23,15 +23,10 @@ const usageCardExamples = [
     remainingAriaLabelTemplate: "{percent}% of the quota remains",
     icon: <MemoryIcon fontSize="small" />,
     usage: {
-      available: true,
-      value: "$107.20",
+      available: false,
+      value: null,
       valueLabel: "remaining",
-      summary: "$42.80 used of $150.00",
-      remainingPercent: 71.5,
-      details: [
-        { label: "Plan", value: "Business Tier" },
-        { label: "Cycle ends", value: "Nov 30, 2026" },
-      ],
+      message: "Live Apify usage is shown in Find Prospect Leads after the local token is connected.",
     },
   },
   {
@@ -46,15 +41,10 @@ const usageCardExamples = [
     remainingAriaLabelTemplate: "{percent}% of the quota remains",
     icon: <EmailIcon fontSize="small" />,
     usage: {
-      available: true,
-      value: "18,400",
+      available: false,
+      value: null,
       valueLabel: "credits remaining",
-      summary: "6,600 used of 25,000",
-      remainingPercent: 73.6,
-      details: [
-        { label: "Plan", value: "Enterprise Transactional" },
-        { label: "Resets", value: "Nov 30, 2026" },
-      ],
+      message: "Brevo does not expose a live balance in this showcase.",
     },
   },
   {
@@ -69,15 +59,10 @@ const usageCardExamples = [
     remainingAriaLabelTemplate: "{percent}% of the quota remains",
     icon: <SmsIcon fontSize="small" />,
     usage: {
-      available: true,
-      value: "3,760",
+      available: false,
+      value: null,
       valueLabel: "SMS remaining",
-      summary: "1,240 sent of 5,000",
-      remainingPercent: 75.2,
-      details: [
-        { label: "Usage", value: "1,240 SMS sent" },
-        { label: "Cycle ends", value: "Nov 30, 2026" },
-      ],
+      message: "Pingram does not expose a live balance in this showcase.",
     },
   },
 ];
@@ -137,6 +122,116 @@ export default function IntegrationUsageExample() {
 }
 
 export const integrationsComponents: ComponentDoc[] = [
+  {
+    id: "email-service",
+    name: "EmailService",
+    category: "Integrations",
+    description: "Server-side Brevo email adapter for prospect outreach with recipient validation and provider response handling.",
+    tags: ["Integrations", "Brevo", "Email", "Outreach"],
+    props: [
+      { name: "apiKey / senderEmail / senderName", type: "string", required: true, description: "Brevo credentials and sender identity. Keep them on the trusted server and outside browser bundles." },
+      { name: "apiBaseUrl / fetcher", type: "string / typeof fetch", required: false, description: "Optional provider endpoint and fetch implementation for server tests." },
+      { name: "send(request)", type: "(request: EmailServiceSendRequest) => Promise<EmailServiceSendResult>", required: true, description: "Sends one HTML email to one or more recipients and returns provider message IDs." },
+    ],
+    code: `import { createEmailService } from "@simplishelf/opscards";
+
+// Create this adapter in a trusted server module. Never pass the key to the browser.
+const emailService = createEmailService({
+  apiKey: process.env.BREVO_API_KEY!,
+  senderEmail: process.env.BREVO_SENDER_EMAIL!,
+  senderName: process.env.BREVO_SENDER_NAME!,
+});
+
+await emailService.send({
+  recipients: [{ email: "partner@example.com", name: "Partner team" }],
+  subject: "Partnership opportunity",
+  htmlContent: "<p>Hello, let’s talk about a partnership.</p>",
+});`,
+    dataSchema: {
+      name: "EmailService",
+      description: "Brevo SMTP API adapter with server-owned credentials and injected fetch support.",
+      typescriptInterface: `export interface EmailServiceSendRequest {
+  recipients: readonly { email: string; name?: string }[];
+  subject: string;
+  htmlContent: string;
+}
+
+export interface EmailServiceSendResult {
+  messageId?: string;
+  messageIds?: string[];
+}`,
+      fields: [
+        { name: "recipients", type: "EmailServiceRecipient[]", required: true, description: "At least one recipient with an email and optional display name." },
+        { name: "subject / htmlContent", type: "string", required: true, description: "Email subject and HTML body." },
+      ],
+    },
+    render: () => (
+      <div style={{ width: "100%" }}>
+        <ProviderSetupGuide
+          title="Brevo email service"
+          description="The prospect outreach form uses this adapter behind the local server-side bridge."
+          dashboard={{ label: "Brevo API keys", href: "https://app.brevo.com/settings/keys/api" }}
+          logo={<EmailIcon fontSize="small" />}
+          requiredFields={["Brevo API key", "Verified sender email", "Sender name"]}
+          securityNote="The showcase keeps the credential in examples/.env.local and never exposes it through Vite client variables."
+          footer="Live sends require a currently valid Brevo key and verified sender."
+        />
+      </div>
+    ),
+  },
+  {
+    id: "sms-service",
+    name: "SmsService",
+    category: "Integrations",
+    description: "Server-side Pingram transactional SMS adapter with recipient validation and provider tracking IDs.",
+    tags: ["Integrations", "Pingram", "SMS", "Outreach"],
+    props: [
+      { name: "apiKey", type: "string", required: true, description: "Pingram bearer token. Keep it on the trusted server and outside browser bundles." },
+      { name: "apiBaseUrl / fetcher", type: "string / typeof fetch", required: false, description: "Optional provider endpoint and fetch implementation for server tests." },
+      { name: "send(request)", type: "(request: SmsServiceSendRequest) => Promise<SmsServiceSendResult>", required: true, description: "Sends one message and returns the provider tracking ID." },
+    ],
+    code: `import { createSmsService } from "@simplishelf/opscards";
+
+// Create this adapter in a trusted server module. Never pass the key to the browser.
+const smsService = createSmsService({ apiKey: process.env.PINGRAM_API_KEY! });
+
+const result = await smsService.send({
+  recipient: "+15125550100",
+  message: "Hello from our partnerships team.",
+  type: "transactional",
+});
+console.log(result.trackingId);`,
+    dataSchema: {
+      name: "SmsService",
+      description: "Pingram SMS adapter with server-owned credentials and injected fetch support.",
+      typescriptInterface: `export interface SmsServiceSendRequest {
+  recipient: string;
+  message: string;
+  type?: "transactional" | "marketing";
+}
+
+export interface SmsServiceSendResult {
+  trackingId: string;
+}`,
+      fields: [
+        { name: "recipient / message", type: "string", required: true, description: "Destination phone number and message text." },
+        { name: "type", type: "'transactional' | 'marketing'", required: false, default: "'transactional'", description: "Pingram message classification." },
+      ],
+    },
+    render: () => (
+      <div style={{ width: "100%" }}>
+        <ProviderSetupGuide
+          title="Pingram SMS service"
+          description="The prospect outreach form sends selected business phone numbers through a local server-side bridge."
+          dashboard={{ label: "Pingram", href: "https://pingram.io" }}
+          logo={<SmsIcon fontSize="small" />}
+          requiredFields={["Pingram bearer token", "Approved sender or route"]}
+          securityNote="The provider token is read by the local Vite server and is never exposed through VITE_ variables."
+          footer="Live sends require a currently valid Pingram token."
+        />
+      </div>
+    ),
+  },
   {
     id: "integration-usage-card",
     name: "IntegrationUsageCard",

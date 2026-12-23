@@ -1,5 +1,5 @@
 import type { ProductStockLocationListProps } from "@simplishelf/opscards";
-import { fetchPickupLocations } from "../../../services";
+import { fetchPickupLocations } from "../../../mockservices";
 import {
   pickupLocationInventoryDialog,
   sampleProductStockLocationLabels,

@@ -13,11 +13,13 @@ import {
 import { DEFAULT_IMAGE_GALLERY_LABELS, DEFAULT_SUPER_DATA_GRID_LABELS } from "../Tables/defaultGridLabels";
 import type { SuperDataGridActionType, SuperDataGridCellProps, SuperDataGridFilterField } from "../Tables/types";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
-import { PermissionDetailsCell } from "../Grid/PermissionDetailsCell";
+import { GridChip } from "../Grid/GridChip";
+import { PermissionDetailsCell, getPermissionCategoryColor } from "../Grid/PermissionDetailsCell";
 import { toast } from "../Toast";
 
 export const PERMISSIONS_GRID_COLUMNS = {
   PERMISSION_DETAILS: "permissionDetails",
+  CODE_AND_CATEGORY: "codeAndCategory",
   ACTIONS: "actions",
 } as const;
 
@@ -43,7 +45,8 @@ const permissionActionColumn: GridColDef = {
 };
 
 const defaultPermissionColumns: GridColDef[] = [
-  { field: "permissionDetails", headerName: "Permission Details", flex: 2.2, minWidth: 460 },
+  { field: "permissionDetails", headerName: "Permission Details", flex: 2.0, minWidth: 380 },
+  { field: "codeAndCategory", headerName: "Code & Category", flex: 1.2, minWidth: 260, sortable: false },
   permissionActionColumn,
 ];
 
@@ -60,6 +63,16 @@ export interface PermissionsGridProps extends EntityGridProps, PermissionsGridAc
   columnsConfig?: PermissionsGridColumnsConfig;
   /** Maximum characters shown for description before truncating with a "See more" modal trigger. */
   descriptionPreviewLimit?: number;
+  /** Default color for the permission code chip (overridden by `row.codeChipColor`). */
+  codeChipColor?: string;
+  /** Optional custom formatter for the permission code chip text (overridden by `row.codeChipLabel`). */
+  getCodeChipLabel?: (row: GridValidRowModel) => string;
+  /** Default color for the category chip (overridden by `row.categoryChipColor` / `categoryChipColors`). */
+  categoryChipColor?: string;
+  /** Optional map of category name -> chip color. */
+  categoryChipColors?: Readonly<Record<string, string>>;
+  /** Optional custom formatter for the category chip text (overridden by `row.categoryChipLabel`). */
+  getCategoryChipLabel?: (row: GridValidRowModel) => string;
   /** Built-in header CTA for adding a permission policy. */
   onAddPermission?: () => void;
   addPermissionLabel?: string;
@@ -121,6 +134,11 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
       columns,
       columnsConfig,
       descriptionPreviewLimit = 140,
+      codeChipColor = "#334e44",
+      getCodeChipLabel,
+      categoryChipColor,
+      categoryChipColors,
+      getCategoryChipLabel,
       checkboxSelection = false,
       gridKey,
       minHeight = 680,
@@ -190,16 +208,85 @@ export const PermissionsGrid = forwardRef<HTMLDivElement, PermissionsGridProps>(
         permissionDetails: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => (
           <PermissionDetailsCell
             name={String(row.permissionName ?? row.name ?? row.permissionCode ?? "Permission")}
-            code={row.permissionCode ? String(row.permissionCode) : undefined}
-            category={row.category ? String(row.category) : undefined}
             description={row.description ? String(row.description) : undefined}
             descriptionPreviewLimit={descriptionPreviewLimit}
             testId={`${dataTestId}-details-${String(row.id ?? row.permissionId ?? "")}`}
           />
         ),
+        codeAndCategory: ({ row }: SuperDataGridCellProps<GridValidRowModel>) => {
+          const rawCode = String(row.permissionCode ?? row.code ?? "").trim();
+          const rawCategory = String(row.category ?? "").trim();
+          const codeText =
+            typeof row.codeChipLabel === "string" && row.codeChipLabel.trim()
+              ? row.codeChipLabel
+              : getCodeChipLabel
+                ? getCodeChipLabel(row)
+                : rawCode;
+          const categoryText =
+            typeof row.categoryChipLabel === "string" && row.categoryChipLabel.trim()
+              ? row.categoryChipLabel
+              : getCategoryChipLabel
+                ? getCategoryChipLabel(row)
+                : rawCategory;
+          const resolvedCodeColor =
+            typeof row.codeChipColor === "string" && row.codeChipColor.trim()
+              ? row.codeChipColor
+              : codeChipColor;
+          const resolvedCategoryColor =
+            typeof row.categoryChipColor === "string" && row.categoryChipColor.trim()
+              ? row.categoryChipColor
+              : typeof row.categoryColor === "string" && row.categoryColor.trim()
+                ? row.categoryColor
+                : categoryChipColors?.[rawCategory] ??
+                  categoryChipColor ??
+                  (rawCategory ? getPermissionCategoryColor(rawCategory) : "#0f766e");
+
+          return (
+            <div
+              data-testid={`${dataTestId}-code-category-${String(row.id ?? row.permissionId ?? "")}`}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 8,
+                padding: "10px 4px",
+              }}
+            >
+              {codeText && (
+                <GridChip
+                  label={codeText}
+                  color={resolvedCodeColor}
+                  variant="outlined"
+                  size="small"
+                />
+              )}
+              {categoryText && (
+                <GridChip
+                  label={categoryText}
+                  color={resolvedCategoryColor}
+                  variant="soft"
+                  size="small"
+                />
+              )}
+            </div>
+          );
+        },
         actions: buildPermissionActionsCell({ onView, onEdit, onShare }, props.onAction),
       }),
-      [dataTestId, descriptionPreviewLimit, onEdit, onShare, onView, props.cellComponents, props.onAction],
+      [
+        categoryChipColor,
+        categoryChipColors,
+        codeChipColor,
+        dataTestId,
+        descriptionPreviewLimit,
+        getCategoryChipLabel,
+        getCodeChipLabel,
+        onEdit,
+        onShare,
+        onView,
+        props.cellComponents,
+        props.onAction,
+      ],
     );
 
     const defaultHeaderActions = buildGridHeaderActions({

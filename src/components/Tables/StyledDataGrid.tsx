@@ -475,7 +475,7 @@ export const StyledDataGrid = React.forwardRef<HTMLDivElement, StyledDataGridPro
       gridPreferenceDefaultPageSize ??
       paginationModelState?.pageSize ??
       suppliedPaginationModel?.pageSize ??
-      25;
+      10;
     const preferenceAdapter = useGridPreferenceAdapter();
     const preference = useGridPreference<FilterGroup>({
       gridKey: gridKey ?? "SuperDataGrid.Disabled",

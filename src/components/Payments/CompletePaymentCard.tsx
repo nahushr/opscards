@@ -19,7 +19,7 @@ import { usePaymentGatewayConfiguration, type ExpressCheckoutConfiguration, type
 import { usePromoCode, type PromoApplyHandler, type PromoCodeOption } from "./utils/usePromoCode";
 import { type BillingAddressInfo } from "./StorefrontPaymentAndBilling";
 import { OrderSummaryCard, type AppliedPromoSummary, type OrderSummaryLine } from "../OrderAndShipments/OrderSummaryCard";
-import type { InsuranceQuote, InsuranceService } from "../../thirdPartyIntegrations/insuranceService";
+import type { InsuranceQuote, InsuranceService } from "../../integrations/insuranceService";
 import styles from "../../styles/dialogs.module.scss";
 
 export type CompletePaymentType = "full" | "partial";

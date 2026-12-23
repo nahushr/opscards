@@ -4,6 +4,16 @@ import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/grid.module.scss";
 
+export interface GridAuditCellItem {
+  actor?: GridAuditActor | string | null;
+  timestamp?: string | number | Date | null;
+  formattedTimestamp?: string | null;
+  locale?: string;
+  timeZone?: string;
+  showAvatar?: boolean;
+  showPhone?: boolean;
+}
+
 export interface GridAuditCellProps {
   /** User or system actor associated with the audited change. */
   actor?: GridAuditActor | string | null;
@@ -11,6 +21,8 @@ export interface GridAuditCellProps {
   timestamp?: string | number | Date | null;
   /** Optional preformatted timestamp, useful when preserving a host grid's exact date format. */
   formattedTimestamp?: string | null;
+  /** Optional array of audit entries to render multiple rows stacked cleanly. */
+  items?: readonly GridAuditCellItem[];
   locale?: string;
   timeZone?: string;
   emptyText?: string;
@@ -18,6 +30,8 @@ export interface GridAuditCellProps {
   testId?: string;
   /** Shows the actor's avatar initials or photo when rendered as a card or when enabled. */
   showAvatar?: boolean;
+  /** Shows the actor's phone number below email when available (defaults to true when phone data is present). */
+  showPhone?: boolean;
   /**
    * Whether to render the audit details inside a standalone OpsCards card surface
    * with borders, padding, and subtle elevation.
@@ -61,30 +75,48 @@ function normalizeActor(actor?: GridAuditCellProps["actor"]): Record<string, unk
     email: actor.email,
     emailAddress: actor.emailAddress,
     loginName: actor.loginName,
+    phone: actor.phone,
+    phoneNumber: actor.phoneNumber,
+    mobile: actor.mobile,
+    countryCode: actor.countryCode,
     avatarUrl: actorRecord.avatarUrl ?? actorRecord.profilePicture ?? actorRecord.profilePictureUrl ?? actorRecord.photoUrl ?? actorRecord.imageUrl,
     profilePicture: actorRecord.profilePicture,
   };
 }
 
-/** Actor and timestamp summary for audit columns or standalone cards. */
-export function GridAuditCell({
+function hasActorPhone(actor?: Record<string, unknown>): boolean {
+  if (!actor) return false;
+  const value = actor.phone ?? actor.phoneNumber ?? actor.mobile;
+  return value != null && String(value).trim() !== "";
+}
+
+function GridAuditCellEntry({
   actor,
   timestamp,
   formattedTimestamp,
   locale = "en-US",
   timeZone = "UTC",
-  emptyText,
+  emptyText = "",
   className,
   testId = "grid-audit-cell",
-  showAvatar: showAvatarProp,
-  card,
-  withCard,
-  asCard,
-}: Readonly<GridAuditCellProps>): JSX.Element {
-  const isCard = Boolean(card ?? withCard ?? asCard);
-  const resolvedEmptyText = emptyText ?? "";
-  const showAvatar = showAvatarProp ?? (isCard ? true : false);
+  showAvatar = false,
+  showPhone,
+  isCard = false,
+}: Readonly<{
+  actor?: GridAuditActor | string | null;
+  timestamp?: string | number | Date | null;
+  formattedTimestamp?: string | null;
+  locale?: string;
+  timeZone?: string;
+  emptyText?: string;
+  className?: string;
+  testId?: string;
+  showAvatar?: boolean;
+  showPhone?: boolean;
+  isCard?: boolean;
+}>): JSX.Element {
   const resolvedActor = normalizeActor(actor);
+  const resolvedShowPhone = showPhone ?? hasActorPhone(resolvedActor);
   const hasTimestamp = timestamp != null && String(timestamp).trim() !== "";
 
   return (
@@ -95,16 +127,16 @@ export function GridAuditCell({
       <GridUserDetailsCell
         value={resolvedActor}
         showAvatar={showAvatar}
-        showPhone={false}
+        showPhone={resolvedShowPhone}
         showAddress={false}
         showEmptyFields
-        emptyText={resolvedEmptyText}
+        emptyText={emptyText}
         testId={`${testId}-actor`}
       />
       <span className={styles.gridAuditTimestamp} data-test-id={`${testId}-timestamp`}>
         <AccessTimeOutlinedIcon aria-hidden="true" className={styles.gridValueIcon} />
         {formattedTimestamp != null ? (
-          <OpsText kind="inherit" component="span">{formattedTimestamp || resolvedEmptyText}</OpsText>
+          <OpsText kind="inherit" component="span">{formattedTimestamp || emptyText}</OpsText>
         ) : hasTimestamp ? (
           <GridDataCell
             type="datetime"
@@ -123,14 +155,78 @@ export function GridAuditCell({
                 timeZoneName: "short",
               },
             }}
-            emptyText={resolvedEmptyText}
+            emptyText={emptyText}
             testId={`${testId}-datetime`}
           />
         ) : (
-          <OpsText kind="secondary" component="span">{resolvedEmptyText}</OpsText>
+          <OpsText kind="secondary" component="span">{emptyText}</OpsText>
         )}
       </span>
     </div>
+  );
+}
+
+/** Actor and timestamp summary for audit columns or standalone cards. Supports single entry or array via `items`. */
+export function GridAuditCell({
+  actor,
+  timestamp,
+  formattedTimestamp,
+  items,
+  locale = "en-US",
+  timeZone = "UTC",
+  emptyText,
+  className,
+  testId = "grid-audit-cell",
+  showAvatar: showAvatarProp,
+  showPhone,
+  card,
+  withCard,
+  asCard,
+}: Readonly<GridAuditCellProps>): JSX.Element {
+  const isCard = Boolean(card ?? withCard ?? asCard);
+  const resolvedEmptyText = emptyText ?? "";
+  const defaultShowAvatar = showAvatarProp ?? (isCard ? true : false);
+
+  if (items && items.length > 0) {
+    return (
+      <div
+        className={className}
+        style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", minWidth: 0 }}
+        data-test-id={testId}
+      >
+        {items.map((item, index) => (
+          <GridAuditCellEntry
+            key={`${testId}-${index}`}
+            actor={item.actor}
+            timestamp={item.timestamp}
+            formattedTimestamp={item.formattedTimestamp}
+            locale={item.locale ?? locale}
+            timeZone={item.timeZone ?? timeZone}
+            emptyText={resolvedEmptyText}
+            testId={`${testId}-${index}`}
+            showAvatar={item.showAvatar ?? defaultShowAvatar}
+            showPhone={item.showPhone ?? showPhone}
+            isCard={isCard}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <GridAuditCellEntry
+      actor={actor}
+      timestamp={timestamp}
+      formattedTimestamp={formattedTimestamp}
+      locale={locale}
+      timeZone={timeZone}
+      emptyText={resolvedEmptyText}
+      className={className}
+      testId={testId}
+      showAvatar={defaultShowAvatar}
+      showPhone={showPhone}
+      isCard={isCard}
+    />
   );
 }
 

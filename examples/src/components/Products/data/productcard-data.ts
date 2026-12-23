@@ -1,5 +1,5 @@
 import type { ProductCardData, ProductCardLabels, ProductCardProps, ProductCardVariantData } from "@simplishelf/opscards";
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 

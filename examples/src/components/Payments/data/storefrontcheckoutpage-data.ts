@@ -1,10 +1,10 @@
 import { toast, type CheckoutCartItem, type CheckoutShippingMethod, type FulfillmentShipment, type StorefrontCheckoutPageProps } from "@simplishelf/opscards";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { mockInsuranceService } from "../../../services/mockInsuranceService";
-import { applyMockPromoCode, SAMPLE_SUGGESTED_PROMO_CODES } from "../../../services/mockPromoService";
-import { fetchShipmentRates } from "../../../services/shippoShipmentService";
-import { googlePayService } from "../../../services/googlePayService";
-import { paypalService } from "../../../services/paypalService";
+import { mockInsuranceService } from "../../../mockservices/mockInsuranceService";
+import { applyMockPromoCode, SAMPLE_SUGGESTED_PROMO_CODES } from "../../../mockservices/mockPromoService";
+import { fetchShipmentRates } from "../../../integrations/shippoShipmentService";
+import { googlePayService } from "../../../integrations/googlePayService";
+import { paypalService } from "../../../integrations/paypalService";
 import { shippingTestAddresses } from "../../OrderAndShipments/shippingTestAddresses";
 import { shippingPreviewCarrierConfiguration } from "../../OrderAndShipments/shippingPreviewConfig";
 import { sampleSavedCards, sampleSavedPaymentMethodLabels } from "./storefrontsavedpaymentmethodcard-data";

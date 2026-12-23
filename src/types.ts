@@ -100,19 +100,61 @@ export interface ClientCardMetric {
   value: string | number;
 }
 
+export interface ClientCardSocialLinks {
+  linkedin?: string;
+  instagram?: string;
+  facebook?: string;
+  x?: string;
+  youtube?: string;
+}
+
+/** Search-result metadata shown alongside a business in prospect-facing client cards. */
+export interface ClientCardBusinessProfileData {
+  subTitle?: string;
+  categoryName?: string;
+  price?: string;
+  claimThisBusiness?: boolean;
+  permanentlyClosed?: boolean;
+  temporarilyClosed?: boolean;
+  isAdvertisement?: boolean;
+  rank?: string | number;
+  domain?: string;
+  businessProfileId?: string;
+  kgmid?: string;
+  fid?: string;
+  searchPageUrl?: string;
+  language?: string;
+  additionalDetails?: Readonly<Record<string, unknown>>;
+}
+
 /** A client or organization record for account pickers and workspace dashboards. */
 export interface ClientCardData extends RegionFormat {
   id?: string;
   name: string;
   clientCode?: string;
   description?: string;
+  ownerDescription?: string;
+  employees?: number | string;
+  annualRevenue?: number | string;
+  fax?: string;
+  faxCountryCode?: string;
+  website?: string;
+  phone?: string;
+  phoneCountryCode?: string;
+  email?: string;
   industry?: string;
+  /** Product or service categories rendered as individual chips. */
+  categories?: string[];
   location?: string;
   logoUrl?: string;
+  /** Accessible text for the company logo image. The image is decorative by default. */
+  logoAlt?: string;
+  socialLinks?: ClientCardSocialLinks;
   status?: string;
   plan?: string;
   accentColor?: string;
   metrics?: ClientCardMetric[];
+  businessProfile?: ClientCardBusinessProfileData;
 }
 
 export interface EventAttendee {

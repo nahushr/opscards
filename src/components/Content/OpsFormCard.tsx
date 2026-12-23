@@ -8,18 +8,32 @@ export interface OpsFormCardProps {
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
+  headerAction?: ReactNode;
   children: ReactNode;
   testId?: string;
 }
 
 /** OpsCards-owned card frame for PolyForm-backed entity editors. */
-export function OpsFormCard({ title, subtitle, icon, children, testId }: Readonly<OpsFormCardProps>): JSX.Element {
+export function OpsFormCard({ title, subtitle, icon, headerAction, children, testId }: Readonly<OpsFormCardProps>): JSX.Element {
+  const hasHeader = Boolean(title || subtitle || icon || headerAction);
   return (
     <section className={styles.card} data-test-id={testId} data-testid={testId}>
-      <header className={styles.header}>
-        <OpsText kind="heading" component="h3">{icon}{title}</OpsText>
-        {subtitle && <OpsText kind="secondary" component="p">{subtitle}</OpsText>}
-      </header>
+      {hasHeader && (
+        <header
+          className={styles.header}
+          style={
+            headerAction
+              ? { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }
+              : undefined
+          }
+        >
+          <div style={{ minWidth: 0 }}>
+            {(title || icon) && <OpsText kind="heading" component="h3">{icon}{title}</OpsText>}
+            {subtitle && <OpsText kind="secondary" component="p">{subtitle}</OpsText>}
+          </div>
+          {headerAction && <div style={{ flexShrink: 0 }}>{headerAction}</div>}
+        </header>
+      )}
       {children}
     </section>
   );

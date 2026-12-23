@@ -4,22 +4,15 @@ import {
   mockUserGroupService,
   mockUserLogService,
   mockUserService,
-} from "../../services";
+} from "../../mockservices";
 import {
   addEditUserApiDoc,
   addEditUserGroupApiDoc,
   gridAuditCellApiDoc,
-  gridShippingAddressCellApiDoc,
-  gridUserDetailsCellApiDoc,
-  loginOpsCardApiDoc,
-  permissionCardApiDoc,
   permissionCategoryCardApiDoc,
   permissionsGridApiDoc,
-  storefrontAddressBookCardApiDoc,
-  userGroupCardApiDoc,
   userGroupGridApiDoc,
   userLogsGridApiDoc,
-  userProfileCardApiDoc,
   usersGridApiDoc,
   viewUserDetailsApiDoc,
   viewUserGroupDetailsApiDoc,
@@ -36,19 +29,14 @@ import {
   addEditUserProps,
   addEditUserGroupProps,
   gridAuditCellProps,
-  gridShippingAddressCellProps,
-  gridUserDetailsCellProps,
-  loginOpsCardProps,
-  permissionCardProps,
   permissionCategoryCardProps,
-  storefrontAddressBookCardProps,
-  userGroupCardProps,
-  userProfileCardProps,
   viewUserDetailsProps,
   viewUserGroupDetailsProps,
 } from "./data";
 
 import UsersGridExample from "./components/UsersGridExample";
+import GridActivityCellExample from "./components/GridActivityCellExample";
+import GridSessionTelemetryCellExample from "./components/GridSessionTelemetryCellExample";
 import UserGroupGridExample from "./components/UserGroupGridExample";
 import PermissionsGridExample from "./components/PermissionsGridExample";
 import UserLogsGridExample from "./components/UserLogsGridExample";
@@ -56,19 +44,13 @@ import ViewUserDetailsExample from "./components/ViewUserDetailsExample";
 import ViewUserGroupDetailsExample from "./components/ViewUserGroupDetailsExample";
 import AddEditUserExample from "./components/AddEditUserExample";
 import AddEditUserGroupExample from "./components/AddEditUserGroupExample";
-import LoginOpsCardExample from "./components/LoginOpsCardExample";
-import UserProfileCardExample from "./components/UserProfileCardExample";
-import UserGroupCardExample from "./components/UserGroupCardExample";
-import PermissionCardExample from "./components/PermissionCardExample";
-import PermissionDetailsCellExample from "./components/PermissionDetailsCellExample";
 import PermissionCategoryCardExample from "./components/PermissionCategoryCardExample";
-import StorefrontAddressBookCardExample from "./components/StorefrontAddressBookCardExample";
-import GridUserDetailsCellExample from "./components/GridUserDetailsCellExample";
 import GridUserAndRoleCellExample from "./components/GridUserAndRoleCellExample";
 import GridAuditCellExample from "./components/GridAuditCellExample";
-import GridShippingAddressCellExample from "./components/GridShippingAddressCellExample";
 
 import usersGridCode from "./components/UsersGridExample.tsx?raw";
+import gridActivityCellCode from "./components/GridActivityCellExample.tsx?raw";
+import gridSessionTelemetryCellCode from "./components/GridSessionTelemetryCellExample.tsx?raw";
 import userGroupGridCode from "./components/UserGroupGridExample.tsx?raw";
 import permissionsGridCode from "./components/PermissionsGridExample.tsx?raw";
 import userLogsGridCode from "./components/UserLogsGridExample.tsx?raw";
@@ -76,19 +58,72 @@ import viewUserDetailsCode from "./components/ViewUserDetailsExample.tsx?raw";
 import viewUserGroupDetailsCode from "./components/ViewUserGroupDetailsExample.tsx?raw";
 import addEditUserCode from "./components/AddEditUserExample.tsx?raw";
 import addEditUserGroupCode from "./components/AddEditUserGroupExample.tsx?raw";
-import loginOpsCardCode from "./components/LoginOpsCardExample.tsx?raw";
-import userProfileCardCode from "./components/UserProfileCardExample.tsx?raw";
-import userGroupCardCode from "./components/UserGroupCardExample.tsx?raw";
-import permissionCardCode from "./components/PermissionCardExample.tsx?raw";
-import permissionDetailsCellCode from "./components/PermissionDetailsCellExample.tsx?raw";
 import permissionCategoryCardCode from "./components/PermissionCategoryCardExample.tsx?raw";
-import storefrontAddressBookCardCode from "./components/StorefrontAddressBookCardExample.tsx?raw";
-import gridUserDetailsCellCode from "./components/GridUserDetailsCellExample.tsx?raw";
 import gridUserAndRoleCellCode from "./components/GridUserAndRoleCellExample.tsx?raw";
 import gridAuditCellCode from "./components/GridAuditCellExample.tsx?raw";
-import gridShippingAddressCellCode from "./components/GridShippingAddressCellExample.tsx?raw";
 
 export const userComponents: ComponentDoc[] = [
+  {
+    ...gridAuditCellApiDoc,
+    category: "User",
+    dataPreview: { ...gridAuditCellProps },
+    code: gridAuditCellCode,
+    render: () => <GridAuditCellExample />,
+  },
+  {
+    ...permissionCategoryCardApiDoc,
+    category: "User",
+    dataPreview: { ...permissionCategoryCardProps },
+    code: permissionCategoryCardCode,
+    render: () => <PermissionCategoryCardExample />,
+  },
+  {
+    id: "grid-user-and-role-cell",
+    name: "GridUserAndRoleCell",
+    category: "User",
+    description: "First column cell of UsersGrid combining avatar identity, email, phone with country flag, DOB, and a unique data-driven role chip.",
+    tags: ["User", "Role", "Avatar", "DOB", "Phone", "Grid Cells"],
+    props: [
+      { name: "value", type: "unknown", required: false, description: "User details object passed to GridUserDetailsCell." },
+      { name: "row", type: "Record<string, unknown>", required: false, description: "Full grid row containing role, roleColor, phone, countryCode, and dateOfBirth." },
+      { name: "roleColor", type: "string", required: false, description: "Explicit color for the role chip (falls back to row.roleColor)." },
+      { name: "showAvatar", type: "boolean", required: false, description: "Show avatar image or initials fallback." },
+    ],
+    dataPreview: { sampleUser: mockUserService.getAllRowsSnapshot()[0] },
+    code: gridUserAndRoleCellCode,
+    render: () => <GridUserAndRoleCellExample />,
+  },
+  {
+    id: "grid-activity-cell",
+    name: "GridActivityCell",
+    category: "User",
+    description: "Reusable audit activity cell displaying the event action, severity level chip, and description. Reused inside UserLogsGrid.",
+    tags: ["User", "Audit", "Activity", "Logs", "Grid Cells"],
+    props: [
+      { name: "action", type: "string", required: false, description: "Event action identifier (e.g. USER_AUTHENTICATION)." },
+      { name: "description", type: "string", required: false, description: "Human-readable description of the event." },
+      { name: "level", type: "string", required: false, description: "Log severity level (INFO, WARN, ERROR, SUCCESS)." },
+      { name: "levelColor", type: "string", required: false, description: "Optional explicit color override for the level chip." },
+    ],
+    dataPreview: { sampleLog: mockUserLogService.getAllRowsSnapshot()[0] },
+    code: gridActivityCellCode,
+    render: () => <GridActivityCellExample />,
+  },
+  {
+    id: "grid-session-telemetry-cell",
+    name: "GridSessionTelemetryCell",
+    category: "User",
+    description: "Reusable session & network telemetry cell displaying IP address, session ID (with one-click copy), and summarized user agent with full tooltip. Reused inside UserLogsGrid.",
+    tags: ["User", "Session", "Network", "IP", "Telemetry", "Grid Cells"],
+    props: [
+      { name: "ipAddress", type: "string", required: false, description: "Client IP address with one-click copy." },
+      { name: "sessionId", type: "string", required: false, description: "Active session identifier with one-click copy." },
+      { name: "userAgent", type: "string", required: false, description: "Raw user-agent string summarized by browser/OS with full tooltip." },
+    ],
+    dataPreview: { sampleLog: mockUserLogService.getAllRowsSnapshot()[0] },
+    code: gridSessionTelemetryCellCode,
+    render: () => <GridSessionTelemetryCellExample />,
+  },
   {
     ...usersGridApiDoc,
     category: "User",
@@ -164,102 +199,6 @@ export const userComponents: ComponentDoc[] = [
     dataPreview: { ...addEditUserGroupProps },
     code: addEditUserGroupCode,
     render: () => <AddEditUserGroupExample />,
-  },
-  {
-    ...loginOpsCardApiDoc,
-    category: "User",
-    dataPreview: { ...loginOpsCardProps },
-    code: loginOpsCardCode,
-    render: () => <LoginOpsCardExample />,
-  },
-  {
-    ...userProfileCardApiDoc,
-    category: "User",
-    dataPreview: { ...userProfileCardProps },
-    code: userProfileCardCode,
-    render: () => <UserProfileCardExample />,
-  },
-  {
-    ...userGroupCardApiDoc,
-    category: "User",
-    dataPreview: { ...userGroupCardProps },
-    code: userGroupCardCode,
-    render: () => <UserGroupCardExample />,
-  },
-  {
-    ...permissionCardApiDoc,
-    category: "User",
-    dataPreview: { ...permissionCardProps },
-    code: permissionCardCode,
-    render: () => <PermissionCardExample />,
-  },
-  {
-    id: "permission-details-cell",
-    name: "PermissionDetailsCell",
-    category: "User",
-    description: "Self-contained permission details cell combining name, code pill, category chip, and truncated description with a local 'See more' modal.",
-    tags: ["Permission", "Security", "Category", "Modal", "Grid Cells"],
-    props: [
-      { name: "name", type: "string", required: true, description: "Human-readable permission name." },
-      { name: "code", type: "string", required: false, description: "Machine-readable permission code." },
-      { name: "category", type: "string", required: false, description: "Permission category chip label." },
-      { name: "description", type: "string", required: false, description: "Full description text (truncates with 'See more' modal above limit)." },
-      { name: "descriptionPreviewLimit", type: "number", required: false, default: "140", description: "Character threshold before truncating description." },
-    ],
-    dataPreview: { samplePermission: mockPermissionService.getAllRowsSnapshot()[0] },
-    code: permissionDetailsCellCode,
-    render: () => <PermissionDetailsCellExample />,
-  },
-  {
-    ...permissionCategoryCardApiDoc,
-    category: "User",
-    dataPreview: { ...permissionCategoryCardProps },
-    code: permissionCategoryCardCode,
-    render: () => <PermissionCategoryCardExample />,
-  },
-  {
-    ...storefrontAddressBookCardApiDoc,
-    category: "User",
-    dataPreview: { ...storefrontAddressBookCardProps },
-    code: storefrontAddressBookCardCode,
-    render: () => <StorefrontAddressBookCardExample />,
-  },
-  {
-    ...gridUserDetailsCellApiDoc,
-    category: "User",
-    dataPreview: { ...gridUserDetailsCellProps },
-    code: gridUserDetailsCellCode,
-    render: () => <GridUserDetailsCellExample />,
-  },
-  {
-    id: "grid-user-and-role-cell",
-    name: "GridUserAndRoleCell",
-    category: "User",
-    description: "First column cell of UsersGrid combining avatar identity, email, phone with country flag, DOB, and a unique data-driven role chip.",
-    tags: ["User", "Role", "Avatar", "DOB", "Phone", "Grid Cells"],
-    props: [
-      { name: "value", type: "unknown", required: false, description: "User details object passed to GridUserDetailsCell." },
-      { name: "row", type: "Record<string, unknown>", required: false, description: "Full grid row containing role, roleColor, phone, countryCode, and dateOfBirth." },
-      { name: "roleColor", type: "string", required: false, description: "Explicit color for the role chip (falls back to row.roleColor)." },
-      { name: "showAvatar", type: "boolean", required: false, description: "Show avatar image or initials fallback." },
-    ],
-    dataPreview: { sampleUser: mockUserService.getAllRowsSnapshot()[0] },
-    code: gridUserAndRoleCellCode,
-    render: () => <GridUserAndRoleCellExample />,
-  },
-  {
-    ...gridAuditCellApiDoc,
-    category: "User",
-    dataPreview: { ...gridAuditCellProps },
-    code: gridAuditCellCode,
-    render: () => <GridAuditCellExample />,
-  },
-  {
-    ...gridShippingAddressCellApiDoc,
-    category: "User",
-    dataPreview: { ...gridShippingAddressCellProps },
-    code: gridShippingAddressCellCode,
-    render: () => <GridShippingAddressCellExample />,
   },
 ];
 

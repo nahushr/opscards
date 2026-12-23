@@ -1,5 +1,5 @@
 import { toast, type AddEditPromotionProps, type AddEditPromotionValues } from "@simplishelf/opscards";
-import { fetchUserGroups, fetchUsers } from "../../../services";
+import { fetchUserGroups, fetchUsers } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 const allUsers = fetchUsers({ start: 0, end: 500 });

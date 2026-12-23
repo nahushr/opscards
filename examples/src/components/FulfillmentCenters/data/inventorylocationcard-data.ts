@@ -1,5 +1,5 @@
 import type { InventoryLocationCardData, InventoryLocationCardLabels, InventoryLocationCardProps } from "@simplishelf/opscards";
-import { fetchPickupLocations } from "../../../services";
+import { fetchPickupLocations } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 const loc = fetchPickupLocations({ start: 0, end: 1 })[0];

@@ -2,7 +2,7 @@ import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
 import type { OpsBaseComponentProps } from "../../models";
 import { OpsText } from "../Primitives/typography";
 import { TextFieldInput } from "../Primitives/inputs";
-import type { ShippoConfiguration } from "../../thirdPartyIntegrations/shippoService";
+import type { ShippoConfiguration } from "../../integrations/shippoService";
 import styles from "../../styles/orders.module.scss";
 
 /** Client-side value supplied by the host application for its server-side Shippo rate proxy. */

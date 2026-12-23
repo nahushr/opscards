@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ProductReview } from "@simplishelf/opscards";
 import { additionalReviews, productReviewProps } from "../data/productreview-data";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
-import { searchGifs } from "../../../services/giphyService";
+import { searchGifs } from "../../../integrations/giphyService";
 
 export default function ProductReviewExample(): JSX.Element {
   const [mode, setMode] = useState<"store" | "customer">("store");

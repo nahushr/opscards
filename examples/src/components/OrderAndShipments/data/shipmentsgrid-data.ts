@@ -5,7 +5,7 @@ import {
   type SuperDataGridDataRequest,
   type SuperDataGridSaveViewPayload,
 } from "@simplishelf/opscards";
-import { mockInsuranceService, mockShipmentService, type MockShipmentRow } from "../../../services";
+import { mockInsuranceService, mockShipmentService, type MockShipmentRow } from "../../../mockservices";
 import { logToShowcaseConsole } from "../../../utils/showcaseLogger";
 
 export const shipmentsGridEndpoints: NonNullable<ShipmentsGridProps["endpoints"]> = {

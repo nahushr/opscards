@@ -29,7 +29,7 @@ export * from "./components/Chat";
 export * from "./components/Navigation";
 export * from "./components/Primitives";
 export * from "./components/Toast";
-export * from "./thirdPartyIntegrations";
+export * from "./integrations";
 
 // Utilities & formatters
 export {
@@ -57,8 +57,10 @@ export * from "./components/OrderAndShipments/utils/cart";
 export type {
   EventAttendee,
   EventDetailsCardData,
+  ClientCardBusinessProfileData,
   ClientCardData,
   ClientCardMetric,
+  ClientCardSocialLinks,
   MetricCardData,
   OpsCardProps,
   ProductCardData,

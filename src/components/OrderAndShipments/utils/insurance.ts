@@ -47,7 +47,7 @@ export function paymentSummaryLines(row: Record<string, unknown>, currency: stri
 }
 
 /** Build a provider request only when the order supplies the required shipment data. */
-export function figuralParcelRequest(row: Record<string, unknown>, shipmentValue: unknown): import("../../../thirdPartyIntegrations/insuranceService").FiguralParcelRequest | undefined {
+export function figuralParcelRequest(row: Record<string, unknown>, shipmentValue: unknown): import("../../../integrations/insuranceService").FiguralParcelRequest | undefined {
   const shipment = record(shipmentValue);
   const summary = record(row.orderSummary);
   const destination = record(summary.address ?? row.address ?? row.shippingAddress);

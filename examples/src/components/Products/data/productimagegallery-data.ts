@@ -58,7 +58,7 @@ export const sampleProductImageGalleryLabels: ProductImageGalleryLabels = {
 };
 
 
-import { fetchProducts } from "../../../services";
+import { fetchProducts } from "../../../mockservices";
 
 /** Fetches sample gallery images & variants from mockProductService (serverProducts1000.json). */
 function getSampleGalleryData() {
