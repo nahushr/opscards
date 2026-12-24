@@ -1,3 +1,9 @@
+import ClientLandingPageExample from "./components/ClientLandingPageExample";
+import clientLandingPageCode from "./components/ClientLandingPageExample.tsx?raw";
+import { sampleLandingClients } from "./data/clientlandingpage-data";
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildCustomerLeadsDashboard } from "../executiveDashboardsDataPart2";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { mockContactedProspectService, mockLeadService } from "../../mockservices";
 import {
@@ -73,6 +79,37 @@ import prospectFinderSearchPanelCode from "./components/ProspectFinderSearchPane
 import reachedOutLeadsGridCode from "./components/ReachedOutLeadsGridExample.tsx?raw";
 
 export const customerComponents: ComponentDoc[] = [
+  {
+    id: "customer-leads-executive-dashboard",
+    name: "CustomerLeadsExecutiveDashboard",
+    category: "Customer",
+    description: "Executive customer and lead dashboard showing recorded lifetime value and repeat orders, current pipeline stages, source and owner coverage, and target-account company revenue.",
+    tags: ["Dashboard", "Executive", "Customers", "Leads", "LTV", "Pipeline"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven customer-value, lead-stage, source, owner, and target-account snapshot computed from customer and lead records." }],
+    dataPreview: buildCustomerLeadsDashboard(),
+    code: `import ClientLandingPageExample from "./components/ClientLandingPageExample";
+import clientLandingPageCode from "./components/ClientLandingPageExample.tsx?raw";
+import { sampleLandingClients } from "./data/clientlandingpage-data";
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildCustomerLeadsDashboard } from "../executiveDashboardsDataPart2";\n\nexport default function CustomerLeadsExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildCustomerLeadsDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildCustomerLeadsDashboard()} />,
+  },
+  {
+    id: "client-landing-page",
+    name: "ClientLandingPage",
+    category: "Customer",
+    description: "Directory landing page displaying 100 searchable client cards with status filters and SuperDataGrid-style pagination.",
+    tags: ["Clients", "Directory", "Landing Page", "Search", "Pagination"],
+    props: [
+      { name: "clients", type: "readonly ClientCardData[]", required: true, description: "Array of client card records displayed in the paginated directory." },
+      { name: "defaultPageSize", type: "number", required: false, default: "12", description: "Initial number of client cards shown per page." },
+      { name: "pageSizeOptions", type: "readonly number[]", required: false, default: "[9, 12, 24, 48, 100]", description: "Available page size options in the SuperDataGrid-style pagination bar." },
+      { name: "showStatusFilter", type: "boolean", required: false, default: "true", description: "Show status filter pills next to the search bar." },
+      { name: "onClientClick", type: "(client: ClientCardData) => void", required: false, description: "Called when a user clicks a client card." },
+    ],
+    dataPreview: { clients: sampleLandingClients.slice(0, 6), totalClients: sampleLandingClients.length },
+    code: clientLandingPageCode,
+    render: () => <ClientLandingPageExample />,
+  },
   {
     ...clientCardApiDoc,
     category: "Customer",
@@ -332,5 +369,12 @@ export const customerCategory: FeatureGroup = {
   icon: "user",
   badge: `${customerComponents.length} Cards`,
   description: "Customer accounts, storefronts, CRM leads, and prospect discovery.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "customers",
+    "opscards-customers",
+    "Customer/Leads covers company settings, third-party integrations, CRM leads, prospects, customer LTV accounts, and executive pipeline analytics. Connect AI to Customer/Leads only (--scope customers) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: customerComponents,
 };

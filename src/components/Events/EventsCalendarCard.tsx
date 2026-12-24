@@ -86,6 +86,12 @@ export interface EventsCalendarCardProps extends Omit<HTMLAttributes<HTMLDivElem
   data: EventsCalendarCardData;
   testId?: string;
   labels?: Partial<EventsCalendarCardLabels>;
+  /** Hide the title, description, and icon header row when false (default true). */
+  showHeader?: boolean;
+  /** Optional handler to display an Add Event button in the toolbar. */
+  onAddEvent?: () => void;
+  /** Custom label for the Add Event button (default "Add event"). */
+  addEventLabel?: string;
   onEventSelect?: (event: EventsCalendarEventData) => void;
   onSlotSelect?: (slot: EventsCalendarSlotSelection) => void;
   onDateChange?: (date: Date) => void;
@@ -131,6 +137,9 @@ export function EventsCalendarCard({
   data,
   testId,
   labels: labelsOverride,
+  showHeader = true,
+  onAddEvent,
+  addEventLabel = "Add event",
   onEventSelect,
   onSlotSelect,
   onDateChange,
@@ -184,23 +193,67 @@ export function EventsCalendarCard({
       className={["ops-events-calendar-card", className].filter(Boolean).join(" ")}
       data-testid={testId}
     >
-      <header className="ops-events-calendar-card__header">
-        <div className="ops-events-calendar-card__intro">
-          <span className="ops-events-calendar-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
-              <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" />
-            </svg>
+      {!showHeader && onAddEvent && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            gap: 10,
+            flexWrap: "wrap",
+          }}
+        >
+          <span className="ops-events-calendar-card__count">
+            {interpolate(labels.eventCountTemplate, { count: calendarEvents.length })}
           </span>
-          <div>
-            <h2>{data.title ?? "Events calendar"}</h2>
-            {data.description && <p>{data.description}</p>}
-          </div>
+          <button
+            type="button"
+            className="ops-events-calendar-card__add-btn"
+            onClick={onAddEvent}
+            data-testid={testId ? `${testId}-add-event` : "events-calendar-add-event"}
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>{addEventLabel}</span>
+          </button>
         </div>
-        <span className="ops-events-calendar-card__count">
-          {interpolate(labels.eventCountTemplate, { count: calendarEvents.length })}
-        </span>
-      </header>
+      )}
+
+      {showHeader && (
+        <header className="ops-events-calendar-card__header">
+          <div className="ops-events-calendar-card__intro">
+            <span className="ops-events-calendar-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+                <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" />
+              </svg>
+            </span>
+            <div>
+              <h2>{data.title ?? "Events calendar"}</h2>
+              {data.description && <p>{data.description}</p>}
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
+            <span className="ops-events-calendar-card__count">
+              {interpolate(labels.eventCountTemplate, { count: calendarEvents.length })}
+            </span>
+            {onAddEvent && (
+              <button
+                type="button"
+                className="ops-events-calendar-card__add-btn"
+                onClick={onAddEvent}
+                data-testid={testId ? `${testId}-add-event` : "events-calendar-add-event"}
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>{addEventLabel}</span>
+              </button>
+            )}
+          </div>
+        </header>
+      )}
 
       <div className="ops-events-calendar-card__toolbar">
         <div className="ops-events-calendar-card__navigation" aria-label="Calendar navigation">

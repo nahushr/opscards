@@ -1,3 +1,6 @@
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildSupportDashboard } from "../executiveDashboardsDataPart2";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { supportTicketCardApiDoc } from "../Customer/apiDoc/supportticketcard-api";
 import { sampleTickets, supportTicketCardProps } from "../Customer/data/legacy-data";
@@ -20,6 +23,17 @@ import { SUPPORT_GRID_API_ENDPOINTS, supportGridProps } from "./data/supportgrid
 import { mockSupportService } from "../../mockservices";
 
 const supportContactUsComponents: ComponentDoc[] = [
+  {
+    id: "support-executive-dashboard",
+    name: "SupportExecutiveDashboard",
+    category: "Support/Contact Us",
+    description: "Executive support dashboard showing unresolved backlog, resolved share, thread reply load, ticket cohorts, and latest-update timing.",
+    tags: ["Dashboard", "Executive", "Support", "Backlog", "Tickets"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven queue, status, resolved-share, reply-load, and ticket-cohort snapshot computed from support ticket records." }],
+    dataPreview: buildSupportDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildSupportDashboard } from "../executiveDashboardsDataPart2";\n\nexport default function SupportExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildSupportDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildSupportDashboard()} />,
+  },
   {
     ...supportQueueOverviewApiDoc,
     category: "Support/Contact Us",
@@ -68,5 +82,12 @@ export const supportContactUsCategory: FeatureGroup = {
   icon: "chat",
   badge: `${supportContactUsComponents.length} Cards`,
   description: "Customer support queues, contact requests, and service operations.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "support",
+    "opscards-support",
+    "Support/Contact Us covers support queue overviews, ticket cards, add/edit forms, ticket detail threads, and executive resolution analytics. Connect AI to Support only (--scope support) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: supportContactUsComponents,
 };

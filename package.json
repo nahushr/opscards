@@ -54,10 +54,14 @@
   },
   "files": [
     "dist",
+    "mcp",
     "README.md",
     "LICENSE",
     "assets"
   ],
+  "bin": {
+    "opscards-mcp": "./mcp/server.mjs"
+  },
   "sideEffects": [
     "**/*.css"
   ],
@@ -68,7 +72,10 @@
     "prepack": "npm run build",
     "dev:example": "npm run build && npm run dev --workspace opscards-example",
     "build:example": "npm run build && npm run build --workspace opscards-example",
-    "preview:example": "npm run preview --workspace opscards-example"
+    "preview:example": "npm run preview --workspace opscards-example",
+    "mcp": "node mcp/server.mjs --scope all",
+    "mcp:all": "node mcp/server.mjs --scope all",
+    "mcp:products": "node mcp/server.mjs --scope products"
   },
   "workspaces": [
     "examples"

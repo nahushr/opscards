@@ -187,5 +187,45 @@ export const productCategory: FeatureGroup = {
   icon: "product",
   badge: `${productComponents.length} Cards`,
   description: "Product cards, pricing, visual galleries, variants, and catalog grids.",
+  mcpEnabled: true,
+  mcpGuide: {
+    scope: "products",
+    serverName: "opscards-products",
+    overview:
+      "Products is the complete catalog module for OpsCards — covering 15 plug-and-play components (executive analytics dashboard, server-capable ProductGrid, AddEditProduct CRUD form, ViewProductDetails with linked Orders & POs, galleries, allocation queue, reviews, and storefront cards). Connect an AI agent to just Products using --scope products, or to the entire OpsCards project using --scope all.",
+    moduleCommand: "npx -y -p @simplishelf/opscards opscards-mcp --scope products",
+    globalCommand: "npx -y -p @simplishelf/opscards opscards-mcp --scope all",
+    moduleConfigJson: JSON.stringify(
+      {
+        mcpServers: {
+          "opscards-products": {
+            command: "npx",
+            args: ["-y", "-p", "@simplishelf/opscards", "opscards-mcp", "--scope", "products"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    globalConfigJson: JSON.stringify(
+      {
+        mcpServers: {
+          opscards: {
+            command: "npx",
+            args: ["-y", "-p", "@simplishelf/opscards", "opscards-mcp", "--scope", "all"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    tools: [
+      "list_products_components",
+      "get_product_component_info",
+      "search_products_catalog",
+      "get_product_details",
+      "get_product_executive_metrics",
+    ],
+  },
   components: productComponents,
 };

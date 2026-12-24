@@ -8,6 +8,7 @@ export interface OpsCardFeatureSidebarEntry {
   icon?: ReactNode;
   count?: string | number;
   reviewed?: boolean;
+  mcpEnabled?: boolean;
   disabled?: boolean;
 }
 
@@ -32,6 +33,7 @@ export interface OpsCardFeatureSidebarProps {
     featureModules: string;
     inThisFeature: string;
     reviewed?: string;
+    mcpEnabled?: string;
   };
   maxHeight?: number | string;
   onNavigate?: (entry: OpsCardFeatureSidebarEntry) => void;
@@ -41,6 +43,21 @@ export interface OpsCardFeatureSidebarProps {
 const Check = ({ className }: { className?: string }): JSX.Element => (
   <svg className={className} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ClaudeMcpBadge = ({ className }: { className?: string }): JSX.Element => (
+  <svg className={className} width="14" height="14" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <rect width="48" height="48" rx="10" fill="#2A1E17" />
+    <g stroke="#D97757" strokeWidth="3.2" strokeLinecap="round">
+      <line x1="24" y1="11" x2="24" y2="37" />
+      <line x1="11" y1="24" x2="37" y2="24" />
+      <line x1="14.8" y1="14.8" x2="33.2" y2="33.2" />
+      <line x1="33.2" y1="14.8" x2="14.8" y2="33.2" />
+      <line x1="19" y1="12" x2="29" y2="36" />
+      <line x1="29" y1="12" x2="19" y2="36" />
+    </g>
+    <circle cx="24" cy="24" r="3.5" fill="#F4A282" />
   </svg>
 );
 
@@ -69,6 +86,11 @@ function SidebarEntry({
         </span>
       ) : (
         <span className={styles.featureSidebarReviewedSpacer} aria-hidden="true" />
+      )}
+      {entry.mcpEnabled && (
+        <span className={styles.featureSidebarMcp} role="img" aria-label={labels.mcpEnabled ?? "MCP server available"} title={labels.mcpEnabled ?? "MCP server available — AI can connect to this tab"}>
+          <ClaudeMcpBadge />
+        </span>
       )}
       <span className={styles.featureSidebarIcon} aria-hidden="true">{entry.icon}</span>
       <span className={styles.featureSidebarLabel}>{entry.label}</span>

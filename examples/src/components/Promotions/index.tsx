@@ -1,3 +1,6 @@
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildPromotionsDashboard } from "../executiveDashboardsDataPart2";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { mockPromoService } from "../../mockservices";
 import { addEditPromotionApiDoc, promoGridApiDoc, viewPromotionDetailsApiDoc } from "./apiDoc";
@@ -12,6 +15,17 @@ import viewPromotionDetailsCode from "./components/ViewPromotionDetailsExample.t
 import addEditPromotionCode from "./components/AddEditPromotionExample.tsx?raw";
 
 export const promotionsComponents: ComponentDoc[] = [
+  {
+    id: "promotions-executive-dashboard",
+    name: "PromotionsExecutiveDashboard",
+    category: "Promotions",
+    description: "Executive promotion dashboard covering campaign lifecycle, redemptions against usage limits, active campaigns nearing their cap, and category coverage.",
+    tags: ["Dashboard", "Executive", "Promotions", "Discounts", "Margins"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven KPI, campaign lifecycle, usage-limit, discount-type, and category snapshot computed from promotion records." }],
+    dataPreview: buildPromotionsDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildPromotionsDashboard } from "../executiveDashboardsDataPart2";\n\nexport default function PromotionsExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildPromotionsDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildPromotionsDashboard()} />,
+  },
   {
     ...promoGridApiDoc,
     category: "Promotions",
@@ -47,5 +61,12 @@ export const promotionsCategory: FeatureGroup = {
   badge: `${promotionsComponents.length} Cards`,
   description:
     "Promotions management, discount codes, offer redemption lifecycles, and campaign governance.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "promotions",
+    "opscards-promotions",
+    "Promotions covers discount codes, offer lifecycle management, margin governance, and executive campaign analytics. Connect AI to Promotions only (--scope promotions) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: promotionsComponents,
 };

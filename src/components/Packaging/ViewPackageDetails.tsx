@@ -1,7 +1,11 @@
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PhotoLibraryOutlinedIcon from "@mui/icons-material/PhotoLibraryOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import type { ReactNode } from "react";
 import type { OpsAuditMetadata, OpsViewFieldsProps } from "../../models";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { resolveOpsIcon, type OpsIconValue } from "../../utils/iconResolver";
@@ -107,6 +111,12 @@ export interface ViewPackageDetailsProps extends OpsViewFieldsProps {
   imageGalleryLabels?: ProductImageGalleryLabels;
   locationLabels?: ProductStockLocationListLabels;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
+  /** Optional Purchase Orders grid rendered inside the Orders & Purchase Orders master card above Notes. */
+  purchaseOrdersContent?: ReactNode;
+  /** Optional Orders grid rendered inside the Orders & Purchase Orders master card above Notes. */
+  ordersContent?: ReactNode;
+  ordersAndPurchaseOrdersTitle?: string;
+  ordersAndPurchaseOrdersSubtitle?: string;
 }
 
 /** Read-only package specifications, images, and inventory by location arranged in master cards. */
@@ -118,6 +128,10 @@ export function ViewPackageDetails({
   imageGalleryLabels = DEFAULT_IMAGE_GALLERY_LABELS,
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
   inventoryDialog,
+  purchaseOrdersContent,
+  ordersContent,
+  ordersAndPurchaseOrdersTitle = "Orders & Purchase Orders",
+  ordersAndPurchaseOrdersSubtitle = "Orders and purchase orders packed using this package.",
   className,
   style,
   testId = "view-package-details",
@@ -307,6 +321,53 @@ export function ViewPackageDetails({
             disabledBgCard
             testId={`${testId}-stock-locations`}
           />
+        </section>
+      )}
+
+      {(purchaseOrdersContent || ordersContent) && (
+        <section
+          className={styles.card}
+          data-testid={`${testId}-orders-and-purchase-orders`}
+          data-test-id={`${testId}-orders-and-purchase-orders`}
+        >
+          <header className={styles.header}>
+            <OpsText kind="heading" component="h3">
+              <ReceiptLongOutlinedIcon /> {ordersAndPurchaseOrdersTitle}
+            </OpsText>
+            {ordersAndPurchaseOrdersSubtitle && (
+              <OpsText kind="secondary" component="p">
+                {ordersAndPurchaseOrdersSubtitle}
+              </OpsText>
+            )}
+          </header>
+          <div style={{ display: "grid", gap: 24, width: "100%", minWidth: 0 }}>
+            {purchaseOrdersContent && (
+              <section style={{ display: "grid", gap: 12, width: "100%", minWidth: 0 }}>
+                <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                  <LocalShippingOutlinedIcon aria-hidden="true" />
+                  <span>Purchase Orders</span>
+                </OpsText>
+                <div style={{ width: "100%", minWidth: 0 }}>{purchaseOrdersContent}</div>
+              </section>
+            )}
+            {ordersContent && (
+              <section
+                style={{
+                  display: "grid",
+                  gap: 12,
+                  width: "100%",
+                  minWidth: 0,
+                  ...(purchaseOrdersContent ? { borderTop: "1px solid #e5ece9", paddingTop: 22 } : {}),
+                }}
+              >
+                <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                  <ShoppingBagOutlinedIcon aria-hidden="true" />
+                  <span>Orders</span>
+                </OpsText>
+                <div style={{ width: "100%", minWidth: 0 }}>{ordersContent}</div>
+              </section>
+            )}
+          </div>
         </section>
       )}
 

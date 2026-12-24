@@ -40,11 +40,24 @@ export interface ComponentDoc {
   render: () => ReactNode;
 }
 
+export interface FeatureMcpGuide {
+  scope: string;
+  serverName: string;
+  overview: string;
+  moduleCommand: string;
+  globalCommand: string;
+  moduleConfigJson: string;
+  globalConfigJson: string;
+  tools: string[];
+}
+
 export interface FeatureGroup {
   id: string;
   name: string;
   icon: string;
   badge: string;
   description: string;
+  mcpEnabled?: boolean;
+  mcpGuide?: FeatureMcpGuide;
   components: ComponentDoc[];
 }

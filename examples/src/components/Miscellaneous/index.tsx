@@ -13,6 +13,8 @@ import {
   type TodoListTask,
 } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { fetchUsers } from "../../mockservices/mockUserService";
+import { fetchUserGroups } from "../../mockservices/mockUserGroupService";
 import { policyCardComponents } from "./policyCards";
 import { contactDetailsCardComponent } from "./contactDetailsCard";
 import { resourceListComponent } from "./resourceListCard";
@@ -155,7 +157,7 @@ const calendarEventLabels: CalendarEventFormLabels = {
   saving: "Saving…",
 };
 
-const calendarEventFormProps: Omit<CalendarEventFormCardProps, "onSubmit" | "onCancel"> = {
+export const calendarEventFormProps: Omit<CalendarEventFormCardProps, "onSubmit" | "onCancel"> = {
   initialEvent: {
     eventName: "Q4 fulfillment planning",
     eventType: "WORKSHOP",
@@ -170,6 +172,8 @@ const calendarEventFormProps: Omit<CalendarEventFormCardProps, "onSubmit" | "onC
   },
   invitees: sampleInvitees,
   inviteGroups: sampleInviteGroups,
+  userRows: fetchUsers({ start: 0, end: 25 }),
+  userGroupRows: fetchUserGroups(0, 25),
   labels: calendarEventLabels,
   eventTypes: calendarEventTypes,
   priorities: calendarEventPriorities,
@@ -181,7 +185,7 @@ const calendarEventFormProps: Omit<CalendarEventFormCardProps, "onSubmit" | "onC
 
 function CalendarEventFormExample(): JSX.Element {
   return (
-    <div style={{ width: "100%", maxWidth: 940, margin: "0 auto", display: "grid", gap: 12 }}>
+    <div style={{ width: "100%", display: "grid", gap: 12 }}>
       <CalendarEventFormCard
         {...calendarEventFormProps}
         onSubmit={() => undefined}

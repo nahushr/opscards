@@ -16,6 +16,9 @@ import messagesGridCode from "./components/MessagesGridExample.tsx?raw";
 import messageSettingsCardCode from "./components/MessageSettingsCardExample.tsx?raw";
 import messageDetailCardCode from "./components/MessageDetailCardExample.tsx?raw";
 import viewMessageDetailsCode from "./components/ViewMessageDetailsExample.tsx?raw";
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildChatDashboard } from "../executiveDashboardsDataPart2";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels } from "@simplishelf/opscards";
 import { addEditMessageProps, messageFormTestData } from "./data/addEditMessage-data";
@@ -188,6 +191,17 @@ const messageDetailCardDoc: ComponentDoc = {
 };
 
 export const chatComponents: ComponentDoc[] = [
+  {
+    id: "chat-discussions-executive-dashboard",
+    name: "ChatDiscussionsExecutiveDashboard",
+    category: "Chat",
+    description: "Executive messaging dashboard covering unread backlog, high-priority messages, attachments, tagged discussion topics, and sender activity.",
+    tags: ["Dashboard", "Executive", "Chat", "Messaging", "Topics"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven KPI, sender, topic, priority, unread, and attachment snapshot computed from message records." }],
+    dataPreview: buildChatDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildChatDashboard } from "../executiveDashboardsDataPart2";\n\nexport default function ChatDiscussionsExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildChatDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildChatDashboard()} />,
+  },
   messageSettingsCardDoc,
   messageDetailCardDoc,
   {
@@ -241,5 +255,12 @@ export const chatCategory: FeatureGroup = {
   badge: `${chatComponents.length} Cards`,
   description:
     "Participant chat, AI assistant conversations, messages inboxes, and communication grids.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "chat",
+    "opscards-chat",
+    "Chat & Discussions covers threaded chat, AI Bot Chat, message lists, message settings, MessagesGrid, and executive communication analytics. Connect AI to Chat & Discussions only (--scope chat) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: chatComponents,
 };

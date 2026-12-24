@@ -1,4 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -173,6 +176,14 @@ export interface ViewPickupLocationDetailsProps extends OpsViewFieldsProps {
   productGrid?: ViewPickupLocationProductGridOptions;
   /** Shared PackageGrid labels, columns, and cell options. Row selectors and Views are disabled in this view. */
   packageGrid?: ViewPickupLocationPackageGridOptions;
+  /** Optional Purchase Orders grid rendered inside the Orders, Purchase Orders & Shipments master card above Notes. */
+  purchaseOrdersContent?: ReactNode;
+  /** Optional Orders grid rendered inside the Orders, Purchase Orders & Shipments master card above Notes. */
+  ordersContent?: ReactNode;
+  /** Optional Shipments grid rendered inside the Orders, Purchase Orders & Shipments master card above Notes. */
+  shipmentsContent?: ReactNode;
+  ordersAndPurchaseOrdersTitle?: string;
+  ordersAndPurchaseOrdersSubtitle?: string;
 }
 
 /**
@@ -186,6 +197,11 @@ export function ViewPickupLocationDetails({
   icons,
   productGrid,
   packageGrid,
+  purchaseOrdersContent,
+  ordersContent,
+  shipmentsContent,
+  ordersAndPurchaseOrdersTitle = "Orders, Purchase Orders & Shipments",
+  ordersAndPurchaseOrdersSubtitle = "Orders, purchase orders, and outbound or return shipments routed through this fulfillment center.",
   detailFields,
   className,
   style,
@@ -452,6 +468,70 @@ export function ViewPickupLocationDetails({
             toolbarTopPadding={16}
             testId={`${testId}-packages-grid`}
           />
+        </section>
+      )}
+
+      {(purchaseOrdersContent || ordersContent || shipmentsContent) && (
+        <section
+          className={styles.card}
+          data-testid={`${testId}-orders-po-shipments`}
+          data-test-id={`${testId}-orders-po-shipments`}
+        >
+          <header className={styles.header}>
+            <OpsText kind="heading" component="h3">
+              <ReceiptLongOutlinedIcon /> {ordersAndPurchaseOrdersTitle}
+            </OpsText>
+            {ordersAndPurchaseOrdersSubtitle && (
+              <OpsText kind="secondary" component="p">
+                {ordersAndPurchaseOrdersSubtitle}
+              </OpsText>
+            )}
+          </header>
+          <div style={{ display: "grid", gap: 24, width: "100%", minWidth: 0 }}>
+            {purchaseOrdersContent && (
+              <section style={{ display: "grid", gap: 12, width: "100%", minWidth: 0 }}>
+                <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                  <LocalShippingOutlinedIcon aria-hidden="true" />
+                  <span>Purchase Orders</span>
+                </OpsText>
+                <div style={{ width: "100%", minWidth: 0 }}>{purchaseOrdersContent}</div>
+              </section>
+            )}
+            {ordersContent && (
+              <section
+                style={{
+                  display: "grid",
+                  gap: 12,
+                  width: "100%",
+                  minWidth: 0,
+                  ...(purchaseOrdersContent ? { borderTop: "1px solid #e5ece9", paddingTop: 22 } : {}),
+                }}
+              >
+                <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                  <ShoppingBagOutlinedIcon aria-hidden="true" />
+                  <span>Orders</span>
+                </OpsText>
+                <div style={{ width: "100%", minWidth: 0 }}>{ordersContent}</div>
+              </section>
+            )}
+            {shipmentsContent && (
+              <section
+                style={{
+                  display: "grid",
+                  gap: 12,
+                  width: "100%",
+                  minWidth: 0,
+                  ...(purchaseOrdersContent || ordersContent ? { borderTop: "1px solid #e5ece9", paddingTop: 22 } : {}),
+                }}
+              >
+                <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                  <LocalShippingOutlinedIcon aria-hidden="true" />
+                  <span>Shipments (Outbound &amp; Returns)</span>
+                </OpsText>
+                <div style={{ width: "100%", minWidth: 0 }}>{shipmentsContent}</div>
+              </section>
+            )}
+          </div>
         </section>
       )}
 

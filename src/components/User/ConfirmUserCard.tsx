@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { OpsText } from "../Primitives/typography";
 
@@ -22,6 +23,7 @@ export interface ConfirmUserCardIcons {
   loading?: ReactNode;
   success?: ReactNode;
   error?: ReactNode;
+  action?: ReactNode;
 }
 
 export interface ConfirmUserCardProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -72,8 +74,15 @@ export function ConfirmUserCard({
       <OpsText kind="title" component="h2" className="ops-confirm-user-card__title">{copy.title}</OpsText>
       {data.email && <OpsText kind="secondary" component="p" className="ops-confirm-user-card__email">{data.email}</OpsText>}
       <OpsText kind="body" component="p" className="ops-confirm-user-card__message" role="status">{message}</OpsText>
-      {data.status === "error" && onAction && (
-        <AppButton type="button" variant="contained" color="success" onClick={onAction} className="ops-confirm-user-card__action">
+      {data.status !== "loading" && onAction && (
+        <AppButton
+          type="button"
+          variant="contained"
+          fullWidth
+          startIcon={icons?.action ?? <LoginRoundedIcon fontSize="small" />}
+          onClick={onAction}
+          className="ops-confirm-user-card__action"
+        >
           {copy.actionLabel}
         </AppButton>
       )}

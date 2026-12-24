@@ -1,4 +1,5 @@
 export * from "./ClientCard";
+export * from "./ClientLandingPage";
 export * from "./GoogleMapsDetails";
 export * from "./LeadsGrid";
 export * from "./ProspectFinderGrid";

@@ -6,8 +6,10 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
   min-width: 0;
   padding: 20px;
+  box-sizing: border-box;
   color: var(--ops-calendar-ink);
   background: #fff;
   border: 1px solid var(--ops-calendar-border);
@@ -279,5 +281,28 @@
     &__calendar {
       height: 560px;
     }
+  }
+}
+
+
+.ops-events-calendar-card__add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #087d70;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(6 106 96 / 20%);
+  transition: background 140ms ease, box-shadow 140ms ease;
+
+  &:hover {
+    background: #066a60;
+    box-shadow: 0 2px 6px rgb(6 106 96 / 28%);
   }
 }

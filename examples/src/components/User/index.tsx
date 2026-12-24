@@ -1,3 +1,6 @@
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildUsersDashboard } from "../executiveDashboardsDataPart2";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   mockPermissionService,
@@ -75,6 +78,17 @@ import forgotPasswordCardCode from "./components/ForgotPasswordCardExample.tsx?r
 import confirmUserCardCode from "./components/ConfirmUserCardExample.tsx?raw";
 
 export const userComponents: ComponentDoc[] = [
+  {
+    id: "user-identity-executive-dashboard",
+    name: "UserIdentityExecutiveDashboard",
+    category: "User",
+    description: "Executive identity dashboard showing active and inactive users and groups, role and department coverage, audit-event levels and actions, and available group-member links.",
+    tags: ["Dashboard", "Executive", "Users", "Identity", "Roles"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven account-status, user-group, audit activity, role, and department snapshot computed from user, group, and log records." }],
+    dataPreview: buildUsersDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildUsersDashboard } from "../executiveDashboardsDataPart2";\n\nexport default function UserIdentityExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildUsersDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildUsersDashboard()} />,
+  },
   {
     ...loginOpsCardApiDoc,
     category: "User",
@@ -241,5 +255,12 @@ export const userCategory: FeatureGroup = {
   icon: "users",
   badge: `${userComponents.length} Cards`,
   description: "User administration grids, identity details, security roles, permission matrices, storefront address books, and authentication forms.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "users",
+    "opscards-users",
+    "User & Identity manages user directories, groups, RBAC permission matrices, audit logs, and executive workforce analytics. Connect AI to User & Identity only (--scope users) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: userComponents,
 };

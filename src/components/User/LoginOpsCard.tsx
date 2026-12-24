@@ -1,4 +1,5 @@
 import { useState, type FormEventHandler, type HTMLAttributes, type ReactNode } from "react";
+import LoginRoundedIcon from "@mui/icons-material/LoginRounded";
 import { PasswordInput, TextFieldInput } from "@simplishelf/polyform";
 import {
   AppButton,
@@ -46,6 +47,8 @@ export interface LoginOpsCardProps extends Omit<HTMLAttributes<HTMLElement>, "on
   submitLabel?: string;
   submittingLabel?: string;
   isSubmitting?: boolean;
+  /** Optional icon rendered at the start of the sign-in button. */
+  submitIcon?: ReactNode;
   /** Optional content shown after the primary action, for example a security check. */
   formFooter?: ReactNode;
   emailInputTestId?: string;
@@ -84,6 +87,7 @@ export function LoginOpsCard({
   submitLabel = "Sign in",
   submittingLabel = "Signing in…",
   isSubmitting = false,
+  submitIcon = <LoginRoundedIcon fontSize="small" />,
   formFooter,
   emailInputTestId = "opscards-login-email-input",
   passwordInputTestId = "opscards-login-password-input",
@@ -193,8 +197,8 @@ export function LoginOpsCard({
         <AppButton
           type="submit"
           variant="contained"
-          color="success"
           fullWidth
+          startIcon={submitIcon}
           disabled={isSubmitting}
           data-test-id={submitTestId}
           className="ops-login-card__submit"

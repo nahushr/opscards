@@ -1,25 +1,23 @@
-import { useId, useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
+import type { GridRowId, GridRowSelectionModel, GridValidRowModel } from "@mui/x-data-grid";
+import { RichTextEditor, TextFieldInput } from "@simplishelf/polyform";
 import {
-  AppButton,
-  AppCheckbox,
   AppMenuItem,
   AppSwitch,
-  AppTextField,
   OpsPressable,
 } from "../Primitives/inputs";
-import {
-  AppBox,
-  AppCard,
-  AppCardContent,
-  AppDivider,
-} from "../Primitives/layout";
-import { AppAvatar, AppChip } from "../Primitives/display";
+import { AppBox } from "../Primitives/layout";
 import { OpsText } from "../Primitives/typography";
+import { ProductDetailsCard } from "../Products/ProductDetailsCard";
+import { UsersGrid } from "../User/UsersGrid";
+import { UserGroupGrid } from "../User/UserGroupGrid";
 import { toast } from "../Toast/toastStore";
-import AddIcon from "@mui/icons-material/Add";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import styles from "../../styles/calendarEventForm.module.scss";
 
 export type CalendarEventId = string | number;
@@ -71,6 +69,10 @@ export interface CalendarEventFormCardProps {
   invitees?: CalendarEventInvitee[];
   /** Groups available to invite; hide the section by passing an empty array. */
   inviteGroups?: CalendarEventInviteGroup[];
+  /** Full UsersGrid rows (matches AddEditPromotion). */
+  userRows?: readonly GridValidRowModel[];
+  /** Full UserGroupGrid rows (matches AddEditPromotion). */
+  userGroupRows?: readonly GridValidRowModel[];
   /** Saves the draft. Hosts can connect this callback to their own API. */
   onSubmit: (event: CalendarEventDraft) => void | Promise<void>;
   /** Every visible, toast, validation, and accessible string used by the form. */
@@ -88,6 +90,10 @@ export interface CalendarEventFormCardProps {
   onChange?: (event: CalendarEventDraft) => void;
   /** Allows the host to show its pending state while saving. */
   loading?: boolean;
+  /** Optional HTML form id so a host modal footer button can submit the form. */
+  formId?: string;
+  /** Hide the internal Cancel / Create event footer when rendered inside a modal with its own footer. */
+  hideFooter?: boolean;
   /** Switches between create and edit wording. */
   mode?: "create" | "edit";
   title?: string;
@@ -170,44 +176,38 @@ const createDraft = (
   };
 };
 
-const getInitials = (name: string): string => name
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map((part) => part[0]?.toUpperCase() ?? "")
-  .join("");
-
 /** Event creation/edit form adapted from Ultimate Company's calendar workflow. */
 export function CalendarEventFormCard({
   initialEvent,
-  invitees = [],
-  inviteGroups = [],
+  invitees: _invitees = [],
+  inviteGroups: _inviteGroups = [],
+  userRows = [],
+  userGroupRows = [],
   onSubmit,
   labels,
   eventTypes,
   priorities,
   timeZoneOptions,
   colors,
-  onCancel,
+  onCancel: _onCancel,
   onChange,
   loading = false,
+  formId,
+  hideFooter: _hideFooter = false,
   mode = "create",
   title,
   description,
-  submitLabel,
-  cancelLabel,
+  submitLabel: _submitLabel,
+  cancelLabel: _cancelLabel,
   showNotes = true,
 }: Readonly<CalendarEventFormCardProps>): JSX.Element {
   const idPrefix = useId();
   const [draft, setDraft] = useState<CalendarEventDraft>(() => createDraft(initialEvent, eventTypes, priorities, timeZoneOptions, colors));
-  const [inviteSearch, setInviteSearch] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const isBusy = loading || submitting;
   const heading = title ?? (mode === "edit" ? labels.editTitle : labels.createTitle);
   const eventDescription = description ?? labels.description;
-  const actionLabel = submitLabel ?? (mode === "edit" ? labels.editAction : labels.createAction);
-  const cancelAction = cancelLabel ?? labels.cancelAction;
 
   const availableTimeZones = useMemo(() => {
     return draft.timeZone && !timeZoneOptions.some((zone) => zone.value === draft.timeZone)
@@ -215,42 +215,11 @@ export function CalendarEventFormCard({
       : timeZoneOptions;
   }, [draft.timeZone, timeZoneOptions]);
 
-  const selectedInvitees = useMemo(
-    () => invitees.filter((invitee) => draft.userIds.some((id) => String(id) === String(invitee.id))),
-    [draft.userIds, invitees],
-  );
-  const filteredInvitees = useMemo(() => {
-    const query = inviteSearch.trim().toLowerCase();
-    if (!query) return [];
-    return invitees
-      .filter((invitee) => !draft.userIds.some((id) => String(id) === String(invitee.id)))
-      .filter((invitee) => `${invitee.name} ${invitee.email ?? ""} ${invitee.detail ?? ""}`.toLowerCase().includes(query))
-      .slice(0, 6);
-  }, [draft.userIds, inviteSearch, invitees]);
-
   const updateDraft = (changes: Partial<CalendarEventDraft>): void => {
     const next = { ...draft, ...changes };
     setDraft(next);
     onChange?.(next);
     setError("");
-  };
-
-  const toggleInvitee = (id: CalendarEventId): void => {
-    const selected = draft.userIds.some((selectedId) => String(selectedId) === String(id));
-    updateDraft({
-      userIds: selected
-        ? draft.userIds.filter((selectedId) => String(selectedId) !== String(id))
-        : [...draft.userIds, id],
-    });
-  };
-
-  const toggleGroup = (id: CalendarEventId): void => {
-    const selected = draft.userGroupIds.some((selectedId) => String(selectedId) === String(id));
-    updateDraft({
-      userGroupIds: selected
-        ? draft.userGroupIds.filter((selectedId) => String(selectedId) !== String(id))
-        : [...draft.userGroupIds, id],
-    });
   };
 
   const handleAllDayChange = (checked: boolean): void => {
@@ -292,250 +261,320 @@ export function CalendarEventFormCard({
   };
 
   return (
-    <AppCard className={styles.card} variant="outlined">
-      <AppBox component="form" onSubmit={(event: FormEvent<HTMLFormElement>) => { void handleSubmit(event); }}>
-        <AppCardContent className={styles.cardContent}>
-          <AppBox className={styles.header}>
-            <AppBox className={styles.headerIcon} aria-hidden="true"><EventAvailableOutlinedIcon /></AppBox>
-            <AppBox className={styles.headerCopy}>
-              <OpsText kind="heading" className={styles.title}>{heading}</OpsText>
-              <OpsText kind="secondary" className={styles.description}>{eventDescription}</OpsText>
-            </AppBox>
-          </AppBox>
+    <AppBox
+      component="form"
+      id={formId}
+      onSubmit={(event: FormEvent<HTMLFormElement>) => { void handleSubmit(event); }}
+      style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}
+    >
+      {/* Master Card 1: Event Details */}
+      <ProductDetailsCard
+        testId={`${idPrefix}-details-card`}
+        title={labels.eventDetailsHeading || heading}
+        subtitle={eventDescription}
+        icon={<EventAvailableOutlinedIcon />}
+      >
+        <div className={styles.formGrid}>
+          <TextFieldInput
+            className={styles.fullWidth}
+            variant="outlined"
+            label={labels.eventTitle}
+            placeholder={labels.eventTitlePlaceholder}
+            value={draft.eventName}
+            onChange={(event) => updateDraft({ eventName: event.target.value })}
+            required
+            fullWidth
+            disabled={isBusy}
+            inputProps={{ maxLength: 160 }}
+          />
+          <TextFieldInput
+            select
+            variant="outlined"
+            label={labels.type}
+            value={draft.eventType}
+            onChange={(event) => updateDraft({ eventType: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+          >
+            {eventTypes.map((type) => <AppMenuItem key={type.value} value={type.value}>{type.label}</AppMenuItem>)}
+          </TextFieldInput>
+          <TextFieldInput
+            select
+            variant="outlined"
+            label={labels.priority}
+            value={draft.priorityStatus}
+            onChange={(event) => updateDraft({ priorityStatus: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+          >
+            {priorities.map((priority) => <AppMenuItem key={priority.value} value={priority.value}>{priority.label}</AppMenuItem>)}
+          </TextFieldInput>
+          <TextFieldInput
+            className={styles.fullWidth}
+            variant="outlined"
+            label={labels.location}
+            placeholder={labels.locationPlaceholder}
+            value={draft.location}
+            onChange={(event) => updateDraft({ location: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+          />
+        </div>
+      </ProductDetailsCard>
 
-          <section className={styles.section} aria-labelledby={`${idPrefix}-details-heading`}>
-            <OpsText id={`${idPrefix}-details-heading`} kind="subheader" component="h3" className={styles.sectionTitle}>{labels.eventDetailsHeading}</OpsText>
-            <div className={styles.formGrid}>
-              <AppTextField
-                className={styles.fullWidth}
-                label={labels.eventTitle}
-                placeholder={labels.eventTitlePlaceholder}
-                value={draft.eventName}
-                onChange={(event) => updateDraft({ eventName: event.target.value })}
-                required
-                disabled={isBusy}
-                inputProps={{ maxLength: 160 }}
-              />
-              <AppTextField
-                select
-                label={labels.type}
-                value={draft.eventType}
-                onChange={(event) => updateDraft({ eventType: event.target.value })}
-                disabled={isBusy}
-              >
-                {eventTypes.map((type) => <AppMenuItem key={type.value} value={type.value}>{type.label}</AppMenuItem>)}
-              </AppTextField>
-              <AppTextField
-                select
-                label={labels.priority}
-                value={draft.priorityStatus}
-                onChange={(event) => updateDraft({ priorityStatus: event.target.value })}
-                disabled={isBusy}
-              >
-                {priorities.map((priority) => <AppMenuItem key={priority.value} value={priority.value}>{priority.label}</AppMenuItem>)}
-              </AppTextField>
+      {/* Master Card 2: Schedule & Calendar Color */}
+      <ProductDetailsCard
+        testId={`${idPrefix}-schedule-card`}
+        title="Schedule & Appearance"
+        subtitle="Set the event date, time window, timezone, and calendar color."
+        icon={<ScheduleOutlinedIcon />}
+      >
+        <div className={styles.formGrid}>
+          <div className={`${styles.allDayControl} ${styles.fullWidth}`}>
+            <AppSwitch
+              checked={draft.allDay}
+              onChange={(event) => handleAllDayChange(event.target.checked)}
+              color="success"
+              inputProps={{ "aria-label": labels.allDay }}
+              disabled={isBusy}
+            />
+            <OpsText kind="body">{labels.allDay}</OpsText>
+          </div>
+          <TextFieldInput
+            variant="outlined"
+            label={labels.starts}
+            type={draft.allDay ? "date" : "datetime-local"}
+            value={draft.startDateTime}
+            onChange={(event) => updateDraft({ startDateTime: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+            InputLabelProps={{ shrink: true }}
+            required
+          />
+          <TextFieldInput
+            variant="outlined"
+            label={labels.ends}
+            type={draft.allDay ? "date" : "datetime-local"}
+            value={draft.endDateTime}
+            onChange={(event) => updateDraft({ endDateTime: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+            InputLabelProps={{ shrink: true }}
+            required
+          />
+          <TextFieldInput
+            select
+            className={styles.fullWidth}
+            variant="outlined"
+            label={labels.timeZone}
+            value={draft.timeZone}
+            onChange={(event) => updateDraft({ timeZone: event.target.value })}
+            fullWidth
+            disabled={isBusy}
+          >
+            {availableTimeZones.map((zone) => <AppMenuItem key={zone.value} value={zone.value}>{zone.label}</AppMenuItem>)}
+          </TextFieldInput>
+        </div>
 
-              <div className={styles.allDayControl}>
-                <AppSwitch
-                  checked={draft.allDay}
-                  onChange={(event) => handleAllDayChange(event.target.checked)}
-                  color="success"
-                  inputProps={{ "aria-label": labels.allDay }}
-                  disabled={isBusy}
-                />
-                <OpsText kind="body">{labels.allDay}</OpsText>
-              </div>
-
-              <AppTextField
-                label={labels.starts}
-                type={draft.allDay ? "date" : "datetime-local"}
-                value={draft.startDateTime}
-                onChange={(event) => updateDraft({ startDateTime: event.target.value })}
-                disabled={isBusy}
-                InputLabelProps={{ shrink: true }}
-                required
-              />
-              <AppTextField
-                label={labels.ends}
-                type={draft.allDay ? "date" : "datetime-local"}
-                value={draft.endDateTime}
-                onChange={(event) => updateDraft({ endDateTime: event.target.value })}
-                disabled={isBusy}
-                InputLabelProps={{ shrink: true }}
-                required
-              />
-
-              <AppTextField
-                select
-                label={labels.timeZone}
-                value={draft.timeZone}
-                onChange={(event) => updateDraft({ timeZone: event.target.value })}
-                disabled={isBusy}
-              >
-                {availableTimeZones.map((zone) => <AppMenuItem key={zone.value} value={zone.value}>{zone.label}</AppMenuItem>)}
-              </AppTextField>
-              <AppTextField
-                label={labels.location}
-                placeholder={labels.locationPlaceholder}
-                value={draft.location}
-                onChange={(event) => updateDraft({ location: event.target.value })}
-                disabled={isBusy}
-              />
-              <AppTextField
-                className={styles.fullWidth}
-                label={labels.eventDescription}
-                placeholder={labels.eventDescriptionPlaceholder}
-                value={draft.description}
-                onChange={(event) => updateDraft({ description: event.target.value })}
-                multiline
-                minRows={3}
-                disabled={isBusy}
-              />
-              {showNotes && (
-                <AppTextField
-                  className={styles.fullWidth}
-                  label={labels.privateNotes}
-                  placeholder={labels.privateNotesPlaceholder}
-                  value={draft.notes}
-                  onChange={(event) => updateDraft({ notes: event.target.value })}
-                  multiline
-                  minRows={2}
-                  disabled={isBusy}
-                />
-              )}
-            </div>
-          </section>
-
-          <AppDivider className={styles.divider} />
-
-          <section className={styles.section} aria-labelledby={`${idPrefix}-color-heading`}>
-            <div className={styles.sectionHeadingRow}>
-              <OpsText id={`${idPrefix}-color-heading`} kind="subheader" component="h3" className={styles.sectionTitle}>{labels.calendarColor}</OpsText>
-              <OpsText kind="secondary">{draft.colorLabel}</OpsText>
-            </div>
-            <div className={styles.colorOptions} role="group" aria-label={labels.calendarColor}>
-              {colors.map((color) => (
+        <div style={{ display: "grid", gap: 10, marginTop: 18, paddingTop: 16, borderTop: "1px solid #e5ece9" }}>
+          <div className={styles.sectionHeadingRow}>
+            <OpsText kind="subtitle" component="h4" style={{ margin: 0 }}>{labels.calendarColor}</OpsText>
+            <OpsText kind="secondary">{draft.colorLabel}</OpsText>
+          </div>
+          <div className={styles.colorOptions} role="group" aria-label={labels.calendarColor} style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            {colors.map((color) => {
+              const selected = draft.color.toLowerCase() === color.value.toLowerCase();
+              return (
                 <OpsPressable
                   key={color.value}
                   type="button"
                   aria-label={color.label}
-                  aria-pressed={draft.color === color.value}
+                  aria-pressed={selected}
                   title={color.label}
-                  className={`${styles.colorSwatch} ${draft.color === color.value ? styles.colorSelected : ""}`}
-                  style={{ "--event-color": color.value } as CSSProperties}
+                  className={`${styles.colorSwatch} ${selected ? styles.colorSelected : ""}`}
+                  style={{
+                    backgroundColor: color.value,
+                    border: selected ? "2px solid #0f2c22" : "2px solid transparent",
+                    boxShadow: selected ? "0 0 0 2px #d1ece1" : "inset 0 0 0 1px rgb(15 23 42 / 14%)",
+                  }}
                   onClick={() => updateDraft({ color: color.value, colorLabel: color.label })}
                   disabled={isBusy}
                 />
-              ))}
-            </div>
-          </section>
-
-          <AppDivider className={styles.divider} />
-
-          <section className={styles.section} aria-labelledby={`${idPrefix}-invite-heading`}>
-            <div className={styles.sectionHeadingRow}>
-              <div className={styles.inviteHeading}>
-                <PersonAddAlt1OutlinedIcon className={styles.sectionIcon} />
-                  <OpsText id={`${idPrefix}-invite-heading`} kind="subheader" component="h3" className={styles.sectionTitle}>{labels.invitePeople}</OpsText>
-              </div>
-              <AppChip size="small" label={labels.selectedCountTemplate.replace(/\{count\}/g, String(draft.userIds.length))} className={styles.selectionCount} />
-            </div>
-
-            <AppTextField
-              fullWidth
-              size="small"
-              label={labels.peopleSearch}
-              placeholder={labels.peopleSearchPlaceholder}
-              value={inviteSearch}
-              onChange={(event) => setInviteSearch(event.target.value)}
-              disabled={isBusy || invitees.length === 0}
-            />
-            {selectedInvitees.length > 0 && (
-              <div className={styles.inviteeChips} aria-label={labels.selectedInvitees}>
-                {selectedInvitees.map((invitee) => (
-                  <AppChip
-                    key={invitee.id}
-                    size="small"
-                    avatar={<AppAvatar src={invitee.avatarUrl} alt="">{!invitee.avatarUrl ? getInitials(invitee.name) : null}</AppAvatar>}
-                    label={invitee.name}
-                    onDelete={isBusy ? undefined : () => toggleInvitee(invitee.id)}
-                    className={styles.inviteeChip}
-                  />
-                ))}
-              </div>
-            )}
-            {inviteSearch.trim() && (
-              <div className={styles.peopleResults} role="listbox" aria-label={labels.matchingPeople}>
-                {filteredInvitees.length > 0 ? filteredInvitees.map((invitee) => (
-                  <OpsPressable
-                    key={invitee.id}
-                    type="button"
-                    role="option"
-                    aria-selected={false}
-                    className={styles.personOption}
-                    onClick={() => { toggleInvitee(invitee.id); setInviteSearch(""); }}
-                    disabled={isBusy}
-                  >
-                    <AppAvatar src={invitee.avatarUrl} className={styles.personAvatar}>{!invitee.avatarUrl ? getInitials(invitee.name) : null}</AppAvatar>
-                    <span className={styles.personCopy}>
-                      <strong>{invitee.name}</strong>
-                      <small>{invitee.email ?? invitee.detail ?? labels.availableToInvite}</small>
-                    </span>
-                    <AddIcon className={styles.personAddIcon} />
-                  </OpsPressable>
-                )) : (
-                  <OpsText kind="secondary" className={styles.noResults}>{labels.noMatchingPeople}</OpsText>
-                )}
-              </div>
-            )}
-            {invitees.length === 0 && <OpsText kind="secondary">{labels.inviteesUnavailable}</OpsText>}
-
-            {inviteGroups.length > 0 && (
-              <div className={styles.groupSection}>
-                <div className={styles.inviteHeading}>
-                  <GroupOutlinedIcon className={styles.sectionIcon} />
-                  <OpsText id={`${idPrefix}-groups-heading`} kind="subheader" component="h4" className={styles.groupTitle}>{labels.inviteGroups}</OpsText>
-                </div>
-                <div className={styles.groupOptions}>
-                  {inviteGroups.map((group) => {
-                    const selected = draft.userGroupIds.some((id) => String(id) === String(group.id));
-                    return (
-                      <label key={group.id} className={`${styles.groupOption} ${selected ? styles.groupSelected : ""}`}>
-                        <AppCheckbox checked={selected} onChange={() => toggleGroup(group.id)} color="success" disabled={isBusy} />
-                        <span className={styles.groupCopy}>
-                          <strong>{group.name}</strong>
-                          <small>{group.detail ?? (group.memberCount === undefined ? labels.userGroup : labels.groupMemberCountTemplate.replace(/\{count\}/g, String(group.memberCount)))}</small>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </section>
-
-          {error && <div className={styles.errorMessage} role="alert">{error}</div>}
-        </AppCardContent>
-
-        <AppDivider className={styles.divider} />
-        <div className={styles.footer}>
-          {onCancel ? (
-            <AppButton variant="outlined" color="inherit" onClick={onCancel} disabled={isBusy} className={styles.cancelButton}>
-              {cancelAction}
-            </AppButton>
-          ) : <span />}
-          <AppButton
-            type="submit"
-            variant="contained"
-            startIcon={<EventAvailableOutlinedIcon />}
-            disabled={isBusy}
-            className={styles.submitButton}
-          >
-            {isBusy ? labels.saving : actionLabel}
-          </AppButton>
+              );
+            })}
+            <label
+              title="Choose custom color"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "4px 10px 4px 5px",
+                borderRadius: 999,
+                border: "1px solid #d4e2da",
+                backgroundColor: "#f8fbf9",
+                cursor: isBusy ? "not-allowed" : "pointer",
+                fontSize: 12,
+                fontWeight: 600,
+                color: "#1e3b2f",
+              }}
+            >
+              <input
+                type="color"
+                aria-label="Custom calendar color"
+                value={/^#[0-9a-f]{6}$/i.test(draft.color) ? draft.color : "#087f70"}
+                disabled={isBusy}
+                onChange={(event) => {
+                  const hex = event.target.value;
+                  const preset = colors.find((c) => c.value.toLowerCase() === hex.toLowerCase());
+                  updateDraft({ color: hex, colorLabel: preset?.label ?? hex.toUpperCase() });
+                }}
+                style={{
+                  width: 24,
+                  height: 24,
+                  padding: 0,
+                  border: 0,
+                  borderRadius: "50%",
+                  background: "transparent",
+                  cursor: isBusy ? "not-allowed" : "pointer",
+                }}
+              />
+              <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+                {draft.color ? draft.color.toUpperCase() : "Custom"}
+              </span>
+            </label>
+          </div>
         </div>
-      </AppBox>
-    </AppCard>
+      </ProductDetailsCard>
+
+      {/* Master Card 3: Description & Notes */}
+      <ProductDetailsCard
+        testId={`${idPrefix}-description-card`}
+        title="Description & Notes"
+        subtitle="Share agenda details with attendees and keep optional internal notes."
+        icon={<DescriptionOutlinedIcon />}
+      >
+        <div style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}>
+          <div style={{ width: "100%", minWidth: 0 }}>
+            <RichTextEditor
+              label={labels.eventDescription}
+              placeholder={labels.eventDescriptionPlaceholder}
+              value={draft.description}
+              onChange={(html) => updateDraft({ description: html })}
+              disabled={isBusy}
+            />
+          </div>
+          {showNotes && (
+            <TextFieldInput
+              variant="outlined"
+              label={labels.privateNotes}
+              placeholder={labels.privateNotesPlaceholder}
+              value={draft.notes}
+              onChange={(event) => updateDraft({ notes: event.target.value })}
+              multiline
+              minRows={2}
+              fullWidth
+              disabled={isBusy}
+            />
+          )}
+        </div>
+      </ProductDetailsCard>
+
+      {/* Master Card 4: Invite People & Groups (matching AddEditPromotion) */}
+      <ProductDetailsCard
+        testId={`${idPrefix}-invite-card`}
+        title={labels.invitePeople}
+        subtitle="Select user groups and individual users to invite to this event."
+        icon={<PersonAddAlt1OutlinedIcon />}
+      >
+        <div style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}>
+          <div style={{ display: "grid", gap: 10, width: "100%", minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <GroupsOutlinedIcon sx={{ fontSize: 19, color: "#0f766e" }} />
+              <OpsText kind="heading" component="h4" sx={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#173e2c" }}>
+                User Groups
+              </OpsText>
+            </div>
+            <div style={{ width: "100%", minWidth: 0 }}>
+              <UserGroupGrid
+                rows={[...userGroupRows]}
+                userCatalog={[...userRows]}
+                columnsConfig={{ visibleColumns: ["groupDetails", "members", "createdBy"] }}
+                showActionsColumn={false}
+                checkboxSelection
+                rowSelectionModel={{
+                  type: "include",
+                  ids: new Set<GridRowId>(draft.userGroupIds),
+                } as GridRowSelectionModel}
+                onRowSelectionModelChange={(model) => {
+                  const ids = model && typeof model === "object" && "ids" in model
+                    ? Array.from((model as { ids: Set<GridRowId> }).ids)
+                    : Array.isArray(model)
+                      ? model
+                      : [];
+                  updateDraft({ userGroupIds: ids });
+                }}
+                disableViews={false}
+                defaultViewsOpen={false}
+                hideIncludeDeleted
+                embedded
+                embeddedFrame={false}
+                workspacePadding="none"
+                columnHeaderHeight={72}
+                pageSizeOptions={[5, 10, 20, 50]}
+                gridPreferenceDefaultPageSize={5}
+                minHeight={680}
+                height={720}
+                gridKey={`${idPrefix}-invite-user-groups`}
+                dataTestId={`${idPrefix}-invite-user-groups`}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gap: 10, width: "100%", minWidth: 0, borderTop: "1px solid #e5ece9", paddingTop: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <PeopleAltOutlinedIcon sx={{ fontSize: 19, color: "#2563eb" }} />
+              <OpsText kind="heading" component="h4" sx={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#173e2c" }}>
+                Users
+              </OpsText>
+            </div>
+            <div style={{ width: "100%", minWidth: 0 }}>
+              <UsersGrid
+                rows={[...userRows]}
+                showActionsColumn={false}
+                checkboxSelection
+                rowSelectionModel={{
+                  type: "include",
+                  ids: new Set<GridRowId>(draft.userIds),
+                } as GridRowSelectionModel}
+                onRowSelectionModelChange={(model) => {
+                  const ids = model && typeof model === "object" && "ids" in model
+                    ? Array.from((model as { ids: Set<GridRowId> }).ids)
+                    : Array.isArray(model)
+                      ? model
+                      : [];
+                  updateDraft({ userIds: ids });
+                }}
+                disableViews={false}
+                defaultViewsOpen={false}
+                hideIncludeDeleted
+                embedded
+                embeddedFrame={false}
+                workspacePadding="none"
+                columnHeaderHeight={72}
+                pageSizeOptions={[5, 10, 20, 50]}
+                gridPreferenceDefaultPageSize={5}
+                minHeight={680}
+                height={720}
+                gridKey={`${idPrefix}-invite-users`}
+                dataTestId={`${idPrefix}-invite-users`}
+              />
+            </div>
+          </div>
+        </div>
+      </ProductDetailsCard>
+
+      {error && <div className={styles.errorMessage} role="alert">{error}</div>}
+    </AppBox>
   );
 }
 

@@ -524,6 +524,9 @@ export const ShipmentsGrid = forwardRef<HTMLDivElement, ShipmentsGridProps>(func
       <StyledDataGrid
         key={refreshTick}
         {...gridProps}
+        embedded={embedded}
+        embeddedFrame={embeddedFrame}
+        workspacePadding={workspacePadding}
         rows={gridProps.rows ?? server.rows}
         rowCount={gridProps.rowCount ?? server.rowCount}
         loading={gridProps.loading ?? server.loading}

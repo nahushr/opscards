@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
+import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import { TextFieldInput } from "@simplishelf/polyform";
 import { AppButton, AppLink } from "@simplishelf/polyform/mui";
 import { OpsText } from "../Primitives/typography";
@@ -21,6 +22,7 @@ export interface ForgotPasswordCardLabels {
 
 export interface ForgotPasswordCardIcons {
   brand?: ReactNode;
+  submit?: ReactNode;
 }
 
 export interface ForgotPasswordCardProps extends Omit<HTMLAttributes<HTMLElement>, "onSubmit" | "title"> {
@@ -101,7 +103,14 @@ export function ForgotPasswordCard({
           disabled={isSubmitting}
           inputProps={{ autoComplete: "email", "data-test-id": `${testId}-email-input` }}
         />
-        <AppButton type="submit" variant="contained" color="success" fullWidth disabled={isSubmitting}>
+        <AppButton
+          type="submit"
+          variant="contained"
+          fullWidth
+          startIcon={icons?.submit ?? <SendRoundedIcon fontSize="small" />}
+          disabled={isSubmitting}
+          className="ops-forgot-password-card__submit"
+        >
           {isSubmitting ? copy.submittingLabel : copy.submitLabel}
         </AppButton>
         {onBackToSignIn && (

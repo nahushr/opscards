@@ -102,7 +102,13 @@ export const loginOpsCardProps: LoginOpsCardProps = {
 
 export const forgotPasswordCardProps: ForgotPasswordCardProps = {
   data: { email: "alex.morgan@northstar.example" },
-  icons: { brand: createElement("span", { "aria-label": "Northstar brand" }, "Northstar") },
+  icons: {
+    brand: createElement("img", {
+      src: sampleLoginCard.logoSrc,
+      alt: "SimpliShelf",
+      style: { maxHeight: 38, width: "auto", objectFit: "contain" },
+    }),
+  },
   onSubmit: ({ email }) => toast.success(`Reset instructions sent to ${email}`),
   onBackToSignIn: () => toast.info("Back to sign in"),
   testId: "forgot-password-card-example",

@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from "react";
 import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "./data";
 import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
+import { FeatureMcpGuidePanel } from "./components/FeatureMcpGuidePanel";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc, FeatureGroup } from "./types";
 import { OpsCardFeatureSidebar, OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
@@ -25,6 +26,20 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Primitives",
   "Navigation",
   "toast",
+]);
+
+const MCP_ENABLED_FEATURE_IDS = new Set([
+  "Product",
+  "Packaging",
+  "FulfillmentCenters",
+  "Order",
+  "Shipments",
+  "Payments",
+  "Promotions",
+  "Customer",
+  "User",
+  "Chat",
+  "SupportContactUs",
 ]);
 
 const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[] }[] = [
@@ -323,11 +338,12 @@ export default function App(): JSX.Element {
                 icon: <FeatureIcon name={group.icon || group.id} size={16} />,
                 count: group.components.length,
                 reviewed: REVIEWED_FEATURE_IDS.has(group.id),
+                mcpEnabled: group.mcpEnabled ?? MCP_ENABLED_FEATURE_IDS.has(group.id),
               })),
             }))}
             activeEntryId={searchQuery ? null : isIntroductionSelected ? INTRODUCTION_ID : selectedFeatureId}
             quickLinks={isIntroductionSelected ? [] : activeFeature.components.map((component) => ({ id: component.id, label: component.name }))}
-            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized" }}
+            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized", mcpEnabled: "MCP server available — AI can connect to this tab" }}
             maxHeight="100%"
             onNavigate={(entry) => selectFeature(entry.id)}
             onQuickLinkNavigate={(link) => {
@@ -397,6 +413,9 @@ export default function App(): JSX.Element {
                     <p className="feature-desc">{activeFeature.description}</p>
                   </div>
                 </div>
+                {activeFeature.mcpGuide && (
+                  <FeatureMcpGuidePanel guide={activeFeature.mcpGuide} moduleName={activeFeature.name} />
+                )}
               </div>
 
               <div className="cards-grid-list">

@@ -1,3 +1,6 @@
+import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
+import { buildOrdersDashboard, buildShipmentsDashboard } from "../executiveDashboardsData";
+import { makeMcpGuide } from "../mcpGuides";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 
 import {
@@ -86,6 +89,17 @@ import shipmentCourierCardCode from "./components/ShipmentCourierCardExample.tsx
 
 export const orderComponents: ComponentDoc[] = [
   {
+    id: "orders-executive-dashboard",
+    name: "OrdersExecutiveDashboard",
+    category: "Order",
+    description: "Executive order and procurement dashboard separating captured value from uncaptured exposure, cancellations, channel and destination mix, and committed purchase orders.",
+    tags: ["Dashboard", "Executive", "Orders", "Purchase Orders", "Revenue", "Geography"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven KPI, customer, vendor, purchase-order product, sales-channel, and destination snapshot computed from Orders and POs." }],
+    dataPreview: buildOrdersDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildOrdersDashboard } from "../executiveDashboardsData";\n\nexport default function OrdersExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildOrdersDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildOrdersDashboard()} />,
+  },
+  {
     ...gridOrderCellApiDoc,
     category: "Order",
     dataPreview: { ...gridOrderCellProps },
@@ -169,6 +183,17 @@ export const orderComponents: ComponentDoc[] = [
 
 export const shipmentComponents: ComponentDoc[] = [
   {
+    id: "shipments-executive-dashboard",
+    name: "ShipmentsExecutiveDashboard",
+    category: "Shipments",
+    description: "Executive shipping dashboard covering current status mix, carrier volume, returns, claims, destination concentration, and recorded transportation costs.",
+    tags: ["Dashboard", "Executive", "Shipments", "Carriers", "Claims", "Costs"],
+    props: [{ name: "config", type: "ExecutiveDashboardConfig", required: true, description: "Prop-driven KPI, carrier ranking, status, claim, destination, and cost snapshot computed from shipment records." }],
+    dataPreview: buildShipmentsDashboard(),
+    code: `import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";\nimport { buildShipmentsDashboard } from "../executiveDashboardsData";\n\nexport default function ShipmentsExecutiveDashboard() {\n  return <ExecutiveDashboardView config={buildShipmentsDashboard()} />;\n}`,
+    render: () => <ExecutiveDashboardView config={buildShipmentsDashboard()} />,
+  },
+  {
     ...shipmentCourierCardApiDoc,
     category: "Shipments",
     dataPreview: { ...shipmentCourierCardProps },
@@ -236,6 +261,13 @@ export const orderCategory: FeatureGroup = {
   icon: "order",
   badge: `${orderComponents.length} Cards`,
   description: "Customer orders, enterprise purchase orders, approvals, financial summaries, and order detail views.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "orders",
+    "opscards-orders",
+    "Orders covers customer orders, enterprise purchase orders, approvals, financial summaries, and executive revenue/geography analytics. Connect AI to Orders only (--scope orders) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: orderComponents,
 };
 
@@ -245,5 +277,12 @@ export const shipmentsCategory: FeatureGroup = {
   icon: "shipping",
   badge: `${shipmentComponents.length} Cards`,
   description: "Shipment packing, carrier rate comparisons, transit tracking, insurance evidence, and returns.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "shipments",
+    "opscards-shipments",
+    "Shipments manages carrier selection, transit tracking, return flows, insurance evidence, and executive delivery SLA analytics. Connect AI to Shipments only (--scope shipments) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: shipmentComponents,
 };
