@@ -12,3 +12,4 @@ export * from "./gridproductdetailscell-data";
 export * from "./viewproductdetails-data";
 export * from "./productgrid-data";
 export * from "./productreview-data";
+export * from "./productexecutivedashboard-data";

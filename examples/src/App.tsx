@@ -4,7 +4,7 @@ import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc, FeatureGroup } from "./types";
-import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
+import { OpsCardFeatureSidebar, OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
 const REVIEWED_FEATURE_IDS = new Set([
@@ -19,6 +19,7 @@ const REVIEWED_FEATURE_IDS = new Set([
   "User",
   "Chat",
   "SupportContactUs",
+  "Events",
   "Metrics",
   "Charts",
   "Primitives",
@@ -45,7 +46,7 @@ const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[
   },
   {
     label: "Platform & Components",
-    featureIds: ["Dialog", "Miscellaneous", "Integrations", "Navigation", "Primitives", "toast"],
+    featureIds: ["Dialog", "Miscellaneous", "Integrations", "Navigation", "DeveloperDocs", "Primitives", "toast"],
   },
 ];
 
@@ -311,101 +312,31 @@ export default function App(): JSX.Element {
       <div className="app-layout">
         {/* Sidebar */}
         <aside className="app-sidebar">
-          <nav className="sidebar-introduction-nav" aria-label="Getting started">
-            <OpsPressable
-              type="button"
-              className={`feature-nav-item introduction-nav-item ${isIntroductionSelected ? "active" : ""}`}
-              aria-current={isIntroductionSelected ? "page" : undefined}
-              onClick={() => selectFeature(INTRODUCTION_ID)}
-            >
-              <span className="feature-icon">
-                <FeatureIcon name="introduction" size={16} />
-              </span>
-              <span className="feature-name">Introduction</span>
-              {isIntroductionSelected && (
-                <span className="feature-nav-current-indicator" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </span>
-              )}
-            </OpsPressable>
-          </nav>
-          <div className="sidebar-header">
-            <span className="sidebar-title">Feature Modules</span>
-          </div>
-          <nav className="sidebar-nav" aria-label="Feature modules grouped by area">
-            {sidebarFeatureSections.map((section) => (
-              <section className="sidebar-nav-section" key={section.label} aria-label={section.label}>
-                <div className="sidebar-section-heading">{section.label}</div>
-                {section.groups.map((group) => {
-                  const isActive = selectedFeatureId === group.id && !searchQuery;
-                  const isReviewed = REVIEWED_FEATURE_IDS.has(group.id);
-                  return (
-                    <OpsPressable
-                      key={group.id}
-                      type="button"
-                      className={`feature-nav-item ${isActive ? "active" : ""}`}
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => selectFeature(group.id)}
-                    >
-                      {isReviewed ? (
-                        <span
-                          className="feature-reviewed-indicator"
-                          role="img"
-                          aria-label="Reviewed and finalized"
-                          title="Reviewed and finalized"
-                        >
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        </span>
-                      ) : (
-                        <span className="feature-reviewed-spacer" aria-hidden="true" />
-                      )}
-                      <span className="feature-icon">
-                        <FeatureIcon name={group.icon || group.id} size={16} />
-                      </span>
-                      <span className="feature-name">{group.name}</span>
-                      <span className="feature-count-badge">{group.components.length}</span>
-                      {isActive && (
-                        <span className="feature-nav-current-indicator" aria-hidden="true">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        </span>
-                      )}
-                    </OpsPressable>
-                  );
-                })}
-              </section>
-            ))}
-          </nav>
-
-          {!isIntroductionSelected && (
-            <div className="sidebar-quick-jump">
-              <span className="quick-jump-title">In this feature</span>
-              <ul className="quick-jump-list">
-                {activeFeature.components.map((comp) => (
-                  <li key={comp.id}>
-                    <a
-                      href={`#card-${comp.id}`}
-                      className="quick-jump-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.history.pushState(null, "", `#card-${comp.id}`);
-                        setSelectedFeatureId(activeFeature.id);
-                        setSearchQuery("");
-                        scrollToCardAnchor(`card-${comp.id}`, "smooth");
-                      }}
-                    >
-                      {comp.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <OpsCardFeatureSidebar
+            introduction={{ id: INTRODUCTION_ID, label: "Introduction", icon: <FeatureIcon name="introduction" size={16} /> }}
+            sections={sidebarFeatureSections.map((section) => ({
+              id: section.label,
+              label: section.label,
+              entries: section.groups.map((group) => ({
+                id: group.id,
+                label: group.name,
+                icon: <FeatureIcon name={group.icon || group.id} size={16} />,
+                count: group.components.length,
+                reviewed: REVIEWED_FEATURE_IDS.has(group.id),
+              })),
+            }))}
+            activeEntryId={searchQuery ? null : isIntroductionSelected ? INTRODUCTION_ID : selectedFeatureId}
+            quickLinks={isIntroductionSelected ? [] : activeFeature.components.map((component) => ({ id: component.id, label: component.name }))}
+            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized" }}
+            maxHeight="100%"
+            onNavigate={(entry) => selectFeature(entry.id)}
+            onQuickLinkNavigate={(link) => {
+              window.history.pushState(null, "", `#card-${link.id}`);
+              setSelectedFeatureId(activeFeature.id);
+              setSearchQuery("");
+              scrollToCardAnchor(`card-${link.id}`, "smooth");
+            }}
+          />
         </aside>
 
         {/* Content Viewer */}

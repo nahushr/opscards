@@ -12,6 +12,9 @@ import { opsCardNavigationProps } from "./data/opscardnavigation-data";
 import EmailTemplateSidebarNavigationExample from "./components/EmailTemplateSidebarNavigationExample";
 import emailTemplateSidebarNavigationCode from "./components/EmailTemplateSidebarNavigationExample.tsx?raw";
 import { emailTemplateSidebarData } from "./data/emailtemplatesidebarnavigation-data";
+import OpsCardFeatureSidebarExample from "./components/OpsCardFeatureSidebarExample";
+import opsCardFeatureSidebarCode from "./components/OpsCardFeatureSidebarExample.tsx?raw";
+import { opsCardFeatureSidebarDataPreview } from "./data/opscard-feature-sidebar-data";
 
 const sampleGridViews: SuperDataGridView[] = [
   { id: "outerwear", name: "Outerwear", filterModel: { items: [{ id: "category", field: "category", operator: "contains", value: "Outerwear" }], logicOperator: GridLogicOperator.And } },
@@ -33,7 +36,7 @@ function GridViewsPanelPreview(): JSX.Element {
 export const emailReceiptTemplateComponent: ComponentDoc = {
   id: "email-template-sidebar-navigation",
   name: "EmailTemplateSidebarNavigation",
-  category: "Email & Receipt Templates",
+  category: "Navigation",
   description: "A compact, grouped email and receipt template library with selection and a scrollable list.",
   tags: ["Email", "Receipt", "Templates"],
   props: [
@@ -53,6 +56,39 @@ export const emailReceiptTemplateComponent: ComponentDoc = {
 };
 
 const components: ComponentDoc[] = [
+  emailReceiptTemplateComponent,
+  {
+    id: "opscard-feature-sidebar",
+    name: "OpsCardFeatureSidebar",
+    category: "Navigation",
+    description: "The OpsCards example sidebar with grouped feature links, review markers, counts, active state, and component quick links.",
+    tags: ["Navigation", "Sidebar", "Feature modules", "Quick links"],
+    props: [
+      { name: "sections", type: "readonly OpsCardFeatureSidebarSection[]", required: true, description: "Caller-defined section headings and their ordered navigation entries." },
+      { name: "introduction", type: "OpsCardFeatureSidebarEntry", required: false, description: "Optional standalone introduction destination above the feature groups." },
+      { name: "activeEntryId", type: "string | null", required: false, description: "Controlled active route. Pass null to clear the active state while searching." },
+      { name: "quickLinks", type: "readonly OpsCardFeatureSidebarLink[]", required: false, description: "Optional component links shown below the feature groups." },
+      { name: "labels", type: "OpsCardFeatureSidebarProps['labels']", required: true, description: "Navigation accessibility label and the section and quick-link headings." },
+      { name: "maxHeight", type: "number | string", required: false, default: "min(78vh, 900px)", description: "Maximum sidebar height before its contents scroll." },
+      { name: "onNavigate / onQuickLinkNavigate", type: "callbacks", required: false, description: "Host callbacks for feature selection and component quick links." },
+    ],
+    dataSchema: {
+      name: "OpsCardFeatureSidebarSection",
+      description: "All labels, counts, reviewed states, and icon nodes come from the host application.",
+      typescriptInterface: "interface OpsCardFeatureSidebarEntry { id: string; label: string; icon?: ReactNode; count?: string | number; reviewed?: boolean; disabled?: boolean }\ninterface OpsCardFeatureSidebarSection { id: string; label: string; entries: readonly OpsCardFeatureSidebarEntry[] }\ninterface OpsCardFeatureSidebarLink { id: string; label: string }",
+      fields: [
+        { name: "id", type: "string", required: true, description: "Stable section or route identity." },
+        { name: "label", type: "string", required: true, description: "Visible section, route, or component label." },
+        { name: "icon", type: "ReactNode", required: false, description: "Optional caller-provided route icon." },
+        { name: "count", type: "string | number", required: false, description: "Optional count badge on a route." },
+        { name: "reviewed", type: "boolean", required: false, description: "Shows the green reviewed marker when true." },
+        { name: "entries", type: "readonly OpsCardFeatureSidebarEntry[]", required: true, description: "Ordered routes in this navigation section." },
+      ],
+    },
+    dataPreview: opsCardFeatureSidebarDataPreview,
+    code: opsCardFeatureSidebarCode,
+    render: () => <OpsCardFeatureSidebarExample />,
+  },
   {
     id: "ops-card-navigation", name: "OpsCardNavigation", category: "Navigation",
     description: "Application navigation with a top bar, collapsible sidebar, grouped destinations, and page content.",

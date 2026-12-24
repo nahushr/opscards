@@ -63,8 +63,9 @@
   position: relative;
 }
 
-.gridWorkspaceViewsClosed {
-  gap: 0;
+.gridWorkspaceViewsClosed,
+.gridWorkspaceEmbeddedWithViews.gridWorkspaceViewsClosed {
+  gap: 0 !important;
 }
 
 .viewsBackdrop {
@@ -173,11 +174,12 @@
   display: block;
   width: 100%;
   min-width: 0;
+  padding: 0 !important;
   overflow: visible;
-  border: 0;
+  border: 0 !important;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
 .gridFrameWithCardHeaderActions {

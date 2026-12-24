@@ -10,7 +10,10 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import PriceChangeOutlinedIcon from "@mui/icons-material/PriceChangeOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import { GridChip } from "../Grid/GridChip";
 import { AuditTrailCard } from "../Grid/AuditTrailCard";
@@ -56,6 +59,12 @@ export interface ViewProductDetailsProps
   inventoryDialog?: PickupLocationInventoryDialogOptions;
   /** Optional product reviews, rendered in a separate card with store access. */
   productReview?: Omit<ProductReviewProps, "mode">;
+  /** Optional PurchaseOrderGrid rendered inside the shared Orders & Purchase Orders master card. */
+  purchaseOrdersContent?: ReactNode;
+  /** Optional OrderGrid rendered inside the shared Orders & Purchase Orders master card. */
+  ordersContent?: ReactNode;
+  ordersAndPurchaseOrdersTitle?: string;
+  ordersAndPurchaseOrdersSubtitle?: string;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
 }
@@ -81,6 +90,10 @@ export function ViewProductDetails({
   locationLabels = DEFAULT_PRODUCT_STOCK_LOCATION_LABELS,
   inventoryDialog,
   productReview,
+  purchaseOrdersContent,
+  ordersContent,
+  ordersAndPurchaseOrdersTitle = "Orders & Purchase Orders",
+  ordersAndPurchaseOrdersSubtitle = "Orders and purchase orders that include at least one variant of this product.",
   auditLabels = DEFAULT_AUDIT_TRAIL_LABELS,
   expandedVariantIds,
   onExpandedVariantIdsChange,
@@ -95,27 +108,72 @@ export function ViewProductDetails({
     <ProductReview {...productReview} mode="store" />
   </div> : null;
   if (cards) {
+    const ordersAndPoCard = (purchaseOrdersContent || ordersContent) ? (
+      <ProductDetailsCard
+        testId={`${testId}-orders-and-purchase-orders`}
+        title={ordersAndPurchaseOrdersTitle}
+        subtitle={ordersAndPurchaseOrdersSubtitle}
+        icon={resolveOpsIcon(icons?.["product-orders"], <ReceiptLongOutlinedIcon />)}
+      >
+        <div style={{ display: "grid", gap: 24, width: "100%", minWidth: 0 }}>
+          {purchaseOrdersContent && (
+            <section style={{ display: "grid", gap: 12, width: "100%", minWidth: 0 }}>
+              <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                <LocalShippingOutlinedIcon aria-hidden="true" />
+                <span>Purchase Orders</span>
+              </OpsText>
+              <div style={{ width: "100%", minWidth: 0 }}>{purchaseOrdersContent}</div>
+            </section>
+          )}
+          {ordersContent && (
+            <section
+              style={{
+                display: "grid",
+                gap: 12,
+                width: "100%",
+                minWidth: 0,
+                ...(purchaseOrdersContent ? { borderTop: "1px solid #e5ece9", paddingTop: 22 } : {}),
+              }}
+            >
+              <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                <ShoppingBagOutlinedIcon aria-hidden="true" />
+                <span>Orders</span>
+              </OpsText>
+              <div style={{ width: "100%", minWidth: 0 }}>{ordersContent}</div>
+            </section>
+          )}
+        </div>
+      </ProductDetailsCard>
+    ) : null;
+
+    const notesIdx = ordersAndPoCard ? cards.findIndex((c) => c.id === "product-notes") : -1;
+    const beforeCards = notesIdx >= 0 ? cards.slice(0, notesIdx) : cards;
+    const afterCards = notesIdx >= 0 ? cards.slice(notesIdx) : [];
+
+    const sharedRendererProps = {
+      data: data as Record<string, unknown>,
+      detailFields,
+      icons,
+      emptyValue: labels?.emptyValue,
+      yesLabel: labels?.yes,
+      noLabel: labels?.no,
+      imageGalleryLabels,
+      locationLabels,
+      inventoryDialog,
+      auditLabels: auditLabels ?? labels?.audit,
+      expandedIds: expandedVariantIds,
+      onExpandedIdsChange: onExpandedVariantIdsChange,
+      onImageClick,
+      onChipClick,
+      className,
+      testId,
+    };
+
     return (
-      <div className={disabledBgCard ? styles.rootDisabledBgCard : undefined} style={{ width: "100%", minWidth: 0, ...style }}>
-        <OpsViewSchemaRenderer
-          cards={cards}
-          data={data as Record<string, unknown>}
-          detailFields={detailFields}
-          icons={icons}
-          emptyValue={labels?.emptyValue}
-          yesLabel={labels?.yes}
-          noLabel={labels?.no}
-          imageGalleryLabels={imageGalleryLabels}
-          locationLabels={locationLabels}
-          inventoryDialog={inventoryDialog}
-          auditLabels={auditLabels ?? labels?.audit}
-          expandedIds={expandedVariantIds}
-          onExpandedIdsChange={onExpandedVariantIdsChange}
-          onImageClick={onImageClick}
-          onChipClick={onChipClick}
-          className={className}
-          testId={testId}
-        />
+      <div className={disabledBgCard ? styles.rootDisabledBgCard : undefined} style={{ width: "100%", minWidth: 0, display: "grid", gap: 16, ...style }}>
+        <OpsViewSchemaRenderer cards={beforeCards} {...sharedRendererProps} />
+        {ordersAndPoCard}
+        {afterCards.length > 0 && <OpsViewSchemaRenderer cards={afterCards} {...sharedRendererProps} />}
         {reviewCard}
       </div>
     );
@@ -131,6 +189,10 @@ export function ViewProductDetails({
       imageGalleryLabels={imageGalleryLabels}
       locationLabels={locationLabels}
       inventoryDialog={inventoryDialog}
+      purchaseOrdersContent={purchaseOrdersContent}
+      ordersContent={ordersContent}
+      ordersAndPurchaseOrdersTitle={ordersAndPurchaseOrdersTitle}
+      ordersAndPurchaseOrdersSubtitle={ordersAndPurchaseOrdersSubtitle}
       expandedVariantIds={expandedVariantIds}
       onExpandedVariantIdsChange={onExpandedVariantIdsChange}
       className={className}
@@ -142,7 +204,7 @@ export function ViewProductDetails({
   );
 }
 
-function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedDetailFields, imageGalleryLabels, locationLabels, inventoryDialog, expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false, reviewCard }: Readonly<{
+function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedDetailFields, imageGalleryLabels, locationLabels, inventoryDialog, purchaseOrdersContent, ordersContent, ordersAndPurchaseOrdersTitle = "Orders & Purchase Orders", ordersAndPurchaseOrdersSubtitle = "Orders and purchase orders that include at least one variant of this product.", expandedVariantIds, onExpandedVariantIdsChange, className, style, testId = "view-product-details", disabledBgCard = false, reviewCard }: Readonly<{
   data: ViewProductDetailsData;
   icons?: Partial<Record<string, ReactNode | string>>;
   detailFields?: readonly OpsViewDetailField[];
@@ -150,6 +212,10 @@ function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedD
   imageGalleryLabels: ProductImageGalleryLabels;
   locationLabels: ProductStockLocationListLabels;
   inventoryDialog?: PickupLocationInventoryDialogOptions;
+  purchaseOrdersContent?: ReactNode;
+  ordersContent?: ReactNode;
+  ordersAndPurchaseOrdersTitle?: string;
+  ordersAndPurchaseOrdersSubtitle?: string;
   expandedVariantIds?: readonly (string | number)[];
   onExpandedVariantIdsChange?: (ids: readonly (string | number)[]) => void;
   className?: string;
@@ -263,6 +329,43 @@ function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedD
       })}
     </ProductDetailsCard>
 
+    {(purchaseOrdersContent || ordersContent) && (
+      <ProductDetailsCard
+        testId={`${testId}-orders-and-purchase-orders`}
+        title={ordersAndPurchaseOrdersTitle}
+        subtitle={ordersAndPurchaseOrdersSubtitle}
+        icon={resolveOpsIcon(icons?.["product-orders"], <ReceiptLongOutlinedIcon />)}
+      >
+        <div style={{ display: "grid", gap: 24, width: "100%", minWidth: 0 }}>
+          {purchaseOrdersContent && (
+            <section style={{ display: "grid", gap: 12, width: "100%", minWidth: 0 }}>
+              <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                <LocalShippingOutlinedIcon aria-hidden="true" />
+                <span>Purchase Orders</span>
+              </OpsText>
+              <div style={{ width: "100%", minWidth: 0 }}>{purchaseOrdersContent}</div>
+            </section>
+          )}
+          {ordersContent && (
+            <section
+              style={{
+                display: "grid",
+                gap: 12,
+                width: "100%",
+                minWidth: 0,
+                ...(purchaseOrdersContent ? { borderTop: "1px solid #e5ece9", paddingTop: 22 } : {}),
+              }}
+            >
+              <OpsText kind="subtitle" component="h4" className={styles.sectionTitle}>
+                <ShoppingBagOutlinedIcon aria-hidden="true" />
+                <span>Orders</span>
+              </OpsText>
+              <div style={{ width: "100%", minWidth: 0 }}>{ordersContent}</div>
+            </section>
+          )}
+        </div>
+      </ProductDetailsCard>
+    )}
     <ProductDetailsCard testId={`${testId}-product-notes`} title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon(icons?.["product-notes"] ?? icons?.notes, <NotesOutlinedIcon />)}>
       <div className={styles.notesCard} data-testid={`${testId}-product-notes-content`} data-test-id={`${testId}-product-notes-content`}>
         <p className={styles.notes} data-testid={`${testId}-product-notes-value`} data-test-id={`${testId}-product-notes-value`}>{format(data.notes)}</p>

@@ -28,6 +28,8 @@ export * from "./components/Integrations";
 export * from "./components/Chat";
 export * from "./components/Events";
 export * from "./components/Navigation";
+export * from "./components/DeveloperDocs";
+export * from "./components/EmailReceiptTemplates";
 export * from "./components/Primitives";
 export * from "./components/Toast";
 export * from "./integrations";

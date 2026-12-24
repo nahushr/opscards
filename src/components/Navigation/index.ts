@@ -1,4 +1,11 @@
 export { OpsCardNavigation } from "./OpsCardNavigation";
+export { OpsCardFeatureSidebar } from "./OpsCardFeatureSidebar";
+export type {
+  OpsCardFeatureSidebarEntry,
+  OpsCardFeatureSidebarSection,
+  OpsCardFeatureSidebarLink,
+  OpsCardFeatureSidebarProps,
+} from "./OpsCardFeatureSidebar";
 export type {
   NavigationEntry,
   NavigationSection,

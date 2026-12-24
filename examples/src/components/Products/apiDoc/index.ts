@@ -12,3 +12,4 @@ export * from "./gridproductdetailscell-api";
 export * from "./viewproductdetails-api";
 export * from "./productgrid-api";
 export * from "./productreview-api";
+export * from "./productexecutivedashboard-api";

@@ -6,6 +6,8 @@ import {
   type GridAuditCellProps,
   type GridUserDetailsCellProps,
   type LoginOpsCardProps,
+  type ForgotPasswordCardProps,
+  type ConfirmUserCardProps,
   type PermissionCardProps,
   type PermissionCategoryCardProps,
   type StorefrontAddressBookCardProps,
@@ -96,6 +98,24 @@ export const loginOpsCardProps: LoginOpsCardProps = {
     event.preventDefault();
     toast.success("Signed in");
   },
+};
+
+export const forgotPasswordCardProps: ForgotPasswordCardProps = {
+  data: { email: "alex.morgan@northstar.example" },
+  icons: { brand: createElement("span", { "aria-label": "Northstar brand" }, "Northstar") },
+  onSubmit: ({ email }) => toast.success(`Reset instructions sent to ${email}`),
+  onBackToSignIn: () => toast.info("Back to sign in"),
+  testId: "forgot-password-card-example",
+};
+
+export const confirmUserCardProps: ConfirmUserCardProps = {
+  data: {
+    status: "success",
+    email: "alex.morgan@northstar.example",
+    message: "Email confirmed successfully. Your account is ready to use.",
+  },
+  onAction: () => toast.info("Go to sign in"),
+  testId: "confirm-user-card-example",
 };
 
 export const userGroupCardProps: UserGroupCardProps = {

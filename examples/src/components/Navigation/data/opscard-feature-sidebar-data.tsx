@@ -1,0 +1,63 @@
+import type { OpsCardFeatureSidebarProps, OpsCardFeatureSidebarSection } from "@simplishelf/opscards";
+import { FeatureIcon } from "../../FeatureIcon";
+
+const entry = (id: string, label: string, icon: string, count: number, reviewed = true) => ({
+  id,
+  label,
+  icon: <FeatureIcon name={icon} size={16} />,
+  count,
+  reviewed,
+});
+
+const sections: OpsCardFeatureSidebarSection[] = [
+  { id: "commerce", label: "Commerce & Operations", entries: [
+    entry("Product", "Products", "products", 14), entry("Packaging", "Packaging", "package", 6),
+    entry("FulfillmentCenters", "Fulfillment Centers", "shipping", 6), entry("Order", "Orders", "orders", 10),
+    entry("Shipments", "Shipments", "shipping", 8), entry("Payments", "Payments", "payments", 10), entry("Promotions", "Promotions", "products", 3),
+  ] },
+  { id: "customers", label: "Customers & Communication", entries: [
+    entry("Customer", "Customer/Leads", "customers", 20), entry("User", "User & Identity", "users", 13),
+    entry("Chat", "Chat & Discussions", "chat", 8), entry("SupportContactUs", "Support/Contact Us", "chat", 5),
+  ] },
+  { id: "storefront", label: "Events & Storefront", entries: [
+    entry("Events", "Events", "events", 3), entry("EmailReceiptTemplates", "Email & Receipt Templates", "email", 2, false),
+    entry("Content", "Content & Storefront", "content", 4, false),
+  ] },
+  { id: "analytics", label: "Analytics", entries: [entry("Metrics", "Metrics & KPIs", "metrics", 17), entry("Charts", "Charts & Graphs", "charts", 26)] },
+  { id: "platform", label: "Platform & Components", entries: [
+    entry("Dialog", "Dialogs & Modals", "dialog", 5, false), entry("Miscellaneous", "Miscellaneous", "table", 5, false),
+    entry("Integrations", "Integrations & APIs", "integrations", 6, false), entry("Navigation", "Navigation", "navigation", 4),
+    entry("Primitives", "Primitives & Typography", "table", 2), entry("toast", "Toast", "help", 1),
+  ] },
+];
+
+const navigationQuickLinks = [
+  { id: "opscard-feature-sidebar", label: "OpsCardFeatureSidebar" },
+  { id: "email-template-sidebar-navigation", label: "EmailTemplateSidebarNavigation" },
+  { id: "ops-card-navigation", label: "OpsCardNavigation" },
+  { id: "grid-views-panel", label: "GridViewsPanel" },
+];
+
+export const opsCardFeatureSidebarProps: OpsCardFeatureSidebarProps = {
+  introduction: { id: "introduction", label: "Introduction", icon: <FeatureIcon name="introduction" size={16} /> },
+  sections,
+  activeEntryId: "Navigation",
+  quickLinks: navigationQuickLinks,
+  labels: {
+    navigation: "Feature modules grouped by area",
+    featureModules: "Feature Modules",
+    inThisFeature: "In this feature",
+    reviewed: "Reviewed and finalized",
+  },
+};
+
+export const opsCardFeatureSidebarDataPreview = {
+  introduction: { id: "introduction", label: "Introduction" },
+  sections: sections.map((section) => ({
+    id: section.id,
+    label: section.label,
+    entries: section.entries.map(({ id, label, count, reviewed }) => ({ id, label, count, reviewed })),
+  })),
+  activeEntryId: "Navigation",
+  quickLinks: navigationQuickLinks,
+};

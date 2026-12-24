@@ -8,6 +8,7 @@ import {
   productDetailsPhotoGalleryApiDoc,
   productGridApiDoc,
   productReviewApiDoc,
+  productExecutiveDashboardApiDoc,
   productImageGalleryApiDoc,
   productItemCardApiDoc,
   productSearchCardApiDoc,
@@ -25,6 +26,7 @@ import {
   productDetailsPhotoGalleryProps,
   productGridProps,
   productReviewProps,
+  productExecutiveDashboardDefaultSnapshot,
   productImageGalleryProps,
   productItemCardProps,
   productSearchCardProps,
@@ -48,6 +50,7 @@ import GridProductDetailsCellExample from "./components/GridProductDetailsCellEx
 import ViewProductDetailsExample from "./components/ViewProductDetailsExample";
 import ProductReviewExample from "./components/ProductReviewExample";
 import ProductGridExample from "./components/ProductGridExample";
+import ProductExecutiveDashboardExample from "./components/ProductExecutiveDashboardExample";
 
 import addEditProductCode from "./components/AddEditProductExample.tsx?raw";
 import productCardCode from "./components/ProductCardExample.tsx?raw";
@@ -63,8 +66,16 @@ import gridProductDetailsCellCode from "./components/GridProductDetailsCellExamp
 import viewProductDetailsCode from "./components/ViewProductDetailsExample.tsx?raw";
 import productReviewCode from "./components/ProductReviewExample.tsx?raw";
 import productGridCode from "./components/ProductGridExample.tsx?raw";
+import productExecutiveDashboardCode from "./components/ProductExecutiveDashboardExample.tsx?raw";
 
 export const productComponents: ComponentDoc[] = [
+  {
+    ...productExecutiveDashboardApiDoc,
+    category: "Product",
+    dataPreview: productExecutiveDashboardDefaultSnapshot,
+    code: productExecutiveDashboardCode,
+    render: () => <ProductExecutiveDashboardExample />,
+  },
   {
     ...gridProductDetailsCellApiDoc,
     category: "Product",

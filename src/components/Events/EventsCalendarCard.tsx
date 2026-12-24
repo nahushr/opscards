@@ -21,7 +21,7 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 const localizer = dateFnsLocalizer({
   format,
   parse,
-  startOfWeek: (date) => startOfWeek(date, { weekStartsOn: 0 }),
+  startOfWeek: (date: Date) => startOfWeek(date, { weekStartsOn: 0 }),
   getDay,
   locales: { "en-US": enUS },
 });
@@ -84,6 +84,7 @@ export interface EventsCalendarSlotSelection {
 
 export interface EventsCalendarCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   data: EventsCalendarCardData;
+  testId?: string;
   labels?: Partial<EventsCalendarCardLabels>;
   onEventSelect?: (event: EventsCalendarEventData) => void;
   onSlotSelect?: (slot: EventsCalendarSlotSelection) => void;
@@ -128,6 +129,7 @@ function interpolate(template: string, values: Record<string, string | number>):
 /** Responsive calendar surface for host supplied events and calendar interactions. */
 export function EventsCalendarCard({
   data,
+  testId,
   labels: labelsOverride,
   onEventSelect,
   onSlotSelect,
@@ -180,11 +182,16 @@ export function EventsCalendarCard({
     <section
       {...props}
       className={["ops-events-calendar-card", className].filter(Boolean).join(" ")}
-      data-testid={props["data-testid"]}
+      data-testid={testId}
     >
       <header className="ops-events-calendar-card__header">
         <div className="ops-events-calendar-card__intro">
-          <span className="ops-events-calendar-card__icon" aria-hidden="true">▦</span>
+          <span className="ops-events-calendar-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+              <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01" />
+            </svg>
+          </span>
           <div>
             <h2>{data.title ?? "Events calendar"}</h2>
             {data.description && <p>{data.description}</p>}

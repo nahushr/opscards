@@ -102,7 +102,66 @@
 
 .ops-login-card__footer { min-width: 0; }
 
+.ops-forgot-password-card,
+.ops-confirm-user-card {
+  box-sizing: border-box;
+  width: min(100%, 500px);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px);
+  color: var(--app-text, #202b25);
+  background: var(--app-surface, #fff);
+  border: 1px solid var(--app-divider, #dce6df);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgb(23 47 32 / 7%), 0 2px 6px rgb(23 47 32 / 3%);
+}
+
+.ops-forgot-password-card__brand {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.ops-forgot-password-card__brand > img {
+  display: block;
+  width: min(164px, 100%);
+  max-height: 60px;
+  object-fit: contain;
+}
+
+.ops-forgot-password-card__header { margin-bottom: 18px; text-align: center; }
+.ops-forgot-password-card__title,
+.ops-confirm-user-card__title { margin: 0 0 6px; color: #202923; }
+.ops-forgot-password-card__subtitle,
+.ops-forgot-password-card__description,
+.ops-confirm-user-card__message { color: #68766d; }
+.ops-forgot-password-card__description { margin: 0 0 22px; }
+.ops-forgot-password-card__form { display: grid; gap: 18px; }
+.ops-forgot-password-card__form > .MuiButton-root { min-height: 46px; border-radius: 8px; font-weight: 700; }
+.ops-forgot-password-card__back-link.MuiLink-root { justify-self: center; color: var(--app-primary, #147a55) !important; }
+
+.ops-confirm-user-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ops-confirm-user-card__status-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  margin-bottom: 20px;
+  border: 1px solid #dce6df;
+  border-radius: 50%;
+  background: #f4f8f5;
+  color: #557765;
+  font-size: 2rem;
+  font-weight: 750;
+}
+.ops-confirm-user-card--success .ops-confirm-user-card__status-icon { border-color: #b7dfc5; background: #edf8f0; color: #18834f; }
+.ops-confirm-user-card--error .ops-confirm-user-card__status-icon { border-color: #f0c7c1; background: #fff2f0; color: #b42318; }
+.ops-confirm-user-card__email { margin: 4px 0 0; color: #66756c; }
+.ops-confirm-user-card__message { max-width: 38rem; margin: 18px 0 0; }
+.ops-confirm-user-card__action.MuiButton-root { min-height: 44px; margin-top: 22px; border-radius: 8px; font-weight: 700; }
+
 @media (max-width: 480px) {
-  .ops-login-card { padding: 24px 20px; border-radius: 14px; }
+  .ops-login-card,
+  .ops-forgot-password-card,
+  .ops-confirm-user-card { padding: 24px 20px; border-radius: 14px; }
   .ops-login-card__options { flex-wrap: wrap; }
 }

@@ -80,10 +80,10 @@ export const viewProductDetailsCards: OpsViewCardConfig[] = [
   },
   {
     id: "product-notes",
-    title: "Product notes",
-    subtitle: "Additional information for this product",
+    title: "Internal notes",
+    subtitle: "Additional internal information for this product",
     icon: "notes",
-    sections: [{ fields: [{ name: "notes", label: "Product notes", hideLabel: true, type: OpsViewFieldType.Text }] }],
+    sections: [{ fields: [{ name: "notes", label: "Internal notes", hideLabel: true, type: OpsViewFieldType.Text }] }],
   },
   {
     id: "product-audit",

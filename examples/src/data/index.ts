@@ -20,6 +20,7 @@ import { supportContactUsCategory } from "../components/SupportContactUs";
 import { navigationCategory } from "../components/Navigation";
 import { primitivesCategory } from "../components/Primitives";
 import { toastCategory } from "../components/Toast";
+import { developerDocsCategory } from "../components/DeveloperDocs";
 
 export const FEATURE_GROUPS: FeatureGroup[] = [
   productCategory,
@@ -42,6 +43,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   miscellaneousCategory,
   integrationsCategory,
   navigationCategory,
+  developerDocsCategory,
   primitivesCategory,
   toastCategory,
 ];
@@ -74,6 +76,7 @@ export {
   emailReceiptTemplatesCategory,
   supportContactUsCategory,
   navigationCategory,
+  developerDocsCategory,
   primitivesCategory,
   toastCategory,
 };

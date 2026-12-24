@@ -8,12 +8,9 @@ import { storefrontTemplateCardProps } from "../Customer/data/legacy-data";
 import StorefrontTemplateCardExample from "../Customer/components/StorefrontTemplateCardExample";
 import storefrontTemplateCardCode from "../Customer/components/StorefrontTemplateCardExample.tsx?raw";
 import { storefrontAddressBookCardApiDoc } from "../User/apiDoc/storefrontaddressbookcard-api";
-import { loginOpsCardApiDoc } from "../User/apiDoc/loginopscard-api";
-import { storefrontAddressBookCardProps, loginOpsCardProps } from "../User/data";
+import { storefrontAddressBookCardProps } from "../User/data";
 import StorefrontAddressBookCardExample from "../User/components/StorefrontAddressBookCardExample";
-import LoginOpsCardExample from "../User/components/LoginOpsCardExample";
 import storefrontAddressBookCardCode from "../User/components/StorefrontAddressBookCardExample.tsx?raw";
-import loginOpsCardCode from "../User/components/LoginOpsCardExample.tsx?raw";
 import { sampleEvent, sampleStorefrontBranding } from "./data";
 
 export const eventDetailsComponent: ComponentDoc = {
@@ -59,13 +56,6 @@ export const contentComponents: ComponentDoc[] = [
     dataPreview: { ...storefrontAddressBookCardProps },
     code: storefrontAddressBookCardCode,
     render: () => <StorefrontAddressBookCardExample />,
-  },
-  {
-    ...loginOpsCardApiDoc,
-    category: "Content",
-    dataPreview: { ...loginOpsCardProps },
-    code: loginOpsCardCode,
-    render: () => <LoginOpsCardExample />,
   },
   {
     id: "storefront-footer",

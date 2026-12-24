@@ -1,4 +1,6 @@
 export * from "./LoginOpsCard";
+export * from "./ForgotPasswordCard";
+export * from "./ConfirmUserCard";
 export * from "./PermissionCard";
 export * from "./PermissionCategoryCard";
 export * from "./UserGroupCard";

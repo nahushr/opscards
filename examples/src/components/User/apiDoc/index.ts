@@ -7,6 +7,8 @@ export * from "./viewusergroupdetails-api";
 export * from "./addedituser-api";
 export * from "./addeditusergroup-api";
 export * from "./loginopscard-api";
+export * from "./forgotpasswordcard-api";
+export * from "./confirmusercard-api";
 export * from "./usergroupcard-api";
 export * from "./permissioncard-api";
 export * from "./permissioncategorycard-api";

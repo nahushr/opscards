@@ -9,6 +9,9 @@ import {
   addEditUserApiDoc,
   addEditUserGroupApiDoc,
   gridAuditCellApiDoc,
+  loginOpsCardApiDoc,
+  forgotPasswordCardApiDoc,
+  confirmUserCardApiDoc,
   permissionCategoryCardApiDoc,
   permissionsGridApiDoc,
   userGroupGridApiDoc,
@@ -32,6 +35,9 @@ import {
   permissionCategoryCardProps,
   viewUserDetailsProps,
   viewUserGroupDetailsProps,
+  loginOpsCardProps,
+  forgotPasswordCardProps,
+  confirmUserCardProps,
 } from "./data";
 
 import UsersGridExample from "./components/UsersGridExample";
@@ -47,6 +53,9 @@ import AddEditUserGroupExample from "./components/AddEditUserGroupExample";
 import PermissionCategoryCardExample from "./components/PermissionCategoryCardExample";
 import GridUserAndRoleCellExample from "./components/GridUserAndRoleCellExample";
 import GridAuditCellExample from "./components/GridAuditCellExample";
+import LoginOpsCardExample from "./components/LoginOpsCardExample";
+import ForgotPasswordCardExample from "./components/ForgotPasswordCardExample";
+import ConfirmUserCardExample from "./components/ConfirmUserCardExample";
 
 import usersGridCode from "./components/UsersGridExample.tsx?raw";
 import gridActivityCellCode from "./components/GridActivityCellExample.tsx?raw";
@@ -61,8 +70,32 @@ import addEditUserGroupCode from "./components/AddEditUserGroupExample.tsx?raw";
 import permissionCategoryCardCode from "./components/PermissionCategoryCardExample.tsx?raw";
 import gridUserAndRoleCellCode from "./components/GridUserAndRoleCellExample.tsx?raw";
 import gridAuditCellCode from "./components/GridAuditCellExample.tsx?raw";
+import loginOpsCardCode from "./components/LoginOpsCardExample.tsx?raw";
+import forgotPasswordCardCode from "./components/ForgotPasswordCardExample.tsx?raw";
+import confirmUserCardCode from "./components/ConfirmUserCardExample.tsx?raw";
 
 export const userComponents: ComponentDoc[] = [
+  {
+    ...loginOpsCardApiDoc,
+    category: "User",
+    dataPreview: { ...loginOpsCardProps },
+    code: loginOpsCardCode,
+    render: () => <LoginOpsCardExample />,
+  },
+  {
+    ...forgotPasswordCardApiDoc,
+    category: "User",
+    dataPreview: { ...forgotPasswordCardProps },
+    code: forgotPasswordCardCode,
+    render: () => <ForgotPasswordCardExample />,
+  },
+  {
+    ...confirmUserCardApiDoc,
+    category: "User",
+    dataPreview: { ...confirmUserCardProps },
+    code: confirmUserCardCode,
+    render: () => <ConfirmUserCardExample />,
+  },
   {
     ...gridAuditCellApiDoc,
     category: "User",
