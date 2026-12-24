@@ -157,3 +157,77 @@ export const PingramLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
     <circle cx="30" cy="23.5" r="2" fill="#FFFFFF" />
   </svg>
 );
+
+export const CountryStateCityLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#0F2E28" />
+    <circle cx="24" cy="24" r="13" stroke="#10B981" strokeWidth="2.5" />
+    <ellipse cx="24" cy="24" rx="6" ry="13" stroke="#34D399" strokeWidth="2" />
+    <path d="M11.5 24H36.5" stroke="#34D399" strokeWidth="2" />
+    <path d="M14 17.5H34" stroke="#6EE7B7" strokeWidth="1.5" strokeOpacity="0.8" />
+    <path d="M14 30.5H34" stroke="#6EE7B7" strokeWidth="1.5" strokeOpacity="0.8" />
+  </svg>
+);
+
+export const GiphyLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#121212" />
+    <rect x="14" y="10" width="20" height="28" fill="#121212" />
+    <rect x="13" y="10" width="3" height="28" fill="#00FF99" />
+    <rect x="13" y="35" width="22" height="3" fill="#00CCFF" />
+    <rect x="32" y="17" width="3" height="21" fill="#9933FF" />
+    <rect x="13" y="10" width="14" height="3" fill="#FFF35C" />
+    <rect x="27" y="10" width="3" height="5" fill="#FF6666" />
+    <rect x="27" y="14" width="8" height="3" fill="#FF6666" />
+  </svg>
+);
+
+export const OpenAiLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#10A37F" />
+    <g stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="24" cy="24" r="5" />
+      <path d="M24 12a6 6 0 0 1 5.2 9l-5.2-3" />
+      <path d="M34.4 18a6 6 0 0 1 0 10.4l-5.2-3" />
+      <path d="M34.4 30a6 6 0 0 1-10.4 0v-6" />
+      <path d="M24 36a6 6 0 0 1-5.2-9l5.2 3" />
+      <path d="M13.6 30a6 6 0 0 1 0-10.4l5.2 3" />
+      <path d="M13.6 18a6 6 0 0 1 10.4 0v6" />
+    </g>
+  </svg>
+);
+
+export const ClaudeLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#2A1E17" />
+    <g stroke="#D97757" strokeWidth="2.8" strokeLinecap="round">
+      <line x1="24" y1="11" x2="24" y2="37" />
+      <line x1="11" y1="24" x2="37" y2="24" />
+      <line x1="14.8" y1="14.8" x2="33.2" y2="33.2" />
+      <line x1="33.2" y1="14.8" x2="14.8" y2="33.2" />
+      <line x1="19" y1="12" x2="29" y2="36" />
+      <line x1="29" y1="12" x2="19" y2="36" />
+    </g>
+    <circle cx="24" cy="24" r="3.5" fill="#F4A282" />
+  </svg>
+);
+
+export const GrokLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#0B0D10" />
+    <path d="M13 35L35 13M13 13L22 22M26 26L35 35" stroke="#FFFFFF" strokeWidth="3.6" strokeLinecap="round" />
+    <circle cx="33" cy="15" r="2.2" fill="#FFFFFF" />
+  </svg>
+);
+
+export const GitHubLogo = ({ size = 34, ...props }: IntegrationLogoProps) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <rect width="48" height="48" rx="10" fill="#181717" />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M24 11C16.82 11 11 16.82 11 24C11 29.75 14.72 34.62 19.89 36.34C20.54 36.46 20.78 36.06 20.78 35.72C20.78 35.41 20.77 34.59 20.76 33.5C17.14 34.29 16.38 31.76 16.38 31.76C15.79 30.26 14.94 29.86 14.94 29.86C13.76 29.05 15.03 29.07 15.03 29.07C16.33 29.16 17.02 30.41 17.02 30.41C18.18 32.4 20.06 31.83 20.81 31.49C20.93 30.65 21.26 30.08 21.63 29.76C18.74 29.43 15.71 28.31 15.71 23.33C15.71 21.91 16.22 20.75 17.05 19.84C16.92 19.51 16.47 18.19 17.18 16.4C17.18 16.4 18.27 16.05 20.75 17.73C21.79 17.44 22.9 17.3 24 17.29C25.1 17.3 26.21 17.44 27.25 17.73C29.73 16.05 30.82 16.4 30.82 16.4C31.53 18.19 31.08 19.51 30.95 19.84C31.78 20.75 32.29 21.91 32.29 23.33C32.29 28.32 29.25 29.42 26.35 29.75C26.82 30.15 27.24 30.94 27.24 32.15C27.24 33.89 27.22 35.29 27.22 35.72C27.22 36.07 27.45 36.47 28.12 36.34C33.28 34.62 37 29.75 37 24C37 16.82 31.18 11 24 11Z"
+      fill="#FFFFFF"
+    />
+  </svg>
+);

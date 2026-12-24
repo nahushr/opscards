@@ -3,7 +3,7 @@ import { FEATURE_GROUPS, TOTAL_CARDS_COUNT } from "./data";
 import { CardShowcase } from "./components/CardShowcase";
 import { FeatureIcon } from "./components/FeatureIcon";
 import { Introduction } from "./components/Introduction";
-import type { ComponentDoc } from "./types";
+import type { ComponentDoc, FeatureGroup } from "./types";
 import { OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
 
 const INTRODUCTION_ID = "introduction";
@@ -17,10 +17,37 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Promotions",
   "Customer",
   "User",
+  "Chat",
+  "SupportContactUs",
+  "Metrics",
+  "Charts",
   "Primitives",
   "Navigation",
   "toast",
 ]);
+
+const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[] }[] = [
+  {
+    label: "Commerce & Operations",
+    featureIds: ["Product", "Packaging", "FulfillmentCenters", "Order", "Shipments", "Payments", "Promotions"],
+  },
+  {
+    label: "Customers & Communication",
+    featureIds: ["Customer", "User", "Chat", "SupportContactUs"],
+  },
+  {
+    label: "Events & Storefront",
+    featureIds: ["Events", "EmailReceiptTemplates", "Content"],
+  },
+  {
+    label: "Analytics",
+    featureIds: ["Metrics", "Charts"],
+  },
+  {
+    label: "Platform & Components",
+    featureIds: ["Dialog", "Miscellaneous", "Integrations", "Navigation", "Primitives", "toast"],
+  },
+];
 
 function scrollToCardAnchor(targetId: string, behavior: ScrollBehavior, attempt = 0): void {
   const target = document.getElementById(targetId);
@@ -89,6 +116,19 @@ export default function App(): JSX.Element {
   });
   const [searchQuery, setSearchQuery] = useState<string>("");
   const isIntroductionSelected = selectedFeatureId === INTRODUCTION_ID && !searchQuery;
+  const sidebarFeatureSections = useMemo(() => {
+    const featureById = new Map(FEATURE_GROUPS.map((group) => [group.id, group]));
+    const assignedIds = new Set(FEATURE_NAVIGATION_SECTIONS.flatMap((section) => section.featureIds));
+    const sections = FEATURE_NAVIGATION_SECTIONS.map((section) => ({
+      label: section.label,
+      groups: section.featureIds
+        .map((id) => featureById.get(id))
+        .filter((group): group is FeatureGroup => group !== undefined),
+    })).filter((section) => section.groups.length > 0);
+    const ungrouped = FEATURE_GROUPS.filter((group) => !assignedIds.has(group.id));
+    if (ungrouped.length > 0) sections.push({ label: "Other", groups: ungrouped });
+    return sections;
+  }, []);
 
   useEffect(() => {
     const handleHash = () => {
@@ -294,47 +334,52 @@ export default function App(): JSX.Element {
           <div className="sidebar-header">
             <span className="sidebar-title">Feature Modules</span>
           </div>
-          <nav className="sidebar-nav">
-            {FEATURE_GROUPS.map((group) => {
-              const isActive = selectedFeatureId === group.id && !searchQuery;
-              const isReviewed = REVIEWED_FEATURE_IDS.has(group.id);
-              return (
-                <OpsPressable
-                  key={group.id}
-                  type="button"
-                  className={`feature-nav-item ${isActive ? "active" : ""}`}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => selectFeature(group.id)}
-                >
-                  {isReviewed ? (
-                    <span
-                      className="feature-reviewed-indicator"
-                      role="img"
-                      aria-label="Reviewed and finalized"
-                      title="Reviewed and finalized"
+          <nav className="sidebar-nav" aria-label="Feature modules grouped by area">
+            {sidebarFeatureSections.map((section) => (
+              <section className="sidebar-nav-section" key={section.label} aria-label={section.label}>
+                <div className="sidebar-section-heading">{section.label}</div>
+                {section.groups.map((group) => {
+                  const isActive = selectedFeatureId === group.id && !searchQuery;
+                  const isReviewed = REVIEWED_FEATURE_IDS.has(group.id);
+                  return (
+                    <OpsPressable
+                      key={group.id}
+                      type="button"
+                      className={`feature-nav-item ${isActive ? "active" : ""}`}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => selectFeature(group.id)}
                     >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    </span>
-                  ) : (
-                    <span className="feature-reviewed-spacer" aria-hidden="true" />
-                  )}
-                  <span className="feature-icon">
-                    <FeatureIcon name={group.icon || group.id} size={16} />
-                  </span>
-                  <span className="feature-name">{group.name}</span>
-                  <span className="feature-count-badge">{group.components.length}</span>
-                  {isActive && (
-                    <span className="feature-nav-current-indicator" aria-hidden="true">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                    </span>
-                  )}
-                </OpsPressable>
-              );
-            })}
+                      {isReviewed ? (
+                        <span
+                          className="feature-reviewed-indicator"
+                          role="img"
+                          aria-label="Reviewed and finalized"
+                          title="Reviewed and finalized"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </span>
+                      ) : (
+                        <span className="feature-reviewed-spacer" aria-hidden="true" />
+                      )}
+                      <span className="feature-icon">
+                        <FeatureIcon name={group.icon || group.id} size={16} />
+                      </span>
+                      <span className="feature-name">{group.name}</span>
+                      <span className="feature-count-badge">{group.components.length}</span>
+                      {isActive && (
+                        <span className="feature-nav-current-indicator" aria-hidden="true">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </span>
+                      )}
+                    </OpsPressable>
+                  );
+                })}
+              </section>
+            ))}
           </nav>
 
           {!isIntroductionSelected && (

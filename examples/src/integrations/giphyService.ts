@@ -1,4 +1,6 @@
-const GIPHY_API_KEY = "";
+import secrets from "./secrets.json";
+
+const GIPHY_API_KEY = secrets.giphy.apiKey;
 const GIPHY_API_BASE = "https://api.giphy.com/v1/gifs";
 
 export interface GiphyGifItem {

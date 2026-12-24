@@ -6,9 +6,10 @@ import {
   type ShippoParcelInput,
 } from "@simplishelf/opscards";
 import type { AddressPoint, CustomShipmentAllocationRequest, FulfillmentCourier } from "@simplishelf/opscards";
+import secrets from "./secrets.json";
 
-// Sandbox-only credential for the live carrier-rate showcase.
-const SHIPPO_API_TOKEN = "";
+// Sandbox-only credential loaded from gitignored secrets.json.
+const SHIPPO_API_TOKEN = secrets.shippo.apiToken;
 const SHIPPO_API_VERSION = "2018-02-08";
 
 type AddressSource = {

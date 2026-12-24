@@ -16,6 +16,35 @@ import storefrontAddressBookCardCode from "../User/components/StorefrontAddressB
 import loginOpsCardCode from "../User/components/LoginOpsCardExample.tsx?raw";
 import { sampleEvent, sampleStorefrontBranding } from "./data";
 
+export const eventDetailsComponent: ComponentDoc = {
+  id: "event-details-card",
+  name: "EventDetailsCard",
+  category: "Events",
+  description: "Calendar operations card presenting start/end times, timezone, meeting room, organizer contact, and attendee count.",
+  tags: ["Calendar", "Operations Review", "Event"],
+  props: [
+    { name: "data", type: "EventDetailsCardData", required: true, description: "Meeting record with dates, location, organizer, and attendees." },
+  ],
+  code: `import React from "react";
+import { EventDetailsCard, type EventDetailsCardData } from "@simplishelf/opscards";
+import "@simplishelf/opscards/style.css";
+
+const event: EventDetailsCardData = ${JSON.stringify(sampleEvent, null, 2)};
+
+export default function EventDetailsCardExample() {
+  return (
+    <div style={{ maxWidth: 440 }}>
+      <EventDetailsCard data={event} />
+    </div>
+  );
+}`,
+  render: () => (
+    <div style={{ maxWidth: 440 }}>
+      <EventDetailsCard data={sampleEvent} />
+    </div>
+  ),
+};
+
 export const contentComponents: ComponentDoc[] = [
   {
     ...storefrontTemplateCardApiDoc,
@@ -37,34 +66,6 @@ export const contentComponents: ComponentDoc[] = [
     dataPreview: { ...loginOpsCardProps },
     code: loginOpsCardCode,
     render: () => <LoginOpsCardExample />,
-  },
-  {
-    id: "event-details-card",
-    name: "EventDetailsCard",
-    category: "Content",
-    description: "Calendar operations card presenting start/end times, timezone, meeting room, organizer contact, and attendee count.",
-    tags: ["Calendar", "Operations Review", "Event"],
-    props: [
-      { name: "data", type: "EventDetailsCardData", required: true, description: "Meeting record with dates, location, organizer, and attendees." },
-    ],
-    code: `import React from "react";
-import { EventDetailsCard, type EventDetailsCardData } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const event: EventDetailsCardData = ${JSON.stringify(sampleEvent, null, 2)};
-
-export default function EventDetailsCardExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <EventDetailsCard data={event} />
-    </div>
-  );
-}`,
-    render: () => (
-      <div style={{ maxWidth: 440 }}>
-        <EventDetailsCard data={sampleEvent} />
-      </div>
-    ),
   },
   {
     id: "storefront-footer",
@@ -195,6 +196,6 @@ export const contentCategory: FeatureGroup = {
   name: "Content & Storefront",
   icon: "layout",
   badge: `${contentComponents.length} Cards`,
-  description: "Storefront templates, calendar events, and storefront footers.",
+  description: "Storefront templates, address books, and storefront footers.",
   components: contentComponents,
 };

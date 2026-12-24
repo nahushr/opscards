@@ -9,7 +9,6 @@ export * from "./reachoutforms-data";
 export * from "./leadsgrid-data";
 export * from "./prospectfindergrid-data";
 export * from "./prospectfindersearchpanel-data";
-export * from "./supportgrid-data";
 export * from "./viewleaddetails-data";
 export * from "./leadFormTestData";
 export * from "./companysettingsform-data.tsx";

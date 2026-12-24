@@ -266,10 +266,10 @@ export default function TodoListExample() {
 
 export const miscellaneousComponents: ComponentDoc[] = [todoListComponent];
 
-const calendarEventFormComponent: ComponentDoc = {
+export const calendarEventFormComponent: ComponentDoc = {
   id: "calendar-event-form-card",
   name: "CalendarEventFormCard",
-  category: "Miscellaneous",
+  category: "Events",
   description: "Reusable calendar event form for creating or editing meetings, with scheduling, timezone, event type and priority, color, notes, searchable people invitations, and optional group invitations.",
   tags: ["Calendar", "Events", "Invitations", "Form", "Scheduling"],
   props: [
@@ -371,7 +371,6 @@ export default function CreateEvent() {
   render: () => <CalendarEventFormExample />,
 };
 
-miscellaneousComponents.push(calendarEventFormComponent);
 miscellaneousComponents.push(...policyCardComponents);
 miscellaneousComponents.push(contactDetailsCardComponent);
 miscellaneousComponents.push(resourceListComponent);

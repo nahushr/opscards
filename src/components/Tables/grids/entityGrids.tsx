@@ -92,31 +92,3 @@ export function createEntityGrid(
   EntityGrid.displayName = `${gridName}Grid`;
   return EntityGrid;
 }
-
-const commonActionColumn: GridColDef = {
-  field: "actions",
-  type: "string",
-  width: 148,
-  minWidth: 148,
-  sortable: false,
-  filterable: false,
-};
-
-export const MessagesGrid = createEntityGrid("messages", [
-  { field: "messageId", minWidth: 90 },
-  { field: "messageDetails", flex: 1.5, minWidth: 280 },
-  { field: "delivery", flex: 1.1, minWidth: 200 },
-  { field: "audience", flex: 1.1, minWidth: 200 },
-  { field: "channel", minWidth: 130 },
-  { field: "status", minWidth: 130 },
-  { field: "createdAt", type: "dateTime", minWidth: 180 },
-  commonActionColumn,
-], {
-  messageDetails: "titleDescription",
-  delivery: "metricList",
-  audience: "audience",
-  channel: "badge",
-  status: "badge",
-  createdAt: "dateTime",
-  actions: "actions",
-});

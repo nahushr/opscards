@@ -9,3 +9,5 @@ scratch/
 # Local-only QA credentials used by the examples app
 .env.local
 **/.env.local
+secrets.json
+**/secrets.json

@@ -60,21 +60,20 @@ import {
 const metricCardCount = metricGroups.reduce((count, group) => count + group.metrics.length, 0);
 const featuredMetricGroups = metricGroups.map((group) => ({ ...group, metrics: group.metrics.slice(0, 3) }));
 
-const metricCardExampleCode = `import React from "react";
-import { MetricCard, type MetricCardData } from "@simplishelf/opscards";
+const metricCardExampleCode = `import { MetricCard, type MetricCardData } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const metricGroups: Array<{ title: string; metrics: MetricCardData[] }> = ${JSON.stringify(featuredMetricGroups, null, 2)};
-
-export default function MetricCardDashboardExample() {
+// See the "Data" tab for all prop-driven MetricCardData examples.
+export default function MetricCardDashboardExample({
+  metricGroups,
+}: {
+  metricGroups: Array<{ title: string; metrics: MetricCardData[] }>;
+}) {
   return (
     <div style={{ display: "grid", width: "100%", gap: 26 }}>
       {metricGroups.map((group) => (
         <section key={group.title} style={{ display: "grid", gap: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            <h3 style={{ margin: 0, color: "#26342b", fontSize: 18, fontWeight: 700 }}>{group.title}</h3>
-            <span style={{ color: "#738078", fontSize: 12, fontWeight: 650 }}>{group.metrics.length} examples</span>
-          </div>
+          <h3 style={{ margin: 0, color: "#173e2c", fontSize: 18, fontWeight: 700 }}>{group.title}</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 16 }}>
             {group.metrics.map((metric) => <MetricCard key={metric.id ?? metric.label} data={metric} />)}
           </div>
@@ -98,14 +97,15 @@ interface KpiDocConfig<TData extends KpiDataWithTitle> {
 
 function createKpiDoc<TData extends KpiDataWithTitle>(config: KpiDocConfig<TData>): ComponentDoc {
   const CardComponent = config.component;
-  const dataLiteral = JSON.stringify(config.examples, null, 2);
-  const code = `import React from "react";
-import { ${config.name}, type ${config.dataType} } from "@simplishelf/opscards";
+  const code = `import { ${config.name}, type ${config.dataType} } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const examples: ${config.dataType}[] = ${dataLiteral};
-
-export default function ${config.name}Example() {
+// See the "Data" tab for the full prop-driven ${config.dataType} examples.
+export default function ${config.name}Example({
+  examples,
+}: {
+  examples: ${config.dataType}[];
+}) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 330px), 1fr))", gap: 16, width: "100%" }}>
       {examples.map((data, index) => <${config.name} key={data.id ?? index} data={data} />)}

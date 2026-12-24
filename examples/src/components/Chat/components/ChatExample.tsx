@@ -10,7 +10,7 @@ export default function ChatExample(): JSX.Element {
   const service = useMemo(() => createMockChatService(), []);
   const oldestId = useRef(initialChatMessages[0].id);
   return (
-    <div style={{ height: 720, width: "100%", maxWidth: 960, margin: "0 auto" }}>
+    <div style={{ height: 720, width: "100%" }}>
       <Chat {...chatProps} initialRootLimit={chatPageSize} loadMoreCount={chatPageSize}
         allowGif
         onSearchGifs={searchGifs}

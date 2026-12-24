@@ -60,7 +60,6 @@ export { SUPER_DATA_GRID_ACTIONS, SUPER_DATA_GRID_BADGE_COLORS } from "./types";
 export { SUPER_DATA_GRID_AVATAR_COLORS } from "./utils/avatar";
 export {
   createEntityGrid,
-  MessagesGrid,
 } from "./grids/entityGrids";
 export { UsersGrid } from "../User/UsersGrid";
 export type { UsersGridProps, UsersGridColumn, UsersGridColumnsConfig, UsersGridServerRequest } from "../User/UsersGrid";

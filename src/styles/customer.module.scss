@@ -38,6 +38,143 @@
   }
 }
 
+/* Support ticket detail modal and queue overview */
+.supportTicketModalContent {
+  display: grid;
+  gap: 18px;
+  max-height: min(78vh, 860px);
+  overflow: auto;
+  padding: 22px 26px !important;
+  color: #263b30;
+}
+
+.supportTicketDetailTopline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #e4ece5;
+
+  h3 { margin: 0; color: #20382a; font-size: 1.2rem; }
+}
+
+.supportTicketStatus {
+  display: inline-flex;
+  margin-top: 9px;
+  padding: 4px 10px;
+  border: 1px solid #c9e4d2;
+  border-radius: 999px;
+  color: #176b43;
+  background: #eef8f1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.supportTicketStatusDone { border-color: #d9e0dc; color: #5b6a60; background: #f4f6f4; }
+
+.supportTicketTags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.supportTicketTags span { padding: 5px 9px; border: 1px solid #e0e9e1; border-radius: 999px; color: #58705d; background: #f7faf7; font-size: 0.76rem; font-weight: 600; }
+
+.supportTicketDetailGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.supportTicketDetailValue {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #e3ebe4;
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: #4f765b;
+
+  > span { display: grid; min-width: 0; gap: 2px; }
+  small { color: #758578; font-size: 0.69rem; font-weight: 700; letter-spacing: 0.045em; text-transform: uppercase; }
+  strong { overflow-wrap: anywhere; color: #304b38; font-size: 0.84rem; font-weight: 650; }
+}
+
+.supportTicketEmailLink { color: #176b43; text-decoration: none; overflow-wrap: anywhere; }
+.supportTicketEmailLink:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.supportTicketDescription,
+.supportTicketAttachments,
+.supportTicketThread {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid #e2ebe3;
+  border-radius: 12px;
+  background: #fff;
+
+  h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: #315940; font-size: 0.92rem; }
+  p { margin: 0; color: #53675a; font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap; }
+  ul, ol { margin: 8px 0; padding-left: 22px; color: #53675a; line-height: 1.55; }
+  li + li { margin-top: 3px; }
+}
+
+.supportTicketAttachments > :last-child { margin-top: 6px; }
+.supportTicketThread { padding: 14px; background: #f8fbf8; }
+.supportTicketThread > section { min-width: 0; }
+.supportTicketThread h4 { margin-bottom: 12px; }
+.supportTicketThread :global(.ops-thread-discussion) { min-width: 0; }
+
+.supportQueueOverview {
+  display: grid;
+  gap: 18px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #d6e5dc;
+  border-radius: 14px;
+  background: #fff;
+  color: #173e2c;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.supportQueueOverviewHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid #e5ece9; }
+.supportQueueOverviewHeader h2 { margin: 0; color: #173e2c; font-size: 1.05rem; font-weight: 700; line-height: 1.3; font-family: inherit; }
+.supportQueueOverviewHeader p { margin: 3px 0 0; color: #5f746b; font-size: 13px; line-height: 1.4; font-family: inherit; }
+.supportQueueHealth { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border: 1px solid #c6e2d5; border-radius: 999px; color: #087d70; background: #eef7f3; white-space: nowrap; }
+.supportQueueHealthText { color: #087d70 !important; font-size: 12px !important; font-weight: 600 !important; font-family: inherit !important; }
+.supportQueueHealth i { width: 7px; height: 7px; border-radius: 50%; background: #087d70; box-shadow: 0 0 0 3px rgb(8 125 112 / 14%); }
+.supportQueueMetrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 12px; }
+.supportQueueMetric { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid #e2ebe5; border-radius: 12px; background: #fcfefd; color: inherit; text-align: left; font-family: inherit; }
+button.supportQueueMetric { cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
+button.supportQueueMetric:hover { transform: translateY(-1px); border-color: #9ecbb9; background: #f4faf7; }
+.supportQueueMetricIcon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: #087d70; background: #eef7f3; border: 1px solid #c6e2d5; }
+.supportQueueMetricIconBlue { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.supportQueueMetricIconAmber { color: #b54708; background: #fffaeb; border-color: #fedf89; }
+.supportQueueMetricIconRed { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+.supportQueueMetricIconNeutral { color: #475467; background: #f2f4f7; border-color: #d0d5dd; }
+.supportQueueMetricCopy { display: grid; min-width: 0; gap: 3px; width: 100%; }
+.supportQueueMetricLabel { color: #5f746b !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.3 !important; font-family: inherit !important; }
+.supportQueueMetricValue { color: #102420 !important; font-size: 1.35rem !important; font-weight: 700 !important; line-height: 1.2 !important; font-variant-numeric: tabular-nums; font-family: inherit !important; }
+.supportQueueMetricDetail { color: #6c7f76 !important; font-size: 12px !important; font-style: normal !important; line-height: 1.35 !important; font-family: inherit !important; }
+.supportQueueProgress { display: block; width: 100%; height: 6px; overflow: hidden; margin-top: 6px; border-radius: 999px; background: #e2ebe5; }
+.supportQueueProgress i { display: block; height: 100%; border-radius: inherit; background: #087d70; }
+
+.supportTicketEditor { width: 100%; min-width: 0; }
+.supportTicketEditor > * { width: 100%; min-width: 0; }
+.supportTicketEditorAttachments { display: grid; gap: 14px; }
+
+@media (max-width: 760px) {
+  .supportTicketModalContent { padding: 16px !important; }
+  .supportTicketDetailGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .supportTicketDetailTopline, .supportQueueOverviewHeader { flex-direction: column; }
+  .supportTicketTags { justify-content: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .supportTicketDetailGrid { grid-template-columns: 1fr; }
+  .supportQueueOverview { padding: 15px; }
+}
+
 /* Storefront address book card */
 .ops-content-card.ops-storefront-address-book-card {
   box-sizing: border-box;

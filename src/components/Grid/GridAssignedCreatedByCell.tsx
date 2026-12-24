@@ -1,4 +1,3 @@
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { GridDataCell } from "./GridCells";
 import { OpsText } from "../Primitives/typography";
@@ -241,7 +240,7 @@ export function GridAssignedCreatedByCell({
             <OpsText kind="subheader" component="span">{createdName || emptyName}</OpsText>
           </span>
           {createdEmail ? <GridDataCell type="email" value={createdEmail} wrap={false} testId={`${testId}-created-email`} /> : showEmptyFields && emptyEmail ? <OpsText kind="secondary" component="span">{emptyEmail}</OpsText> : null}
-          {Boolean(createdAt) ? <span className={styles.gridAssignedCreatedByTimestamp}><CalendarMonthOutlinedIcon aria-hidden="true" /><GridDataCell type="datetime" value={createdAt} testId={`${testId}-created-at`} /></span> : null}
+          {Boolean(createdAt) ? <span className={styles.gridAssignedCreatedByTimestamp}><GridDataCell type="datetime" value={createdAt} testId={`${testId}-created-at`} /></span> : null}
         </section>
       )}
     </div>

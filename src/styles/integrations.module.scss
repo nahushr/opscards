@@ -4,14 +4,14 @@
   width: 100%;
   min-width: 0;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 12px;
-  padding: 18px;
+  gap: 14px;
+  margin-top: 4px;
+  padding: 16px 18px;
   color: #20372a;
-  background: linear-gradient(145deg, #fff 0%, #f6faf6 100%);
-  border: 1px solid #d5e6d8;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgb(31 76 46 / 7%);
+  background: #fbfdfb;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  box-shadow: none;
 }
 
 .ops-integration-usage-card__header {

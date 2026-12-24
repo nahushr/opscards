@@ -217,6 +217,8 @@ export interface ThreadCraftDiscussionProps {
   /** Number of additional roots requested or revealed per click. Defaults to 50. */
   loadMoreCount?: number;
   allowReplies?: boolean;
+  /** Forces reply buttons on every message regardless of review mode (e.g. support ticket threads). */
+  allowReplyOnAll?: boolean;
   /** Whether the root-level composer is available. Defaults to true. */
   allowNewComments?: boolean;
   /** Allow photo attachments in the composer, including store replies and customer reviews. Defaults to true. */

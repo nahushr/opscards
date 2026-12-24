@@ -1,29 +1,74 @@
 import type {
+  OpsBoxPlotChartData,
+  OpsBubbleChartData,
+  OpsBulletChartData,
+  OpsCalendarHeatmapChartData,
+  OpsCandlestickChartData,
   OpsCartesianChartData,
+  OpsComboChartData,
+  OpsDivergingBarChartData,
   OpsDonutChartData,
+  OpsFunnelChartData,
   OpsGaugeChartData,
+  OpsHeatmapChartData,
+  OpsHistogramChartData,
   OpsPieChartData,
+  OpsRangeChartData,
   OpsRadarChartData,
+  OpsSankeyChartData,
   OpsScatterChartData,
   OpsSparklineChartData,
+  OpsTimelineChartData,
+  OpsTreemapChartData,
+  OpsWaterfallChartData,
 } from "@simplishelf/opscards";
 
 type ChartExampleData =
   | OpsCartesianChartData
+  | OpsBoxPlotChartData
+  | OpsBubbleChartData
+  | OpsBulletChartData
+  | OpsCalendarHeatmapChartData
+  | OpsCandlestickChartData
+  | OpsComboChartData
+  | OpsDivergingBarChartData
   | OpsDonutChartData
+  | OpsFunnelChartData
   | OpsGaugeChartData
+  | OpsHeatmapChartData
+  | OpsHistogramChartData
   | OpsPieChartData
+  | OpsRangeChartData
   | OpsRadarChartData
+  | OpsSankeyChartData
   | OpsScatterChartData
-  | OpsSparklineChartData;
+  | OpsSparklineChartData
+  | OpsTimelineChartData
+  | OpsTreemapChartData
+  | OpsWaterfallChartData;
 type ChartExampleType =
   | "OpsCartesianChartData"
+  | "OpsBoxPlotChartData"
+  | "OpsBubbleChartData"
+  | "OpsBulletChartData"
+  | "OpsCalendarHeatmapChartData"
+  | "OpsCandlestickChartData"
+  | "OpsComboChartData"
+  | "OpsDivergingBarChartData"
   | "OpsDonutChartData"
+  | "OpsFunnelChartData"
   | "OpsGaugeChartData"
+  | "OpsHeatmapChartData"
+  | "OpsHistogramChartData"
   | "OpsPieChartData"
+  | "OpsRangeChartData"
   | "OpsRadarChartData"
+  | "OpsSankeyChartData"
   | "OpsScatterChartData"
-  | "OpsSparklineChartData";
+  | "OpsSparklineChartData"
+  | "OpsTimelineChartData"
+  | "OpsTreemapChartData"
+  | "OpsWaterfallChartData";
 
 const chartLabelsInterface = `export interface OpsChartLabels {
   chartAriaTemplate: string;
@@ -32,6 +77,15 @@ const chartLabelsInterface = `export interface OpsChartLabels {
   trendAriaTemplate: string;
   trendComparisonTemplate: string;
   breakdownAriaTemplate: string;
+  medianTemplate?: string;
+  outlierTemplate?: string;
+  targetTemplate?: string;
+  funnelRetentionTemplate?: string;
+  missingValueLabel?: string;
+  calendarLessLabel?: string;
+  calendarMoreLabel?: string;
+  calendarDayCountTemplate?: string;
+  rangeObservedTemplate?: string;
 }`;
 
 const chartLabelsFields = [
@@ -41,26 +95,30 @@ const chartLabelsFields = [
   { name: "labels.trendAriaTemplate", type: "string", required: true, description: "Sparkline accessible name template supporting {title}." },
   { name: "labels.trendComparisonTemplate", type: "string", required: true, description: "Sparkline change caption template supporting {change}." },
   { name: "labels.breakdownAriaTemplate", type: "string", required: true, description: "Legend accessible name template supporting {title}." },
+  { name: "labels.medianTemplate / outlierTemplate / targetTemplate", type: "string", required: false, description: "Optional statistical and target annotations supporting {value}." },
+  { name: "labels.funnelRetentionTemplate", type: "string", required: false, description: "Funnel stage retention annotation supporting {percent}." },
+  { name: "labels.missingValueLabel", type: "string", required: false, description: "Accessible description for a missing heatmap value." },
+  { name: "labels.calendarLessLabel / calendarMoreLabel", type: "string", required: false, description: "Intensity scale endpoints for activity calendars." },
+  { name: "labels.calendarDayCountTemplate", type: "string", required: false, description: "Activity-calendar day count supporting {count}." },
+  { name: "labels.rangeObservedTemplate", type: "string", required: false, description: "Observed point annotation supporting {value}." },
 ];
 
 export function buildChartExampleCode(
   componentName: string,
   dataType: ChartExampleType,
   variableName: string,
-  data: ChartExampleData,
+  _data: ChartExampleData,
 ): string {
-  return `import React from "react";
-import { ${componentName}, type ${dataType} } from "@simplishelf/opscards";
+  return `import { ${componentName}, type ${dataType} } from "@simplishelf/opscards";
 import "@simplishelf/opscards/style.css";
 
-const ${variableName}: ${dataType} = ${JSON.stringify(data, null, 2)};
-
-export default function ${componentName}Example() {
-  return (
-    <div style={{ maxWidth: 680 }}>
-      <${componentName} data={${variableName}} />
-    </div>
-  );
+// See the "Data" tab for the full prop-driven ${dataType} payload.
+export default function ${componentName}Example({
+  ${variableName},
+}: {
+  ${variableName}: ${dataType};
+}) {
+  return <${componentName} data={${variableName}} />;
 }`;
 }
 

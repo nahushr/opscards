@@ -42,6 +42,10 @@ import ProspectReviewsDiscoveryCardExample from "./components/ProspectReviewsDis
 import SentEmailCardExample from "./components/SentEmailCardExample";
 import SentSmsCardExample from "./components/SentSmsCardExample";
 import CompanyLeadsCardExample from "./components/CompanyLeadsCardExample";
+import CompanyIntegrationsCardExample from "./components/CompanyIntegrationsCardExample";
+import CompanyProfileCardExample from "./components/CompanyProfileCardExample";
+import CompanyAddressesCardExample from "./components/CompanyAddressesCardExample";
+import CompanyFeaturesCardExample from "./components/CompanyFeaturesCardExample";
 import ProspectReachOutEmailExample from "./components/ProspectReachOutEmailExample";
 import ProspectReachOutSmsExample from "./components/ProspectReachOutSmsExample";
 import ProspectFinderSearchPanelExample from "./components/ProspectFinderSearchPanelExample";
@@ -59,6 +63,10 @@ import prospectReviewsDiscoveryCardCode from "./components/ProspectReviewsDiscov
 import sentEmailCardCode from "./components/SentEmailCardExample.tsx?raw";
 import sentSmsCardCode from "./components/SentSmsCardExample.tsx?raw";
 import companyLeadsCardCode from "./components/CompanyLeadsCardExample.tsx?raw";
+import companyIntegrationsCardCode from "./components/CompanyIntegrationsCardExample.tsx?raw";
+import companyProfileCardCode from "./components/CompanyProfileCardExample.tsx?raw";
+import companyAddressesCardCode from "./components/CompanyAddressesCardExample.tsx?raw";
+import companyFeaturesCardCode from "./components/CompanyFeaturesCardExample.tsx?raw";
 import prospectReachOutEmailCode from "./components/ProspectReachOutEmailExample.tsx?raw";
 import prospectReachOutSmsCode from "./components/ProspectReachOutSmsExample.tsx?raw";
 import prospectFinderSearchPanelCode from "./components/ProspectFinderSearchPanelExample.tsx?raw";
@@ -161,6 +169,69 @@ export const customerComponents: ComponentDoc[] = [
     render: () => <CompanyLeadsCardExample />,
   },
   {
+    id: "company-integrations-card",
+    name: "CompanyIntegrationsCard",
+    category: "Customer",
+    description: "Standalone Third-Party Integrations directory & credential configuration card extracted from CompanySettingsForm, with brand SVG logos, category filters, setup steps, masked inputs, and live usage/model panels.",
+    tags: ["Integrations", "API Keys", "Settings", "Customer"],
+    props: [
+      { name: "integrations", type: "readonly CompanyIntegrationDefinition[]", required: false, description: "Caller-supplied integration configs including `logo`, `fields`, `steps`, and `footer` usage panels." },
+      { name: "categories", type: "readonly CompanyIntegrationCategoryOption[]", required: false, description: "Category filter chips for the directory." },
+      { name: "initialValues", type: "Partial<CompanySettingsValues>", required: false, description: "Initial values and `credentials` map." },
+      { name: "onSave", type: "(values: CompanySettingsValues) => void | Promise<void>", required: false, description: "Called when settings are saved." },
+    ],
+    dataPreview: { integrationCount: companySettingsFormProps.integrations?.length ?? 0 },
+    code: companyIntegrationsCardCode,
+    render: () => <CompanyIntegrationsCardExample />,
+  },
+  {
+    id: "company-profile-card",
+    name: "CompanyProfileCard",
+    category: "Customer",
+    description: "Standalone Company Profile, logo upload, Operational Countries (Country -> State -> Cities -> bulk USPS Zip Codes with infinite scroll), and Internal notes card extracted from CompanySettingsForm.",
+    tags: ["Profile", "Countries", "Zip Codes", "Settings", "Customer"],
+    props: [
+      { name: "initialValues", type: "Partial<CompanySettingsValues>", required: false, description: "Initial company details, operating countries, serviceable areas, and notes." },
+      { name: "onLoadCountries", type: "() => Promise<readonly CompanyLocationCountryOption[]>", required: false, description: "Lazy loader for all 250+ countries." },
+      { name: "onLoadStates", type: "(countryCode: string, countryName: string) => Promise<readonly CompanyLocationStateOption[]>", required: false, description: "Lazy loader for all states of a country." },
+      { name: "onLoadCities", type: "(countryCode: string, stateCode: string, stateName: string) => Promise<readonly string[]>", required: false, description: "Lazy loader for cities of a state." },
+      { name: "onLoadStateZipCodes", type: "(countryCode: string, stateCode: string, stateName: string) => Promise<Record<string, string[]>>", required: false, description: "Bulk loader for all official USPS zip codes in a state." },
+    ],
+    dataPreview: { name: companySettingsFormProps.initialValues?.name, operatingCountries: companySettingsFormProps.initialValues?.operatingCountries },
+    code: companyProfileCardCode,
+    render: () => <CompanyProfileCardExample />,
+  },
+  {
+    id: "company-addresses-card",
+    name: "CompanyAddressesCard",
+    category: "Customer",
+    description: "Standalone Addresses & Locations card extracted from CompanySettingsForm, reusing StorefrontAddressBookCard and the shared PolyForm FieldType.Address modal for add & edit.",
+    tags: ["Addresses", "Locations", "Settings", "Customer"],
+    props: [
+      { name: "initialValues", type: "Partial<CompanySettingsValues>", required: false, description: "Initial saved addresses list." },
+      { name: "addressBookLabels", type: "StorefrontAddressBookCardLabels", required: false, description: "Optional labels for StorefrontAddressBookCard." },
+      { name: "onSave", type: "(values: CompanySettingsValues) => void | Promise<void>", required: false, description: "Called when settings are saved." },
+    ],
+    dataPreview: { addressCount: companySettingsFormProps.initialValues?.addresses?.length ?? 0 },
+    code: companyAddressesCardCode,
+    render: () => <CompanyAddressesCardExample />,
+  },
+  {
+    id: "company-features-card",
+    name: "CompanyFeaturesCard",
+    category: "Customer",
+    description: "Standalone Admin & Storefront Features toggle card extracted from CompanySettingsForm, with automatic dependency selection and locking.",
+    tags: ["Features", "Flags", "Settings", "Customer"],
+    props: [
+      { name: "features", type: "readonly CompanySettingsFeatureItem[]", required: false, description: "Admin and storefront feature flag definitions with optional `requiredFeatureCodes`." },
+      { name: "initialValues", type: "Partial<CompanySettingsValues>", required: false, description: "Initial `enabledFeatureCodes`." },
+      { name: "onSave", type: "(values: CompanySettingsValues) => void | Promise<void>", required: false, description: "Called when settings are saved." },
+    ],
+    dataPreview: { featureCount: companySettingsFormProps.features?.length ?? 0 },
+    code: companyFeaturesCardCode,
+    render: () => <CompanyFeaturesCardExample />,
+  },
+  {
     id: "prospect-reach-out-email",
     name: "ProspectReachOutEmail",
     category: "Customer",
@@ -245,7 +316,8 @@ export const customerComponents: ComponentDoc[] = [
       { name: "initialValues", type: "Partial<CompanySettingsValues>", required: false, description: "Initial company profile, `credentials` map, addresses, and enabled feature codes." },
       { name: "features", type: "readonly CompanySettingsFeatureItem[]", required: false, description: "Admin & storefront feature definitions with optional `requiredFeatureCodes`." },
       { name: "labels", type: "CompanySettingsLabels", required: false, description: "Override every label, heading, placeholder, tab title, and toast message." },
-      { name: "visibleTabs", type: 'readonly ("integrations" | "profile" | "addresses" | "features")[]', required: false, description: "Control which tabs are rendered and in what order." },
+      { name: "visibleTabs", type: 'readonly ("integrations" | "profile" | "addresses" | "features" | "support")[]', required: false, description: "Control which tabs are rendered and in what order." },
+      { name: "supportTabContent", type: "ReactNode", required: false, description: "Optional content rendered inside the Support tab (e.g. SupportGrid)." },
       { name: "onSave", type: "(values: CompanySettingsValues) => void | Promise<void>", required: false, description: "Called when settings are saved." },
     ],
     dataPreview: { ...companySettingsFormProps },

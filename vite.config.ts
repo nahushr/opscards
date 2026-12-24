@@ -35,6 +35,8 @@ export default defineConfig({
           "@mui/x-charts",
           "@mui/x-data-grid",
           "@simplishelf/polyform",
+          "react-big-calendar",
+          "date-fns",
         ].some((name) => id === name || id.startsWith(`${name}/`)),
     },
     cssCodeSplit: false,

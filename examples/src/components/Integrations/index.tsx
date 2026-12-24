@@ -1,5 +1,6 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
+  CountryStateCityUsagePanel,
   Email as EmailIcon,
   IntegrationUsageCard,
   Memory as MemoryIcon,
@@ -366,6 +367,41 @@ export default function ProviderSetupGuideExample() {
           securityNote="Secret keys stay on your server and are encrypted at rest."
           footer="Never place secret keys in browser code."
           steps={providerSetupSteps}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "country-state-city-usage-panel",
+    name: "CountryStateCityUsagePanel",
+    category: "Integrations",
+    description: "Quota & cache status card for the CountryStateCity API (dr5hn/countries-states-cities-database), showing daily/monthly limits, cached entries, and dataset version.",
+    tags: ["Countries", "States", "Cities", "Quota", "Integration", "API"],
+    props: [
+      { name: "quota", type: "CountryStateCityQuota | null", required: true, description: "Quota object returned by `createCountryStateCityService().getQuota()`." },
+      { name: "cachedEntries", type: "number", required: false, default: "0", description: "Number of cached location responses stored locally." },
+      { name: "loading", type: "boolean", required: false, description: "Show loading progress bar." },
+      { name: "onRefresh", type: "() => void", required: false, description: "Optional refresh callback." },
+    ],
+    code: `<CountryStateCityUsagePanel
+  quota={{ available: true, plan: "community", dailyUsed: 1, dailyLimit: 100, monthlyUsed: 1, monthlyLimit: 3000, dataVersion: "v6.2.0" }}
+  cachedEntries={4}
+  onRefresh={() => console.log("Refresh quota")}
+/>`,
+    render: () => (
+      <div style={{ width: "100%" }}>
+        <CountryStateCityUsagePanel
+          quota={{
+            available: true,
+            plan: "community",
+            dailyUsed: 1,
+            dailyLimit: 100,
+            monthlyUsed: 1,
+            monthlyLimit: 3000,
+            dataVersion: "v6.2.0-export.1-2026.11.24",
+          }}
+          cachedEntries={4}
+          onRefresh={() => console.log("Refresh CountryStateCity quota")}
         />
       </div>
     ),

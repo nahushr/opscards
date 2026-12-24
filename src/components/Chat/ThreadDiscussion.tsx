@@ -275,6 +275,12 @@ const DiscussionConversation = ({
         aria-label={variantLabels.sectionAriaLabel}
         className={[styles.stream, isChat ? styles.chatStream : ""].filter(Boolean).join(" ")}
         ref={streamRef}
+        onScroll={(event) => {
+          if (!isChat || olderMessagesPlacement !== "start" || !canLoadMore || loadingMore) return;
+          if (event.currentTarget.scrollTop <= 24) {
+            onShowMore();
+          }
+        }}
       >
         {olderMessagesPlacement === "start" && moreButton}
         {visibleComments.length === 0 ? (
@@ -351,6 +357,7 @@ export const ThreadDiscussion = ({
   initialRootLimit = 50,
   loadMoreCount,
   allowReplies = true,
+  allowReplyOnAll = false,
   allowNewComments = true,
   allowAttachments = true,
   allowReactions: allowReactionsProp,
@@ -431,7 +438,10 @@ export const ThreadDiscussion = ({
   const lastDataKey = useRef(dataKey);
   const lastSyncedData = useRef({ dataKey, comments: data.comments, hasMore: data.hasMore });
   const streamRef = useRef<HTMLDivElement | null>(null);
-  const scrollIntent = useRef<{ kind: "bottom" } | { kind: "preserve"; top: number; height: number }>({ kind: "bottom" });
+  const autoLoadCooldownRef = useRef(0);
+  const scrollIntent = useRef<
+    { kind: "bottom" } | { kind: "preserve"; top: number; height: number } | { kind: "idle" }
+  >({ kind: "bottom" });
   const showRating = showRatingProp ?? (variant === "review" && data.showRating === true);
   const allowRatingInput = allowRatingInputProp ?? showRating;
   const resolvedNewCommentAuthorType = getNewCommentAuthorType(
@@ -490,12 +500,14 @@ export const ThreadDiscussion = ({
     if (!stream) return;
     if (scrollIntent.current.kind === "preserve") {
       const previous = scrollIntent.current;
-      stream.scrollTop = previous.top + Math.max(0, stream.scrollHeight - previous.height);
-    } else {
+      const heightDelta = Math.max(0, stream.scrollHeight - previous.height);
+      stream.scrollTop = previous.top + heightDelta;
+      scrollIntent.current = { kind: "idle" };
+    } else if (scrollIntent.current.kind === "bottom") {
       stream.scrollTop = stream.scrollHeight;
+      scrollIntent.current = { kind: "idle" };
     }
-    scrollIntent.current = { kind: "bottom" };
-  }, [comments, isChat, typingIndicator]);
+  }, [comments, visibleRootCount, isChat, typingIndicator]);
 
   useEffect(() => {
     if (!hasChatProviderControls || !chatSettingsOpen) return;
@@ -574,11 +586,15 @@ export const ThreadDiscussion = ({
   };
 
   const handleShowMore = async (): Promise<void> => {
-    if (loadingMore) return;
+    if (loadingMore || Date.now() < autoLoadCooldownRef.current) return;
     setLoadingMore(true);
     setLoadError("");
     try {
       if (comments.length > visibleRootCount) {
+        if (isChat && olderMessagesPlacement === "start") {
+          const stream = streamRef.current;
+          scrollIntent.current = { kind: "preserve", top: stream?.scrollTop || 0, height: stream?.scrollHeight || 0 };
+        }
         const nextVisibleCount = Math.min(comments.length, visibleRootCount + pageSize);
         setVisibleRootCount(nextVisibleCount);
         if (nextVisibleCount >= comments.length && !onLoadMore) setHasMore(false);
@@ -602,6 +618,7 @@ export const ThreadDiscussion = ({
     } catch {
       setLoadError(loadMoreErrorText ?? labels.variants[variant].loadError);
     } finally {
+      autoLoadCooldownRef.current = Date.now() + 500;
       setLoadingMore(false);
     }
   };
@@ -618,6 +635,7 @@ export const ThreadDiscussion = ({
       ...(hasChatProviderControls ? { chatProvider: resolvedChatProvider, chatModel: resolvedChatModel || undefined } : {}),
     };
     const saved = await onSubmitComment?.(submitPayload);
+    if (isChat) scrollIntent.current = { kind: "bottom" };
     if (isChat && controlledComments) {
       setReplyingTo(null);
       return;
@@ -681,8 +699,8 @@ export const ThreadDiscussion = ({
       typingIndicator={typingIndicator}
       typingIndicatorLabel={resolvedTypingIndicatorLabel}
       showRating={showRating}
-      allowReplies={allowReplies && (variant !== "review" || mode === "store")}
-      reviewMode={mode}
+      allowReplies={allowReplyOnAll ? true : allowReplies && (variant !== "review" || mode === "store")}
+      reviewMode={allowReplyOnAll ? undefined : mode}
       allowReactions={allowReactions}
       allowCustomReactions={allowCustomReactions}
       maxCustomReactions={Number.isFinite(maxCustomReactions) ? Math.max(0, Math.floor(maxCustomReactions)) : 3}

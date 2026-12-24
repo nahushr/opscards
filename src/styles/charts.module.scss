@@ -61,11 +61,11 @@
 .ops-chart-card__plot svg,
 .ops-chart-card__donut svg { display: block; max-width: 100%; }
 .ops-card--chart svg text { font-family: var(--ops-text-font-family, var(--ops-font-sans, system-ui, sans-serif)) !important; }
-.ops-chart-card__plot .MuiChartsAxis-tickLabel { fill: var(--ops-chart-axis); font-size: 11px; }
+.ops-chart-card__plot .MuiChartsAxis-tickLabel { fill: var(--ops-chart-axis); font-size: 12.5px; }
 .ops-chart-card__plot .MuiChartsAxis-line,
 .ops-chart-card__plot .MuiChartsAxis-tick { stroke: var(--ops-chart-line); }
 .ops-chart-card__plot .MuiChartsGrid-line { stroke: var(--ops-chart-grid); stroke-dasharray: 3 4; }
-.ops-chart-card__plot .MuiChartsLegend-label { fill: var(--ops-chart-muted); font-size: 11px; }
+.ops-chart-card__plot .MuiChartsLegend-label { fill: var(--ops-chart-muted); font-size: 12.5px; }
 
 .ops-chart-card__donut { min-height: 242px; margin-top: 7px; }
 .ops-chart-card__pie { position: relative; width: 100%; min-height: 236px; margin-top: 7px; }
@@ -118,6 +118,105 @@
   text-align: center;
 }
 
+.ops-chart-card__custom { width: 100%; min-width: 0; margin-top: 18px; color: var(--ops-chart-ink); }
+.ops-chart-card__histogram-bars,
+.ops-chart-card__waterfall-bars { display: flex; height: 100%; min-height: 220px; align-items: stretch; gap: clamp(6px, 1.4vw, 14px); padding: 14px 4px 0; border-bottom: 1px solid var(--ops-chart-line); }
+.ops-chart-card__histogram-bin,
+.ops-chart-card__waterfall-item { display: grid; min-width: 0; flex: 1 1 0; grid-template-rows: 18px minmax(90px, 1fr) 30px; align-items: end; justify-items: center; gap: 8px; color: var(--ops-chart-muted); font-size: 12.5px; text-align: center; }
+.ops-chart-card__histogram-bin > strong,
+.ops-chart-card__waterfall-item > strong { color: var(--ops-chart-ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ops-chart-card__histogram-bin > span:last-child,
+.ops-chart-card__waterfall-item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__histogram-track,
+.ops-chart-card__waterfall-track { position: relative; display: flex; width: min(100%, 60px); height: 100%; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 7px 7px 0 0; background: var(--ops-chart-surface-muted); }
+.ops-chart-card__histogram-track span,
+.ops-chart-card__waterfall-track span { position: absolute; right: 0; bottom: 0; left: 0; border-radius: 7px 7px 0 0; }
+.ops-chart-card__waterfall-track { overflow: visible; background: transparent; border-bottom: 1px solid var(--ops-chart-line); }
+.ops-chart-card__waterfall-track span { min-height: 3px; }
+.ops-chart-card__boxplot { display: flex; flex-direction: column; justify-content: center; gap: 21px; }
+.ops-chart-card__boxplot-row { display: grid; grid-template-columns: minmax(95px, 1fr) minmax(120px, 3fr) minmax(80px, .9fr); align-items: center; gap: 12px; }
+.ops-chart-card__boxplot-label { overflow: hidden; color: var(--ops-chart-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__boxplot-track { position: relative; height: 28px; }
+.ops-chart-card__boxplot-whisker { position: absolute; top: 13px; height: 2px; background: var(--ops-chart-muted); }
+.ops-chart-card__boxplot-cap { position: absolute; top: 7px; width: 2px; height: 14px; background: var(--ops-chart-muted); }
+.ops-chart-card__boxplot-range { position: absolute; top: 5px; height: 18px; border-radius: 5px; opacity: .84; }
+.ops-chart-card__boxplot-median { position: absolute; z-index: 1; top: 2px; width: 3px; height: 24px; border-radius: 2px; background: var(--ops-chart-ink); }
+.ops-chart-card__boxplot-track > i { position: absolute; z-index: 2; top: 10px; width: 8px; height: 8px; margin-left: -4px; border: 1px solid var(--ops-chart-series-4); border-radius: 50%; background: var(--ops-chart-surface); }
+.ops-chart-card__boxplot-summary { color: var(--ops-chart-ink); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ops-chart-card__boxplot-scale,
+.ops-chart-card__range-scale { display: flex; justify-content: space-between; margin-left: min(22%, 120px); color: var(--ops-chart-axis); font-size: 12px; }
+.ops-chart-card__funnel { display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+.ops-chart-card__funnel-row { display: grid; gap: 5px; }
+.ops-chart-card__funnel-heading { display: flex; align-items: baseline; gap: 10px; color: var(--ops-chart-ink); font-size: 12px; }
+.ops-chart-card__funnel-heading strong { flex: 1 1 auto; }
+.ops-chart-card__funnel-heading b { font-variant-numeric: tabular-nums; }
+.ops-chart-card__funnel-heading small,
+.ops-chart-card__funnel-row > small { color: var(--ops-chart-muted); font-size: 12px; }
+.ops-chart-card__funnel-track { height: 12px; overflow: hidden; border-radius: 999px; background: var(--ops-chart-surface-muted); }
+.ops-chart-card__funnel-track span { display: block; height: 100%; min-width: 3px; border-radius: inherit; transition: width .2s ease; }
+.ops-chart-card__treemap { min-height: 220px; overflow: hidden; border-radius: 12px; }
+.ops-chart-card__treemap svg { min-width: 0; min-height: 220px; }
+.ops-chart-card__treemap-label { fill: #fff; font-size: 13px; font-weight: 700; paint-order: stroke; stroke: rgb(0 0 0 / 12%); stroke-width: 2px; }
+.ops-chart-card__treemap-value { fill: #fff; font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: .92; }
+.ops-chart-card__treemap-group { fill: #fff; font-size: 12px; opacity: .82; }
+.ops-chart-card__heatmap { display: grid; align-content: center; gap: 5px; overflow-x: auto; }
+.ops-chart-card__heatmap-header,
+.ops-chart-card__heatmap-row { display: contents; }
+.ops-chart-card__heatmap-header strong { min-width: 0; padding: 4px 1px; color: var(--ops-chart-muted); font-size: 12px; text-align: center; }
+.ops-chart-card__heatmap-row > strong { align-self: center; overflow: hidden; padding-right: 8px; color: var(--ops-chart-ink); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__heatmap-row > span { display: grid; min-height: 32px; min-width: 38px; place-items: center; border: 1px solid var(--ops-chart-line); border-radius: 5px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ops-chart-card__heatmap-row > span.is-empty { color: var(--ops-chart-axis); background: var(--ops-chart-surface-muted); }
+.ops-chart-card__calendar { display: grid; align-content: center; grid-template-columns: 32px minmax(0, 1fr); gap: 5px 8px; }
+.ops-chart-card__calendar-weekdays { display: grid; grid-template-rows: repeat(7, 1fr); align-items: center; color: var(--ops-chart-axis); font-size: 11.5px; }
+.ops-chart-card__calendar-grid { display: grid; grid-template-rows: repeat(7, 13px); grid-auto-flow: column; gap: 3px; }
+.ops-chart-card__calendar-grid > span { min-width: 8px; border: 1px solid color-mix(in srgb, var(--ops-chart-line) 65%, transparent); border-radius: 3px; }
+.ops-chart-card__calendar-legend { display: flex; grid-column: 2; align-items: center; gap: 5px; color: var(--ops-chart-axis); font-size: 12px; }
+.ops-chart-card__calendar-legend i { width: 10px; height: 10px; border: 1px solid var(--ops-chart-line); border-radius: 2px; }
+.ops-chart-card__calendar-legend strong { margin-left: auto; color: var(--ops-chart-muted); font-weight: 500; }
+.ops-chart-card__svg-wrap { min-width: 0; overflow-x: auto; }
+.ops-chart-card__svg-wrap svg { display: block; width: 100%; min-width: 540px; overflow: visible; }
+.ops-chart-card__svg-grid { stroke: var(--ops-chart-grid); stroke-dasharray: 3 4; }
+.ops-chart-card__svg-label { fill: var(--ops-chart-axis); font-size: 12px; }
+.ops-chart-card__svg-axis-title { fill: var(--ops-chart-muted); font-size: 12.5px; }
+.ops-chart-card__svg-axis-label { fill: var(--ops-chart-axis); font-size: 11.5px; }
+.ops-chart-card__bullets { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.ops-chart-card__bullet-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--ops-chart-ink); font-size: 12px; }
+.ops-chart-card__bullet-heading b { font-variant-numeric: tabular-nums; }
+.ops-chart-card__bullet-heading b span { color: var(--ops-chart-muted); font-weight: 500; }
+.ops-chart-card__bullet-track { position: relative; height: 24px; overflow: visible; border-radius: 5px; background: var(--ops-chart-surface-muted); }
+.ops-chart-card__bullet-track > i { position: absolute; top: 0; bottom: 0; }
+.ops-chart-card__bullet-track > span { position: absolute; top: 7px; bottom: 7px; left: 0; border-radius: 3px; background: var(--ops-chart-accent); opacity: .88; }
+.ops-chart-card__bullet-track > em { position: absolute; z-index: 1; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--ops-chart-ink); }
+.ops-chart-card__bullet > small { display: block; margin-top: 5px; color: var(--ops-chart-muted); font-size: 12px; }
+.ops-chart-card__timeline { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.ops-chart-card__timeline-axis { display: flex; justify-content: space-between; padding-left: min(23%, 160px); color: var(--ops-chart-axis); font-size: 12px; }
+.ops-chart-card__timeline-lane { display: grid; grid-template-columns: minmax(100px, 22%) minmax(0, 1fr); align-items: center; gap: 10px; }
+.ops-chart-card__timeline-lane > strong { overflow: hidden; color: var(--ops-chart-ink); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__timeline-track { position: relative; height: 34px; border-radius: 5px; background: var(--ops-chart-surface-muted); }
+.ops-chart-card__timeline-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ops-chart-line); }
+.ops-chart-card__timeline-bar { position: absolute; z-index: 1; top: 5px; height: 24px; padding: 4px 7px; overflow: hidden; border-radius: 5px; color: #fff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__custom-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; color: var(--ops-chart-muted); font-size: 12.5px; }
+.ops-chart-card__custom-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ops-chart-card__custom-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.ops-chart-card__diverging { display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+.ops-chart-card__diverging-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(180px, 3fr); align-items: center; gap: 4px 12px; }
+.ops-chart-card__diverging-row > strong { color: var(--ops-chart-ink); font-size: 12.5px; }
+.ops-chart-card__diverging-row > small { grid-column: 1 / -1; color: var(--ops-chart-muted); font-size: 12px; }
+.ops-chart-card__diverging-track { position: relative; height: 24px; }
+.ops-chart-card__diverging-zero { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--ops-chart-line); }
+.ops-chart-card__diverging-track > i { position: absolute; top: 5px; height: 14px; border-radius: 3px; opacity: .86; }
+.ops-chart-card__diverging-track > b { position: absolute; top: 5px; color: var(--ops-chart-ink); font-size: 12px; font-variant-numeric: tabular-nums; transform: translateX(5px); white-space: nowrap; }
+.ops-chart-card__diverging-track > b.is-negative { transform: translateX(calc(-100% - 5px)); }
+.ops-chart-card__range { display: flex; flex-direction: column; justify-content: center; gap: 15px; }
+.ops-chart-card__range-row { display: grid; grid-template-columns: minmax(100px, .85fr) minmax(100px, 2fr) minmax(120px, 1.1fr); align-items: center; gap: 8px; }
+.ops-chart-card__range-row > strong { overflow: hidden; color: var(--ops-chart-ink); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.ops-chart-card__range-row > small { color: var(--ops-chart-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ops-chart-card__range-track { position: relative; height: 22px; }
+.ops-chart-card__range-track > i { position: absolute; top: 6px; height: 10px; border-radius: 999px; opacity: .28; }
+.ops-chart-card__range-track > span { position: absolute; top: 6px; width: 1px; height: 10px; background: var(--ops-chart-ink); }
+.ops-chart-card__range-track > span.is-high { margin-left: -1px; }
+.ops-chart-card__range-track > b { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border: 3px solid var(--ops-chart-accent); border-radius: 50%; background: var(--ops-chart-surface); }
+
 html[data-app-theme="dark"] .ops-card--chart {
   --ops-chart-surface: var(--app-surface, #172033);
   --ops-chart-ink: var(--app-text, #f1f5f9);
@@ -154,4 +253,13 @@ html[data-app-theme="dark"] .MuiChartsTooltip-paper {
   .ops-chart-card__pie { min-height: 210px; }
   .ops-chart-card__gauge { min-height: 190px; }
   .ops-chart-card__legend { grid-template-columns: minmax(0, 1fr); }
+  .ops-chart-card__boxplot-row { grid-template-columns: minmax(72px, .8fr) minmax(110px, 2fr); gap: 7px; }
+  .ops-chart-card__boxplot-summary { grid-column: 2; margin-top: -8px; }
+  .ops-chart-card__timeline-lane { grid-template-columns: minmax(70px, 28%) minmax(0, 1fr); gap: 6px; }
+  .ops-chart-card__timeline-axis { padding-left: 30%; }
+  .ops-chart-card__timeline-bar { padding-right: 3px; padding-left: 3px; font-size: 11.5px; }
+  .ops-chart-card__range-row { grid-template-columns: minmax(75px, .8fr) minmax(90px, 1.5fr); }
+  .ops-chart-card__range-row > small { grid-column: 1 / -1; }
+  .ops-chart-card__diverging-row { grid-template-columns: minmax(80px, .8fr) minmax(130px, 2fr); gap: 4px 7px; }
+  .ops-chart-card__calendar-grid { grid-template-rows: repeat(7, 11px); gap: 2px; }
 }

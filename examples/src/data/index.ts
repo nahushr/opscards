@@ -14,6 +14,8 @@ import { dialogCategory } from "../components/Dialog";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { integrationsCategory } from "../components/Integrations";
 import { chatCategory } from "../components/Chat";
+import { eventsCategory } from "../components/Events";
+import { emailReceiptTemplatesCategory } from "../components/EmailReceiptTemplates";
 import { supportContactUsCategory } from "../components/SupportContactUs";
 import { navigationCategory } from "../components/Navigation";
 import { primitivesCategory } from "../components/Primitives";
@@ -30,10 +32,12 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   customerCategory,
   userCategory,
   chatCategory,
+  eventsCategory,
+  emailReceiptTemplatesCategory,
+  contentCategory,
   supportContactUsCategory,
   metricsCategory,
   chartsCategory,
-  contentCategory,
   dialogCategory,
   miscellaneousCategory,
   integrationsCategory,
@@ -66,6 +70,8 @@ export {
   miscellaneousCategory,
   integrationsCategory,
   chatCategory,
+  eventsCategory,
+  emailReceiptTemplatesCategory,
   supportContactUsCategory,
   navigationCategory,
   primitivesCategory,

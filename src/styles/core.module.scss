@@ -216,16 +216,17 @@
 }
 
 .actionButtonGreen:global(.MuiButton-root) {
-  background: #087d70;
-  color: #fff;
+  background: #087d70 !important;
+  color: #fff !important;
 
   &:hover {
-    background: #06695f;
+    background: #06695f !important;
+    color: #fff !important;
   }
 
   &:global(.Mui-disabled) {
-    background: #087d70;
-    color: #fff;
+    background: #087d70 !important;
+    color: #fff !important;
     opacity: 0.6;
   }
 }

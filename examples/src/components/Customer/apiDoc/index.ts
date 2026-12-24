@@ -1,5 +1,4 @@
 export * from "./leadsgrid-api";
-export * from "./supportgrid-api";
 export * from "./prospectfindergrid-api";
 export * from "./viewleaddetails-api";
 export * from "./addeditlead-api";

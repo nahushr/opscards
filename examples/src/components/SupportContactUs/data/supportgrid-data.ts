@@ -54,7 +54,7 @@ export const supportGridEndpoints: NonNullable<SupportGridProps["endpoints"]> = 
 
 export const supportGridProps: SupportGridProps = {
   dataTestId: supportGridTestId,
-  gridKey: "customer-showcase-support-grid",
+  gridKey: "support-contact-us-showcase-grid",
   endpoints: supportGridEndpoints,
   filterFields: DEFAULT_SUPPORT_FILTER_FIELDS,
   showAllView: true,

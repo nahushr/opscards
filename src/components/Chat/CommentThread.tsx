@@ -298,7 +298,7 @@ export const CommentThread = ({
           isChat={isChat}
           reactions={reactions}
           selectedReactions={selectedReactions[commentKey] || []}
-          allowReplies={allowReplies && (variant !== "review" || (reviewMode === "store" && isCustomer && !comment.isMine))}
+          allowReplies={allowReplies && (variant !== "review" || !reviewMode || (reviewMode === "store" && isCustomer && !comment.isMine))}
           allowReactions={allowReactions}
           allowCustomReactions={allowCustomReactions}
           maxCustomReactions={maxCustomReactions}

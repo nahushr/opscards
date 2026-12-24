@@ -30,6 +30,28 @@ function GridViewsPanelPreview(): JSX.Element {
   </div>;
 }
 
+export const emailReceiptTemplateComponent: ComponentDoc = {
+  id: "email-template-sidebar-navigation",
+  name: "EmailTemplateSidebarNavigation",
+  category: "Email & Receipt Templates",
+  description: "A compact, grouped email and receipt template library with selection and a scrollable list.",
+  tags: ["Email", "Receipt", "Templates"],
+  props: [
+    { name: "data", type: "EmailTemplateSidebarNavigationData", required: true, description: "Template groups with IDs and display labels." },
+    { name: "labels", type: "{ title; navigation; empty }", required: true, description: "Library heading, accessible navigation label, and empty message." },
+    { name: "selectedId", type: "string", required: true, description: "Selected template ID." },
+    { name: "onSelect", type: "(id: string) => void", required: true, description: "Called when a template is selected." },
+    { name: "disabled", type: "boolean", required: false, description: "Disables template selection." },
+    { name: "maxHeight", type: "number | string", required: false, default: "min(68vh, 640px)", description: "Maximum height of the scrollable template list." },
+  ],
+  dataSchema: { name: "EmailTemplateSidebarNavigationData", description: "Caller-provided template groups.", typescriptInterface: "interface EmailTemplateSidebarNavigationData { groups: Array<{ id: string; label: string; templates: Array<{ id: string; label: string }> }> }", fields: [
+    { name: "groups", type: "TemplateGroup[]", required: true, description: "Ordered groups of templates." },
+  ] },
+  dataPreview: emailTemplateSidebarData,
+  code: emailTemplateSidebarNavigationCode,
+  render: () => <EmailTemplateSidebarNavigationExample />,
+};
+
 const components: ComponentDoc[] = [
   {
     id: "ops-card-navigation", name: "OpsCardNavigation", category: "Navigation",
@@ -57,25 +79,6 @@ const components: ComponentDoc[] = [
     dataPreview: opsCardNavigationProps,
     code: opsCardNavigationCode,
     render: () => <OpsCardNavigationExample />,
-  },
-  {
-    id: "email-template-sidebar-navigation", name: "EmailTemplateSidebarNavigation", category: "Navigation",
-    description: "A compact, grouped email and receipt template library with selection and a scrollable list.",
-    tags: ["Navigation", "Email", "Templates"],
-    props: [
-      { name: "data", type: "EmailTemplateSidebarNavigationData", required: true, description: "Template groups with IDs and display labels." },
-      { name: "labels", type: "{ title; navigation; empty }", required: true, description: "Library heading, accessible navigation label, and empty message." },
-      { name: "selectedId", type: "string", required: true, description: "Selected template ID." },
-      { name: "onSelect", type: "(id: string) => void", required: true, description: "Called when a template is selected." },
-      { name: "disabled", type: "boolean", required: false, description: "Disables template selection." },
-      { name: "maxHeight", type: "number | string", required: false, default: "min(68vh, 640px)", description: "Maximum height of the scrollable template list." },
-    ],
-    dataSchema: { name: "EmailTemplateSidebarNavigationData", description: "Caller-provided template groups.", typescriptInterface: "interface EmailTemplateSidebarNavigationData { groups: Array<{ id: string; label: string; templates: Array<{ id: string; label: string }> }> }", fields: [
-      { name: "groups", type: "TemplateGroup[]", required: true, description: "Ordered groups of templates." },
-    ] },
-    dataPreview: emailTemplateSidebarData,
-    code: emailTemplateSidebarNavigationCode,
-    render: () => <EmailTemplateSidebarNavigationExample />,
   },
   {
     id: "grid-views-panel", name: "GridViewsPanel", category: "Navigation",

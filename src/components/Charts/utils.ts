@@ -3,7 +3,7 @@ import {
   formatOpsCompactNumber,
   formatOpsNumber,
 } from "../../utils/formatters";
-import type { OpsCartesianChartData, OpsChartSeries, OpsDonutChartData } from "./types";
+import type { OpsCartesianChartData, OpsChartSeries, OpsChartValueFormat } from "./types";
 
 export const OPS_CHART_PALETTE = [
   "var(--app-primary, #16836d)",
@@ -15,7 +15,7 @@ export const OPS_CHART_PALETTE = [
 
 export function formatOpsChartValue(
   value: number,
-  data: Pick<OpsCartesianChartData | OpsDonutChartData, "locale" | "currency" | "currencyDisplay" | "valueFormat">,
+  data: { locale?: string; currency?: string; currencyDisplay?: "symbol" | "narrowSymbol" | "code"; valueFormat?: OpsChartValueFormat },
 ): string {
   if (data.valueFormat === "currency") {
     return formatOpsCompactCurrency(value, {
@@ -28,6 +28,15 @@ export function formatOpsChartValue(
     return `${formatOpsNumber(value, data.locale, { maximumFractionDigits: 1 })}%`;
   }
   return formatOpsCompactNumber(value, data.locale);
+}
+
+export function clampChartValue(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value) || !Number.isFinite(min) || !Number.isFinite(max) || max <= min) return 0;
+  return Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
+}
+
+export function finiteChartValues(values: readonly (number | null | undefined)[]): number[] {
+  return values.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
 }
 
 export function normalizeOpsChartSeries(

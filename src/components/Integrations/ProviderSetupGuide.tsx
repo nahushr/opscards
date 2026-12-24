@@ -31,6 +31,9 @@ interface ProviderSetupGuideBaseProps {
   securityNote?: ReactNode;
   footer?: ReactNode;
   logo?: ReactNode;
+  showHeader?: boolean;
+  /** Strip the outer card frame (border, background, padding) when embedded inside another card. */
+  bare?: boolean;
 }
 
 type ProviderSetupGuideTitleProps =
@@ -57,45 +60,62 @@ export const ProviderSetupGuide = ({
   securityNote = "",
   footer,
   logo,
+  showHeader = true,
+  bare = false,
 }: ProviderSetupGuideProps): JSX.Element => {
   const guideTitle = title ?? provider;
   const dashboardLink = dashboard ?? { label: dashboardLabel, href: dashboardUrl };
 
   return (
-  <AppBox className="settings-panel__setup-guide">
-    <AppStack
-      direction={{ xs: "column", sm: "row" }}
-      spacing={1.5}
-      alignItems={{ xs: "flex-start", sm: "center" }}
-      justifyContent="space-between"
-      className="settings-panel__setup-header"
-    >
-      <AppBox className="settings-panel__setup-copy">
-        <AppStack direction="row" spacing={1.25} alignItems="center" className="settings-panel__provider-title">
-          {logo && <AppBox className="settings-panel__setup-logo">{logo}</AppBox>}
-          <OpsText kind="subtitle" component="h3" sx={{ fontWeight: 700 }} className="settings-panel__provider-name">
-            {guideTitle}
-          </OpsText>
-        </AppStack>
-        <OpsText
-          kind="body"
-          component="p"
-          color="text.secondary"
-          className="settings-panel__description"
-        >
-          {description}
-        </OpsText>
-      </AppBox>
-      <LinkButton
-        href={dashboardLink.href}
-        variant="contained"
-        endIcon={<LaunchIcon fontSize="small" />}
-        className="settings-panel__external-button"
-        {...({ target: "_blank", rel: "noopener noreferrer" } as object)}
+  <AppBox
+    className="settings-panel__setup-guide"
+    sx={
+      bare
+        ? {
+            border: "none !important",
+            background: "transparent !important",
+            padding: "0 !important",
+            boxShadow: "none !important",
+            borderRadius: "0 !important",
+          }
+        : undefined
+    }
+  >
+    {showHeader && (
+      <AppStack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.5}
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        justifyContent="space-between"
+        className="settings-panel__setup-header"
       >
-        {dashboardLink.label}
-      </LinkButton>
-    </AppStack>
+        <AppBox className="settings-panel__setup-copy">
+          <AppStack direction="row" spacing={1.25} alignItems="center" className="settings-panel__provider-title">
+            {logo && <AppBox className="settings-panel__setup-logo">{logo}</AppBox>}
+            <OpsText kind="subtitle" component="h3" sx={{ fontWeight: 700 }} className="settings-panel__provider-name">
+              {guideTitle}
+            </OpsText>
+          </AppStack>
+          <OpsText
+            kind="body"
+            component="p"
+            color="text.secondary"
+            className="settings-panel__description"
+          >
+            {description}
+          </OpsText>
+        </AppBox>
+        <LinkButton
+          href={dashboardLink.href}
+          variant="contained"
+          endIcon={<LaunchIcon fontSize="small" />}
+          className="settings-panel__external-button"
+          {...({ target: "_blank", rel: "noopener noreferrer" } as object)}
+        >
+          {dashboardLink.label}
+        </LinkButton>
+      </AppStack>
+    )}
 
     <AppGrid container spacing={1.5} className="settings-panel__steps">
       {steps.map((step, index) => (
@@ -162,9 +182,17 @@ export const ProviderSetupGuide = ({
     </AppStack>}
 
     {footer && (
-      <AppAlert severity="success" className="settings-panel__footer">
-        {footer}
-      </AppAlert>
+      bare ? (
+        <AppBox sx={{ width: "100%", minWidth: 0, mt: 1.5 }}>{footer}</AppBox>
+      ) : (
+        <AppAlert
+          severity="success"
+          className="settings-panel__footer"
+          sx={{ width: "100%", "& .MuiAlert-message": { width: "100%" } }}
+        >
+          {footer}
+        </AppAlert>
+      )
     )}
   </AppBox>
   );

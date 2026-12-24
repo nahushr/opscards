@@ -1,7 +1,9 @@
 import {
   ApifyUsagePanel,
   BrevoUsagePanel,
+  CountryStateCityUsagePanel,
   GroqModelsPanel,
+  IntegrationUsageCard,
   PingramUsagePanel,
   type CompanySettingsFormProps,
   type ProviderUsagePanelLabels,
@@ -10,10 +12,16 @@ import { sampleGroqModels, sampleGroqModelsPanelLabels } from "../../Integration
 import {
   ApifyLogo,
   BrevoLogo,
+  ClaudeLogo,
   CloudinaryLogo,
+  CountryStateCityLogo,
   FiguralLogo,
   GeminiLogo,
+  GiphyLogo,
+  GitHubLogo,
+  GrokLogo,
   GroqLogo,
+  OpenAiLogo,
   PayPalLogo,
   PingramLogo,
   RazorpayLogo,
@@ -21,6 +29,7 @@ import {
   ShipRocketLogo,
   StripeLogo,
 } from "./integrationLogos";
+import { SAMPLE_LOCATION_COVERAGE } from "./locationCoverageData";
 
 const brevoLabels: ProviderUsagePanelLabels = {
   title: "Brevo email credits",
@@ -92,13 +101,15 @@ const pingramLabels: ProviderUsagePanelLabels = {
 };
 
 export const companySettingsFormProps: CompanySettingsFormProps = {
-  availableCountries: ["United States", "India", "Canada", "United Kingdom"],
+  availableCountries: SAMPLE_LOCATION_COVERAGE.map((c) => c.name),
+  locationData: SAMPLE_LOCATION_COVERAGE,
   categories: [
     { id: "all", label: "All Integrations" },
     { id: "payments", label: "Payments" },
     { id: "shipping", label: "Shipping & Logistics" },
     { id: "communications", label: "Email & SMS" },
     { id: "ai", label: "AI & Automation" },
+    { id: "data", label: "Data & Locations" },
     { id: "media", label: "Media Storage" },
   ],
   integrations: [
@@ -340,13 +351,40 @@ export const companySettingsFormProps: CompanySettingsFormProps = {
         { title: "Review models", description: "Inspect active models and token limits in the panel below." },
       ],
       footer: (
-        <GroqModelsPanel
-          labels={sampleGroqModelsPanelLabels}
-          clientId={101}
-          configured
-          models={sampleGroqModels}
-          onRefresh={() => console.log("Refresh Groq models")}
-        />
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+          <IntegrationUsageCard
+            title="Groq Cloud API rate limits"
+            description="Per-model rate limits (RPM, RPD, TPM, TPD). Groq returns remaining limits in response headers and does not expose a live credit balance endpoint via API key."
+            usage={{
+              available: true,
+              value: "14,400",
+              valueLabel: "requests / day (8B instant quota)",
+              summary: "Quota tracked per model",
+              remainingPercent: 84,
+              details: [
+                { label: "llama-3.3-70b-versatile", value: "30 RPM · 1K RPD · 12K TPM · 100K TPD" },
+                { label: "llama-3.1-8b-instant", value: "30 RPM · 14.4K RPD · 6K TPM · 500K TPD" },
+                { label: "mixtral-8x7b-32768", value: "30 RPM · 14.4K RPD · 5K TPM · 500K TPD" },
+                { label: "gemma2-9b-it", value: "30 RPM · 14.4K RPD · 15K TPM · 500K TPD" },
+              ],
+            }}
+            loading={false}
+            emptyMessage="Save a Groq API key above to view model rate limits."
+            unavailableMessage="Groq rate limits are unavailable. View live usage in Groq Console."
+            emptyValue="—"
+            loadingAriaLabelTemplate="Loading {title}"
+            refreshLabel="Refresh Groq limits"
+            remainingAriaLabelTemplate="{percent}% remaining"
+            onRefresh={() => console.log("Refresh Groq usage")}
+          />
+          <GroqModelsPanel
+            labels={sampleGroqModelsPanelLabels}
+            clientId={101}
+            configured
+            models={sampleGroqModels}
+            onRefresh={() => console.log("Refresh Groq models")}
+          />
+        </div>
       ),
       fields: [
         { key: "groqApiKey", label: "Groq Cloud API Key", type: "password", placeholder: "gsk_..." },
@@ -362,21 +400,198 @@ export const companySettingsFormProps: CompanySettingsFormProps = {
       logo: <GeminiLogo size={36} />,
       dashboardUrl: "https://aistudio.google.com/apikey",
       dashboardLabel: "Open Google AI Studio",
-      credentialKeys: ["geminiApiKey"],
-      requiredFields: ["Google Gemini API Key"],
+      credentialKeys: ["geminiApiKey", "geminiKeyName", "geminiProjectName", "geminiProjectNumber"],
+      requiredFields: ["Google Gemini API Key", "Name", "Project name", "Project number"],
       securityNote: "Restrict the key to the Gemini API and rotate it if exposed.",
       steps: [
         { title: "Create API key", description: "Generate a Gemini API key in Google AI Studio for this project." },
         { title: "Paste & save", description: "Save the key below so workspace AI uses it server-side." },
+        { title: "Check rate limits", description: "Google sets quotas per model (RPM / TPM / RPD) in Google AI Studio — no balance endpoint exists for API keys." },
       ],
+      footer: (
+        <IntegrationUsageCard
+          title="Google Gemini API limits"
+          description="Per-model rate limits (requests/min, tokens/min, requests/day). Google does not expose a live credit balance via API key; view real-time billing in AI Studio."
+          usage={{
+            available: true,
+            value: "1,500",
+            valueLabel: "requests / day (Flash free/default quota)",
+            summary: "Quota tracked per model",
+            remainingPercent: 78,
+            details: [
+              { label: "gemini-2.5-pro", value: "5 RPM · 250K TPM · 100 RPD" },
+              { label: "gemini-2.5-flash", value: "10 RPM · 250K TPM · 250 RPD" },
+              { label: "gemini-2.0-flash", value: "15 RPM · 1M TPM · 1,500 RPD" },
+              { label: "gemini-2.0-flash-lite", value: "30 RPM · 1M TPM · 1,500 RPD" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save a Google Gemini API key above to view model rate limits."
+          unavailableMessage="Gemini usage is unavailable. View live quotas in Google AI Studio."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh Gemini limits"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh Gemini usage")}
+        />
+      ),
       fields: [
-        { key: "geminiApiKey", label: "Google Gemini API Key", type: "password", placeholder: "Gemini API key" },
+        { key: "geminiApiKey", label: "API Key", type: "password", placeholder: "Gemini API key" },
+        { key: "geminiKeyName", label: "Name", type: "text", placeholder: "e.g. OpsCard" },
+        { key: "geminiProjectName", label: "Project name", type: "text", placeholder: "projects/123456789" },
+        { key: "geminiProjectNumber", label: "Project number", type: "text", placeholder: "123456789" },
+      ],
+    },
+    {
+      id: "openai",
+      name: "ChatGPT (OpenAI)",
+      category: "ai",
+      categoryLabel: "AI Models",
+      description: "OpenAI GPT models for workspace assistant replies, summaries, and automation.",
+      brandColor: "#10A37F",
+      logo: <OpenAiLogo size={36} />,
+      dashboardUrl: "https://platform.openai.com/api-keys",
+      dashboardLabel: "Open OpenAI Platform",
+      credentialKeys: ["openaiApiKey", "openaiTrackingId", "openaiOrgId"],
+      requiredFields: ["OpenAI API Key"],
+      securityNote: "Keep your OpenAI API key server-side and restrict it to required project models.",
+      steps: [
+        { title: "Create project key", description: "Open platform.openai.com → API keys and generate a scoped secret key." },
+        { title: "Optional org / project", description: "Add your Organization ID if requests must bill against a specific workspace." },
+        { title: "Paste & save", description: "Save credentials below to enable ChatGPT models in AI Bot Chat." },
+      ],
+      footer: (
+        <IntegrationUsageCard
+          title="OpenAI API limits"
+          description="Tier-based per-model rate limits (RPM / TPM). View live billing balance inside OpenAI Platform."
+          usage={{
+            available: true,
+            value: "5,000",
+            valueLabel: "requests / min (Tier 2 default)",
+            summary: "Quota tracked per model",
+            remainingPercent: 84,
+            details: [
+              { label: "gpt-4o", value: "5,000 RPM · 450K TPM" },
+              { label: "gpt-4o-mini", value: "5,000 RPM · 2M TPM" },
+              { label: "gpt-4.1", value: "5,000 RPM · 450K TPM" },
+              { label: "o3-mini", value: "1,000 RPM · 200K TPM" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save an OpenAI API key above to view model rate limits."
+          unavailableMessage="OpenAI usage is unavailable. Check platform.openai.com/usage."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh OpenAI limits"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh OpenAI usage")}
+        />
+      ),
+      fields: [
+        { key: "openaiApiKey", label: "OpenAI API Key", type: "password", placeholder: "sk-proj-..." },
+        { key: "openaiTrackingId", label: "Tracking ID", type: "text", placeholder: "key_..." },
+        { key: "openaiOrgId", label: "Organization ID (optional)", type: "text", placeholder: "org-..." },
+      ],
+    },
+    {
+      id: "grok",
+      name: "Grok (xAI)",
+      category: "ai",
+      categoryLabel: "AI Models",
+      description: "xAI Grok models for real-time reasoning and workspace assistant responses.",
+      brandColor: "#0B0D10",
+      logo: <GrokLogo size={36} />,
+      dashboardUrl: "https://console.x.ai/",
+      dashboardLabel: "Open xAI Console",
+      credentialKeys: ["grokApiKey"],
+      requiredFields: ["xAI API Key"],
+      securityNote: "Store xAI keys server-side only and rotate them periodically.",
+      steps: [
+        { title: "Create API key", description: "Open console.x.ai → API Keys and generate a key for this client." },
+        { title: "Paste & save", description: "Save credentials below to enable Grok models in AI Bot Chat." },
+      ],
+      footer: (
+        <IntegrationUsageCard
+          title="xAI Grok API limits"
+          description="Live token usage and rate limits are returned per chat request in response headers/body."
+          usage={{
+            available: true,
+            value: "Live",
+            valueLabel: "models fetched via api.x.ai/v1/models",
+            summary: "Quota tracked per model",
+            remainingPercent: 88,
+            details: [
+              { label: "grok-3", value: "131K context · OpenAI-compatible API" },
+              { label: "grok-3-mini", value: "131K context · Fast reasoning" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save an xAI API key above to view Grok models and limits."
+          unavailableMessage="Grok usage is unavailable."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh Grok limits"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh Grok usage")}
+        />
+      ),
+      fields: [
+        { key: "grokApiKey", label: "xAI Grok API Key", type: "password", placeholder: "xai-..." },
+      ],
+    },
+    {
+      id: "claude",
+      name: "Claude (Anthropic)",
+      category: "ai",
+      categoryLabel: "AI Models",
+      description: "Anthropic Claude models for complex reasoning, coding, and long-context assistant tasks.",
+      brandColor: "#D97757",
+      logo: <ClaudeLogo size={36} />,
+      dashboardUrl: "https://console.anthropic.com/settings/keys",
+      dashboardLabel: "Open Anthropic Console",
+      credentialKeys: ["claudeApiKey", "claudeWorkspaceId"],
+      requiredFields: ["Anthropic API Key"],
+      securityNote: "Store Anthropic keys server-side only; rotate immediately if exposed.",
+      steps: [
+        { title: "Create API key", description: "Go to console.anthropic.com → API Keys and create a key for this client." },
+        { title: "Assign workspace", description: "Optionally set a Workspace ID for isolated usage tracking and budgets." },
+        { title: "Paste & save", description: "Save credentials below to enable Claude models in AI Bot Chat." },
+      ],
+      footer: (
+        <IntegrationUsageCard
+          title="Anthropic Claude limits"
+          description="Per-model throughput limits (RPM / ITPM / OTPM). Live credit balance is managed in Anthropic Console."
+          usage={{
+            available: true,
+            value: "1,000",
+            valueLabel: "requests / min (Tier 2 default)",
+            summary: "Quota tracked per model",
+            remainingPercent: 81,
+            details: [
+              { label: "claude-sonnet-4", value: "1,000 RPM · 80K ITPM · 16K OTPM" },
+              { label: "claude-opus-4", value: "1,000 RPM · 40K ITPM · 8K OTPM" },
+              { label: "claude-3-5-haiku", value: "1,000 RPM · 100K ITPM · 20K OTPM" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save an Anthropic API key above to view model rate limits."
+          unavailableMessage="Claude usage is unavailable. Check console.anthropic.com."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh Claude limits"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh Claude usage")}
+        />
+      ),
+      fields: [
+        { key: "claudeApiKey", label: "Anthropic API Key", type: "password", placeholder: "sk-ant-api03-..." },
+        { key: "claudeWorkspaceId", label: "Workspace ID (optional)", type: "text", placeholder: "wrkspc_..." },
       ],
     },
     {
       id: "apify",
       name: "Apify",
-      category: "ai",
+      category: "data",
       categoryLabel: "Web Automation",
       description: "Server-side actor automation, Google Maps lead scraping, and usage tracking.",
       brandColor: "#00A699",
@@ -433,6 +648,139 @@ export const companySettingsFormProps: CompanySettingsFormProps = {
         { key: "cloudinaryApiSecret", label: "Cloudinary API Secret", type: "password", placeholder: "API Secret" },
       ],
     },
+    {
+      id: "github",
+      name: "GitHub Support",
+      category: "data",
+      categoryLabel: "Support & Issues",
+      description: "Open and track project support tickets directly as GitHub Issues using a scoped PAT.",
+      brandColor: "#181717",
+      logo: <GitHubLogo size={36} />,
+      dashboardUrl: "https://github.com/settings/tokens",
+      dashboardLabel: "Open GitHub Tokens",
+      credentialKeys: ["githubToken", "githubOwner", "githubRepo"],
+      requiredFields: ["GitHub Personal Access Token"],
+      securityNote: "Use a fine-grained PAT scoped strictly to Issues (Read/Write) on the target repository.",
+      steps: [
+        { title: "Create fine-grained PAT", description: "Go to GitHub → Settings → Developer settings → Fine-grained tokens." },
+        { title: "Scope repository", description: "Grant Issues read/write access only to the support repository." },
+        { title: "Set repo details", description: "Enter the repository owner and name below so Support Tickets can open issues." },
+      ],
+      footer: (
+        <IntegrationUsageCard
+          title="GitHub REST API rate limit"
+          description="Live rate-limit status checked via githubSupportIntegrationService.getRateLimit()."
+          usage={{
+            available: true,
+            value: "5,000",
+            valueLabel: "requests / hour (authenticated PAT)",
+            summary: "Resets every 60 minutes",
+            remainingPercent: 98,
+            details: [
+              { label: "Core API", value: "5,000 req/hr" },
+              { label: "Service", value: "githubSupportIntegrationService.ts" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save a GitHub token above to check live rate limits."
+          unavailableMessage="GitHub rate limit check unavailable."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh GitHub rate limit"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh GitHub rate limit")}
+        />
+      ),
+      fields: [
+        { key: "githubToken", label: "GitHub Personal Access Token", type: "password", placeholder: "github_pat_..." },
+        { key: "githubOwner", label: "Repository Owner", type: "text", placeholder: "e.g. my-org" },
+        { key: "githubRepo", label: "Repository Name", type: "text", placeholder: "e.g. opscards-support" },
+      ],
+    },
+    {
+      id: "countrystatecity",
+      name: "CountryStateCity",
+      category: "data",
+      categoryLabel: "Locations & Geo Data",
+      description: "All 250 countries, states/provinces, and cities with 7-day caching to protect the 100/day quota.",
+      brandColor: "#10B981",
+      logo: <CountryStateCityLogo size={36} />,
+      dashboardUrl: "https://countrystatecity.in/",
+      dashboardLabel: "Open CountryStateCity",
+      credentialKeys: ["cscApiKey"],
+      requiredFields: ["CountryStateCity API Key"],
+      steps: [
+        { title: "Generate API key", description: "Sign up at countrystatecity.in and copy your API key (100 req/day free community plan)." },
+        { title: "Paste & save", description: "Paste the key below. All responses are cached for 7 days in localStorage + memory." },
+        { title: "Load on demand", description: "In Company Profile → Operational Countries, load all countries, states, and cities only when clicked." },
+      ],
+      footer: (
+        <CountryStateCityUsagePanel
+          quota={{
+            available: true,
+            plan: "community",
+            dailyUsed: 1,
+            dailyLimit: 100,
+            monthlyUsed: 1,
+            monthlyLimit: 3000,
+            dataVersion: "v6.2.0-export.1-2026.11.24",
+          }}
+          cachedEntries={0}
+          onRefresh={() => console.log("Refresh CountryStateCity quota")}
+        />
+      ),
+      fields: [
+        { key: "cscApiKey", label: "CountryStateCity API Key", type: "password", placeholder: "X-CSCAPI-KEY" },
+      ],
+    },
+    {
+      id: "giphy",
+      name: "GIPHY",
+      category: "media",
+      categoryLabel: "GIFs & Media Search",
+      description: "Search and attach trending or keyword GIFs inside Chat & Discussions.",
+      brandColor: "#9933FF",
+      logo: <GiphyLogo size={36} />,
+      dashboardUrl: "https://developers.giphy.com/dashboard/",
+      dashboardLabel: "Open GIPHY Dashboard",
+      credentialKeys: ["giphyApiKey"],
+      requiredFields: ["GIPHY API Key"],
+      steps: [
+        { title: "Create GIPHY app", description: "Sign in to developers.giphy.com and create a Web API app." },
+        { title: "Copy API key", description: "Paste the API key below (beta keys allow 100 requests/hour)." },
+        { title: "Use in Chat", description: "The Chat composer uses this key to search and insert GIFs." },
+      ],
+      footer: (
+        <IntegrationUsageCard
+          title="GIPHY API rate limits"
+          description="Hourly request allowance for GIF search & trending endpoints. GIPHY does not expose a live balance endpoint; view live analytics in the GIPHY Developer Dashboard."
+          usage={{
+            available: true,
+            value: 86,
+            valueLabel: "requests remaining this hour",
+            summary: "14 used of 100 hourly calls (Beta key)",
+            remainingPercent: 86,
+            details: [
+              { label: "Tier", value: "Beta (100 req / hr)" },
+              { label: "Endpoints", value: "Search · Trending" },
+              { label: "Content rating", value: "G (General)" },
+              { label: "Default limit", value: "12 GIFs / request" },
+            ],
+          }}
+          loading={false}
+          emptyMessage="Save a GIPHY API key above to enable GIF search in Chat."
+          unavailableMessage="GIPHY usage is unavailable. View live metrics in the GIPHY Developer Dashboard."
+          emptyValue="—"
+          loadingAriaLabelTemplate="Loading {title}"
+          refreshLabel="Refresh GIPHY usage"
+          remainingAriaLabelTemplate="{percent}% remaining"
+          onRefresh={() => console.log("Refresh GIPHY usage")}
+        />
+      ),
+      fields: [
+        { key: "giphyApiKey", label: "GIPHY API Key", type: "password", placeholder: "GIPHY API key" },
+      ],
+    },
   ],
   initialValues: {
     clientId: 101,
@@ -443,6 +791,38 @@ export const companySettingsFormProps: CompanySettingsFormProps = {
     supportPhone: "+1 (312) 555-2100",
     logoUrl: "/clients/northstar.svg",
     operatingCountries: ["United States", "Canada"],
+    serviceableAreas: [
+      {
+        country: "United States",
+        countryCode: "US",
+        states: [
+          {
+            state: "Texas",
+            stateCode: "TX",
+            cities: [
+              { city: "Austin", zipCodes: ["78701", "78702", "78704"] },
+              { city: "Dallas", zipCodes: ["75201", "75202"] },
+            ],
+          },
+          {
+            state: "California",
+            stateCode: "CA",
+            cities: [{ city: "San Francisco", zipCodes: ["94105", "94107"] }],
+          },
+        ],
+      },
+      {
+        country: "Canada",
+        countryCode: "CA",
+        states: [
+          {
+            state: "Ontario",
+            stateCode: "ON",
+            cities: [{ city: "Toronto", zipCodes: ["M5V 2T6", "M5H 2N2"] }],
+          },
+        ],
+      },
+    ],
     notes: "Production client setup managed by the SimpliShelf operations team.",
     credentials: {
       stripePublishableKey: "pk_test_51NorthstarDemoKey00001",

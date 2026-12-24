@@ -258,13 +258,22 @@ export const horizontalClientCardProps: ClientCardProps = {
   },
 };
 
-export const sampleTickets: readonly SupportTicketCardData[] = [
+export const sampleTickets: readonly (SupportTicketCardData & {
+  platform?: string;
+  slaDueAt?: string;
+  commentCount?: number;
+  attachmentCount?: number;
+})[] = [
   {
     id: "TKT-4819",
     ticketNumber: "#4819",
     summary: "Urgent: Expedited freight reroute requested for Purchase Order #PO-8819.",
     status: "In Progress",
     priority: "High",
+    platform: "Admin Portal",
+    slaDueAt: "2026-10-14T16:30:00-04:00",
+    commentCount: 7,
+    attachmentCount: 3,
     createdAt: "2026-10-14T08:30:00-04:00",
     locale: "en-US",
     timeZone: "America/New_York",
@@ -276,7 +285,6 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
       avatarUrl: "/avatars/sofia-bennett.svg",
     },
     assignee: "Marcus Vance",
-    category: "Carrier Exception",
   },
   {
     id: "TKT-4826",
@@ -284,6 +292,10 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
     summary: "Payment authorization failed for the replacement shipment.",
     status: "open",
     priority: "urgent",
+    platform: "Storefront",
+    slaDueAt: "2026-11-10T13:00:00+00:00",
+    commentCount: 4,
+    attachmentCount: 1,
     createdAt: "2026-11-10T09:15:00+00:00",
     locale: "en-GB",
     timeZone: "Europe/London",
@@ -301,6 +313,10 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
     summary: "Please confirm when the backordered jacket sizes will be available.",
     status: "waiting",
     priority: "normal",
+    platform: "Web",
+    slaDueAt: "2026-11-11T17:00:00-08:00",
+    commentCount: 2,
+    attachmentCount: 0,
     createdAt: "2026-11-09T14:40:00-08:00",
     locale: "en-CA",
     timeZone: "America/Vancouver",
@@ -319,6 +335,10 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
     summary: "Return label received; customer confirmed the exchange is complete.",
     status: "resolved",
     priority: "low",
+    platform: "iOS",
+    slaDueAt: "2026-11-08T18:00:00+01:00",
+    commentCount: 5,
+    attachmentCount: 2,
     createdAt: "2026-11-07T16:05:00+01:00",
     locale: "de-DE",
     timeZone: "Europe/Berlin",
@@ -330,6 +350,50 @@ export const sampleTickets: readonly SupportTicketCardData[] = [
     },
     assignee: "Jonas Weber",
     category: "Returns & exchanges",
+  },
+  {
+    id: "TKT-4844",
+    ticketNumber: "#4844",
+    summary: "Webhook endpoint returned HTTP 502 during nightly order sync.",
+    status: "open",
+    priority: "high",
+    platform: "API",
+    slaDueAt: "2026-11-11T14:00:00-06:00",
+    commentCount: 9,
+    attachmentCount: 4,
+    createdAt: "2026-11-11T08:20:00-06:00",
+    locale: "en-US",
+    timeZone: "America/Chicago",
+    requester: {
+      name: "David Chen",
+      email: "david.chen@harborline.example",
+      phone: "+1 312 555 0198",
+      phoneCountryCode: "US",
+    },
+    assignee: "Omar Hassan",
+    category: "Technical issue",
+  },
+  {
+    id: "TKT-4851",
+    ticketNumber: "#4851",
+    summary: "Requesting updated VAT invoice PDF for October wholesale order.",
+    status: "in-progress",
+    priority: "normal",
+    platform: "Web",
+    slaDueAt: "2026-11-13T17:00:00+01:00",
+    commentCount: 3,
+    attachmentCount: 2,
+    createdAt: "2026-11-12T11:10:00+01:00",
+    locale: "fr-FR",
+    timeZone: "Europe/Paris",
+    requester: {
+      name: "Chloe Dupont",
+      email: "chloe.dupont@example.fr",
+      phone: "+33 1 42 68 55 00",
+      phoneCountryCode: "FR",
+    },
+    assignee: "Priya Shah",
+    category: "Billing",
   },
 ];
 

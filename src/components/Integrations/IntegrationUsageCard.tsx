@@ -110,7 +110,13 @@ export function IntegrationUsageCard({
         <div className="ops-integration-usage-card__content">
           <div className="ops-integration-usage-card__summary">
             <div className="ops-integration-usage-card__primary">
-              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>{usage.value ?? emptyValue}</OpsText>
+              <OpsText kind="body" component="strong" sx={{ fontWeight: 700 }}>
+                {usage.value == null
+                  ? emptyValue
+                  : typeof usage.value === "number"
+                    ? usage.value.toLocaleString()
+                    : usage.value}
+              </OpsText>
               <OpsText kind="inherit" component="span">{usage.valueLabel}</OpsText>
             </div>
             {usage.summary && <OpsText kind="body" component="p">{usage.summary}</OpsText>}
