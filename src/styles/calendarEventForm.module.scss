@@ -93,6 +93,20 @@
   border-color: #e9f0ea !important;
 }
 
+.richEditorFrame {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dce8de;
+  border-radius: 14px;
+  background: #fbfdfb;
+}
+
+.richEditorFrame :global(.MuiInputBase-root),
+.richEditorFrame :global([contenteditable="true"]) {
+  background: #fff;
+}
+
 .sectionHeadingRow {
   display: flex;
   align-items: center;

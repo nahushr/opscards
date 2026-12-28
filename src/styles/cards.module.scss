@@ -641,28 +641,6 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-package-card__foot { display: flex; align-items: center; gap: 6px; margin-top: 16px; padding-top: 12px; color: #90978e; border-top: 1px solid #eff0ec; font-size: 9px; }
 .ops-package-card__foot svg:last-child { margin-left: auto; color: #768071; }
 
-/* Event details */
-.ops-card--event { display: grid; grid-template-columns: 68px minmax(0,1fr); gap: 18px; padding: 22px; }
-.ops-event-card__calendar { display: flex; width: 60px; height: 66px; flex-direction: column; align-items: center; justify-content: center; margin-top: 1px; background: #f3f5ef; border: 1px solid #ebeee6; border-radius: 13px; }
-.ops-event-card__calendar span { color: #798473; font-family: var(--ops-font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
-.ops-event-card__calendar strong { margin-top: 1px; color: #334538; font-size: 24px; letter-spacing: -.06em; line-height: 1.1; }
-.ops-event-card__content { position: relative; min-width: 0; padding-right: 30px; }
-.ops-event-card__topline { display: flex; align-items: center; gap: 7px; }
-.ops-event-card__topline .ops-pill { min-height: 21px; padding: 3px 7px; font-size: 9px; }
-.ops-event-card__content h3 { margin-top: 6px; font-size: 18px; }
-.ops-event-card__meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; color: #737d72; font-size: 11px; }
-.ops-event-card__meta > span { display: inline-flex; align-items: center; gap: 5px; }
-.ops-event-card__meta svg { color: #9ba396; }
-.ops-event-card__bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 13px; border-top: 1px solid #eff0ec; }
-.ops-event-card__organizer { display: flex; min-width: 0; align-items: center; gap: 8px; }
-.ops-event-card__organizer > span:last-child { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.ops-event-card__organizer strong { overflow: hidden; color: #454d44; font-size: 10px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.ops-event-card__organizer small { overflow: hidden; color: #969d94; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.ops-event-card__attendees { display: flex; align-items: center; padding-left: 7px; }
-.ops-event-card__attendees .ops-avatar + .ops-avatar { margin-left: -7px; }
-.ops-event-card__attendees > small { margin-left: 6px; color: #939a91; font-size: 9px; white-space: nowrap; }
-.ops-event-card__content > .ops-card__arrow { position: absolute; top: 0; right: -2px; width: 27px; height: 27px; }
-
 /* Dashboard metric */
 .ops-card--metric { min-height: 190px; padding: 22px; overflow: hidden; }
 .ops-metric-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -792,15 +770,6 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
   .ops-card--client .ops-client-card__description { margin-top: 16px !important; font-size: 13px; }
   .ops-card--client .ops-client-card__metric { padding: 0 6px; }
   .ops-card--client .ops-client-card__metric > strong { font-size: 16px; }
-  .ops-card--event { grid-template-columns: 49px minmax(0,1fr); gap: 12px; padding: 17px; }
-  .ops-event-card__calendar { width: 48px; height: 57px; }
-  .ops-event-card__calendar strong { font-size: 21px; }
-  .ops-event-card__content { padding-right: 0; }
-  .ops-event-card__content > .ops-card__arrow { top: auto; right: 0; bottom: 0; width: 25px; height: 25px; }
-  .ops-event-card__content h3 { padding-right: 3px; font-size: 16px; }
-  .ops-event-card__topline { flex-wrap: wrap; }
-  .ops-event-card__bottom { align-items: flex-start; flex-direction: column; }
-  .ops-event-card__attendees { padding-left: 0; }
   .ops-card--metric { min-height: 177px; padding: 19px; }
   .ops-metric-card__value { font-size: 32px; }
   .ops-metric-card__sparkline { width: 68px; }
@@ -1168,7 +1137,6 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-product-card__heading h3,
 .ops-inventory-card__heading h3,
 .ops-package-card__heading h3,
-.ops-event-card__content h3,
 .ops-ticket-card > h3,
 .ops-ticket-card__title { font-size: 20px; }
 
@@ -1405,11 +1373,6 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 .ops-package-card__details small,
 .ops-package-card__foot { font-size: 11px; }
 .ops-package-card__details strong { font-size: 14px; }
-.ops-event-card__calendar span { font-size: 10px; }
-.ops-event-card__meta { font-size: 12px; }
-.ops-event-card__organizer strong { font-size: 12px; }
-.ops-event-card__organizer small,
-.ops-event-card__attendees > small { font-size: 11px; }
 .ops-metric-card__label { font-size: 13px; }
 .ops-metric-card__value { font-size: clamp(33px, 4vw, 41px); }
 .ops-metric-card__change,

@@ -15,6 +15,7 @@ import { toast } from "../Toast/toastStore";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
@@ -446,36 +447,21 @@ export function CalendarEventFormCard({
         </div>
       </ProductDetailsCard>
 
-      {/* Master Card 3: Description & Notes */}
+      {/* Master Card 3: Description */}
       <ProductDetailsCard
         testId={`${idPrefix}-description-card`}
-        title="Description & Notes"
-        subtitle="Share agenda details with attendees and keep optional internal notes."
+        title={labels.eventDescription}
+        subtitle="Add the agenda and other event details attendees should know."
         icon={<DescriptionOutlinedIcon />}
       >
-        <div style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}>
-          <div style={{ width: "100%", minWidth: 0 }}>
-            <RichTextEditor
-              label={labels.eventDescription}
-              placeholder={labels.eventDescriptionPlaceholder}
-              value={draft.description}
-              onChange={(html) => updateDraft({ description: html })}
-              disabled={isBusy}
-            />
-          </div>
-          {showNotes && (
-            <TextFieldInput
-              variant="outlined"
-              label={labels.privateNotes}
-              placeholder={labels.privateNotesPlaceholder}
-              value={draft.notes}
-              onChange={(event) => updateDraft({ notes: event.target.value })}
-              multiline
-              minRows={2}
-              fullWidth
-              disabled={isBusy}
-            />
-          )}
+        <div className={styles.richEditorFrame} data-testid={`${idPrefix}-description-editor-frame`}>
+          <RichTextEditor
+            label={labels.eventDescription}
+            placeholder={labels.eventDescriptionPlaceholder}
+            value={draft.description}
+            onChange={(html) => updateDraft({ description: html })}
+            disabled={isBusy}
+          />
         </div>
       </ProductDetailsCard>
 
@@ -572,6 +558,25 @@ export function CalendarEventFormCard({
           </div>
         </div>
       </ProductDetailsCard>
+
+      {showNotes && (
+        <ProductDetailsCard
+          testId={`${idPrefix}-internal-notes-card`}
+          title={labels.privateNotes}
+          subtitle="Keep private context for the event team."
+          icon={<NotesOutlinedIcon />}
+        >
+          <div className={styles.richEditorFrame} data-testid={`${idPrefix}-internal-notes-editor-frame`}>
+            <RichTextEditor
+              label={labels.privateNotes}
+              placeholder={labels.privateNotesPlaceholder}
+              value={draft.notes}
+              onChange={(html) => updateDraft({ notes: html })}
+              disabled={isBusy}
+            />
+          </div>
+        </ProductDetailsCard>
+      )}
 
       {error && <div className={styles.errorMessage} role="alert">{error}</div>}
     </AppBox>

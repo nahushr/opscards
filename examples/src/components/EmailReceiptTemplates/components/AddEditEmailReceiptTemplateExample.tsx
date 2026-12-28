@@ -25,7 +25,7 @@ export default function AddEditEmailReceiptTemplateExample(): JSX.Element {
 
   const updateTemplate = (
     templateId: string,
-    changes: Partial<Pick<EmailReceiptTemplateRecord, "subject" | "htmlContent" | "plainTextContent">>,
+    changes: Partial<Pick<EmailReceiptTemplateRecord, "subject" | "htmlContent" | "plainTextContent" | "requiredVariables">>,
   ): void => {
     setTemplates((current) => current.map((template) =>
       template.id === templateId ? { ...template, ...changes } : template,

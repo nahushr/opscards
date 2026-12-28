@@ -1,5 +1,4 @@
 export * from "./AddEditWebTemplate";
-export * from "./EventDetailsCard";
 export {
   OpsCollectionPageHeader,
   OpsCollectionState,

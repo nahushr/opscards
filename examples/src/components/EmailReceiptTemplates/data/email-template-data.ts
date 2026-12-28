@@ -15,7 +15,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent immediately when a user requests a password reset from the sign-in screen. Delivers the temporary password and support contact details.",
     "id": "forgot_password",
     "label": "Forgot Password",
     "category": "Account & access",
@@ -35,7 +35,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when a new team member or customer account is created. Includes the account confirmation link and temporary password.",
     "id": "welcome_user",
     "label": "Welcome User",
     "category": "Account & access",
@@ -55,7 +55,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when an internal or external message is published with Email selected as a delivery channel.",
     "id": "message",
     "label": "Message",
     "category": "Messaging",
@@ -77,7 +77,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when an operator generates and shares a hosted payment link so a customer can pay an open invoice or order balance.",
     "id": "payment_link",
     "label": "Payment Link",
     "category": "Payments",
@@ -99,7 +99,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when a user clicks Share on a product or variant record to email its specs, pricing, and link externally.",
     "id": "share_product_details",
     "label": "Share Product Details",
     "category": "Sharing",
@@ -121,7 +121,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when a user clicks Share on a packaging record to distribute carton dimensions, weight limits, and pricing.",
     "id": "share_package_details",
     "label": "Share Package Details",
     "category": "Sharing",
@@ -143,7 +143,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when an operator shares an operational resource summary (documents, links, or attachments) by email.",
     "id": "share_resource_details",
     "label": "Share Resource Details",
     "category": "Sharing",
@@ -164,7 +164,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when a CRM lead profile is shared with a teammate or partner from the Leads view.",
     "id": "share_lead_details",
     "label": "Share Lead Details",
     "category": "Sharing",
@@ -185,7 +185,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when a fulfillment center or pickup location profile is shared by email, including address and carrier IDs.",
     "id": "share_pickup_location_details",
     "label": "Share Pickup Location Details",
     "category": "Sharing",
@@ -206,7 +206,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when a promotion or discount code summary is shared with internal teams or customers.",
     "id": "share_promo_details",
     "label": "Share Promo Details",
     "category": "Sharing",
@@ -227,7 +227,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when a Purchase Order summary is emailed to a vendor, approver, or stakeholder.",
     "id": "share_purchase_order_details",
     "label": "Share Purchase Order Details",
     "category": "Sharing",
@@ -248,7 +248,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when an outbound shipment summary and tracking link are shared from the Shipments view.",
     "id": "share_shipment_details",
     "label": "Share Shipment Details",
     "category": "Sharing",
@@ -269,7 +269,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when a return shipment record and RMA details are shared by email with a customer or warehouse team.",
     "id": "share_return_details",
     "label": "Share Return Details",
     "category": "Sharing",
@@ -292,7 +292,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent automatically when a Purchase Order is approved and released to the vendor for fulfillment.",
     "id": "purchase_order_confirmation",
     "label": "Purchase Order Confirmation",
     "category": "Orders & receipts",
@@ -333,7 +333,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_html"
     ],
-    "notes": "Storefront confirmation and receipt use the supplied storefront-order-receipt.html template.",
+    "notes": "Fired immediately after a customer completes checkout on the storefront. Displays full line items, shipping, taxes, and grand total.",
     "id": "storefront_order_confirmation",
     "label": "Storefront Order Confirmation",
     "category": "Orders & receipts",
@@ -374,7 +374,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_html"
     ],
-    "notes": "Storefront confirmation and receipt use the supplied storefront-order-receipt.html template.",
+    "notes": "Sent as the official itemized receipt once an order payment is captured or an operator re-sends the receipt.",
     "id": "order_receipt",
     "label": "Order Receipt",
     "category": "Orders & receipts",
@@ -399,7 +399,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired immediately when a payment transaction succeeds on an invoice or order. Confirms amount paid, method, and reference ID.",
     "id": "payment_receipt",
     "label": "Payment Receipt",
     "category": "Payments",
@@ -419,7 +419,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent when a return request is approved and a prepaid carrier return label is generated for the customer.",
     "id": "return_label",
     "label": "Return Label",
     "category": "Orders & receipts",
@@ -442,7 +442,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Fired when a calendar event is created or updated with invited users or groups selected.",
     "id": "event_invitation",
     "label": "Event Invitation",
     "category": "Events",
@@ -463,7 +463,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "website",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Sent automatically after a bulk CSV/Excel import job finishes, summarizing imported rows, skipped records, and errors.",
     "id": "import_report",
     "label": "Import Report",
     "category": "Imports",
@@ -487,7 +487,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "support_phone",
       "logo_url"
     ],
-    "notes": "Seeded standard email template",
+    "notes": "Used by sales and growth teams when sending a first-touch prospect outreach email from the Prospect Finder.",
     "id": "cold_outreach",
     "label": "Cold Outreach",
     "category": "Prospecting & outreach",
@@ -547,7 +547,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "support_phone",
       "website"
     ],
-    "notes": "Seeded storefront payment receipt template",
+    "notes": "Fired automatically after a successful Stripe checkout payment on the storefront. Includes itemized order totals and Stripe receipt details.",
     "id": "storefront_stripe_payment_receipt",
     "label": "Storefront Stripe Payment Receipt",
     "category": "Payments",
@@ -607,7 +607,7 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
       "support_phone",
       "website"
     ],
-    "notes": "Seeded storefront payment receipt template",
+    "notes": "Fired automatically after a successful PayPal checkout capture on the storefront. Includes itemized order totals and PayPal transaction details.",
     "id": "storefront_paypal_payment_receipt",
     "label": "Storefront Paypal Payment Receipt",
     "category": "Payments",

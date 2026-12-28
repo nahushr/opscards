@@ -3,6 +3,7 @@ import { AppButton } from "@simplishelf/polyform/mui";
 import { ToastContainer, toast } from "@simplishelf/opscards";
 import type { ToastPosition } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { makeMcpGuide } from "../mcpGuides";
 
 const positions: Array<{ position: ToastPosition; label: string }> = [
   { position: "top-right", label: "Top right" },
@@ -157,5 +158,12 @@ export const toastCategory: FeatureGroup = {
   badge: "Notifications",
   icon: "bell",
   description: "Global toast alert system with reactive triggers, animated dismiss timers, multiple screen positions, and operations-styled color schemes.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "toast",
+    "opscards-toast",
+    "Toast contains the shared notification component and its supported positions, themes, and queue behavior. Connect AI to Toast metadata only (--scope toast) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: toastComponents,
 };

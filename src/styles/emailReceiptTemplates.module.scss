@@ -1,11 +1,13 @@
 .editor {
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  padding: 20px;
+  box-sizing: border-box;
   color: #243b39;
   background: #fff;
   border: 1px solid #dce7dd;
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgb(28 56 38 / 5%);
   font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -14,7 +16,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid #e5eee7;
 }
 
@@ -34,15 +37,37 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
   min-width: 0;
 }
 
 .navigationPanel {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  width: 248px;
   min-width: 0;
-  padding: 18px 14px;
-  background: #fbfdfb;
-  border-right: 1px solid #e5eee7;
+  padding: 16px 14px;
+  background: #fff;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.navigationPanel :global([aria-current="page"]) {
+  background: #eaf6f0 !important;
+  color: #0f5c52 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+}
+
+.workspace :global([data-testid="email-receipt-template-editor-card"]),
+.workspace :global([data-testid="email-receipt-template-preview-values-card"]),
+.workspace :global([data-testid="email-receipt-template-rendered-preview-card"]) {
+  box-shadow: none !important;
+  border: 1px solid #dce7dd !important;
 }
 
 .templatePanel {
@@ -51,6 +76,10 @@
   gap: 18px;
   min-width: 0;
   padding: 20px;
+  background: #fff;
+  border: 1px solid #dce7dd;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(28 56 38 / 5%);
 }
 
 .templateHeading {

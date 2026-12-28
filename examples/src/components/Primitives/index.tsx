@@ -1,4 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { makeMcpGuide } from "../mcpGuides";
 import {
   OpsText,
   StorefrontPressable,
@@ -95,5 +96,12 @@ export const primitivesCategory: FeatureGroup = {
   icon: "cube",
   badge: `${primitivesComponents.length} Cards`,
   description: "Core UI atoms including dialogs, unified typography, and pressables.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "primitives",
+    "opscards-primitives",
+    "Primitives & Typography contains reusable text treatments and pressable interaction surfaces for composing OpsCards experiences. Connect AI to the primitives catalog only (--scope primitives) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: primitivesComponents,
 };

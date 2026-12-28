@@ -1,4 +1,9 @@
-import type { EventsCalendarCardData, EventsCalendarEventData } from "@simplishelf/opscards";
+import type {
+  EventsCalendarCardData,
+  EventsCalendarCardProps,
+  EventsCalendarEventData,
+  EventsCalendarResponseStatus,
+} from "@simplishelf/opscards";
 
 interface ScheduledEventSeed {
   id: string;
@@ -12,6 +17,7 @@ interface ScheduledEventSeed {
   color: string;
   minute?: number;
   allDay?: boolean;
+  durationDays?: number;
 }
 
 const schedule: readonly ScheduledEventSeed[] = [
@@ -37,6 +43,14 @@ const schedule: readonly ScheduledEventSeed[] = [
   { id: "evt-020", title: "Customer success roundtable", day: 15, hour: 13, duration: 90, category: "Customer", location: "Conference room B", description: "Share account learnings and customer success practices.", color: "#3978a8" },
   { id: "evt-021", title: "New hire orientation", day: 16, hour: 9, duration: 120, category: "People", location: "Training room", description: "Introduce new team members to tools, teams, and operating basics.", color: "#7656a8" },
   { id: "evt-022", title: "Packaging quality audit", day: 16, hour: 14, duration: 60, category: "Quality", location: "Warehouse floor", description: "Sample outbound packages and record quality observations.", color: "#b47712" },
+  { id: "evt-044", title: "Morning fulfillment sync", day: 16, hour: 8, duration: 45, category: "Operations", location: "Operations room", description: "Quick huddle on overnight order volume and dock assignments.", color: "#087f70" },
+  { id: "evt-045", title: "Vendor SLA escalation call", day: 16, hour: 9, minute: 30, duration: 60, category: "Customer", location: "Video call", description: "Review late-shipment credits with priority vendors.", color: "#3978a8" },
+  { id: "evt-046", title: "Carrier contract renewal", day: 16, hour: 10, duration: 60, category: "Finance", location: "Boardroom", description: "Compare 2027 freight rate cards across UPS, FedEx, and DHL.", color: "#b47712" },
+  { id: "evt-047", title: "Q1 budget check-in", day: 16, hour: 11, minute: 30, duration: 45, category: "Finance", location: "Finance room", description: "Finalize staffing and packaging budget caps for Q1.", color: "#7656a8" },
+  { id: "evt-048", title: "Warehouse lunch & learn", day: 16, hour: 12, minute: 30, duration: 60, category: "Team", location: "Breakroom", description: "Demo the updated mobile barcode scanning workflow.", color: "#4d8a50" },
+  { id: "evt-049", title: "EU customs review", day: 16, hour: 14, duration: 90, category: "Operations", location: "Video call", description: "Audit HS codes and commercial invoices for European shipments.", color: "#3978a8" },
+  { id: "evt-050", title: "Urgent returns triage", day: 16, hour: 14, minute: 30, duration: 45, category: "Customer", location: "Support hub", description: "Clear high-priority holiday return authorizations.", color: "#b64552" },
+  { id: "evt-051", title: "Executive ops wrap-up", day: 16, hour: 16, duration: 60, category: "Planning", location: "Boardroom", description: "End-of-day leadership readout on SLAs, inventory, and escalations.", color: "#087f70" },
   { id: "evt-023", title: "Vendor payment run", day: 17, hour: 10, duration: 45, category: "Finance", location: "Finance room", description: "Approve the scheduled vendor payment batch.", color: "#7656a8" },
   { id: "evt-024", title: "Store manager sync", day: 17, hour: 13, duration: 60, category: "Team", location: "Video call", description: "Review store updates, staffing, and upcoming promotions.", color: "#4d8a50" },
   { id: "evt-025", title: "Holiday order readiness", day: 18, hour: 9, duration: 75, category: "Planning", location: "Boardroom", description: "Confirm peak-period staffing, stock cover, and escalation paths.", color: "#087f70" },
@@ -55,20 +69,49 @@ const schedule: readonly ScheduledEventSeed[] = [
   { id: "evt-038", title: "Year-end close check-in", day: 30, hour: 11, duration: 60, category: "Finance", location: "Finance room", description: "Check close status and outstanding approvals.", color: "#7656a8" },
   { id: "evt-039", title: "New year dispatch readiness", day: 31, hour: 9, duration: 60, category: "Operations", location: "Operations room", description: "Confirm first-week dispatch capacity and staffing.", color: "#b47712" },
   { id: "evt-040", title: "2027 planning focus day", day: 31, hour: 13, duration: 180, category: "Planning", location: "Boardroom", description: "Team working session to translate annual goals into first-quarter plans.", color: "#087f70" },
+  { id: "evt-041", title: "Holiday carrier readiness", day: 7, hour: 0, duration: 0, durationDays: 4, category: "Operations", location: "Operations room", description: "Four-day coordination window for holiday carrier capacity, cutoff updates, and escalation coverage.", color: "#b47712", allDay: true },
+  { id: "evt-042", title: "Annual planning offsite", day: 15, hour: 0, duration: 0, durationDays: 3, category: "Planning", location: "Northstar HQ · Planning room", description: "Three-day planning session to review the year, set priorities, and agree on first-quarter owners.", color: "#087f70", allDay: true },
+  { id: "evt-043", title: "Year-end inventory freeze", day: 21, hour: 0, duration: 0, durationDays: 4, category: "Inventory", location: "All distribution centers", description: "Four-day inventory freeze while teams reconcile transfers and prepare the final stock position.", color: "#7656a8", allDay: true },
 ];
 
-function toCalendarEvent(seed: ScheduledEventSeed): EventsCalendarEventData {
+const sampleResponseStatuses: readonly EventsCalendarResponseStatus[] = ["pending", "maybe", "accepted", "declined"];
+const auditActors = ["Alex Morgan", "Priya Shah", "Sofia Bennett", "Marcus Vance"] as const;
+
+function toCalendarEvent(seed: ScheduledEventSeed, index: number): EventsCalendarEventData {
   const start = new Date(2026, 11, seed.day, seed.hour, seed.minute ?? 0);
+  const durationMilliseconds = seed.durationDays
+    ? seed.durationDays * 24 * 60 * 60 * 1_000 - (seed.allDay ? 1 : 0)
+    : seed.duration * 60_000;
+  const userCount = 20 + (index % 11); // 20–30 users per event
+  const groupCount = 20 + ((index * 3) % 11); // 20–30 user groups per event
+  const userStart = (index * 7) % 60;
+  const groupStart = (index * 5) % 60;
+  const userIds = Array.from({ length: userCount }, (_, offset) => ((userStart + offset) % 100) + 1);
+  const userGroupIds = Array.from({ length: groupCount }, (_, offset) => ((groupStart + offset) % 100) + 1);
+  const createdBy = auditActors[index % auditActors.length];
+  const modifiedBy = auditActors[(index + 1) % auditActors.length];
+  const notes = `<p><strong>Internal notes:</strong> Prepare for ${seed.title.toLowerCase()} with the ${seed.category.toLowerCase()} team.</p><ul><li>Confirm the plan and owner before the event</li><li>Follow up on open actions at ${seed.location}</li></ul>`;
   return {
     id: seed.id,
     title: seed.title,
     startAt: start.toISOString(),
-    endAt: new Date(start.getTime() + seed.duration * 60_000).toISOString(),
+    endAt: new Date(start.getTime() + durationMilliseconds).toISOString(),
     allDay: seed.allDay,
     description: seed.description,
+    notes,
     location: seed.location,
     category: seed.category,
     color: seed.color,
+    colorLabel: seed.category,
+    priorityStatus: index % 9 === 0 ? "HIGH" : index % 6 === 0 ? "LOW" : "MEDIUM",
+    timeZone: "America/New_York",
+    userIds,
+    userGroupIds,
+    responseStatus: sampleResponseStatuses[index % sampleResponseStatuses.length],
+    createdBy,
+    createdAt: new Date(start.getTime() - (index + 2) * 86_400_000).toISOString(),
+    modifiedBy,
+    modifiedAt: new Date(start.getTime() - Math.max(1, index % 5) * 3_600_000).toISOString(),
   };
 }
 
@@ -80,4 +123,8 @@ export const eventsCalendarData: EventsCalendarCardData = {
   events: schedule.map(toCalendarEvent),
 };
 
-export const eventsCalendarProps = { data: eventsCalendarData };
+export const eventsCalendarProps: EventsCalendarCardProps = {
+  data: eventsCalendarData,
+  showHeader: false,
+  addEventLabel: "Add event",
+};

@@ -81,8 +81,11 @@ const FEATURE_MODULES = [
   { id: "User", scope: "users", name: "User & Identity", count: 17, mcpEnabled: true, description: "Workforce executive dashboard, users, groups, permissions, audit logs, and detail views." },
   { id: "Chat", scope: "chat", name: "Chat & Discussions", count: 9, mcpEnabled: true, description: "Messaging executive dashboard, threaded discussions, AI bot chat, and messages grid." },
   { id: "SupportContactUs", scope: "support", name: "Support/Contact Us", count: 6, mcpEnabled: true, description: "Support executive dashboard, queue overview, ticket cards, add/edit form, and ticket detail view." },
-  { id: "Metrics", scope: "all", name: "Metrics & KPIs", count: 17, mcpEnabled: false, description: "Prop-driven KPI cards, health scores, scorecards, leaderboards, and alerts." },
-  { id: "Charts", scope: "all", name: "Charts & Graphs", count: 26, mcpEnabled: false, description: "Prop-driven combo, treemap, waterfall, donut, histogram, scatter, and bullet charts." },
+  { id: "Events", scope: "meetings", name: "Meetings", count: 4, mcpEnabled: true, description: "Meeting calendar, event forms and details, and an executive dashboard for scheduling volume, categories, start times, and invitation responses." },
+  { id: "Metrics", scope: "metrics", name: "Metrics & KPIs", count: 17, mcpEnabled: true, description: "Prop-driven KPI cards, health scores, scorecards, leaderboards, distributions, and alerts." },
+  { id: "Charts", scope: "charts", name: "Charts & Graphs", count: 26, mcpEnabled: true, description: "Prop-driven combo, treemap, waterfall, donut, histogram, scatter, and bullet charts." },
+  { id: "toast", scope: "toast", name: "Toast", count: 1, mcpEnabled: true, description: "Shared toast notifications, positions, themes, and queue behavior." },
+  { id: "Primitives", scope: "primitives", name: "Primitives & Typography", count: 2, mcpEnabled: true, description: "Reusable typography and pressable primitives." },
 ];
 
 function computeExecutiveMetrics({ category, condition } = {}) {
@@ -248,7 +251,7 @@ const MODULE_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
-      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support)." },
+      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, metrics, charts, toast, primitives)." },
     },
   },
 };
@@ -425,7 +428,11 @@ function handleToolCall(name, args = {}) {
       return {
         activeScope: SCOPE,
         modes: [
-          { scope: "products", command: "node mcp/server.mjs --scope products", description: "Connect AI to the Products tab tools & catalog only." },
+          ...FEATURE_MODULES.filter((module) => module.mcpEnabled).map((module) => ({
+            scope: module.scope,
+            command: `node mcp/server.mjs --scope ${module.scope}`,
+            description: `Connect AI to the ${module.name} tab only.`,
+          })),
           { scope: "all", command: "node mcp/server.mjs --scope all", description: "Connect AI to the entire OpsCards project across all modules." },
         ],
       };

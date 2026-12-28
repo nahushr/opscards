@@ -28,9 +28,9 @@ const emailTemplateEditorComponent: ComponentDoc = {
   render: () => <AddEditEmailReceiptTemplateExample />,
 };
 
-const webTemplateEditorComponent: ComponentDoc = {
+export const webTemplateEditorComponent: ComponentDoc = {
   ...addEditWebTemplateApiDoc,
-  category: "Email & Receipt Templates",
+  category: "Content",
   dataPreview: {
     data: initialWebTemplateData,
     options: webTemplateOptions,
@@ -40,13 +40,13 @@ const webTemplateEditorComponent: ComponentDoc = {
   render: () => <AddEditWebTemplateExample />,
 };
 
-const emailReceiptTemplateComponents = [emailTemplateEditorComponent, webTemplateEditorComponent];
+const emailReceiptTemplateComponents = [emailTemplateEditorComponent];
 
 export const emailReceiptTemplatesCategory: FeatureGroup = {
   id: "EmailReceiptTemplates",
   name: "Email & Receipt Templates",
   icon: "email",
-  badge: `${emailReceiptTemplateComponents.length} Components`,
-  description: "Edit SQL-seeded email and receipt templates or configure a storefront and inspect its live website project preview.",
+  badge: `${emailReceiptTemplateComponents.length} Component`,
+  description: "Edit SQL-seeded email and receipt templates with required merge variables and live HTML previews.",
   components: emailReceiptTemplateComponents,
 };

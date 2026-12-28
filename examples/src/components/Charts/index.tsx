@@ -1,4 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { makeMcpGuide } from "../mcpGuides";
 import {
   OpsAreaChartCard,
   OpsBarChartCard,
@@ -501,5 +502,12 @@ export const chartsCategory: FeatureGroup = {
   icon: "charts",
   badge: `${chartDocs.length + extendedChartDocs.length} Components`,
   description: "A broad prop-driven chart library covering trends, comparisons, distributions, financials, targets, process flows, timelines, and operational heatmaps.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "charts",
+    "opscards-charts",
+    "Charts & Graphs provides reusable trends, category comparisons, status mixes, distributions, ranges, flows, timelines, and heatmaps. Connect AI to chart metadata only (--scope charts) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: [...chartDocs, ...extendedChartDocs],
 };

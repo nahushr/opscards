@@ -1,12 +1,13 @@
 import type { OpsCardFeatureSidebarProps, OpsCardFeatureSidebarSection } from "@simplishelf/opscards";
 import { FeatureIcon } from "../../FeatureIcon";
 
-const entry = (id: string, label: string, icon: string, count: number, reviewed = true) => ({
+const entry = (id: string, label: string, icon: string, count: number, reviewed = true, mcpEnabled = false) => ({
   id,
   label,
   icon: <FeatureIcon name={icon} size={16} />,
   count,
   reviewed,
+  mcpEnabled,
 });
 
 const sections: OpsCardFeatureSidebarSection[] = [
@@ -19,15 +20,15 @@ const sections: OpsCardFeatureSidebarSection[] = [
     entry("Customer", "Customer/Leads", "customers", 20), entry("User", "User & Identity", "users", 13),
     entry("Chat", "Chat & Discussions", "chat", 8), entry("SupportContactUs", "Support/Contact Us", "chat", 5),
   ] },
-  { id: "storefront", label: "Events & Storefront", entries: [
-    entry("Events", "Events", "events", 3), entry("EmailReceiptTemplates", "Email & Receipt Templates", "email", 2, false),
+  { id: "storefront", label: "Meetings & Storefront", entries: [
+    entry("Events", "Meetings", "events", 4, true, true), entry("EmailReceiptTemplates", "Email & Receipt Templates", "email", 2, false),
     entry("Content", "Content & Storefront", "content", 4, false),
   ] },
-  { id: "analytics", label: "Analytics", entries: [entry("Metrics", "Metrics & KPIs", "metrics", 17), entry("Charts", "Charts & Graphs", "charts", 26)] },
+  { id: "analytics", label: "Analytics", entries: [entry("Metrics", "Metrics & KPIs", "metrics", 17, true, true), entry("Charts", "Charts & Graphs", "charts", 26, true, true)] },
   { id: "platform", label: "Platform & Components", entries: [
     entry("Dialog", "Dialogs & Modals", "dialog", 5, false), entry("Miscellaneous", "Miscellaneous", "table", 5, false),
     entry("Integrations", "Integrations & APIs", "integrations", 6, false), entry("Navigation", "Navigation", "navigation", 4),
-    entry("Primitives", "Primitives & Typography", "table", 2), entry("toast", "Toast", "help", 1),
+    entry("Primitives", "Primitives & Typography", "table", 2, true, true), entry("toast", "Toast", "help", 1, true, true),
   ] },
 ];
 
@@ -56,7 +57,7 @@ export const opsCardFeatureSidebarDataPreview = {
   sections: sections.map((section) => ({
     id: section.id,
     label: section.label,
-    entries: section.entries.map(({ id, label, count, reviewed }) => ({ id, label, count, reviewed })),
+    entries: section.entries.map(({ id, label, count, reviewed, mcpEnabled }) => ({ id, label, count, reviewed, mcpEnabled })),
   })),
   activeEntryId: "Navigation",
   quickLinks: navigationQuickLinks,

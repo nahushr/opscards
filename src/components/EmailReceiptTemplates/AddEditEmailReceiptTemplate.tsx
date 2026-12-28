@@ -1,7 +1,15 @@
 import { useMemo, useState } from "react";
 import DOMPurify from "dompurify";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
+import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
+import PreviewOutlinedIcon from "@mui/icons-material/PreviewOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import { CodeEditorInput, SegmentedTabsInput, TextFieldInput } from "@simplishelf/polyform";
-import { PolyFormActionButton } from "../Content/PolyFormCards";
+import { AppButton } from "@simplishelf/polyform/mui";
+import { AppChip } from "../Primitives/display";
+import { ProductDetailsCard } from "../Products/ProductDetailsCard";
 import { EmailTemplateSidebarNavigation, type EmailTemplateSidebarNavigationData } from "../Navigation/EmailTemplateSidebarNavigation";
 import styles from "../../styles/emailReceiptTemplates.module.scss";
 
@@ -51,7 +59,7 @@ export interface AddEditEmailReceiptTemplateProps {
   onTemplateSelect: (templateId: string) => void;
   onTemplateChange: (
     templateId: string,
-    changes: Partial<Pick<EmailReceiptTemplateRecord, "subject" | "htmlContent" | "plainTextContent">>,
+    changes: Partial<Pick<EmailReceiptTemplateRecord, "subject" | "htmlContent" | "plainTextContent" | "requiredVariables">>,
   ) => void;
   onPreviewValueChange?: (variable: string, value: string) => void;
   onSave?: (template: EmailReceiptTemplateRecord) => void;
@@ -83,6 +91,44 @@ const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (charact
   };
   return entities[character];
 });
+
+const VOID_HTML_TAGS = new Set([
+  "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
+]);
+
+function formatHtml(raw: string): string {
+  const input = raw.trim();
+  if (!input) return "";
+  const tokens = input.replace(/>\s+</g, "><").split(/(<[^>]+>)/g).filter(Boolean);
+  let indent = 0;
+  const lines: string[] = [];
+
+  for (const token of tokens) {
+    const trimmed = token.trim();
+    if (!trimmed) continue;
+
+    if (trimmed.startsWith("</")) {
+      indent = Math.max(0, indent - 1);
+      lines.push(`${"  ".repeat(indent)}${trimmed}`);
+      continue;
+    }
+
+    if (trimmed.startsWith("<")) {
+      lines.push(`${"  ".repeat(indent)}${trimmed}`);
+      const isSpecial = trimmed.startsWith("<!") || trimmed.startsWith("<?") || trimmed.endsWith("/>");
+      const tagMatch = /^<([a-zA-Z0-9-]+)/.exec(trimmed);
+      const tagName = tagMatch?.[1]?.toLowerCase() ?? "";
+      if (!isSpecial && tagName && !VOID_HTML_TAGS.has(tagName)) {
+        indent += 1;
+      }
+      continue;
+    }
+
+    lines.push(`${"  ".repeat(indent)}${trimmed}`);
+  }
+
+  return lines.join("\n");
+}
 
 const isHtmlVariable = (variable: string): boolean => variable.toLowerCase().endsWith("_html");
 
@@ -137,9 +183,37 @@ export function AddEditEmailReceiptTemplate({
   saving = false,
 }: Readonly<AddEditEmailReceiptTemplateProps>): JSX.Element {
   const [previewMode, setPreviewMode] = useState<PreviewMode>("html");
+  const [newVariableName, setNewVariableName] = useState("");
   const template = data.templates.find((item) => item.id === data.selectedTemplateId) ?? data.templates[0];
   const navigationData = useMemo(() => createNavigationData(data.templates), [data.templates]);
   const variables = useMemo(() => template ? collectVariables(template) : [], [template]);
+
+  const handleAddVariable = (): void => {
+    if (!template) return;
+    const cleaned = newVariableName
+      .replace(/^\{\{|\}\}$/g, "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    if (!cleaned) return;
+    if (!template.requiredVariables.includes(cleaned)) {
+      onTemplateChange(template.id, {
+        requiredVariables: [...template.requiredVariables, cleaned],
+      });
+    }
+    if (onPreviewValueChange && data.previewValues?.[cleaned] === undefined) {
+      onPreviewValueChange(cleaned, "");
+    }
+    setNewVariableName("");
+  };
+
+  const handleDeleteVariable = (variableToDelete: string): void => {
+    if (!template) return;
+    onTemplateChange(template.id, {
+      requiredVariables: template.requiredVariables.filter((variable) => variable !== variableToDelete),
+    });
+  };
   const renderedHtml = useMemo(() => {
     if (!template) return "";
     const html = replaceVariables(template.htmlContent, variables, data.previewValues ?? {}, true);
@@ -159,23 +233,46 @@ export function AddEditEmailReceiptTemplate({
   }
 
   return (
-    <section className={styles.editor} aria-label={labels.title}>
-      <header className={styles.editorHeader}>
-        <div>
-          <h2 className={styles.editorTitle}>{labels.title}</h2>
-          <p className={styles.editorSubtitle}>{labels.subtitle}</p>
-        </div>
-        {onSave && (
-          <PolyFormActionButton
-            appearance="teal"
+    <div style={{ display: "grid", gap: 14, width: "100%", minWidth: 0 }}>
+      {onSave && (
+        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", width: "100%" }}>
+          <AppButton
+            variant="contained"
+            startIcon={<SaveOutlinedIcon fontSize="small" />}
             disabled={disabled || saving}
             onClick={() => onSave(template)}
             type="button"
+            sx={{
+              backgroundColor: "#087d70",
+              color: "#ffffff",
+              fontWeight: 700,
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 2.25,
+              py: 1,
+              boxShadow: "0 1px 2px rgb(6 106 96 / 20%)",
+              "&:hover": {
+                backgroundColor: "#066a60",
+                boxShadow: "0 2px 6px rgb(6 106 96 / 28%)",
+              },
+              "&.Mui-disabled": {
+                backgroundColor: "#9ccac4",
+                color: "#ffffff",
+              },
+            }}
           >
             {saving ? labels.saving : labels.save}
-          </PolyFormActionButton>
-        )}
-      </header>
+          </AppButton>
+        </div>
+      )}
+
+      <section className={styles.editor} aria-label={labels.title}>
+        <header className={styles.editorHeader}>
+          <div>
+            <h2 className={styles.editorTitle}>{labels.title}</h2>
+            <p className={styles.editorSubtitle}>{labels.subtitle}</p>
+          </div>
+        </header>
 
       <div className={styles.workspace}>
         <aside className={styles.navigationPanel}>
@@ -188,59 +285,167 @@ export function AddEditEmailReceiptTemplate({
           />
         </aside>
 
-        <div className={styles.templatePanel}>
-          <div className={styles.templateHeading}>
-            <div className={styles.templateIdentity}>
-              <h3>{template.label}</h3>
-              <span className={styles.templateType}>{template.templateType === "receipt" ? labels.receiptType : labels.emailType}</span>
+        <div style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}>
+          {/* Master Card 1: Template Details & Source */}
+          <ProductDetailsCard
+            testId="email-receipt-template-editor-card"
+            icon={<CodeOutlinedIcon />}
+            title={template.label}
+            subtitle={template.notes}
+          >
+            <div style={{ display: "grid", gap: 18, width: "100%", minWidth: 0 }}>
+              <div className={styles.variableSection}>
+                <span className={styles.sectionLabel}>{labels.requiredVariables}</span>
+                <div className={styles.variableList}>
+                  {template.requiredVariables.map((variable) => (
+                    <AppChip
+                      key={variable}
+                      size="small"
+                      label={`{{${variable}}}`}
+                      onDelete={disabled ? undefined : () => handleDeleteVariable(variable)}
+                      sx={{
+                        fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        color: "#0f5c52",
+                        backgroundColor: "#eaf6f0",
+                        border: "1px solid #c6e2d5",
+                        borderRadius: "6px",
+                        "& .MuiChip-deleteIcon": {
+                          color: "#3d7a6e",
+                          fontSize: 16,
+                          "&:hover": {
+                            color: "#b42318",
+                          },
+                        },
+                      }}
+                    />
+                  ))}
+                  {template.requiredVariables.length === 0 && <span className={styles.noVariables}>No required variables</span>}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, width: "100%" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <TextFieldInput
+                      size="small"
+                      fullWidth
+                      placeholder="Add variable (e.g. tracking_url)"
+                      value={newVariableName}
+                      disabled={disabled}
+                      onChange={(event) => setNewVariableName(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          handleAddVariable();
+                        }
+                      }}
+                      inputProps={{ "data-test-id": "email-receipt-template-new-variable" }}
+                    />
+                  </div>
+                  <AppButton
+                    variant="contained"
+                    startIcon={<AddRoundedIcon fontSize="small" />}
+                    disabled={disabled || !newVariableName.trim()}
+                    onClick={handleAddVariable}
+                    type="button"
+                    sx={{
+                      backgroundColor: "#087d70",
+                      color: "#ffffff",
+                      fontWeight: 700,
+                      textTransform: "none",
+                      borderRadius: "8px",
+                      px: 2,
+                      py: 0.9,
+                      whiteSpace: "nowrap",
+                      boxShadow: "0 1px 2px rgb(6 106 96 / 20%)",
+                      "&:hover": {
+                        backgroundColor: "#066a60",
+                        boxShadow: "0 2px 6px rgb(6 106 96 / 28%)",
+                      },
+                      "&.Mui-disabled": {
+                        backgroundColor: "#9ccac4",
+                        color: "#ffffff",
+                      },
+                    }}
+                  >
+                    Add variable
+                  </AppButton>
+                </div>
+              </div>
+
+              <div className={styles.templateFields}>
+                <TextFieldInput
+                  label={labels.subject}
+                  fullWidth
+                  value={template.subject}
+                  disabled={disabled}
+                  onChange={(event) => onTemplateChange(template.id, { subject: event.target.value })}
+                  inputProps={{ "data-test-id": "email-receipt-template-subject" }}
+                />
+
+                <div style={{ display: "grid", gap: 6, width: "100%", minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "#1e362b" }}>
+                      {labels.htmlContent}
+                    </span>
+                    <AppButton
+                      type="button"
+                      variant="outlined"
+                      size="small"
+                      startIcon={<AutoFixHighOutlinedIcon fontSize="small" />}
+                      disabled={disabled || !template.htmlContent.trim()}
+                      onClick={() => onTemplateChange(template.id, { htmlContent: formatHtml(template.htmlContent) })}
+                      sx={{
+                        borderColor: "#b8d9c9",
+                        color: "#087d70",
+                        backgroundColor: "#ffffff",
+                        fontWeight: 700,
+                        fontSize: 12,
+                        textTransform: "none",
+                        borderRadius: "7px",
+                        py: 0.4,
+                        px: 1.4,
+                        "&:hover": {
+                          borderColor: "#087d70",
+                          backgroundColor: "#eef8f3",
+                        },
+                      }}
+                    >
+                      Prettify HTML
+                    </AppButton>
+                  </div>
+                  <CodeEditorInput
+                    label=""
+                    language="html"
+                    value={template.htmlContent}
+                    maxHeight="24rem"
+                    showLanguageSelector={false}
+                    disabled={disabled}
+                    onChange={(value) => onTemplateChange(template.id, { htmlContent: value })}
+                  />
+                </div>
+
+                <TextFieldInput
+                  label={labels.plainTextContent}
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  maxRows={7}
+                  value={template.plainTextContent}
+                  disabled={disabled}
+                  onChange={(event) => onTemplateChange(template.id, { plainTextContent: event.target.value })}
+                  inputProps={{ "data-test-id": "email-receipt-template-plain-text" }}
+                />
+              </div>
             </div>
-            <code className={styles.templateKey}>{template.emailKey}</code>
-          </div>
+          </ProductDetailsCard>
 
-          <div className={styles.variableSection}>
-            <span className={styles.sectionLabel}>{labels.requiredVariables}</span>
-            <div className={styles.variableList}>
-              {template.requiredVariables.map((variable) => <code className={styles.variableChip} key={variable}>{`{{${variable}}}`}</code>)}
-              {template.requiredVariables.length === 0 && <span className={styles.noVariables}>No required variables</span>}
-            </div>
-          </div>
-
-          <div className={styles.templateFields}>
-            <TextFieldInput
-              label={labels.subject}
-              fullWidth
-              value={template.subject}
-              disabled={disabled}
-              onChange={(event) => onTemplateChange(template.id, { subject: event.target.value })}
-              inputProps={{ "data-test-id": "email-receipt-template-subject" }}
-            />
-
-            <CodeEditorInput
-              label={labels.htmlContent}
-              language="html"
-              value={template.htmlContent}
-              maxHeight="24rem"
-              showLanguageSelector={false}
-              disabled={disabled}
-              onChange={(value) => onTemplateChange(template.id, { htmlContent: value })}
-            />
-
-            <TextFieldInput
-              label={labels.plainTextContent}
-              fullWidth
-              multiline
-              minRows={3}
-              maxRows={7}
-              value={template.plainTextContent}
-              disabled={disabled}
-              onChange={(event) => onTemplateChange(template.id, { plainTextContent: event.target.value })}
-              inputProps={{ "data-test-id": "email-receipt-template-plain-text" }}
-            />
-          </div>
-
-          <details className={styles.previewValues}>
-            <summary>{labels.previewValues} <span>{variables.length}</span></summary>
-            <p>{labels.previewValuesDescription}</p>
+          {/* Master Card 2: Preview Values */}
+          <ProductDetailsCard
+            testId="email-receipt-template-preview-values-card"
+            icon={<TuneOutlinedIcon />}
+            title={`${labels.previewValues} (${variables.length})`}
+            subtitle={labels.previewValuesDescription}
+          >
             <div className={styles.previewValuesGrid}>
               {variables.map((variable) => (
                 <TextFieldInput
@@ -249,41 +454,43 @@ export function AddEditEmailReceiptTemplate({
                   value={data.previewValues?.[variable] ?? ""}
                   placeholder={`Sample ${variable.replace(/_/g, " ")}`}
                   disabled={disabled || !onPreviewValueChange}
-                  multiline={isHtmlVariable(variable)}
-                  minRows={isHtmlVariable(variable) ? 2 : undefined}
-                  maxRows={isHtmlVariable(variable) ? 4 : undefined}
                   onChange={(event) => onPreviewValueChange?.(variable, event.target.value)}
                 />
               ))}
             </div>
-          </details>
+          </ProductDetailsCard>
 
-          <section className={styles.renderedSection}>
-            <div className={styles.renderedHeading}>
-              <div>
-                <h3>{labels.renderedPreview}</h3>
-                <p>{template.notes}</p>
+          {/* Master Card 3: Rendered Preview */}
+          <ProductDetailsCard
+            testId="email-receipt-template-rendered-preview-card"
+            icon={<PreviewOutlinedIcon />}
+            title={labels.renderedPreview}
+            subtitle={template.notes}
+          >
+            <div style={{ display: "grid", gap: 14, width: "100%", minWidth: 0 }}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                <SegmentedTabsInput
+                  ariaLabel={labels.renderedPreview}
+                  value={previewMode}
+                  onChange={setPreviewMode}
+                  options={[{ value: "html", label: labels.htmlPreview }, { value: "text", label: labels.textPreview }]}
+                />
               </div>
-              <SegmentedTabsInput
-                ariaLabel={labels.renderedPreview}
-                value={previewMode}
-                onChange={setPreviewMode}
-                options={[{ value: "html", label: labels.htmlPreview }, { value: "text", label: labels.textPreview }]}
-              />
+              {previewMode === "html" ? (
+                <iframe
+                  className={styles.previewFrame}
+                  title={`${template.label} ${labels.htmlPreview}`}
+                  sandbox=""
+                  srcDoc={renderedHtml}
+                />
+              ) : (
+                <pre className={styles.previewText}>{renderedText || " "}</pre>
+              )}
             </div>
-            {previewMode === "html" ? (
-              <iframe
-                className={styles.previewFrame}
-                title={`${template.label} ${labels.htmlPreview}`}
-                sandbox=""
-                srcDoc={renderedHtml}
-              />
-            ) : (
-              <pre className={styles.previewText}>{renderedText || " "}</pre>
-            )}
-          </section>
+          </ProductDetailsCard>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

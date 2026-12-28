@@ -58,8 +58,6 @@ export * from "./components/OrderAndShipments/utils/cart";
 
 // Shared core types
 export type {
-  EventAttendee,
-  EventDetailsCardData,
   ClientCardBusinessProfileData,
   ClientCardData,
   ClientCardMetric,

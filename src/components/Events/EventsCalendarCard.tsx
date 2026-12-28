@@ -12,10 +12,12 @@ import { enUS } from "date-fns/locale";
 import {
   Calendar,
   dateFnsLocalizer,
+  type EventProps,
   type SlotInfo,
   type View,
 } from "react-big-calendar";
 import type { CSSProperties, HTMLAttributes } from "react";
+import type { OpsAuditMetadata } from "../../models";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const localizer = dateFnsLocalizer({
@@ -27,17 +29,25 @@ const localizer = dateFnsLocalizer({
 });
 
 export type EventsCalendarView = "month" | "week" | "work_week" | "day" | "agenda";
+export type EventsCalendarResponseStatus = "pending" | "maybe" | "accepted" | "declined";
 
-export interface EventsCalendarEventData {
+export interface EventsCalendarEventData extends OpsAuditMetadata {
   id: string;
   title: string;
   startAt: string;
   endAt: string;
   allDay?: boolean;
   description?: string;
+  notes?: string;
   location?: string;
   category?: string;
   color?: string;
+  colorLabel?: string;
+  priorityStatus?: string;
+  timeZone?: string;
+  userIds?: readonly (string | number)[];
+  userGroupIds?: readonly (string | number)[];
+  responseStatus?: EventsCalendarResponseStatus;
 }
 
 export interface EventsCalendarCardData {
@@ -101,6 +111,21 @@ export interface EventsCalendarCardProps extends Omit<HTMLAttributes<HTMLDivElem
 interface CalendarEvent extends EventsCalendarEventData {
   start: Date;
   end: Date;
+}
+
+function CalendarEventContent({ event, title }: EventProps<CalendarEvent>): JSX.Element {
+  const responseStatus = event.responseStatus ?? "pending";
+  return (
+    <span
+      className={`ops-events-calendar-card__event-content ops-events-calendar-card__event-content--${responseStatus}`}
+      style={{ "--ops-calendar-event-color": event.color ?? "#087f70" } as CSSProperties}
+    >
+      <span className="ops-events-calendar-card__event-title">{title}</span>
+      {responseStatus === "maybe" && (
+        <span className="ops-events-calendar-card__maybe-mark" aria-label="Maybe" title="Maybe">?</span>
+      )}
+    </span>
+  );
 }
 
 const VIEW_OPTIONS: { value: EventsCalendarView; label: keyof EventsCalendarCardLabels }[] = [
@@ -288,8 +313,10 @@ export function EventsCalendarCard({
             view={currentView}
             views={["month", "week", "work_week", "day", "agenda"]}
             toolbar={false}
+            dayLayoutAlgorithm="overlap"
             selectable={Boolean(onSlotSelect)}
             popup
+            popupOffset={{ x: 0, y: 6 }}
             onNavigate={updateDate}
             onView={updateView}
             onSelectEvent={(event) => onEventSelect?.(event)}
@@ -298,10 +325,14 @@ export function EventsCalendarCard({
               endAt: slot.end.toISOString(),
               action: slot.action,
             })}
-            eventPropGetter={(event) => ({
-              className: "ops-events-calendar-card__event",
-              style: { "--ops-calendar-event-color": event.color ?? "#087f70" } as CSSProperties,
-            })}
+            components={{ event: CalendarEventContent }}
+            eventPropGetter={(event) => {
+              const responseStatus = event.responseStatus ?? "pending";
+              return {
+                className: `ops-events-calendar-card__event ops-events-calendar-card__event--${responseStatus}`,
+                style: { "--ops-calendar-event-color": event.color ?? "#087f70" } as CSSProperties,
+              };
+            }}
             tooltipAccessor={(event) => [event.title, event.location, event.description].filter(Boolean).join(" · ")}
             titleAccessor="title"
             startAccessor="start"

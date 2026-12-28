@@ -197,14 +197,103 @@
   }
 
   &__calendar .rbc-event {
+    position: relative;
     min-height: 21px;
     padding: 2px 6px;
     color: #fff;
     background: var(--ops-calendar-event-color, #087f70);
-    border: 0;
+    border: 1px solid var(--ops-calendar-event-color, #087f70);
     border-radius: 5px;
     font-size: 11px;
     font-weight: 600;
+  }
+
+  &__calendar .rbc-event.ops-events-calendar-card__event--accepted {
+    color: #fff;
+    background: var(--ops-calendar-event-color, #087f70);
+    border-color: var(--ops-calendar-event-color, #087f70);
+  }
+
+  &__calendar .rbc-event.ops-events-calendar-card__event--pending,
+  &__calendar .rbc-event.ops-events-calendar-card__event--maybe,
+  &__calendar .rbc-event.ops-events-calendar-card__event--declined {
+    color: var(--ops-calendar-event-color, #087f70);
+    background: #fff;
+    border: 1px solid var(--ops-calendar-event-color, #087f70);
+  }
+
+  &__calendar .rbc-event.ops-events-calendar-card__event--declined {
+    opacity: 0.82;
+  }
+
+  &__calendar .rbc-event.ops-events-calendar-card__event--declined .ops-events-calendar-card__event-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  &__event-content {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__event-content--maybe .ops-events-calendar-card__event-title {
+    padding-right: 18px;
+  }
+
+  &__calendar .rbc-agenda-view .rbc-agenda-event-cell {
+    position: relative;
+  }
+
+  &__calendar .rbc-agenda-view .ops-events-calendar-card__event-content {
+    display: flex;
+    width: 100%;
+    min-height: 24px;
+    align-items: center;
+    padding: 3px 8px;
+    color: var(--ops-calendar-event-color, #087f70);
+    background: #fff;
+    border: 1px solid var(--ops-calendar-event-color, #087f70);
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+
+  &__calendar .rbc-agenda-view .ops-events-calendar-card__event-content--accepted {
+    color: #fff;
+    background: var(--ops-calendar-event-color, #087f70);
+  }
+
+  &__calendar .rbc-agenda-view .ops-events-calendar-card__event-content--declined .ops-events-calendar-card__event-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  &__event-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__maybe-mark {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    display: inline-grid;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    place-items: center;
+    color: var(--ops-calendar-event-color, #087f70);
+    background: #fff;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
   }
 
   &__calendar .rbc-event:focus,
@@ -234,6 +323,160 @@
     border: 1px dashed #cdded2;
     border-radius: 12px;
     font-size: 14px;
+  }
+}
+
+.ops-events-calendar-response-actions {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ops-events-calendar-response-actions__summary {
+  display: flex;
+  min-width: 180px;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ops-events-calendar-response-actions__eyebrow {
+  color: #67776d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ops-events-calendar-response-actions__status {
+  padding: 4px 9px;
+  color: #53635a;
+  background: #f0f3f1;
+  border: 1px solid #dfe6e1;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ops-events-calendar-response-actions__status--accepted {
+  color: #087452;
+  background: #e8f6ef;
+  border-color: #bfe4ce;
+}
+
+.ops-events-calendar-response-actions__status--maybe {
+  color: #866000;
+  background: #fff7e2;
+  border-color: #ead795;
+}
+
+.ops-events-calendar-response-actions__status--declined {
+  color: #a23c49;
+  background: #fff0f1;
+  border-color: #efc7cc;
+}
+
+.ops-events-calendar-response-actions__hint {
+  color: #849087;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ops-events-calendar-response-actions__options {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button {
+  display: inline-flex;
+  min-width: 104px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  color: #3f554a !important;
+  background: #f3f5f4 !important;
+  border: 1px solid #d4ddd8 !important;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+
+  svg,
+  span {
+    color: inherit !important;
+  }
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button:hover {
+  transform: translateY(-1px);
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--accepted:hover,
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--accepted.is-active {
+  color: #ffffff !important;
+  background: #087d70 !important;
+  border-color: #087d70 !important;
+  box-shadow: 0 2px 7px rgb(8 125 112 / 24%);
+
+  svg,
+  span {
+    color: #ffffff !important;
+  }
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--maybe:hover,
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--maybe.is-active {
+  color: #725000 !important;
+  background: #fff3cd !important;
+  border-color: #d6aa42 !important;
+  box-shadow: 0 2px 7px rgb(176 130 0 / 18%);
+
+  svg,
+  span {
+    color: #725000 !important;
+  }
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--declined:hover,
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button--declined.is-active {
+  color: #ffffff !important;
+  background: #b64552 !important;
+  border-color: #b64552 !important;
+  box-shadow: 0 2px 7px rgb(166 60 74 / 22%);
+
+  svg,
+  span {
+    color: #ffffff !important;
+  }
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-response-actions__button:focus-visible {
+  outline: 2px solid #168253;
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .ops-events-calendar-response-actions {
+    align-items: stretch;
+  }
+
+  .ops-events-calendar-response-actions__summary,
+  .ops-events-calendar-response-actions__options {
+    width: 100%;
+  }
+
+  .ops-events-calendar-response-actions__button {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
   }
 }
 
@@ -305,4 +548,343 @@
     background: #066a60;
     box-shadow: 0 2px 6px rgb(6 106 96 / 28%);
   }
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-card__add-btn {
+  padding: 10px 18px;
+  color: #fff;
+  background: #087d70;
+  border: 1px solid #087d70;
+  font-size: 13px;
+}
+
+.ops-modal .ops-modal__footer .ops-events-calendar-card__add-btn:hover {
+  color: #fff;
+  background: #066a60;
+  border-color: #066a60;
+}
+
+.eventDetailsView {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+  color: #263b30;
+  font-family: var(--ops-font-sans, Inter, sans-serif);
+}
+
+.eventDetailsFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+
+.eventDetailsField {
+  min-width: 0;
+}
+
+.eventDetailsField dt {
+  color: #6a7e71;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.eventDetailsField dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 0;
+  color: #263b30;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.eventDetailsColor {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.eventDetailsColorSwatch {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border: 1px solid rgb(27 50 39 / 16%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #f0f6f2;
+}
+
+.eventDetailsHtmlPanel {
+  min-width: 0;
+  min-height: 76px;
+  padding: 18px 20px;
+  border: 1px solid #dce8de;
+  border-radius: 14px;
+  background: #fbfdfb;
+}
+
+.eventDetailsRichContent {
+  margin: 0;
+  color: #354c3e;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.eventDetailsRichContent :where(h1, h2, h3, h4) {
+  margin: 0 0 10px;
+  color: #243b2e;
+  line-height: 1.3;
+}
+
+.eventDetailsRichContent :where(p, ul, ol, blockquote, pre) {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.eventDetailsRichContent :where(ul, ol) {
+  padding-left: 24px;
+}
+
+.eventDetailsRichContent blockquote {
+  padding: 10px 14px;
+  border-left: 3px solid #83b99a;
+  border-radius: 0 8px 8px 0;
+  background: #f1f7f2;
+}
+
+.eventDetailsRichContent pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border: 1px solid #e0e9e1;
+  border-radius: 9px;
+  background: #f5f8f5;
+}
+
+.eventDetailsRichContent a {
+  color: #087d70;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.eventDetailsRichContent > :first-child {
+  margin-top: 0;
+}
+
+.eventDetailsRichContent > :last-child {
+  margin-bottom: 0;
+}
+
+.eventDetailsEmpty {
+  margin: 0;
+  color: #78887d;
+  font-size: 14px;
+}
+
+.eventDetailsInviteSections {
+  display: grid;
+  gap: 18px;
+}
+
+.eventDetailsInviteSection + .eventDetailsInviteSection {
+  padding-top: 18px;
+  border-top: 1px solid #e4ece6;
+}
+
+.eventDetailsSubheading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: #52685c;
+  font-size: 14px;
+}
+
+.eventDetailsSubheading svg {
+  color: #087d70;
+  font-size: 19px;
+}
+
+@media (max-width: 620px) {
+  .eventDetailsFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Teams-style overlapping events (Day / Week / Work week) & +N more popover (Month) */
+.ops-events-calendar-card__calendar :global(.rbc-day-slot .rbc-event) {
+  border-radius: 7px !important;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%), 0 0 0 1px #ffffff !important;
+  padding: 4px 7px !important;
+  overflow: hidden;
+  transition: box-shadow 140ms ease, z-index 0s;
+}
+
+.ops-events-calendar-card__calendar :global(.rbc-day-slot .rbc-event:hover) {
+  z-index: 20 !important;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 16%), 0 0 0 1px #ffffff !important;
+}
+
+.ops-events-calendar-card__calendar :global(.rbc-day-slot .rbc-event-label) {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  margin-bottom: 2px;
+  opacity: 0.9;
+}
+
+.ops-events-calendar-card__calendar :global(.rbc-day-slot .rbc-event-content) {
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  font-weight: 600;
+}
+
+:global(.ops-events-calendar-card__calendar .rbc-row-segment:has(.rbc-show-more)) {
+  display: flex !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+:global(.ops-events-calendar-card__calendar .rbc-show-more) {
+  display: inline-flex !important;
+  width: fit-content !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 3px auto 0 !important;
+  padding: 2px 10px !important;
+  border-radius: 999px !important;
+  background: #edf7f2 !important;
+  color: #087d70 !important;
+  border: 1px solid #cce3d8 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: background 140ms ease;
+}
+
+:global(.ops-events-calendar-card__calendar .rbc-show-more:hover) {
+  background: #d8efe3 !important;
+}
+
+:global(.rbc-overlay) {
+  z-index: 1200 !important;
+  min-width: 260px !important;
+  max-width: 320px !important;
+  max-height: 380px !important;
+  overflow-y: auto !important;
+  padding: 12px !important;
+  border: 1px solid #d4e3da !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 14px 36px rgb(15 23 42 / 18%) !important;
+}
+
+:global(.rbc-overlay-header) {
+  margin: -12px -12px 10px !important;
+  padding: 10px 14px !important;
+  border-bottom: 1px solid #e4ede7 !important;
+  background: #f6faf8 !important;
+  color: #173e2c !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  position: sticky;
+  top: -12px;
+  z-index: 2;
+}
+
+:global(.rbc-overlay .rbc-event) {
+  margin-bottom: 6px !important;
+}
+
+/* Preserve real event color & RSVP status styles inside react-big-calendar's portal .rbc-overlay */
+:global(.rbc-overlay .rbc-event.ops-events-calendar-card__event) {
+  position: relative !important;
+  color: var(--ops-calendar-event-color, #087f70) !important;
+  background: #ffffff !important;
+  border: 1px solid var(--ops-calendar-event-color, #087f70) !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px !important;
+  cursor: pointer;
+}
+
+:global(.rbc-overlay .rbc-event.ops-events-calendar-card__event--accepted) {
+  color: #ffffff !important;
+  background: var(--ops-calendar-event-color, #087f70) !important;
+  border-color: var(--ops-calendar-event-color, #087f70) !important;
+}
+
+:global(.rbc-overlay .rbc-event.ops-events-calendar-card__event--declined) {
+  opacity: 0.82;
+}
+
+:global(.rbc-overlay .rbc-event.ops-events-calendar-card__event--declined .ops-events-calendar-card__event-title) {
+  text-decoration: line-through !important;
+  text-decoration-thickness: 1.5px !important;
+}
+
+:global(.rbc-overlay .ops-events-calendar-card__event-content) {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+:global(.rbc-overlay .ops-events-calendar-card__event-content--maybe .ops-events-calendar-card__event-title) {
+  padding-right: 18px;
+}
+
+:global(.rbc-overlay .ops-events-calendar-card__event-title) {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global(.rbc-overlay .ops-events-calendar-card__maybe-mark) {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  color: var(--ops-calendar-event-color, #087f70);
+  background: #ffffff;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* All-day banner polish (Teams / Outlook style) */
+:global(.ops-events-calendar-card__calendar .rbc-allday-cell) {
+  min-height: 32px !important;
+  padding-bottom: 4px !important;
+}
+
+:global(.ops-events-calendar-card__calendar .rbc-time-header-gutter) {
+  position: relative;
+}
+
+:global(.ops-events-calendar-card__calendar .rbc-time-header-gutter::after) {
+  content: "All day";
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 6px;
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6b7d73;
+  letter-spacing: 0.02em;
 }

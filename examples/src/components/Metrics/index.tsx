@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { makeMcpGuide } from "../mcpGuides";
 import {
   MetricAlertCard,
   MetricAnomalyCard,
@@ -276,5 +277,12 @@ export const metricsCategory: FeatureGroup = {
   icon: "chart",
   badge: `${metricsComponents.length} Components · ${metricCardCount} Base Examples`,
   description: "Operational KPI tiles, targets, period comparisons, distributions, cohort retention, conversion, reliability, forecasts, anomaly monitoring, and scorecards.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "metrics",
+    "opscards-metrics",
+    "Metrics & KPIs provides reusable operational measures, targets, period comparisons, distributions, scorecards, and alerts. Connect AI to the metrics catalog only (--scope metrics) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: metricsComponents,
 };

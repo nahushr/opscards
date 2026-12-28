@@ -1,8 +1,4 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
-import {
-  EventDetailsCard,
-  StorefrontFooter,
-} from "@simplishelf/opscards";
 import { storefrontTemplateCardApiDoc } from "../Customer/apiDoc/storefronttemplatecard-api";
 import { storefrontTemplateCardProps } from "../Customer/data/legacy-data";
 import StorefrontTemplateCardExample from "../Customer/components/StorefrontTemplateCardExample";
@@ -11,36 +7,10 @@ import { storefrontAddressBookCardApiDoc } from "../User/apiDoc/storefrontaddres
 import { storefrontAddressBookCardProps } from "../User/data";
 import StorefrontAddressBookCardExample from "../User/components/StorefrontAddressBookCardExample";
 import storefrontAddressBookCardCode from "../User/components/StorefrontAddressBookCardExample.tsx?raw";
-import { sampleEvent, sampleStorefrontBranding } from "./data";
-
-export const eventDetailsComponent: ComponentDoc = {
-  id: "event-details-card",
-  name: "EventDetailsCard",
-  category: "Events",
-  description: "Calendar operations card presenting start/end times, timezone, meeting room, organizer contact, and attendee count.",
-  tags: ["Calendar", "Operations Review", "Event"],
-  props: [
-    { name: "data", type: "EventDetailsCardData", required: true, description: "Meeting record with dates, location, organizer, and attendees." },
-  ],
-  code: `import React from "react";
-import { EventDetailsCard, type EventDetailsCardData } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const event: EventDetailsCardData = ${JSON.stringify(sampleEvent, null, 2)};
-
-export default function EventDetailsCardExample() {
-  return (
-    <div style={{ maxWidth: 440 }}>
-      <EventDetailsCard data={event} />
-    </div>
-  );
-}`,
-  render: () => (
-    <div style={{ maxWidth: 440 }}>
-      <EventDetailsCard data={sampleEvent} />
-    </div>
-  ),
-};
+import StorefrontFooterExample from "./components/StorefrontFooterExample";
+import storefrontFooterCode from "./components/StorefrontFooterExample.tsx?raw";
+import { storefrontFooterProps } from "./data";
+import { webTemplateEditorComponent } from "../EmailReceiptTemplates";
 
 export const contentComponents: ComponentDoc[] = [
   {
@@ -79,106 +49,11 @@ export const contentComponents: ComponentDoc[] = [
       { name: "contentMaxWidth", type: "number", required: false, description: "Maximum width for the centered footer content." },
       { name: "styles", type: "StorefrontStyles", required: false, description: "Optional style overrides; the component includes responsive default styling." },
     ],
-    code: `import React from "react";
-import { StorefrontFooter, type StorefrontFooterSection } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const branding = {
-  clientName: "Northstar Outfitters",
-  themeColor: "#0f766e",
-};
-
-const sections: StorefrontFooterSection[] = [
-  {
-    id: "help",
-    title: "Help & Support",
-    links: [
-      { label: "Contact support", href: "mailto:support@northstar.example" },
-      { label: "Shipping information", href: "/shipping" },
-      { label: "Returns & exchanges", href: "/returns" },
-    ],
+    dataPreview: storefrontFooterProps,
+    code: storefrontFooterCode,
+    render: () => <StorefrontFooterExample />,
   },
-  {
-    id: "company",
-    title: "Company",
-    links: [
-      { label: "About Northstar", href: "/about" },
-      { label: "Privacy policy", href: "/privacy" },
-      { label: "Terms of service", href: "/terms" },
-    ],
-  },
-];
-
-export default function StorefrontFooterExample() {
-  return (
-    <StorefrontFooter
-      branding={branding as any}
-      domain="northstar.simplishelf.com"
-      brandDescription="Reliable outdoor essentials, thoughtfully selected for every journey."
-      backgroundColor="#f5f8f5"
-      sectionBackgroundColor="#ffffff"
-      borderColor="#dce7dd"
-      headingColor="#1f3327"
-      textColor="#52645a"
-      mutedTextColor="#728176"
-      linkColor="#087f5b"
-      trustItemBackgroundColor="#e7f3ec"
-      contentMaxWidth={1180}
-      sections={sections}
-      trustItems={[
-        { id: "secure", icon: "✓", label: "Secure checkout" },
-        { id: "delivery", icon: "↗", label: "Tracked delivery" },
-      ]}
-      copyrightText="© 2026 Northstar Outfitters. All rights reserved."
-      poweredBy={{ label: "Powered by OpsCards", href: "https://opscards.com" }}
-    />
-  );
-}`,
-    render: () => (
-      <div style={{ width: "100%", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden" }}>
-        <StorefrontFooter
-          branding={sampleStorefrontBranding as any}
-          domain="northstar.simplishelf.com"
-          brandDescription="Reliable outdoor essentials, thoughtfully selected for every journey."
-          backgroundColor="#f5f8f5"
-          sectionBackgroundColor="#ffffff"
-          borderColor="#dce7dd"
-          headingColor="#1f3327"
-          textColor="#52645a"
-          mutedTextColor="#728176"
-          linkColor="#087f5b"
-          trustItemBackgroundColor="#e7f3ec"
-          contentMaxWidth={1180}
-          sections={[
-            {
-              id: "help",
-              title: "Help & Support",
-              links: [
-                { label: "Contact support", href: "mailto:support@northstar.example" },
-                { label: "Shipping information", href: "/shipping" },
-                { label: "Returns & exchanges", href: "/returns" },
-              ],
-            },
-            {
-              id: "company",
-              title: "Company",
-              links: [
-                { label: "About Northstar", href: "/about" },
-                { label: "Privacy policy", href: "/privacy" },
-                { label: "Terms of service", href: "/terms" },
-              ],
-            },
-          ]}
-          trustItems={[
-            { id: "secure", icon: "✓", label: "Secure checkout" },
-            { id: "delivery", icon: "↗", label: "Tracked delivery" },
-          ]}
-          copyrightText="© 2026 Northstar Outfitters. All rights reserved."
-          poweredBy={{ label: "Powered by OpsCards", href: "https://opscards.com" }}
-        />
-      </div>
-    ),
-  },
+  webTemplateEditorComponent,
 ];
 
 export const contentCategory: FeatureGroup = {

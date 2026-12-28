@@ -157,41 +157,6 @@ export interface ClientCardData extends RegionFormat {
   businessProfile?: ClientCardBusinessProfileData;
 }
 
-export interface EventAttendee {
-  name: string;
-  avatarUrl?: string;
-}
-
-export interface EventDetailsCardLabels {
-  calendarStatusFallback: string;
-  priorityTemplate: string;
-  organizerRoleFallback: string;
-  attendeesAriaTemplate: string;
-  attendeeCountTemplate: string;
-}
-
-export interface EventDetailsCardData extends RegionFormat {
-  labels: EventDetailsCardLabels;
-  id?: string;
-  title: string;
-  startAt: string | Date;
-  endAt?: string | Date;
-  location?: string;
-  organizer?: {
-    name: string;
-    role?: string;
-    email?: string;
-    phone?: string;
-    phoneCountryCode?: string;
-    avatarUrl?: string;
-  };
-  attendees?: EventAttendee[];
-  attendeeCount?: number;
-  priority?: "low" | "normal" | "high" | "urgent" | string;
-  status?: string;
-  description?: string;
-}
-
 export interface MetricCardData extends RegionFormat {
   id?: string;
   label: string;

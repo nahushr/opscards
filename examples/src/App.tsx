@@ -40,6 +40,12 @@ const MCP_ENABLED_FEATURE_IDS = new Set([
   "User",
   "Chat",
   "SupportContactUs",
+  "Toast",
+  "toast",
+  "Primitives",
+  "Events",
+  "Metrics",
+  "Charts",
 ]);
 
 const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[] }[] = [
@@ -52,7 +58,7 @@ const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[
     featureIds: ["Customer", "User", "Chat", "SupportContactUs"],
   },
   {
-    label: "Events & Storefront",
+    label: "Meetings & Storefront",
     featureIds: ["Events", "EmailReceiptTemplates", "Content"],
   },
   {
