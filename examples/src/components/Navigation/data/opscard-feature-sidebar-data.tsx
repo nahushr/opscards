@@ -21,8 +21,8 @@ const sections: OpsCardFeatureSidebarSection[] = [
     entry("Chat", "Chat & Discussions", "chat", 8), entry("SupportContactUs", "Support/Contact Us", "chat", 5),
   ] },
   { id: "storefront", label: "Meetings & Storefront", entries: [
-    entry("Events", "Meetings", "events", 4, true, true), entry("EmailReceiptTemplates", "Email & Receipt Templates", "email", 2, false),
-    entry("Content", "Content & Storefront", "content", 4, false),
+    entry("Events", "Meetings", "events", 4, true, true), entry("EmailReceiptTemplates", "Email & Receipt Templates", "email", 2, true, true),
+    entry("Content", "Content & Storefront", "content", 4, true, true),
   ] },
   { id: "analytics", label: "Analytics", entries: [entry("Metrics", "Metrics & KPIs", "metrics", 17, true, true), entry("Charts", "Charts & Graphs", "charts", 26, true, true)] },
   { id: "platform", label: "Platform & Components", entries: [
@@ -49,6 +49,7 @@ export const opsCardFeatureSidebarProps: OpsCardFeatureSidebarProps = {
     featureModules: "Feature Modules",
     inThisFeature: "In this feature",
     reviewed: "Reviewed and finalized",
+    mcpEnabled: "MCP server available — Claude can connect to this tab",
   },
 };
 

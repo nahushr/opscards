@@ -943,22 +943,22 @@ export function AddEditLead({
                   sections={[
                     {
                       fields: [
-                        { name: "company", label: "Company name", required: true },
-                        { name: "subTitle", label: "Subtitle" },
-                        { name: "categoryName", label: "Primary category" },
-                        { name: "industry", label: "Industry" },
-                        { name: "companySize", label: "Employees", type: FieldType.Number },
-                        { name: "annualRevenue", label: "Annual revenue", type: FieldType.Number },
-                        { name: "priceLevel", label: "Price level", type: FieldType.Select, options: PRICE_LEVELS.map((value) => ({ value, label: value })) },
-                        { name: "website", label: "Website", type: FieldType.Url },
-                        { name: "companyPhone", label: "Company phone", type: FieldType.Phone },
-                        { name: "companyEmail", label: "Company email", type: FieldType.Email },
-                        { name: "fax", label: "Fax", type: FieldType.Phone },
-                        { name: "linkedin", label: "LinkedIn URL", type: FieldType.Url },
-                        { name: "instagram", label: "Instagram URL", type: FieldType.Url },
-                        { name: "facebook", label: "Facebook URL", type: FieldType.Url },
-                        { name: "twitter", label: "X / Twitter URL", type: FieldType.Url },
-                        { name: "youtube", label: "YouTube URL", type: FieldType.Url },
+                        { name: "company", label: "Company name", required: true, gridSize: { xs: 12, sm: 6 } },
+                        { name: "subTitle", label: "Subtitle", gridSize: { xs: 12, sm: 6 } },
+                        { name: "categoryName", label: "Primary category", gridSize: { xs: 12, sm: 6 } },
+                        { name: "industry", label: "Industry", gridSize: { xs: 12, sm: 6 } },
+                        { name: "companySize", label: "Employees", type: FieldType.Number, gridSize: { xs: 12, sm: 6 } },
+                        { name: "annualRevenue", label: "Annual revenue", type: FieldType.Number, gridSize: { xs: 12, sm: 6 } },
+                        { name: "priceLevel", label: "Price level", type: FieldType.Select, options: PRICE_LEVELS.map((value) => ({ value, label: value })), gridSize: { xs: 12, sm: 6 } },
+                        { name: "website", label: "Website", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
+                        { name: "companyPhone", label: "Company phone", type: FieldType.Phone, gridSize: { xs: 12, sm: 6 } },
+                        { name: "companyEmail", label: "Company email", type: FieldType.Email, gridSize: { xs: 12, sm: 6 } },
+                        { name: "fax", label: "Fax", type: FieldType.Phone, gridSize: { xs: 12, sm: 6 } },
+                        { name: "linkedin", label: "LinkedIn URL", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
+                        { name: "instagram", label: "Instagram URL", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
+                        { name: "facebook", label: "Facebook URL", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
+                        { name: "twitter", label: "X / Twitter URL", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
+                        { name: "youtube", label: "YouTube URL", type: FieldType.Url, gridSize: { xs: 12, sm: 6 } },
                         { name: "description", label: "Google / company description", type: FieldType.Textarea, rows: 2, gridSize: { xs: 12, sm: 12 } },
                         { name: "ownerDescription", label: "Owner description", type: FieldType.Textarea, rows: 2, gridSize: { xs: 12, sm: 12 } },
                       ],
@@ -1145,7 +1145,7 @@ export function AddEditLead({
                     />
 
                     {/* Lead Core Fields (consistent static top labels matching PolyForm) */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14, alignItems: "end" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14, alignItems: "end" }}>
                       <FieldWithTopLabel label="First name" required>
                         <TextField
                           size="small"

@@ -148,8 +148,21 @@ const replaceVariables = (
 const renderDocument = (html: string): string => {
   const document = /<html[\s>]/i.test(html)
     ? html
-    : `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;background:#f4f7f5;color:#243b39;font:14px/1.55 Inter,Arial,sans-serif}body>table{margin-left:auto!important;margin-right:auto!important}</style></head><body>${html}</body></html>`;
-  return DOMPurify.sanitize(document, { WHOLE_DOCUMENT: true });
+    : `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:24px;background:#f4f7f5;color:#243b39;font:14px/1.55 Inter,Arial,sans-serif}</style></head><body>${html}</body></html>`;
+  const previewLayout = `<style data-opscards-preview-layout>
+    html,body{width:100%!important;min-width:100%!important;margin:0!important;}
+    body{padding:0!important;overflow-x:hidden!important;}
+    body>table[role="presentation"]{width:100%!important;max-width:none!important;margin:0!important;}
+    body>table[role="presentation"]>tbody>tr>td>table[role="presentation"],
+    body>table[role="presentation"]>tbody>tr>td[align="center"]>table[role="presentation"]{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+    @media(max-width:600px){body>table[role="presentation"]>tbody>tr>td{padding-left:12px!important;padding-right:12px!important;}}
+  </style>`;
+  const previewDocument = /<\/head>/i.test(document)
+    ? document.replace(/<\/head>/i, `${previewLayout}</head>`)
+    : /<body[\s>]/i.test(document)
+      ? document.replace(/<body([\s>])/i, `<head>${previewLayout}</head><body$1`)
+      : `<!doctype html><html><head>${previewLayout}</head><body>${document}</body></html>`;
+  return DOMPurify.sanitize(previewDocument, { WHOLE_DOCUMENT: true });
 };
 
 const toPlainText = (value: string): string => {

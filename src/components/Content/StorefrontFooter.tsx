@@ -55,13 +55,13 @@ export type StorefrontFooterVisualProps = {
 };
 
 const defaultColors = {
-  background: "#f8fafc",
-  border: "#e2e8f0",
-  heading: "#1e293b",
-  body: "#475569",
-  muted: "#64748b",
-  accent: "#0f766e",
-  accentSoft: "#e6fffa",
+  background: "#f7faf8",
+  border: "#dce8e0",
+  heading: "#122b20",
+  body: "#4a6357",
+  muted: "#6b8075",
+  accent: "#087d70",
+  accentSoft: "#eaf6f0",
 };
 
 const safeFooterHref = (value?: string): string | null => {
@@ -126,26 +126,69 @@ export const StorefrontFooterVisual = ({
   };
   const validBrandHref = safeFooterHref(brandHref);
   const brandIdentity = logoUrl ? (
-    <Image
-      source={{ uri: logoUrl }}
-      resizeMode="contain"
-      style={{ width: 168, height: 48, alignSelf: "flex-start" }}
-      accessibilityLabel={brandLogoAccessibilityLabel}
-    />
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "flex-start" }}>
+      <Image
+        source={{ uri: logoUrl }}
+        resizeMode="cover"
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderStyle: "solid",
+          borderColor: colors.border,
+          backgroundColor: "#ffffff",
+        }}
+        accessibilityLabel={brandLogoAccessibilityLabel || storeName || "Store logo"}
+      />
+      {storeName ? (
+        <Text
+          style={[
+            {
+              color: colors.heading,
+              fontSize: 17,
+              lineHeight: 1.25,
+              fontWeight: "800",
+              letterSpacing: 0.2,
+            },
+            styles.footerBrandName,
+          ]}
+        >
+          {storeName}
+        </Text>
+      ) : null}
+    </View>
   ) : storeName ? (
-    <Text
-      style={[
-        {
-          color: colors.heading,
-          fontSize: 20,
-          lineHeight: 1.4,
-          fontWeight: "700",
-        },
-        styles.footerBrandName,
-      ]}
-    >
-      {storeName}
-    </Text>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "flex-start" }}>
+      <View
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 9,
+          backgroundColor: colors.accent,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text style={{ color: "#ffffff", fontSize: 16, lineHeight: 1, fontWeight: "800" }}>
+          {storeName.slice(0, 1).toUpperCase()}
+        </Text>
+      </View>
+      <Text
+        style={[
+          {
+            color: colors.heading,
+            fontSize: 17,
+            lineHeight: 1.25,
+            fontWeight: "800",
+            letterSpacing: 0.2,
+          },
+          styles.footerBrandName,
+        ]}
+      >
+        {storeName}
+      </Text>
+    </View>
   ) : null;
 
   const handleLinkPress = (link: StorefrontFooterLink): void => {
@@ -168,10 +211,10 @@ export const StorefrontFooterVisual = ({
     ];
     const textStyle = [
       {
-        color: colors.accent,
-        fontSize: 14,
+        color: colors.body,
+        fontSize: 13.5,
         lineHeight: 1.45,
-        fontWeight: "600" as const,
+        fontWeight: "500" as const,
       },
       styles.footerLinkText,
     ];
@@ -205,10 +248,18 @@ export const StorefrontFooterVisual = ({
         {
           width: "100%",
           backgroundColor: colors.background,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          paddingHorizontal: 24,
-          paddingVertical: 28,
+          borderWidth: 1,
+          borderStyle: "solid",
+          borderColor: colors.border,
+          borderTopWidth: 3,
+          borderTopStyle: "solid",
+          borderTopColor: colors.accent,
+          borderRadius: 16,
+          paddingLeft: 36,
+          paddingRight: 36,
+          paddingTop: 40,
+          paddingBottom: 24,
+          overflow: "hidden",
           height: "auto",
           minHeight: 0,
           flexGrow: 0,
@@ -237,8 +288,8 @@ export const StorefrontFooterVisual = ({
               flexDirection: "row",
               flexWrap: "wrap",
               alignItems: "flex-start",
-              justifyContent: "flex-start",
-              gap: 20,
+              justifyContent: "space-between",
+              gap: 24,
             },
             styles.footerColumns,
           ]}
@@ -247,7 +298,7 @@ export const StorefrontFooterVisual = ({
             <View
               style={[
                 {
-                  flexBasis: 260,
+                  flexBasis: 230,
                   flexGrow: 1.35,
                   minWidth: 220,
                   minHeight: 0,
@@ -295,7 +346,7 @@ export const StorefrontFooterVisual = ({
                       flexDirection: "row",
                       flexWrap: "wrap",
                       gap: 8,
-                      marginTop: 2,
+                      marginTop: 6,
                     },
                     styles.footerPillsRow,
                   ]}
@@ -309,26 +360,29 @@ export const StorefrontFooterVisual = ({
                           alignItems: "center",
                           gap: 6,
                           backgroundColor: colors.accentSoft,
-                          borderColor: colors.border,
+                          borderColor: "#c4e1d4",
                           borderWidth: 1,
+                          borderStyle: "solid",
                           borderRadius: 999,
-                          paddingHorizontal: 10,
-                          paddingVertical: 6,
+                          paddingLeft: 11,
+                          paddingRight: 11,
+                          paddingTop: 5,
+                          paddingBottom: 5,
                         },
                         styles.footerPill,
                       ]}
                     >
                       {item.icon ? (
-                        <Text style={{ color: colors.accent, fontSize: 12 }}>
+                        <Text style={{ color: colors.accent, fontSize: 12, fontWeight: "700" }}>
                           {item.icon}
                         </Text>
                       ) : null}
                       <Text
                         style={[
                           {
-                            color: colors.body,
+                            color: "#0f5c52",
                             fontSize: 12,
-                            lineHeight: 1.4,
+                            lineHeight: 1.35,
                             fontWeight: "600",
                           },
                           styles.footerPillText,
@@ -348,20 +402,18 @@ export const StorefrontFooterVisual = ({
               key={section.id}
               style={[
                 {
-                  flexBasis: 170,
-                  flexGrow: 1,
+                  flexBasis: 120,
+                  flexGrow: 0.7,
                   flexShrink: 1,
-                  minWidth: 150,
+                  minWidth: 112,
                   minHeight: 0,
                   height: "auto",
                   alignSelf: "flex-start",
                   justifyContent: "flex-start",
-                  padding: 16,
-                  gap: 9,
-                  backgroundColor: section.backgroundColor || colors.sectionBackground,
-                  borderColor: colors.border,
-                  borderWidth: 1,
-                  borderRadius: 14,
+                  paddingHorizontal: 0,
+                  paddingVertical: 2,
+                  gap: 6,
+                  backgroundColor: section.backgroundColor || "transparent",
                 },
                 styles.footerCol,
               ]}
@@ -370,12 +422,12 @@ export const StorefrontFooterVisual = ({
                 <Text
                   style={[
                     {
-                      marginBottom: 3,
+                      marginBottom: 8,
                       color: colors.heading,
-                      fontSize: 13,
+                      fontSize: 11.5,
                       lineHeight: 1.4,
                       fontWeight: "700",
-                      letterSpacing: 0.7,
+                      letterSpacing: 0.9,
                       textTransform: "uppercase",
                     },
                     styles.footerColHeading,
@@ -414,9 +466,10 @@ export const StorefrontFooterVisual = ({
                 justifyContent: "space-between",
                 alignItems: "center",
                 gap: 12,
-                marginTop: 32,
-                paddingTop: 16,
+                marginTop: 36,
+                paddingTop: 18,
                 borderTopWidth: 1,
+                borderTopStyle: "solid",
                 borderTopColor: colors.border,
               },
               styles.footerBottom,
@@ -428,7 +481,7 @@ export const StorefrontFooterVisual = ({
                   {
                     color: colors.muted,
                     fontSize: 12,
-                    lineHeight: 1.5,
+                    lineHeight: 1.4,
                   },
                   styles.footerCopyright,
                 ]}
@@ -437,10 +490,23 @@ export const StorefrontFooterVisual = ({
               </Text>
             ) : null}
             {poweredBy ? (
-              renderLink(
-                poweredBy,
-                poweredBy.id || "storefront-footer-powered-by",
-              )
+              <Pressable
+                onPress={() => handleLinkPress(poweredBy)}
+                accessibilityRole="link"
+                accessibilityLabel={poweredBy.accessibilityLabel || poweredBy.label}
+                style={{ alignSelf: "center" }}
+              >
+                <Text
+                  style={{
+                    color: colors.accent,
+                    fontSize: 12,
+                    lineHeight: 1.4,
+                    fontWeight: "600",
+                  }}
+                >
+                  {poweredBy.label}
+                </Text>
+              </Pressable>
             ) : null}
           </View>
         )}

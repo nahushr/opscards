@@ -1,7 +1,9 @@
 import type { EmailReceiptTemplateRecord } from "@simplishelf/opscards";
+import { enhanceEmailTemplateRecord } from "./email-template-enhancements";
+import { supportTicketEmailTemplateRecord } from "./support-ticket-template";
 
 // Industry-standard responsive email & receipt templates with consistent brand header, logo, structured data sections, and footer.
-export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] = [
+const seededEmailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] = [
   {
     "emailKey": "forgot_password",
     "subject": "Your password was reset",
@@ -637,3 +639,8 @@ export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] 
     "templateType": "receipt"
   }
 ];
+
+export const emailReceiptTemplateRecords: readonly EmailReceiptTemplateRecord[] = [
+  ...seededEmailReceiptTemplateRecords,
+  supportTicketEmailTemplateRecord,
+].map(enhanceEmailTemplateRecord);

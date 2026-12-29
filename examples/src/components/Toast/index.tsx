@@ -4,6 +4,7 @@ import { ToastContainer, toast } from "@simplishelf/opscards";
 import type { ToastPosition } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { makeMcpGuide } from "../mcpGuides";
+import { propDrivenComponentCode } from "../propDrivenComponentCode";
 
 const positions: Array<{ position: ToastPosition; label: string }> = [
   { position: "top-right", label: "Top right" },
@@ -84,70 +85,16 @@ export const toastComponents: ComponentDoc[] = [
       { name: "theme", type: "'colored' | 'light' | 'dark'", required: false, default: "'colored'", description: "Visual appearance theme." },
       { name: "limit", type: "number", required: false, description: "Maximum concurrent active toasts." },
     ],
-    code: `import React from "react";
-import { AppButton } from "@simplishelf/polyform/mui";
-import { ToastContainer, toast } from "@simplishelf/opscards";
-import type { ToastPosition } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const positions: Array<{ position: ToastPosition; label: string }> = [
-  { position: "top-right", label: "Top right" },
-  { position: "top-left", label: "Top left" },
-  { position: "bottom-right", label: "Bottom right" },
-  { position: "bottom-left", label: "Bottom left" },
-];
-
-const toastCloseButtonAriaLabel = "Close notification";
-const toastExamples = ${JSON.stringify(toastExamples, null, 2)};
-type ToastDemoType = keyof typeof toastExamples;
-const toastTypes: Array<{ type: ToastDemoType; label: string }> = [
-  { type: "success", label: "Success" },
-  { type: "error", label: "Error" },
-  { type: "info", label: "Info" },
-  { type: "warning", label: "Warning" },
-];
-
-function showToast(type: ToastDemoType, position: ToastPosition): void {
-  toast[type](toastExamples[type], { position });
-}
-
-export default function ToastContainerExample() {
-  return (
-    <>
-      <div style={{ width: "100%", maxWidth: 920, margin: "0 auto", padding: "clamp(16px, 3vw, 24px)", background: "#fff", border: "1px solid #e3ebe2", borderRadius: 18, boxShadow: "0 12px 30px rgba(25, 36, 28, 0.06)" }}>
-        <p style={{ margin: "0 0 14px", color: "#64748b", fontSize: 14 }}>
-          Choose a corner, then preview each notification type individually.
-        </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 12, maxWidth: 680 }}>
-          {positions.map(({ position, label }) => (
-            <section
-              key={position}
-              style={{ padding: 14, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 14 }}
-            >
-              <h4 style={{ margin: "0 0 10px", color: "#334155", fontSize: 13, fontWeight: 800 }}>{label}</h4>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-                {toastTypes.map(({ type, label: typeLabel }) => (
-                  <AppButton
-                    key={type}
-                    color={type}
-                    variant="outlined"
-                    size="small"
-                    onClick={() => showToast(type, position)}
-                  >
-                    {typeLabel}
-                  </AppButton>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </div>
-      {positions.map(({ position }) => (
-        <ToastContainer key={position} position={position} closeButtonAriaLabel={toastCloseButtonAriaLabel} autoClose={4500} limit={4} newestOnTop />
-      ))}
-    </>
-  );
-}`,
+    dataPreview: {
+      closeButtonAriaLabel: toastCloseButtonAriaLabel,
+      positions,
+      messages: toastExamples,
+      types: toastTypes,
+      autoClose: 4500,
+      limit: 4,
+      newestOnTop: true,
+    },
+    code: propDrivenComponentCode("ToastContainer"),
     render: () => <ToastPositionDemo />,
   },
 ];

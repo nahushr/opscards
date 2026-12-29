@@ -37,9 +37,9 @@
 
 .webTemplateFormCards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 16px;
+  gap: 18px;
 }
 
 .webTemplateFormGrid {
@@ -76,7 +76,7 @@
 }
 
 .webTemplateFormCards > :nth-child(4) {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 @media (max-width: 860px) {
@@ -107,4 +107,36 @@
   .webTemplateDomainField {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Match OpsCards emerald PolyForm styling (same as AddEditMessage) */
+.webTemplateForm :global(.MuiChip-root) {
+  color: #087d70 !important;
+  background-color: #eef7f3 !important;
+  border: 1px solid #c6e2d5 !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  height: 24px !important;
+}
+
+.webTemplateForm :global(.MuiChip-deleteIcon) {
+  color: #087d70 !important;
+  opacity: 0.72;
+}
+
+.webTemplateForm :global(.MuiChip-deleteIcon:hover) {
+  color: #065f55 !important;
+  opacity: 1;
+}
+
+.webTemplateForm :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+  border-color: #087d70 !important;
+}
+
+.webTemplateForm :global(.MuiInputLabel-root.Mui-focused) {
+  color: #087d70 !important;
+}
+
+.webTemplateForm :global(.MuiCheckbox-root.Mui-checked) {
+  color: #087d70 !important;
 }

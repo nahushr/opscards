@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { propDrivenComponentCode } from "../propDrivenComponentCode";
 import {
   DEFAULT_SUPER_DATA_GRID_LABELS as tableGridLabels,
   GridViewsPanel,
@@ -129,23 +130,8 @@ const components: ComponentDoc[] = [
       { name: "canAdd / canEdit / canDelete", type: "boolean", required: false, default: "true", description: "Show or hide each management action." },
       { name: "accentColor", type: "string", required: false, default: "#087d70", description: "Panel accent color." },
     ],
-    code: `import React, { useState } from "react";
-import { GridViewsPanel, type SuperDataGridView } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const labels = ${JSON.stringify(tableGridLabels.savedViews, null, 2)};
-const initialViews: SuperDataGridView[] = ${JSON.stringify(sampleGridViews, null, 2)};
-export default function GridViewsExample() {
-  const [views, setViews] = useState(initialViews);
-  const [selected, setSelected] = useState<string | null>(null);
-  return <div style={{ width: 280, height: 430, border: "1px solid #dce8df", borderRadius: 14, overflow: "hidden" }}>
-    <GridViewsPanel labels={labels} views={views} selectedViewId={selected} showAllView
-      onSelect={view => setSelected(view?.id ?? null)}
-      onAdd={() => setViews(current => [...current, { id: String(Date.now()), name: "New view", filterModel: { items: [] } }])}
-      onEdit={view => setViews(current => current.map(item => item.id === view.id ? { ...item, name: item.name + " (edited)" } : item))}
-      onDelete={view => { setViews(current => current.filter(item => item.id !== view.id)); if (selected === view.id) setSelected(null); }} />
-  </div>;
-}`,
+    dataPreview: { labels: tableGridLabels.savedViews, views: sampleGridViews, selectedViewId: null, showAllView: true },
+    code: propDrivenComponentCode("GridViewsPanel"),
     render: () => <GridViewsPanelPreview />,
   },
 ];

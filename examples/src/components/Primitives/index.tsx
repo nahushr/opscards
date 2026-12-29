@@ -1,4 +1,5 @@
 import type { ComponentDoc, FeatureGroup } from "../../types";
+import { propDrivenComponentCode } from "../propDrivenComponentCode";
 import { makeMcpGuide } from "../mcpGuides";
 import {
   OpsText,
@@ -18,25 +19,20 @@ export const primitivesComponents: ComponentDoc[] = [
       { name: "action", type: "ReactNode", required: false, description: "Optional action shown beside a subheader." },
       { name: "variant", type: "TypographyProps['variant']", required: false, description: "Optional MUI typography variant override." },
     ],
-    code: `import React from "react";
-import { OpsText } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function OpsTextExample() {
-  return (
-    <div style={{ display: "grid", width: "100%", maxWidth: 820, margin: "0 auto", gap: 12, padding: 24, background: "#fff", border: "1px solid #e3ebe2", borderRadius: 18, boxShadow: "0 12px 30px rgba(25, 36, 28, 0.06)" }}>
-      <OpsText kind="overline">Typography scale</OpsText>
-      <OpsText kind="display">Operations at a glance</OpsText>
-      <OpsText kind="title">Consignment manifest</OpsText>
-      <OpsText kind="heading">Dispatch overview</OpsText>
-      <OpsText kind="subtitle">Review shipment status and operational details.</OpsText>
-      <OpsText kind="subheader" label="Shipment summary" action={<span style={{ color: "#28714e", fontSize: 13, fontWeight: 700 }}>Updated now</span>} />
-      <OpsText kind="body">Package ready for dispatch with all required documents.</OpsText>
-      <OpsText kind="secondary">Supporting information · UTC-05:00</OpsText>
-      <OpsText kind="caption">Last synced 2 minutes ago</OpsText>
-    </div>
-  );
-}`,
+    dataPreview: {
+      examples: [
+        { kind: "overline", label: "Typography scale" },
+        { kind: "display", label: "Operations at a glance" },
+        { kind: "title", label: "Consignment manifest" },
+        { kind: "heading", label: "Dispatch overview" },
+        { kind: "subtitle", label: "Review shipment status and operational details." },
+        { kind: "subheader", label: "Shipment summary", action: "Updated now" },
+        { kind: "body", label: "Package ready for dispatch with all required documents." },
+        { kind: "secondary", label: "Supporting information · UTC-05:00" },
+        { kind: "caption", label: "Last synced 2 minutes ago" },
+      ],
+    },
+    code: propDrivenComponentCode("OpsText"),
     render: () => (
       <div style={{ display: "grid", width: "100%", maxWidth: 820, margin: "0 auto", gap: 12, padding: 24, background: "#fff", border: "1px solid #e3ebe2", borderRadius: 18, boxShadow: "0 12px 30px rgba(25, 36, 28, 0.06)" }}>
         <OpsText kind="overline">Typography scale</OpsText>
@@ -61,22 +57,11 @@ export default function OpsTextExample() {
       { name: "onPress", type: "() => void", required: false, description: "Press event callback." },
       { name: "children", type: "ReactNode", required: true, description: "Inner clickable elements." },
     ],
-    code: `import React from "react";
-import { StorefrontPressable } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function StorefrontPressableExample() {
-  return (
-    <div style={{ width: "100%", maxWidth: 820, margin: "0 auto", padding: 24, background: "#fff", border: "1px solid #e3ebe2", borderRadius: 18, boxShadow: "0 12px 30px rgba(25, 36, 28, 0.06)" }}>
-      <StorefrontPressable
-        onPress={() => alert("Surface pressed!")}
-        style={{ padding: 16, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer" }}
-      >
-        Clickable interactive surface with active touch feedback
-      </StorefrontPressable>
-    </div>
-  );
-}`,
+    dataPreview: {
+      children: "Clickable interactive surface with active touch feedback",
+      style: { padding: 16, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer" },
+    },
+    code: propDrivenComponentCode("StorefrontPressable"),
     render: () => (
       <div style={{ width: "100%", maxWidth: 820, margin: "0 auto", padding: 24, background: "#fff", border: "1px solid #e3ebe2", borderRadius: 18, boxShadow: "0 12px 30px rgba(25, 36, 28, 0.06)" }}>
         <StorefrontPressable

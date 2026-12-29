@@ -1,6 +1,10 @@
 import { ExecutiveDashboardView } from "../ExecutiveDashboardPrimitives";
 import { buildUsersDashboard } from "../executiveDashboardsDataPart2";
 import { makeMcpGuide } from "../mcpGuides";
+import { storefrontAddressBookCardApiDoc } from "./apiDoc/storefrontaddressbookcard-api";
+import { storefrontAddressBookCardProps } from "./data";
+import StorefrontAddressBookCardExample from "./components/StorefrontAddressBookCardExample";
+import storefrontAddressBookCardCode from "./components/StorefrontAddressBookCardExample.tsx?raw";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   mockPermissionService,
@@ -73,6 +77,7 @@ import addEditUserGroupCode from "./components/AddEditUserGroupExample.tsx?raw";
 import permissionCategoryCardCode from "./components/PermissionCategoryCardExample.tsx?raw";
 import gridUserAndRoleCellCode from "./components/GridUserAndRoleCellExample.tsx?raw";
 import gridAuditCellCode from "./components/GridAuditCellExample.tsx?raw";
+import { contactDetailsCardComponent } from "../Miscellaneous/contactDetailsCard";
 import loginOpsCardCode from "./components/LoginOpsCardExample.tsx?raw";
 import forgotPasswordCardCode from "./components/ForgotPasswordCardExample.tsx?raw";
 import confirmUserCardCode from "./components/ConfirmUserCardExample.tsx?raw";
@@ -246,6 +251,17 @@ export const userComponents: ComponentDoc[] = [
     dataPreview: { ...addEditUserGroupProps },
     code: addEditUserGroupCode,
     render: () => <AddEditUserGroupExample />,
+  },
+  {
+    ...storefrontAddressBookCardApiDoc,
+    category: "User",
+    dataPreview: { ...storefrontAddressBookCardProps },
+    code: storefrontAddressBookCardCode,
+    render: () => <StorefrontAddressBookCardExample />,
+  },
+  {
+    ...contactDetailsCardComponent,
+    category: "User",
   },
 ];
 

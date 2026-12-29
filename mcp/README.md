@@ -18,7 +18,19 @@ It does **not** depend on `examples/`. All component registry and module discove
 }
 ```
 
-### 2. Entire OpsCards Project
+### 2. Content & Storefront Tab Only
+```json
+{
+  "mcpServers": {
+    "opscards-content-storefront": {
+      "command": "npx",
+      "args": ["-y", "-p", "@simplishelf/opscards", "opscards-mcp", "--scope", "content-storefront"]
+    }
+  }
+}
+```
+
+### 3. Entire OpsCards Project
 ```json
 {
   "mcpServers": {
@@ -30,7 +42,7 @@ It does **not** depend on `examples/`. All component registry and module discove
 }
 ```
 
-### 3. With Your Own Catalog Data (`--data-dir`)
+### 4. With Your Own Catalog Data (`--data-dir`)
 ```json
 {
   "mcpServers": {

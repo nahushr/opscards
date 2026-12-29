@@ -61,6 +61,8 @@ export interface TodoListProps {
   allowAdd?: boolean;
   /** Enables drag and drop ordering within Pending or Completed. */
   allowReorder?: boolean;
+  /** Maximum height of each task group list before becoming vertically scrollable (defaults to 320px). */
+  maxHeight?: number | string;
 }
 
 const interpolate = (template: string, values: Record<string, string | number>): string =>
@@ -73,6 +75,7 @@ export function TodoList({
   loading = false,
   allowAdd = true,
   allowReorder = true,
+  maxHeight = 320,
   labels,
 }: Readonly<TodoListProps>): JSX.Element {
   const [internalItems, setInternalItems] = useState<TodoListTask[]>([]);
@@ -163,7 +166,11 @@ export function TodoList({
             />
           </AppBox>
           <AppDivider className={styles.divider} />
-          <ul className={styles.list} aria-label={groupTitle}>
+          <ul
+            className={styles.list}
+            aria-label={groupTitle}
+            style={maxHeight != null ? { maxHeight } : undefined}
+          >
             {groupTasks.map((task, index) => (
               <li
                 key={task.todoId}

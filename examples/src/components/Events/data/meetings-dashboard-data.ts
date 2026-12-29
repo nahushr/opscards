@@ -1,5 +1,6 @@
 import type {
   EventsCalendarEventData,
+  EventsCalendarResponseStatus,
   MetricCardData,
   OpsCartesianChartData,
   OpsDonutChartData,
@@ -79,7 +80,7 @@ export function buildMeetingsDashboardData(events: readonly EventsCalendarEventD
   const acceptedResponses = events.filter((event) => event.responseStatus === "accepted").length;
   const categories = countsBy(events, (event) => event.category?.trim() || "Uncategorized");
   const timeWindows = countsBy(events, getStartTimeWindow);
-  const responseCounts = countsBy(events, (event) => event.responseStatus ?? "pending");
+  const responseCounts = countsBy<EventsCalendarResponseStatus>(events, (event) => event.responseStatus ?? "pending");
   const weekRanges = [
     { label: "Dec 1–6", start: new Date(2026, 11, 1), end: new Date(2026, 11, 7) },
     { label: "Dec 7–13", start: new Date(2026, 11, 7), end: new Date(2026, 11, 14) },
@@ -93,7 +94,7 @@ export function buildMeetingsDashboardData(events: readonly EventsCalendarEventD
   if (otherCategoryTotal > 0) leadingCategories.push(["Other categories", otherCategoryTotal]);
   const timeOrder = ["Before 10 AM", "10 AM–Noon", "Noon–2 PM", "2–5 PM", "After 5 PM", "All day"];
   const averageMinutes = averageMeetingMinutes(events);
-  const responseLabels: Record<string, string> = {
+  const responseLabels: Record<EventsCalendarResponseStatus, string> = {
     accepted: "Accepted",
     maybe: "Maybe",
     pending: "Pending",
@@ -144,7 +145,7 @@ export function buildMeetingsDashboardData(events: readonly EventsCalendarEventD
       labels: chartLabels,
       centerValue: String(events.length),
       centerLabel: "Events",
-      segments: ["accepted", "maybe", "pending", "declined"].map((status) => ({
+      segments: (["accepted", "maybe", "pending", "declined"] as const satisfies readonly EventsCalendarResponseStatus[]).map((status) => ({
         id: status,
         label: responseLabels[status],
         value: responseCounts.get(status) ?? 0,

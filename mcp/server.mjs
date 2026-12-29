@@ -4,6 +4,7 @@
  *
  * Usage:
  *   node mcp/server.mjs --scope products   # Connect to Products tab only
+ *   node mcp/server.mjs --scope content-storefront # Connect to Content & Storefront only
  *   node mcp/server.mjs --scope all        # Connect to the entire OpsCards project (default)
  *
  * Zero external dependencies — works directly with Claude Desktop, Claude Code,
@@ -64,6 +65,8 @@ const PRODUCT_COMPONENTS = [
   { id: "storefront-favourite-product-card", name: "StorefrontFavouriteProductCard", tags: ["Storefront", "Wishlist"], summary: "Customer wishlist/favourite product card with variant selectors and add-to-cart action." },
   { id: "product-allocation-queue", name: "ProductAllocationQueue", tags: ["Fulfillment", "Queue"], summary: "Interactive allocation queue for assigning product units across fulfillment locations." },
   { id: "product-review", name: "ProductReview", tags: ["Reviews", "Feedback"], summary: "Full-width customer review thread with star ratings, reactions, emojis, and store replies." },
+  { id: "storefront-product-landing-page", name: "StorefrontProductLandingPage", tags: ["PDP", "Buy Now", "Add to Cart", "Storefront"], summary: "Full-width product landing page with image gallery, color/size variant pickers, live stock status, quantity stepper, Add to Cart, Buy Now, trust strip, tabbed specs/reviews, and related products." },
+  { id: "product-variant-modal", name: "ProductVariantModal", tags: ["Modal", "Variants", "Packaging", "Scale 100+"], summary: "Scalable multi-attribute product variant and packaging inspector modal (formerly OpsProductVariantModal) for 100+ SKU combinations." },
   { id: "product-grid", name: "ProductGrid", tags: ["DataGrid", "Server", "Saved Views"], summary: "Server-capable catalog DataGrid with nested filtering, saved views, sorting, pagination, and variant expansion." },
   { id: "add-edit-product", name: "AddEditProduct", tags: ["Form", "CRUD"], summary: "Multi-section product & variant editor with rich HTML descriptions, policies, media upload, and location stock." },
   { id: "view-product-details", name: "ViewProductDetails", tags: ["View", "Detail"], summary: "Read-only product view with specs, policies, variants, linked Orders & Purchase Orders grids, internal notes, and audit trail." },
@@ -82,10 +85,11 @@ const FEATURE_MODULES = [
   { id: "Chat", scope: "chat", name: "Chat & Discussions", count: 9, mcpEnabled: true, description: "Messaging executive dashboard, threaded discussions, AI bot chat, and messages grid." },
   { id: "SupportContactUs", scope: "support", name: "Support/Contact Us", count: 6, mcpEnabled: true, description: "Support executive dashboard, queue overview, ticket cards, add/edit form, and ticket detail view." },
   { id: "Events", scope: "meetings", name: "Meetings", count: 4, mcpEnabled: true, description: "Meeting calendar, event forms and details, and an executive dashboard for scheduling volume, categories, start times, and invitation responses." },
+  { id: "EmailReceiptTemplates", scope: "email-receipt-templates", name: "Email & Receipt Templates", count: 1, mcpEnabled: true, description: "Transactional email and receipt templates, merge variables, HTML content, and rendered previews." },
+  { id: "Content", scope: "content-storefront", name: "Content & Storefront", count: 4, mcpEnabled: true, description: "Storefront template summaries, responsive footer content, web-template editing, and live website project previews." },
   { id: "Metrics", scope: "metrics", name: "Metrics & KPIs", count: 17, mcpEnabled: true, description: "Prop-driven KPI cards, health scores, scorecards, leaderboards, distributions, and alerts." },
   { id: "Charts", scope: "charts", name: "Charts & Graphs", count: 26, mcpEnabled: true, description: "Prop-driven combo, treemap, waterfall, donut, histogram, scatter, and bullet charts." },
-  { id: "toast", scope: "toast", name: "Toast", count: 1, mcpEnabled: true, description: "Shared toast notifications, positions, themes, and queue behavior." },
-  { id: "Primitives", scope: "primitives", name: "Primitives & Typography", count: 2, mcpEnabled: true, description: "Reusable typography and pressable primitives." },
+  { id: "UIPrimitives", scope: "ui-primitives", name: "UI Primitives & Feedback", count: 4, mcpEnabled: true, description: "Core UI building blocks shared across modules: OpsModal, OpsModalWithTabs, ToastContainer notifications, and semantic OpsText typography." },
 ];
 
 function computeExecutiveMetrics({ category, condition } = {}) {
@@ -245,13 +249,20 @@ const CUSTOMER_COMPONENTS = [
   { id: "view-lead-details", name: "ViewLeadDetails", tags: ["View", "CRM", "Leads"], summary: "Read-only CRM lead detail view with contacts, notes, and audit trail." },
 ];
 
+const CONTENT_COMPONENTS = [
+  { id: "storefront-template-card", name: "StorefrontTemplateCard", tags: ["Storefront", "Web Templates", "Website", "Actions"], summary: "Storefront identity card with a configurable icon, linked website, status chip, and actions." },
+  { id: "storefront-footer", name: "StorefrontFooter", tags: ["Storefront", "Footer", "Branding", "Navigation"], summary: "Responsive storefront footer with brand identity, navigation links, trust badges, and configurable colors." },
+  { id: "add-edit-web-template", name: "AddEditWebTemplate", tags: ["Storefront", "Website", "Editor", "Form"], summary: "Storefront template editor for identity, payment and catalog settings, product selection, notes, and website project files." },
+  { id: "website-project-editor", name: "WebsiteProjectEditor", tags: ["Storefront", "Website project", "Code editor", "Live preview"], summary: "Storefront file explorer and code editor with a live rendered website preview." },
+];
+
 const MODULE_TOOL = {
   name: "get_module_overview",
   description: "Return overview metadata, scope, card count, and MCP status for the active OpsCards module (or all modules when --scope all).",
   inputSchema: {
     type: "object",
     properties: {
-      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, metrics, charts, toast, primitives)." },
+      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, email-receipt-templates, content-storefront, metrics, charts, ui-primitives)." },
     },
   },
 };
@@ -419,6 +430,7 @@ function handleToolCall(name, args = {}) {
         scope: mod.scope,
         module: mod,
         ...(mod.scope === "customers" ? { highlightedComponents: CUSTOMER_COMPONENTS } : {}),
+        ...(mod.scope === "content-storefront" ? { highlightedComponents: CONTENT_COMPONENTS } : {}),
         note: "Pass --data-dir <path> to query live host datasets.",
       };
     }

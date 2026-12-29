@@ -21,11 +21,12 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Chat",
   "SupportContactUs",
   "Events",
+  "Content",
   "Metrics",
   "Charts",
-  "Primitives",
+  "EmailReceiptTemplates",
+  "UIPrimitives",
   "Navigation",
-  "toast",
 ]);
 
 const MCP_ENABLED_FEATURE_IDS = new Set([
@@ -40,10 +41,10 @@ const MCP_ENABLED_FEATURE_IDS = new Set([
   "User",
   "Chat",
   "SupportContactUs",
-  "Toast",
-  "toast",
-  "Primitives",
+  "UIPrimitives",
   "Events",
+  "EmailReceiptTemplates",
+  "Content",
   "Metrics",
   "Charts",
 ]);
@@ -67,7 +68,7 @@ const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[
   },
   {
     label: "Platform & Components",
-    featureIds: ["Dialog", "Miscellaneous", "Integrations", "Navigation", "DeveloperDocs", "Primitives", "toast"],
+    featureIds: ["UIPrimitives", "Miscellaneous", "Navigation", "DeveloperDocs"],
   },
 ];
 
@@ -101,6 +102,7 @@ export default function App(): JSX.Element {
       localStorage.setItem("opscards_zoom", zoom.toString());
       const root = document.getElementById("root");
       if (root) root.style.zoom = zoom.toString();
+      document.documentElement.style.setProperty("--app-zoom", zoom.toString());
       document.body.style.zoom = "";
     }
   }, [zoom]);
@@ -349,7 +351,7 @@ export default function App(): JSX.Element {
             }))}
             activeEntryId={searchQuery ? null : isIntroductionSelected ? INTRODUCTION_ID : selectedFeatureId}
             quickLinks={isIntroductionSelected ? [] : activeFeature.components.map((component) => ({ id: component.id, label: component.name }))}
-            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized", mcpEnabled: "MCP server available — AI can connect to this tab" }}
+            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized", mcpEnabled: "Claude MCP server available — AI can connect to this tab" }}
             maxHeight="100%"
             onNavigate={(entry) => selectFeature(entry.id)}
             onQuickLinkNavigate={(link) => {

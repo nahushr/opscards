@@ -1,8 +1,14 @@
 .todoList {
   display: grid;
   width: 100%;
-  gap: 14px;
+  gap: 16px;
   color: #23372d;
+}
+
+.groups {
+  display: grid;
+  width: 100%;
+  gap: 18px;
 }
 
 .heading {
@@ -113,6 +119,8 @@
   margin: 0;
   padding: 0 16px;
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .taskRow {
@@ -164,12 +172,12 @@
 }
 
 .deleteButton {
-  color: #9caaa0 !important;
+  color: #b91c1c !important;
 }
 
 .deleteButton:hover {
-  background: #fff0ef !important;
-  color: #c14c47 !important;
+  background: #fef2f2 !important;
+  color: #991b1b !important;
 }
 
 .rowDivider {

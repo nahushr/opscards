@@ -10,7 +10,6 @@ export * from "./ProductSubDetailsComponent";
 export * from "./ProductVariantGridDetails";
 export * from "./ViewProductDetails";
 export * from "./ProductDetailsCard";
-export * from "./ProductPolicyCards";
 export * from "./StorefrontFavouriteProductCard";
 export {
   GridProductItemCell,
@@ -35,3 +34,10 @@ export * from "./productTypes";
 export * from "../../integrations/taxService";
 export * from "./ProductSearchCard";
 export * from "./ProductReview";
+export * from "./StorefrontProductLandingPage";
+export {
+  OpsProductVariantModal as ProductVariantModal,
+  type OpsProductVariantModalProps as ProductVariantModalProps,
+  type OpsProductVariantItem as ProductVariantModalItem,
+  type OpsProductVariantModalLabels as ProductVariantModalLabels,
+} from "../Dialog/OpsProductVariantModal";

@@ -25,7 +25,6 @@ import { OpsViewSchemaRenderer } from "../Content/OpsViewSchemaRenderer";
 import { OpsViewDetailFields } from "../Content/OpsViewDetailFields";
 import { ProductDetailsCard } from "./ProductDetailsCard";
 import { ProductReview, type ProductReviewProps } from "./ProductReview";
-import { ReturnPolicyCard, WarrantyInformationCard } from "./ProductPolicyCards";
 import { ProductStockLocationList, type ProductStockLocationListLabels } from "../FulfillmentCenters/ProductStockLocationList";
 import type { PickupLocationInventoryDialogOptions } from "../FulfillmentCenters/PickupLocationInventoryGrid";
 import {
@@ -265,19 +264,17 @@ function LegacyViewProductDetails({ data, icons, labels, detailFields: suppliedD
         {([[f.isFragile, data.isFragile], [f.requiresShipping, data.requiresShipping], [f.isHazardous, data.isHazardous], [f.isAlcohol, data.isAlcohol]] as const).map(([label, value]) => <GridChip key={label} label={`${label}: ${format(value)}`} tone={value ? "green" : "slate"} size="small" />)}
       </div>
       <div className={styles.richGrid}>
-        <WarrantyInformationCard
+        <RichValue
           title={labels.warrantyTitle}
           html={data.warrantyInformation}
           emptyValue={labels.emptyValue}
-          icon={resolveOpsIcon(icons?.warranty, <VerifiedUserOutlinedIcon aria-hidden="true" />)}
-          testId={`${testId}-warranty-information`}
+          icon={resolveOpsIcon(icons?.warranty, <VerifiedUserOutlinedIcon aria-hidden="true" />) as JSX.Element}
         />
-        <ReturnPolicyCard
+        <RichValue
           title={labels.returnPolicyTitle}
           html={data.returnPolicy}
           emptyValue={labels.emptyValue}
-          icon={resolveOpsIcon(icons?.returns, <AssignmentReturnOutlinedIcon aria-hidden="true" />)}
-          testId={`${testId}-return-policy`}
+          icon={resolveOpsIcon(icons?.returns, <AssignmentReturnOutlinedIcon aria-hidden="true" />) as JSX.Element}
         />
       </div>
     </ProductDetailsCard>

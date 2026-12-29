@@ -2,274 +2,18 @@ import { useState } from "react";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import {
   OpsModal,
-  OpsConfirmDialog,
-  ConfirmationDialog,
   OpsModalWithTabs,
   OpsProductVariantModal,
   OpsPressable,
 } from "@simplishelf/opscards";
 import { sampleDialogConfig, sampleProductVariantTabs, sampleLargeProductVariants } from "./data";
 import { sampleProductImageGalleryLabels } from "../Products/data";
+import { propDrivenComponentCode } from "../propDrivenComponentCode";
 
-const opsModalWithTabsCode = `import React, { useState } from "react";
-import { OpsModalWithTabs, OpsPressable, type OpsModalWithTabsTab, type ProductImageGalleryLabels } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const tabs: OpsModalWithTabsTab[] = ${JSON.stringify(sampleProductVariantTabs, null, 2)};
-const labels: ProductImageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels, null, 2)};
-
-export default function OpsModalWithTabsExample() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ padding: "16px" }}>
-      <OpsPressable
-        type="button"
-        className="sandbox-btn"
-        style={{ padding: "8px 16px", cursor: "pointer" }}
-        onClick={() => setOpen(true)}
-      >
-        Launch OpsModalWithTabs
-      </OpsPressable>
-      <OpsModalWithTabs
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Product photos"
-        subtitle="Quilted Arctic Parka · 4 Variants"
-        labels={labels}
-        tabs={tabs}
-      />
-    </div>
-  );
-}`;
-
-const opsProductVariantModalCode = `import React, { useState } from "react";
-import { OpsProductVariantModal, OpsPressable, type OpsProductVariantItem, type ProductImageGalleryLabels } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-const variants: OpsProductVariantItem[] = ${JSON.stringify(sampleLargeProductVariants)};
-const labels: ProductImageGalleryLabels = ${JSON.stringify(sampleProductImageGalleryLabels)};
-
-export default function OpsProductVariantModalExample() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ padding: "16px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "8px" }}>
-        <OpsPressable
-          type="button"
-          className="sandbox-btn"
-          style={{
-            padding: "9px 18px",
-            cursor: "pointer",
-            backgroundColor: "#087d70",
-            color: "#ffffff",
-            border: "none",
-            borderRadius: "8px",
-            fontWeight: 600,
-            fontSize: "14px",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            boxShadow: "0 2px 4px rgba(8, 125, 112, 0.2)",
-          }}
-          onClick={() => setOpen(true)}
-          data-test-id="launch-product-variant-modal-btn"
-        >
-          <span>Launch Variant & Packaging Inspector</span>
-          <span style={{ backgroundColor: "rgba(255,255,255,0.2)", padding: "1px 7px", borderRadius: "10px", fontSize: "12px" }}>
-            144 SKUs
-          </span>
-        </OpsPressable>
-      </div>
-      <OpsProductVariantModal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Thermal Shell Heavyweight Parka"
-        subtitle="Variant & Packaging Photo Inspector · 144 Combinations"
-        labels={labels}
-        variants={variants}
-        initialVariantId="var-olv-m-1"
-      />
-    </div>
-  );
-}`;
+const opsModalWithTabsCode = propDrivenComponentCode("OpsModalWithTabs");
+const opsProductVariantModalCode = propDrivenComponentCode("OpsProductVariantModal");
 
 export const dialogComponents: ComponentDoc[] = [
-  {
-    id: "ops-confirm-dialog",
-    name: "OpsConfirmDialog",
-    category: "Dialog",
-    description: "Accessible yes/no confirmation dialog with customizable button labels and async pending state.",
-    tags: ["Confirm", "Yes / No", "Critical Action"],
-    props: [
-      { name: "open", type: "boolean", required: true, description: "Visibility state." },
-      { name: "title", type: "string", required: true, description: "Dialog title headline." },
-      { name: "message", type: "string | ReactNode", required: true, description: "Confirmation explanation message." },
-      { name: "confirmLabel", type: "string", required: true, description: "Caller-supplied text for the affirmative button." },
-      { name: "cancelLabel", type: "string", required: true, description: "Caller-supplied text for the negative button." },
-      { name: "closeButtonLabel", type: "string", required: true, description: "Accessible label for the modal close control." },
-      { name: "processingLabel", type: "string", required: true, description: "Caller-supplied button text while the confirmation is pending." },
-      { name: "onConfirm", type: "() => void", required: true, description: "Confirm click callback." },
-      { name: "onClose", type: "() => void", required: true, description: "Cancel/close callback." },
-    ],
-    code: `import React, { useState } from "react";
-import { OpsConfirmDialog, OpsPressable } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function OpsConfirmDialogExample() {
-  const config = ${JSON.stringify(sampleDialogConfig, null, 2)};
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div>
-      <OpsPressable
-        type="button"
-        style={{ padding: "10px 18px", borderRadius: "8px", backgroundColor: "#dc2626", color: "#fff", border: "none", cursor: "pointer" }}
-        onClick={() => setOpen(true)}
-      >
-        {config.triggerLabel}
-      </OpsPressable>
-
-      <OpsConfirmDialog
-        open={open}
-        title={config.title}
-        message={config.content}
-        confirmLabel={config.confirmLabel}
-        cancelLabel={config.cancelLabel}
-        closeButtonLabel={config.closeButtonLabel}
-        processingLabel={config.processingLabel}
-        onConfirm={() => {
-          alert(config.confirmationAlert);
-          setOpen(false);
-        }}
-        onClose={() => setOpen(false)}
-      />
-    </div>
-  );
-}`,
-    render: function RenderOpsConfirmDialog() {
-      const [open, setOpen] = useState(false);
-      return (
-        <div style={{ padding: "16px" }}>
-          <OpsPressable
-            type="button"
-            className="sandbox-btn"
-            style={{ padding: "8px 16px", cursor: "pointer", borderColor: "#fca5a5", color: "#b91c1c" }}
-            onClick={() => setOpen(true)}
-          >
-            {sampleDialogConfig.triggerLabel}
-          </OpsPressable>
-          <OpsConfirmDialog
-            open={open}
-            title={sampleDialogConfig.title}
-            message={sampleDialogConfig.content}
-            confirmLabel={sampleDialogConfig.confirmLabel}
-            cancelLabel={sampleDialogConfig.cancelLabel}
-            closeButtonLabel={sampleDialogConfig.closeButtonLabel}
-            processingLabel={sampleDialogConfig.processingLabel}
-            onConfirm={() => {
-              alert(sampleDialogConfig.confirmationAlert);
-              setOpen(false);
-            }}
-            onClose={() => setOpen(false)}
-          />
-        </div>
-      );
-    },
-  },
-  {
-    id: "confirmation-dialog",
-    name: "ConfirmationDialog",
-    category: "Dialog",
-    description: "Industry-standard workflow confirmation and rejection dialog with severity tones, item details, structured reason selection, and audit notes.",
-    tags: ["Confirmation", "Reject", "Approval", "Workflow", "Dialog"],
-    props: [
-      { name: "open", type: "boolean", required: true, description: "Visibility state." },
-      { name: "onClose", type: "() => void", required: true, description: "Dismiss callback." },
-      { name: "onConfirm", type: "(data: { reason?: string; notes?: string }) => void", required: true, description: "Confirm callback." },
-      { name: "title", type: "string", required: true, description: "Dialog title headline." },
-      { name: "tone", type: "danger | warning | info | success", required: false, default: "danger", description: "Severity tone." },
-      { name: "itemDetails", type: "ConfirmationDialogItemDetail[]", required: false, description: "Contextual metadata rows." },
-      { name: "showReason", type: "boolean", required: false, description: "Whether to render structured reason select." },
-      { name: "showNotes", type: "boolean", required: false, description: "Whether to show internal audit notes textarea." },
-      { name: "showCancelButton", type: "boolean", required: false, default: "true", description: "Whether to show the secondary cancel button." },
-      { name: "confirmLabel", type: "string", required: false, description: "Confirm button text." },
-      { name: "cancelLabel", type: "string", required: false, description: "Cancel button text." },
-    ],
-    code: `import React, { useState } from "react";
-import { ConfirmationDialog, OpsPressable } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function ConfirmationDialogExample() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div>
-      <OpsPressable
-        type="button"
-        style={{ padding: "8px 16px", borderRadius: "8px", backgroundColor: "#dc2626", color: "#fff", border: "none", cursor: "pointer", fontWeight: 600 }}
-        onClick={() => setOpen(true)}
-      >
-        Reject Purchase Order
-      </OpsPressable>
-
-      <ConfirmationDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Reject Purchase Order · PO-1003"
-        tone="danger"
-        message="Are you sure you want to reject purchase order PO-1003 from Black Diamond Supplies? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor."
-        itemDetails={[
-          { label: "Purchase Order", value: "PO-1003" },
-          { label: "Vendor", value: "Black Diamond Supplies" },
-          { label: "Order Total", value: "$4,850.00" },
-        ]}
-        showReason
-        showNotes
-        confirmLabel="Reject Purchase Order"
-        showCancelButton={false}
-        onConfirm={({ reason, notes }) => {
-          alert(\`Rejected with reason: \${reason}, notes: \${notes}\`);
-          setOpen(false);
-        }}
-      />
-    </div>
-  );
-}`,
-    render: function RenderConfirmationDialog() {
-      const [open, setOpen] = useState(false);
-      return (
-        <div style={{ padding: "16px" }}>
-          <OpsPressable
-            type="button"
-            className="sandbox-btn"
-            style={{ padding: "8px 16px", cursor: "pointer", backgroundColor: "#fef2f2", borderColor: "#fca5a5", color: "#b91c1c", fontWeight: 600 }}
-            onClick={() => setOpen(true)}
-          >
-            Launch Reject Confirmation Dialog
-          </OpsPressable>
-          <ConfirmationDialog
-            open={open}
-            onClose={() => setOpen(false)}
-            title="Reject Purchase Order · PO-1003"
-            tone="danger"
-            message="Are you sure you want to reject purchase order PO-1003 from Black Diamond Supplies? This action will mark the purchase order as rejected, prevent further fulfillment, and notify the vendor."
-            itemDetails={[
-              { label: "Purchase Order", value: "PO-1003" },
-              { label: "Vendor", value: "Black Diamond Supplies" },
-              { label: "Order Total", value: "$4,850.00" },
-            ]}
-            showReason
-            showNotes
-            confirmLabel="Reject Purchase Order"
-            showCancelButton={false}
-            onConfirm={() => {
-              setOpen(false);
-            }}
-          />
-        </div>
-      );
-    },
-  },
   {
     id: "ops-modal",
     name: "OpsModal",
@@ -285,28 +29,15 @@ export default function ConfirmationDialogExample() {
       { name: "tabs / activeTab / onTabChange", type: "OpsModalTab[] / string / (id) => void", required: false, description: "Optional accessible tab navigation for modal content." },
       { name: "wrapContent", type: "boolean", required: false, default: "false", description: "Wrap modal children in the standard scrollable content area." },
     ],
-    code: `import React, { useState } from "react";
-import { OpsModal, OpsPressable } from "@simplishelf/opscards";
-import "@simplishelf/opscards/style.css";
-
-export default function OpsModalExample() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div>
-      <OpsPressable type="button" onClick={() => setOpen(true)}>Open Modal</OpsPressable>
-      <OpsModal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Dispatch details"
-        subtitle="Warehouse transfer WH-2048"
-        wrapContent
-      >
-        <p>Transfer is ready for carrier pickup at the Toronto West Hub.</p>
-      </OpsModal>
-    </div>
-  );
-}`,
+    dataPreview: {
+      open: true,
+      closeButtonLabel: "Close modal",
+      title: "Dispatch details",
+      subtitle: "Warehouse transfer WH-2048",
+      children: "Transfer is ready for carrier pickup at the Toronto West Hub.",
+      wrapContent: true,
+    },
+    code: propDrivenComponentCode("OpsModal"),
     render: function RenderOpsModal() {
       const [open, setOpen] = useState(false);
       return (
@@ -351,6 +82,13 @@ export default function OpsModalExample() {
       { name: "activeImageIndex / onImageIndexChange", type: "number / (index) => void", required: false, description: "Controlled active image index within the selected variant and change handler." },
       { name: "maxWidth / fullWidth", type: "OpsModalMaxWidth / boolean", required: false, default: "'lg' / true", description: "Modal container dimensions and responsiveness." },
     ],
+    dataPreview: {
+      open: true,
+      title: "Product photos",
+      subtitle: "Quilted Arctic Parka · 4 Variants",
+      labels: sampleProductImageGalleryLabels,
+      tabs: sampleProductVariantTabs,
+    },
     code: opsModalWithTabsCode,
     render: function RenderOpsModalWithTabs() {
       const [open, setOpen] = useState(false);
@@ -435,6 +173,14 @@ export default function OpsModalExample() {
         { name: "noPhotographyTemplate", type: "string", required: true, description: "Missing-image message; supports {variantLabel}." },
         { name: "OpsModalWithTabsLabels fields", type: "OpsModalWithTabsLabels", required: true, description: "The inherited gallery title, modal controls, image descriptions, counters, and image-type labels." },
       ],
+    },
+    dataPreview: {
+      open: true,
+      title: "Thermal Shell Heavyweight Parka",
+      subtitle: "Variant & Packaging Photo Inspector · 144 Combinations",
+      labels: sampleProductImageGalleryLabels,
+      variants: sampleLargeProductVariants,
+      initialVariantId: "var-olv-m-1",
     },
     code: opsProductVariantModalCode,
     render: function RenderOpsProductVariantModal() {
