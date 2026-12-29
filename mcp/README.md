@@ -30,7 +30,31 @@ It does **not** depend on `examples/`. All component registry and module discove
 }
 ```
 
-### 3. Entire OpsCards Project
+### 3. Miscellaneous Tab Only
+```json
+{
+  "mcpServers": {
+    "opscards-miscellaneous": {
+      "command": "npx",
+      "args": ["-y", "-p", "@simplishelf/opscards", "opscards-mcp", "--scope", "miscellaneous"]
+    }
+  }
+}
+```
+
+### 4. Navigation Tab Only
+```json
+{
+  "mcpServers": {
+    "opscards-navigation": {
+      "command": "npx",
+      "args": ["-y", "-p", "@simplishelf/opscards", "opscards-mcp", "--scope", "navigation"]
+    }
+  }
+}
+```
+
+### 5. Entire OpsCards Project
 ```json
 {
   "mcpServers": {
@@ -42,7 +66,7 @@ It does **not** depend on `examples/`. All component registry and module discove
 }
 ```
 
-### 4. With Your Own Catalog Data (`--data-dir`)
+### 6. With Your Own Catalog Data (`--data-dir`)
 ```json
 {
   "mcpServers": {
@@ -73,6 +97,13 @@ npm run mcp:all
   - `search_products_catalog` (uses `--data-dir` / `OPSCARDS_DATA_DIR`)
   - `get_product_details` (uses `--data-dir` / `OPSCARDS_DATA_DIR`)
   - `get_product_executive_metrics` (uses `--data-dir` / `OPSCARDS_DATA_DIR`)
+- **Navigation scope (`--scope navigation`):**
+  - `list_navigation_components` (optionally filter by tag)
+  - `get_navigation_component_info` (get component summary and import usage)
+  - `search_navigation_components` (search all six Navigation components)
+  - `get_module_overview` (Navigation module metadata and component registry)
+  - `list_feature_modules` and `list_all_mcp_servers` (shared discovery tools)
 - **Entire OpsCards scope (`--scope all`):** includes all Products tools plus:
+  - All Navigation component registry tools
   - `list_feature_modules` (standalone)
   - `list_all_mcp_servers` (standalone)

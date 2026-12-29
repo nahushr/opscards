@@ -7,6 +7,7 @@ import {
   type SuperDataGridView,
 } from "@simplishelf/opscards";
 import { GridLogicOperator } from "@mui/x-data-grid";
+import { makeMcpGuide } from "../mcpGuides";
 import OpsCardNavigationExample from "./components/OpsCardNavigationExample";
 import opsCardNavigationCode from "./components/OpsCardNavigationExample.tsx?raw";
 import { opsCardNavigationProps } from "./data/opscardnavigation-data";
@@ -16,6 +17,12 @@ import { emailTemplateSidebarData } from "./data/emailtemplatesidebarnavigation-
 import OpsCardFeatureSidebarExample from "./components/OpsCardFeatureSidebarExample";
 import opsCardFeatureSidebarCode from "./components/OpsCardFeatureSidebarExample.tsx?raw";
 import { opsCardFeatureSidebarDataPreview } from "./data/opscard-feature-sidebar-data";
+import WebsiteProjectSidebarNavigationExample from "./components/WebsiteProjectSidebarNavigationExample";
+import websiteProjectSidebarNavigationCode from "./components/WebsiteProjectSidebarNavigationExample.tsx?raw";
+import { initialWebTemplateData } from "../EmailReceiptTemplates/data/web-template-data";
+import HorizontalTabsNavigationExample from "./components/HorizontalTabsNavigationExample";
+import horizontalTabsNavigationCode from "./components/HorizontalTabsNavigationExample.tsx?raw";
+import { horizontalTabsNavigationData } from "./data/horizontal-tabs-navigation-data";
 
 const sampleGridViews: SuperDataGridView[] = [
   { id: "outerwear", name: "Outerwear", filterModel: { items: [{ id: "category", field: "category", operator: "contains", value: "Outerwear" }], logicOperator: GridLogicOperator.And } },
@@ -28,8 +35,9 @@ function GridViewsPanelPreview(): JSX.Element {
   return <div style={{ width: 280, height: 430, border: "1px solid #dce8df", borderRadius: 14, overflow: "hidden" }}>
     <GridViewsPanel labels={tableGridLabels.savedViews} views={views} selectedViewId={selected} showAllView
       onSelect={view => setSelected(view?.id ?? null)}
-      onAdd={() => setViews(current => [...current, { id: `view-${Date.now()}`, name: "New view", filterModel: { items: [] } }])}
-      onEdit={view => setViews(current => current.map(item => item.id === view.id ? { ...item, name: `${item.name} (edited)` } : item))}
+      onAdd={() => undefined}
+      onEdit={() => undefined}
+      onRenameView={(view, name) => setViews(current => current.map(item => item.id === view.id ? { ...item, name } : item))}
       onDelete={view => { setViews(current => current.filter(item => item.id !== view.id)); if (selected === view.id) setSelected(null); }} />
   </div>;
 }
@@ -58,6 +66,65 @@ export const emailReceiptTemplateComponent: ComponentDoc = {
 
 const components: ComponentDoc[] = [
   emailReceiptTemplateComponent,
+  {
+    id: "horizontal-tabs-navigation",
+    name: "HorizontalTabsNavigation",
+    category: "Navigation",
+    description: "Responsive horizontal section tabs with caller-supplied icons and counts, a Company Settings style active state, and keyboard navigation.",
+    tags: ["Navigation", "Tabs", "Company settings"],
+    props: [
+      { name: "tabs", type: "readonly HorizontalTabsNavigationItem[]", required: true, description: "Ordered tabs with an ID, label, optional icon and badge, and optional disabled state." },
+      { name: "ariaLabel", type: "string", required: true, description: "Accessible name for the tab list." },
+      { name: "selectedId", type: "string | null", required: true, description: "ID of the active tab, controlled by the host." },
+      { name: "onSelect", type: "(id: string) => void", required: true, description: "Called when a tab is clicked or selected with the keyboard." },
+      { name: "testId", type: "string", required: false, default: "horizontal-tabs-navigation", description: "Prefix for tab data-testid attributes." },
+    ],
+    dataSchema: {
+      name: "HorizontalTabsNavigationItem",
+      description: "Tab labels, icons, badges, and disabled states are supplied by the host application.",
+      typescriptInterface: "interface HorizontalTabsNavigationItem { id: string; label: string; icon?: ReactNode; badge?: string | number; disabled?: boolean }",
+      fields: [
+        { name: "id", type: "string", required: true, description: "Stable tab identity." },
+        { name: "label", type: "string", required: true, description: "Visible tab text." },
+        { name: "icon", type: "ReactNode", required: false, description: "Optional caller-provided icon." },
+        { name: "badge", type: "string | number", required: false, description: "Optional count or status badge." },
+        { name: "disabled", type: "boolean", required: false, description: "Prevents selection when true." },
+      ],
+    },
+    dataPreview: {
+      tabs: horizontalTabsNavigationData,
+      ariaLabel: "Company settings",
+      selectedId: "profile",
+    },
+    code: horizontalTabsNavigationCode,
+    render: () => <HorizontalTabsNavigationExample />,
+  },
+  {
+    id: "website-project-sidebar-navigation",
+    name: "WebsiteProjectEditor Sidebar",
+    category: "Navigation",
+    description: "The file explorer from WebsiteProjectEditor, including project actions, file selection, and project statistics.",
+    tags: ["Website project", "File explorer", "Sidebar", "Navigation"],
+    props: [
+      { name: "value", type: "WebsiteProject", required: true, description: "Project folders and files shown in the editor's explorer." },
+      { name: "onChange", type: "(project: WebsiteProject) => void", required: true, description: "Receives project changes from file and folder actions." },
+      { name: "disabled", type: "boolean", required: false, default: "false", description: "Disables project editing." },
+    ],
+    dataSchema: {
+      name: "WebsiteProject",
+      description: "Website project passed to WebsiteProjectEditor.",
+      typescriptInterface: "interface WebsiteProject { folders: string[]; files: WebsiteProjectFile[] }",
+      fields: [
+        { name: "folders", type: "readonly string[]", required: true, description: "Project folder paths. Parent folders are inferred from nested paths." },
+        { name: "files", type: "WebsiteProjectFile[]", required: true, description: "Project files including their paths and contents." },
+      ],
+    },
+    dataPreview: {
+      value: initialWebTemplateData.websiteProject,
+    },
+    code: websiteProjectSidebarNavigationCode,
+    render: () => <WebsiteProjectSidebarNavigationExample />,
+  },
   {
     id: "opscard-feature-sidebar",
     name: "OpsCardFeatureSidebar",
@@ -119,14 +186,16 @@ const components: ComponentDoc[] = [
   },
   {
     id: "grid-views-panel", name: "GridViewsPanel", category: "Navigation",
-    description: "Reusable saved-views sidebar for selecting, adding, editing, and deleting caller-owned grid views.",
+    description: "Reusable saved-views sidebar. When inline create or rename callbacks are supplied, Add opens a name field and Edit changes the selected title into a textbox; saving delegates changes to the host.",
     tags: ["Navigation", "Grid", "Saved views"],
     props: [
       { name: "labels", type: "SuperDataGridLabels['savedViews']", required: true, description: "All panel headings, empty-state copy, and accessible action labels." },
       { name: "views", type: "readonly SuperDataGridView[]", required: true, description: "Caller-owned view names, notes, and filter models." },
       { name: "selectedViewId", type: "string | null", required: true, description: "Selected view ID; null selects all rows." },
       { name: "showAllView", type: "boolean", required: false, default: "true", description: "Show or hide the all-rows entry." },
-      { name: "onSelect / onAdd / onEdit / onDelete", type: "callbacks", required: true, description: "Host callbacks for choosing and managing saved views." },
+      { name: "onSelect / onAdd / onEdit / onDelete", type: "callbacks", required: true, description: "Host callbacks for choosing, adding, editing, and deleting saved views. onAdd and onEdit remain the modal fallback." },
+      { name: "onCreateView", type: "(name: string) => void", required: false, description: "When supplied, Add opens an inline textbox and calls this only after the host saves the entered name." },
+      { name: "onRenameView", type: "(view, name: string) => void", required: false, description: "When supplied, Edit replaces the saved view title with an inline textbox and calls this after Save." },
       { name: "canAdd / canEdit / canDelete", type: "boolean", required: false, default: "true", description: "Show or hide each management action." },
       { name: "accentColor", type: "string", required: false, default: "#087d70", description: "Panel accent color." },
     ],
@@ -139,5 +208,20 @@ const components: ComponentDoc[] = [
 export const navigationComponents = components;
 export const navigationCategory: FeatureGroup = {
   id: "Navigation", name: "Navigation", icon: "navigation", badge: `${components.length} Components`,
-  description: "Reusable application sidebars and modal navigation patterns.", components,
+  description: "Reusable application sidebars and modal navigation patterns.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "navigation",
+    "opscards-navigation",
+    "Navigation covers all six reusable navigation components: feature navigation, email template navigation, horizontal tabs, website project sidebars, application navigation, and saved grid views. Connect Claude or another AI client to this tab only (--scope navigation) or the entire OpsCards project (--scope all).",
+    [
+      "get_module_overview",
+      "list_navigation_components",
+      "get_navigation_component_info",
+      "search_navigation_components",
+      "list_feature_modules",
+      "list_all_mcp_servers",
+    ],
+  ),
+  components,
 };

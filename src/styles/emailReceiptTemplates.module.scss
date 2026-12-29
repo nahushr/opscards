@@ -56,13 +56,6 @@
   box-shadow: none;
 }
 
-.navigationPanel :global([aria-current="page"]) {
-  background: #eaf6f0 !important;
-  color: #0f5c52 !important;
-  border-radius: 8px !important;
-  font-weight: 700 !important;
-}
-
 .workspace :global([data-testid="email-receipt-template-editor-card"]),
 .workspace :global([data-testid="email-receipt-template-preview-values-card"]),
 .workspace :global([data-testid="email-receipt-template-rendered-preview-card"]) {

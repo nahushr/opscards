@@ -160,6 +160,9 @@ export const DEFAULT_SUPER_DATA_GRID_LABELS: SuperDataGridLabels = {
     editTemplate: "Edit {viewName}",
     deleteTemplate: "Delete {viewName}",
     closePanel: "Close saved views panel",
+    namePlaceholder: "View name",
+    saveName: "Save view name",
+    cancelName: "Cancel editing view name",
   },
   noRows: {
     filteredTitle: "No rows match these filters",

@@ -26,6 +26,7 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Charts",
   "EmailReceiptTemplates",
   "UIPrimitives",
+  "Miscellaneous",
   "Navigation",
 ]);
 
@@ -47,6 +48,8 @@ const MCP_ENABLED_FEATURE_IDS = new Set([
   "Content",
   "Metrics",
   "Charts",
+  "Miscellaneous",
+  "Navigation",
 ]);
 
 const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[] }[] = [

@@ -26,8 +26,8 @@ const sections: OpsCardFeatureSidebarSection[] = [
   ] },
   { id: "analytics", label: "Analytics", entries: [entry("Metrics", "Metrics & KPIs", "metrics", 17, true, true), entry("Charts", "Charts & Graphs", "charts", 26, true, true)] },
   { id: "platform", label: "Platform & Components", entries: [
-    entry("Dialog", "Dialogs & Modals", "dialog", 5, false), entry("Miscellaneous", "Miscellaneous", "table", 5, false),
-    entry("Integrations", "Integrations & APIs", "integrations", 6, false), entry("Navigation", "Navigation", "navigation", 4),
+    entry("Dialog", "Dialogs & Modals", "dialog", 5, false), entry("Miscellaneous", "Miscellaneous", "table", 3, true, true),
+    entry("Integrations", "Integrations & APIs", "integrations", 6, false), entry("Navigation", "Navigation", "navigation", 6, true, true),
     entry("Primitives", "Primitives & Typography", "table", 2, true, true), entry("toast", "Toast", "help", 1, true, true),
   ] },
 ];
@@ -35,6 +35,8 @@ const sections: OpsCardFeatureSidebarSection[] = [
 const navigationQuickLinks = [
   { id: "opscard-feature-sidebar", label: "OpsCardFeatureSidebar" },
   { id: "email-template-sidebar-navigation", label: "EmailTemplateSidebarNavigation" },
+  { id: "horizontal-tabs-navigation", label: "HorizontalTabsNavigation" },
+  { id: "website-project-sidebar-navigation", label: "WebsiteProjectEditor Sidebar" },
   { id: "ops-card-navigation", label: "OpsCardNavigation" },
   { id: "grid-views-panel", label: "GridViewsPanel" },
 ];

@@ -8,6 +8,7 @@ import {
 } from "@simplishelf/opscards";
 import type { ComponentDoc, FeatureGroup } from "../../types";
 import { propDrivenComponentCode } from "../propDrivenComponentCode";
+import { makeMcpGuide } from "../mcpGuides";
 import { calendarEventFormProps } from "../Events/data";
 import CalendarEventFormCardExample from "../Events/components/CalendarEventFormCardExample";
 import calendarEventFormCode from "../Events/components/CalendarEventFormCardExample.tsx?raw";
@@ -307,5 +308,12 @@ export const miscellaneousCategory: FeatureGroup = {
   icon: "checklist",
   badge: `${miscellaneousComponents.length} Card`,
   description: "Reusable operational forms, task lists, and other components that do not belong to a dedicated feature area.",
+  mcpEnabled: true,
+  mcpGuide: makeMcpGuide(
+    "miscellaneous",
+    "opscards-miscellaneous",
+    "Miscellaneous covers reusable operational utilities, including task lists, resource lists, and JSON payload inspection. Connect AI to Miscellaneous only (--scope miscellaneous) or to the entire OpsCards project (--scope all).",
+    ["get_module_overview", "list_feature_modules", "list_all_mcp_servers"],
+  ),
   components: miscellaneousComponents,
 };

@@ -4,6 +4,7 @@
  *
  * Usage:
  *   node mcp/server.mjs --scope products   # Connect to Products tab only
+ *   node mcp/server.mjs --scope navigation # Connect to Navigation tab only
  *   node mcp/server.mjs --scope content-storefront # Connect to Content & Storefront only
  *   node mcp/server.mjs --scope all        # Connect to the entire OpsCards project (default)
  *
@@ -16,7 +17,7 @@ import path from "node:path";
 import readline from "node:readline";
 
 // Parse CLI flags:
-//   --scope products | all       (default: "all")
+//   --scope products | navigation | all (default: "all")
 //   --data-dir /path/to/json     (optional host directory containing serverProducts.json, etc.)
 function readFlag(argv, name) {
   const idx = argv.indexOf(`--${name}`);
@@ -29,6 +30,7 @@ function readFlag(argv, name) {
 const argv = process.argv.slice(2);
 const SCOPE = (readFlag(argv, "scope") || process.env.OPSCARDS_MCP_SCOPE || "all").toLowerCase();
 const IS_PRODUCTS_ONLY = SCOPE === "products" || SCOPE === "product";
+const IS_NAVIGATION_ONLY = SCOPE === "navigation" || SCOPE === "nav";
 
 // Resolve optional data directory (never assumes `examples/` exists in the npm package).
 const explicitDataDir = readFlag(argv, "data-dir") || process.env.OPSCARDS_DATA_DIR || null;
@@ -72,6 +74,15 @@ const PRODUCT_COMPONENTS = [
   { id: "view-product-details", name: "ViewProductDetails", tags: ["View", "Detail"], summary: "Read-only product view with specs, policies, variants, linked Orders & Purchase Orders grids, internal notes, and audit trail." },
 ];
 
+const NAVIGATION_COMPONENTS = [
+  { id: "opscard-feature-sidebar", name: "OpsCardFeatureSidebar", tags: ["Sidebar", "Feature navigation", "Quick links"], summary: "Grouped feature navigation with reviewed and MCP markers, counts, active destinations, and component quick links." },
+  { id: "email-template-sidebar-navigation", name: "EmailTemplateSidebarNavigation", tags: ["Email", "Receipt", "Templates", "Sidebar"], summary: "Compact grouped email and receipt template navigation with selection and a scrollable list." },
+  { id: "horizontal-tabs-navigation", name: "HorizontalTabsNavigation", tags: ["Tabs", "Company settings", "Keyboard navigation"], summary: "Responsive horizontal section tabs with caller-supplied icons and counts, active state, and keyboard navigation." },
+  { id: "website-project-sidebar-navigation", name: "WebsiteProjectSidebarNavigation", tags: ["Website project", "File explorer", "Sidebar"], summary: "Expandable project file tree with controlled selection and optional host-provided Explorer actions, tree content, and footer." },
+  { id: "ops-card-navigation", name: "OpsCardNavigation", tags: ["Application", "Top bar", "Sidebar"], summary: "Application navigation with a top bar, collapsible sidebar, grouped destinations, and page content." },
+  { id: "grid-views-panel", name: "GridViewsPanel", tags: ["Grid", "Saved views", "Navigation"], summary: "Reusable saved-views sidebar with selection, inline add and rename, and host-provided view actions." },
+];
+
 const FEATURE_MODULES = [
   { id: "Product", scope: "products", name: "Products", count: 15, mcpEnabled: true, description: "Product cards, pricing, visual galleries, variants, executive dashboard, and catalog grids." },
   { id: "Packaging", scope: "packaging", name: "Packaging", count: 7, mcpEnabled: true, description: "Package specs, executive dashboard, grids, and linked Order/PO views." },
@@ -90,6 +101,8 @@ const FEATURE_MODULES = [
   { id: "Metrics", scope: "metrics", name: "Metrics & KPIs", count: 17, mcpEnabled: true, description: "Prop-driven KPI cards, health scores, scorecards, leaderboards, distributions, and alerts." },
   { id: "Charts", scope: "charts", name: "Charts & Graphs", count: 26, mcpEnabled: true, description: "Prop-driven combo, treemap, waterfall, donut, histogram, scatter, and bullet charts." },
   { id: "UIPrimitives", scope: "ui-primitives", name: "UI Primitives & Feedback", count: 4, mcpEnabled: true, description: "Core UI building blocks shared across modules: OpsModal, OpsModalWithTabs, ToastContainer notifications, and semantic OpsText typography." },
+  { id: "Miscellaneous", scope: "miscellaneous", name: "Miscellaneous", count: 3, mcpEnabled: true, description: "Reusable operational utilities, including task lists, resource lists, and JSON payload inspection." },
+  { id: "Navigation", scope: "navigation", name: "Navigation", count: 6, mcpEnabled: true, description: "Reusable feature navigation, template navigation, horizontal tabs, website project sidebars, application navigation, and saved grid views." },
 ];
 
 function computeExecutiveMetrics({ category, condition } = {}) {
@@ -228,6 +241,35 @@ const PRODUCTS_TOOLS = [
   },
 ];
 
+const NAVIGATION_TOOLS = [
+  {
+    name: "list_navigation_components",
+    description: "List the six reusable OpsCards Navigation tab components with IDs, names, tags, and summaries.",
+    inputSchema: {
+      type: "object",
+      properties: { tag: { type: "string", description: "Optional tag filter (e.g. Sidebar, Tabs, Saved views, File explorer)." } },
+    },
+  },
+  {
+    name: "get_navigation_component_info",
+    description: "Get summary metadata and an import example for a specific Navigation component by ID or name.",
+    inputSchema: {
+      type: "object",
+      properties: { component: { type: "string", description: "Component name or ID, such as HorizontalTabsNavigation or WebsiteProjectSidebarNavigation." } },
+      required: ["component"],
+    },
+  },
+  {
+    name: "search_navigation_components",
+    description: "Search the six Navigation components by name, ID, tags, or summary text.",
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Text to match against component names, IDs, tags, or summaries." } },
+      required: ["query"],
+    },
+  },
+];
+
 const GLOBAL_TOOLS = [
   {
     name: "list_feature_modules",
@@ -262,15 +304,17 @@ const MODULE_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
-      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, email-receipt-templates, content-storefront, metrics, charts, ui-primitives)." },
+      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, email-receipt-templates, content-storefront, metrics, charts, ui-primitives, miscellaneous, navigation)." },
     },
   },
 };
 
 const ACTIVE_TOOLS = IS_PRODUCTS_ONLY
   ? PRODUCTS_TOOLS
+  : IS_NAVIGATION_ONLY
+    ? [...NAVIGATION_TOOLS, MODULE_TOOL, ...GLOBAL_TOOLS]
   : SCOPE === "all"
-    ? [...PRODUCTS_TOOLS, MODULE_TOOL, ...GLOBAL_TOOLS]
+    ? [...PRODUCTS_TOOLS, ...NAVIGATION_TOOLS, MODULE_TOOL, ...GLOBAL_TOOLS]
     : [MODULE_TOOL, ...GLOBAL_TOOLS];
 
 const RESOURCES = [
@@ -278,6 +322,12 @@ const RESOURCES = [
     uri: "opscards://products/components",
     name: "Products Components Registry",
     description: "Self-contained metadata registry for all 15 OpsCards Products tab components.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "opscards://navigation/components",
+    name: "Navigation Components Registry",
+    description: "Self-contained metadata registry for all six OpsCards Navigation tab components.",
     mimeType: "application/json",
   },
   ...(DATA_DIR
@@ -300,6 +350,32 @@ const RESOURCES = [
 
 function handleToolCall(name, args = {}) {
   switch (name) {
+    case "list_navigation_components": {
+      const tag = args.tag ? String(args.tag).toLowerCase().trim() : null;
+      const items = tag
+        ? NAVIGATION_COMPONENTS.filter((component) => component.tags.some((item) => item.toLowerCase().includes(tag)))
+        : NAVIGATION_COMPONENTS;
+      return { count: items.length, components: items };
+    }
+    case "get_navigation_component_info": {
+      const query = String(args.component || "").toLowerCase().trim();
+      const match = NAVIGATION_COMPONENTS.find((component) =>
+        component.id === query || component.name.toLowerCase() === query || component.name.toLowerCase().includes(query),
+      );
+      if (!match) return { error: `Component "${args.component}" not found in Navigation module.` };
+      return {
+        ...match,
+        importSnippet: `import { ${match.name} } from "@simplishelf/opscards";\nimport "@simplishelf/opscards/style.css";`,
+      };
+    }
+    case "search_navigation_components": {
+      const query = String(args.query || "").toLowerCase().trim();
+      if (!query) return { count: 0, components: [] };
+      const components = NAVIGATION_COMPONENTS.filter((component) =>
+        `${component.id} ${component.name} ${component.tags.join(" ")} ${component.summary}`.toLowerCase().includes(query),
+      );
+      return { count: components.length, components };
+    }
     case "list_products_components": {
       const tag = args.tag ? String(args.tag).toLowerCase() : null;
       const items = tag
@@ -431,6 +507,7 @@ function handleToolCall(name, args = {}) {
         module: mod,
         ...(mod.scope === "customers" ? { highlightedComponents: CUSTOMER_COMPONENTS } : {}),
         ...(mod.scope === "content-storefront" ? { highlightedComponents: CONTENT_COMPONENTS } : {}),
+        ...(mod.scope === "navigation" ? { highlightedComponents: NAVIGATION_COMPONENTS } : {}),
         note: "Pass --data-dir <path> to query live host datasets.",
       };
     }
@@ -455,6 +532,8 @@ function handleToolCall(name, args = {}) {
 
 function handleResourceRead(uri) {
   switch (uri) {
+    case "opscards://navigation/components":
+      return JSON.stringify(NAVIGATION_COMPONENTS, null, 2);
     case "opscards://products/components":
       return JSON.stringify(PRODUCT_COMPONENTS, null, 2);
     case "opscards://products/categories":

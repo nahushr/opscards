@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://stackblitz.com/github/nahushr/opscards?file=examples/src/App.tsx&amp;startScript=dev:example"><img alt="Open the OpsCards example in StackBlitz" src="https://developer.stackblitz.com/img/open_in_stackblitz.svg" /></a>
+  <a href="https://opscard.surge.sh">Open the OpsCards component studio</a>
 </p>
 
 OpsCards turns common operational records into ready-to-use React cards. Pass in typed data and get back a considered layout with the spacing, hierarchy, status, and responsive behavior already handled. It also includes reusable permission and user-group cards for access-control dialogs.
@@ -19,7 +19,7 @@ OpsCards turns common operational records into ready-to-use React cards. Pass in
 
 | Online | Local |
 |---|---|
-| [Open the live component studio in StackBlitz](https://stackblitz.com/github/nahushr/opscards?file=examples/src/App.tsx&startScript=dev:example) | `npm ci` → `npm run dev:example` → [localhost:7003](http://localhost:7003) |
+| [Open the live component studio](https://opscard.surge.sh) | `npm ci` → `npm run dev:example` → [localhost:7003](http://localhost:7003) |
 
 The example has a tab for each operational card, desktop and mobile previews, and optional hover and click snackbars so you can see the interaction callbacks in action. It also includes a three-client portfolio, dashboard metrics, and permission and user-group card layouts.
 
@@ -250,11 +250,13 @@ npm run dev:example
 
 ## Release workflow
 
-`.github/workflows/deploy.yml` builds the library and example on pull requests and pushes to `main`, then runs SonarCloud and Snyk analysis before publishing the current package version to npm from `main`. It skips a version that is already on the registry; update `package.json` before a new release. Configure these GitHub Actions repository secrets before expecting analysis or publishing to complete:
+`.github/workflows/deploy.yml` builds the library and example on pull requests and pushes to `main`, then runs SonarCloud and Snyk analysis. After analysis succeeds on `main`, it deploys the built example to [opscard.surge.sh](https://opscard.surge.sh) and publishes the package to npm. It skips an npm version that is already on the registry; update `package.json` before a new release. Configure these GitHub Actions repository secrets:
 
 - `SONAR_TOKEN`
 - `SNYK_TOKEN`
 - `NPM_TOKEN`
+- `SURGE_LOGIN` (the Surge account email)
+- `SURGE_TOKEN` (a token for that account, obtained with `surge token`)
 
 ## License
 
@@ -282,7 +284,7 @@ The example development server proxies `/__figural` to Figural because the
 provider endpoint does not allow direct browser cross-origin requests. A host
 using the adapter in a browser must provide an equivalent proxy.
 
-The current example Figural credentials are temporarily embedded in the
-service configuration and therefore appear in browser bundles. Replace them
-before publishing the package or deploying the showcase. Confirm the Figural
-account's test environment before creating insured parcels or claims.
+The static Surge showcase does not include the local Figural proxy. Live Figural
+operations require a separately configured backend proxy and credentials; do not
+put credentials in browser bundles. Confirm the Figural account's test environment
+before creating insured parcels or claims.

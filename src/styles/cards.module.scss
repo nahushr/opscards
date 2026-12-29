@@ -643,16 +643,17 @@ a.ops-inventory-card__contact-item:hover { color: #0e7490; text-decoration: unde
 
 /* Dashboard metric */
 .ops-card--metric { min-height: 190px; padding: 22px; overflow: hidden; }
-.ops-metric-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ops-metric-card__top { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ops-metric-card__top > div { min-width: 0; flex: 1 1 auto; }
 .ops-metric-card__label { color: #727c72; font-size: 12px; font-weight: 600; }
-.ops-metric-card__value { margin-top: 12px; color: #242a23; font-size: clamp(30px, 4vw, 39px); font-weight: 700; letter-spacing: -.07em; line-height: 1; white-space: nowrap; }
-.ops-metric-card__bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
-.ops-metric-card__change-wrap { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ops-metric-card__value { max-width: 100%; margin-top: 12px; color: #242a23; font-size: clamp(24px, 4vw, 39px); font-weight: 700; letter-spacing: -.055em; line-height: 1.05; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ops-metric-card__bottom { display: flex; min-width: 0; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; margin-top: 18px; }
+.ops-metric-card__change-wrap { display: flex; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; white-space: normal; }
 .ops-metric-card__change { display: inline-flex; align-items: center; gap: 2px; color: #45815d; font-size: 10px; font-weight: 700; }
 .ops-metric-card__change.is-negative { color: #b15d53; }
 .ops-metric-card__change.is-negative svg { transform: rotate(90deg); }
 .ops-metric-card__comparison { color: #9aa198; font-size: 10px; }
-.ops-metric-card__sparkline { width: 92px; height: 36px; overflow: visible; }
+.ops-metric-card__sparkline { width: min(92px, 100%); max-width: 100%; height: 36px; flex: 0 1 92px; overflow: visible; }
 .ops-metric-card__sparkline polyline { fill: none; stroke: #77a983; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
 .ops-metric-card__detail { margin-top: 11px !important; color: #92998f; font-size: 10px; }
 

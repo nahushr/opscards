@@ -37,6 +37,14 @@ jobs:
       - name: Build the example project
         run: npm run build --workspace opscards-example
 
+      - name: Save the example build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: opscards-example
+          path: examples/dist
+          if-no-files-found: error
+
       - name: Verify the published package contents
         run: npm pack --dry-run
 
@@ -85,6 +93,33 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: snyk code test --severity-threshold=high
+
+  deploy-showcase:
+    name: Deploy example to Surge
+    needs: [build, analyze]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Download the example build
+        uses: actions/download-artifact@v4
+        with:
+          name: opscards-example
+          path: examples/dist
+
+      - name: Publish the example
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+        run: |
+          set -euo pipefail
+          test -n "$SURGE_TOKEN" && test -n "$SURGE_LOGIN" || { echo "Configure SURGE_TOKEN and SURGE_LOGIN before deploying."; exit 1; }
+          npx --yes surge@0.24.6 examples/dist opscard.surge.sh
 
   publish:
     name: Publish to npm

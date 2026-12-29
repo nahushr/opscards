@@ -883,6 +883,9 @@ export interface SuperDataGridLabels {
     editTemplate: string;
     deleteTemplate: string;
     closePanel: string;
+    namePlaceholder?: string;
+    saveName?: string;
+    cancelName?: string;
   };
   noRows: {
     filteredTitle: string;

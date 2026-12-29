@@ -26,6 +26,29 @@
   border-bottom: 1px solid rgb(148 163 184 / 22%);
 }
 
+.sidebarHeaderAdding {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.inlineAddForm,
+.inlineRenameForm {
+  min-width: 0;
+}
+
+.inlineAddForm {
+  width: 100%;
+}
+
+.inlineRenameForm {
+  width: 100%;
+}
+
+.inlineAddForm :global(.MuiFormControl-root),
+.inlineRenameForm :global(.MuiFormControl-root) {
+  min-width: 0;
+}
+
 .sidebarHeading {
   display: flex;
   flex-direction: column;

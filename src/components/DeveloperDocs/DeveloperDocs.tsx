@@ -1,5 +1,37 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { OpsText, type OpsTextProps } from "../Primitives/typography";
 import styles from "../../styles/developerDocs.module.scss";
+
+type DocsTextSize = "body" | "compact" | "label" | "caption" | "section" | "title" | "code";
+
+interface DocsTextProps extends Omit<OpsTextProps, "kind"> {
+  size?: DocsTextSize;
+}
+
+const docsTextStyles: Record<DocsTextSize, Pick<CSSProperties, "fontSize" | "lineHeight" | "fontWeight">> = {
+  body: { fontSize: "15px", lineHeight: 1.5, fontWeight: 400 },
+  compact: { fontSize: "14px", lineHeight: 1.45, fontWeight: 500 },
+  label: { fontSize: "13px", lineHeight: 1.4, fontWeight: 600 },
+  caption: { fontSize: "12px", lineHeight: 1.4, fontWeight: 500 },
+  section: { fontSize: "18px", lineHeight: 1.3, fontWeight: 700 },
+  title: { fontSize: "26px", lineHeight: 1.2, fontWeight: 750 },
+  code: { fontSize: "12px", lineHeight: 1.55, fontWeight: 400 },
+};
+
+/** OpsText based typography for the documentation surfaces, with shared readable size tokens. */
+function DocsText({ size = "body", sx: customSx, ...props }: DocsTextProps): JSX.Element {
+  return (
+    <OpsText
+      kind="inherit"
+      sx={{
+        fontFamily: size === "code" ? "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" : "inherit",
+        ...docsTextStyles[size],
+        ...(customSx && !Array.isArray(customSx) && typeof customSx !== "function" ? customSx : {}),
+      }}
+      {...props}
+    />
+  );
+}
 
 export type DeveloperDocsHttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -163,14 +195,14 @@ export function DeveloperDocsCodeBlock({
     <section className={styles.codePanel} aria-label={`${label} code sample`}>
       <div className={styles.codeToolbar}>
         <div className={styles.codeLabel}>
-          <span className={styles.languageBadge}>{language}</span>
-          <strong>{label}</strong>
+          <DocsText className={styles.languageBadge} size="caption" component="span">{language}</DocsText>
+          <DocsText size="compact" component="strong">{label}</DocsText>
         </div>
         <button className={styles.copyButton} type="button" onClick={() => void copy()}>
-          <span aria-hidden="true">▣</span> {labels.copy}
+          <span aria-hidden="true">▣</span> <DocsText size="label" component="span">{labels.copy}</DocsText>
         </button>
       </div>
-      <pre className={styles.code}><code>{code || emptyMessage}</code></pre>
+      <pre className={styles.code}><DocsText size="code" component="code">{code || emptyMessage}</DocsText></pre>
     </section>
   );
 }
@@ -180,29 +212,29 @@ export function DeveloperDocsFieldTable({
   labels,
 }: DeveloperDocsFieldTableProps): JSX.Element {
   if (fields.length === 0) {
-    return <p className={styles.emptyHint}>{labels.empty}</p>;
+    return <DocsText className={styles.emptyHint} size="compact" component="p">{labels.empty}</DocsText>;
   }
 
   return (
     <div className={styles.fieldTable} role="table" aria-label="Request fields">
       <div className={`${styles.fieldRow} ${styles.fieldHeader}`} role="row">
-        <span role="columnheader">{labels.field}</span>
-        <span role="columnheader">{labels.type}</span>
-        <span role="columnheader">{labels.requirement}</span>
-        <span role="columnheader">{labels.description}</span>
-        <span role="columnheader">{labels.example}</span>
+        <DocsText size="label" component="span" role="columnheader">{labels.field}</DocsText>
+        <DocsText size="label" component="span" role="columnheader">{labels.type}</DocsText>
+        <DocsText size="label" component="span" role="columnheader">{labels.requirement}</DocsText>
+        <DocsText size="label" component="span" role="columnheader">{labels.description}</DocsText>
+        <DocsText size="label" component="span" role="columnheader">{labels.example}</DocsText>
       </div>
       {fields.map((field) => (
         <div className={styles.fieldRow} role="row" key={`${field.name}-${field.type}`}>
-          <code className={styles.fieldName} role="cell">{field.name}</code>
-          <code className={styles.fieldType} role="cell">{field.type}</code>
-          <span role="cell">
-            <span className={field.required ? styles.required : styles.optional}>
+          <DocsText className={styles.fieldName} size="code" component="code" role="cell">{field.name}</DocsText>
+          <DocsText className={styles.fieldType} size="code" component="code" role="cell">{field.type}</DocsText>
+          <DocsText size="compact" component="span" role="cell">
+            <DocsText className={field.required ? styles.required : styles.optional} size="caption" component="span">
               {field.required ? labels.required : labels.optional}
-            </span>
-          </span>
-          <span className={styles.fieldDescription} role="cell">{field.description}</span>
-          <code className={styles.fieldExample} role="cell">{field.example}</code>
+            </DocsText>
+          </DocsText>
+          <DocsText className={styles.fieldDescription} size="compact" component="span" role="cell">{field.description}</DocsText>
+          <DocsText className={styles.fieldExample} size="code" component="code" role="cell">{field.example}</DocsText>
         </div>
       ))}
     </div>
@@ -210,7 +242,7 @@ export function DeveloperDocsFieldTable({
 }
 
 const SectionTitle = ({ children }: { children: string }): JSX.Element => (
-  <h3 className={styles.sectionTitle}><span aria-hidden="true">⌘</span>{children}</h3>
+  <DocsText className={styles.sectionTitle} size="section" component="h3"><span aria-hidden="true">⌘</span>{children}</DocsText>
 );
 
 export function DeveloperDocsEndpointCard({
@@ -230,21 +262,21 @@ export function DeveloperDocsEndpointCard({
       <header className={styles.endpointHeader}>
         <div className={styles.routeBlock}>
           <div className={styles.routeLine}>
-            <span className={`${styles.methodBadge} ${methodClass[endpoint.method]}`}>
+            <DocsText className={`${styles.methodBadge} ${methodClass[endpoint.method]}`} size="caption" component="span">
               {endpoint.method}
-            </span>
-            <code className={styles.path}>{endpoint.path}</code>
+            </DocsText>
+            <DocsText className={styles.path} size="code" component="code">{endpoint.path}</DocsText>
           </div>
-          <h2>{endpoint.title}</h2>
-          <p>{endpoint.summary}</p>
+          <DocsText size="section" component="h2">{endpoint.title}</DocsText>
+          <DocsText size="body" component="p">{endpoint.summary}</DocsText>
         </div>
         <div className={styles.metaChips}>
-          <span className={endpoint.auth === "none" ? styles.publicChip : styles.authChip}>
+          <DocsText className={endpoint.auth === "none" ? styles.publicChip : styles.authChip} size="caption" component="span">
             {endpoint.auth === "none" ? labels.publicAccess : labels.bearerAccess}
-          </span>
-          <span className={styles.metaChip}>{labels.featurePrefix} · {endpoint.feature}</span>
-          <span className={styles.metaChip}>{labels.permissionPrefix} · {endpoint.permission ?? labels.noPermission}</span>
-          <span className={styles.metaChip}>{endpoint.responseStatus}</span>
+          </DocsText>
+          <DocsText className={styles.metaChip} size="caption" component="span">{labels.featurePrefix} · {endpoint.feature}</DocsText>
+          <DocsText className={styles.metaChip} size="caption" component="span">{labels.permissionPrefix} · {endpoint.permission ?? labels.noPermission}</DocsText>
+          <DocsText className={styles.metaChip} size="caption" component="span">{endpoint.responseStatus}</DocsText>
         </div>
       </header>
 
@@ -262,7 +294,7 @@ export function DeveloperDocsEndpointCard({
               <div className={styles.guardrailList}>
                 {guardrails.map((item) => (
                   <div className={styles.guardrailItem} key={`${item.rule}-${item.detail}`}>
-                    <strong>{item.rule}</strong><span>{item.detail}</span>
+                    <DocsText size="compact" component="strong">{item.rule}</DocsText><DocsText size="compact" component="span">{item.detail}</DocsText>
                   </div>
                 ))}
               </div>
@@ -347,13 +379,13 @@ export function DeveloperDocs({
     <div className={styles.developerDocs}>
       <header className={styles.pageHeader}>
         <div>
-          <span className={styles.eyebrow}>{labels.pageEyebrow}</span>
-          <h1>{labels.title}</h1>
-          <p>{labels.description}</p>
+          <DocsText className={styles.eyebrow} size="label" component="span">{labels.pageEyebrow}</DocsText>
+          <DocsText size="title" component="h1">{labels.title}</DocsText>
+          <DocsText size="body" component="p">{labels.description}</DocsText>
         </div>
         <div className={styles.docStats}>
-          <span><strong>{sections.length}</strong> {labels.sectionCount}</span>
-          <span><strong>{sections.reduce((count, section) => count + section.endpoints.length, 0)}</strong> {labels.endpointCount}</span>
+          <DocsText size="label" component="span"><DocsText size="section" component="strong">{sections.length}</DocsText> {labels.sectionCount}</DocsText>
+          <DocsText size="label" component="span"><DocsText size="section" component="strong">{sections.reduce((count, section) => count + section.endpoints.length, 0)}</DocsText> {labels.endpointCount}</DocsText>
         </div>
       </header>
 
@@ -365,12 +397,12 @@ export function DeveloperDocs({
           value={query}
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
-        {query && <button type="button" onClick={() => setQuery("")}>{labels.clearSearch}</button>}
+        {query && <button type="button" onClick={() => setQuery("")}><DocsText size="label" component="span">{labels.clearSearch}</DocsText></button>}
       </div>
 
       {normalizedQuery && (
         <div className={styles.searchResults}>
-          <span className={styles.searchCount}>{labels.searchResultsCount.replace("{count}", String(matchingEndpoints.length))}</span>
+          <DocsText className={styles.searchCount} size="label" component="span">{labels.searchResultsCount.replace("{count}", String(matchingEndpoints.length))}</DocsText>
           {matchingEndpoints.map(({ section, endpoint }) => (
             <button
               className={styles.searchResult}
@@ -378,19 +410,19 @@ export function DeveloperDocs({
               key={`${section.id}-${endpoint.id}`}
               onClick={() => chooseEndpoint(section, endpoint)}
             >
-              <span className={`${styles.methodBadge} ${methodClass[endpoint.method]}`}>{endpoint.method}</span>
-              <span><strong>{endpoint.title}</strong><small>{section.label} · {endpoint.path}</small></span>
+              <DocsText className={`${styles.methodBadge} ${methodClass[endpoint.method]}`} size="caption" component="span">{endpoint.method}</DocsText>
+              <span><DocsText size="compact" component="strong">{endpoint.title}</DocsText><DocsText size="caption" component="small">{section.label} · {endpoint.path}</DocsText></span>
             </button>
           ))}
-          {matchingEndpoints.length === 0 && <p className={styles.emptyHint}>{labels.noSearchResults}</p>}
+          {matchingEndpoints.length === 0 && <DocsText className={styles.emptyHint} size="compact" component="p">{labels.noSearchResults}</DocsText>}
         </div>
       )}
 
       <div className={styles.workspace}>
         <aside className={styles.featureNav} aria-label="API documentation sections">
           <div className={styles.navHeading}>
-            <strong>{labels.apiAreas}</strong>
-            <span>{sections.length} {labels.sectionCount}</span>
+            <DocsText size="compact" component="strong">{labels.apiAreas}</DocsText>
+            <DocsText size="caption" component="span">{sections.length} {labels.sectionCount}</DocsText>
           </div>
           {groups.map((group) => {
             const groupSections = group.sectionIds
@@ -399,7 +431,7 @@ export function DeveloperDocs({
             if (groupSections.length === 0) return null;
             return (
               <div className={styles.featureGroup} key={group.id}>
-                <h2>{group.label}</h2>
+                <DocsText size="label" component="h2">{group.label}</DocsText>
                 {groupSections.map((section) => (
                   <button
                     className={`${styles.sectionButton} ${selectedSection?.id === section.id ? styles.sectionButtonSelected : ""}`}
@@ -407,8 +439,8 @@ export function DeveloperDocs({
                     key={section.id}
                     onClick={() => chooseSection(section)}
                   >
-                    <span>{section.label}</span>
-                    <small>{section.endpoints.length} {section.endpoints.length === 1 ? labels.endpointCountSingular : labels.endpointCountPlural}</small>
+                    <DocsText size="compact" component="span">{section.label}</DocsText>
+                    <DocsText size="caption" component="small">{section.endpoints.length} {section.endpoints.length === 1 ? labels.endpointCountSingular : labels.endpointCountPlural}</DocsText>
                   </button>
                 ))}
               </div>
@@ -421,9 +453,9 @@ export function DeveloperDocs({
             <>
               <div className={styles.endpointNav} aria-label={`${selectedSection.label} endpoints`}>
                 <div className={styles.sectionIntro}>
-                  <span className={styles.eyebrow}>{labels.documentationSection}</span>
-                  <h2>{selectedSection.label}</h2>
-                  {selectedSection.description && <p>{selectedSection.description}</p>}
+                  <DocsText className={styles.eyebrow} size="label" component="span">{labels.documentationSection}</DocsText>
+                  <DocsText size="section" component="h2">{selectedSection.label}</DocsText>
+                  {selectedSection.description && <DocsText size="body" component="p">{selectedSection.description}</DocsText>}
                 </div>
                 <div className={styles.endpointTabs} role="tablist">
                   {selectedSection.endpoints.map((endpoint) => (
@@ -435,17 +467,17 @@ export function DeveloperDocs({
                       aria-selected={selectedEndpoint?.id === endpoint.id}
                       onClick={() => chooseEndpoint(selectedSection, endpoint)}
                     >
-                      <span className={`${styles.methodBadge} ${methodClass[endpoint.method]}`}>{endpoint.method}</span>
-                      {endpoint.title}
+                      <DocsText className={`${styles.methodBadge} ${methodClass[endpoint.method]}`} size="caption" component="span">{endpoint.method}</DocsText>
+                      <DocsText size="compact" component="span">{endpoint.title}</DocsText>
                     </button>
                   ))}
-                  {selectedSection.endpoints.length === 0 && <span className={styles.emptyHint}>{labels.noEndpoints}</span>}
+                  {selectedSection.endpoints.length === 0 && <DocsText className={styles.emptyHint} size="compact" component="span">{labels.noEndpoints}</DocsText>}
                 </div>
               </div>
               {selectedEndpoint && <DeveloperDocsEndpointCard endpoint={selectedEndpoint} labels={labels.endpoint} onCopy={onCopy} />}
             </>
           ) : (
-            <div className={styles.emptyState}>{labels.noSections}</div>
+            <DocsText className={styles.emptyState} size="body" component="div">{labels.noSections}</DocsText>
           )}
         </main>
       </div>
