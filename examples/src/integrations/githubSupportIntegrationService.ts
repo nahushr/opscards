@@ -1,4 +1,4 @@
-import secrets from "./secrets.json";
+import secrets from "./exampleIntegrationDefaults";
 
 export const DEFAULT_GITHUB_SUPPORT_CONFIG = secrets.github;
 

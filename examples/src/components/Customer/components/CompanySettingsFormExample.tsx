@@ -10,7 +10,7 @@ import {
 import { companySettingsFormProps } from "../data/companysettingsform-data.tsx";
 import SupportGridExample from "../../SupportContactUs/components/SupportGridExample";
 import { supportQueueOverviewProps } from "../../SupportContactUs/data";
-import secrets from "../../../integrations/secrets.json";
+import secrets from "../../../integrations/exampleIntegrationDefaults";
 
 const CSC_KEY = secrets.countrystatecity.apiKey;
 

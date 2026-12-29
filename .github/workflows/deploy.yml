@@ -18,15 +18,32 @@ jobs:
     name: Build package and demo
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: opscards
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+        with:
+          path: opscards
+
+      - name: Check out PolyForm
+        uses: actions/checkout@v6
+        with:
+          repository: nahushr/polyform
+          path: polyform
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: opscards/package-lock.json
+
+      - name: Install and build PolyForm
+        run: |
+          npm ci --prefix ../polyform
+          npm run build --prefix ../polyform
 
       - name: Install dependencies
         run: npm ci
@@ -42,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: opscards-example
-          path: examples/dist
+          path: opscards/examples/dist
           if-no-files-found: error
 
       - name: Verify the published package contents
@@ -57,17 +74,33 @@ jobs:
       github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: opscards
     steps:
       - name: Check out source with full history
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          path: opscards
+
+      - name: Check out PolyForm
+        uses: actions/checkout@v6
+        with:
+          repository: nahushr/polyform
+          path: polyform
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: opscards/package-lock.json
+
+      - name: Install and build PolyForm
+        run: |
+          npm ci --prefix ../polyform
+          npm run build --prefix ../polyform
 
       - name: Install dependencies
         run: npm ci
@@ -129,9 +162,20 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    defaults:
+      run:
+        working-directory: opscards
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+        with:
+          path: opscards
+
+      - name: Check out PolyForm
+        uses: actions/checkout@v6
+        with:
+          repository: nahushr/polyform
+          path: polyform
 
       - name: Set up npm registry authentication
         uses: actions/setup-node@v6
@@ -139,6 +183,11 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
           scope: '@simplishelf'
+
+      - name: Install and build PolyForm
+        run: |
+          npm ci --prefix ../polyform
+          npm run build --prefix ../polyform
 
       - name: Install dependencies
         run: npm ci

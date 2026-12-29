@@ -6,9 +6,9 @@ import {
   type ShippoParcelInput,
 } from "@simplishelf/opscards";
 import type { AddressPoint, CustomShipmentAllocationRequest, FulfillmentCourier } from "@simplishelf/opscards";
-import secrets from "./secrets.json";
+import secrets from "./exampleIntegrationDefaults";
 
-// Sandbox-only credential loaded from gitignored secrets.json.
+// Credentials can be supplied through the host configuration.
 const SHIPPO_API_TOKEN = secrets.shippo.apiToken;
 const SHIPPO_API_VERSION = "2018-02-08";
 

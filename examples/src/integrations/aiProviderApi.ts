@@ -4,7 +4,7 @@ MIT License
 Copyright (c) 2026 Nahush Niraj Raichura
 */
 import type { ThreadCraftChatModel } from "@simplishelf/opscards";
-import secrets from "./secrets.json";
+import secrets from "./exampleIntegrationDefaults";
 
 export const DEFAULT_GEMINI_CONFIG = secrets.gemini;
 export const DEFAULT_GROQ_CONFIG = secrets.groq;

@@ -1,4 +1,4 @@
-import secrets from "./secrets.json";
+import secrets from "./exampleIntegrationDefaults";
 
 const GIPHY_API_KEY = secrets.giphy.apiKey;
 const GIPHY_API_BASE = "https://api.giphy.com/v1/gifs";
