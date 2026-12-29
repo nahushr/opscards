@@ -1,0 +1,4398 @@
+[
+  {
+    "userId": 1,
+    "userGroupId": 1
+  },
+  {
+    "userId": 1,
+    "userGroupId": 4
+  },
+  {
+    "userId": 2,
+    "userGroupId": 8
+  },
+  {
+    "userId": 2,
+    "userGroupId": 25
+  },
+  {
+    "userId": 3,
+    "userGroupId": 15
+  },
+  {
+    "userId": 3,
+    "userGroupId": 42
+  },
+  {
+    "userId": 4,
+    "userGroupId": 22
+  },
+  {
+    "userId": 4,
+    "userGroupId": 67
+  },
+  {
+    "userId": 5,
+    "userGroupId": 29
+  },
+  {
+    "userId": 5,
+    "userGroupId": 81
+  },
+  {
+    "userId": 6,
+    "userGroupId": 36
+  },
+  {
+    "userId": 6,
+    "userGroupId": 109
+  },
+  {
+    "userId": 7,
+    "userGroupId": 37
+  },
+  {
+    "userId": 7,
+    "userGroupId": 124
+  },
+  {
+    "userId": 8,
+    "userGroupId": 44
+  },
+  {
+    "userId": 8,
+    "userGroupId": 145
+  },
+  {
+    "userId": 9,
+    "userGroupId": 51
+  },
+  {
+    "userId": 9,
+    "userGroupId": 162
+  },
+  {
+    "userId": 10,
+    "userGroupId": 58
+  },
+  {
+    "userId": 10,
+    "userGroupId": 187
+  },
+  {
+    "userId": 11,
+    "userGroupId": 65
+  },
+  {
+    "userId": 11,
+    "userGroupId": 201
+  },
+  {
+    "userId": 12,
+    "userGroupId": 72
+  },
+  {
+    "userId": 12,
+    "userGroupId": 229
+  },
+  {
+    "userId": 13,
+    "userGroupId": 73
+  },
+  {
+    "userId": 13,
+    "userGroupId": 244
+  },
+  {
+    "userId": 14,
+    "userGroupId": 80
+  },
+  {
+    "userId": 14,
+    "userGroupId": 265
+  },
+  {
+    "userId": 15,
+    "userGroupId": 87
+  },
+  {
+    "userId": 15,
+    "userGroupId": 282
+  },
+  {
+    "userId": 16,
+    "userGroupId": 94
+  },
+  {
+    "userId": 16,
+    "userGroupId": 307
+  },
+  {
+    "userId": 17,
+    "userGroupId": 101
+  },
+  {
+    "userId": 17,
+    "userGroupId": 321
+  },
+  {
+    "userId": 18,
+    "userGroupId": 108
+  },
+  {
+    "userId": 18,
+    "userGroupId": 349
+  },
+  {
+    "userId": 19,
+    "userGroupId": 109
+  },
+  {
+    "userId": 19,
+    "userGroupId": 364
+  },
+  {
+    "userId": 20,
+    "userGroupId": 116
+  },
+  {
+    "userId": 20,
+    "userGroupId": 385
+  },
+  {
+    "userId": 21,
+    "userGroupId": 123
+  },
+  {
+    "userId": 21,
+    "userGroupId": 402
+  },
+  {
+    "userId": 22,
+    "userGroupId": 130
+  },
+  {
+    "userId": 22,
+    "userGroupId": 427
+  },
+  {
+    "userId": 23,
+    "userGroupId": 137
+  },
+  {
+    "userId": 23,
+    "userGroupId": 441
+  },
+  {
+    "userId": 24,
+    "userGroupId": 144
+  },
+  {
+    "userId": 24,
+    "userGroupId": 469
+  },
+  {
+    "userId": 25,
+    "userGroupId": 145
+  },
+  {
+    "userId": 25,
+    "userGroupId": 484
+  },
+  {
+    "userId": 26,
+    "userGroupId": 152
+  },
+  {
+    "userId": 26,
+    "userGroupId": 5
+  },
+  {
+    "userId": 27,
+    "userGroupId": 159
+  },
+  {
+    "userId": 27,
+    "userGroupId": 22
+  },
+  {
+    "userId": 28,
+    "userGroupId": 166
+  },
+  {
+    "userId": 28,
+    "userGroupId": 47
+  },
+  {
+    "userId": 29,
+    "userGroupId": 173
+  },
+  {
+    "userId": 29,
+    "userGroupId": 61
+  },
+  {
+    "userId": 30,
+    "userGroupId": 180
+  },
+  {
+    "userId": 30,
+    "userGroupId": 89
+  },
+  {
+    "userId": 31,
+    "userGroupId": 181
+  },
+  {
+    "userId": 31,
+    "userGroupId": 104
+  },
+  {
+    "userId": 32,
+    "userGroupId": 188
+  },
+  {
+    "userId": 32,
+    "userGroupId": 125
+  },
+  {
+    "userId": 33,
+    "userGroupId": 195
+  },
+  {
+    "userId": 33,
+    "userGroupId": 142
+  },
+  {
+    "userId": 34,
+    "userGroupId": 202
+  },
+  {
+    "userId": 34,
+    "userGroupId": 167
+  },
+  {
+    "userId": 35,
+    "userGroupId": 209
+  },
+  {
+    "userId": 35,
+    "userGroupId": 181
+  },
+  {
+    "userId": 36,
+    "userGroupId": 216
+  },
+  {
+    "userId": 36,
+    "userGroupId": 209
+  },
+  {
+    "userId": 37,
+    "userGroupId": 217
+  },
+  {
+    "userId": 37,
+    "userGroupId": 224
+  },
+  {
+    "userId": 38,
+    "userGroupId": 224
+  },
+  {
+    "userId": 38,
+    "userGroupId": 245
+  },
+  {
+    "userId": 39,
+    "userGroupId": 231
+  },
+  {
+    "userId": 39,
+    "userGroupId": 262
+  },
+  {
+    "userId": 40,
+    "userGroupId": 238
+  },
+  {
+    "userId": 40,
+    "userGroupId": 287
+  },
+  {
+    "userId": 41,
+    "userGroupId": 245
+  },
+  {
+    "userId": 41,
+    "userGroupId": 301
+  },
+  {
+    "userId": 42,
+    "userGroupId": 252
+  },
+  {
+    "userId": 42,
+    "userGroupId": 329
+  },
+  {
+    "userId": 43,
+    "userGroupId": 253
+  },
+  {
+    "userId": 43,
+    "userGroupId": 344
+  },
+  {
+    "userId": 44,
+    "userGroupId": 260
+  },
+  {
+    "userId": 44,
+    "userGroupId": 365
+  },
+  {
+    "userId": 45,
+    "userGroupId": 267
+  },
+  {
+    "userId": 45,
+    "userGroupId": 382
+  },
+  {
+    "userId": 46,
+    "userGroupId": 274
+  },
+  {
+    "userId": 46,
+    "userGroupId": 407
+  },
+  {
+    "userId": 47,
+    "userGroupId": 281
+  },
+  {
+    "userId": 47,
+    "userGroupId": 421
+  },
+  {
+    "userId": 48,
+    "userGroupId": 288
+  },
+  {
+    "userId": 48,
+    "userGroupId": 449
+  },
+  {
+    "userId": 49,
+    "userGroupId": 289
+  },
+  {
+    "userId": 49,
+    "userGroupId": 464
+  },
+  {
+    "userId": 50,
+    "userGroupId": 296
+  },
+  {
+    "userId": 50,
+    "userGroupId": 485
+  },
+  {
+    "userId": 51,
+    "userGroupId": 303
+  },
+  {
+    "userId": 51,
+    "userGroupId": 2
+  },
+  {
+    "userId": 52,
+    "userGroupId": 310
+  },
+  {
+    "userId": 52,
+    "userGroupId": 27
+  },
+  {
+    "userId": 53,
+    "userGroupId": 317
+  },
+  {
+    "userId": 53,
+    "userGroupId": 41
+  },
+  {
+    "userId": 54,
+    "userGroupId": 324
+  },
+  {
+    "userId": 54,
+    "userGroupId": 69
+  },
+  {
+    "userId": 55,
+    "userGroupId": 325
+  },
+  {
+    "userId": 55,
+    "userGroupId": 84
+  },
+  {
+    "userId": 56,
+    "userGroupId": 332
+  },
+  {
+    "userId": 56,
+    "userGroupId": 105
+  },
+  {
+    "userId": 57,
+    "userGroupId": 339
+  },
+  {
+    "userId": 57,
+    "userGroupId": 122
+  },
+  {
+    "userId": 58,
+    "userGroupId": 346
+  },
+  {
+    "userId": 58,
+    "userGroupId": 147
+  },
+  {
+    "userId": 59,
+    "userGroupId": 353
+  },
+  {
+    "userId": 59,
+    "userGroupId": 161
+  },
+  {
+    "userId": 60,
+    "userGroupId": 360
+  },
+  {
+    "userId": 60,
+    "userGroupId": 189
+  },
+  {
+    "userId": 61,
+    "userGroupId": 361
+  },
+  {
+    "userId": 61,
+    "userGroupId": 204
+  },
+  {
+    "userId": 62,
+    "userGroupId": 368
+  },
+  {
+    "userId": 62,
+    "userGroupId": 225
+  },
+  {
+    "userId": 63,
+    "userGroupId": 375
+  },
+  {
+    "userId": 63,
+    "userGroupId": 242
+  },
+  {
+    "userId": 64,
+    "userGroupId": 382
+  },
+  {
+    "userId": 64,
+    "userGroupId": 267
+  },
+  {
+    "userId": 65,
+    "userGroupId": 389
+  },
+  {
+    "userId": 65,
+    "userGroupId": 281
+  },
+  {
+    "userId": 66,
+    "userGroupId": 396
+  },
+  {
+    "userId": 66,
+    "userGroupId": 309
+  },
+  {
+    "userId": 67,
+    "userGroupId": 397
+  },
+  {
+    "userId": 67,
+    "userGroupId": 324
+  },
+  {
+    "userId": 68,
+    "userGroupId": 404
+  },
+  {
+    "userId": 68,
+    "userGroupId": 345
+  },
+  {
+    "userId": 69,
+    "userGroupId": 411
+  },
+  {
+    "userId": 69,
+    "userGroupId": 362
+  },
+  {
+    "userId": 70,
+    "userGroupId": 418
+  },
+  {
+    "userId": 70,
+    "userGroupId": 387
+  },
+  {
+    "userId": 71,
+    "userGroupId": 425
+  },
+  {
+    "userId": 71,
+    "userGroupId": 401
+  },
+  {
+    "userId": 72,
+    "userGroupId": 432
+  },
+  {
+    "userId": 72,
+    "userGroupId": 429
+  },
+  {
+    "userId": 73,
+    "userGroupId": 433
+  },
+  {
+    "userId": 73,
+    "userGroupId": 444
+  },
+  {
+    "userId": 74,
+    "userGroupId": 440
+  },
+  {
+    "userId": 74,
+    "userGroupId": 465
+  },
+  {
+    "userId": 75,
+    "userGroupId": 447
+  },
+  {
+    "userId": 75,
+    "userGroupId": 482
+  },
+  {
+    "userId": 76,
+    "userGroupId": 454
+  },
+  {
+    "userId": 76,
+    "userGroupId": 7
+  },
+  {
+    "userId": 77,
+    "userGroupId": 461
+  },
+  {
+    "userId": 77,
+    "userGroupId": 21
+  },
+  {
+    "userId": 78,
+    "userGroupId": 468
+  },
+  {
+    "userId": 78,
+    "userGroupId": 49
+  },
+  {
+    "userId": 79,
+    "userGroupId": 469
+  },
+  {
+    "userId": 79,
+    "userGroupId": 64
+  },
+  {
+    "userId": 80,
+    "userGroupId": 476
+  },
+  {
+    "userId": 80,
+    "userGroupId": 85
+  },
+  {
+    "userId": 81,
+    "userGroupId": 483
+  },
+  {
+    "userId": 81,
+    "userGroupId": 102
+  },
+  {
+    "userId": 82,
+    "userGroupId": 490
+  },
+  {
+    "userId": 82,
+    "userGroupId": 127
+  },
+  {
+    "userId": 83,
+    "userGroupId": 497
+  },
+  {
+    "userId": 83,
+    "userGroupId": 141
+  },
+  {
+    "userId": 84,
+    "userGroupId": 6
+  },
+  {
+    "userId": 84,
+    "userGroupId": 169
+  },
+  {
+    "userId": 85,
+    "userGroupId": 1
+  },
+  {
+    "userId": 85,
+    "userGroupId": 184
+  },
+  {
+    "userId": 86,
+    "userGroupId": 8
+  },
+  {
+    "userId": 86,
+    "userGroupId": 205
+  },
+  {
+    "userId": 87,
+    "userGroupId": 21
+  },
+  {
+    "userId": 87,
+    "userGroupId": 222
+  },
+  {
+    "userId": 88,
+    "userGroupId": 28
+  },
+  {
+    "userId": 88,
+    "userGroupId": 247
+  },
+  {
+    "userId": 89,
+    "userGroupId": 35
+  },
+  {
+    "userId": 89,
+    "userGroupId": 261
+  },
+  {
+    "userId": 90,
+    "userGroupId": 42
+  },
+  {
+    "userId": 90,
+    "userGroupId": 289
+  },
+  {
+    "userId": 91,
+    "userGroupId": 37
+  },
+  {
+    "userId": 91,
+    "userGroupId": 304
+  },
+  {
+    "userId": 92,
+    "userGroupId": 44
+  },
+  {
+    "userId": 92,
+    "userGroupId": 325
+  },
+  {
+    "userId": 93,
+    "userGroupId": 57
+  },
+  {
+    "userId": 93,
+    "userGroupId": 342
+  },
+  {
+    "userId": 94,
+    "userGroupId": 64
+  },
+  {
+    "userId": 94,
+    "userGroupId": 367
+  },
+  {
+    "userId": 95,
+    "userGroupId": 71
+  },
+  {
+    "userId": 95,
+    "userGroupId": 381
+  },
+  {
+    "userId": 96,
+    "userGroupId": 78
+  },
+  {
+    "userId": 96,
+    "userGroupId": 409
+  },
+  {
+    "userId": 97,
+    "userGroupId": 73
+  },
+  {
+    "userId": 97,
+    "userGroupId": 424
+  },
+  {
+    "userId": 98,
+    "userGroupId": 80
+  },
+  {
+    "userId": 98,
+    "userGroupId": 445
+  },
+  {
+    "userId": 99,
+    "userGroupId": 93
+  },
+  {
+    "userId": 99,
+    "userGroupId": 462
+  },
+  {
+    "userId": 100,
+    "userGroupId": 100
+  },
+  {
+    "userId": 100,
+    "userGroupId": 487
+  },
+  {
+    "userId": 101,
+    "userGroupId": 107
+  },
+  {
+    "userId": 101,
+    "userGroupId": 1
+  },
+  {
+    "userId": 102,
+    "userGroupId": 114
+  },
+  {
+    "userId": 102,
+    "userGroupId": 29
+  },
+  {
+    "userId": 103,
+    "userGroupId": 109
+  },
+  {
+    "userId": 103,
+    "userGroupId": 44
+  },
+  {
+    "userId": 104,
+    "userGroupId": 116
+  },
+  {
+    "userId": 104,
+    "userGroupId": 65
+  },
+  {
+    "userId": 105,
+    "userGroupId": 129
+  },
+  {
+    "userId": 105,
+    "userGroupId": 82
+  },
+  {
+    "userId": 106,
+    "userGroupId": 136
+  },
+  {
+    "userId": 106,
+    "userGroupId": 107
+  },
+  {
+    "userId": 107,
+    "userGroupId": 143
+  },
+  {
+    "userId": 107,
+    "userGroupId": 121
+  },
+  {
+    "userId": 108,
+    "userGroupId": 150
+  },
+  {
+    "userId": 108,
+    "userGroupId": 149
+  },
+  {
+    "userId": 109,
+    "userGroupId": 145
+  },
+  {
+    "userId": 109,
+    "userGroupId": 164
+  },
+  {
+    "userId": 110,
+    "userGroupId": 152
+  },
+  {
+    "userId": 110,
+    "userGroupId": 185
+  },
+  {
+    "userId": 111,
+    "userGroupId": 165
+  },
+  {
+    "userId": 111,
+    "userGroupId": 202
+  },
+  {
+    "userId": 112,
+    "userGroupId": 172
+  },
+  {
+    "userId": 112,
+    "userGroupId": 227
+  },
+  {
+    "userId": 113,
+    "userGroupId": 179
+  },
+  {
+    "userId": 113,
+    "userGroupId": 241
+  },
+  {
+    "userId": 114,
+    "userGroupId": 186
+  },
+  {
+    "userId": 114,
+    "userGroupId": 269
+  },
+  {
+    "userId": 115,
+    "userGroupId": 181
+  },
+  {
+    "userId": 115,
+    "userGroupId": 284
+  },
+  {
+    "userId": 116,
+    "userGroupId": 188
+  },
+  {
+    "userId": 116,
+    "userGroupId": 305
+  },
+  {
+    "userId": 117,
+    "userGroupId": 201
+  },
+  {
+    "userId": 117,
+    "userGroupId": 322
+  },
+  {
+    "userId": 118,
+    "userGroupId": 208
+  },
+  {
+    "userId": 118,
+    "userGroupId": 347
+  },
+  {
+    "userId": 119,
+    "userGroupId": 215
+  },
+  {
+    "userId": 119,
+    "userGroupId": 361
+  },
+  {
+    "userId": 120,
+    "userGroupId": 222
+  },
+  {
+    "userId": 120,
+    "userGroupId": 389
+  },
+  {
+    "userId": 121,
+    "userGroupId": 217
+  },
+  {
+    "userId": 121,
+    "userGroupId": 404
+  },
+  {
+    "userId": 122,
+    "userGroupId": 224
+  },
+  {
+    "userId": 122,
+    "userGroupId": 425
+  },
+  {
+    "userId": 123,
+    "userGroupId": 237
+  },
+  {
+    "userId": 123,
+    "userGroupId": 442
+  },
+  {
+    "userId": 124,
+    "userGroupId": 244
+  },
+  {
+    "userId": 124,
+    "userGroupId": 467
+  },
+  {
+    "userId": 125,
+    "userGroupId": 251
+  },
+  {
+    "userId": 125,
+    "userGroupId": 481
+  },
+  {
+    "userId": 126,
+    "userGroupId": 258
+  },
+  {
+    "userId": 126,
+    "userGroupId": 9
+  },
+  {
+    "userId": 127,
+    "userGroupId": 253
+  },
+  {
+    "userId": 127,
+    "userGroupId": 24
+  },
+  {
+    "userId": 128,
+    "userGroupId": 260
+  },
+  {
+    "userId": 128,
+    "userGroupId": 45
+  },
+  {
+    "userId": 129,
+    "userGroupId": 273
+  },
+  {
+    "userId": 129,
+    "userGroupId": 62
+  },
+  {
+    "userId": 130,
+    "userGroupId": 280
+  },
+  {
+    "userId": 130,
+    "userGroupId": 87
+  },
+  {
+    "userId": 131,
+    "userGroupId": 287
+  },
+  {
+    "userId": 131,
+    "userGroupId": 101
+  },
+  {
+    "userId": 132,
+    "userGroupId": 294
+  },
+  {
+    "userId": 132,
+    "userGroupId": 129
+  },
+  {
+    "userId": 133,
+    "userGroupId": 289
+  },
+  {
+    "userId": 133,
+    "userGroupId": 144
+  },
+  {
+    "userId": 134,
+    "userGroupId": 296
+  },
+  {
+    "userId": 134,
+    "userGroupId": 165
+  },
+  {
+    "userId": 135,
+    "userGroupId": 309
+  },
+  {
+    "userId": 135,
+    "userGroupId": 182
+  },
+  {
+    "userId": 136,
+    "userGroupId": 316
+  },
+  {
+    "userId": 136,
+    "userGroupId": 207
+  },
+  {
+    "userId": 137,
+    "userGroupId": 323
+  },
+  {
+    "userId": 137,
+    "userGroupId": 221
+  },
+  {
+    "userId": 138,
+    "userGroupId": 330
+  },
+  {
+    "userId": 138,
+    "userGroupId": 249
+  },
+  {
+    "userId": 139,
+    "userGroupId": 325
+  },
+  {
+    "userId": 139,
+    "userGroupId": 264
+  },
+  {
+    "userId": 140,
+    "userGroupId": 332
+  },
+  {
+    "userId": 140,
+    "userGroupId": 285
+  },
+  {
+    "userId": 141,
+    "userGroupId": 345
+  },
+  {
+    "userId": 141,
+    "userGroupId": 302
+  },
+  {
+    "userId": 142,
+    "userGroupId": 352
+  },
+  {
+    "userId": 142,
+    "userGroupId": 327
+  },
+  {
+    "userId": 143,
+    "userGroupId": 359
+  },
+  {
+    "userId": 143,
+    "userGroupId": 341
+  },
+  {
+    "userId": 144,
+    "userGroupId": 366
+  },
+  {
+    "userId": 144,
+    "userGroupId": 369
+  },
+  {
+    "userId": 145,
+    "userGroupId": 361
+  },
+  {
+    "userId": 145,
+    "userGroupId": 384
+  },
+  {
+    "userId": 146,
+    "userGroupId": 368
+  },
+  {
+    "userId": 146,
+    "userGroupId": 405
+  },
+  {
+    "userId": 147,
+    "userGroupId": 381
+  },
+  {
+    "userId": 147,
+    "userGroupId": 422
+  },
+  {
+    "userId": 148,
+    "userGroupId": 388
+  },
+  {
+    "userId": 148,
+    "userGroupId": 447
+  },
+  {
+    "userId": 149,
+    "userGroupId": 395
+  },
+  {
+    "userId": 149,
+    "userGroupId": 461
+  },
+  {
+    "userId": 150,
+    "userGroupId": 402
+  },
+  {
+    "userId": 150,
+    "userGroupId": 489
+  },
+  {
+    "userId": 151,
+    "userGroupId": 397
+  },
+  {
+    "userId": 151,
+    "userGroupId": 4
+  },
+  {
+    "userId": 152,
+    "userGroupId": 404
+  },
+  {
+    "userId": 152,
+    "userGroupId": 25
+  },
+  {
+    "userId": 153,
+    "userGroupId": 417
+  },
+  {
+    "userId": 153,
+    "userGroupId": 42
+  },
+  {
+    "userId": 154,
+    "userGroupId": 424
+  },
+  {
+    "userId": 154,
+    "userGroupId": 67
+  },
+  {
+    "userId": 155,
+    "userGroupId": 431
+  },
+  {
+    "userId": 155,
+    "userGroupId": 81
+  },
+  {
+    "userId": 156,
+    "userGroupId": 438
+  },
+  {
+    "userId": 156,
+    "userGroupId": 109
+  },
+  {
+    "userId": 157,
+    "userGroupId": 433
+  },
+  {
+    "userId": 157,
+    "userGroupId": 124
+  },
+  {
+    "userId": 158,
+    "userGroupId": 440
+  },
+  {
+    "userId": 158,
+    "userGroupId": 145
+  },
+  {
+    "userId": 159,
+    "userGroupId": 453
+  },
+  {
+    "userId": 159,
+    "userGroupId": 162
+  },
+  {
+    "userId": 160,
+    "userGroupId": 460
+  },
+  {
+    "userId": 160,
+    "userGroupId": 187
+  },
+  {
+    "userId": 161,
+    "userGroupId": 467
+  },
+  {
+    "userId": 161,
+    "userGroupId": 201
+  },
+  {
+    "userId": 162,
+    "userGroupId": 474
+  },
+  {
+    "userId": 162,
+    "userGroupId": 229
+  },
+  {
+    "userId": 163,
+    "userGroupId": 469
+  },
+  {
+    "userId": 163,
+    "userGroupId": 244
+  },
+  {
+    "userId": 164,
+    "userGroupId": 476
+  },
+  {
+    "userId": 164,
+    "userGroupId": 265
+  },
+  {
+    "userId": 165,
+    "userGroupId": 489
+  },
+  {
+    "userId": 165,
+    "userGroupId": 282
+  },
+  {
+    "userId": 166,
+    "userGroupId": 496
+  },
+  {
+    "userId": 166,
+    "userGroupId": 307
+  },
+  {
+    "userId": 167,
+    "userGroupId": 5
+  },
+  {
+    "userId": 167,
+    "userGroupId": 321
+  },
+  {
+    "userId": 168,
+    "userGroupId": 12
+  },
+  {
+    "userId": 168,
+    "userGroupId": 349
+  },
+  {
+    "userId": 169,
+    "userGroupId": 1
+  },
+  {
+    "userId": 169,
+    "userGroupId": 364
+  },
+  {
+    "userId": 170,
+    "userGroupId": 8
+  },
+  {
+    "userId": 170,
+    "userGroupId": 385
+  },
+  {
+    "userId": 171,
+    "userGroupId": 27
+  },
+  {
+    "userId": 171,
+    "userGroupId": 402
+  },
+  {
+    "userId": 172,
+    "userGroupId": 34
+  },
+  {
+    "userId": 172,
+    "userGroupId": 427
+  },
+  {
+    "userId": 173,
+    "userGroupId": 41
+  },
+  {
+    "userId": 173,
+    "userGroupId": 441
+  },
+  {
+    "userId": 174,
+    "userGroupId": 48
+  },
+  {
+    "userId": 174,
+    "userGroupId": 469
+  },
+  {
+    "userId": 175,
+    "userGroupId": 37
+  },
+  {
+    "userId": 175,
+    "userGroupId": 484
+  },
+  {
+    "userId": 176,
+    "userGroupId": 44
+  },
+  {
+    "userId": 176,
+    "userGroupId": 5
+  },
+  {
+    "userId": 177,
+    "userGroupId": 63
+  },
+  {
+    "userId": 177,
+    "userGroupId": 22
+  },
+  {
+    "userId": 178,
+    "userGroupId": 70
+  },
+  {
+    "userId": 178,
+    "userGroupId": 47
+  },
+  {
+    "userId": 179,
+    "userGroupId": 77
+  },
+  {
+    "userId": 179,
+    "userGroupId": 61
+  },
+  {
+    "userId": 180,
+    "userGroupId": 84
+  },
+  {
+    "userId": 180,
+    "userGroupId": 89
+  },
+  {
+    "userId": 181,
+    "userGroupId": 73
+  },
+  {
+    "userId": 181,
+    "userGroupId": 104
+  },
+  {
+    "userId": 182,
+    "userGroupId": 80
+  },
+  {
+    "userId": 182,
+    "userGroupId": 125
+  },
+  {
+    "userId": 183,
+    "userGroupId": 99
+  },
+  {
+    "userId": 183,
+    "userGroupId": 142
+  },
+  {
+    "userId": 184,
+    "userGroupId": 106
+  },
+  {
+    "userId": 184,
+    "userGroupId": 167
+  },
+  {
+    "userId": 185,
+    "userGroupId": 113
+  },
+  {
+    "userId": 185,
+    "userGroupId": 181
+  },
+  {
+    "userId": 186,
+    "userGroupId": 120
+  },
+  {
+    "userId": 186,
+    "userGroupId": 209
+  },
+  {
+    "userId": 187,
+    "userGroupId": 109
+  },
+  {
+    "userId": 187,
+    "userGroupId": 224
+  },
+  {
+    "userId": 188,
+    "userGroupId": 116
+  },
+  {
+    "userId": 188,
+    "userGroupId": 245
+  },
+  {
+    "userId": 189,
+    "userGroupId": 135
+  },
+  {
+    "userId": 189,
+    "userGroupId": 262
+  },
+  {
+    "userId": 190,
+    "userGroupId": 142
+  },
+  {
+    "userId": 190,
+    "userGroupId": 287
+  },
+  {
+    "userId": 191,
+    "userGroupId": 149
+  },
+  {
+    "userId": 191,
+    "userGroupId": 301
+  },
+  {
+    "userId": 192,
+    "userGroupId": 156
+  },
+  {
+    "userId": 192,
+    "userGroupId": 329
+  },
+  {
+    "userId": 193,
+    "userGroupId": 145
+  },
+  {
+    "userId": 193,
+    "userGroupId": 344
+  },
+  {
+    "userId": 194,
+    "userGroupId": 152
+  },
+  {
+    "userId": 194,
+    "userGroupId": 365
+  },
+  {
+    "userId": 195,
+    "userGroupId": 171
+  },
+  {
+    "userId": 195,
+    "userGroupId": 382
+  },
+  {
+    "userId": 196,
+    "userGroupId": 178
+  },
+  {
+    "userId": 196,
+    "userGroupId": 407
+  },
+  {
+    "userId": 197,
+    "userGroupId": 185
+  },
+  {
+    "userId": 197,
+    "userGroupId": 421
+  },
+  {
+    "userId": 198,
+    "userGroupId": 192
+  },
+  {
+    "userId": 198,
+    "userGroupId": 449
+  },
+  {
+    "userId": 199,
+    "userGroupId": 181
+  },
+  {
+    "userId": 199,
+    "userGroupId": 464
+  },
+  {
+    "userId": 200,
+    "userGroupId": 188
+  },
+  {
+    "userId": 200,
+    "userGroupId": 485
+  },
+  {
+    "userId": 201,
+    "userGroupId": 207
+  },
+  {
+    "userId": 201,
+    "userGroupId": 2
+  },
+  {
+    "userId": 202,
+    "userGroupId": 214
+  },
+  {
+    "userId": 202,
+    "userGroupId": 27
+  },
+  {
+    "userId": 203,
+    "userGroupId": 221
+  },
+  {
+    "userId": 203,
+    "userGroupId": 41
+  },
+  {
+    "userId": 204,
+    "userGroupId": 228
+  },
+  {
+    "userId": 204,
+    "userGroupId": 69
+  },
+  {
+    "userId": 205,
+    "userGroupId": 217
+  },
+  {
+    "userId": 205,
+    "userGroupId": 84
+  },
+  {
+    "userId": 206,
+    "userGroupId": 224
+  },
+  {
+    "userId": 206,
+    "userGroupId": 105
+  },
+  {
+    "userId": 207,
+    "userGroupId": 243
+  },
+  {
+    "userId": 207,
+    "userGroupId": 122
+  },
+  {
+    "userId": 208,
+    "userGroupId": 250
+  },
+  {
+    "userId": 208,
+    "userGroupId": 147
+  },
+  {
+    "userId": 209,
+    "userGroupId": 257
+  },
+  {
+    "userId": 209,
+    "userGroupId": 161
+  },
+  {
+    "userId": 210,
+    "userGroupId": 264
+  },
+  {
+    "userId": 210,
+    "userGroupId": 189
+  },
+  {
+    "userId": 211,
+    "userGroupId": 253
+  },
+  {
+    "userId": 211,
+    "userGroupId": 204
+  },
+  {
+    "userId": 212,
+    "userGroupId": 260
+  },
+  {
+    "userId": 212,
+    "userGroupId": 225
+  },
+  {
+    "userId": 213,
+    "userGroupId": 279
+  },
+  {
+    "userId": 213,
+    "userGroupId": 242
+  },
+  {
+    "userId": 214,
+    "userGroupId": 286
+  },
+  {
+    "userId": 214,
+    "userGroupId": 267
+  },
+  {
+    "userId": 215,
+    "userGroupId": 293
+  },
+  {
+    "userId": 215,
+    "userGroupId": 281
+  },
+  {
+    "userId": 216,
+    "userGroupId": 300
+  },
+  {
+    "userId": 216,
+    "userGroupId": 309
+  },
+  {
+    "userId": 217,
+    "userGroupId": 289
+  },
+  {
+    "userId": 217,
+    "userGroupId": 324
+  },
+  {
+    "userId": 218,
+    "userGroupId": 296
+  },
+  {
+    "userId": 218,
+    "userGroupId": 345
+  },
+  {
+    "userId": 219,
+    "userGroupId": 315
+  },
+  {
+    "userId": 219,
+    "userGroupId": 362
+  },
+  {
+    "userId": 220,
+    "userGroupId": 322
+  },
+  {
+    "userId": 220,
+    "userGroupId": 387
+  },
+  {
+    "userId": 221,
+    "userGroupId": 329
+  },
+  {
+    "userId": 221,
+    "userGroupId": 401
+  },
+  {
+    "userId": 222,
+    "userGroupId": 336
+  },
+  {
+    "userId": 222,
+    "userGroupId": 429
+  },
+  {
+    "userId": 223,
+    "userGroupId": 325
+  },
+  {
+    "userId": 223,
+    "userGroupId": 444
+  },
+  {
+    "userId": 224,
+    "userGroupId": 332
+  },
+  {
+    "userId": 224,
+    "userGroupId": 465
+  },
+  {
+    "userId": 225,
+    "userGroupId": 351
+  },
+  {
+    "userId": 225,
+    "userGroupId": 482
+  },
+  {
+    "userId": 226,
+    "userGroupId": 358
+  },
+  {
+    "userId": 226,
+    "userGroupId": 7
+  },
+  {
+    "userId": 227,
+    "userGroupId": 365
+  },
+  {
+    "userId": 227,
+    "userGroupId": 21
+  },
+  {
+    "userId": 228,
+    "userGroupId": 372
+  },
+  {
+    "userId": 228,
+    "userGroupId": 49
+  },
+  {
+    "userId": 229,
+    "userGroupId": 361
+  },
+  {
+    "userId": 229,
+    "userGroupId": 64
+  },
+  {
+    "userId": 230,
+    "userGroupId": 368
+  },
+  {
+    "userId": 230,
+    "userGroupId": 85
+  },
+  {
+    "userId": 231,
+    "userGroupId": 387
+  },
+  {
+    "userId": 231,
+    "userGroupId": 102
+  },
+  {
+    "userId": 232,
+    "userGroupId": 394
+  },
+  {
+    "userId": 232,
+    "userGroupId": 127
+  },
+  {
+    "userId": 233,
+    "userGroupId": 401
+  },
+  {
+    "userId": 233,
+    "userGroupId": 141
+  },
+  {
+    "userId": 234,
+    "userGroupId": 408
+  },
+  {
+    "userId": 234,
+    "userGroupId": 169
+  },
+  {
+    "userId": 235,
+    "userGroupId": 397
+  },
+  {
+    "userId": 235,
+    "userGroupId": 184
+  },
+  {
+    "userId": 236,
+    "userGroupId": 404
+  },
+  {
+    "userId": 236,
+    "userGroupId": 205
+  },
+  {
+    "userId": 237,
+    "userGroupId": 423
+  },
+  {
+    "userId": 237,
+    "userGroupId": 222
+  },
+  {
+    "userId": 238,
+    "userGroupId": 430
+  },
+  {
+    "userId": 238,
+    "userGroupId": 247
+  },
+  {
+    "userId": 239,
+    "userGroupId": 437
+  },
+  {
+    "userId": 239,
+    "userGroupId": 261
+  },
+  {
+    "userId": 240,
+    "userGroupId": 444
+  },
+  {
+    "userId": 240,
+    "userGroupId": 289
+  },
+  {
+    "userId": 241,
+    "userGroupId": 433
+  },
+  {
+    "userId": 241,
+    "userGroupId": 304
+  },
+  {
+    "userId": 242,
+    "userGroupId": 440
+  },
+  {
+    "userId": 242,
+    "userGroupId": 325
+  },
+  {
+    "userId": 243,
+    "userGroupId": 459
+  },
+  {
+    "userId": 243,
+    "userGroupId": 342
+  },
+  {
+    "userId": 244,
+    "userGroupId": 466
+  },
+  {
+    "userId": 244,
+    "userGroupId": 367
+  },
+  {
+    "userId": 245,
+    "userGroupId": 473
+  },
+  {
+    "userId": 245,
+    "userGroupId": 381
+  },
+  {
+    "userId": 246,
+    "userGroupId": 480
+  },
+  {
+    "userId": 246,
+    "userGroupId": 409
+  },
+  {
+    "userId": 247,
+    "userGroupId": 469
+  },
+  {
+    "userId": 247,
+    "userGroupId": 424
+  },
+  {
+    "userId": 248,
+    "userGroupId": 476
+  },
+  {
+    "userId": 248,
+    "userGroupId": 445
+  },
+  {
+    "userId": 249,
+    "userGroupId": 495
+  },
+  {
+    "userId": 249,
+    "userGroupId": 462
+  },
+  {
+    "userId": 250,
+    "userGroupId": 4
+  },
+  {
+    "userId": 250,
+    "userGroupId": 487
+  },
+  {
+    "userId": 251,
+    "userGroupId": 11
+  },
+  {
+    "userId": 251,
+    "userGroupId": 1
+  },
+  {
+    "userId": 252,
+    "userGroupId": 18
+  },
+  {
+    "userId": 252,
+    "userGroupId": 29
+  },
+  {
+    "userId": 253,
+    "userGroupId": 1
+  },
+  {
+    "userId": 253,
+    "userGroupId": 44
+  },
+  {
+    "userId": 254,
+    "userGroupId": 8
+  },
+  {
+    "userId": 254,
+    "userGroupId": 65
+  },
+  {
+    "userId": 255,
+    "userGroupId": 33
+  },
+  {
+    "userId": 255,
+    "userGroupId": 82
+  },
+  {
+    "userId": 256,
+    "userGroupId": 40
+  },
+  {
+    "userId": 256,
+    "userGroupId": 107
+  },
+  {
+    "userId": 257,
+    "userGroupId": 47
+  },
+  {
+    "userId": 257,
+    "userGroupId": 121
+  },
+  {
+    "userId": 258,
+    "userGroupId": 54
+  },
+  {
+    "userId": 258,
+    "userGroupId": 149
+  },
+  {
+    "userId": 259,
+    "userGroupId": 37
+  },
+  {
+    "userId": 259,
+    "userGroupId": 164
+  },
+  {
+    "userId": 260,
+    "userGroupId": 44
+  },
+  {
+    "userId": 260,
+    "userGroupId": 185
+  },
+  {
+    "userId": 261,
+    "userGroupId": 69
+  },
+  {
+    "userId": 261,
+    "userGroupId": 202
+  },
+  {
+    "userId": 262,
+    "userGroupId": 76
+  },
+  {
+    "userId": 262,
+    "userGroupId": 227
+  },
+  {
+    "userId": 263,
+    "userGroupId": 83
+  },
+  {
+    "userId": 263,
+    "userGroupId": 241
+  },
+  {
+    "userId": 264,
+    "userGroupId": 90
+  },
+  {
+    "userId": 264,
+    "userGroupId": 269
+  },
+  {
+    "userId": 265,
+    "userGroupId": 73
+  },
+  {
+    "userId": 265,
+    "userGroupId": 284
+  },
+  {
+    "userId": 266,
+    "userGroupId": 80
+  },
+  {
+    "userId": 266,
+    "userGroupId": 305
+  },
+  {
+    "userId": 267,
+    "userGroupId": 105
+  },
+  {
+    "userId": 267,
+    "userGroupId": 322
+  },
+  {
+    "userId": 268,
+    "userGroupId": 112
+  },
+  {
+    "userId": 268,
+    "userGroupId": 347
+  },
+  {
+    "userId": 269,
+    "userGroupId": 119
+  },
+  {
+    "userId": 269,
+    "userGroupId": 361
+  },
+  {
+    "userId": 270,
+    "userGroupId": 126
+  },
+  {
+    "userId": 270,
+    "userGroupId": 389
+  },
+  {
+    "userId": 271,
+    "userGroupId": 109
+  },
+  {
+    "userId": 271,
+    "userGroupId": 404
+  },
+  {
+    "userId": 272,
+    "userGroupId": 116
+  },
+  {
+    "userId": 272,
+    "userGroupId": 425
+  },
+  {
+    "userId": 273,
+    "userGroupId": 141
+  },
+  {
+    "userId": 273,
+    "userGroupId": 442
+  },
+  {
+    "userId": 274,
+    "userGroupId": 148
+  },
+  {
+    "userId": 274,
+    "userGroupId": 467
+  },
+  {
+    "userId": 275,
+    "userGroupId": 155
+  },
+  {
+    "userId": 275,
+    "userGroupId": 481
+  },
+  {
+    "userId": 276,
+    "userGroupId": 162
+  },
+  {
+    "userId": 276,
+    "userGroupId": 9
+  },
+  {
+    "userId": 277,
+    "userGroupId": 145
+  },
+  {
+    "userId": 277,
+    "userGroupId": 24
+  },
+  {
+    "userId": 278,
+    "userGroupId": 152
+  },
+  {
+    "userId": 278,
+    "userGroupId": 45
+  },
+  {
+    "userId": 279,
+    "userGroupId": 177
+  },
+  {
+    "userId": 279,
+    "userGroupId": 62
+  },
+  {
+    "userId": 280,
+    "userGroupId": 184
+  },
+  {
+    "userId": 280,
+    "userGroupId": 87
+  },
+  {
+    "userId": 281,
+    "userGroupId": 191
+  },
+  {
+    "userId": 281,
+    "userGroupId": 101
+  },
+  {
+    "userId": 282,
+    "userGroupId": 198
+  },
+  {
+    "userId": 282,
+    "userGroupId": 129
+  },
+  {
+    "userId": 283,
+    "userGroupId": 181
+  },
+  {
+    "userId": 283,
+    "userGroupId": 144
+  },
+  {
+    "userId": 284,
+    "userGroupId": 188
+  },
+  {
+    "userId": 284,
+    "userGroupId": 165
+  },
+  {
+    "userId": 285,
+    "userGroupId": 213
+  },
+  {
+    "userId": 285,
+    "userGroupId": 182
+  },
+  {
+    "userId": 286,
+    "userGroupId": 220
+  },
+  {
+    "userId": 286,
+    "userGroupId": 207
+  },
+  {
+    "userId": 287,
+    "userGroupId": 227
+  },
+  {
+    "userId": 287,
+    "userGroupId": 221
+  },
+  {
+    "userId": 288,
+    "userGroupId": 234
+  },
+  {
+    "userId": 288,
+    "userGroupId": 249
+  },
+  {
+    "userId": 289,
+    "userGroupId": 217
+  },
+  {
+    "userId": 289,
+    "userGroupId": 264
+  },
+  {
+    "userId": 290,
+    "userGroupId": 224
+  },
+  {
+    "userId": 290,
+    "userGroupId": 285
+  },
+  {
+    "userId": 291,
+    "userGroupId": 249
+  },
+  {
+    "userId": 291,
+    "userGroupId": 302
+  },
+  {
+    "userId": 292,
+    "userGroupId": 256
+  },
+  {
+    "userId": 292,
+    "userGroupId": 327
+  },
+  {
+    "userId": 293,
+    "userGroupId": 263
+  },
+  {
+    "userId": 293,
+    "userGroupId": 341
+  },
+  {
+    "userId": 294,
+    "userGroupId": 270
+  },
+  {
+    "userId": 294,
+    "userGroupId": 369
+  },
+  {
+    "userId": 295,
+    "userGroupId": 253
+  },
+  {
+    "userId": 295,
+    "userGroupId": 384
+  },
+  {
+    "userId": 296,
+    "userGroupId": 260
+  },
+  {
+    "userId": 296,
+    "userGroupId": 405
+  },
+  {
+    "userId": 297,
+    "userGroupId": 285
+  },
+  {
+    "userId": 297,
+    "userGroupId": 422
+  },
+  {
+    "userId": 298,
+    "userGroupId": 292
+  },
+  {
+    "userId": 298,
+    "userGroupId": 447
+  },
+  {
+    "userId": 299,
+    "userGroupId": 299
+  },
+  {
+    "userId": 299,
+    "userGroupId": 461
+  },
+  {
+    "userId": 300,
+    "userGroupId": 306
+  },
+  {
+    "userId": 300,
+    "userGroupId": 489
+  },
+  {
+    "userId": 301,
+    "userGroupId": 289
+  },
+  {
+    "userId": 301,
+    "userGroupId": 4
+  },
+  {
+    "userId": 302,
+    "userGroupId": 296
+  },
+  {
+    "userId": 302,
+    "userGroupId": 25
+  },
+  {
+    "userId": 303,
+    "userGroupId": 321
+  },
+  {
+    "userId": 303,
+    "userGroupId": 42
+  },
+  {
+    "userId": 304,
+    "userGroupId": 328
+  },
+  {
+    "userId": 304,
+    "userGroupId": 67
+  },
+  {
+    "userId": 305,
+    "userGroupId": 335
+  },
+  {
+    "userId": 305,
+    "userGroupId": 81
+  },
+  {
+    "userId": 306,
+    "userGroupId": 342
+  },
+  {
+    "userId": 306,
+    "userGroupId": 109
+  },
+  {
+    "userId": 307,
+    "userGroupId": 325
+  },
+  {
+    "userId": 307,
+    "userGroupId": 124
+  },
+  {
+    "userId": 308,
+    "userGroupId": 332
+  },
+  {
+    "userId": 308,
+    "userGroupId": 145
+  },
+  {
+    "userId": 309,
+    "userGroupId": 357
+  },
+  {
+    "userId": 309,
+    "userGroupId": 162
+  },
+  {
+    "userId": 310,
+    "userGroupId": 364
+  },
+  {
+    "userId": 310,
+    "userGroupId": 187
+  },
+  {
+    "userId": 311,
+    "userGroupId": 371
+  },
+  {
+    "userId": 311,
+    "userGroupId": 201
+  },
+  {
+    "userId": 312,
+    "userGroupId": 378
+  },
+  {
+    "userId": 312,
+    "userGroupId": 229
+  },
+  {
+    "userId": 313,
+    "userGroupId": 361
+  },
+  {
+    "userId": 313,
+    "userGroupId": 244
+  },
+  {
+    "userId": 314,
+    "userGroupId": 368
+  },
+  {
+    "userId": 314,
+    "userGroupId": 265
+  },
+  {
+    "userId": 315,
+    "userGroupId": 393
+  },
+  {
+    "userId": 315,
+    "userGroupId": 282
+  },
+  {
+    "userId": 316,
+    "userGroupId": 400
+  },
+  {
+    "userId": 316,
+    "userGroupId": 307
+  },
+  {
+    "userId": 317,
+    "userGroupId": 407
+  },
+  {
+    "userId": 317,
+    "userGroupId": 321
+  },
+  {
+    "userId": 318,
+    "userGroupId": 414
+  },
+  {
+    "userId": 318,
+    "userGroupId": 349
+  },
+  {
+    "userId": 319,
+    "userGroupId": 397
+  },
+  {
+    "userId": 319,
+    "userGroupId": 364
+  },
+  {
+    "userId": 320,
+    "userGroupId": 404
+  },
+  {
+    "userId": 320,
+    "userGroupId": 385
+  },
+  {
+    "userId": 321,
+    "userGroupId": 429
+  },
+  {
+    "userId": 321,
+    "userGroupId": 402
+  },
+  {
+    "userId": 322,
+    "userGroupId": 436
+  },
+  {
+    "userId": 322,
+    "userGroupId": 427
+  },
+  {
+    "userId": 323,
+    "userGroupId": 443
+  },
+  {
+    "userId": 323,
+    "userGroupId": 441
+  },
+  {
+    "userId": 324,
+    "userGroupId": 450
+  },
+  {
+    "userId": 324,
+    "userGroupId": 469
+  },
+  {
+    "userId": 325,
+    "userGroupId": 433
+  },
+  {
+    "userId": 325,
+    "userGroupId": 484
+  },
+  {
+    "userId": 326,
+    "userGroupId": 440
+  },
+  {
+    "userId": 326,
+    "userGroupId": 5
+  },
+  {
+    "userId": 327,
+    "userGroupId": 465
+  },
+  {
+    "userId": 327,
+    "userGroupId": 22
+  },
+  {
+    "userId": 328,
+    "userGroupId": 472
+  },
+  {
+    "userId": 328,
+    "userGroupId": 47
+  },
+  {
+    "userId": 329,
+    "userGroupId": 479
+  },
+  {
+    "userId": 329,
+    "userGroupId": 61
+  },
+  {
+    "userId": 330,
+    "userGroupId": 486
+  },
+  {
+    "userId": 330,
+    "userGroupId": 89
+  },
+  {
+    "userId": 331,
+    "userGroupId": 469
+  },
+  {
+    "userId": 331,
+    "userGroupId": 104
+  },
+  {
+    "userId": 332,
+    "userGroupId": 476
+  },
+  {
+    "userId": 332,
+    "userGroupId": 125
+  },
+  {
+    "userId": 333,
+    "userGroupId": 3
+  },
+  {
+    "userId": 333,
+    "userGroupId": 142
+  },
+  {
+    "userId": 334,
+    "userGroupId": 10
+  },
+  {
+    "userId": 334,
+    "userGroupId": 167
+  },
+  {
+    "userId": 335,
+    "userGroupId": 17
+  },
+  {
+    "userId": 335,
+    "userGroupId": 181
+  },
+  {
+    "userId": 336,
+    "userGroupId": 24
+  },
+  {
+    "userId": 336,
+    "userGroupId": 209
+  },
+  {
+    "userId": 337,
+    "userGroupId": 1
+  },
+  {
+    "userId": 337,
+    "userGroupId": 224
+  },
+  {
+    "userId": 338,
+    "userGroupId": 8
+  },
+  {
+    "userId": 338,
+    "userGroupId": 245
+  },
+  {
+    "userId": 339,
+    "userGroupId": 39
+  },
+  {
+    "userId": 339,
+    "userGroupId": 262
+  },
+  {
+    "userId": 340,
+    "userGroupId": 46
+  },
+  {
+    "userId": 340,
+    "userGroupId": 287
+  },
+  {
+    "userId": 341,
+    "userGroupId": 53
+  },
+  {
+    "userId": 341,
+    "userGroupId": 301
+  },
+  {
+    "userId": 342,
+    "userGroupId": 60
+  },
+  {
+    "userId": 342,
+    "userGroupId": 329
+  },
+  {
+    "userId": 343,
+    "userGroupId": 37
+  },
+  {
+    "userId": 343,
+    "userGroupId": 344
+  },
+  {
+    "userId": 344,
+    "userGroupId": 44
+  },
+  {
+    "userId": 344,
+    "userGroupId": 365
+  },
+  {
+    "userId": 345,
+    "userGroupId": 75
+  },
+  {
+    "userId": 345,
+    "userGroupId": 382
+  },
+  {
+    "userId": 346,
+    "userGroupId": 82
+  },
+  {
+    "userId": 346,
+    "userGroupId": 407
+  },
+  {
+    "userId": 347,
+    "userGroupId": 89
+  },
+  {
+    "userId": 347,
+    "userGroupId": 421
+  },
+  {
+    "userId": 348,
+    "userGroupId": 96
+  },
+  {
+    "userId": 348,
+    "userGroupId": 449
+  },
+  {
+    "userId": 349,
+    "userGroupId": 73
+  },
+  {
+    "userId": 349,
+    "userGroupId": 464
+  },
+  {
+    "userId": 350,
+    "userGroupId": 80
+  },
+  {
+    "userId": 350,
+    "userGroupId": 485
+  },
+  {
+    "userId": 351,
+    "userGroupId": 111
+  },
+  {
+    "userId": 351,
+    "userGroupId": 2
+  },
+  {
+    "userId": 352,
+    "userGroupId": 118
+  },
+  {
+    "userId": 352,
+    "userGroupId": 27
+  },
+  {
+    "userId": 353,
+    "userGroupId": 125
+  },
+  {
+    "userId": 353,
+    "userGroupId": 41
+  },
+  {
+    "userId": 354,
+    "userGroupId": 132
+  },
+  {
+    "userId": 354,
+    "userGroupId": 69
+  },
+  {
+    "userId": 355,
+    "userGroupId": 109
+  },
+  {
+    "userId": 355,
+    "userGroupId": 84
+  },
+  {
+    "userId": 356,
+    "userGroupId": 116
+  },
+  {
+    "userId": 356,
+    "userGroupId": 105
+  },
+  {
+    "userId": 357,
+    "userGroupId": 147
+  },
+  {
+    "userId": 357,
+    "userGroupId": 122
+  },
+  {
+    "userId": 358,
+    "userGroupId": 154
+  },
+  {
+    "userId": 358,
+    "userGroupId": 147
+  },
+  {
+    "userId": 359,
+    "userGroupId": 161
+  },
+  {
+    "userId": 360,
+    "userGroupId": 168
+  },
+  {
+    "userId": 360,
+    "userGroupId": 189
+  },
+  {
+    "userId": 361,
+    "userGroupId": 145
+  },
+  {
+    "userId": 361,
+    "userGroupId": 204
+  },
+  {
+    "userId": 362,
+    "userGroupId": 152
+  },
+  {
+    "userId": 362,
+    "userGroupId": 225
+  },
+  {
+    "userId": 363,
+    "userGroupId": 183
+  },
+  {
+    "userId": 363,
+    "userGroupId": 242
+  },
+  {
+    "userId": 364,
+    "userGroupId": 190
+  },
+  {
+    "userId": 364,
+    "userGroupId": 267
+  },
+  {
+    "userId": 365,
+    "userGroupId": 197
+  },
+  {
+    "userId": 365,
+    "userGroupId": 281
+  },
+  {
+    "userId": 366,
+    "userGroupId": 204
+  },
+  {
+    "userId": 366,
+    "userGroupId": 309
+  },
+  {
+    "userId": 367,
+    "userGroupId": 181
+  },
+  {
+    "userId": 367,
+    "userGroupId": 324
+  },
+  {
+    "userId": 368,
+    "userGroupId": 188
+  },
+  {
+    "userId": 368,
+    "userGroupId": 345
+  },
+  {
+    "userId": 369,
+    "userGroupId": 219
+  },
+  {
+    "userId": 369,
+    "userGroupId": 362
+  },
+  {
+    "userId": 370,
+    "userGroupId": 226
+  },
+  {
+    "userId": 370,
+    "userGroupId": 387
+  },
+  {
+    "userId": 371,
+    "userGroupId": 233
+  },
+  {
+    "userId": 371,
+    "userGroupId": 401
+  },
+  {
+    "userId": 372,
+    "userGroupId": 240
+  },
+  {
+    "userId": 372,
+    "userGroupId": 429
+  },
+  {
+    "userId": 373,
+    "userGroupId": 217
+  },
+  {
+    "userId": 373,
+    "userGroupId": 444
+  },
+  {
+    "userId": 374,
+    "userGroupId": 224
+  },
+  {
+    "userId": 374,
+    "userGroupId": 465
+  },
+  {
+    "userId": 375,
+    "userGroupId": 255
+  },
+  {
+    "userId": 375,
+    "userGroupId": 482
+  },
+  {
+    "userId": 376,
+    "userGroupId": 262
+  },
+  {
+    "userId": 376,
+    "userGroupId": 7
+  },
+  {
+    "userId": 377,
+    "userGroupId": 269
+  },
+  {
+    "userId": 377,
+    "userGroupId": 21
+  },
+  {
+    "userId": 378,
+    "userGroupId": 276
+  },
+  {
+    "userId": 378,
+    "userGroupId": 49
+  },
+  {
+    "userId": 379,
+    "userGroupId": 253
+  },
+  {
+    "userId": 379,
+    "userGroupId": 64
+  },
+  {
+    "userId": 380,
+    "userGroupId": 260
+  },
+  {
+    "userId": 380,
+    "userGroupId": 85
+  },
+  {
+    "userId": 381,
+    "userGroupId": 291
+  },
+  {
+    "userId": 381,
+    "userGroupId": 102
+  },
+  {
+    "userId": 382,
+    "userGroupId": 298
+  },
+  {
+    "userId": 382,
+    "userGroupId": 127
+  },
+  {
+    "userId": 383,
+    "userGroupId": 305
+  },
+  {
+    "userId": 383,
+    "userGroupId": 141
+  },
+  {
+    "userId": 384,
+    "userGroupId": 312
+  },
+  {
+    "userId": 384,
+    "userGroupId": 169
+  },
+  {
+    "userId": 385,
+    "userGroupId": 289
+  },
+  {
+    "userId": 385,
+    "userGroupId": 184
+  },
+  {
+    "userId": 386,
+    "userGroupId": 296
+  },
+  {
+    "userId": 386,
+    "userGroupId": 205
+  },
+  {
+    "userId": 387,
+    "userGroupId": 327
+  },
+  {
+    "userId": 387,
+    "userGroupId": 222
+  },
+  {
+    "userId": 388,
+    "userGroupId": 334
+  },
+  {
+    "userId": 388,
+    "userGroupId": 247
+  },
+  {
+    "userId": 389,
+    "userGroupId": 341
+  },
+  {
+    "userId": 389,
+    "userGroupId": 261
+  },
+  {
+    "userId": 390,
+    "userGroupId": 348
+  },
+  {
+    "userId": 390,
+    "userGroupId": 289
+  },
+  {
+    "userId": 391,
+    "userGroupId": 325
+  },
+  {
+    "userId": 391,
+    "userGroupId": 304
+  },
+  {
+    "userId": 392,
+    "userGroupId": 332
+  },
+  {
+    "userId": 392,
+    "userGroupId": 325
+  },
+  {
+    "userId": 393,
+    "userGroupId": 363
+  },
+  {
+    "userId": 393,
+    "userGroupId": 342
+  },
+  {
+    "userId": 394,
+    "userGroupId": 370
+  },
+  {
+    "userId": 394,
+    "userGroupId": 367
+  },
+  {
+    "userId": 395,
+    "userGroupId": 377
+  },
+  {
+    "userId": 395,
+    "userGroupId": 381
+  },
+  {
+    "userId": 396,
+    "userGroupId": 384
+  },
+  {
+    "userId": 396,
+    "userGroupId": 409
+  },
+  {
+    "userId": 397,
+    "userGroupId": 361
+  },
+  {
+    "userId": 397,
+    "userGroupId": 424
+  },
+  {
+    "userId": 398,
+    "userGroupId": 368
+  },
+  {
+    "userId": 398,
+    "userGroupId": 445
+  },
+  {
+    "userId": 399,
+    "userGroupId": 399
+  },
+  {
+    "userId": 399,
+    "userGroupId": 462
+  },
+  {
+    "userId": 400,
+    "userGroupId": 406
+  },
+  {
+    "userId": 400,
+    "userGroupId": 487
+  },
+  {
+    "userId": 401,
+    "userGroupId": 413
+  },
+  {
+    "userId": 401,
+    "userGroupId": 1
+  },
+  {
+    "userId": 402,
+    "userGroupId": 420
+  },
+  {
+    "userId": 402,
+    "userGroupId": 29
+  },
+  {
+    "userId": 403,
+    "userGroupId": 397
+  },
+  {
+    "userId": 403,
+    "userGroupId": 44
+  },
+  {
+    "userId": 404,
+    "userGroupId": 404
+  },
+  {
+    "userId": 404,
+    "userGroupId": 65
+  },
+  {
+    "userId": 405,
+    "userGroupId": 435
+  },
+  {
+    "userId": 405,
+    "userGroupId": 82
+  },
+  {
+    "userId": 406,
+    "userGroupId": 442
+  },
+  {
+    "userId": 406,
+    "userGroupId": 107
+  },
+  {
+    "userId": 407,
+    "userGroupId": 449
+  },
+  {
+    "userId": 407,
+    "userGroupId": 121
+  },
+  {
+    "userId": 408,
+    "userGroupId": 456
+  },
+  {
+    "userId": 408,
+    "userGroupId": 149
+  },
+  {
+    "userId": 409,
+    "userGroupId": 433
+  },
+  {
+    "userId": 409,
+    "userGroupId": 164
+  },
+  {
+    "userId": 410,
+    "userGroupId": 440
+  },
+  {
+    "userId": 410,
+    "userGroupId": 185
+  },
+  {
+    "userId": 411,
+    "userGroupId": 471
+  },
+  {
+    "userId": 411,
+    "userGroupId": 202
+  },
+  {
+    "userId": 412,
+    "userGroupId": 478
+  },
+  {
+    "userId": 412,
+    "userGroupId": 227
+  },
+  {
+    "userId": 413,
+    "userGroupId": 485
+  },
+  {
+    "userId": 413,
+    "userGroupId": 241
+  },
+  {
+    "userId": 414,
+    "userGroupId": 492
+  },
+  {
+    "userId": 414,
+    "userGroupId": 269
+  },
+  {
+    "userId": 415,
+    "userGroupId": 469
+  },
+  {
+    "userId": 415,
+    "userGroupId": 284
+  },
+  {
+    "userId": 416,
+    "userGroupId": 476
+  },
+  {
+    "userId": 416,
+    "userGroupId": 305
+  },
+  {
+    "userId": 417,
+    "userGroupId": 9
+  },
+  {
+    "userId": 417,
+    "userGroupId": 322
+  },
+  {
+    "userId": 418,
+    "userGroupId": 16
+  },
+  {
+    "userId": 418,
+    "userGroupId": 347
+  },
+  {
+    "userId": 419,
+    "userGroupId": 23
+  },
+  {
+    "userId": 419,
+    "userGroupId": 361
+  },
+  {
+    "userId": 420,
+    "userGroupId": 30
+  },
+  {
+    "userId": 420,
+    "userGroupId": 389
+  },
+  {
+    "userId": 421,
+    "userGroupId": 1
+  },
+  {
+    "userId": 421,
+    "userGroupId": 404
+  },
+  {
+    "userId": 422,
+    "userGroupId": 8
+  },
+  {
+    "userId": 422,
+    "userGroupId": 425
+  },
+  {
+    "userId": 423,
+    "userGroupId": 45
+  },
+  {
+    "userId": 423,
+    "userGroupId": 442
+  },
+  {
+    "userId": 424,
+    "userGroupId": 52
+  },
+  {
+    "userId": 424,
+    "userGroupId": 467
+  },
+  {
+    "userId": 425,
+    "userGroupId": 59
+  },
+  {
+    "userId": 425,
+    "userGroupId": 481
+  },
+  {
+    "userId": 426,
+    "userGroupId": 66
+  },
+  {
+    "userId": 426,
+    "userGroupId": 9
+  },
+  {
+    "userId": 427,
+    "userGroupId": 37
+  },
+  {
+    "userId": 427,
+    "userGroupId": 24
+  },
+  {
+    "userId": 428,
+    "userGroupId": 44
+  },
+  {
+    "userId": 428,
+    "userGroupId": 45
+  },
+  {
+    "userId": 429,
+    "userGroupId": 81
+  },
+  {
+    "userId": 429,
+    "userGroupId": 62
+  },
+  {
+    "userId": 430,
+    "userGroupId": 88
+  },
+  {
+    "userId": 430,
+    "userGroupId": 87
+  },
+  {
+    "userId": 431,
+    "userGroupId": 95
+  },
+  {
+    "userId": 431,
+    "userGroupId": 101
+  },
+  {
+    "userId": 432,
+    "userGroupId": 102
+  },
+  {
+    "userId": 432,
+    "userGroupId": 129
+  },
+  {
+    "userId": 433,
+    "userGroupId": 73
+  },
+  {
+    "userId": 433,
+    "userGroupId": 144
+  },
+  {
+    "userId": 434,
+    "userGroupId": 80
+  },
+  {
+    "userId": 434,
+    "userGroupId": 165
+  },
+  {
+    "userId": 435,
+    "userGroupId": 117
+  },
+  {
+    "userId": 435,
+    "userGroupId": 182
+  },
+  {
+    "userId": 436,
+    "userGroupId": 124
+  },
+  {
+    "userId": 436,
+    "userGroupId": 207
+  },
+  {
+    "userId": 437,
+    "userGroupId": 131
+  },
+  {
+    "userId": 437,
+    "userGroupId": 221
+  },
+  {
+    "userId": 438,
+    "userGroupId": 138
+  },
+  {
+    "userId": 438,
+    "userGroupId": 249
+  },
+  {
+    "userId": 439,
+    "userGroupId": 109
+  },
+  {
+    "userId": 439,
+    "userGroupId": 264
+  },
+  {
+    "userId": 440,
+    "userGroupId": 116
+  },
+  {
+    "userId": 440,
+    "userGroupId": 285
+  },
+  {
+    "userId": 441,
+    "userGroupId": 153
+  },
+  {
+    "userId": 441,
+    "userGroupId": 302
+  },
+  {
+    "userId": 442,
+    "userGroupId": 160
+  },
+  {
+    "userId": 442,
+    "userGroupId": 327
+  },
+  {
+    "userId": 443,
+    "userGroupId": 167
+  },
+  {
+    "userId": 443,
+    "userGroupId": 341
+  },
+  {
+    "userId": 444,
+    "userGroupId": 174
+  },
+  {
+    "userId": 444,
+    "userGroupId": 369
+  },
+  {
+    "userId": 445,
+    "userGroupId": 145
+  },
+  {
+    "userId": 445,
+    "userGroupId": 384
+  },
+  {
+    "userId": 446,
+    "userGroupId": 152
+  },
+  {
+    "userId": 446,
+    "userGroupId": 405
+  },
+  {
+    "userId": 447,
+    "userGroupId": 189
+  },
+  {
+    "userId": 447,
+    "userGroupId": 422
+  },
+  {
+    "userId": 448,
+    "userGroupId": 196
+  },
+  {
+    "userId": 448,
+    "userGroupId": 447
+  },
+  {
+    "userId": 449,
+    "userGroupId": 203
+  },
+  {
+    "userId": 449,
+    "userGroupId": 461
+  },
+  {
+    "userId": 450,
+    "userGroupId": 210
+  },
+  {
+    "userId": 450,
+    "userGroupId": 489
+  },
+  {
+    "userId": 451,
+    "userGroupId": 181
+  },
+  {
+    "userId": 451,
+    "userGroupId": 4
+  },
+  {
+    "userId": 452,
+    "userGroupId": 188
+  },
+  {
+    "userId": 452,
+    "userGroupId": 25
+  },
+  {
+    "userId": 453,
+    "userGroupId": 225
+  },
+  {
+    "userId": 453,
+    "userGroupId": 42
+  },
+  {
+    "userId": 454,
+    "userGroupId": 232
+  },
+  {
+    "userId": 454,
+    "userGroupId": 67
+  },
+  {
+    "userId": 455,
+    "userGroupId": 239
+  },
+  {
+    "userId": 455,
+    "userGroupId": 81
+  },
+  {
+    "userId": 456,
+    "userGroupId": 246
+  },
+  {
+    "userId": 456,
+    "userGroupId": 109
+  },
+  {
+    "userId": 457,
+    "userGroupId": 217
+  },
+  {
+    "userId": 457,
+    "userGroupId": 124
+  },
+  {
+    "userId": 458,
+    "userGroupId": 224
+  },
+  {
+    "userId": 458,
+    "userGroupId": 145
+  },
+  {
+    "userId": 459,
+    "userGroupId": 261
+  },
+  {
+    "userId": 459,
+    "userGroupId": 162
+  },
+  {
+    "userId": 460,
+    "userGroupId": 268
+  },
+  {
+    "userId": 460,
+    "userGroupId": 187
+  },
+  {
+    "userId": 461,
+    "userGroupId": 275
+  },
+  {
+    "userId": 461,
+    "userGroupId": 201
+  },
+  {
+    "userId": 462,
+    "userGroupId": 282
+  },
+  {
+    "userId": 462,
+    "userGroupId": 229
+  },
+  {
+    "userId": 463,
+    "userGroupId": 253
+  },
+  {
+    "userId": 463,
+    "userGroupId": 244
+  },
+  {
+    "userId": 464,
+    "userGroupId": 260
+  },
+  {
+    "userId": 464,
+    "userGroupId": 265
+  },
+  {
+    "userId": 465,
+    "userGroupId": 297
+  },
+  {
+    "userId": 465,
+    "userGroupId": 282
+  },
+  {
+    "userId": 466,
+    "userGroupId": 304
+  },
+  {
+    "userId": 466,
+    "userGroupId": 307
+  },
+  {
+    "userId": 467,
+    "userGroupId": 311
+  },
+  {
+    "userId": 467,
+    "userGroupId": 321
+  },
+  {
+    "userId": 468,
+    "userGroupId": 318
+  },
+  {
+    "userId": 468,
+    "userGroupId": 349
+  },
+  {
+    "userId": 469,
+    "userGroupId": 289
+  },
+  {
+    "userId": 469,
+    "userGroupId": 364
+  },
+  {
+    "userId": 470,
+    "userGroupId": 296
+  },
+  {
+    "userId": 470,
+    "userGroupId": 385
+  },
+  {
+    "userId": 471,
+    "userGroupId": 333
+  },
+  {
+    "userId": 471,
+    "userGroupId": 402
+  },
+  {
+    "userId": 472,
+    "userGroupId": 340
+  },
+  {
+    "userId": 472,
+    "userGroupId": 427
+  },
+  {
+    "userId": 473,
+    "userGroupId": 347
+  },
+  {
+    "userId": 473,
+    "userGroupId": 441
+  },
+  {
+    "userId": 474,
+    "userGroupId": 354
+  },
+  {
+    "userId": 474,
+    "userGroupId": 469
+  },
+  {
+    "userId": 475,
+    "userGroupId": 325
+  },
+  {
+    "userId": 475,
+    "userGroupId": 484
+  },
+  {
+    "userId": 476,
+    "userGroupId": 332
+  },
+  {
+    "userId": 476,
+    "userGroupId": 5
+  },
+  {
+    "userId": 477,
+    "userGroupId": 369
+  },
+  {
+    "userId": 477,
+    "userGroupId": 22
+  },
+  {
+    "userId": 478,
+    "userGroupId": 376
+  },
+  {
+    "userId": 478,
+    "userGroupId": 47
+  },
+  {
+    "userId": 479,
+    "userGroupId": 383
+  },
+  {
+    "userId": 479,
+    "userGroupId": 61
+  },
+  {
+    "userId": 480,
+    "userGroupId": 390
+  },
+  {
+    "userId": 480,
+    "userGroupId": 89
+  },
+  {
+    "userId": 481,
+    "userGroupId": 361
+  },
+  {
+    "userId": 481,
+    "userGroupId": 104
+  },
+  {
+    "userId": 482,
+    "userGroupId": 368
+  },
+  {
+    "userId": 482,
+    "userGroupId": 125
+  },
+  {
+    "userId": 483,
+    "userGroupId": 405
+  },
+  {
+    "userId": 483,
+    "userGroupId": 142
+  },
+  {
+    "userId": 484,
+    "userGroupId": 412
+  },
+  {
+    "userId": 484,
+    "userGroupId": 167
+  },
+  {
+    "userId": 485,
+    "userGroupId": 419
+  },
+  {
+    "userId": 485,
+    "userGroupId": 181
+  },
+  {
+    "userId": 486,
+    "userGroupId": 426
+  },
+  {
+    "userId": 486,
+    "userGroupId": 209
+  },
+  {
+    "userId": 487,
+    "userGroupId": 397
+  },
+  {
+    "userId": 487,
+    "userGroupId": 224
+  },
+  {
+    "userId": 488,
+    "userGroupId": 404
+  },
+  {
+    "userId": 488,
+    "userGroupId": 245
+  },
+  {
+    "userId": 489,
+    "userGroupId": 441
+  },
+  {
+    "userId": 489,
+    "userGroupId": 262
+  },
+  {
+    "userId": 490,
+    "userGroupId": 448
+  },
+  {
+    "userId": 490,
+    "userGroupId": 287
+  },
+  {
+    "userId": 491,
+    "userGroupId": 455
+  },
+  {
+    "userId": 491,
+    "userGroupId": 301
+  },
+  {
+    "userId": 492,
+    "userGroupId": 462
+  },
+  {
+    "userId": 492,
+    "userGroupId": 329
+  },
+  {
+    "userId": 493,
+    "userGroupId": 433
+  },
+  {
+    "userId": 493,
+    "userGroupId": 344
+  },
+  {
+    "userId": 494,
+    "userGroupId": 440
+  },
+  {
+    "userId": 494,
+    "userGroupId": 365
+  },
+  {
+    "userId": 495,
+    "userGroupId": 477
+  },
+  {
+    "userId": 495,
+    "userGroupId": 382
+  },
+  {
+    "userId": 496,
+    "userGroupId": 484
+  },
+  {
+    "userId": 496,
+    "userGroupId": 407
+  },
+  {
+    "userId": 497,
+    "userGroupId": 491
+  },
+  {
+    "userId": 497,
+    "userGroupId": 421
+  },
+  {
+    "userId": 498,
+    "userGroupId": 498
+  },
+  {
+    "userId": 498,
+    "userGroupId": 449
+  },
+  {
+    "userId": 499,
+    "userGroupId": 469
+  },
+  {
+    "userId": 499,
+    "userGroupId": 464
+  },
+  {
+    "userId": 500,
+    "userGroupId": 476
+  },
+  {
+    "userId": 500,
+    "userGroupId": 485
+  },
+  {
+    "userId": 73,
+    "userGroupId": 13
+  },
+  {
+    "userId": 80,
+    "userGroupId": 14
+  },
+  {
+    "userId": 109,
+    "userGroupId": 19
+  },
+  {
+    "userId": 116,
+    "userGroupId": 20
+  },
+  {
+    "userId": 152,
+    "userGroupId": 26
+  },
+  {
+    "userId": 181,
+    "userGroupId": 31
+  },
+  {
+    "userId": 188,
+    "userGroupId": 32
+  },
+  {
+    "userId": 224,
+    "userGroupId": 38
+  },
+  {
+    "userId": 253,
+    "userGroupId": 43
+  },
+  {
+    "userId": 296,
+    "userGroupId": 50
+  },
+  {
+    "userId": 325,
+    "userGroupId": 55
+  },
+  {
+    "userId": 332,
+    "userGroupId": 56
+  },
+  {
+    "userId": 404,
+    "userGroupId": 68
+  },
+  {
+    "userId": 440,
+    "userGroupId": 74
+  },
+  {
+    "userId": 469,
+    "userGroupId": 79
+  },
+  {
+    "userId": 8,
+    "userGroupId": 86
+  },
+  {
+    "userId": 37,
+    "userGroupId": 91
+  },
+  {
+    "userId": 44,
+    "userGroupId": 92
+  },
+  {
+    "userId": 73,
+    "userGroupId": 97
+  },
+  {
+    "userId": 80,
+    "userGroupId": 98
+  },
+  {
+    "userId": 109,
+    "userGroupId": 103
+  },
+  {
+    "userId": 152,
+    "userGroupId": 110
+  },
+  {
+    "userId": 181,
+    "userGroupId": 115
+  },
+  {
+    "userId": 260,
+    "userGroupId": 128
+  },
+  {
+    "userId": 289,
+    "userGroupId": 133
+  },
+  {
+    "userId": 296,
+    "userGroupId": 134
+  },
+  {
+    "userId": 325,
+    "userGroupId": 139
+  },
+  {
+    "userId": 332,
+    "userGroupId": 140
+  },
+  {
+    "userId": 368,
+    "userGroupId": 146
+  },
+  {
+    "userId": 397,
+    "userGroupId": 151
+  },
+  {
+    "userId": 433,
+    "userGroupId": 157
+  },
+  {
+    "userId": 440,
+    "userGroupId": 158
+  },
+  {
+    "userId": 469,
+    "userGroupId": 163
+  },
+  {
+    "userId": 8,
+    "userGroupId": 170
+  },
+  {
+    "userId": 37,
+    "userGroupId": 175
+  },
+  {
+    "userId": 44,
+    "userGroupId": 176
+  },
+  {
+    "userId": 145,
+    "userGroupId": 193
+  },
+  {
+    "userId": 152,
+    "userGroupId": 194
+  },
+  {
+    "userId": 181,
+    "userGroupId": 199
+  },
+  {
+    "userId": 188,
+    "userGroupId": 200
+  },
+  {
+    "userId": 224,
+    "userGroupId": 206
+  },
+  {
+    "userId": 253,
+    "userGroupId": 211
+  },
+  {
+    "userId": 260,
+    "userGroupId": 212
+  },
+  {
+    "userId": 296,
+    "userGroupId": 218
+  },
+  {
+    "userId": 325,
+    "userGroupId": 223
+  },
+  {
+    "userId": 368,
+    "userGroupId": 230
+  },
+  {
+    "userId": 397,
+    "userGroupId": 235
+  },
+  {
+    "userId": 404,
+    "userGroupId": 236
+  },
+  {
+    "userId": 476,
+    "userGroupId": 248
+  },
+  {
+    "userId": 8,
+    "userGroupId": 254
+  },
+  {
+    "userId": 37,
+    "userGroupId": 259
+  },
+  {
+    "userId": 80,
+    "userGroupId": 266
+  },
+  {
+    "userId": 109,
+    "userGroupId": 271
+  },
+  {
+    "userId": 116,
+    "userGroupId": 272
+  },
+  {
+    "userId": 145,
+    "userGroupId": 277
+  },
+  {
+    "userId": 152,
+    "userGroupId": 278
+  },
+  {
+    "userId": 181,
+    "userGroupId": 283
+  },
+  {
+    "userId": 224,
+    "userGroupId": 290
+  },
+  {
+    "userId": 253,
+    "userGroupId": 295
+  },
+  {
+    "userId": 332,
+    "userGroupId": 308
+  },
+  {
+    "userId": 361,
+    "userGroupId": 313
+  },
+  {
+    "userId": 368,
+    "userGroupId": 314
+  },
+  {
+    "userId": 397,
+    "userGroupId": 319
+  },
+  {
+    "userId": 404,
+    "userGroupId": 320
+  },
+  {
+    "userId": 440,
+    "userGroupId": 326
+  },
+  {
+    "userId": 469,
+    "userGroupId": 331
+  },
+  {
+    "userId": 1,
+    "userGroupId": 337
+  },
+  {
+    "userId": 8,
+    "userGroupId": 338
+  },
+  {
+    "userId": 37,
+    "userGroupId": 343
+  },
+  {
+    "userId": 80,
+    "userGroupId": 350
+  },
+  {
+    "userId": 109,
+    "userGroupId": 355
+  },
+  {
+    "userId": 116,
+    "userGroupId": 356
+  },
+  {
+    "userId": 217,
+    "userGroupId": 373
+  },
+  {
+    "userId": 224,
+    "userGroupId": 374
+  },
+  {
+    "userId": 253,
+    "userGroupId": 379
+  },
+  {
+    "userId": 260,
+    "userGroupId": 380
+  },
+  {
+    "userId": 296,
+    "userGroupId": 386
+  },
+  {
+    "userId": 325,
+    "userGroupId": 391
+  },
+  {
+    "userId": 332,
+    "userGroupId": 392
+  },
+  {
+    "userId": 368,
+    "userGroupId": 398
+  },
+  {
+    "userId": 397,
+    "userGroupId": 403
+  },
+  {
+    "userId": 440,
+    "userGroupId": 410
+  },
+  {
+    "userId": 469,
+    "userGroupId": 415
+  },
+  {
+    "userId": 476,
+    "userGroupId": 416
+  },
+  {
+    "userId": 44,
+    "userGroupId": 428
+  },
+  {
+    "userId": 80,
+    "userGroupId": 434
+  },
+  {
+    "userId": 109,
+    "userGroupId": 439
+  },
+  {
+    "userId": 152,
+    "userGroupId": 446
+  },
+  {
+    "userId": 181,
+    "userGroupId": 451
+  },
+  {
+    "userId": 188,
+    "userGroupId": 452
+  },
+  {
+    "userId": 217,
+    "userGroupId": 457
+  },
+  {
+    "userId": 224,
+    "userGroupId": 458
+  },
+  {
+    "userId": 253,
+    "userGroupId": 463
+  },
+  {
+    "userId": 296,
+    "userGroupId": 470
+  },
+  {
+    "userId": 325,
+    "userGroupId": 475
+  },
+  {
+    "userId": 404,
+    "userGroupId": 488
+  },
+  {
+    "userId": 433,
+    "userGroupId": 493
+  },
+  {
+    "userId": 440,
+    "userGroupId": 494
+  },
+  {
+    "userId": 469,
+    "userGroupId": 499
+  },
+  {
+    "userId": 476,
+    "userGroupId": 500
+  }
+]

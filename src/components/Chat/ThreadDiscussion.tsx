@@ -25,8 +25,10 @@ import {
   ChatProviderControls,
   CommentComposer,
 } from "@simplishelf/polyform";
+import { OpsModal } from "../Dialog/OpsModal";
 import { OpsPressable } from "../Primitives/inputs";
-import HistoryOutlined from "@mui/icons-material/HistoryOutlined";
+import { OpsText } from "../Primitives/typography";
+import { resolveOpsIcon } from "../../utils/iconResolver";
 import styles from "../../styles/chat.module.scss";
 
 let fallbackCommentIdSequence = 0;
@@ -126,9 +128,6 @@ interface DiscussionConversationProps {
 
 interface ChatModelSettingsProps {
   id: string;
-  titleId: string;
-  panelRef: { current: HTMLDialogElement | null };
-  triggerRef: { current: HTMLButtonElement | null };
   open: boolean;
   providerLabel: string;
   modelLabel: string;
@@ -140,9 +139,6 @@ interface ChatModelSettingsProps {
 
 const ChatModelSettings = ({
   id,
-  titleId,
-  panelRef,
-  triggerRef,
   open,
   providerLabel,
   modelLabel,
@@ -152,42 +148,36 @@ const ChatModelSettings = ({
   onClose,
 }: ChatModelSettingsProps): JSX.Element => (
   <>
-    {open && (
-      <OpsPressable
-        aria-label={labels.closeButton}
-        className={styles.chatSettingsScrim}
-        type="button"
-        onClick={onClose}
-      />
-    )}
-    <dialog
-      aria-labelledby={titleId}
-      aria-modal={open ? "true" : undefined}
-      className={[styles.chatSettingsPanel, open ? styles.chatSettingsPanelOpen : ""].filter(Boolean).join(" ")}
-      id={id}
-      open
-      ref={panelRef}
-      tabIndex={-1}
-    >
+    <aside aria-labelledby={`${id}-inline-title`} className={styles.chatSettingsInlinePanel} id={`${id}-inline`}>
       <div className={styles.chatSettingsHeading}>
         <div>
-          <span className={styles.chatSettingsEyebrow}>{labels.eyebrow}</span>
-          <h2 id={titleId}>{labels.title}</h2>
-          <p>{labels.description}</p>
+          <OpsText kind="overline" component="span" className={styles.chatSettingsEyebrow}>{labels.eyebrow}</OpsText>
+          <OpsText kind="heading" component="h2" id={`${id}-inline-title`}>{labels.title}</OpsText>
+          <OpsText kind="secondary" component="p">{labels.description}</OpsText>
         </div>
-        <OpsPressable aria-label={labels.closeButton} className={styles.chatSettingsClose} type="button" onClick={onClose}>
-          <span aria-hidden="true">×</span>
-        </OpsPressable>
       </div>
       {controls}
-    </dialog>
+    </aside>
+    <OpsModal
+      id={id}
+      open={open}
+      title={labels.title}
+      subtitle={labels.description}
+      closeButtonLabel={labels.closeButton}
+      maxWidth="xs"
+      fullWidth
+      onClose={onClose}
+      surfaceClassName={styles.chatSettingsModalSurface}
+      classNames={{ content: styles.chatSettingsModalContent }}
+    >
+      {controls}
+    </OpsModal>
     <OpsPressable
-      aria-controls={id}
+      aria-controls={`${id}-inline ${id}`}
       aria-expanded={open}
       aria-haspopup="dialog"
       aria-label={labels.changeAriaTemplate.replace("{provider}", providerLabel).replace("{model}", modelLabel)}
       className={styles.chatSettingsTrigger}
-      ref={triggerRef}
       type="button"
       onClick={onOpen}
     >
@@ -258,7 +248,7 @@ const DiscussionConversation = ({
       type="button"
       onClick={onShowMore}
     >
-      {isChat && <HistoryOutlined fontSize="small" aria-hidden="true" />}
+      {isChat && <span aria-hidden="true">{resolveOpsIcon("history")}</span>}
       {moreButtonLabel}
     </OpsPressable>
   ) : null;
@@ -433,8 +423,6 @@ export const ThreadDiscussion = ({
   const [localChatModel, setLocalChatModel] = useState(selectedChatModel ?? "");
   const [chatSettingsOpen, setChatSettingsOpen] = useState(false);
   const chatSettingsId = useId();
-  const chatSettingsTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const chatSettingsPanelRef = useRef<HTMLDialogElement | null>(null);
   const lastDataKey = useRef(dataKey);
   const lastSyncedData = useRef({ dataKey, comments: data.comments, hasMore: data.hasMore });
   const streamRef = useRef<HTMLDivElement | null>(null);
@@ -508,48 +496,6 @@ export const ThreadDiscussion = ({
       scrollIntent.current = { kind: "idle" };
     }
   }, [comments, visibleRootCount, isChat, typingIndicator]);
-
-  useEffect(() => {
-    if (!hasChatProviderControls || !chatSettingsOpen) return;
-
-    const panel = chatSettingsPanelRef.current;
-    if (!panel) return;
-    const initialFocus = panel.querySelector<HTMLElement>("select, input, button");
-    initialFocus?.focus();
-
-    const handleDialogKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        setChatSettingsOpen(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex="0"]',
-      ));
-      if (focusable.length === 0) {
-        event.preventDefault();
-        panel.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable.at(-1);
-      if (!last) return;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleDialogKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleDialogKeyDown);
-      chatSettingsTriggerRef.current?.focus();
-    };
-  }, [chatSettingsOpen, hasChatProviderControls]);
 
   const visibleComments = comments.slice(0, visibleRootCount);
   const canLoadMore = comments.length > visibleRootCount || (hasMore && Boolean(onLoadMore));
@@ -768,9 +714,6 @@ export const ThreadDiscussion = ({
           {hasChatProviderControls && (
             <ChatModelSettings
               id={`${chatSettingsId}-panel`}
-              titleId={`${chatSettingsId}-title`}
-              panelRef={chatSettingsPanelRef}
-              triggerRef={chatSettingsTriggerRef}
               open={chatSettingsOpen}
               providerLabel={selectedProviderOption?.label ?? labels.chatSettings.chooseProvider}
               modelLabel={selectedModelLabel ?? ""}

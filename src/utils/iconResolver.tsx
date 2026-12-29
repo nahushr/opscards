@@ -32,6 +32,24 @@ import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 import StraightenOutlinedIcon from "@mui/icons-material/StraightenOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
+import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
+import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import CheckIcon from "@mui/icons-material/Check";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
+import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
+import DataUsageOutlinedIcon from "@mui/icons-material/DataUsageOutlined";
+import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
 
 export type OpsIconValue = ReactNode | string;
 
@@ -109,6 +127,42 @@ export function resolveOpsIcon(icon?: OpsIconValue, fallback?: ReactNode): React
       return <SwapHorizOutlinedIcon aria-hidden="true" />;
     case "metadata":
       return <DataObjectOutlinedIcon aria-hidden="true" />;
+    case "autoFix":
+      return <AutoFixHighOutlinedIcon aria-hidden="true" />;
+    case "checkCircle":
+      return <CheckCircleRoundedIcon aria-hidden="true" />;
+    case "code":
+      return <CodeOutlinedIcon aria-hidden="true" />;
+    case "delete":
+      return <DeleteOutlineOutlinedIcon aria-hidden="true" />;
+    case "language":
+      return <LanguageOutlinedIcon aria-hidden="true" />;
+    case "camera":
+      return <PhotoCameraOutlinedIcon aria-hidden="true" />;
+    case "save":
+      return <SaveOutlinedIcon aria-hidden="true" />;
+    case "tune":
+      return <TuneOutlinedIcon aria-hidden="true" />;
+    case "add":
+      return <AddOutlinedIcon aria-hidden="true" />;
+    case "edit":
+      return <EditOutlinedIcon aria-hidden="true" />;
+    case "search":
+      return <SearchRoundedIcon aria-hidden="true" />;
+    case "close":
+      return <CloseRoundedIcon aria-hidden="true" />;
+    case "check":
+      return <CheckIcon aria-hidden="true" />;
+    case "chat":
+      return <ChatBubbleOutlineOutlinedIcon aria-hidden="true" />;
+    case "refresh":
+      return <RefreshOutlinedIcon aria-hidden="true" />;
+    case "sidebar":
+      return <ViewSidebarOutlinedIcon aria-hidden="true" />;
+    case "dataUsage":
+      return <DataUsageOutlinedIcon aria-hidden="true" />;
+    case "speed":
+      return <SpeedOutlinedIcon aria-hidden="true" />;
     default:
       return fallback ?? icon;
   }

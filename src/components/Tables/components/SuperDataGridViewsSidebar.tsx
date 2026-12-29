@@ -1,13 +1,10 @@
-import { Tooltip, Typography } from "@mui/material";
+import { Tooltip } from "@mui/material";
 import type { CSSProperties, FormEvent } from "react";
 import { useState } from "react";
 import { AppButton, AppIconButton, TextFieldInput } from "../../Primitives/inputs";
+import { OpsText } from "../../Primitives/typography";
 import { GridChip } from "../internal";
-import AddIcon from "@mui/icons-material/Add";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import CheckIcon from "@mui/icons-material/Check";
-import CloseIcon from "@mui/icons-material/Close";
+import { resolveOpsIcon } from "../../../utils/iconResolver";
 import type { SuperDataGridLabels, SuperDataGridView } from "../types";
 import styles from "../styles/views.module.css";
 
@@ -107,9 +104,9 @@ export function GridViewsPanel({
           <span className={`${styles.sidebarEyebrow} tw:text-[10px] tw:font-bold tw:tracking-[0.14em] tw:text-slate-400`}>
             {labels.workspaceLabel}
           </span>
-          <Typography className={`${styles.sidebarTitle} tw:text-base tw:font-bold tw:tracking-tight tw:text-slate-900`}>
+          <OpsText kind="inherit" component="h2" className={`${styles.sidebarTitle} tw:text-base tw:font-bold tw:tracking-tight tw:text-slate-900`}>
             {labels.title}
-          </Typography>
+          </OpsText>
         </div>
         {canAdd && !isAdding && (
           <Tooltip title={labels.addView}>
@@ -120,7 +117,7 @@ export function GridViewsPanel({
               aria-label={labels.addView}
               onClick={startAdd}
             >
-              <AddIcon fontSize="small" />
+              {resolveOpsIcon("add")}
             </AppIconButton>
           </Tooltip>
         )}
@@ -148,7 +145,7 @@ export function GridViewsPanel({
                   className={`${styles.editViewButton} tw:h-8 tw:w-8 tw:rounded-lg`}
                   aria-label={labels.saveName ?? "Save view name"}
                 >
-                  <CheckIcon fontSize="small" />
+                  {resolveOpsIcon("check")}
                 </AppIconButton>
               </span>
             </Tooltip>
@@ -160,7 +157,7 @@ export function GridViewsPanel({
                 aria-label={labels.cancelName ?? "Cancel"}
                 onClick={cancelNameEdit}
               >
-                <CloseIcon fontSize="small" />
+                {resolveOpsIcon("close")}
               </AppIconButton>
             </Tooltip>
           </form>
@@ -219,7 +216,7 @@ export function GridViewsPanel({
                         className={`${styles.editViewButton} tw:h-8 tw:w-8 tw:rounded-lg`}
                         aria-label={labels.saveName ?? "Save view name"}
                       >
-                        <CheckIcon fontSize="small" />
+                        {resolveOpsIcon("check")}
                       </AppIconButton>
                     </span>
                   </Tooltip>
@@ -231,7 +228,7 @@ export function GridViewsPanel({
                       aria-label={labels.cancelName ?? "Cancel"}
                       onClick={cancelNameEdit}
                     >
-                      <CloseIcon fontSize="small" />
+                      {resolveOpsIcon("close")}
                     </AppIconButton>
                   </Tooltip>
                 </form>
@@ -255,7 +252,7 @@ export function GridViewsPanel({
                     aria-label={labels.editTemplate.replace("{viewName}", view.name)}
                     onClick={() => startRename(view)}
                   >
-                    <EditOutlinedIcon fontSize="small" />
+                    {resolveOpsIcon("edit")}
                   </AppIconButton>
                 </Tooltip>
                 )}
@@ -267,7 +264,7 @@ export function GridViewsPanel({
                     aria-label={labels.deleteTemplate.replace("{viewName}", view.name)}
                     onClick={() => onDelete(view)}
                   >
-                    <DeleteOutlineIcon fontSize="small" />
+                    {resolveOpsIcon("delete")}
                   </AppIconButton>
                 </Tooltip>
                 )}
@@ -277,9 +274,9 @@ export function GridViewsPanel({
         })}
 
         {views.length === 0 && (
-          <Typography className={`${styles.emptyViews} tw:rounded-xl tw:border tw:border-dashed tw:border-slate-300 tw:bg-white/70 tw:px-3 tw:py-4 tw:text-xs tw:leading-relaxed tw:text-slate-500`}>
+          <OpsText kind="inherit" component="p" className={`${styles.emptyViews} tw:rounded-xl tw:border tw:border-dashed tw:border-slate-300 tw:bg-white/70 tw:px-3 tw:py-4 tw:text-xs tw:leading-relaxed tw:text-slate-500`}>
             {labels.emptyMessage}
-          </Typography>
+          </OpsText>
         )}
       </div>
     </aside>

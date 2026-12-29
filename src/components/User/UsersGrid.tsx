@@ -205,21 +205,9 @@ function getRowOrders(
   if (Array.isArray(row.orders)) return row.orders as GridValidRowModel[];
   if (Array.isArray(row.userOrders)) return row.userOrders as GridValidRowModel[];
   if (!orderCatalog?.length) return [];
-
-  const email = String(row.email ?? row.userDetails?.email ?? "").toLowerCase();
-  const name = String(row.name ?? row.userDetails?.name ?? "").toLowerCase();
-  const matched = orderCatalog.filter((o) => {
-    const orderEmail = String(o.customerEmail ?? o.email ?? "").toLowerCase();
-    const orderName = String(o.customerName ?? "").toLowerCase();
-    return (email && orderEmail === email) || (name && orderName === name);
-  });
-  if (matched.length > 0) return matched;
-
-  // Fallback: deterministically slice a handful of catalog orders for preview when email doesn't match.
-  const seed = Math.abs(Number(row.userId ?? row.id ?? 1)) || 1;
-  const count = 2 + (seed % 4);
-  const start = (seed * 3) % Math.max(1, orderCatalog.length);
-  return Array.from({ length: Math.min(count, orderCatalog.length) }, (_, idx) => orderCatalog[(start + idx) % orderCatalog.length]);
+  const userId = Number(row.userId ?? row.id);
+  if (!Number.isFinite(userId)) return [];
+  return orderCatalog.filter((order) => Number(order.customerUserId ?? order.userId) === userId);
 }
 
 function getRowPermissions(

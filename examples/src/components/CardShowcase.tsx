@@ -14,22 +14,6 @@ export interface CardShowcaseProps {
 
 type TabType = "preview" | "code" | "props" | "data" | "console";
 
-const externalProjectComponentIds = new Set([
-  "todo-list",
-  "calendar-event-form-card",
-  "custom-shipment-allocation-card",
-  "fulfillment-shipment-card",
-  "available-couriers-card",
-  "product-review",
-  "sheet-ingest",
-  "sheet-ingest-card",
-  "sheet-ingest-id-card",
-  "storefront-saved-payment-method-card",
-  "storefront-address-book-card",
-  "storefront-checkout-page",
-  "storefront-checkout",
-]);
-
 interface ErrorBoundaryProps {
   children: React.ReactNode;
   fallbackTitle?: string;
@@ -106,18 +90,6 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
     return () => window.removeEventListener("opscards:showcase-console-open", handleOpenConsole);
   }, [component.id, hasPayloadConsole]);
 
-  const componentSearchText = `${component.id} ${component.name} ${(component.tags ?? []).join(" ")}`.toLowerCase();
-  const isGridOrProspectFinder =
-    component.id.includes("grid") ||
-    component.name.toLowerCase().includes("grid") ||
-    component.id.includes("prospect-finder") ||
-    component.name.toLowerCase().includes("prospectfinder") ||
-    component.name.toLowerCase().includes("prospect finder");
-  const hasExternalProjectButton =
-    externalProjectComponentIds.has(component.id) ||
-    /sheet[\s_-]?ingest/.test(componentSearchText) ||
-    isGridOrProspectFinder ||
-    component.id.includes("checkout");
   const contentSizedGridPreview =
     viewport === "desktop" &&
     ["grid-no-rows-overlay", "super-data-grid-loading-overlay", "table-as-json"].includes(component.id);
@@ -132,17 +104,6 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
             <span className="status-pill ready">Plug & Play</span>
           </div>
           <div className="card-actions-quick">
-            {hasExternalProjectButton && (
-              <OpsPressable
-                type="button"
-                className="external-project-btn"
-                disabled
-                aria-label="External Project"
-                title="External Project"
-              >
-                <span>External Project</span>
-              </OpsPressable>
-            )}
             <OpsPressable
               type="button"
               className="sandbox-btn"

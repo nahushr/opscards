@@ -1092,7 +1092,7 @@
   overflow: hidden;
 }
 
-.chatSettingsPanel {
+.chatSettingsInlinePanel {
   position: static;
   display: flex;
   flex: 0 0 auto;
@@ -1141,9 +1141,29 @@
   letter-spacing: .11em;
 }
 
-.chatSettingsClose,
 .chatSettingsTrigger,
 .chatSettingsScrim { display: none; }
+
+.chatSettingsModalSurface {
+  display: flex;
+  max-height: min(80vh, 700px);
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  background: var(--tc-chat-settings-background, #fff);
+  font: inherit;
+}
+
+.chatSettingsModalContent {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  padding: 20px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #d0d5dd transparent;
+}
 
 .chatSettingsTriggerCopy {
   display: grid;
@@ -1228,7 +1248,7 @@
     display: none !important;
   }
 
-  .chatSettingsPanel {
+  .chatSettingsInlinePanel {
     grid-column: 1;
     grid-row: 1;
     width: auto;
@@ -1249,59 +1269,9 @@
 @container threadcraft-discussion (max-width: 819px) {
   .chatWorkspaceWithSettings { flex-direction: column; }
 
-  .chatSettingsPanel {
-    position: absolute;
-    z-index: 21;
-    top: 50%;
-    bottom: auto;
-    left: 50%;
-    width: min(340px, calc(100% - 20px));
-    max-height: calc(100% - 20px);
-    padding: 18px 16px;
-    border: 1px solid #e4e7ec;
-    border-radius: 16px;
-    box-shadow: 0 24px 64px rgb(16 24 40 / 24%);
-    visibility: hidden;
-    transform: translate(-150%, -50%);
-    transition: transform .2s ease, visibility .2s ease;
-  }
-
-  .chatSettingsPanelOpen {
-    visibility: visible;
-    transform: translate(-50%, -50%);
-  }
+  .chatSettingsInlinePanel { display: none; }
 
   .chatSettingsHeading { align-items: center; }
-
-  .chatSettingsClose {
-    display: inline-grid;
-    flex: 0 0 auto;
-    width: 32px;
-    height: 32px;
-    place-items: center;
-    border: 1px solid #e4e7ec;
-    border-radius: 9px;
-    color: #475467;
-    background: #fff;
-    font-size: 21px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .chatSettingsClose:hover { background: var(--tc-soft); }
-
-  .chatSettingsScrim {
-    position: absolute;
-    z-index: 20;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: rgb(16 24 40 / 38%);
-    cursor: pointer;
-  }
 
   .chatSettingsTrigger {
     display: flex;
@@ -1365,7 +1335,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chatSettingsPanel { transition: none; }
+  .chatSettingsInlinePanel { transition: none; }
 }
 
 .avatar.avatarCustomer, .avatar.avatarSupport {

@@ -1,23 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import AddIcon from "@mui/icons-material/Add";
-import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
-import CheckIcon from "@mui/icons-material/Check";
-import CloseIcon from "@mui/icons-material/Close";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
-import ViewSidebarOutlinedIcon from "@mui/icons-material/ViewSidebarOutlined";
-import DataUsageOutlinedIcon from "@mui/icons-material/DataUsageOutlined";
-import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
-import CircularProgress from "@mui/material/CircularProgress";
-import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import { PolyFormActionButton } from "../Content/PolyFormCards";
 import { OpsModalWithTabs, type OpsModalWithTabsTab } from "../Dialog/OpsModalWithTabs";
+import { AppIconButton, OpsPressable, SelectInput, TextFieldInput } from "../Primitives/inputs";
 import { DEFAULT_IMAGE_GALLERY_LABELS } from "../Tables/defaultGridLabels";
 import { toast } from "../Toast";
+import { resolveOpsIcon } from "../../utils/iconResolver";
 import { ThreadDiscussion } from "./ThreadDiscussion";
 import styles from "../../styles/chat.module.scss";
 import type {
@@ -556,7 +544,7 @@ function AIBotChatWorkspace({
           <PolyFormActionButton
             type="button"
             appearance="green"
-            startIcon={<AddIcon fontSize="small" />}
+            startIcon={resolveOpsIcon("add")}
             onClick={handleNewChat}
             sx={{
               flex: 1,
@@ -567,7 +555,7 @@ function AIBotChatWorkspace({
           >
             {uiLabels?.newChatButton ?? "New chat"}
           </PolyFormActionButton>
-          <IconButton
+          <AppIconButton
             size="small"
             aria-label="Collapse sidebar"
             onClick={() => setSidebarOpen(false)}
@@ -580,8 +568,8 @@ function AIBotChatWorkspace({
               "&:hover": { backgroundColor: "#ebf6f0", color: "#087d70" },
             }}
           >
-            <ViewSidebarOutlinedIcon fontSize="small" />
-          </IconButton>
+            {resolveOpsIcon("sidebar")}
+          </AppIconButton>
         </div>
 
         {/* Chat History */}
@@ -615,34 +603,26 @@ function AIBotChatWorkspace({
                     cursor: isEditing ? "default" : "pointer",
                   }}
                 >
-                  <ChatBubbleOutlineOutlinedIcon sx={{ fontSize: 15, color: active ? "#087d70" : "#64748b", flexShrink: 0 }} />
+                  <span style={{ display: "flex", fontSize: 15, color: active ? "#087d70" : "#64748b", flexShrink: 0 }}>{resolveOpsIcon("chat")}</span>
                   {isEditing ? (
                     <div style={{ display: "flex", alignItems: "center", gap: 4, flex: 1, minWidth: 0 }}>
-                      <input
+                      <TextFieldInput
                         autoFocus
+                        size="small"
                         value={editingTitle}
                         onChange={(e) => setEditingTitle(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") handleSaveRename(session.id);
                           if (e.key === "Escape") setEditingId(null);
                         }}
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          height: 26,
-                          padding: "0 6px",
-                          borderRadius: 6,
-                          border: "1px solid #087d70",
-                          fontSize: 12.5,
-                          outline: "none",
-                        }}
+                        sx={{ flex: 1, minWidth: 0, "& .MuiOutlinedInput-root": { height: 30, borderRadius: "6px", fontSize: 12.5 } }}
                       />
-                      <IconButton size="small" onClick={() => handleSaveRename(session.id)} sx={{ p: 0.3, color: "#087d70" }}>
-                        <CheckIcon sx={{ fontSize: 14 }} />
-                      </IconButton>
-                      <IconButton size="small" onClick={() => setEditingId(null)} sx={{ p: 0.3, color: "#64748b" }}>
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </IconButton>
+                      <AppIconButton size="small" aria-label="Save conversation title" onClick={() => handleSaveRename(session.id)} sx={{ p: 0.3, color: "#087d70" }}>
+                        {resolveOpsIcon("check")}
+                      </AppIconButton>
+                      <AppIconButton size="small" aria-label="Cancel renaming conversation" onClick={() => setEditingId(null)} sx={{ p: 0.3, color: "#64748b" }}>
+                        {resolveOpsIcon("close")}
+                      </AppIconButton>
                     </div>
                   ) : (
                     <>
@@ -663,7 +643,7 @@ function AIBotChatWorkspace({
                           {session.comments.length} msgs · {formatSessionTime(session.updatedAt)}
                         </div>
                       </div>
-                      <IconButton
+                      <AppIconButton
                         size="small"
                         aria-label={`Rename ${session.title}`}
                         onClick={(e) => {
@@ -673,9 +653,9 @@ function AIBotChatWorkspace({
                         }}
                         sx={{ p: 0.3, color: "#64748b", "&:hover": { color: "#087d70" } }}
                       >
-                        <EditOutlinedIcon sx={{ fontSize: 14 }} />
-                      </IconButton>
-                      <IconButton
+                        {resolveOpsIcon("edit")}
+                      </AppIconButton>
+                      <AppIconButton
                         size="small"
                         aria-label={`Delete ${session.title}`}
                         onClick={(e) => {
@@ -684,8 +664,8 @@ function AIBotChatWorkspace({
                         }}
                         sx={{ p: 0.3, color: "#94a3b8", "&:hover": { color: "#dc2626", backgroundColor: "#fef2f2" } }}
                       >
-                        <DeleteOutlineOutlinedIcon sx={{ fontSize: 14 }} />
-                      </IconButton>
+                        {resolveOpsIcon("delete")}
+                      </AppIconButton>
                     </>
                   )}
                 </div>
@@ -701,20 +681,14 @@ function AIBotChatWorkspace({
               <label style={{ fontSize: 12, fontWeight: 700, color: "#173e2c" }}>
                 {uiLabels?.providerLabel ?? "Provider"}
               </label>
-              <TextField
-                select
+              <SelectInput
                 fullWidth
                 size="small"
                 value={provider}
                 onChange={(e) => handleSwitchProvider(e.target.value)}
+                options={providers.map((p) => ({ value: p.id, label: p.label }))}
                 sx={dropdownSx}
-              >
-                {providers.map((p) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.label}
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -723,7 +697,7 @@ function AIBotChatWorkspace({
                   {uiLabels?.modelLabel ?? "Model"}
                 </label>
                 {onLoadModels && (
-                  <button
+                  <OpsPressable
                     type="button"
                     disabled={loadingModels}
                     onClick={() => void handleLoadModels(provider)}
@@ -740,44 +714,31 @@ function AIBotChatWorkspace({
                       padding: 0,
                     }}
                   >
-                    {loadingModels ? <CircularProgress size={11} color="inherit" /> : <RefreshOutlinedIcon sx={{ fontSize: 14 }} />}
+                    {!loadingModels && <span style={{ display: "flex", fontSize: 14 }}>{resolveOpsIcon("refresh")}</span>}
                     {loadingModels ? (uiLabels?.loadingModelsLabel ?? "Loading...") : (uiLabels?.refreshModelsLabel ?? "Refresh")}
-                  </button>
+                  </OpsPressable>
                 )}
               </div>
-              <TextField
-                select
+              <SelectInput
                 fullWidth
                 size="small"
                 value={model}
                 disabled={loadingModels || availableModels.length === 0}
                 onChange={(e) => handleSwitchModel(e.target.value)}
+                options={availableModels.map((m) => ({
+                  value: m.id,
+                  label: m.contextWindow
+                    ? `${m.label ?? m.id} · Context: ${m.contextWindow.toLocaleString()} tokens`
+                    : (m.label ?? m.id),
+                }))}
+                placeholder={loadingModels
+                  ? (uiLabels?.loadingModelsLabel ?? "Loading models...")
+                  : (uiLabels?.selectModelPlaceholder ?? "Select a model")}
                 SelectProps={{
                   displayEmpty: true,
-                  renderValue: (selected) => {
-                    if (!selected) {
-                      return loadingModels
-                        ? (uiLabels?.loadingModelsLabel ?? "Loading models...")
-                        : (uiLabels?.selectModelPlaceholder ?? "Select a model");
-                    }
-                    return availableModels.find((m) => m.id === selected)?.label ?? String(selected);
-                  },
                 }}
                 sx={dropdownSx}
-              >
-                {availableModels.map((m) => (
-                  <MenuItem key={m.id} value={m.id}>
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      <span style={{ fontSize: 13 }}>{m.label}</span>
-                      {m.contextWindow ? (
-                        <span style={{ fontSize: 11, color: "#5f746b" }}>
-                          Context: {m.contextWindow.toLocaleString()} tokens
-                        </span>
-                      ) : null}
-                    </div>
-                  </MenuItem>
-                ))}
-              </TextField>
+              />
               {modelError && <span style={{ fontSize: 11.5, color: "#b42318" }}>{modelError}</span>}
             </div>
           </div>
@@ -813,7 +774,7 @@ function AIBotChatWorkspace({
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             {!sidebarOpen && (
-              <IconButton
+              <AppIconButton
                 size="small"
                 aria-label="Expand sidebar"
                 onClick={() => setSidebarOpen(true)}
@@ -826,8 +787,8 @@ function AIBotChatWorkspace({
                   "&:hover": { backgroundColor: "#ebf6f0", color: "#087d70" },
                 }}
               >
-                <ViewSidebarOutlinedIcon sx={{ fontSize: 16 }} />
-              </IconButton>
+                {resolveOpsIcon("sidebar")}
+              </AppIconButton>
             )}
             <span
               style={{
@@ -847,7 +808,7 @@ function AIBotChatWorkspace({
           {providers.length > 0 && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               {/* Clickable Context Window Pill */}
-              <button
+              <OpsPressable
                 type="button"
                 onClick={() => {
                   setTelemetryTab("context");
@@ -867,7 +828,7 @@ function AIBotChatWorkspace({
                 }}
                 title="Click to inspect full context window breakdown"
               >
-                <DataUsageOutlinedIcon sx={{ fontSize: 14, color: "#087d70" }} />
+                <span style={{ display: "flex", fontSize: 14, color: "#087d70" }}>{resolveOpsIcon("dataUsage")}</span>
                 <span style={{ fontWeight: 700, color: "#173e2c" }}>
                   {uiLabels?.contextWindowLabel ?? "Context"}
                 </span>
@@ -886,10 +847,10 @@ function AIBotChatWorkspace({
                 <span style={{ fontWeight: 650, color: "#087d70" }}>
                   ~{usedTokens.toLocaleString()} / {contextWindow >= 1000 ? `${Math.round(contextWindow / 1000)}K` : contextWindow}
                 </span>
-              </button>
+              </OpsPressable>
 
               {/* Clickable Usage & Rate Limits Pill */}
-              <button
+              <OpsPressable
                 type="button"
                 onClick={() => {
                   setTelemetryTab("usage");
@@ -909,7 +870,7 @@ function AIBotChatWorkspace({
                 }}
                 title="Click to inspect detailed token usage & per-model limits"
               >
-                <SpeedOutlinedIcon sx={{ fontSize: 14, color: "#087d70" }} />
+                <span style={{ display: "flex", fontSize: 14, color: "#087d70" }}>{resolveOpsIcon("speed")}</span>
                 <span style={{ fontWeight: 700, color: "#173e2c" }}>Usage</span>
                 {activeModelUsage ? (
                   <span>
@@ -929,7 +890,7 @@ function AIBotChatWorkspace({
                 ) : (
                   <span style={{ color: "#5f746b" }}>View details</span>
                 )}
-              </button>
+              </OpsPressable>
             </div>
           )}
         </div>
@@ -966,7 +927,7 @@ function AIBotChatWorkspace({
             label: (
               <span className="product-details-gallery__variant-label">
                 <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
-                  <DataUsageOutlinedIcon fontSize="small" />
+                  {resolveOpsIcon("dataUsage")}
                 </span>
                 <span className="product-details-gallery__variant-text">
                   <span className="product-details-gallery__variant-size">Context breakdown</span>
@@ -1045,7 +1006,7 @@ function AIBotChatWorkspace({
             label: (
               <span className="product-details-gallery__variant-label">
                 <span className="product-details-gallery__variant-preview-fallback" aria-hidden="true">
-                  <SpeedOutlinedIcon fontSize="small" />
+                  {resolveOpsIcon("speed")}
                 </span>
                 <span className="product-details-gallery__variant-text">
                   <span className="product-details-gallery__variant-size">Usage & limits</span>

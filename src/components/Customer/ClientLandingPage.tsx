@@ -1,12 +1,10 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import CheckIcon from "@mui/icons-material/Check";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import { Box, InputAdornment, Typography, useMediaQuery } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 import { TextFieldInput } from "@simplishelf/polyform";
-import { AppMenuItem, AppSelect } from "../Primitives/inputs";
+import { AppInputAdornment, AppMenuItem, AppSelect, OpsPressable } from "../Primitives/inputs";
 import { AppPagination } from "../Primitives/navigation";
 import { OpsText } from "../Primitives/typography";
+import { resolveOpsIcon } from "../../utils/iconResolver";
 import type { ClientCardData } from "../../types";
 import { ClientCard, type ClientCardLabels } from "./ClientCard";
 import paginationStyles from "../Tables/styles/pagination.module.css";
@@ -225,13 +223,13 @@ export function ClientLandingPage({
               }}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon fontSize="small" sx={{ color: "#527062" }} />
-                  </InputAdornment>
+                  <AppInputAdornment position="start">
+                    <span style={{ display: "inline-flex", color: "#527062" }}>{resolveOpsIcon("search")}</span>
+                  </AppInputAdornment>
                 ),
                 endAdornment: searchQuery ? (
-                  <InputAdornment position="end">
-                    <button
+                  <AppInputAdornment position="end">
+                    <OpsPressable
                       type="button"
                       aria-label={copy.clearSearchLabel}
                       onClick={() => handleSearchChange("")}
@@ -245,9 +243,9 @@ export function ClientLandingPage({
                         padding: 2,
                       }}
                     >
-                      <CloseRoundedIcon fontSize="small" />
-                    </button>
-                  </InputAdornment>
+                      {resolveOpsIcon("close")}
+                    </OpsPressable>
+                  </AppInputAdornment>
                 ) : null,
               }}
             />
@@ -258,9 +256,10 @@ export function ClientLandingPage({
               {["ALL", ...statuses].map((status) => {
                 const active = selectedStatus === status;
                 return (
-                  <button
+                  <OpsPressable
                     key={status}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => handleStatusChange(status)}
                     style={{
                       border: active ? "1px solid #087d70" : "1px solid #d4e2da",
@@ -274,7 +273,7 @@ export function ClientLandingPage({
                     }}
                   >
                     {status === "ALL" ? copy.allStatusesLabel : status}
-                  </button>
+                  </OpsPressable>
                 );
               })}
             </div>
@@ -335,13 +334,9 @@ export function ClientLandingPage({
       >
         <Box className={paginationStyles.pagination} data-testid={paginationTestIdPrefix}>
           <Box className={paginationStyles.pageSizeControls}>
-            <Typography
-              variant="body2"
-              className={paginationStyles.paginationLabel}
-              data-testid={`${paginationTestIdPrefix}-label`}
-            >
+            <OpsText kind="body" component="span" className={paginationStyles.paginationLabel} data-testid={`${paginationTestIdPrefix}-label`}>
               {copy.rowsPerPage}
-            </Typography>
+            </OpsText>
             <AppSelect
               size="small"
               value={pageSize}
@@ -357,17 +352,13 @@ export function ClientLandingPage({
               {pageSizeOptions.map((size) => (
                 <AppMenuItem className={selectStyles.menuItem} key={size} value={size}>
                   {size}
-                  {pageSize === size && <CheckIcon className={selectStyles.checkIcon} />}
+                  {pageSize === size && <span className={selectStyles.checkIcon}>{resolveOpsIcon("check")}</span>}
                 </AppMenuItem>
               ))}
             </AppSelect>
-            <Typography
-              variant="body2"
-              className={paginationStyles.rowRange}
-              data-testid={`${paginationTestIdPrefix}-range`}
-            >
+            <OpsText kind="body" component="span" className={paginationStyles.rowRange} data-testid={`${paginationTestIdPrefix}-range`}>
               {formatRange(copy.rangeTemplate, { first: firstRow, last: lastRow, total: totalCount })}
-            </Typography>
+            </OpsText>
           </Box>
 
           <AppPagination

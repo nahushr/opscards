@@ -1,4 +1,5 @@
 import serverUserGroupsData from "../data/serverUserGroups500.json";
+import serverUsersData from "../data/serverUsers500.json";
 import { getUserIdsForGroup } from "./userGroupMembershipMap";
 import { createMockEntityGridService, type DbColumnMappingTable } from "./mockGridQueryHelper";
 
@@ -29,9 +30,13 @@ export interface NormalizedUserGroupRow extends ServerUserGroupRecord {
 }
 
 const rawGroups = serverUserGroupsData as ServerUserGroupRecord[];
+const usersById = new Map(
+  (serverUsersData as Array<{ userId: number; firstName: string; lastName: string; email: string }>).map((user) => [user.userId, user]),
+);
 
-const userGroupsDatabase: NormalizedUserGroupRow[] = rawGroups.map((group, index) => {
+const userGroupsDatabase: NormalizedUserGroupRow[] = rawGroups.map((group) => {
   const mappedUserIds = getUserIdsForGroup(group.userGroupId);
+  const createdBy = usersById.get(group.createdByUserId);
   return {
     ...group,
     id: group.userGroupId,
@@ -39,12 +44,11 @@ const userGroupsDatabase: NormalizedUserGroupRow[] = rawGroups.map((group, index
     memberUserIds: mappedUserIds,
     members: mappedUserIds.length,
     createdByUser: {
-      firstName: index % 2 === 0 ? "Sofia" : "Marcus",
-      lastName: index % 2 === 0 ? "Bennett" : "Vance",
-      email: index % 2 === 0 ? "sofia.bennett@simplishelf.com" : "marcus.vance@simplishelf.com",
+      firstName: createdBy?.firstName ?? "",
+      lastName: createdBy?.lastName ?? "",
+      email: createdBy?.email ?? "",
       createdAt: group.createdAt,
     },
-    isDeleted: group.isDeleted ?? index % 20 === 19,
     actions: ["view", "edit", "share", "delete"],
   };
 });

@@ -78,7 +78,7 @@ const NAVIGATION_COMPONENTS = [
   { id: "opscard-feature-sidebar", name: "OpsCardFeatureSidebar", tags: ["Sidebar", "Feature navigation", "Quick links"], summary: "Grouped feature navigation with reviewed and MCP markers, counts, active destinations, and component quick links." },
   { id: "email-template-sidebar-navigation", name: "EmailTemplateSidebarNavigation", tags: ["Email", "Receipt", "Templates", "Sidebar"], summary: "Compact grouped email and receipt template navigation with selection and a scrollable list." },
   { id: "horizontal-tabs-navigation", name: "HorizontalTabsNavigation", tags: ["Tabs", "Company settings", "Keyboard navigation"], summary: "Responsive horizontal section tabs with caller-supplied icons and counts, active state, and keyboard navigation." },
-  { id: "website-project-sidebar-navigation", name: "WebsiteProjectSidebarNavigation", tags: ["Website project", "File explorer", "Sidebar"], summary: "Expandable project file tree with controlled selection and optional host-provided Explorer actions, tree content, and footer." },
+  { id: "website-project-sidebar-navigation", name: "WebsiteProjectEditor Sidebar", tags: ["Website project", "File explorer", "Sidebar"], summary: "Navigation showcase of the exact PolyForm WebsiteProjectEditor component, including its Explorer actions, project tree, and file selection." },
   { id: "ops-card-navigation", name: "OpsCardNavigation", tags: ["Application", "Top bar", "Sidebar"], summary: "Application navigation with a top bar, collapsible sidebar, grouped destinations, and page content." },
   { id: "grid-views-panel", name: "GridViewsPanel", tags: ["Grid", "Saved views", "Navigation"], summary: "Reusable saved-views sidebar with selection, inline add and rename, and host-provided view actions." },
 ];
@@ -255,7 +255,7 @@ const NAVIGATION_TOOLS = [
     description: "Get summary metadata and an import example for a specific Navigation component by ID or name.",
     inputSchema: {
       type: "object",
-      properties: { component: { type: "string", description: "Component name or ID, such as HorizontalTabsNavigation or WebsiteProjectSidebarNavigation." } },
+      properties: { component: { type: "string", description: "Component name or ID, such as HorizontalTabsNavigation or WebsiteProjectEditor Sidebar." } },
       required: ["component"],
     },
   },

@@ -1,34 +1,89 @@
-import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
-import Avatar from "@mui/material/Avatar";
-import Checkbox from "@mui/material/Checkbox";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GridRowId, GridRowSelectionModel, GridValidRowModel } from "@mui/x-data-grid";
-import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
-import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import CodeOutlinedIcon from "@mui/icons-material/CodeOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
-import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
-import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
-import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
-import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import {
   CheckboxInput,
-  ColorPickerInput,
-  MultiSelectInput,
-  SelectInput,
-  TextFieldInput,
+  FieldType,
+  ImageUploadInput,
+  PolyForm,
   WebsiteProjectEditor,
+  type FieldConfig,
+  type PolyFormProps,
   type WebsiteProject,
 } from "@simplishelf/polyform";
 import { AppButton } from "@simplishelf/polyform/mui";
+import { useForm } from "react-hook-form";
 import { OpsText } from "../Primitives/typography";
 import { ProductGrid, type ProductGridProps } from "../Products/ProductGrid";
+import { OpsPressable } from "../Primitives/inputs";
+import { resolveOpsIcon } from "../../utils/iconResolver";
 import OpsFormCard from "./OpsFormCard";
 import { PolyFormActionButton } from "./PolyFormCards";
 import styles from "../../styles/content.module.scss";
+
+const ControlledWebTemplateFields = ({
+  id,
+  fields,
+  data,
+  disabled,
+  onFieldChange,
+}: {
+  id: string;
+  fields: FieldConfig<AddEditWebTemplateData>[];
+  data: AddEditWebTemplateData;
+  disabled: boolean;
+  onFieldChange: AddEditWebTemplateProps["onFieldChange"];
+}): JSX.Element => {
+  const { control, formState: { errors }, getValues, setValue, trigger, watch } = useForm<AddEditWebTemplateData>({
+    defaultValues: data,
+  });
+  const syncingExternalData = useRef(false);
+  const cards = useMemo(() => [{
+    id,
+    appearance: "embedded" as const,
+    sections: [{ fields }],
+  }], [fields, id]);
+
+  useEffect(() => {
+    const subscription = watch((values, event) => {
+      if (syncingExternalData.current || !event.name) return;
+      const fieldName = event.name as keyof AddEditWebTemplateData;
+      if (!fields.some((field) => "name" in field && field.name === event.name)) return;
+      const value = (values as Partial<AddEditWebTemplateData>)[fieldName];
+      const previousValue = data[fieldName];
+      if (value === undefined || JSON.stringify(value) === JSON.stringify(previousValue)) return;
+      onFieldChange(
+        fieldName,
+        value as AddEditWebTemplateData[keyof AddEditWebTemplateData],
+      );
+    });
+    return () => subscription.unsubscribe();
+  }, [data, fields, onFieldChange, watch]);
+
+  useEffect(() => {
+    syncingExternalData.current = true;
+    for (const field of fields) {
+      if (!("name" in field)) continue;
+      const fieldName = field.name;
+      const nextValue = (data as unknown as Record<string, unknown>)[fieldName];
+      const currentValue = getValues(fieldName);
+      if (JSON.stringify(currentValue) !== JSON.stringify(nextValue)) {
+        setValue(fieldName, nextValue as never, { shouldDirty: false, shouldTouch: false, shouldValidate: false });
+      }
+    }
+    syncingExternalData.current = false;
+  }, [data, fields, getValues, setValue]);
+
+  return (
+    <PolyForm<AddEditWebTemplateData>
+      cards={cards}
+      control={control as PolyFormProps<AddEditWebTemplateData>["control"]}
+      errors={errors as PolyFormProps<AddEditWebTemplateData>["errors"]}
+      setValue={setValue as PolyFormProps<AddEditWebTemplateData>["setValue"]}
+      trigger={trigger as PolyFormProps<AddEditWebTemplateData>["trigger"]}
+      disabled={disabled}
+    />
+  );
+};
 
 const removeLogoButtonSx = {
   color: "#b91c1c !important",
@@ -157,31 +212,68 @@ export function AddEditWebTemplate({
   disabled = false,
   saving = false,
 }: Readonly<AddEditWebTemplateProps>): JSX.Element {
-  const logoInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleLogoFileChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = typeof reader.result === "string" ? reader.result : "";
-        if (result) {
-          onFieldChange("logoUrl", result);
-        }
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    },
-    [onFieldChange],
-  );
-
   const handleRemoveLogo = useCallback(() => {
     onFieldChange("logoUrl", "");
   }, [onFieldChange]);
 
   const paymentPlatforms = options.paymentPlatforms ?? [];
   const hasPlatforms = paymentPlatforms.length > 0;
+  const domainFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [{
+    name: "domain",
+    label: labels.domain,
+    type: FieldType.Url,
+    required: true,
+    disabled,
+    placeholder: "northstar or northstar.surge.sh",
+    gridSize: { xs: 12, sm: 12 },
+  }], [disabled, labels.domain]);
+  const identityFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [
+    { name: "templateName", label: labels.templateName, type: FieldType.Text, required: true, disabled },
+    { name: "isPublished", label: labels.publishImmediately, type: FieldType.Checkbox, disabled, gridSize: { xs: 12, sm: 6 } },
+  ], [disabled, labels.publishImmediately, labels.templateName]);
+  const controlFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [
+    ...(!hasPlatforms ? [{
+      name: "paymentMethods" as const,
+      label: labels.paymentMethods,
+      type: FieldType.MultiSelect,
+      options: options.paymentMethods.map((option) => ({ ...option })),
+      disabled,
+      placeholder: "Select payment methods...",
+    }] : []),
+    {
+      name: "filterOptions",
+      label: labels.filterOptions,
+      type: FieldType.MultiSelect,
+      options: options.filterOptions.map((option) => ({ ...option })),
+      disabled,
+      placeholder: "Select catalog filters...",
+    },
+    {
+      name: "sortOptions",
+      label: labels.sortOptions,
+      type: FieldType.MultiSelect,
+      options: options.sortOptions.map((option) => ({ ...option })),
+      disabled,
+      placeholder: "Select sort options...",
+    },
+    { name: "themeColor", label: labels.themeColor, type: FieldType.Color, disabled },
+    {
+      name: "themeMode",
+      label: labels.themeMode,
+      type: FieldType.Select,
+      options: options.themeModes.map((option) => ({ ...option })),
+      disabled,
+    },
+    { name: "themeToggleEnabled", label: labels.themeToggleEnabled, type: FieldType.Checkbox, disabled },
+  ], [disabled, hasPlatforms, labels.filterOptions, labels.paymentMethods, labels.themeColor, labels.themeMode, labels.themeToggleEnabled, labels.sortOptions, options.filterOptions, options.paymentMethods, options.sortOptions, options.themeModes]);
+  const notesFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [{
+    name: "notes",
+    label: labels.notes,
+    type: FieldType.Textarea,
+    rows: 4,
+    disabled,
+    gridSize: { xs: 12, sm: 12 },
+  }], [disabled, labels.notes]);
 
   const initialPlatformIds = useMemo(() => {
     if (!hasPlatforms) return [];
@@ -254,14 +346,14 @@ export function AddEditWebTemplate({
   );
 
   return (
-    <form className={styles.webTemplateForm} onSubmit={(event) => event.preventDefault()} aria-label={labels.title}>
+    <section className={styles.webTemplateForm} aria-label={labels.title}>
       {(onFillTestData || onSave) && (
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 10, width: "100%", marginBottom: 4, flexWrap: "wrap" }}>
           {onFillTestData && (
             <AppButton
               variant="outlined"
               type="button"
-              startIcon={<AutoFixHighOutlinedIcon fontSize="small" />}
+              startIcon={resolveOpsIcon("autoFix")}
               disabled={disabled || saving}
               onClick={onFillTestData}
               data-testid="web-template-fill-test-data"
@@ -291,7 +383,7 @@ export function AddEditWebTemplate({
             <AppButton
               variant="contained"
               type="button"
-              startIcon={<SaveOutlinedIcon fontSize="small" />}
+              startIcon={resolveOpsIcon("save")}
               disabled={disabled || saving}
               onClick={() => onSave(data)}
               sx={{
@@ -320,38 +412,10 @@ export function AddEditWebTemplate({
       )}
 
       <div className={styles.webTemplateFormCards}>
-        <OpsFormCard title={labels.identityTitle} subtitle={labels.identitySubtitle} icon={<LanguageOutlinedIcon />}>
+        <OpsFormCard title={labels.identityTitle} subtitle={labels.identitySubtitle} icon={resolveOpsIcon("language")}>
           <div className={styles.webTemplateFormGrid}>
             <div className={styles.webTemplateFormWide}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  flexWrap: "wrap",
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  border: "1px dashed #c8d9ce",
-                  background: "#f7fbf8",
-                }}
-              >
-                <Avatar
-                  src={data.logoUrl || undefined}
-                  variant="rounded"
-                  alt={labels.logoUrl}
-                  sx={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 2.5,
-                    bgcolor: "#e7f5ef",
-                    color: "#087d70",
-                    fontSize: 22,
-                    fontWeight: 700,
-                    border: "2px solid #dce9df",
-                  }}
-                >
-                  <BusinessOutlinedIcon sx={{ fontSize: 28 }} />
-                </Avatar>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", padding: "14px 16px", borderRadius: 12, border: "1px dashed #c8d9ce", background: "#f7fbf8" }}>
                 <div style={{ flex: 1, minWidth: 180 }}>
                   <OpsText kind="inherit" component="div" sx={{ fontSize: 14, fontWeight: 700, color: "#173e2c" }}>
                     {labels.logoUrl}
@@ -360,57 +424,32 @@ export function AddEditWebTemplate({
                     Upload a JPG, PNG, or WebP logo displayed on your storefront header and template cards.
                   </OpsText>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoFileChange}
-                    style={{ display: "none" }}
+                <div style={{ minWidth: 190, maxWidth: 280 }}>
+                  <ImageUploadInput
+                    value={data.logoUrl}
+                    label={labels.logoUrl}
+                    accept="image/png,image/jpeg,image/webp"
                     disabled={disabled}
-                    data-testid="web-template-logo-input"
+                    onChange={(logoUrl) => onFieldChange("logoUrl", logoUrl)}
+                    uploadAction={data.logoUrl ? (
+                      <PolyFormActionButton type="button" appearance="secondary" variant="outlined" startIcon={resolveOpsIcon("delete")} onClick={handleRemoveLogo} disabled={disabled} sx={removeLogoButtonSx} data-testid="web-template-logo-remove-btn">
+                        Remove
+                      </PolyFormActionButton>
+                    ) : undefined}
                   />
-                  <PolyFormActionButton
-                    type="button"
-                    appearance="secondary"
-                    startIcon={<PhotoCameraOutlinedIcon fontSize="small" />}
-                    onClick={() => logoInputRef.current?.click()}
-                    disabled={disabled}
-                    data-testid="web-template-logo-upload-btn"
-                  >
-                    {data.logoUrl ? "Change logo" : "Upload logo"}
-                  </PolyFormActionButton>
                   {data.logoUrl && (
-                    <PolyFormActionButton
-                      type="button"
-                      appearance="secondary"
-                      variant="outlined"
-                      startIcon={<DeleteOutlineOutlinedIcon fontSize="small" />}
-                      onClick={handleRemoveLogo}
-                      disabled={disabled}
-                      sx={removeLogoButtonSx}
-                      data-testid="web-template-logo-remove-btn"
-                    >
-                      Remove
-                    </PolyFormActionButton>
+                    <OpsText kind="caption" component="span">Logo saved</OpsText>
                   )}
                 </div>
               </div>
             </div>
             <div className={styles.webTemplateDomainField}>
-              <TextFieldInput
-                label={labels.domain}
-                value={data.domain}
-                placeholder="northstar or northstar.surge.sh"
-                required
-                disabled={disabled}
-                onChange={(event) => onFieldChange("domain", event.target.value)}
-              />
+              <ControlledWebTemplateFields id="web-template-domain" fields={domainFields} data={data} disabled={disabled} onFieldChange={onFieldChange} />
               {onCheckDomain && (
                 <AppButton
                   variant="outlined"
                   type="button"
-                  startIcon={<LanguageOutlinedIcon fontSize="small" />}
+                  startIcon={resolveOpsIcon("language")}
                   disabled={disabled || !data.domain.trim()}
                   onClick={() => onCheckDomain(data.domain)}
                   sx={{
@@ -433,30 +472,20 @@ export function AddEditWebTemplate({
                 </AppButton>
               )}
             </div>
-            <TextFieldInput
-              label={labels.templateName}
-              value={data.templateName}
-              required
-              disabled={disabled}
-              onChange={(event) => onFieldChange("templateName", event.target.value)}
-            />
-            <CheckboxInput
-              checked={data.isPublished}
-              label={labels.publishImmediately}
-              disabled={disabled}
-              onChange={(isPublished) => onFieldChange("isPublished", isPublished)}
-            />
+            <div className={styles.webTemplateFormWide}>
+              <ControlledWebTemplateFields id="web-template-identity" fields={identityFields} data={data} disabled={disabled} onFieldChange={onFieldChange} />
+            </div>
           </div>
         </OpsFormCard>
 
-        <OpsFormCard title={labels.controlsTitle} subtitle={labels.controlsSubtitle} icon={<TuneOutlinedIcon />}>
+        <OpsFormCard title={labels.controlsTitle} subtitle={labels.controlsSubtitle} icon={resolveOpsIcon("tune")}>
           <div className={styles.webTemplateFormGrid}>
-            {hasPlatforms ? (
+            {hasPlatforms && (
               <div className={styles.webTemplateFormWide} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                     <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                      <CreditCardOutlinedIcon sx={{ fontSize: 18, color: "#087d70" }} />
+                      <span style={{ fontSize: 18, color: "#087d70" }}>{resolveOpsIcon("creditCard")}</span>
                       <span style={{ fontSize: 13.5, fontWeight: 700, color: "#173e2c" }}>
                         1. Select payment platforms
                       </span>
@@ -474,7 +503,7 @@ export function AddEditWebTemplate({
                       ).length;
 
                       return (
-                        <button
+                        <OpsPressable
                           key={platform.id}
                           type="button"
                           disabled={disabled}
@@ -533,9 +562,9 @@ export function AddEditWebTemplate({
                             >
                               {enabledCount}/{platform.methods.length}
                             </span>
-                            {active && <CheckCircleRoundedIcon sx={{ fontSize: 18, color: "#087d70" }} />}
+                            {active && <span style={{ fontSize: 18, color: "#087d70" }}>{resolveOpsIcon("checkCircle")}</span>}
                           </div>
-                        </button>
+                        </OpsPressable>
                       );
                     })}
                   </div>
@@ -594,7 +623,7 @@ export function AddEditWebTemplate({
                                 </span>
                               </div>
                               <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-                                <button
+                                <OpsPressable
                                   type="button"
                                   disabled={disabled || enabledCount === platform.methods.length}
                                   onClick={() => handleSelectAllPlatformMethods(platform)}
@@ -609,8 +638,8 @@ export function AddEditWebTemplate({
                                   }}
                                 >
                                   Select all
-                                </button>
-                                <button
+                                </OpsPressable>
+                                <OpsPressable
                                   type="button"
                                   disabled={disabled || enabledCount === 0}
                                   onClick={() => handleClearPlatformMethods(platform)}
@@ -625,7 +654,7 @@ export function AddEditWebTemplate({
                                   }}
                                 >
                                   Clear
-                                </button>
+                                </OpsPressable>
                               </div>
                             </div>
 
@@ -655,17 +684,7 @@ export function AddEditWebTemplate({
                                       minWidth: 0,
                                     }}
                                   >
-                                    <Checkbox
-                                      size="small"
-                                      checked={checked}
-                                      disabled={disabled}
-                                      onChange={() => handleToggleMethod(methodVal)}
-                                      sx={{
-                                        p: 0.25,
-                                        color: "#8ec1a2",
-                                        "&.Mui-checked": { color: "#087d70" },
-                                      }}
-                                    />
+                                    <CheckboxInput size="small" checked={checked} disabled={disabled} ariaLabel={method.label} onChange={() => handleToggleMethod(methodVal)} />
                                     <span
                                       style={{
                                         fontSize: 12.5,
@@ -690,55 +709,14 @@ export function AddEditWebTemplate({
                   </div>
                 )}
               </div>
-            ) : (
-              <MultiSelectInput
-                label={labels.paymentMethods}
-                options={[...options.paymentMethods]}
-                value={[...data.paymentMethods]}
-                placeholder="Select payment methods..."
-                disabled={disabled}
-                onChange={(paymentMethods) => onFieldChange("paymentMethods", paymentMethods.map(String))}
-              />
             )}
-            <MultiSelectInput
-              label={labels.filterOptions}
-              options={[...options.filterOptions]}
-              value={[...data.filterOptions]}
-              placeholder="Select catalog filters..."
-              disabled={disabled}
-              onChange={(filterOptions) => onFieldChange("filterOptions", filterOptions.map(String))}
-            />
-            <MultiSelectInput
-              label={labels.sortOptions}
-              options={[...options.sortOptions]}
-              value={[...data.sortOptions]}
-              placeholder="Select sort options..."
-              disabled={disabled}
-              onChange={(sortOptions) => onFieldChange("sortOptions", sortOptions.map(String))}
-            />
-            <ColorPickerInput
-              label={labels.themeColor}
-              value={data.themeColor}
-              disabled={disabled}
-              onChange={(themeColor) => onFieldChange("themeColor", themeColor)}
-            />
-            <SelectInput
-              label={labels.themeMode}
-              options={[...options.themeModes]}
-              value={data.themeMode}
-              disabled={disabled}
-              onChange={(event) => onFieldChange("themeMode", event.target.value as WebTemplateThemeMode)}
-            />
-            <CheckboxInput
-              checked={data.themeToggleEnabled}
-              label={labels.themeToggleEnabled}
-              disabled={disabled}
-              onChange={(themeToggleEnabled) => onFieldChange("themeToggleEnabled", themeToggleEnabled)}
-            />
+            <div className={styles.webTemplateFormWide}>
+              <ControlledWebTemplateFields id="web-template-controls" fields={controlFields} data={data} disabled={disabled} onFieldChange={onFieldChange} />
+            </div>
           </div>
         </OpsFormCard>
 
-        <OpsFormCard title={labels.productsTitle} subtitle={labels.productsSubtitle} icon={<Inventory2OutlinedIcon />}>
+        <OpsFormCard title={labels.productsTitle} subtitle={labels.productsSubtitle} icon={resolveOpsIcon("inventory")}>
           <div style={{ width: "100%", minWidth: 0 }}>
             <ProductGrid
               {...productGridProps}
@@ -782,7 +760,7 @@ export function AddEditWebTemplate({
           </div>
         </OpsFormCard>
 
-        <OpsFormCard title={labels.websiteProjectTitle} subtitle={labels.websiteProjectSubtitle} icon={<CodeOutlinedIcon />}>
+        <OpsFormCard title={labels.websiteProjectTitle} subtitle={labels.websiteProjectSubtitle} icon={resolveOpsIcon("code")}>
           <WebsiteProjectEditor
             value={data.websiteProject}
             previewValues={{ ...(data.previewValues ?? {}) }}
@@ -791,19 +769,10 @@ export function AddEditWebTemplate({
           />
         </OpsFormCard>
 
-        <OpsFormCard title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={<NotesOutlinedIcon />}>
-          <TextFieldInput
-            label={labels.notes}
-            value={data.notes}
-            fullWidth
-            multiline
-            minRows={4}
-            maxRows={10}
-            disabled={disabled}
-            onChange={(event) => onFieldChange("notes", event.target.value)}
-          />
+        <OpsFormCard title={labels.notesTitle} subtitle={labels.notesSubtitle} icon={resolveOpsIcon("notes")}>
+          <ControlledWebTemplateFields id="web-template-notes" fields={notesFields} data={data} disabled={disabled} onFieldChange={onFieldChange} />
         </OpsFormCard>
       </div>
-    </form>
+    </section>
   );
 }

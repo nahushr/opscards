@@ -1,0 +1,1214 @@
+[
+  {
+    "id": 1,
+    "permissionId": 1,
+    "permissionName": "View User",
+    "permissionCode": "ViewUser",
+    "category": "User Management",
+    "description": "View user directory and user profiles.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 2,
+    "permissionId": 2,
+    "permissionName": "Insert User",
+    "permissionCode": "InsertUser",
+    "category": "User Management",
+    "description": "Create and invite new user accounts.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 3,
+    "permissionId": 3,
+    "permissionName": "Update User",
+    "permissionCode": "UpdateUser",
+    "category": "User Management",
+    "description": "Modify user details, roles, and statuses.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 4,
+    "permissionId": 4,
+    "permissionName": "Delete User",
+    "permissionCode": "DeleteUser",
+    "category": "User Management",
+    "description": "Deactivate or remove user accounts.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 5,
+    "permissionId": 5,
+    "permissionName": "View Groups",
+    "permissionCode": "ViewGroups",
+    "category": "User Management",
+    "description": "View user groups and memberships.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 6,
+    "permissionId": 6,
+    "permissionName": "Insert Groups",
+    "permissionCode": "InsertGroups",
+    "category": "User Management",
+    "description": "Create new user groups.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 7,
+    "permissionId": 7,
+    "permissionName": "Update Groups",
+    "permissionCode": "UpdateGroups",
+    "category": "User Management",
+    "description": "Edit user group details and members.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 8,
+    "permissionId": 8,
+    "permissionName": "Delete Groups",
+    "permissionCode": "DeleteGroups",
+    "category": "User Management",
+    "description": "Delete or archive user groups.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 9,
+    "permissionId": 9,
+    "permissionName": "View User Views",
+    "permissionCode": "ViewUserViews",
+    "category": "User Management",
+    "description": "View saved views on the users grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 10,
+    "permissionId": 10,
+    "permissionName": "Insert User Views",
+    "permissionCode": "InsertUserViews",
+    "category": "User Management",
+    "description": "Create saved views on the users grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 11,
+    "permissionId": 11,
+    "permissionName": "Delete User Views",
+    "permissionCode": "DeleteUserViews",
+    "category": "User Management",
+    "description": "Delete saved views on the users grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 12,
+    "permissionId": 12,
+    "permissionName": "View User Group Views",
+    "permissionCode": "ViewUserGroupViews",
+    "category": "User Management",
+    "description": "View saved views on the user groups grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 13,
+    "permissionId": 13,
+    "permissionName": "Insert User Group Views",
+    "permissionCode": "InsertUserGroupViews",
+    "category": "User Management",
+    "description": "Create saved views on the user groups grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 14,
+    "permissionId": 14,
+    "permissionName": "Delete User Group Views",
+    "permissionCode": "DeleteUserGroupViews",
+    "category": "User Management",
+    "description": "Delete saved views on the user groups grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 15,
+    "permissionId": 15,
+    "permissionName": "View Address",
+    "permissionCode": "ViewAddress",
+    "category": "Address Management",
+    "description": "View saved customer and facility addresses.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 16,
+    "permissionId": 16,
+    "permissionName": "Insert Address",
+    "permissionCode": "InsertAddress",
+    "category": "Address Management",
+    "description": "Add new addresses to address books.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 17,
+    "permissionId": 17,
+    "permissionName": "Update Address",
+    "permissionCode": "UpdateAddress",
+    "category": "Address Management",
+    "description": "Edit existing address book entries.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 18,
+    "permissionId": 18,
+    "permissionName": "Delete Address",
+    "permissionCode": "DeleteAddress",
+    "category": "Address Management",
+    "description": "Remove addresses from address books.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 19,
+    "permissionId": 19,
+    "permissionName": "View Client",
+    "permissionCode": "ViewClient",
+    "category": "Client Management",
+    "description": "View client accounts and metadata.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 20,
+    "permissionId": 20,
+    "permissionName": "Insert Client",
+    "permissionCode": "InsertClient",
+    "category": "Client Management",
+    "description": "Create new client records.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 21,
+    "permissionId": 21,
+    "permissionName": "Update Client",
+    "permissionCode": "UpdateClient",
+    "category": "Client Management",
+    "description": "Update client account details.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 22,
+    "permissionId": 22,
+    "permissionName": "Delete Client",
+    "permissionCode": "DeleteClient",
+    "category": "Client Management",
+    "description": "Deactivate or remove client accounts.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 23,
+    "permissionId": 23,
+    "permissionName": "View Leads",
+    "permissionCode": "ViewLeads",
+    "category": "Lead Management",
+    "description": "View sales leads and pipeline entries.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 24,
+    "permissionId": 24,
+    "permissionName": "Insert Leads",
+    "permissionCode": "InsertLeads",
+    "category": "Lead Management",
+    "description": "Create new sales leads.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 25,
+    "permissionId": 25,
+    "permissionName": "Update Leads",
+    "permissionCode": "UpdateLeads",
+    "category": "Lead Management",
+    "description": "Edit lead details and stages.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 26,
+    "permissionId": 26,
+    "permissionName": "Toggle Leads",
+    "permissionCode": "ToggleLeads",
+    "category": "Lead Management",
+    "description": "Activate or deactivate leads.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 27,
+    "permissionId": 27,
+    "permissionName": "View Lead Views",
+    "permissionCode": "ViewLeadViews",
+    "category": "Lead Management",
+    "description": "View saved views on the leads grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 28,
+    "permissionId": 28,
+    "permissionName": "Insert Lead Views",
+    "permissionCode": "InsertLeadViews",
+    "category": "Lead Management",
+    "description": "Create saved views on the leads grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 29,
+    "permissionId": 29,
+    "permissionName": "Delete Lead Views",
+    "permissionCode": "DeleteLeadViews",
+    "category": "Lead Management",
+    "description": "Delete saved views on the leads grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 30,
+    "permissionId": 30,
+    "permissionName": "View Promos",
+    "permissionCode": "ViewPromos",
+    "category": "Marketing (Promos)",
+    "description": "View promotional campaigns and codes.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 31,
+    "permissionId": 31,
+    "permissionName": "Insert Promos",
+    "permissionCode": "InsertPromos",
+    "category": "Marketing (Promos)",
+    "description": "Create new promotion campaigns.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 32,
+    "permissionId": 32,
+    "permissionName": "Update Promos",
+    "permissionCode": "UpdatePromos",
+    "category": "Marketing (Promos)",
+    "description": "Update existing promotion rules.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 33,
+    "permissionId": 33,
+    "permissionName": "Delete Promos",
+    "permissionCode": "DeletePromos",
+    "category": "Marketing (Promos)",
+    "description": "Deactivate or delete promotions.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 34,
+    "permissionId": 34,
+    "permissionName": "View Promo Views",
+    "permissionCode": "ViewPromoViews",
+    "category": "Marketing (Promos)",
+    "description": "View saved views on the promo grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 35,
+    "permissionId": 35,
+    "permissionName": "Insert Promo Views",
+    "permissionCode": "InsertPromoViews",
+    "category": "Marketing (Promos)",
+    "description": "Create saved views on the promo grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 36,
+    "permissionId": 36,
+    "permissionName": "Delete Promo Views",
+    "permissionCode": "DeletePromoViews",
+    "category": "Marketing (Promos)",
+    "description": "Delete saved views on the promo grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 37,
+    "permissionId": 37,
+    "permissionName": "View Products",
+    "permissionCode": "ViewProducts",
+    "category": "Product Management",
+    "description": "View catalog products and variants.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 38,
+    "permissionId": 38,
+    "permissionName": "Insert Products",
+    "permissionCode": "InsertProducts",
+    "category": "Product Management",
+    "description": "Create new catalog products.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 39,
+    "permissionId": 39,
+    "permissionName": "Update Products",
+    "permissionCode": "UpdateProducts",
+    "category": "Product Management",
+    "description": "Edit product pricing, media, and metadata.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 40,
+    "permissionId": 40,
+    "permissionName": "Delete Products",
+    "permissionCode": "DeleteProducts",
+    "category": "Product Management",
+    "description": "Archive or delete products.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 41,
+    "permissionId": 41,
+    "permissionName": "Toggle Product Availability",
+    "permissionCode": "ToggleProductAvailability",
+    "category": "Product Management",
+    "description": "Toggle product stock availability.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 42,
+    "permissionId": 42,
+    "permissionName": "Toggle Product Returns",
+    "permissionCode": "ToggleProductReturns",
+    "category": "Product Management",
+    "description": "Enable or disable returns for a product.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 43,
+    "permissionId": 43,
+    "permissionName": "View Product Views",
+    "permissionCode": "ViewProductViews",
+    "category": "Product Management",
+    "description": "View saved views on the product grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 44,
+    "permissionId": 44,
+    "permissionName": "Insert Product Views",
+    "permissionCode": "InsertProductViews",
+    "category": "Product Management",
+    "description": "Create saved views on the product grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 45,
+    "permissionId": 45,
+    "permissionName": "Delete Product Views",
+    "permissionCode": "DeleteProductViews",
+    "category": "Product Management",
+    "description": "Delete saved views on the product grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 46,
+    "permissionId": 46,
+    "permissionName": "View Packages",
+    "permissionCode": "ViewPackages",
+    "category": "Package Management",
+    "description": "View packaging cartons and specs.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 47,
+    "permissionId": 47,
+    "permissionName": "Insert Packages",
+    "permissionCode": "InsertPackages",
+    "category": "Package Management",
+    "description": "Add new packaging types.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 48,
+    "permissionId": 48,
+    "permissionName": "Update Packages",
+    "permissionCode": "UpdatePackages",
+    "category": "Package Management",
+    "description": "Edit packaging dimensions and costs.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 49,
+    "permissionId": 49,
+    "permissionName": "Toggle Packages",
+    "permissionCode": "TogglePackages",
+    "category": "Package Management",
+    "description": "Activate or deactivate packaging types.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 50,
+    "permissionId": 50,
+    "permissionName": "View Package Views",
+    "permissionCode": "ViewPackageViews",
+    "category": "Package Management",
+    "description": "View saved views on the package grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 51,
+    "permissionId": 51,
+    "permissionName": "Insert Package Views",
+    "permissionCode": "InsertPackageViews",
+    "category": "Package Management",
+    "description": "Create saved views on the package grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 52,
+    "permissionId": 52,
+    "permissionName": "Delete Package Views",
+    "permissionCode": "DeletePackageViews",
+    "category": "Package Management",
+    "description": "Delete saved views on the package grid.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 53,
+    "permissionId": 53,
+    "permissionName": "View Pickup Locations",
+    "permissionCode": "ViewPickupLocations",
+    "category": "Logistics (Pickup Locations)",
+    "description": "View fulfillment centers and hubs.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 54,
+    "permissionId": 54,
+    "permissionName": "Insert Pickup Locations",
+    "permissionCode": "InsertPickupLocations",
+    "category": "Logistics (Pickup Locations)",
+    "description": "Create new pickup locations.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 55,
+    "permissionId": 55,
+    "permissionName": "Update Pickup Locations",
+    "permissionCode": "UpdatePickupLocations",
+    "category": "Logistics (Pickup Locations)",
+    "description": "Edit pickup location settings.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 56,
+    "permissionId": 56,
+    "permissionName": "Delete Pickup Locations",
+    "permissionCode": "DeletePickupLocations",
+    "category": "Logistics (Pickup Locations)",
+    "description": "Remove pickup locations.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 57,
+    "permissionId": 57,
+    "permissionName": "View Pickup Location Map",
+    "permissionCode": "ViewPickupLocationMap",
+    "category": "Logistics (Pickup Locations)",
+    "description": "View pickup locations on the map.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 58,
+    "permissionId": 58,
+    "permissionName": "View Pickup Location Views",
+    "permissionCode": "ViewPickupLocationViews",
+    "category": "Logistics (Pickup Locations)",
+    "description": "View saved views on pickup locations.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 59,
+    "permissionId": 59,
+    "permissionName": "Insert Pickup Location Views",
+    "permissionCode": "InsertPickupLocationViews",
+    "category": "Logistics (Pickup Locations)",
+    "description": "Create saved views on pickup locations.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 60,
+    "permissionId": 60,
+    "permissionName": "Delete Pickup Location Views",
+    "permissionCode": "DeletePickupLocationViews",
+    "category": "Logistics (Pickup Locations)",
+    "description": "Delete saved views on pickup locations.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 61,
+    "permissionId": 61,
+    "permissionName": "View Purchase Orders",
+    "permissionCode": "ViewPurchaseOrders",
+    "category": "Purchase Management",
+    "description": "View enterprise purchase orders.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 62,
+    "permissionId": 62,
+    "permissionName": "Insert Purchase Orders",
+    "permissionCode": "InsertPurchaseOrders",
+    "category": "Purchase Management",
+    "description": "Create new purchase orders.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 63,
+    "permissionId": 63,
+    "permissionName": "Update Purchase Orders",
+    "permissionCode": "UpdatePurchaseOrders",
+    "category": "Purchase Management",
+    "description": "Edit purchase order details.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 64,
+    "permissionId": 64,
+    "permissionName": "Toggle Purchase Orders",
+    "permissionCode": "TogglePurchaseOrders",
+    "category": "Purchase Management",
+    "description": "Approve, reject, or toggle purchase orders.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 65,
+    "permissionId": 65,
+    "permissionName": "View Orders",
+    "permissionCode": "ViewOrders",
+    "category": "Customer Order Management",
+    "description": "View storefront customer orders.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 66,
+    "permissionId": 66,
+    "permissionName": "Update Orders",
+    "permissionCode": "UpdateOrders",
+    "category": "Customer Order Management",
+    "description": "Update storefront order details.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 67,
+    "permissionId": 67,
+    "permissionName": "Cancel Orders",
+    "permissionCode": "CancelOrders",
+    "category": "Customer Order Management",
+    "description": "Cancel customer orders.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 68,
+    "permissionId": 68,
+    "permissionName": "View Shipments",
+    "permissionCode": "ViewShipments",
+    "category": "Shipment Management",
+    "description": "View outbound and return shipments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 69,
+    "permissionId": 69,
+    "permissionName": "Cancel Shipment",
+    "permissionCode": "CancelShipment",
+    "category": "Shipment Management",
+    "description": "Cancel pending shipments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 70,
+    "permissionId": 70,
+    "permissionName": "Process Shipment Returns",
+    "permissionCode": "ProcessShipmentReturns",
+    "category": "Shipment Management",
+    "description": "Process shipment returns.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 71,
+    "permissionId": 71,
+    "permissionName": "Start Shipment Claim",
+    "permissionCode": "StartShipmentClaim",
+    "category": "Shipment Management",
+    "description": "Open insurance claims for shipments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 72,
+    "permissionId": 72,
+    "permissionName": "View Payments",
+    "permissionCode": "ViewPayments",
+    "category": "Payment Management",
+    "description": "View payment transactions and receipts.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 73,
+    "permissionId": 73,
+    "permissionName": "Process Refunds",
+    "permissionCode": "ProcessRefunds",
+    "category": "Payment Management",
+    "description": "Issue partial or full refunds.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 74,
+    "permissionId": 74,
+    "permissionName": "View Reports",
+    "permissionCode": "ViewReports",
+    "category": "Reporting",
+    "description": "Access operational and financial reports.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 75,
+    "permissionId": 75,
+    "permissionName": "View Messages",
+    "permissionCode": "ViewMessages",
+    "category": "Communication (Messages)",
+    "description": "View chat and message threads.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 76,
+    "permissionId": 76,
+    "permissionName": "Insert Messages",
+    "permissionCode": "InsertMessages",
+    "category": "Communication (Messages)",
+    "description": "Send new messages.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 77,
+    "permissionId": 77,
+    "permissionName": "Update Messages",
+    "permissionCode": "UpdateMessages",
+    "category": "Communication (Messages)",
+    "description": "Edit sent messages.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 78,
+    "permissionId": 78,
+    "permissionName": "Delete Messages",
+    "permissionCode": "DeleteMessages",
+    "category": "Communication (Messages)",
+    "description": "Delete messages.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 79,
+    "permissionId": 79,
+    "permissionName": "View Events",
+    "permissionCode": "ViewEvents",
+    "category": "Event Management",
+    "description": "View operational calendar events.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 80,
+    "permissionId": 80,
+    "permissionName": "Insert Events",
+    "permissionCode": "InsertEvents",
+    "category": "Event Management",
+    "description": "Create new calendar events.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 81,
+    "permissionId": 81,
+    "permissionName": "Update Events",
+    "permissionCode": "UpdateEvents",
+    "category": "Event Management",
+    "description": "Edit scheduled events.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 82,
+    "permissionId": 82,
+    "permissionName": "Toggle Events",
+    "permissionCode": "ToggleEvents",
+    "category": "Event Management",
+    "description": "Enable or disable events.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 83,
+    "permissionId": 83,
+    "permissionName": "View Tickets",
+    "permissionCode": "ViewTickets",
+    "category": "Support Management",
+    "description": "View support tickets.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 84,
+    "permissionId": 84,
+    "permissionName": "Raise Tickets",
+    "permissionCode": "RaiseTickets",
+    "category": "Support Management",
+    "description": "Create new support tickets.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 85,
+    "permissionId": 85,
+    "permissionName": "Edit Tickets",
+    "permissionCode": "EditTickets",
+    "category": "Support Management",
+    "description": "Update support ticket details.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 86,
+    "permissionId": 86,
+    "permissionName": "Delete Tickets",
+    "permissionCode": "DeleteTickets",
+    "category": "Support Management",
+    "description": "Delete support tickets.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 87,
+    "permissionId": 87,
+    "permissionName": "View Comments",
+    "permissionCode": "ViewComments",
+    "category": "Support Management",
+    "description": "View internal and public comments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 88,
+    "permissionId": 88,
+    "permissionName": "Post Comments",
+    "permissionCode": "PostComments",
+    "category": "Support Management",
+    "description": "Post new comments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 89,
+    "permissionId": 89,
+    "permissionName": "Download Attachments",
+    "permissionCode": "DownloadAttachments",
+    "category": "Support Management",
+    "description": "Download ticket and order attachments.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 90,
+    "permissionId": 90,
+    "permissionName": "View Web Template",
+    "permissionCode": "ViewWebTemplate",
+    "category": "Web Template Management",
+    "description": "View storefront web templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 91,
+    "permissionId": 91,
+    "permissionName": "Insert Web Template",
+    "permissionCode": "InsertWebTemplate",
+    "category": "Web Template Management",
+    "description": "Create storefront web templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 92,
+    "permissionId": 92,
+    "permissionName": "Update Web Template",
+    "permissionCode": "UpdateWebTemplate",
+    "category": "Web Template Management",
+    "description": "Edit storefront web templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 93,
+    "permissionId": 93,
+    "permissionName": "Deactivate Web Template",
+    "permissionCode": "DeactivateWebTemplate",
+    "category": "Web Template Management",
+    "description": "Deactivate web templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 94,
+    "permissionId": 94,
+    "permissionName": "Deploy Web Template",
+    "permissionCode": "DeployWebTemplate",
+    "category": "Web Template Management",
+    "description": "Deploy web templates to production.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 95,
+    "permissionId": 95,
+    "permissionName": "View Email And Receipt Templates",
+    "permissionCode": "ViewEmailAndReceiptTemplates",
+    "category": "Email & Receipt Templates",
+    "description": "View email and receipt templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 96,
+    "permissionId": 96,
+    "permissionName": "Insert Email And Receipt Templates",
+    "permissionCode": "InsertEmailAndReceiptTemplates",
+    "category": "Email & Receipt Templates",
+    "description": "Create email and receipt templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 97,
+    "permissionId": 97,
+    "permissionName": "Update Email And Receipt Templates",
+    "permissionCode": "UpdateEmailAndReceiptTemplates",
+    "category": "Email & Receipt Templates",
+    "description": "Edit email and receipt templates.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 98,
+    "permissionId": 98,
+    "permissionName": "View Scraper Results",
+    "permissionCode": "ViewScraperResults",
+    "category": "Scraper Management",
+    "description": "View product scraper results.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 99,
+    "permissionId": 99,
+    "permissionName": "Execute Scraper",
+    "permissionCode": "ExecuteScraper",
+    "category": "Scraper Management",
+    "description": "Trigger product scraper runs.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 100,
+    "permissionId": 100,
+    "permissionName": "Chat Permission",
+    "permissionCode": "ChatPermission",
+    "category": "AI Chatbot",
+    "description": "Access and interact with the AI assistant.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  },
+  {
+    "id": 101,
+    "permissionId": 101,
+    "permissionName": "View Logs",
+    "permissionCode": "ViewLogs",
+    "category": "System Admin",
+    "description": "View system audit and activity logs.",
+    "isDeleted": false,
+    "actions": [
+      "view"
+    ]
+  }
+]
