@@ -123,5 +123,10 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.8.3",
     "vite": "^6.4.3"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   }
 }
