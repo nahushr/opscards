@@ -5,10 +5,9 @@ import { Controller, useForm, useWatch, type Control, type Path, type UseFormSet
 import {
   FieldType,
   PackageAttachments,
-  type FormCardConfig,
 } from "@simplishelf/polyform";
 import { PolyFormActionButton, PolyFormActionRow, PolyFormFillTestDataButton } from "../Content/PolyFormCards";
-import { IsolatedPolyFormCard } from "../Content/OpsFormCard";
+import { IsolatedPolyFormCard, type OpsFormCardConfig } from "../Content/OpsFormCard";
 import { TextFieldInput } from "../Primitives/inputs";
 import { PickupLocationGrid, type PickupLocationGridProps } from "../FulfillmentCenters/PickupLocationGrid";
 import { AddEditProduct, type AddEditProductCardConfig, type AddEditProductProps, type AddEditProductValues } from "../Products/AddEditProduct";
@@ -475,7 +474,7 @@ function LegacyAddEditPackage({
     clearErrors();
   };
 
-  const cards = useMemo<Array<FormCardConfig<AddEditPackageValues>>>(() => [
+  const cards = useMemo<Array<OpsFormCardConfig<AddEditPackageValues>>>(() => [
     {
       id: "package-details",
       header: "Package details",

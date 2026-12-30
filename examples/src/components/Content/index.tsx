@@ -7,10 +7,7 @@ import storefrontTemplateCardCode from "../Customer/components/StorefrontTemplat
 import StorefrontFooterExample from "./components/StorefrontFooterExample";
 import storefrontFooterCode from "./components/StorefrontFooterExample.tsx?raw";
 import { storefrontFooterProps } from "./data";
-import WebsiteProjectEditorExample from "./components/WebsiteProjectEditorExample";
-import websiteProjectEditorCode from "./components/WebsiteProjectEditorExample.tsx?raw";
 import { webTemplateEditorComponent } from "../EmailReceiptTemplates";
-import { initialWebTemplateData } from "../EmailReceiptTemplates/data/web-template-data";
 
 export const contentComponents: ComponentDoc[] = [
   {
@@ -47,22 +44,6 @@ export const contentComponents: ComponentDoc[] = [
     render: () => <StorefrontFooterExample />,
   },
   webTemplateEditorComponent,
-  {
-    id: "website-project-editor",
-    name: "WebsiteProjectEditor",
-    category: "Content",
-    description: "Standalone emerald-themed storefront file explorer, code editor, and live HTML preview without any outer card border or redundant header.",
-    tags: ["Website Project", "Code Editor", "Live Preview", "Storefront"],
-    props: [
-      { name: "value", type: "WebsiteProject", required: true, description: "Current folders and files in the storefront project." },
-      { name: "onChange", type: "(next: WebsiteProject) => void", required: true, description: "Called whenever files or folders are created, edited, renamed, or deleted." },
-      { name: "previewValues", type: "Record<string, string>", required: false, description: "Template merge values injected into the live preview iframe." },
-      { name: "disabled", type: "boolean", required: false, description: "Disables editing and file actions when true." },
-    ],
-    dataPreview: { value: initialWebTemplateData.websiteProject, previewValues: initialWebTemplateData.previewValues },
-    code: websiteProjectEditorCode,
-    render: () => <WebsiteProjectEditorExample />,
-  },
 ];
 
 export const contentCategory: FeatureGroup = {

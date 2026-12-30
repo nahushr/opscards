@@ -513,7 +513,6 @@ export const StorefrontSavedPaymentMethodCard = ({
       closeButtonLabel={labels.cancelEditAction}
       maxWidth="md"
       fullWidth
-      wrapContent
       className={paymentStyles.savedPaymentMethodEditModal}
       classNames={{ content: paymentStyles.savedPaymentMethodEditContent }}
       dataTestId={`payment-method-edit-${item.savedPaymentMethodId ?? item.id ?? "default"}`}

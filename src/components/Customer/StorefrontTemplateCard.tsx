@@ -1,14 +1,13 @@
 import { useMemo, useState, type CSSProperties, type MouseEventHandler, type ReactNode } from "react";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { AppButton } from "@simplishelf/polyform/mui";
+import { SearchInput } from "../Primitives/inputs";
 import { OpsModal, OpsModalActions, OpsModalContent, OpsModalContentText } from "../Dialog/OpsModal";
 import { GridActionsCell, type GridActionDefinition } from "../Grid/GridActionsCell";
 import { OpsText } from "../Primitives/typography";
@@ -395,66 +394,21 @@ export function StorefrontTemplateCard({
       <div className={className} style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%", minWidth: 0, ...style }}>
         {showSearch && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-            <div style={{ position: "relative", flex: "1 1 280px", maxWidth: 420 }}>
-              <SearchRoundedIcon
-                sx={{
-                  position: "absolute",
-                  left: 12,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  fontSize: 18,
-                  color: "#60796d",
-                  pointerEvents: "none",
-                }}
-              />
-              <input
-                type="search"
+            <div style={{ flex: "1 1 280px", maxWidth: 420 }}>
+              <SearchInput
                 value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
+                onChange={(nextValue) => {
+                  setSearchQuery(nextValue);
+                  setPage(1);
+                }}
+                onClear={() => {
+                  setSearchQuery("");
                   setPage(1);
                 }}
                 placeholder={searchPlaceholder}
-                aria-label={searchPlaceholder}
-                data-testid={`${testId}-search`}
-                style={{
-                  width: "100%",
-                  height: 40,
-                  padding: "0 34px 0 38px",
-                  borderRadius: 10,
-                  border: "1px solid #d5e5d9",
-                  backgroundColor: "#ffffff",
-                  color: "#173e2c",
-                  fontSize: 13.5,
-                  outline: "none",
-                  boxSizing: "border-box",
-                }}
+                inputAriaLabel={searchPlaceholder}
+                testId={`${testId}-search`}
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setPage(1);
-                  }}
-                  style={{
-                    position: "absolute",
-                    right: 8,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    border: 0,
-                    background: "transparent",
-                    color: "#60796d",
-                    cursor: "pointer",
-                    display: "grid",
-                    placeItems: "center",
-                    padding: 2,
-                  }}
-                >
-                  <CloseRoundedIcon sx={{ fontSize: 16 }} />
-                </button>
-              )}
             </div>
             <span style={{ fontSize: 12.5, fontWeight: 600, color: "#52695f" }}>
               {totalCount} {totalCount === 1 ? "template" : "templates"}

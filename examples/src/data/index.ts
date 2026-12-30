@@ -10,13 +10,11 @@ import { userCategory } from "../components/User";
 import { metricsCategory } from "../components/Metrics";
 import { chartsCategory } from "../components/Charts";
 import { contentCategory } from "../components/Content";
-import { uiPrimitivesCategory } from "../components/UIPrimitives";
 import { miscellaneousCategory } from "../components/Miscellaneous";
 import { chatCategory } from "../components/Chat";
 import { eventsCategory } from "../components/Events";
 import { emailReceiptTemplatesCategory } from "../components/EmailReceiptTemplates";
 import { supportContactUsCategory } from "../components/SupportContactUs";
-import { navigationCategory } from "../components/Navigation";
 import { developerDocsCategory } from "../components/DeveloperDocs";
 
 export const FEATURE_GROUPS: FeatureGroup[] = [
@@ -37,9 +35,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   metricsCategory,
   chartsCategory,
   miscellaneousCategory,
-  navigationCategory,
   developerDocsCategory,
-  uiPrimitivesCategory,
 ];
 
 export const TOTAL_COMPONENTS_COUNT = FEATURE_GROUPS.reduce(
@@ -67,7 +63,5 @@ export {
   eventsCategory,
   emailReceiptTemplatesCategory,
   supportContactUsCategory,
-  navigationCategory,
   developerDocsCategory,
-  uiPrimitivesCategory,
 };

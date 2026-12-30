@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import Autocomplete from "@mui/material/Autocomplete";
-import Avatar from "@mui/material/Avatar";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import Collapse from "@mui/material/Collapse";
@@ -18,13 +17,12 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import SupportAgentOutlinedIcon from "@mui/icons-material/SupportAgentOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import { FieldType, PhoneInput, type PolyFormProps } from "@simplishelf/polyform";
+import { FieldType, LogoUploadInput, PhoneInput, type PolyFormProps } from "@simplishelf/polyform";
 import { ProviderSetupGuide, type ProviderSetupStep } from "../Integrations";
 import { IsolatedPolyFormCard, OpsFormCard } from "../Content/OpsFormCard";
 import { OpsModal } from "../Dialog/OpsModal";
@@ -566,7 +564,6 @@ export function CompanySettingsForm({
   const [zipDrafts, setZipDrafts] = useState<Record<string, string>>({});
   const [cityZipSearch, setCityZipSearch] = useState<Record<string, string>>({});
   const [cityFeedLimit, setCityFeedLimit] = useState<Record<string, number>>({});
-  const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   const updateField = useCallback(
     <K extends keyof CompanySettingsValues>(key: K, value: CompanySettingsValues[K]) => {
@@ -630,17 +627,6 @@ export function CompanySettingsForm({
   }, [features, values.enabledFeatureCodes]);
 
   const shouldShowFillTestData = showFillTestDataButton ?? Boolean(testData || onFillTestData);
-
-  const handleLogoUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") updateField("logoUrl", reader.result);
-    };
-    reader.readAsDataURL(file);
-    event.target.value = "";
-  };
 
   const handleFillTestData = () => {
     const fromHandler = onFillTestData?.();
@@ -1132,87 +1118,17 @@ export function CompanySettingsForm({
             icon={<BusinessOutlinedIcon />}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  flexWrap: "wrap",
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  border: "1px dashed #c8d9ce",
-                  background: "#f7fbf8",
-                }}
-              >
-                <Avatar
-                  src={values.logoUrl || undefined}
-                  variant="rounded"
-                  alt={values.name || "Company logo"}
-                  sx={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 2.5,
-                    bgcolor: "#e7f5ef",
-                    color: "#087d70",
-                    fontSize: 22,
-                    fontWeight: 700,
-                    border: "2px solid #dce9df",
-                  }}
-                >
-                  <BusinessOutlinedIcon sx={{ fontSize: 28 }} />
-                </Avatar>
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: "#173e2c" }}>
-                    Company logo / icon
-                  </div>
-                  <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "#5f746b" }}>
-                    {labels.logoHint}
-                  </p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoUpload}
-                    style={{ display: "none" }}
-                    disabled={loading}
-                    data-testid={`${testId}-logo-input`}
-                  />
-                  <PolyFormActionButton
-                    type="button"
-                    appearance="secondary"
-                    startIcon={<PhotoCameraOutlinedIcon fontSize="small" />}
-                    onClick={() => logoInputRef.current?.click()}
-                    disabled={loading}
-                    data-testid={`${testId}-logo-upload-btn`}
-                  >
-                    {values.logoUrl ? "Change logo" : labels.uploadLogoLabel}
-                  </PolyFormActionButton>
-                  {values.logoUrl && (
-                    <PolyFormActionButton
-                      type="button"
-                      appearance="secondary"
-                      variant="outlined"
-                      startIcon={<DeleteOutlineOutlinedIcon fontSize="small" />}
-                      onClick={() => updateField("logoUrl", undefined)}
-                      disabled={loading}
-                      data-testid={`${testId}-logo-remove-btn`}
-                      sx={{
-                        color: "#dc2626 !important",
-                        borderColor: "#fca5a5 !important",
-                        backgroundColor: "#fff !important",
-                        "&:hover": {
-                          backgroundColor: "#fef2f2 !important",
-                          borderColor: "#ef4444 !important",
-                        },
-                      }}
-                    >
-                      {labels.removeLogoLabel}
-                    </PolyFormActionButton>
-                  )}
-                </div>
-              </div>
+              <LogoUploadInput
+                value={values.logoUrl ?? ""}
+                label="Company logo / icon"
+                helperText={labels.logoHint}
+                uploadLabel={labels.uploadLogoLabel}
+                changeLabel="Change logo"
+                removeLabel={labels.removeLogoLabel}
+                disabled={loading}
+                testId={`${testId}-logo`}
+                onChange={(nextUrl) => updateField("logoUrl", nextUrl || undefined)}
+              />
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
                 <FieldWithLabel label={labels.clientNameLabel} required>

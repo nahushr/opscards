@@ -132,7 +132,7 @@ const FIELD_TYPE_MAP: Partial<Record<AddEditProductFieldType, FieldType>> = {
   [AddEditProductFieldType.Radio]: FieldType.Radio,
   [AddEditProductFieldType.RadioGroup]: FieldType.RadioGroup,
   [AddEditProductFieldType.MultiSelect]: FieldType.MultiSelect,
-  [AddEditProductFieldType.LeadLabels]: FieldType.LeadLabels,
+  [AddEditProductFieldType.LeadLabels]: FieldType.MultiSelect,
   [AddEditProductFieldType.Address]: FieldType.Address,
   [AddEditProductFieldType.Switch]: FieldType.Switch,
   [AddEditProductFieldType.Currency]: FieldType.Currency,

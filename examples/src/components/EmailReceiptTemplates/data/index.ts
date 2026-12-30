@@ -1,4 +1,4 @@
-import type { EmailTemplateSidebarNavigationData } from "@simplishelf/opscards";
+import type { EmailTemplateSidebarNavigationData } from "@simplishelf/polyform/navigation";
 import { emailReceiptTemplateRecords } from "./email-template-data";
 
 export { emailReceiptTemplateRecords };

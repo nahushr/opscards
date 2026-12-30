@@ -63,6 +63,9 @@ Inline editor sub-grids (such as pickup-location stock grids inside `AddEditProd
 
 ## 6. `examples/` Modular Showcase & Mock Backend Services
 
+- **Shared PolyForm showcase shell:** Component cards use `PolyFormComponentCard` from `@simplishelf/polyform` for Preview/React Code, Desktop/Tablet/Mobile sizing, and editable source. Do not add a local code renderer or device frame. Keep OpsCards-specific API, data, console, and sandbox tools around the shared card.
+- **Shared navigation:** The showcase uses `FeatureSidebarNavigation` from `@simplishelf/polyform/navigation`; do not reintroduce a local section sidebar or navigation copy.
+
 For the primary domain groups (`Products`, `Packaging`, `FulfillmentCenters`, `OrderAndShipments`, `Payments`), every showcase module follows this exact layout:
 
 ```

@@ -5,7 +5,9 @@ import { FeatureIcon } from "./components/FeatureIcon";
 import { FeatureMcpGuidePanel } from "./components/FeatureMcpGuidePanel";
 import { Introduction } from "./components/Introduction";
 import type { ComponentDoc, FeatureGroup } from "./types";
-import { OpsCardFeatureSidebar, OpsPressable, TextFieldInput, ToastContainer } from "@simplishelf/opscards";
+import { OpsPressable, TextFieldInput } from "@simplishelf/opscards";
+import { FeatureSidebarNavigation } from "@simplishelf/polyform/navigation";
+import { ToastContainer } from "@simplishelf/polyform/primitives";
 
 const INTRODUCTION_ID = "introduction";
 const REVIEWED_FEATURE_IDS = new Set([
@@ -25,9 +27,7 @@ const REVIEWED_FEATURE_IDS = new Set([
   "Metrics",
   "Charts",
   "EmailReceiptTemplates",
-  "UIPrimitives",
   "Miscellaneous",
-  "Navigation",
 ]);
 
 const MCP_ENABLED_FEATURE_IDS = new Set([
@@ -42,14 +42,12 @@ const MCP_ENABLED_FEATURE_IDS = new Set([
   "User",
   "Chat",
   "SupportContactUs",
-  "UIPrimitives",
   "Events",
   "EmailReceiptTemplates",
   "Content",
   "Metrics",
   "Charts",
   "Miscellaneous",
-  "Navigation",
 ]);
 
 const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[] }[] = [
@@ -71,7 +69,7 @@ const FEATURE_NAVIGATION_SECTIONS: { label: string; featureIds: readonly string[
   },
   {
     label: "Platform & Components",
-    featureIds: ["UIPrimitives", "Miscellaneous", "Navigation", "DeveloperDocs"],
+    featureIds: ["Miscellaneous", "DeveloperDocs"],
   },
 ];
 
@@ -338,7 +336,7 @@ export default function App(): JSX.Element {
       <div className="app-layout">
         {/* Sidebar */}
         <aside className="app-sidebar">
-          <OpsCardFeatureSidebar
+          <FeatureSidebarNavigation
             introduction={{ id: INTRODUCTION_ID, label: "Introduction", icon: <FeatureIcon name="introduction" size={16} /> }}
             sections={sidebarFeatureSections.map((section) => ({
               id: section.label,
@@ -349,12 +347,17 @@ export default function App(): JSX.Element {
                 icon: <FeatureIcon name={group.icon || group.id} size={16} />,
                 count: group.components.length,
                 reviewed: REVIEWED_FEATURE_IDS.has(group.id),
-                mcpEnabled: group.mcpEnabled ?? MCP_ENABLED_FEATURE_IDS.has(group.id),
+                statusIcon: (group.mcpEnabled ?? MCP_ENABLED_FEATURE_IDS.has(group.id))
+                  ? <span className="mcp-sidebar-indicator" aria-hidden="true">✦</span>
+                  : undefined,
+                statusLabel: (group.mcpEnabled ?? MCP_ENABLED_FEATURE_IDS.has(group.id))
+                  ? "Claude MCP server available — AI can connect to this tab"
+                  : undefined,
               })),
             }))}
             activeEntryId={searchQuery ? null : isIntroductionSelected ? INTRODUCTION_ID : selectedFeatureId}
             quickLinks={isIntroductionSelected ? [] : activeFeature.components.map((component) => ({ id: component.id, label: component.name }))}
-            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized", mcpEnabled: "Claude MCP server available — AI can connect to this tab" }}
+            labels={{ navigation: "Feature modules grouped by area", featureModules: "Feature Modules", inThisFeature: "In this feature", reviewed: "Reviewed and finalized" }}
             maxHeight="100%"
             onNavigate={(entry) => selectFeature(entry.id)}
             onQuickLinkNavigate={(link) => {

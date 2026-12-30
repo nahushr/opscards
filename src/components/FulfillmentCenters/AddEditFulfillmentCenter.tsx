@@ -4,12 +4,11 @@ import type { GridColDef, GridValidRowModel } from "@mui/x-data-grid";
 import {
   FieldType,
   type AddressFormData,
-  type FormCardConfig,
   type PolyFormProps,
 } from "@simplishelf/polyform";
 import AddIcon from "@mui/icons-material/Add";
 import { PolyFormActionButton, PolyFormActionRow, PolyFormFillTestDataButton } from "../Content/PolyFormCards";
-import { IsolatedPolyFormCard, OpsFormCard } from "../Content/OpsFormCard";
+import { IsolatedPolyFormCard, OpsFormCard, type OpsFormCardConfig } from "../Content/OpsFormCard";
 import { AddEditProduct, type AddEditProductCardConfig, type AddEditProductValues } from "../Products/AddEditProduct";
 import { ProductGrid, type ProductGridProps } from "../Products/ProductGrid";
 import { PackageGrid, type PackageGridProps } from "../Packaging/PackageGrid";
@@ -277,7 +276,7 @@ function LegacyAddEditFulfillmentCenter({
     clearErrors();
   };
 
-  const cards = useMemo<Array<FormCardConfig<AddEditFulfillmentCenterValues>>>(() => [
+  const cards = useMemo<Array<OpsFormCardConfig<AddEditFulfillmentCenterValues>>>(() => [
     {
       id: "fulfillment-center-details",
       header: "Location details",

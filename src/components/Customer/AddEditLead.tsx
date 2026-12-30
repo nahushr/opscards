@@ -11,7 +11,7 @@ import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import { FieldType, PhoneInput, type PolyFormProps } from "@simplishelf/polyform";
+import { FieldType, LogoUploadInput, PhoneInput, type PolyFormProps } from "@simplishelf/polyform";
 import type { ViewLeadAgent, ViewLeadContact, ViewLeadData } from "./ViewLeadDetails";
 import { OpsEntityEditor, validateRequiredFields, type OpsEntityEditorCard } from "../Content/OpsEntityEditor";
 import { IsolatedPolyFormCard } from "../Content/OpsFormCard";
@@ -688,7 +688,6 @@ export function AddEditLead({
   const [companyLogoUrl, setCompanyLogoUrl] = useState<string>(normalized.logoUrl ?? "");
   const [companyAddressCount, setCompanyAddressCount] = useState<number>(Math.max(1, normalized.addresses.length));
   const [leads, setLeads] = useState<AddEditLeadContactItem[]>(normalized.leads);
-  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const formRef = useRef<UseFormReturn<AddEditLeadValues, any, AddEditLeadValues> | null>(null);
 
   useEffect(() => {
@@ -861,80 +860,18 @@ export function AddEditLead({
                 </div>
               </header>
 
-              {/* Company Logo / Icon Upload */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  flexWrap: "wrap",
-                  padding: "14px 16px",
-                  borderRadius: 12,
-                  border: "1px dashed #c8d9ce",
-                  background: "#f7fbf8",
+              {/* Company Logo / Icon Upload (shared from @simplishelf/polyform) */}
+              <LogoUploadInput
+                value={companyLogoUrl}
+                label="Company logo / icon"
+                helperText="Upload a JPG, PNG, or WebP logo displayed on lead grids and company cards."
+                disabled={formDisabled}
+                testId={`${testId}-logo`}
+                onChange={(nextUrl) => {
+                  setCompanyLogoUrl(nextUrl);
+                  formRef.current?.setValue("logoUrl", nextUrl, { shouldDirty: true });
                 }}
-              >
-                <Avatar
-                  src={companyLogoUrl || undefined}
-                  variant="rounded"
-                  alt="Company logo"
-                  sx={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 2.5,
-                    bgcolor: "#e7f5ef",
-                    color: "#087d70",
-                    fontSize: 22,
-                    fontWeight: 700,
-                    border: "2px solid #dce9df",
-                  }}
-                >
-                  <BusinessOutlinedIcon sx={{ fontSize: 28 }} />
-                </Avatar>
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <OpsText kind="inherit" component="div" sx={{ fontSize: 14, fontWeight: 700, color: "#173e2c" }}>
-                    Company logo / icon
-                  </OpsText>
-                  <OpsText kind="secondary" component="p" sx={{ margin: "2px 0 0", fontSize: 12.5 }}>
-                    Upload a JPG, PNG, or WebP logo displayed on lead grids and company cards.
-                  </OpsText>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoFileChange}
-                    style={{ display: "none" }}
-                    disabled={formDisabled}
-                    data-testid={`${testId}-logo-input`}
-                  />
-                  <PolyFormActionButton
-                    type="button"
-                    appearance="secondary"
-                    startIcon={<PhotoCameraOutlinedIcon fontSize="small" />}
-                    onClick={() => logoInputRef.current?.click()}
-                    disabled={formDisabled}
-                    data-testid={`${testId}-logo-upload-btn`}
-                  >
-                    {companyLogoUrl ? "Change logo" : "Upload logo"}
-                  </PolyFormActionButton>
-                  {companyLogoUrl && (
-                    <PolyFormActionButton
-                      type="button"
-                      appearance="secondary"
-                      variant="outlined"
-                      startIcon={<DeleteOutlineOutlinedIcon fontSize="small" />}
-                      onClick={handleRemoveLogo}
-                      disabled={formDisabled}
-                      sx={removeButtonSx}
-                      data-testid={`${testId}-logo-remove-btn`}
-                    >
-                      Remove
-                    </PolyFormActionButton>
-                  )}
-                </div>
-              </div>
+              />
 
               <div className="ops-disabled-bg-card" style={{ margin: "-24px" }}>
                 <IsolatedPolyFormCard

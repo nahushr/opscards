@@ -5,7 +5,7 @@ import { Chat } from "../Chat/Chat";
 import { insuranceChatLabels } from "../OrderAndShipments/utils/insuranceChatLabels";
 import { AppChip } from "../Primitives";
 import { AppButton, AppMenuItem, AppTextField } from "../Primitives/inputs";
-import { EmailTemplateSidebarNavigation } from "../Navigation/EmailTemplateSidebarNavigation";
+import { EmailTemplateSidebarNavigation } from "@simplishelf/polyform/navigation";
 import { OpsModal } from "./OpsModal";
 import type { InsuranceShipment } from "../OrderAndShipments/InsurancePhotosCard";
 import styles from "../../styles/dialogs.module.scss";
@@ -319,7 +319,6 @@ export function InsuranceClaimsModal({ open, orderNumber, onClose, ...cardProps 
       closeButtonLabel="Close insurance claims"
       maxWidth={false}
       fullWidth
-      wrapContent
       surfaceClassName={styles.insuranceClaimsModalSurface}
       classNames={{ content: styles.insuranceClaimsModalBody }}
       PaperProps={{ style: { width: "90vw", maxWidth: "90vw", height: "90vh", maxHeight: "90vh" } }}

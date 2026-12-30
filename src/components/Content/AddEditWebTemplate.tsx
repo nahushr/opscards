@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GridRowId, GridRowSelectionModel, GridValidRowModel } from "@mui/x-data-grid";
 import {
-  CheckboxInput,
+  CardCheckboxGroup,
   FieldType,
-  ImageUploadInput,
+  LogoUploadInput,
   PolyForm,
   WebsiteProjectEditor,
   type FieldConfig,
@@ -12,12 +12,11 @@ import {
 } from "@simplishelf/polyform";
 import { AppButton } from "@simplishelf/polyform/mui";
 import { useForm } from "react-hook-form";
-import { OpsText } from "../Primitives/typography";
+import { type OpsFormFieldConfig } from "./OpsFormCard";
 import { ProductGrid, type ProductGridProps } from "../Products/ProductGrid";
 import { OpsPressable } from "../Primitives/inputs";
 import { resolveOpsIcon } from "../../utils/iconResolver";
 import OpsFormCard from "./OpsFormCard";
-import { PolyFormActionButton } from "./PolyFormCards";
 import styles from "../../styles/content.module.scss";
 
 const ControlledWebTemplateFields = ({
@@ -28,7 +27,7 @@ const ControlledWebTemplateFields = ({
   onFieldChange,
 }: {
   id: string;
-  fields: FieldConfig<AddEditWebTemplateData>[];
+  fields: OpsFormFieldConfig<AddEditWebTemplateData>[];
   data: AddEditWebTemplateData;
   disabled: boolean;
   onFieldChange: AddEditWebTemplateProps["onFieldChange"];
@@ -37,11 +36,22 @@ const ControlledWebTemplateFields = ({
     defaultValues: data,
   });
   const syncingExternalData = useRef(false);
+  const controlledFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => fields.map((field) => {
+    const fieldName = field.name as keyof AddEditWebTemplateData;
+    return {
+      ...field,
+      value: data[fieldName] ?? "",
+      onChange: (value: unknown) => {
+        field.onChange?.(value);
+        setValue(field.name, value as never, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+      },
+    };
+  }), [data, fields, setValue]);
   const cards = useMemo(() => [{
     id,
     appearance: "embedded" as const,
-    sections: [{ fields }],
-  }], [fields, id]);
+    sections: [{ fields: controlledFields }],
+  }], [controlledFields, id]);
 
   useEffect(() => {
     const subscription = watch((values, event) => {
@@ -84,20 +94,6 @@ const ControlledWebTemplateFields = ({
     />
   );
 };
-
-const removeLogoButtonSx = {
-  color: "#b91c1c !important",
-  borderColor: "#fca5a5 !important",
-  backgroundColor: "#fff !important",
-  "& .MuiSvgIcon-root": {
-    color: "#b91c1c !important",
-  },
-  "&:hover": {
-    backgroundColor: "#fef2f2 !important",
-    borderColor: "#ef4444 !important",
-    color: "#991b1b !important",
-  },
-} as const;
 
 export type WebTemplateThemeMode = "SYSTEM" | "LIGHT" | "DARK";
 
@@ -212,13 +208,9 @@ export function AddEditWebTemplate({
   disabled = false,
   saving = false,
 }: Readonly<AddEditWebTemplateProps>): JSX.Element {
-  const handleRemoveLogo = useCallback(() => {
-    onFieldChange("logoUrl", "");
-  }, [onFieldChange]);
-
   const paymentPlatforms = options.paymentPlatforms ?? [];
   const hasPlatforms = paymentPlatforms.length > 0;
-  const domainFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [{
+  const domainFields = useMemo<OpsFormFieldConfig<AddEditWebTemplateData>[]>(() => [{
     name: "domain",
     label: labels.domain,
     type: FieldType.Url,
@@ -227,11 +219,11 @@ export function AddEditWebTemplate({
     placeholder: "northstar or northstar.surge.sh",
     gridSize: { xs: 12, sm: 12 },
   }], [disabled, labels.domain]);
-  const identityFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [
+  const identityFields = useMemo<OpsFormFieldConfig<AddEditWebTemplateData>[]>(() => [
     { name: "templateName", label: labels.templateName, type: FieldType.Text, required: true, disabled },
     { name: "isPublished", label: labels.publishImmediately, type: FieldType.Checkbox, disabled, gridSize: { xs: 12, sm: 6 } },
   ], [disabled, labels.publishImmediately, labels.templateName]);
-  const controlFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [
+  const controlFields = useMemo<OpsFormFieldConfig<AddEditWebTemplateData>[]>(() => [
     ...(!hasPlatforms ? [{
       name: "paymentMethods" as const,
       label: labels.paymentMethods,
@@ -266,7 +258,7 @@ export function AddEditWebTemplate({
     },
     { name: "themeToggleEnabled", label: labels.themeToggleEnabled, type: FieldType.Checkbox, disabled },
   ], [disabled, hasPlatforms, labels.filterOptions, labels.paymentMethods, labels.themeColor, labels.themeMode, labels.themeToggleEnabled, labels.sortOptions, options.filterOptions, options.paymentMethods, options.sortOptions, options.themeModes]);
-  const notesFields = useMemo<FieldConfig<AddEditWebTemplateData>[]>(() => [{
+  const notesFields = useMemo<OpsFormFieldConfig<AddEditWebTemplateData>[]>(() => [{
     name: "notes",
     label: labels.notes,
     type: FieldType.Textarea,
@@ -304,45 +296,6 @@ export function AddEditWebTemplate({
       }
     },
     [data.paymentMethods, disabled, enabledPlatformIds, onFieldChange],
-  );
-
-  const handleToggleMethod = useCallback(
-    (methodValue: string) => {
-      if (disabled) return;
-      if (selectedMethodSet.has(methodValue)) {
-        onFieldChange(
-          "paymentMethods",
-          data.paymentMethods.filter((item) => item !== methodValue),
-        );
-      } else {
-        onFieldChange("paymentMethods", [...data.paymentMethods, methodValue]);
-      }
-    },
-    [data.paymentMethods, disabled, onFieldChange, selectedMethodSet],
-  );
-
-  const handleSelectAllPlatformMethods = useCallback(
-    (platform: AddEditWebTemplatePaymentPlatform) => {
-      if (disabled) return;
-      const nextSet = new Set(data.paymentMethods);
-      for (const method of platform.methods) {
-        nextSet.add(String(method.value));
-      }
-      onFieldChange("paymentMethods", Array.from(nextSet));
-    },
-    [data.paymentMethods, disabled, onFieldChange],
-  );
-
-  const handleClearPlatformMethods = useCallback(
-    (platform: AddEditWebTemplatePaymentPlatform) => {
-      if (disabled) return;
-      const removeSet = new Set(platform.methods.map((method) => String(method.value)));
-      onFieldChange(
-        "paymentMethods",
-        data.paymentMethods.filter((item) => !removeSet.has(item)),
-      );
-    },
-    [data.paymentMethods, disabled, onFieldChange],
   );
 
   return (
@@ -415,33 +368,15 @@ export function AddEditWebTemplate({
         <OpsFormCard title={labels.identityTitle} subtitle={labels.identitySubtitle} icon={resolveOpsIcon("language")}>
           <div className={styles.webTemplateFormGrid}>
             <div className={styles.webTemplateFormWide}>
-              <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", padding: "14px 16px", borderRadius: 12, border: "1px dashed #c8d9ce", background: "#f7fbf8" }}>
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <OpsText kind="inherit" component="div" sx={{ fontSize: 14, fontWeight: 700, color: "#173e2c" }}>
-                    {labels.logoUrl}
-                  </OpsText>
-                  <OpsText kind="secondary" component="p" sx={{ margin: "2px 0 0", fontSize: 12.5 }}>
-                    Upload a JPG, PNG, or WebP logo displayed on your storefront header and template cards.
-                  </OpsText>
-                </div>
-                <div style={{ minWidth: 190, maxWidth: 280 }}>
-                  <ImageUploadInput
-                    value={data.logoUrl}
-                    label={labels.logoUrl}
-                    accept="image/png,image/jpeg,image/webp"
-                    disabled={disabled}
-                    onChange={(logoUrl) => onFieldChange("logoUrl", logoUrl)}
-                    uploadAction={data.logoUrl ? (
-                      <PolyFormActionButton type="button" appearance="secondary" variant="outlined" startIcon={resolveOpsIcon("delete")} onClick={handleRemoveLogo} disabled={disabled} sx={removeLogoButtonSx} data-testid="web-template-logo-remove-btn">
-                        Remove
-                      </PolyFormActionButton>
-                    ) : undefined}
-                  />
-                  {data.logoUrl && (
-                    <OpsText kind="caption" component="span">Logo saved</OpsText>
-                  )}
-                </div>
-              </div>
+              <LogoUploadInput
+                value={data.logoUrl}
+                onChange={(logoUrl) => onFieldChange("logoUrl", logoUrl)}
+                label={labels.logoUrl}
+                helperText="Upload a JPG, PNG, or WebP logo displayed on your storefront header and template cards."
+                accept="image/png,image/jpeg,image/webp"
+                disabled={disabled}
+                testId="web-template-logo"
+              />
             </div>
             <div className={styles.webTemplateDomainField}>
               <ControlledWebTemplateFields id="web-template-domain" fields={domainFields} data={data} disabled={disabled} onFieldChange={onFieldChange} />
@@ -577,135 +512,22 @@ export function AddEditWebTemplate({
                     </div>
                     {paymentPlatforms
                       .filter((platform) => enabledPlatformIds.includes(platform.id))
-                      .map((platform) => {
-                        const enabledCount = platform.methods.filter((method) =>
-                          selectedMethodSet.has(String(method.value)),
-                        ).length;
-                        return (
-                          <div
-                            key={`${platform.id}-methods`}
-                            style={{
-                              border: "1px solid #d5e5d9",
-                              borderRadius: 12,
-                              background: "#fbfdfb",
-                              padding: "12px 14px",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: 10,
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                gap: 8,
-                                flexWrap: "wrap",
-                                paddingBottom: 8,
-                                borderBottom: "1px solid #e4ece6",
-                              }}
-                            >
-                              <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                                <span
-                                  style={{
-                                    width: 10,
-                                    height: 10,
-                                    borderRadius: 999,
-                                    background: platform.accentColor,
-                                    display: "inline-block",
-                                  }}
-                                />
-                                <span style={{ fontSize: 13, fontWeight: 700, color: "#173e2c" }}>
-                                  {platform.name} accepted methods
-                                </span>
-                                <span style={{ fontSize: 11.5, color: "#5c7268", fontWeight: 600 }}>
-                                  ({enabledCount} selected)
-                                </span>
-                              </div>
-                              <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-                                <OpsPressable
-                                  type="button"
-                                  disabled={disabled || enabledCount === platform.methods.length}
-                                  onClick={() => handleSelectAllPlatformMethods(platform)}
-                                  style={{
-                                    border: 0,
-                                    background: "transparent",
-                                    color: enabledCount === platform.methods.length ? "#94a3b8" : "#087d70",
-                                    fontSize: 12,
-                                    fontWeight: 700,
-                                    cursor: disabled || enabledCount === platform.methods.length ? "default" : "pointer",
-                                    padding: 0,
-                                  }}
-                                >
-                                  Select all
-                                </OpsPressable>
-                                <OpsPressable
-                                  type="button"
-                                  disabled={disabled || enabledCount === 0}
-                                  onClick={() => handleClearPlatformMethods(platform)}
-                                  style={{
-                                    border: 0,
-                                    background: "transparent",
-                                    color: enabledCount === 0 ? "#94a3b8" : "#b91c1c",
-                                    fontSize: 12,
-                                    fontWeight: 700,
-                                    cursor: disabled || enabledCount === 0 ? "default" : "pointer",
-                                    padding: 0,
-                                  }}
-                                >
-                                  Clear
-                                </OpsPressable>
-                              </div>
-                            </div>
-
-                            <div
-                              style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-                                gap: 8,
-                              }}
-                            >
-                              {platform.methods.map((method) => {
-                                const methodVal = String(method.value);
-                                const checked = selectedMethodSet.has(methodVal);
-                                return (
-                                  <label
-                                    key={methodVal}
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: 6,
-                                      padding: "6px 10px",
-                                      borderRadius: 9,
-                                      border: checked ? "1px solid #087d70" : "1px solid #dce9df",
-                                      background: checked ? "#eaf5ef" : "#ffffff",
-                                      cursor: disabled ? "not-allowed" : "pointer",
-                                      transition: "all 120ms ease",
-                                      minWidth: 0,
-                                    }}
-                                  >
-                                    <CheckboxInput size="small" checked={checked} disabled={disabled} ariaLabel={method.label} onChange={() => handleToggleMethod(methodVal)} />
-                                    <span
-                                      style={{
-                                        fontSize: 12.5,
-                                        fontWeight: checked ? 650 : 500,
-                                        color: checked ? "#0d4a3f" : "#2e463b",
-                                        lineHeight: 1.25,
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        whiteSpace: "nowrap",
-                                      }}
-                                      title={method.label}
-                                    >
-                                      {method.label}
-                                    </span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
+                      .map((platform) => (
+                        <CardCheckboxGroup
+                          key={`${platform.id}-methods`}
+                          title={`${platform.name} accepted methods`}
+                          accentColor={platform.accentColor}
+                          options={platform.methods.map((method) => ({
+                            value: String(method.value),
+                            label: method.label,
+                          }))}
+                          selectedValues={data.paymentMethods}
+                          disabled={disabled}
+                          onChange={(nextValues) => {
+                            if (!disabled) onFieldChange("paymentMethods", nextValues);
+                          }}
+                        />
+                      ))}
                   </div>
                 )}
               </div>

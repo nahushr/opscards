@@ -643,7 +643,6 @@ export function ProductSubDetailsComponent({
           }}
           maxWidth="md"
           fullWidth
-          wrapContent
           title={selectedPolicy?.title ?? labels.fallbackPolicyTitle}
           subtitle={selectedPolicy?.subtitle}
           closeButtonLabel={interpolate(labels.closePolicyAriaLabel, { title: selectedPolicy?.title ?? labels.fallbackPolicyTitle })}

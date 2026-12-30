@@ -112,7 +112,6 @@ export function PurchaseOrderApprovalModal({
       aria-describedby={descriptionId}
       maxWidth="md"
       fullWidth
-      wrapContent
       dataTestId={testId}
       className={className}
       style={style}

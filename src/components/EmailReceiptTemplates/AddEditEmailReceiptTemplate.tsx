@@ -10,7 +10,7 @@ import { CodeEditorInput, SegmentedTabsInput, TextFieldInput } from "@simplishel
 import { AppButton } from "@simplishelf/polyform/mui";
 import { AppChip } from "../Primitives/display";
 import { ProductDetailsCard } from "../Products/ProductDetailsCard";
-import { EmailTemplateSidebarNavigation, type EmailTemplateSidebarNavigationData } from "../Navigation/EmailTemplateSidebarNavigation";
+import { EmailTemplateSidebarNavigation, type EmailTemplateSidebarNavigationData } from "@simplishelf/polyform/navigation";
 import styles from "../../styles/emailReceiptTemplates.module.scss";
 
 export interface EmailReceiptTemplateRecord {

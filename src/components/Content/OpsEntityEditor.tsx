@@ -1,9 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { get, useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn, type UseFormSetError } from "react-hook-form";
-import { type FormCardConfig } from "@simplishelf/polyform";
 import { PolyFormActionButton, PolyFormFillTestDataButton } from "./PolyFormCards";
-import { IsolatedPolyFormCard } from "./OpsFormCard";
+import { IsolatedPolyFormCard, type OpsFormSectionConfig } from "./OpsFormCard";
 import { toast } from "../Toast";
 import styles from "../../styles/opsEntityEditor.module.scss";
 
@@ -12,7 +11,7 @@ export interface OpsEntityEditorCard<T extends FieldValues> {
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
-  sections: FormCardConfig<T>["sections"];
+  sections: OpsFormSectionConfig<T>[];
   /** Optional custom master card content rendered instead of PolyForm fields. */
   render?: () => ReactNode;
 }

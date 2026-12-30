@@ -228,6 +228,7 @@ export function StartReturnCard({
                 name: "reason",
                 label: "Reason",
                 type: FieldType.Custom,
+                stateBinding: "react-hook-form",
                 gridSize: { xs: 12, sm: 12 },
                 component: (
                   <Controller
@@ -265,6 +266,7 @@ export function StartReturnCard({
                 name: "notes",
                 label: "Additional notes (optional)",
                 type: FieldType.Textarea,
+                stateBinding: "react-hook-form",
                 rows: 2,
                 gridSize: { xs: 12, sm: 12 },
                 placeholder: "Describe the condition or return instructions...",
@@ -283,6 +285,7 @@ export function StartReturnCard({
                 name: "refundAt",
                 label: "Refund destination",
                 type: FieldType.Custom,
+                stateBinding: "react-hook-form",
                 gridSize: { xs: 12, sm: 12 },
                 component: (
                   <Controller

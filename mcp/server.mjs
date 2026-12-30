@@ -100,7 +100,6 @@ const FEATURE_MODULES = [
   { id: "Content", scope: "content-storefront", name: "Content & Storefront", count: 4, mcpEnabled: true, description: "Storefront template summaries, responsive footer content, web-template editing, and live website project previews." },
   { id: "Metrics", scope: "metrics", name: "Metrics & KPIs", count: 17, mcpEnabled: true, description: "Prop-driven KPI cards, health scores, scorecards, leaderboards, distributions, and alerts." },
   { id: "Charts", scope: "charts", name: "Charts & Graphs", count: 26, mcpEnabled: true, description: "Prop-driven combo, treemap, waterfall, donut, histogram, scatter, and bullet charts." },
-  { id: "UIPrimitives", scope: "ui-primitives", name: "UI Primitives & Feedback", count: 4, mcpEnabled: true, description: "Core UI building blocks shared across modules: OpsModal, OpsModalWithTabs, ToastContainer notifications, and semantic OpsText typography." },
   { id: "Miscellaneous", scope: "miscellaneous", name: "Miscellaneous", count: 3, mcpEnabled: true, description: "Reusable operational utilities, including task lists, resource lists, and JSON payload inspection." },
   { id: "Navigation", scope: "navigation", name: "Navigation", count: 6, mcpEnabled: true, description: "Reusable feature navigation, template navigation, horizontal tabs, website project sidebars, application navigation, and saved grid views." },
 ];
@@ -304,7 +303,7 @@ const MODULE_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
-      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, email-receipt-templates, content-storefront, metrics, charts, ui-primitives, miscellaneous, navigation)." },
+      scope: { type: "string", description: "Optional module scope filter (e.g. products, packaging, fulfillment-centers, orders, shipments, payments, promotions, customers, users, chat, support, meetings, email-receipt-templates, content-storefront, metrics, charts, miscellaneous, navigation)." },
     },
   },
 };

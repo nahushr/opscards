@@ -1,6 +1,13 @@
 import { memo, useMemo, type ReactNode } from "react";
 import { useFormState, type Control, type FieldValues, type Path, type UseFormSetValue, type UseFormTrigger } from "react-hook-form";
-import { PolyForm, type FormCardConfig, type PolyFormProps } from "@simplishelf/polyform";
+import {
+  PolyForm,
+  type CustomFormItemConfig,
+  type FieldConfig,
+  type FormCardConfig,
+  type PolyFormProps,
+  type SectionConfig,
+} from "@simplishelf/polyform";
 import { OpsText } from "../Primitives/typography";
 import styles from "../../styles/opsFormCard.module.scss";
 
@@ -12,6 +19,18 @@ export interface OpsFormCardProps {
   children: ReactNode;
   testId?: string;
 }
+
+/** Form schemas authored by OpsCards and bound to its existing React Hook Form instance. */
+export type OpsFormFieldConfig<T extends FieldValues> = Omit<FieldConfig<T>, "value" | "onChange"> &
+  Partial<Pick<FieldConfig<T>, "value" | "onChange">>;
+
+export type OpsFormSectionConfig<T extends FieldValues> = Omit<SectionConfig<T>, "fields"> & {
+  fields: Array<OpsFormFieldConfig<T> | CustomFormItemConfig<T>>;
+};
+
+export type OpsFormCardConfig<T extends FieldValues> = Omit<FormCardConfig<T>, "sections"> & {
+  sections: OpsFormSectionConfig<T>[];
+};
 
 /** OpsCards-owned card frame for PolyForm-backed entity editors. */
 export function OpsFormCard({ title, subtitle, icon, headerAction, children, testId }: Readonly<OpsFormCardProps>): JSX.Element {
@@ -44,7 +63,7 @@ export interface IsolatedPolyFormCardProps<T extends FieldValues> {
   title: ReactNode;
   subtitle?: ReactNode;
   icon?: ReactNode;
-  sections: FormCardConfig<T>["sections"];
+  sections: OpsFormSectionConfig<T>[];
   control: Control<T>;
   setValue: UseFormSetValue<T>;
   trigger?: UseFormTrigger<T>;
@@ -89,7 +108,7 @@ function IsolatedPolyFormCardInner<T extends FieldValues>({
         ...section,
         title: undefined,
         fields: section.fields.map((field) => {
-          if (!("name" in field) || typeof field.name !== "string") return field;
+          if (!("name" in field)) return field;
           const fieldConfig = field as typeof field & {
             dataTestId?: string;
             labelTestId?: string;
@@ -101,8 +120,11 @@ function IsolatedPolyFormCardInner<T extends FieldValues>({
           const inputTestId = fieldConfig.inputTestId ?? `${fieldTestId}-input`;
           const priorModifyFieldProps = field.modifyFieldProps;
 
+          const fieldWithoutValue = { ...field };
+          delete (fieldWithoutValue as { value?: unknown }).value;
           return {
-            ...field,
+            ...fieldWithoutValue,
+            stateBinding: "react-hook-form" as const,
             modifyFieldProps: (original) => {
               const base = priorModifyFieldProps?.(original) ?? original;
               const extended = base as typeof base & {

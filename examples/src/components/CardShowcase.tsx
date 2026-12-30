@@ -1,18 +1,22 @@
 import React, { Component, type ErrorInfo, useEffect, useState } from "react";
+import * as OpsCardsLibrary from "@simplishelf/opscards";
+import { PolyFormComponentCard, PolyFormPressable } from "@simplishelf/polyform";
 import type { ComponentDoc } from "../types";
-import { CodeBlock } from "./CodeBlock";
 import { PropsTable } from "./PropsTable";
-import { DeviceFrame, type ViewportMode } from "./DeviceFrame";
 import { ShowcaseConsole, JsonTreeNode } from "./ShowcaseConsole";
 import { showcaseConsole, logToShowcaseConsole } from "../utils/showcaseLogger";
 import { openInSandbox } from "../utils/sandbox";
-import { OpsPressable } from "@simplishelf/opscards";
 
 export interface CardShowcaseProps {
   component: ComponentDoc;
 }
 
-type TabType = "preview" | "code" | "props" | "data" | "console";
+type TabType = "component" | "props" | "data" | "console";
+
+const resolveOpsCardsModule = (specifier: string): unknown => {
+  if (specifier === "@simplishelf/opscards") return OpsCardsLibrary;
+  throw new Error(`The OpsCards example cannot resolve ${specifier}.`);
+};
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -72,8 +76,7 @@ function ShowcaseConsoleBadge(): JSX.Element | null {
 }
 
 export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
-  const [activeTab, setActiveTab] = useState<TabType>("preview");
-  const [viewport, setViewport] = useState<ViewportMode>("desktop");
+  const [activeTab, setActiveTab] = useState<TabType>("component");
 
   const hasPayloadConsole = true;
   const hasShowcaseConsole = true;
@@ -90,10 +93,6 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
     return () => window.removeEventListener("opscards:showcase-console-open", handleOpenConsole);
   }, [component.id, hasPayloadConsole]);
 
-  const contentSizedGridPreview =
-    viewport === "desktop" &&
-    ["grid-no-rows-overlay", "super-data-grid-loading-overlay", "table-as-json"].includes(component.id);
-
   return (
     <article className="card-showcase" id={`card-${component.id}`}>
       <header className="card-showcase-header">
@@ -104,10 +103,10 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
             <span className="status-pill ready">Plug & Play</span>
           </div>
           <div className="card-actions-quick">
-            <OpsPressable
+            <PolyFormPressable
               type="button"
               className="sandbox-btn"
-              onClick={() => openInSandbox(component.name, component.code)}
+              onPress={() => openInSandbox(component.name, component.code)}
               title="Open full interactive workspace in CodeSandbox / StackBlitz"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -116,141 +115,77 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
                 <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
               <span>Open in Sandbox</span>
-            </OpsPressable>
+            </PolyFormPressable>
           </div>
         </div>
         <p className="card-description">{component.description}</p>
 
-        {/* Tab & Viewport Toolbar */}
+        {/* Component, API, and payload tools */}
         <div className="card-toolbar">
           <div className="card-tabs" role="tablist">
-            <OpsPressable
+            <PolyFormPressable
               type="button"
               role="tab"
-              aria-selected={activeTab === "preview"}
-              className={`tab-btn ${activeTab === "preview" ? "active" : ""}`}
-              onClick={() => setActiveTab("preview")}
+              aria-selected={activeTab === "component"}
+              className={`tab-btn ${activeTab === "component" ? "active" : ""}`}
+              onPress={() => setActiveTab("component")}
             >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-              </svg>
-              <span>Live Preview</span>
-            </OpsPressable>
-            <OpsPressable
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "code"}
-              className={`tab-btn ${activeTab === "code" ? "active" : ""}`}
-              onClick={() => setActiveTab("code")}
-            >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-              </svg>
-              <span>React Code</span>
-            </OpsPressable>
-            <OpsPressable
+              <span>Component</span>
+            </PolyFormPressable>
+            <PolyFormPressable
               type="button"
               role="tab"
               aria-selected={activeTab === "props"}
               className={`tab-btn ${activeTab === "props" ? "active" : ""}`}
-              onClick={() => setActiveTab("props")}
+              onPress={() => setActiveTab("props")}
             >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-              </svg>
               <span>API</span>
-            </OpsPressable>
+            </PolyFormPressable>
           </div>
 
-          {(activeTab === "preview" || hasDataPreview || hasShowcaseConsole) && (
+          {(hasDataPreview || hasShowcaseConsole) && (
             <div className="card-toolbar-right">
-              {activeTab === "preview" && (
-                <div className="viewport-controls">
-                  <span className="viewport-label">Device:</span>
-                  <OpsPressable
+              <div className="viewport-controls inspector-controls" role="tablist" aria-label="Data and Console tools">
+                {hasDataPreview && (
+                  <PolyFormPressable
                     type="button"
-                    className={`viewport-btn ${viewport === "desktop" ? "active" : ""}`}
-                    onClick={() => setViewport("desktop")}
-                    title="Desktop (100% full width)"
+                    role="tab"
+                    aria-selected={activeTab === "data"}
+                    className={`viewport-btn ${activeTab === "data" ? "active" : ""}`}
+                    onPress={() => setActiveTab((prev) => (prev === "data" ? "component" : "data"))}
+                    title={activeTab === "data" ? "Back to component" : "View form JSON data"}
+                  >
+                    <span style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, fontSize: 11 }}>{"{ }"}</span>
+                    <span>Data</span>
+                  </PolyFormPressable>
+                )}
+                {hasShowcaseConsole && (
+                  <PolyFormPressable
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "console"}
+                    className={`viewport-btn viewport-btn--console ${activeTab === "console" ? "active" : ""}`}
+                    onPress={() => setActiveTab((prev) => (prev === "console" ? "component" : "console"))}
+                    title={activeTab === "console" ? "Back to component" : "View Console Log"}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="3" width="20" height="14" rx="2" />
-                      <line x1="8" y1="21" x2="16" y2="21" />
-                      <line x1="12" y1="17" x2="12" y2="21" />
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
                     </svg>
-                    <span>Desktop</span>
-                  </OpsPressable>
-                  <OpsPressable
-                    type="button"
-                    className={`viewport-btn ${viewport === "tablet" ? "active" : ""}`}
-                    onClick={() => setViewport("tablet")}
-                    title="Tablet Mockup (iPad ~768px)"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="4" y="2" width="16" height="20" rx="2.5" />
-                      <line x1="12" y1="18" x2="12.01" y2="18" />
-                    </svg>
-                    <span>Tablet</span>
-                  </OpsPressable>
-                  <OpsPressable
-                    type="button"
-                    className={`viewport-btn ${viewport === "mobile" ? "active" : ""}`}
-                    onClick={() => setViewport("mobile")}
-                    title="Mobile Mockup (iPhone ~390px)"
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="5" y="2" width="14" height="20" rx="2.5" />
-                      <line x1="12" y1="18" x2="12.01" y2="18" />
-                    </svg>
-                    <span>Mobile</span>
-                  </OpsPressable>
-                </div>
-              )}
-
-              {(hasDataPreview || hasShowcaseConsole) && (
-                <div className="viewport-controls inspector-controls" role="tablist" aria-label="Data and Console tools">
-                  {hasDataPreview && (
-                    <OpsPressable
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "data"}
-                      className={`viewport-btn ${activeTab === "data" ? "active" : ""}`}
-                      onClick={() => setActiveTab((prev) => (prev === "data" ? "preview" : "data"))}
-                      title={activeTab === "data" ? "Back to Live Preview" : "View form JSON data"}
-                    >
-                      <span style={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, fontSize: 11 }}>{"{ }"}</span>
-                      <span>Data</span>
-                    </OpsPressable>
-                  )}
-                  {hasShowcaseConsole && (
-                    <OpsPressable
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === "console"}
-                      className={`viewport-btn viewport-btn--console ${activeTab === "console" ? "active" : ""}`}
-                      onClick={() => setActiveTab((prev) => (prev === "console" ? "preview" : "console"))}
-                      title={activeTab === "console" ? "Back to Live Preview" : "View Console Log"}
-                    >
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="4 17 10 11 4 5" />
-                        <line x1="12" y1="19" x2="20" y2="19" />
-                      </svg>
-                      <span>Console Log</span>
-                      <ShowcaseConsoleBadge />
-                    </OpsPressable>
-                  )}
-                </div>
-              )}
+                    <span>Console Log</span>
+                    <ShowcaseConsoleBadge />
+                  </PolyFormPressable>
+                )}
+              </div>
             </div>
           )}
         </div>
       </header>
 
       <main className="card-showcase-body">
-        {activeTab === "preview" && (
+        {activeTab === "component" && (
           <div
-            className={`preview-container${contentSizedGridPreview ? " preview-container--content-left" : ""}`}
+            className="preview-container"
             onClickCapture={(event) => {
               if (!hasShowcaseConsole) return;
               const target = (event.target as HTMLElement | null)?.closest("button, [role='button'], [role='tab'], [role='menuitem'], a, input[type='checkbox'], input[type='radio'], select");
@@ -267,11 +202,20 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
               logToShowcaseConsole(`[${component.name}] change: ${JSON.stringify({ field: fieldName, value })}`);
             }}
           >
-            <DeviceFrame viewport={viewport}>
-              <ShowcaseErrorBoundary fallbackTitle={component.name}>
-                <ComponentPreview render={component.render} />
-              </ShowcaseErrorBoundary>
-            </DeviceFrame>
+            <PolyFormComponentCard
+              title={component.name}
+              subtitle={component.description}
+              code={component.code}
+              preview={() => (
+                <ShowcaseErrorBoundary fallbackTitle={component.name}>
+                  <ComponentPreview render={component.render} />
+                </ShowcaseErrorBoundary>
+              )}
+              resolveModule={resolveOpsCardsModule}
+              showHeading={false}
+              showModeTabs
+              showDeviceTabs
+            />
           </div>
         )}
 
@@ -290,15 +234,7 @@ export function CardShowcase({ component }: CardShowcaseProps): JSX.Element {
         )}
 
         {activeTab === "console" && hasShowcaseConsole && (
-          <ShowcaseConsole onBackToPreview={() => setActiveTab("preview")} />
-        )}
-
-        {activeTab === "code" && (
-          <div className="code-view-container">
-            <ShowcaseErrorBoundary fallbackTitle={`${component.name} Code`}>
-              <CodeBlock code={component.code} language="tsx" />
-            </ShowcaseErrorBoundary>
-          </div>
+          <ShowcaseConsole onBackToPreview={() => setActiveTab("component")} />
         )}
 
         {activeTab === "props" && (

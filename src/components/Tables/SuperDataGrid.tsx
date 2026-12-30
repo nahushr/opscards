@@ -24,9 +24,7 @@ import SuperDataGridPagination, {
 } from "./components/SuperDataGridPagination";
 import SuperDataGridLoadingOverlay from "./components/SuperDataGridLoadingOverlay";
 import SuperDataGridNoRowsOverlay from "./components/SuperDataGridNoRowsOverlay";
-import SuperDataGridAddViewDialog from "./components/SuperDataGridAddViewDialog";
 import SuperDataGridToolbar from "./components/SuperDataGridToolbar";
-import SuperDataGridViewsSidebar from "./components/SuperDataGridViewsSidebar";
 import SuperDataGridSelectionScopeDialog from "./components/SuperDataGridSelectionScopeDialog";
 import ActionsCell from "./components/cells/ActionsCell";
 import ActivityCell from "./components/cells/ActivityCell";
@@ -99,6 +97,11 @@ import type {
   SuperDataGridView,
   SuperDataGridLabels,
 } from "./types";
+import {
+  SavedViewsNavigation,
+  type PolyFormFilterField,
+  type PolyFormFilterModel,
+} from "@simplishelf/polyform/tables";
 import styles from "./styles/grid.module.css";
 import { muiControlUtilities } from "./styles/tailwindClasses";
 import type { ProductImageGalleryLabels } from "../Products/ProductImageGallery";
@@ -2188,11 +2191,11 @@ export function SuperDataGrid<
   );
 
   const handleSaveView = useCallback(
-    (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
+    async (name: string, notes: string, viewFilterModel: SuperDataGridFilterModel) => {
       if (editingView) {
-        void handleUpdateView(name, notes, viewFilterModel);
+        await handleUpdateView(name, notes, viewFilterModel);
       } else {
-        void handleAddView(name, notes, viewFilterModel);
+        await handleAddView(name, notes, viewFilterModel);
       }
     },
     [editingView, handleAddView, handleUpdateView],
@@ -2478,24 +2481,59 @@ export function SuperDataGrid<
                 viewsOpen ? "" : styles.viewsSidebarSlotClosed
               } tw:flex tw:h-full tw:w-full tw:min-w-0 tw:origin-left tw:transition-all tw:duration-300 tw:ease-out`}
             >
-              <SuperDataGridViewsSidebar
-                views={views}
+              <SavedViewsNavigation
+                views={views.map((view) => ({
+                  ...view,
+                  filterModel: view.filterModel as unknown as PolyFormFilterModel,
+                }))}
+                columns={filterFields as PolyFormFilterField[]}
                 selectedViewId={selectedViewId}
                 onAdd={() => {
                   setEditingView(null);
                   handleAddViewOpenChange(true);
                 }}
-                onSelect={selectView}
+                onSelect={(view) => selectView(view ? views.find((item) => item.id === view.id) ?? null : null)}
                 onEdit={(view) => {
                   if (!canEditViews) return;
-                  setEditingView(view);
+                  setEditingView(views.find((item) => item.id === view.id) ?? null);
                   handleAddViewOpenChange(true);
                 }}
-                onDelete={handleDeleteView}
+                onDelete={(view) => {
+                  const original = views.find((item) => item.id === view.id);
+                  if (original) return handleDeleteView(original);
+                }}
                 canAdd={canAddViews}
                 canEdit={canEditViews}
                 canDelete={canDeleteViews}
-                labels={labels.savedViews}
+                labels={{
+                  ...labels.savedViews,
+                  addTitle: labels.addViewDialog.addTitle,
+                  editTitle: labels.addViewDialog.editTitle,
+                  subtitle: labels.addViewDialog.subtitle,
+                  closeDialog: labels.addViewDialog.closeButtonLabel,
+                  cancel: labels.addViewDialog.cancel,
+                  save: labels.addViewDialog.save,
+                  saveChanges: labels.addViewDialog.saveChanges,
+                  nameLabel: labels.addViewDialog.nameLabel,
+                  namePlaceholder: labels.addViewDialog.namePlaceholder,
+                  notesLabel: labels.addViewDialog.notesLabel,
+                  notesPlaceholder: labels.addViewDialog.notesPlaceholder,
+                  filterTitle: labels.addViewDialog.filterTitle,
+                  addCondition: labels.addViewDialog.addCondition,
+                  emptyConditions: labels.addViewDialog.emptyConditions,
+                }}
+                filterLabels={labels.filterBuilder}
+                initialView={editingView ? {
+                  ...editingView,
+                  filterModel: editingView.filterModel as unknown as PolyFormFilterModel,
+                } : null}
+                dialogOpen={addViewOpen}
+                onDialogOpenChange={handleAddViewOpenChange}
+                onSave={(draft) => handleSaveView(
+                  draft.name,
+                  draft.notes,
+                  draft.filterModel as unknown as SuperDataGridFilterModel,
+                )}
                 showAllView={showAllView}
               />
             </div>
@@ -2609,15 +2647,6 @@ export function SuperDataGrid<
         filterModel={filterModel}
         onClose={() => handleFilterPanelOpenChange(false)}
         onApply={handleFilterModelChange}
-      />
-      <SuperDataGridAddViewDialog
-        labels={labels.addViewDialog}
-        builderLabels={labels.filterBuilder}
-        open={addViewOpen}
-        columns={filterFields}
-        initialView={editingView}
-        onClose={() => handleAddViewOpenChange(false)}
-        onSave={handleSaveView}
       />
       <SuperDataGridSelectionScopeDialog
         labels={labels.selectionDialog}

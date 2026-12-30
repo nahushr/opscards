@@ -194,7 +194,7 @@ export interface ProductFormFieldContext extends OpsFormDataGridFieldContext<Pic
 
 type StandardFieldConfig = Omit<
   Partial<FieldConfig<AddEditProductValues>>,
-  "name" | "label" | "type" | "data" | "options" | "fetchOptions" | "onImageChange" | "required" | "gridSize"
+  "name" | "label" | "type" | "data" | "options" | "fetchOptions" | "onChange" | "onImageChange" | "required" | "gridSize" | "component"
 >;
 
 export interface AddEditProductFieldConfig extends StandardFieldConfig {
